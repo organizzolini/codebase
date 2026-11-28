@@ -9,9 +9,10 @@ resource "linode_lke_cluster" "organizzolini" {
     high_availability = false
   }
 
+  # No count: the autoscaler sets the initial size (its min), and a fixed count
+  # would read every scale-up as drift.
   pool {
-    type  = var.node_type
-    count = 1
+    type = var.node_type
 
     autoscaler {
       min = 1
