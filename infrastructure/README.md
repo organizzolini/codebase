@@ -60,10 +60,11 @@ It needs `TF_VAR_linode_token`, `TF_VAR_cloudflare_api_token`, `TF_VAR_cloudflar
 
 **Known caveat**: the kubernetes and helm providers are configured from the cluster resource's kubeconfig in the same root. That suits one cluster and one maintainer, but the provider configuration is unknown at plan time until the cluster exists, so the first plan shows the cluster and its dependents, and replacing or destroying the cluster requires removing the Kubernetes and Helm resources from state, or destroying them first, since Terraform cannot configure the providers for a cluster that is going away.
 
-The Cloudflare token needs these permissions, and nothing else (the tunnel and its configuration need the first; the zone import only reads the second). The application pull request adds Zone → DNS → Edit when it creates the tunnel's CNAME record:
+The Cloudflare token needs these permissions, and nothing else (the tunnel and its configuration need the first, the zone import only reads the second, and the `caelundas` CNAME record needs the third):
 
 - Account → Cloudflare Tunnel → Edit
 - Zone → Zone → Read, on `organizzolini.net` only
+- Zone → DNS → Edit, on `organizzolini.net` only
 
 **Reaching the cluster**: the root has one output, the sensitive `kubeconfig`. The `KUBECONFIG` Actions secret is write-only and serves the workflows, so an operator reads the output from state with the backend variables CI uses (`TF_STATE_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`):
 
