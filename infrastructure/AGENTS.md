@@ -47,7 +47,7 @@ infrastructure/
 - Data migrations
 - Report generation
 
-Use a Job for work that runs to completion and leaves output behind (caelundas writes iCalendar files to a PVC); use a Deployment for anything that serves requests continuously.
+Use a Job for work that runs to completion and leaves output behind; use a Deployment for anything that serves requests continuously.
 
 **Chart tests**: `tests/*_test.yaml` holds helm-unittest suites, run by `nx run deployment:helm-test` over every chart that has a `tests/` folder.
 

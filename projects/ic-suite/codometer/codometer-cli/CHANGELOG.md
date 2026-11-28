@@ -1,3 +1,12 @@
+## 0.0.101 (2026-11-28)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.99
+- Updated codometer-measurement to 0.0.99
+- Updated codometer-output to 0.0.100
+- Updated codometer-core to 0.0.99
+
 ## 0.0.100 (2026-11-26)
 
 ### 💅 Refactors
