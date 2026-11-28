@@ -34,7 +34,7 @@ export function detectable(
 }
 
 /**
- * Runs the real command once, writing to the test database; each run boots a fresh context, since ConfigModule reads variables once.
+ * Runs the real command once into the test database; each run boots a fresh context, since ConfigModule reads variables once.
  */
 export async function runCalendarCommand(
   run: CalendarCommandRun,
@@ -77,7 +77,12 @@ export async function runCalendarCommand(
       },
       {
         provide: ProgressiveService,
-        useValue: { detect: (): DetectedCalendarEvent[] => [] },
+        useValue: {
+          detect: (): DetectedCalendarEvent[] => [],
+          withoutSpanBoundaries: (
+            events: DetectedCalendarEvent[],
+          ): DetectedCalendarEvent[] => events,
+        },
       },
     ],
   })

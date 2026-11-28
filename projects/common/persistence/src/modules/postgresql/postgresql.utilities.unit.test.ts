@@ -3,6 +3,9 @@ import { DataSource, MigrationExecutor } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
+import { Network } from "../../../testing/fixtures/graphs/generated/network.entity";
+import { Station } from "../../../testing/fixtures/graphs/generated/station.entity";
+
 import {
   MigrationFailedError,
   PluralSnakeNamingStrategy,
@@ -16,6 +19,7 @@ import {
   postgresEnvironment,
   postgresEnvironmentSchema,
   runMigrationsLocked,
+  withGeneratedEntities,
 } from "./postgresql.utilities";
 
 import type { PostgresConnection } from "./postgresql.types";
@@ -442,6 +446,25 @@ describe("database utilities", () => {
         message: expect.stringContaining("boom") as string,
       });
       expect(DataSource.prototype.destroy).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe(withGeneratedEntities, () => {
+    it("lists the edge a graph entity generates beside the entities given", () => {
+      const entities = withGeneratedEntities([Network, Station]);
+
+      expect(entities).toHaveLength(3);
+      expect(entities).toContain(Network);
+    });
+
+    it("leaves entities it cannot list as they are", () => {
+      expect(withGeneratedEntities([])).toStrictEqual([]);
+    });
+
+    it("leaves entities given as a map of classes unchanged", () => {
+      const entities = { Network, Station };
+
+      expect(withGeneratedEntities(entities)).toBe(entities);
     });
   });
 });

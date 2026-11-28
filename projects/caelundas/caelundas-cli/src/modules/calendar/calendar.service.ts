@@ -6,8 +6,7 @@ import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.t
 import type { BuildInstantEventArguments } from "./calendar.types";
 
 /**
- * NestJS service that builds the instantaneous {@link DetectedCalendarEvent}
- * objects the detectors store.
+ * NestJS service that builds the instant events the detectors report.
  */
 @Injectable()
 export class CalendarService {
@@ -31,6 +30,7 @@ export class CalendarService {
   buildInstantEvent(args: BuildInstantEventArguments): DetectedCalendarEvent {
     const { date, description, logger, summary, tags, timezone } = args;
     const dateString = date.clone().tz(timezone).toISOString(true);
+
     logger.info("🗓️ Built a calendar event", undefined, {
       at: dateString,
       summary,

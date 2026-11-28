@@ -6,6 +6,7 @@ import {
   postgresConnection,
   postgresDataSourceOptions,
   postgresEnvironmentKeys,
+  withGeneratedEntities,
 } from "./postgresql.utilities";
 
 import type {
@@ -80,6 +81,7 @@ export class PostgresqlService implements TypeOrmOptionsFactory {
     return {
       ...postgresDataSourceOptions(this.connection(), {
         ...options,
+        entities: withGeneratedEntities(options.entities),
         migrations: options.migrations ?? [],
       }),
       // Connection errors are retried while Postgres starts; a failed migration is not.

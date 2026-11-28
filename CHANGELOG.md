@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.16.0](https://github.com/organizzolini/codebase/compare/v6.15.7...v6.16.0) (2026-11-28)
+
+### ✨ Features
+
+* **caelundas,persistence,presentation:** ✨ tag DAG, one-fact-per-row metrics and new layouts ([#2555](https://github.com/organizzolini/codebase/issues/2555)) ([c6b966a](https://github.com/organizzolini/codebase/commit/c6b966a8a036422366b7462e3fbc794c859ac11a)), closes [#2554](https://github.com/organizzolini/codebase/issues/2554)
+
 ## [6.15.7](https://github.com/organizzolini/codebase/compare/v6.15.6...v6.15.7) (2026-11-28)
 
 ### 🐛 Bug Fixes

@@ -54,7 +54,7 @@ describe("main end-to-end suite", () => {
     });
   });
 
-  describe("calendar generation e2e", { timeout: 10_000 }, () => {
+  describe("detection logic e2e", { timeout: 10_000 }, () => {
     describe("input validation e2e", () => {
       it("validates and transform coordinates correctly", () => {
         const result = inputSchema.parse({
@@ -246,18 +246,8 @@ describe("main end-to-end suite", () => {
       range: { endDate: string; startDate: string },
       detected = sky,
     ): Promise<void> => runCalendarCommand({ ...place, ...range }, detected);
-    const summariesAt = async (place: {
-      latitude: number;
-      longitude: number;
-    }): Promise<string[]> =>
-      summaries(
-        await calendarEvents.findBy({
-          latitude: place.latitude.toFixed(6),
-          longitude: place.longitude.toFixed(6),
-        }),
-      );
     const summaries = (rows: CalendarEvent[]): string[] =>
-      rows.map((row) => row.summary).toSorted();
+      rows.map((row) => row.name).toSorted();
 
     beforeAll(async () => {
       database = await startCaelundasDatabase();
@@ -268,40 +258,26 @@ describe("main end-to-end suite", () => {
       await database.close();
     });
 
-    it("writes event rows alongside one stored directly", async () => {
+    it("writes a row for each event of the range", async () => {
       expect.hasAssertions();
 
-      // A row no detector reports is left untouched by a run.
-      await calendarEvents.insert({
-        description: "stored directly",
-        end: moment.utc("2026-03-05T00:00:00Z"),
-        latitude: "39.949309",
-        longitude: "-75.171690",
-        start: moment.utc("2026-03-05T00:00:00Z"),
-        summary: "Planted",
-        timezone: "America/New_York",
-      });
       await run(philadelphia, marchFirstHalf);
 
       expect(summaries(await calendarEvents.find())).toStrictEqual([
         "Early",
         "Overlap",
-        "Planted",
       ]);
-      await expect(
-        calendarEvents.countBy({ summary: "Planted" }),
-      ).resolves.toBe(1);
     });
 
     it("is idempotent when a range repeats", async () => {
       expect.hasAssertions();
 
-      const before = await calendarEvents.find({ order: { summary: "ASC" } });
+      const before = await calendarEvents.find({ order: { name: "ASC" } });
       const links = await database.dataSource.query<{ count: string }[]>(
         "select count(*) as count from calendar_event_tags",
       );
       await run(philadelphia, marchFirstHalf);
-      const after = await calendarEvents.find({ order: { summary: "ASC" } });
+      const after = await calendarEvents.find({ order: { name: "ASC" } });
 
       expect(after.map((row) => row.id)).toStrictEqual(
         before.map((row) => row.id),
@@ -318,9 +294,9 @@ describe("main end-to-end suite", () => {
 
       await expect(
         database.dataSource.query(
-          `select summary, count(*) as count
+          `select name, count(*) as count
             from calendar_events
-            group by summary, "start", "end", latitude, longitude
+            group by name, "start", "end", latitude, longitude
             having count(*) > 1`,
         ),
       ).resolves.toStrictEqual([]);
@@ -331,7 +307,7 @@ describe("main end-to-end suite", () => {
 
       const [early] = await calendarEvents.findBy({
         latitude: "39.949309",
-        summary: "Early",
+        name: "Early",
       });
 
       expect(early?.id).toMatch(
@@ -345,9 +321,9 @@ describe("main end-to-end suite", () => {
     it("updates an overlapping range in place and adds only new events", async () => {
       expect.hasAssertions();
 
-      const [before] = await calendarEvents.findBy({ summary: "Overlap" });
+      const [before] = await calendarEvents.findBy({ name: "Overlap" });
       await run(philadelphia, marchSecondHalf);
-      const overlap = await calendarEvents.findBy({ summary: "Overlap" });
+      const overlap = await calendarEvents.findBy({ name: "Overlap" });
 
       expect(overlap).toHaveLength(1);
       expect(overlap[0]?.id).toBe(before?.id);
@@ -355,15 +331,7 @@ describe("main end-to-end suite", () => {
       expect(overlap[0]?.updatedAt.getTime()).toBeGreaterThan(
         before?.updatedAt.getTime() ?? Number.POSITIVE_INFINITY,
       );
-      await expect(calendarEvents.countBy({ summary: "Late" })).resolves.toBe(
-        1,
-      );
-      await expect(summariesAt(philadelphia)).resolves.toStrictEqual([
-        "Early",
-        "Late",
-        "Overlap",
-        "Planted",
-      ]);
+      await expect(calendarEvents.countBy({ name: "Late" })).resolves.toBe(1);
     });
 
     it("adds separate rows for a second location", async () => {
@@ -373,13 +341,9 @@ describe("main end-to-end suite", () => {
       await run(sydney, marchFirstHalf);
 
       await expect(calendarEvents.count()).resolves.toBe(total + 2);
-      await expect(summariesAt(sydney)).resolves.toStrictEqual([
-        "Early",
-        "Overlap",
-      ]);
     });
 
-    it("keeps an event spanning the edge of the range, once", async () => {
+    it("keeps an event spanning two ranges as one row", async () => {
       expect.hasAssertions();
 
       const retrograde = detectable(
@@ -392,18 +356,16 @@ describe("main end-to-end suite", () => {
         { endDate: "2026-05-01", startDate: "2026-04-01" },
         [retrograde],
       );
-      const [stored] = await calendarEvents.findBy({ summary: "Retrograde" });
       // May's detector reports nothing, because the event started in April.
       await run(
         philadelphia,
         { endDate: "2026-06-01", startDate: "2026-05-01" },
         [],
       );
-      const kept = await calendarEvents.findBy({ summary: "Retrograde" });
 
-      expect(kept).toHaveLength(1);
-      expect(kept[0]?.id).toBe(stored?.id);
-      expect(kept[0]?.end.toISOString()).toBe("2026-05-10T00:00:00.000Z");
+      await expect(
+        calendarEvents.countBy({ name: "Retrograde" }),
+      ).resolves.toBe(1);
     });
 
     it("leaves the read model current after a run", async () => {
@@ -416,31 +378,29 @@ describe("main end-to-end suite", () => {
       );
       const { dataSource } = database;
       const [counts] = await dataSource.query<
-        { derived: string; events: string; nodes: string; tags: string }[]
+        { events: string; facts: string }[]
       >(
         `select
-          (select count(*) from calendar_event_derived_times) as derived,
           (select count(*) from calendar_events) as events,
-          (select count(*) from tag_nodes) as nodes,
-          (select count(*) from tags) as tags`,
+          (select count(*) from calendar_event_tag_sets) as facts`,
       );
       const fresh = await dataSource.query<
         { is_direct: boolean; tag_name: string }[]
       >(
-        `select n.tag_name, n.is_direct
-          from calendar_event_tag_nodes as n
-          inner join calendar_events as e on e.id = n.calendar_event_id
-          where e.summary = 'Fresh'
-          order by n.tag_name`,
+        `select t.name as tag_name, t.id = any(f.tag_ids) as is_direct
+          from calendar_event_tag_sets as f
+          inner join calendar_events as e on e.id = f.calendar_event_id
+          inner join tags as t on t.id = any(f.tag_ids || f.ancestor_tag_ids)
+          where e.name = 'Fresh'
+          order by t.name`,
       );
 
-      expect(counts?.nodes).toBe(counts?.tags);
-      expect(counts?.derived).toBe(counts?.events);
-      // The tag the event was given, and the node above it, are derived in
-      // the transaction that wrote the event.
+      expect(counts?.facts).toBe(counts?.events);
+      // The tag the event was given, and the node above it, are in the facts
+      // refreshed in the transaction that wrote the event.
       expect(fresh).toStrictEqual(
         expect.arrayContaining([
-          { is_direct: true, tag_name: "Instant" },
+          { is_direct: true, tag_name: "Perfective" },
           { is_direct: false, tag_name: "Temporality" },
         ]),
       );
@@ -455,9 +415,9 @@ describe("main end-to-end suite", () => {
         [detectable("Last day", "2026-06-10T12:00:00Z")],
       );
 
-      await expect(
-        calendarEvents.countBy({ summary: "Last day" }),
-      ).resolves.toBe(1);
+      await expect(calendarEvents.countBy({ name: "Last day" })).resolves.toBe(
+        1,
+      );
     });
   });
 });

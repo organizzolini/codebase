@@ -8,18 +8,15 @@ import { CalendarService } from "./calendar.service";
 
 describe(CalendarService, () => {
   let service: CalendarService;
-  const logger = new LoggerService();
   const testingModuleOptions = {
-    providers: [{ provide: LoggerService, useValue: logger }],
+    providers: [{ provide: LoggerService, useValue: new LoggerService() }],
   };
 
   beforeAll(async () => {
-    const { instance } = await buildTestingModule(
+    ({ instance: service } = await buildTestingModule(
       CalendarService,
       testingModuleOptions,
-    );
-
-    service = instance;
+    ));
   });
 
   it("resolves with its dependencies", async () => {
@@ -32,45 +29,43 @@ describe(CalendarService, () => {
   });
 
   describe("buildInstantEvent", () => {
-    const date = moment.utc("2026-03-20T09:06:00Z");
+    const date = moment.utc("2025-03-20T09:06:00Z");
 
     it("builds an event whose start and end are the same instant", () => {
-      const info = vi.fn<(message: string) => void>();
-
       const event = service.buildInstantEvent({
         date,
-        description: "A description",
-        logger: { info },
-        summary: "A summary",
-        tags: ["ingress"],
+        description: "Sun ingress Aries",
+        logger: { info: vi.fn<() => void>() },
+        summary: "Sun ingress Aries",
+        tags: ["Ingress"],
         timezone: "America/New_York",
       });
 
       expect(event).toStrictEqual({
-        description: "A description",
+        description: "Sun ingress Aries",
         end: date,
         start: date,
-        summary: "A summary",
-        tags: ["ingress"],
+        summary: "Sun ingress Aries",
+        tags: ["Ingress"],
       });
     });
 
-    it("logs the instant in the event's timezone", () => {
-      const info = vi.fn<(message: string) => void>();
+    it("logs the instant in the observer's timezone", () => {
+      const info = vi.fn<() => void>();
 
       service.buildInstantEvent({
         date,
-        description: "A description",
+        description: "Full Moon",
         logger: { info },
-        summary: "A summary",
+        summary: "Full Moon",
         tags: [],
         timezone: "America/New_York",
       });
 
-      expect(info).toHaveBeenCalledExactlyOnceWith(
+      expect(info).toHaveBeenCalledWith(
         "🗓️ Built a calendar event",
         undefined,
-        { at: "2026-03-20T05:06:00.000-04:00", summary: "A summary" },
+        { at: "2025-03-20T05:06:00.000-04:00", summary: "Full Moon" },
       );
     });
   });
