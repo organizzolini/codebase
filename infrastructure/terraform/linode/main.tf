@@ -181,15 +181,3 @@ module "postgres_backups" {
   label  = var.postgres_backups_bucket_label
   region = var.region
 }
-
-# They were resources of this root before moving into the module, and the moves
-# keep Terraform from planning a destroy of the bucket that holds the backups.
-moved {
-  from = linode_object_storage_bucket.organizzolini_postgres_backups
-  to   = module.postgres_backups.linode_object_storage_bucket.backups
-}
-
-moved {
-  from = linode_object_storage_key.organizzolini_postgres_backups
-  to   = module.postgres_backups.linode_object_storage_key.backups
-}

@@ -80,8 +80,8 @@ the Argo CD application tree, stays in the root `infrastructure` project.
 inline; `infrastructure/terraform/postgres-backups-bucket` and
 `postgres-backups-secret` are the Terraform modules the `linode` and
 `organizzolini` roots instantiate for the backups bucket, its key, and the
-`postgres-backups` Secret. Their resource addresses moved from those roots, so
-the roots keep `moved` blocks; never drop one.
+`postgres-backups` Secret. The bucket, key, and Secret are new, created through
+the modules, so the roots carry no `moved` blocks.
 
 ## Rules this package holds
 
