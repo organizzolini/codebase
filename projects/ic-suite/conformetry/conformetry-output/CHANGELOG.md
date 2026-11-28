@@ -1,3 +1,10 @@
+## 0.0.101 (2026-11-28)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-languages to 0.0.101
+- Updated conformetry-core to 0.0.100
+
 ## 0.0.100 (2026-11-26)
 
 ### 💅 Refactors
