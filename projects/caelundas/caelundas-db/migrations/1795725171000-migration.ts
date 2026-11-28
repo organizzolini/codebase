@@ -1,10 +1,8 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
- * Creates and drops the whole caelundas schema: the tables with their generated local-day and
- * local-hour columns, the seeded catalogs and expression trees, the dimensions, groups and
- * filters the facts hang from, the tag edges and their trees view, and the tag sets view, generated from the entities,
- * and sets the caelundas role's default `search_path` to its schema, which PgBouncer would otherwise drop from the startup parameters.
+ * Creates and drops the whole caelundas schema (tables, seeded catalogs, facts, tag edges and
+ * views) and sets the role's default `search_path`, which PgBouncer drops from the startup parameters.
  */
 export class Migration1795725171000 implements MigrationInterface {
   name = "Migration1795725171000";

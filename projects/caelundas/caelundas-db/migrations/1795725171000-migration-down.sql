@@ -2,7 +2,7 @@ set local lock_timeout = '10s';
 
 set local statement_timeout = '5min';
 
-ALTER ROLE caelundas_username RESET search_path;
+alter role caelundas_username reset search_path;
 
 drop function window_events(timestamptz, timestamptz);
 
