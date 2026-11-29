@@ -120,7 +120,6 @@ updates:
   # folder. One ecosystem covers them all, so a new module needs no entry.
   - package-ecosystem: terraform
     directories:
-      - /infrastructure/terraform
       - /infrastructure/terraform/*
       - /projects/*/*/infrastructure/terraform/*
     schedule:

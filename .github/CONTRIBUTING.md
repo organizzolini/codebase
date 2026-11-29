@@ -593,21 +593,20 @@ Each project ships a `.env.default` template with safe placeholder values. The i
 
 ### Root (`.env.default`)
 
-| Variable                                     | Purpose                                                             |
-| -------------------------------------------- | ------------------------------------------------------------------- |
-| `GH_TOKEN` / `GITHUB_TOKEN`                  | GitHub token for `gh`, release automation, and agent sessions       |
-| `CODEBASE_ENVIRONMENT`                       | Environment: `local`, `devcontainer-local`, or `devcontainer-cloud` |
-| `LOCAL_WORKSPACE_FOLDER`                     | Workspace path, appended by setup for `docker-compose` mounts       |
-| `OLLAMA_HOST`                                | Ollama server URL (default: `http://localhost:11434`)               |
-| `SEARXNG_HOST`                               | SearxNG server URL (default: `http://localhost:8889`)               |
-| `POSTGRES_HOST` / `POSTGRES_PORT`            | Local PostgreSQL connection target (`localhost`, `5432`)            |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD`        | Local PostgreSQL credentials (`postgres` / `postgres`)              |
-| `POSTGRES_DB`                                | Local PostgreSQL database name (`postgres`)                         |
-| `GEMINI_API_KEY`                             | Gemini key used by OpenWiki documentation generation                |
-| `OPENWIKI_PROVIDER` / `OPENWIKI_MODEL`       | OpenWiki model selection                                            |
-| `OPENWIKI_TELEMETRY_DISABLED`                | Opts OpenWiki out of telemetry                                      |
-| `TF_VAR_linode_token`                        | Linode API token for Terraform provisioning                         |
-| `TF_VAR_linode_kubernetes_engine_cluster_id` | Linode Kubernetes Engine cluster ID for deployments                 |
+| Variable                               | Purpose                                                             |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| `GH_TOKEN` / `GITHUB_TOKEN`            | GitHub token for `gh`, release automation, and agent sessions       |
+| `CODEBASE_ENVIRONMENT`                 | Environment: `local`, `devcontainer-local`, or `devcontainer-cloud` |
+| `LOCAL_WORKSPACE_FOLDER`               | Workspace path, appended by setup for `docker-compose` mounts       |
+| `OLLAMA_HOST`                          | Ollama server URL (default: `http://localhost:11434`)               |
+| `SEARXNG_HOST`                         | SearxNG server URL (default: `http://localhost:8889`)               |
+| `POSTGRES_HOST` / `POSTGRES_PORT`      | Local PostgreSQL connection target (`localhost`, `5432`)            |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD`  | Local PostgreSQL credentials (`postgres` / `postgres`)              |
+| `POSTGRES_DB`                          | Local PostgreSQL database name (`postgres`)                         |
+| `GEMINI_API_KEY`                       | Gemini key used by OpenWiki documentation generation                |
+| `OPENWIKI_PROVIDER` / `OPENWIKI_MODEL` | OpenWiki model selection                                            |
+| `OPENWIKI_TELEMETRY_DISABLED`          | Opts OpenWiki out of telemetry                                      |
+| `TF_VAR_linode_token`                  | Linode API token for Terraform provisioning                         |
 
 ### caelundas-cli (`projects/caelundas/caelundas-cli/.env.default`)
 
