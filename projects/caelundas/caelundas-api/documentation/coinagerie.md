@@ -70,6 +70,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.
 - **rotation**: The turning of the night sky around the pole, at Earth's rotation rate.
 - **scorpius**: A constellation used as a fixture in the night-sky input tests.
+- **sdl**:
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.
 - **slugify**:

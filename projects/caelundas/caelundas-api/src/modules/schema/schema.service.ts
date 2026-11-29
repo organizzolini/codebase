@@ -4,6 +4,7 @@ import { Injectable } from "@nestjs/common";
 import { MODULE_METADATA } from "@nestjs/common/constants";
 import { NestFactory } from "@nestjs/core";
 import {
+  GRAPHQL_SDL_FILE_HEADER,
   GraphQLSchemaBuilderModule,
   GraphQLSchemaFactory,
 } from "@nestjs/graphql";
@@ -103,7 +104,7 @@ export class SchemaService {
 
   /**
    * Prints the schema the root module's resolvers define, the one the API
-   * serves, ending in a newline.
+   * serves, in the form NestJS writes it: its header, then the schema.
    */
   public async print(root: ModuleReference): Promise<string> {
     const application = await NestFactory.createApplicationContext(
@@ -116,7 +117,7 @@ export class SchemaService {
         .get(GraphQLSchemaFactory)
         .create(this.findResolvers(root));
 
-      return `${PRINT_SCHEMA(schema)}\n`;
+      return GRAPHQL_SDL_FILE_HEADER + PRINT_SCHEMA(schema);
     } finally {
       await application.close();
     }

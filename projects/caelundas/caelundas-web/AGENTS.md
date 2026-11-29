@@ -57,7 +57,7 @@ nx run caelundas-web:codegen:check    # Fail when a committed file is stale
 nx run caelundas-web:codegen-watch    # Regenerate on change
 ```
 
-The schema is the committed `caelundas-api/src/caelundas-api-schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:schema:write`.
+The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:schema:write`.
 
 `src/components/calendar-display/events-calendar/components/events-api/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the

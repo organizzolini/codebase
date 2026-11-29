@@ -40,7 +40,7 @@ The browser calls the API directly, so the API must allow this app's origin.
 
 `src/graphql/generated/` is committed output of GraphQL Code Generator, from
 the documents in `src/graphql/operations/` and the committed schema
-`caelundas-api/src/caelundas-api-schema.gql`. Neither generating nor building
+`caelundas-api/src/schema.gql`. Neither generating nor building
 needs the API running. After changing the API's resolvers or types, regenerate
 the schema with `nx run caelundas-api:schema:write`.
 

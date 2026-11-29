@@ -121,7 +121,7 @@ describe(SchemaService, () => {
   });
 
   describe("print", () => {
-    it("prints the queries the resolvers define, ending in a newline", async () => {
+    it("prints the queries the resolvers define under NestJS's header", async () => {
       expect.hasAssertions();
 
       const { InnerModule, OuterModule } = createFixtures();
@@ -133,7 +133,7 @@ describe(SchemaService, () => {
 
       expect(schema).toContain("first: Boolean!");
       expect(schema).toContain("second: Boolean!");
-      expect(schema.endsWith("}\n")).toBe(true);
+      expect(schema.startsWith("# ----")).toBe(true);
     });
   });
 

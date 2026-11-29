@@ -43,7 +43,7 @@
       "inputs": [
         "{projectRoot}/configuration/codegen.ts",
         "{projectRoot}/src/graphql/operations/**/*.graphql",
-        "{workspaceRoot}/projects/caelundas/caelundas-api/src/caelundas-api-schema.gql"
+        "{workspaceRoot}/projects/caelundas/caelundas-api/src/schema.gql"
       ],
       "options": {
         "command": "pnpm run codegen",

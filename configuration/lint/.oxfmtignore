@@ -11,7 +11,7 @@
 **/.terraform/**
 **/build
 # The API schema GraphQL prints, which a snapshot test compares byte for byte.
-**/caelundas-api-schema.gql
+**/schema.gql
 **/coverage
 **/dist
 **/helm/**/templates/**
