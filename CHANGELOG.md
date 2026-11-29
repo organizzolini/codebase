@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.18.2](https://github.com/organizzolini/codebase/compare/v6.18.1...v6.18.2) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **caelundas,configuration:** 🐛 read the API schema web codegen needs from a committed file ([#2697](https://github.com/organizzolini/codebase/issues/2697)) ([e5637fc](https://github.com/organizzolini/codebase/commit/e5637fcdc2e8d3abe8d79b041c2e64888b0ef1d3)), closes [#2696](https://github.com/organizzolini/codebase/issues/2696)
+
 ## [6.18.1](https://github.com/organizzolini/codebase/compare/v6.18.0...v6.18.1) (2026-11-29)
 
 ### 🐛 Bug Fixes

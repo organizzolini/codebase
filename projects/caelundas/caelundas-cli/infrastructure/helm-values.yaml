@@ -5,12 +5,12 @@ chart: kubernetes-job
 image:
   repository: ghcr.io/organizzolini/caelundas-cli
   # The release commit fills the tag with the codebase release version.
-  tag: 6.18.1
+  tag: 6.18.2
 
 priorityClassName: batch-low
 
 # The image runs `node`; the entry file and the CLI's ingestion subcommand follow.
-args: [main.js, caelundas]
+args: [ main.js, caelundas ]
 
 # The ingestion workflow passes the environment text with `--set-file envFile=...`. It appears where the CLI's
 # ConfigModule reads its dotenv file (configuration/.env under the working directory, /app), and the CLI's own
