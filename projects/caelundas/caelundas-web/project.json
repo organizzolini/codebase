@@ -56,7 +56,6 @@
     },
     "codegen-watch": {
       "continuous": true,
-      "dependsOn": ["caelundas-api:await-health", "caelundas-api:start"],
       "description": "Regenerate GraphQL artifacts when schema or operations change",
       "executor": "nx:run-commands",
       "options": {
