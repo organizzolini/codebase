@@ -167,7 +167,7 @@ The `openrouter`, `github`, `linode`, and `organizzolini` roots became one `orga
 
 A person does this **before the pull request merges**: Continuous Deployment applies on any change under `infrastructure/terraform`, and against a state that holds only the cluster it would plan every other resource as a create, including a second set of keys. Never re-import instead: the `nx_cache_*` keys' secrets exist only in the old state.
 
-Work in an empty directory outside the repository, keep every file there until the last step, and run nothing else that applies Terraform meanwhile. The original `*.tfstate` objects stay untouched in the original bucket, so rolling back is restoring the four `TERRAFORM_STATE_*` secrets.
+Run every Terraform command below with the version CI pins (`terraform_version` in `.github/actions/setup-codebase/action.yml`, currently 1.17.2): the state file records the version that last wrote it, and an older Terraform cannot read a newer state. Work in an empty directory outside the repository, keep every file there until the last step, and run nothing else that applies Terraform meanwhile. The original `*.tfstate` objects stay untouched in the original bucket, so rolling back is restoring the four `TERRAFORM_STATE_*` secrets.
 
 1. **Back up** the four states with the old key (the one the `TERRAFORM_STATE_*` secrets hold now):
 
