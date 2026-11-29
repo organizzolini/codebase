@@ -72,7 +72,7 @@ describe("caelundas api schema utilities suite", () => {
         createFixtures();
 
       @Module({
-        imports: [InnerModule, { module: InnerModule }, OuterModule],
+        imports: [{ module: InnerModule }, InnerModule, OuterModule],
       })
       class RootModule {}
 
@@ -80,6 +80,19 @@ describe("caelundas api schema utilities suite", () => {
         SecondResolver,
         FirstResolver,
       ]);
+    });
+
+    it("follows the imports a dynamic module lists itself", () => {
+      expect.hasAssertions();
+
+      const { FirstResolver, OuterModule } = createFixtures();
+
+      @Module({})
+      class HostModule {}
+
+      expect(
+        findResolvers({ imports: [OuterModule], module: HostModule }),
+      ).toStrictEqual([FirstResolver]);
     });
 
     it("skips an import that holds no module", () => {
