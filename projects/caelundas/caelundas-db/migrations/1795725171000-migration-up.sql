@@ -1,6 +1,6 @@
-SET lock_timeout = '10s';
+SET LOCAL lock_timeout = '10s';
 
-SET statement_timeout = '5min';
+SET LOCAL statement_timeout = '5min';
 
 CREATE TABLE "tags" ("id" uuid NOT NULL DEFAULT uuidv7(), "created_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "created_by" uuid, "updated_at" TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT now(), "updated_by" uuid, "icon" text, "is_default_group" boolean NOT NULL DEFAULT true, "is_filterable" boolean NOT NULL DEFAULT true, "is_groupable" boolean NOT NULL DEFAULT true, "is_selectable" boolean NOT NULL DEFAULT true, "is_sortable" boolean NOT NULL DEFAULT true, "name" text NOT NULL, "note" text, "rank" smallint NOT NULL DEFAULT '0', "slug" text NOT NULL, CONSTRAINT "PK_e7dc17249a1148a1970748eda99" PRIMARY KEY ("id")); COMMENT ON COLUMN "tags"."id" IS 'Primary key, a uuidv7 the database assigns on insert'; COMMENT ON COLUMN "tags"."created_at" IS 'Timestamp when the record was created'; COMMENT ON COLUMN "tags"."created_by" IS 'Identifier of the user or process that created the record'; COMMENT ON COLUMN "tags"."updated_at" IS 'Timestamp when the record was last updated'; COMMENT ON COLUMN "tags"."updated_by" IS 'Identifier of the user or process that last updated the record';
 
@@ -353,3 +353,5 @@ CREATE INDEX "calendar_event_tag_sets_tag_ids" ON "calendar_event_tag_sets" USIN
 CREATE UNIQUE INDEX "calendar_event_tag_sets_calendar_event_id" ON "calendar_event_tag_sets"  ("calendar_event_id");
 
 CREATE FUNCTION "window_events"(p_start timestamptz, p_end timestamptz) RETURNS TABLE (calendar_event_id uuid, "name" text, note text, timezone text, "start" timestamptz, "end" timestamptz, "day" date, end_local_day date, "hour" smallint, duration_minutes integer, tag_ids uuid[], ancestor_tag_ids uuid[]) LANGUAGE plpgsql STABLE PARALLEL SAFE ROWS 1500 AS $$ #variable_conflict use_column BEGIN RETURN QUERY SELECT c.id, c."name", c.note, c.timezone, c."start", c."end", c.start_local_day, c.end_local_day, c.start_local_hour, floor(extract(epoch from c."end" - c."start") / 60)::integer, s.tag_ids, s.ancestor_tag_ids FROM calendar_events c JOIN calendar_event_tag_sets s ON s.calendar_event_id = c.id WHERE c."start" < p_end AND c."end" >= p_start; END $$;
+
+ALTER ROLE caelundas_username SET search_path TO caelundas;

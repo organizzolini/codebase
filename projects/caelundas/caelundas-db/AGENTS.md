@@ -7,6 +7,12 @@
   `src/modules/database/data-source.constants.ts`.
 - Keep project migrations under `migrations/`; the runtime never runs or
   synchronizes them.
+- **Exception:** `DatabaseModule` applies the pending migrations at start, under
+  an advisory lock, reading the `CAELUNDAS_DATABASE_MIGRATIONS` glob, so every
+  migration must stay a file an image can build.
+  Migrations must stay expand-only, since old pods run while the first new
+  pod migrates. The squash re-timestamped the schema, so reset a local database
+  that applied the earlier migrations with `nx run persistence:postgres:recreate`.
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
@@ -132,7 +138,7 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   roots its closure-table expression tree (no owner column, a `metric` node reads another metric
   through `metric_id`), and which facts column or aggregate a measure uses lives in the API's
   registry keyed by `slug`.
-- **One migration, `1795725171000`, creates the whole schema,** the functions, the triggers, the tag trees and tag sets views and the seed included. Nothing is
+- **One migration, `1795725171000`, creates the whole schema,** the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. Nothing is
   deployed yet, so a schema change regenerates it: empty the migrations, run
   `nx run caelundas-db:migration:generate` against an empty local Postgres
   (schema-unqualified), then apply the hand edits the README lists. Never edit the

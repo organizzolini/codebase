@@ -5,7 +5,7 @@
 Caelundas computes planetary positions minute by minute over a date range,
 detects the astronomical events in them — aspects, phases, eclipses,
 retrogrades, ingresses, solstices, twilights — and stores them in Postgres,
-where the web calendar reads them.
+where the API and web app read them.
 
 ## Quick Start
 
@@ -16,8 +16,8 @@ nx run caelundas-cli:download-ephemeris
 # 2. Configure your observer location, date range and database
 cp projects/caelundas/caelundas-cli/.env.default projects/caelundas/caelundas-cli/.env
 
-# 3. Start the local Postgres (docker compose) and create the schema
-nx run caelundas-db:migration:run
+# 3. Start the local Postgres (docker compose); the CLI migrates it when it starts
+nx run caelundas-db:migration:run   # optional: the same, by hand
 
 # 4. Detect the events and store them
 nx run caelundas-cli:start
@@ -28,7 +28,8 @@ nx run caelundas-cli:start:night-sky --stars hygdata_v41.csv \
   --constellations constellations.json --lines constellations.lines.json
 ```
 
-The result lands in the `calendar_events` table.
+The result lands in the `calendar_events` table. The CLI writes nothing to disk
+besides the downloaded ephemeris files.
 
 ## Configuration
 
@@ -350,8 +351,8 @@ An event is unique on `(name, start, end, latitude, longitude)`:
   does not.
 - An overlapping range updates the overlap and adds only the new events.
 - A run for a second location adds rows of its own.
-- An event spanning a range edge, like a retrograde, is included in that
-  range's files.
+- An event spanning a range edge, like a retrograde, is stored once, by the
+  run whose range holds its start.
 
 An event's tags live in two more tables rather than a column:
 
@@ -413,8 +414,8 @@ DO UPDATE`, so re-running an ingest never duplicates it. Rows go in batches
 sized by their columns to stay under Postgres's 65,535 bind parameters per
 statement. The entities, the one migration, and the read model come from the
 `caelundas-db` library: apply the migration with
-`nx run caelundas-db:migration:run` before the first run (`migration:generate`
-creates the next one). Every run ends by refreshing the read model
+`nx run caelundas-db:migration:run` or let the first run apply it when it starts
+(`migration:generate` creates the next one). Every run ends by refreshing the read model
 (`calendar_event_tag_sets`, then the `filters` and `calendar_event_facts` the
 API queries) with `CaelundasDatabaseService.refreshMetrics`, in the
 same transaction that wrote the events, so a failed refresh stores nothing and
@@ -475,6 +476,21 @@ v4.1, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), David
 Nash and the HYG contributors; the stored catalog is a derived work under the same license. The constellations and figures are
 [d3-celestial](https://github.com/ofrohn/d3-celestial)'s, BSD-3-Clause, Olaf
 Frohn, after the IAU's constellation charts.
+
+## Image
+
+```bash
+IMAGE_TAG=local nx run caelundas-cli:docker:build   # loads the image into the local Docker
+IMAGE_TAG=1.2.3 nx run caelundas-cli:docker:push    # one docker compose build --push
+```
+
+The image is `ghcr.io/organizzolini/caelundas-cli:<IMAGE_TAG>` for `linux/amd64`, built from the workspace root with the shared [application/Dockerfile](../../../infrastructure/docker/application/Dockerfile), through this project's own [docker-compose.yml](infrastructure/docker-compose.yml), which the shared `docker` target in `nx.json` runs. Its Helm values live beside it in [helm-values.yaml](infrastructure/helm-values.yaml), layered over the shared chart's base values. It runs as UID 10001 under `tini` as `node main.js`, which takes the `caelundas` subcommand as its argument (the Job's `args`), the way `nx run caelundas-cli:start` does, reading the environment and writing events to Postgres. It writes nothing to disk, so it runs with a read-only root filesystem. The CLI applies the pending `caelundas-db` migrations when it starts, under a Postgres advisory lock, so a fresh database needs nothing first and a restart applies nothing. The Swiss Ephemeris files are baked in at build time, so a run never downloads them. The image declares no `HEALTHCHECK`: an ingestion Job runs to completion and serves nothing. Set `IMAGE_CA_BUNDLE` to a PEM file to trust a TLS-inspecting proxy during the build.
+
+On the cluster, the `caelundas-cli` workflow runs the image as one Job. Its one input is the dotenv text this CLI reads from `configuration/.env` (pre-filled with the Environment section of [.env.default](configuration/.env.default)); the chart mounts it there and the CLI validates every line. The ConfigMap that carries it is not for secrets, and the Actions string box is a single line, so for several lines run `gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"`. Split a long range into several runs.
+
+Size: 310 MB (310,239,522 bytes; 68 MB compressed) on `gcr.io/distroless/nodejs26-debian13`, down from 506 MB on `node:26.13.1-trixie-slim` and 2.12 GB before the pruning. The build stage bundles the ingest and the ephemeris download with rolldown (`nx run caelundas-cli:bundle`, to `dist/<project>` at the workspace root), one file per module at its source path so the migrations stay files, and the image ships only that output, `tini` and no shell, the ephemeris files, and a `node_modules` of the production packages it imports, `sweph` included and cut to its compiled binding, with no source maps, declarations, or documentation: no transpiler, TypeScript, or test tooling. See [container-images.md](../../../infrastructure/documentation/container-images.md) for where the bytes are.
+
+Measured against a local Postgres 18 with the Job's limits (`--memory 1536m --cpus 1`), one year (`START_DATE=2026-01-01`, `END_DATE=2026-12-31`) stored 50,492 events in 45 minutes and peaked at about 802 MiB, sampled once a second with `docker stats`, well under the Job's 1.5 GiB limit. Node's default heap under that limit is about 760 MB, which the run overran after storing the events, so the image sets `NODE_OPTIONS=--max-old-space-size=1024`.
 
 ## Structure
 

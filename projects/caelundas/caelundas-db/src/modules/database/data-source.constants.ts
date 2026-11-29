@@ -1,8 +1,8 @@
 import "reflect-metadata";
 
-import { createDataSource } from "@codebase/persistence";
+import path from "node:path";
 
-import { Migration1795725171000 } from "../../../migrations/1795725171000-migration";
+import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
 import { CalendarEventTag } from "./modules/calendar-events/calendar-event-tag.entity";
@@ -44,10 +44,14 @@ export const DATABASE_ENTITIES = [
   TagTree,
 ] as const;
 
-/** All migrations in order, for tests; the runtime runs none. */
-export const CAELUNDAS_DATABASE_MIGRATIONS = [Migration1795725171000] as const;
+// TypeScript in the source tree, JavaScript where a build writes them.
+/** The migrations folder's files. */
+export const CAELUNDAS_DATABASE_MIGRATIONS = [
+  path.join(import.meta.dirname, "../../../migrations/*-migration.{js,ts}"),
+] as const;
 
-/** TypeORM CLI data source; reads only `CAELUNDAS_POSTGRES_*`, never syncs. */
+// Run from this folder; reads only `CAELUNDAS_POSTGRES_*` and never syncs.
+/** TypeORM CLI data source. */
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],
   migrations: ["migrations/*.ts"],
