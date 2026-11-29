@@ -64,6 +64,40 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "pull": {
+      "cache": false,
+      "configurations": {
+        "production": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-pull --project lexico --environment production {args}"
+        },
+        "staging": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-pull --project lexico --environment staging {args}"
+        }
+      },
+      "defaultConfiguration": "production",
+      "description": "Pull lexico data from its cluster database (production by default, or staging) into the local database, over a kubectl port-forward that closes afterwards. Merges by default (inserts new rows, updates changed ones, deletes nothing); pass --mode replace to drop and recreate the tables, and --dry-run to preview. Needs kubectl pointed at the cluster",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
+    "push": {
+      "cache": false,
+      "configurations": {
+        "production": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-push --project lexico --environment production {args}"
+        },
+        "staging": {
+          "command": "SWC_NODE_PROJECT=../../../projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/persistence/src/persistence.main.ts postgresql-push --project lexico --environment staging {args}"
+        }
+      },
+      "defaultConfiguration": "production",
+      "description": "Push the local lexico data to its cluster database (production by default, or staging), over a kubectl port-forward that closes afterwards. Merges by default (inserts new rows, updates changed ones, deletes nothing); pass --mode replace to drop and recreate the tables, and --dry-run to preview. Needs kubectl pointed at the cluster",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}"
+      }
+    },
     "spell-check": {},
     "sqlfluff-format": {},
     "sqlfluff-lint": {},
