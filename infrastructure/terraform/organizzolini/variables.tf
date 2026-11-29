@@ -49,8 +49,3 @@ variable "repository" {
   type        = string
   default     = "codebase"
 }
-
-variable "state_bucket" {
-  description = "Bucket that holds the linode root's state, read for its outputs."
-  type        = string
-}
