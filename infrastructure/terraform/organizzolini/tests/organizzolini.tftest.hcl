@@ -165,6 +165,15 @@ run "the_cluster_is_in_newark" {
   }
 }
 
+run "the_default_project_exists_for_the_root_app" {
+  command = plan
+
+  assert {
+    condition     = yamldecode(helm_release.root_application.values[0]).projects.default.namespace == "argocd" && yamldecode(helm_release.root_application.values[0]).applications.root.project == "default"
+    error_message = "Core mode has no server to create the default project, so the root release must declare it."
+  }
+}
+
 run "publishes_the_cluster_kubeconfig_as_KUBECONFIG_and_as_the_output" {
   command = plan
 
