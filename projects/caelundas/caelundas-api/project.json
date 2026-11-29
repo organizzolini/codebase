@@ -48,6 +48,23 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "schema": {
+      "configurations": {
+        "check": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/caelundas-api-schema.main.ts --output src/caelundas-api-schema.gql --check"
+        },
+        "write": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/caelundas-api-schema.main.ts --output src/caelundas-api-schema.gql"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Check or write src/caelundas-api-schema.gql, the GraphQL schema the resolvers define, which caelundas-web codegen reads. It needs no database or running API",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{projectRoot}/src/caelundas-api-schema.gql"]
+    },
     "spell-check": {},
     "start": {
       "continuous": true,
