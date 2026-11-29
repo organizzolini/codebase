@@ -27,6 +27,7 @@ import { CorsModule } from "./modules/cors/cors.module";
       autoSchemaFile: GRAPHQL_SCHEMA_FILE,
       driver: ApolloDriver,
       playground: false,
+      sortSchema: true,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
     }),
     CorsModule,
