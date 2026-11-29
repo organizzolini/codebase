@@ -1,17 +1,15 @@
-# Temporary: forgets what the Caelundas modules created in the old cluster, without destroying
-# it. The follow-up pull request reverts this commit.
-removed {
-  from = module.caelundas_namespace
+# Each Caelundas project owns its Terraform: the api the namespace, the database
+# the role's password and Secrets. This file only instantiates them, in order,
+# after the cluster.
+module "caelundas_namespace" {
+  source = "../../../projects/caelundas/caelundas-api/infrastructure/terraform/namespace"
 
-  lifecycle {
-    destroy = false
-  }
+  depends_on = [terraform_data.cluster_ready]
 }
 
-removed {
-  from = module.caelundas_database
+module "caelundas_database" {
+  source = "../../../projects/caelundas/caelundas-db/infrastructure/terraform/database"
 
-  lifecycle {
-    destroy = false
-  }
+  namespace          = module.caelundas_namespace.name
+  platform_namespace = kubernetes_namespace_v1.organizzolini.metadata[0].name
 }
