@@ -23,6 +23,17 @@ resource "helm_release" "root_application" {
   timeout    = 600
 
   values = [yamlencode({
+    # Argo CD's API server creates the `default` project, and core mode runs no server, so
+    # nothing else would: an Application in a missing project never syncs.
+    projects = {
+      default = {
+        namespace                = "argocd"
+        description              = "The default project, with the permissive spec Argo CD gives it."
+        sourceRepos              = ["*"]
+        destinations             = [{ namespace = "*", server = "*" }]
+        clusterResourceWhitelist = [{ group = "*", kind = "*" }]
+      }
+    }
     applications = {
       root = {
         namespace = "argocd"
