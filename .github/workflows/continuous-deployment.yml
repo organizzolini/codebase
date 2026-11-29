@@ -276,6 +276,13 @@ jobs:
           env.RELEASE_SUPERSEDED != 'true'
         run: pnpm exec nx affected --target=erd --configuration=write
 
+      - name: 🧬 Print GraphQL Schemas
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.target.id == 'push-releases' &&
+          env.RELEASE_SUPERSEDED != 'true'
+        run: pnpm exec nx affected --target=schema --configuration=write
+
       - name: 🔗 Synchronize
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
