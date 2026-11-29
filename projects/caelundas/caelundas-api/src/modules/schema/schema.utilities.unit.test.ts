@@ -25,13 +25,13 @@ vi.mock("@codebase/observability", () => ({
   },
 }));
 
-// Mocked so that bootstrapping never reaches the real command, which extends a
-// `nest-commander` class this suite has replaced.
-vi.mock("./modules/schema/schema.module", () => ({
+// Mocked so the real command, which extends a `nest-commander` class this suite
+// has replaced, is never loaded.
+vi.mock("./schema.module", () => ({
   SchemaModule: function SchemaModule() {},
 }));
 
-describe("schema command line bootstrap", () => {
+describe("runSchemaCommand", () => {
   const originalExitCode = process.exitCode;
 
   beforeEach(() => {
@@ -39,7 +39,6 @@ describe("schema command line bootstrap", () => {
     loggerServiceMock.setContext.mockClear();
     loggerServiceMock.error.mockClear();
     process.exitCode = undefined;
-    vi.resetModules();
   });
 
   afterEach(() => {
@@ -49,7 +48,8 @@ describe("schema command line bootstrap", () => {
   it("runs the command factory over the schema module with a configured logger", async () => {
     expect.hasAssertions();
 
-    await import("./caelundas-api-schema.main");
+    const { runSchemaCommand } = await import("./schema.utilities");
+    await runSchemaCommand();
 
     expect(loggerServiceMock.setContext).toHaveBeenCalledWith("CommandFactory");
     expect(run).toHaveBeenCalledTimes(1);
@@ -61,7 +61,8 @@ describe("schema command line bootstrap", () => {
   it("exits non-zero and logs when the command throws", async () => {
     expect.hasAssertions();
 
-    await import("./caelundas-api-schema.main");
+    const { runSchemaCommand } = await import("./schema.utilities");
+    await runSchemaCommand();
 
     const serviceErrorHandler = run.mock.calls[0]?.[1].serviceErrorHandler;
 

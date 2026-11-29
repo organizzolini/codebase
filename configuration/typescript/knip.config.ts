@@ -194,7 +194,7 @@ const config: KnipConfig = {
     // caelundas-api: NestJS GraphQL API
     "projects/caelundas/caelundas-api": {
       // The `schema` target runs this by path from project.json, never by import.
-      entry: ["src/caelundas-api-schema.main.ts"],
+      entry: ["src/modules/schema/schema.utilities.ts"],
       ignoreDependencies: [
         // Apollo 5's Express integration, which @nestjs/apollo resolves by
         // name at startup; without it GraphQLModule refuses to boot.

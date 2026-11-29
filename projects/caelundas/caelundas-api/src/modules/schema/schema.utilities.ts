@@ -3,10 +3,13 @@ import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { SchemaModule } from "./modules/schema/schema.module";
+import { SchemaModule } from "./schema.module";
 
-/** Bootstraps the command line that prints the API's GraphQL schema. */
-async function main(): Promise<void> {
+/**
+ * Runs the `schema` command over the process arguments, for the Nx `schema`
+ * target to call. It is not the API's entry point: that is `main.ts`.
+ */
+export async function runSchemaCommand(): Promise<void> {
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
@@ -21,5 +24,3 @@ async function main(): Promise<void> {
     },
   });
 }
-
-void main();
