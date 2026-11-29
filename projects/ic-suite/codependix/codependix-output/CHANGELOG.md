@@ -1,3 +1,14 @@
+## 0.0.101 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-nestjs-modules to 0.0.99
+- Updated codependix-configuration to 0.0.101
+- Updated codependix-file-imports to 0.0.99
+- Updated codependix-nx-projects to 0.0.100
+- Updated codependix-boundaries to 0.0.101
+- Updated codependix-core to 0.0.99
+
 ## 0.0.100 (2026-11-28)
 
 ### 🧱 Updated Dependencies

@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.17.0](https://github.com/organizzolini/codebase/compare/v6.16.0...v6.17.0) (2026-11-29)
+
+### ✨ Features
+
+* **infrastructure:** ✨ deploy the organizzolini cluster ([#2611](https://github.com/organizzolini/codebase/issues/2611)) ([92e64e9](https://github.com/organizzolini/codebase/commit/92e64e992514d0295264c60829891824bb25afd6)), closes [#2609](https://github.com/organizzolini/codebase/issues/2609) [#2610](https://github.com/organizzolini/codebase/issues/2610) [#2572](https://github.com/organizzolini/codebase/issues/2572) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+
 ## [6.16.0](https://github.com/organizzolini/codebase/compare/v6.15.7...v6.16.0) (2026-11-28)
 
 ### ✨ Features
