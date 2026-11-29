@@ -1,3 +1,7 @@
+## 0.0.41 (2026-11-29)
+
+This was a version bump only for coinagerie-languages to align it with other projects, there were no code changes.
+
 ## 0.0.40 (2026-11-29)
 
 This was a version bump only for coinagerie-languages to align it with other projects, there were no code changes.

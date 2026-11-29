@@ -81,14 +81,14 @@ The application pull request (#2609) is stacked on the platform one (#2611), and
 
 1. Merge the platform pull request. Confirm the Continuous Deployment `Infrastructure` leg applied, then that every Argo CD `Application` is `Synced` and `Healthy` (the command above).
 2. Change the application pull request's base to `main`. GitHub does it when the platform branch is deleted on merge. Merge `main` into it: that is clean while the platform branch's last head is an ancestor of the application branch's head.
-3. Merge the application pull request, then make its three GHCR packages public.
+3. Merge the application pull request.
 
 Owner prerequisites, all in one place:
 
 - **Actions secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_ZONE_ID` (secrets, not variables).
 - **`LINODE_TOKEN`**: Object Storage and Kubernetes read and write.
 - **`GH_TOKEN`**: able to write Actions secrets.
-- **GHCR visibility**: after the application pull request's first push, set `caelundas-api`, `caelundas-web`, and `caelundas-cli` to public in the package settings. No API does it, and until it is done the pods stay in `ImagePullBackOff` while Continuous Deployment reports success.
+- **`GHCR_PULL_TOKEN`**: a classic personal access token with only `read:packages`, owned by the login in `ghcr_pull_username` (default `JimmyPaolini`), who must be able to read the three Caelundas packages. The images stay private: Terraform turns the token into the `ghcr-pull` Secret in the `caelundas` namespace and attaches it to that namespace's default service account, so every pod pulls with it. GHCR takes only classic tokens for this. Plans fail on an empty token.
 
 ### Run Local Services
 

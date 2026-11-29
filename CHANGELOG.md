@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.18.0](https://github.com/organizzolini/codebase/compare/v6.17.5...v6.18.0) (2026-11-29)
+
+### ✨ Features
+
+* **caelundas,infrastructure:** ✨ pull the private images with a registry token ([#2693](https://github.com/organizzolini/codebase/issues/2693)) ([3fe138d](https://github.com/organizzolini/codebase/commit/3fe138df5ef28e2aa7b15d784891ca9fd81a39cd)), closes [#2692](https://github.com/organizzolini/codebase/issues/2692) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+* **deployments,caelundas:** ✨ deploy caelundas to the organizzolini cluster ([#2609](https://github.com/organizzolini/codebase/issues/2609)) ([07e55a6](https://github.com/organizzolini/codebase/commit/07e55a6b67e7ef8336c9fdb13b95affa552e454b)), closes [#2611](https://github.com/organizzolini/codebase/issues/2611) [#2575](https://github.com/organizzolini/codebase/issues/2575) [#2572](https://github.com/organizzolini/codebase/issues/2572) [#2610](https://github.com/organizzolini/codebase/issues/2610) [#2611](https://github.com/organizzolini/codebase/issues/2611)
+
+### 🐛 Bug Fixes
+
+* **caelundas,infrastructure:** 🐛 stop the image build reading /dev/null ([#2690](https://github.com/organizzolini/codebase/issues/2690)) ([4371be5](https://github.com/organizzolini/codebase/commit/4371be5d307f4979561ba6e5d00cfe23c9a6062e)), closes [#2609](https://github.com/organizzolini/codebase/issues/2609) [#2689](https://github.com/organizzolini/codebase/issues/2689) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+* **caelundas:** 🐛 pin the web preview host so the image build can prerender ([#2695](https://github.com/organizzolini/codebase/issues/2695)) ([0a47039](https://github.com/organizzolini/codebase/commit/0a470397e599835f08b3096f368270c1dc6f1bf7)), closes [#2694](https://github.com/organizzolini/codebase/issues/2694)
+
 ## [6.17.5](https://github.com/organizzolini/codebase/compare/v6.17.4...v6.17.5) (2026-11-29)
 
 ### 🐛 Bug Fixes

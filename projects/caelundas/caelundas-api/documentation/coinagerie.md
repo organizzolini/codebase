@@ -22,6 +22,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
 - **dimension**:
 - **divide**:
+- **dockerconfigjson**: Kubernetes Secret type that holds registry credentials in the format Docker clients read; the kubelet uses it to pull a private image. Built as `ghcr-pull` in `namespace/main.tf`.
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the night-sky unit tests.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
@@ -38,6 +39,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingress**:
 - **instant**: An event whose start and end are equal, the `Instant` value of the temporality field.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
+- **jsondecode**: Terraform function that parses a JSON string into a value, used in `namespace.tftest.hcl` to assert on the pull secret's contents.
 - **julian**: The Julian day, a continuous count of days that the sidereal-time calculation converts timestamps into.
 - **july**: A test name for the windows computed for July 2026.
 - **lack**:

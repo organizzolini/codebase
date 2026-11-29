@@ -286,6 +286,7 @@ jobs:
           TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          TF_VAR_ghcr_pull_token: ${{ secrets.GHCR_PULL_TOKEN }}
         run: |
           pnpm exec nx run infrastructure:terraform-plan:openrouter
           pnpm exec nx run infrastructure:terraform-plan:linode
