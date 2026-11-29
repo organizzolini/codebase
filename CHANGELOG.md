@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.17.1](https://github.com/organizzolini/codebase/compare/v6.17.0...v6.17.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 drop the retired free fallback model from the OpenRouter preset ([#2678](https://github.com/organizzolini/codebase/issues/2678)) ([9c55e99](https://github.com/organizzolini/codebase/commit/9c55e995ce192261c0d35b52e4d84caf3cbfe2ac)), closes [#2677](https://github.com/organizzolini/codebase/issues/2677) [#2611](https://github.com/organizzolini/codebase/issues/2611)
+
 ## [6.17.0](https://github.com/organizzolini/codebase/compare/v6.16.0...v6.17.0) (2026-11-29)
 
 ### ✨ Features
