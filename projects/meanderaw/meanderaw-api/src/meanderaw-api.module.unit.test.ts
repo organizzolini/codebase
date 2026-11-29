@@ -6,6 +6,7 @@ import { GRAPHQL_MODULE_OPTIONS } from "@nestjs/graphql";
 import { describe, expect, it, vi } from "vitest";
 
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
+import { useWorkingDirectory } from "@codebase/testing";
 
 import { MeanderawApiModule } from "./meanderaw-api.module";
 import { CharacteristicsModule } from "./modules/characteristics/characteristics.module";
@@ -44,7 +45,7 @@ function findAutoSchemaFile(rootModule: object): unknown {
   return undefined;
 }
 
-describe("meanderaw api module suite", () => {
+describe("meanderaw-api module suite", () => {
   it("instantiates MeanderawApiModule", () => {
     expect.hasAssertions();
 
@@ -89,11 +90,10 @@ describe("meanderaw api module suite", () => {
   it("emits the schema beside the module whatever the working directory", async () => {
     expect.hasAssertions();
 
-    const cwdSpy = vi.spyOn(process, "cwd").mockReturnValue(tmpdir());
+    useWorkingDirectory(tmpdir());
     vi.resetModules();
     const { MeanderawApiModule: freshModule } =
       await import("./meanderaw-api.module");
-    cwdSpy.mockRestore();
 
     expect(findAutoSchemaFile(freshModule)).toBe(
       fileURLToPath(new URL("schema.gql", import.meta.url)),

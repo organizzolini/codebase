@@ -20,5 +20,5 @@ export const environmentSchema = z.object({
   MEANDERAW_API_PORT: z.coerce.number().default(8367),
 });
 
-/** Schema file beside the root module, not the working directory. */
+/** Code-first schema file, written beside the root module. */
 export const GRAPHQL_SCHEMA_FILE = path.join(import.meta.dirname, "schema.gql");

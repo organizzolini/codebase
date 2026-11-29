@@ -9,6 +9,7 @@ nx run meanderaw-api:start
 
 The database must be running and migrated first (`nx run meanderaw-db:migration:run`).
 
+- **Schema**: code-first, emitted to `src/schema.gql` beside the root module (`GRAPHQL_SCHEMA_FILE`), whatever the working directory; the file is gitignored.
 - **Database**: Postgres through `MeanderawDatabaseModule` (`@codebase/meanderaw-db`); services read it through TypeORM repositories
 
 ```text
