@@ -4,7 +4,7 @@ name: caelundas-api
 
 secrets:
   ca-bundle:
-    file: ${IMAGE_CA_BUNDLE:-/dev/null}
+    file: ${IMAGE_CA_BUNDLE:-../../../../infrastructure/docker/application/no-ca-bundle.pem}
 
 services:
   caelundas-api:
