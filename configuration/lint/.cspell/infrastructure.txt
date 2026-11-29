@@ -3,6 +3,8 @@ AKIA
 alertmanager
 apikey
 aquasecurity
+attgenerated
+attisdropped
 bitnami
 borchero
 buildkit
@@ -85,6 +87,7 @@ projectcalico
 psql
 raspberrypi
 readyz
+recordset
 regclass
 regconfig
 resolv
