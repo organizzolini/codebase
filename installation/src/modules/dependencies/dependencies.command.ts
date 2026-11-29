@@ -7,13 +7,12 @@ import { DependenciesService } from "./dependencies.service";
 
 /**
  * CLI command that installs the workspace's dependencies: Node packages, the
- * Python environment, Terraform providers, and a kubeconfig.
+ * Python environment.
  *
  * Exits non-zero at the first step that fails.
  */
 @Command({
-  description:
-    "Install Node and Python dependencies, reset the Nx cache, initialize Terraform, and write kubeconfig",
+  description: "Install Node and Python dependencies and reset the Nx cache",
   name: "dependencies",
 })
 @Injectable()
