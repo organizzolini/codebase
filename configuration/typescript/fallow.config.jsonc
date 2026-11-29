@@ -86,6 +86,8 @@
     "projects/lexico/lexico-web/src/client.tsx",
     "projects/lexico/lexico-web/src/routeTree.gen.ts",
     "projects/lexico/lexico-web/src/router.tsx",
+    // The API schema `caelundas-web` codegen reads by path, never by import.
+    "projects/caelundas/caelundas-api/src/caelundas-api-schema.gql",
     "projects/caelundas/caelundas-db/src/modules/database/data-source.constants.ts",
     "projects/caelundas/caelundas-db/migrations/**/*.ts",
     "projects/lexico/lexico-db/migrations/**/*.ts",
