@@ -47,6 +47,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **undirected**: A graph marked `@Graph({ directed: false })`, whose edges have no direction.
 - **unmarked**:
 - **unplaced**: A row that a sort rank does not name, which keeps its place after every ranked row.
+- **unquoted**: A schema name written bare in SQL, which only names matching `PROJECT_NAME_PATTERN` can be; `postgresSearchPathOption` and `postgresSetLocalSearchPath` refuse any other.
 - **unreached**: A row no root's walk reaches, such as one in a cycle, which the batched loader reads by id.
 - **updatable**: The entity base layer that adds update tracking columns, third in the identifiable, creatable, updatable, deletable chain.
 - **verb**: The verb in a log message that the export log convention test expects after the subject emoji, such as exists.
