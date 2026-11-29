@@ -176,7 +176,7 @@ Run every Terraform command below with the version CI pins (`terraform_version` 
    export AWS_ENDPOINT_URL_S3=https://us-iad-18.linodeobjects.com
    export AWS_ACCESS_KEY_ID=<old access key> AWS_SECRET_ACCESS_KEY=<old secret key>
    for root in openrouter github linode organizzolini; do
-     aws s3 cp "s3://organizzolini/${root}.tfstate" "${root}.tfstate"
+     aws s3 cp "s3://organizzolini/${root}.tfstate" "${root}.tfstate" --endpoint-url "${AWS_ENDPOINT_URL_S3}"
    done
    mkdir backup && cp ./*.tfstate backup/
    ```
@@ -228,14 +228,16 @@ Run every Terraform command below with the version CI pins (`terraform_version` 
    terraform plan   # the same plan as before, now read from the new bucket
    ```
 
-6. **Switch and merge**, one after the other: set the four secrets to the new values, then merge the pull request. Its plan must match step 5, and the apply creates the new Nx cache bucket and keys.
+6. **Switch the secrets, then re-run the Infrastructure check and merge.** Pipe each value in, so none lands in your shell history. The `terraform_state_endpoint` output should read `https://us-iad-18.linodeobjects.com`:
 
    ```bash
-   gh secret set TERRAFORM_STATE_BUCKET --body organizzolini-terraform-state
-   gh secret set TERRAFORM_STATE_ENDPOINT --body "$(terraform output -raw terraform_state_endpoint)"
-   gh secret set TERRAFORM_STATE_ACCESS_KEY_ID --body "${AWS_ACCESS_KEY_ID}"
-   gh secret set TERRAFORM_STATE_SECRET_ACCESS_KEY --body "${AWS_SECRET_ACCESS_KEY}"
+   printf %s organizzolini-terraform-state | gh secret set TERRAFORM_STATE_BUCKET -R organizzolini/codebase
+   terraform output -raw terraform_state_endpoint | gh secret set TERRAFORM_STATE_ENDPOINT -R organizzolini/codebase
+   printf %s "${AWS_ACCESS_KEY_ID}" | gh secret set TERRAFORM_STATE_ACCESS_KEY_ID -R organizzolini/codebase
+   printf %s "${AWS_SECRET_ACCESS_KEY}" | gh secret set TERRAFORM_STATE_SECRET_ACCESS_KEY -R organizzolini/codebase
    ```
+
+   Re-run the pull request's `Infrastructure` check, which is required. Its plan comment must match step 5's plan, and nothing else. Merge straight after: until then, any other run that applies the old roots' code would read the new bucket, which holds only the merged state. The apply on merge creates the new Nx cache bucket and keys.
 
 7. **Clean up** after a week of clean runs. Delete the two old buckets with their objects, and the old state bucket's key, in Cloud Manager, or with `aws s3 rb --force` and the `nx_cache_provisioner` key from `terraform state show` (it reaches every bucket). Then `terraform state rm` the original `state` bucket and key, and delete them from `linode.tf` and `bucket_label` from `variables.tf`:
 
