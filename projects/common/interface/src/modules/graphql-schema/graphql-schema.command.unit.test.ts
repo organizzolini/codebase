@@ -101,7 +101,8 @@ describe(GraphqlSchemaCommand, () => {
     await command.run([], options);
 
     expect(service.print).toHaveBeenCalledWith(expect.any(Function), {
-      orphanedTypes: [],
+      autoSchemaFile: "src/schema.gql",
+      buildSchemaOptions: { orphanedTypes: [] },
     });
     expect(service.write).toHaveBeenCalledWith(
       "src/schema.gql",

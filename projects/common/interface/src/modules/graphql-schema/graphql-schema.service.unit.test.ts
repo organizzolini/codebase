@@ -224,10 +224,43 @@ describe(GraphqlSchemaService, () => {
       class RootModule {}
 
       const schema = await service.print(RootModule, {
-        orphanedTypes: [Orphan],
+        buildSchemaOptions: { orphanedTypes: [Orphan] },
       });
 
       expect(schema).toContain("type Orphan");
+    });
+  });
+
+  describe("sorting", () => {
+    it("lists fields in name order when the settings sort the schema, however the resolvers load", async () => {
+      expect.hasAssertions();
+
+      @Resolver()
+      class ZetaResolver {
+        @Query(() => Boolean)
+        public zeta(): boolean {
+          return true;
+        }
+      }
+
+      @Resolver()
+      class AlphaResolver {
+        @Query(() => Boolean)
+        public alpha(): boolean {
+          return true;
+        }
+      }
+
+      @Module({ providers: [ZetaResolver, AlphaResolver] })
+      class RootModule {}
+
+      const sorted = await service.print(RootModule, { sortSchema: true });
+      const unsorted = await service.print(RootModule);
+
+      expect(sorted.indexOf("alpha:")).toBeLessThan(sorted.indexOf("zeta:"));
+      expect(unsorted.indexOf("zeta:")).toBeLessThan(
+        unsorted.indexOf("alpha:"),
+      );
     });
   });
 

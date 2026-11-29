@@ -76,10 +76,7 @@ export class GraphqlSchemaCommand extends CommandRunner {
         `${options.export} sets no autoSchemaFile path on its GraphQLModule`,
       );
     }
-    const schema = await this.schemaService.print(
-      root,
-      settings.buildSchemaOptions,
-    );
+    const schema = await this.schemaService.print(root, settings);
 
     if (options.check !== true) {
       await this.schemaService.write(file, schema);

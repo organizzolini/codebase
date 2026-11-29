@@ -19,6 +19,8 @@ export interface GraphqlSchemaSettings {
   autoSchemaFile?: unknown;
   /** The options the API builds its schema with, such as orphaned types. */
   buildSchemaOptions?: Record<string, unknown>;
+  /** Whether the API sorts its schema, so field order never follows load order. */
+  sortSchema?: boolean;
 }
 
 /** A module in `imports`: a class or a dynamic module. */
