@@ -18,6 +18,23 @@
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
+    "schema": {
+      "configurations": {
+        "check": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/interface/src/interface.main.ts graphql-schema --module src/{{nameKebabCase}}.module.ts --export {{namePascalCase}}Module --check"
+        },
+        "write": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/interface/src/interface.main.ts graphql-schema --module src/{{nameKebabCase}}.module.ts --export {{namePascalCase}}Module"
+        }
+      },
+      "defaultConfiguration": "check",
+      "description": "Check or write src/schema.gql, the GraphQL schema the resolvers define, which the web app codegen reads. It needs no database or running API",
+      "executor": "nx:run-commands",
+      "options": {
+        "cwd": "{projectRoot}"
+      },
+      "outputs": ["{projectRoot}/src/schema.gql"]
+    },
     "spell-check": {},
     "start": {
       "description": "Start the {{namePascalCase}} GraphQL API",
