@@ -1,3 +1,15 @@
+## 0.0.102 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-core to 0.0.100
+
+## 0.0.101 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-core to 0.0.99
+
 ## 0.0.100 (2026-11-28)
 
 ### 🧱 Updated Dependencies

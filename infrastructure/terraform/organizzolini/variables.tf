@@ -23,7 +23,7 @@ variable "cloudflare_zone_id" {
 variable "region" {
   description = "Linode region of the cluster."
   type        = string
-  default     = "us-iad"
+  default     = "us-east"
 }
 
 variable "node_type" {

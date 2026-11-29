@@ -3,7 +3,7 @@ resource "linode_lke_cluster" "organizzolini" {
   region = var.region
   # Bump deliberately, with the Kubernetes version kubeconform and pluto check against
   # (the `kubeconform` and `pluto` targets of the infrastructure project).
-  k8s_version = "1.35"
+  k8s_version = "1.37"
 
   control_plane {
     high_availability = false

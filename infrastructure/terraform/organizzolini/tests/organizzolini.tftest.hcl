@@ -174,6 +174,15 @@ run "the_root_app_follows_the_applications_chart_on_main" {
   }
 }
 
+run "the_cluster_is_in_newark" {
+  command = plan
+
+  assert {
+    condition     = linode_lke_cluster.organizzolini.region == "us-east"
+    error_message = "The cluster must be in Newark, region us-east."
+  }
+}
+
 run "publishes_the_cluster_kubeconfig_as_KUBECONFIG_and_as_the_output" {
   command = plan
 

@@ -648,7 +648,7 @@
             "target": "helm-render"
           }
         ],
-        "description": "Validate the rendered manifests against the Kubernetes 1.35.0 schemas and, for the Argo CD, CloudNativePG, Barman Cloud, and cert-manager custom resources, the datreeio/CRDs-catalog schemas. Strict (unknown fields fail), and a kind with no schema fails too: nothing is skipped. Part of lint-code. Requires kubeconform on PATH and network access to raw.githubusercontent.com, where the schemas are fetched.",
+        "description": "Validate the rendered manifests against the Kubernetes 1.37.0 schemas and, for the Argo CD, CloudNativePG, Barman Cloud, and cert-manager custom resources, the datreeio/CRDs-catalog schemas. Strict (unknown fields fail), and a kind with no schema fails too: nothing is skipped. Part of lint-code. Requires kubeconform on PATH and network access to raw.githubusercontent.com, where the schemas are fetched.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:name:integration"]
@@ -663,7 +663,7 @@
           }
         ],
         "options": {
-          "command": "kubeconform -strict -summary -kubernetes-version 1.35.0 -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' dist/deployment/helm-render",
+          "command": "kubeconform -strict -summary -kubernetes-version 1.37.0 -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' dist/deployment/helm-render",
           "cwd": "{workspaceRoot}"
         }
       }
@@ -883,7 +883,7 @@
             "target": "helm-render"
           }
         ],
-        "description": "Detect Kubernetes API versions the rendered manifests use that 1.35.0 deprecates or has removed. A removed API fails the target; a deprecated one is printed as a warning and exits 0. Part of lint-code. Requires pluto on PATH.",
+        "description": "Detect Kubernetes API versions the rendered manifests use that 1.37.0 deprecates or has removed. A removed API fails the target; a deprecated one is printed as a warning and exits 0. Part of lint-code. Requires pluto on PATH.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:name:integration"]
@@ -898,7 +898,7 @@
           }
         ],
         "options": {
-          "command": "pluto detect-files -d dist/deployment/helm-render --target-versions k8s=v1.35.0 --ignore-deprecations -o wide",
+          "command": "pluto detect-files -d dist/deployment/helm-render --target-versions k8s=v1.37.0 --ignore-deprecations -o wide",
           "cwd": "{workspaceRoot}"
         }
       }

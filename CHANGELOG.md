@@ -2,6 +2,30 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.17.3](https://github.com/organizzolini/codebase/compare/v6.17.2...v6.17.3) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 restore the in-cluster resources on the Newark cluster ([#2682](https://github.com/organizzolini/codebase/issues/2682)) ([efc71e8](https://github.com/organizzolini/codebase/commit/efc71e8e75f01e521404573d7270d30f473eea2b)), closes [#2681](https://github.com/organizzolini/codebase/issues/2681) [#2680](https://github.com/organizzolini/codebase/issues/2680)
+
+## [6.17.2](https://github.com/organizzolini/codebase/compare/v6.17.1...v6.17.2) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 move the organizzolini cluster to Newark ([#2680](https://github.com/organizzolini/codebase/issues/2680)) ([4f5627a](https://github.com/organizzolini/codebase/commit/4f5627a01590491df5565edf3099b23593cac54b)), closes [#2679](https://github.com/organizzolini/codebase/issues/2679) [#2611](https://github.com/organizzolini/codebase/issues/2611) [#2678](https://github.com/organizzolini/codebase/issues/2678)
+
+## [6.17.1](https://github.com/organizzolini/codebase/compare/v6.17.0...v6.17.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 drop the retired free fallback model from the OpenRouter preset ([#2678](https://github.com/organizzolini/codebase/issues/2678)) ([9c55e99](https://github.com/organizzolini/codebase/commit/9c55e995ce192261c0d35b52e4d84caf3cbfe2ac)), closes [#2677](https://github.com/organizzolini/codebase/issues/2677) [#2611](https://github.com/organizzolini/codebase/issues/2611)
+
+## [6.17.0](https://github.com/organizzolini/codebase/compare/v6.16.0...v6.17.0) (2026-11-29)
+
+### ✨ Features
+
+* **infrastructure:** ✨ deploy the organizzolini cluster ([#2611](https://github.com/organizzolini/codebase/issues/2611)) ([92e64e9](https://github.com/organizzolini/codebase/commit/92e64e992514d0295264c60829891824bb25afd6)), closes [#2609](https://github.com/organizzolini/codebase/issues/2609) [#2610](https://github.com/organizzolini/codebase/issues/2610) [#2572](https://github.com/organizzolini/codebase/issues/2572) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+
 ## [6.16.0](https://github.com/organizzolini/codebase/compare/v6.15.7...v6.16.0) (2026-11-28)
 
 ### ✨ Features
