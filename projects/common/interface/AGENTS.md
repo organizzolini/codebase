@@ -9,7 +9,9 @@ and logic, as `@codebase/persistence` is for Postgres. Two modules: `graphql-ser
 holds the Relay connection, edge, and page info types, offset cursor and
 relation-mapping helpers, and the type contract that ties a GraphQL object to
 its TypeORM entity; `graphql-client` holds the code generation configuration web
-clients share. See the [README](README.md) for the exports.
+clients share. A third, `graphql-schema`, is a command line the APIs' `schema`
+targets run by path to write or check each API's committed `src/schema.gql`.
+See the [README](README.md) for the exports.
 
 This package imports no workspace package, so any API can depend on it without
 inheriting an edge. It never imports an application.
@@ -35,6 +37,10 @@ src/
       graphql-client.constants.ts   # Scalar map and generated paths
       graphql-client.types.ts       # GraphqlCodegenOptions
       graphql-client.utilities.ts   # createGraphqlCodegenConfig, the @codebase/interface/client entry
+    graphql-schema/
+      graphql-schema.command.ts     # Writes or checks an API's schema file
+      graphql-schema.service.ts     # Finds resolvers and options, prints the schema
+  interface.main.ts                 # Command line entry the APIs' schema targets run by path
 testing/
   index.ts                          # The @codebase/interface/testing entry
   setup.ts, mocks.ts                # Vitest setup and mocks
