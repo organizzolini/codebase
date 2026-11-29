@@ -59,128 +59,68 @@
       }
     },
     "spell-check": {},
-    "terraform": {
-      "cache": false,
-      "configurations": {
-        "import": {
-          "command": "terraform import -input=false linode_lke_cluster.my_cluster $TF_VAR_linode_kubernetes_engine_cluster_id"
-        },
-        "plan": {
-          "command": "terraform plan"
-        }
-      },
-      "defaultConfiguration": "plan",
-      "description": "Run Terraform commands (plan, import)",
-      "executor": "nx:run-commands",
-      "options": {
-        "command": "terraform plan",
-        "cwd": "{projectRoot}/terraform"
-      }
-    },
     "terraform-apply": {
       "cache": false,
-      "configurations": {
-        "github": {
-          "cwd": "{projectRoot}/terraform/github"
-        },
-        "linode": {
-          "cwd": "{projectRoot}/terraform/linode"
-        },
-        "openrouter": {
-          "cwd": "{projectRoot}/terraform/openrouter"
-        },
-        "organizzolini": {
-          "cwd": "{projectRoot}/terraform/organizzolini"
-        }
-      },
-      "defaultConfiguration": "openrouter",
       "dependsOn": [
         {
           "params": "forward",
           "target": "terraform-init"
         }
       ],
-      "description": "Apply a Terraform root (--configuration=openrouter, github, linode, or organizzolini), creating, updating, and deleting what a fresh plan finds. Needs the terraform-plan variables. Run by the Continuous Deployment workflow on main; run it locally only on purpose.",
+      "description": "Apply the organizzolini Terraform root, creating, updating, and deleting what a fresh plan finds. Needs the terraform-plan variables. Run by the Continuous Deployment workflow on main; run it locally only on purpose.",
       "executor": "nx:run-commands",
       "options": {
-        "command": "terraform apply -input=false -auto-approve"
+        "command": "terraform apply -input=false -auto-approve",
+        "cwd": "{projectRoot}/terraform/organizzolini"
       }
     },
     "terraform-format": {
       "cache": true,
-      "description": "Check that the OpenRouter, GitHub, Linode, and Organizzolini Terraform roots, and the modules the projects keep under their own infrastructure/terraform folders, are formatted. Part of lint-code. Requires terraform on PATH (the devcontainer installs it; CI uses hashicorp/setup-terraform).",
+      "description": "Check that the organizzolini Terraform root, and the modules the projects keep under their own infrastructure/terraform folders, are formatted. Part of lint-code. Requires terraform on PATH (the devcontainer installs it; CI uses hashicorp/setup-terraform).",
       "executor": "nx:run-commands",
       "inputs": [
-        "{projectRoot}/terraform/{openrouter,github,linode,organizzolini}/**/*.tf",
+        "{projectRoot}/terraform/organizzolini/**/*.tf",
         "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
         {
           "externalDependencies": []
         }
       ],
       "options": {
-        "command": "terraform fmt -check -diff -recursive openrouter github linode organizzolini ../../projects/*/*/infrastructure/terraform",
+        "command": "terraform fmt -check -diff -recursive organizzolini ../../projects/*/*/infrastructure/terraform",
         "cwd": "{projectRoot}/terraform"
       }
     },
     "terraform-init": {
       "cache": false,
-      "configurations": {
-        "github": {
-          "cwd": "{projectRoot}/terraform/github"
-        },
-        "linode": {
-          "cwd": "{projectRoot}/terraform/linode"
-        },
-        "openrouter": {
-          "cwd": "{projectRoot}/terraform/openrouter"
-        },
-        "organizzolini": {
-          "cwd": "{projectRoot}/terraform/organizzolini"
-        }
-      },
-      "defaultConfiguration": "openrouter",
-      "description": "Initialize a Terraform root (--configuration=openrouter, github, linode, or organizzolini) against its Linode Object Storage backend. Needs TF_STATE_BUCKET, AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, and AWS_SECRET_ACCESS_KEY.",
+      "description": "Initialize the organizzolini Terraform root against its Linode Object Storage backend. Needs TF_STATE_BUCKET, AWS_ENDPOINT_URL_S3, AWS_ACCESS_KEY_ID, and AWS_SECRET_ACCESS_KEY.",
       "executor": "nx:run-commands",
       "options": {
-        "command": "terraform init -input=false -reconfigure -backend-config=\"bucket=$TF_STATE_BUCKET\""
+        "command": "terraform init -input=false -reconfigure -backend-config=\"bucket=$TF_STATE_BUCKET\"",
+        "cwd": "{projectRoot}/terraform/organizzolini"
       }
     },
     "terraform-plan": {
       "cache": false,
-      "configurations": {
-        "github": {
-          "cwd": "{projectRoot}/terraform/github"
-        },
-        "linode": {
-          "cwd": "{projectRoot}/terraform/linode"
-        },
-        "openrouter": {
-          "cwd": "{projectRoot}/terraform/openrouter"
-        },
-        "organizzolini": {
-          "cwd": "{projectRoot}/terraform/organizzolini"
-        }
-      },
-      "defaultConfiguration": "openrouter",
       "dependsOn": [
         {
           "params": "forward",
           "target": "terraform-init"
         }
       ],
-      "description": "Plan a Terraform root (--configuration=openrouter, github, linode, or organizzolini) and write plan.tfplan beside it, without changing anything. Needs the terraform-init variables plus TF_VAR_openrouter_management_key.",
+      "description": "Plan the organizzolini Terraform root and write plan.tfplan beside it, without changing anything. Needs the terraform-init variables plus TF_VAR_openrouter_management_key, TF_VAR_github_token, TF_VAR_linode_token, TF_VAR_cloudflare_api_token, TF_VAR_cloudflare_account_id, and TF_VAR_cloudflare_zone_id.",
       "executor": "nx:run-commands",
       "options": {
-        "command": "terraform plan -input=false -lock=false -out=plan.tfplan"
+        "command": "terraform plan -input=false -lock=false -out=plan.tfplan",
+        "cwd": "{projectRoot}/terraform/organizzolini"
       }
     },
     "terraform-validate": {
       "cache": true,
-      "description": "Validate the OpenRouter, GitHub, Linode, and Organizzolini Terraform roots, and the modules the projects keep under their own infrastructure/terraform folders, without a backend or credentials, then run the unit tests (terraform test, against mock providers) of each root or module that has a tests folder. One target, because validate and test both run terraform init in the same directories, and concurrent inits corrupt .terraform and the lock file. Part of lint-code. Requires terraform on PATH and downloads the providers, so it needs network access.",
+      "description": "Validate the organizzolini Terraform root, and the modules the projects keep under their own infrastructure/terraform folders, without a backend or credentials, then run the unit tests (terraform test, against mock providers) of each root or module that has a tests folder. One target, because validate and test both run terraform init in the same directories, and concurrent inits corrupt .terraform and the lock file. Part of lint-code. Requires terraform on PATH and downloads the providers, so it needs network access.",
       "executor": "nx:run-commands",
       "inputs": [
-        "{projectRoot}/terraform/{openrouter,github,linode,organizzolini}/**/*.tf",
-        "{projectRoot}/terraform/{openrouter,github,linode,organizzolini}/tests/**/*",
+        "{projectRoot}/terraform/organizzolini/**/*.tf",
+        "{projectRoot}/terraform/organizzolini/tests/**/*",
         "{workspaceRoot}/projects/*/*/infrastructure/terraform/**/*.tf",
         "{workspaceRoot}/projects/*/*/infrastructure/terraform/*/tests/**/*",
         {
@@ -188,7 +128,7 @@
         }
       ],
       "options": {
-        "command": "for module in openrouter github linode organizzolini ../../projects/*/*/infrastructure/terraform/*; do (cd $module && terraform init -input=false -backend=false && terraform validate && if [ -d tests ]; then terraform test; fi) || exit 1; done",
+        "command": "for module in organizzolini ../../projects/*/*/infrastructure/terraform/*; do (cd $module && terraform init -input=false -backend=false && terraform validate && if [ -d tests ]; then terraform test; fi) || exit 1; done",
         "cwd": "{projectRoot}/terraform"
       }
     },

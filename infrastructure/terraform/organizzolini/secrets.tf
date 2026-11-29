@@ -3,8 +3,8 @@ module "postgres_backups_secret" {
   source = "../../../projects/common/persistence/infrastructure/terraform/postgres-backups-secret"
 
   namespace  = kubernetes_namespace_v1.organizzolini.metadata[0].name
-  access_key = try(data.terraform_remote_state.linode.outputs.organizzolini_postgres_backups_access_key, "")
-  secret_key = try(data.terraform_remote_state.linode.outputs.organizzolini_postgres_backups_secret_key, "")
+  access_key = module.postgres_backups.access_key
+  secret_key = module.postgres_backups.secret_key
 }
 
 resource "kubernetes_secret_v1" "cloudflared_token" {
