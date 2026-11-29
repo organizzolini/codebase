@@ -35,6 +35,7 @@ import { WordsModule } from "./modules/words/words.module";
       driver: ApolloDriver,
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
+      sortSchema: true,
     }),
     CorsModule,
     LexicoDatabaseModule,
