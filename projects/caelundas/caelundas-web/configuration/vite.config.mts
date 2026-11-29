@@ -37,8 +37,11 @@ export default defineConfig({
   },
   // The port is derived from the project name by `scripts/shell/text-to-port.sh`,
   // like every other application's, so the dev and preview servers never clash.
+  // The build's prerender starts this preview server on a random port and fetches the shell from
+  // it. An IPv4 literal keeps the address it binds and the address it reports the same in a
+  // container build, where `localhost` can resolve differently on each side.
   preview: {
-    host: "localhost",
+    host: "127.0.0.1",
     port: 8967,
   },
   root: path.dirname(import.meta.dirname),
