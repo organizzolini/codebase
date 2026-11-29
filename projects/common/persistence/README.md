@@ -405,6 +405,51 @@ other connection option. The truncate for `--clean --data` connects through
 the `pg` driver with no `ssl` option at all. A server that requires TLS is
 therefore not reachable through these commands today.
 
+## Syncing with the cluster
+
+`postgresql-push` and `postgresql-pull` move a project's tables between its
+local database and its database in the cluster (`<project>_production` or
+`<project>_staging`). Each reads the role from the `<project>-postgres` Secret
+with `kubectl`, forwards a free local port to the cluster's `postgres-rw`
+service, moves the tables, and closes the forward afterwards, whether the run
+finished, failed, or was interrupted. The local end is the project's
+`<PROJECT>_POSTGRES_*` variables, with their defaults. Every `*-db` project has
+a `pull` and a `push` target that names its project:
+
+```bash
+pnpm exec nx run caelundas-db:pull:production -- --dry-run
+pnpm exec nx run caelundas-db:push:staging -- --mode replace --table calendar_events
+```
+
+| Option                 | Does                                                                                          |
+| ---------------------- | --------------------------------------------------------------------------------------------- |
+| `--project <name>`     | Required. The project whose database to sync; each `*-db` target passes its own               |
+| `--environment <name>` | `production` (the default) or `staging`; each `*-db` target's configuration sets it           |
+| `--mode <mode>`        | `merge` (the default) or `replace`; see below                                                 |
+| `--table <name>`       | Repeatable. A table in the project's schema, or `schema.table`; default is all but migrations |
+| `--dry-run`            | Connect and read, write nothing, and say what would change                                    |
+
+`merge` inserts the rows the target lacks and updates the ones whose values
+differ, matching by primary key, and never deletes. A table with no primary key
+is refused, naming it, before anything is written. The whole merge is one
+transaction, so a row the target refuses (a unique label held by another id,
+say) rolls every table back. Rows travel as JSON text that Postgres writes and
+reads, so no value passes through JavaScript. `--dry-run` runs the merge and
+rolls it back, reporting rows inserted and updated per table.
+
+`replace` drops the tables and creates them again from the source's
+definitions and rows, through `pg_dump` and `pg_restore`, so the target ends
+as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
+tools, and the tables the selection leaves out must not reference the ones it
+drops. `--dry-run` names the tables it would replace and connects to nothing
+but the table list.
+
+Neither command asks for confirmation: `--dry-run` is the preview, so run it
+first. TypeORM's migrations table is never synced unless named with
+`--table migrations`, so a pull does not mark a migration as run that the local
+database has not applied; run the migrations after a `replace` pull of a table
+whose definition has changed.
+
 ## Drawing diagrams
 
 Three commands read a database table and draw it as a Mermaid flowchart. They

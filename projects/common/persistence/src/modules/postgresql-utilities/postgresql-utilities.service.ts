@@ -14,8 +14,12 @@ import { truncatePostgresTables } from "./postgresql-truncate.utilities";
 import {
   POSTGRES_CLIENT_MAJOR_VERSION,
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
+  POSTGRES_MIGRATIONS_TABLE,
+  POSTGRES_SCHEMA_TABLES_SCHEMA,
+  POSTGRES_SCHEMA_TABLES_SQL,
   PostgresClientError,
   PostgresClientToolError,
+  PostgresListTablesError,
   PostgresReferencedTablesError,
   PostgresTruncateError,
 } from "./postgresql-utilities.constants";
@@ -31,6 +35,7 @@ import type {
   PostgresClientTool,
   PostgresDumpEntry,
   PostgresDumpOptions,
+  PostgresListTablesOptions,
   PostgresRestoreOptions,
   PostgresTruncateOptions,
   PostgresUriConnection,
@@ -54,6 +59,26 @@ export class PostgresqlUtilitiesService {
 
   // 🔏 Private Methods
 
+  /** A driver connection to `connection`, not yet opened. */
+  private dataSource({
+    database,
+    host,
+    password,
+    port,
+    username,
+  }: PostgresUriConnection): DataSource {
+    return new DataSource({
+      applicationName: "database",
+      database,
+      host,
+      logging: false,
+      password,
+      port,
+      type: "postgres",
+      username,
+    });
+  }
+
   /**
    * Runs `tool` with its connection in the environment, resolving its output
    * once it exits zero.
@@ -64,30 +89,31 @@ export class PostgresqlUtilitiesService {
     args: readonly string[],
     connection?: PostgresUriConnection,
   ): Promise<PostgresClientOutput> {
-    return new Promise((resolve, reject) => {
+    const environment = postgresProcessEnvironment(connection);
+    const { error, stderr, stdout } = await new Promise<{
+      error: (Error & { code?: null | number | string }) | null;
+      stderr: string;
+      stdout: string;
+    }>((resolve) => {
       execFile(
         tool,
         args,
         {
-          env: postgresProcessEnvironment(connection),
+          env: environment,
           maxBuffer: POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
         },
-        (error, stdout, stderr) => {
-          if (error === null) {
-            resolve({ stderr, stdout });
-            return;
-          }
-
-          const detail = stderr.trim() === "" ? error.message : stderr.trim();
-          reject(
-            new PostgresClientError({
-              code: error.code,
-              detail: maskPostgresCredentials(detail, connection?.password),
-              tool,
-            }),
-          );
+        (failure, output, errorOutput) => {
+          resolve({ error: failure, stderr: errorOutput, stdout: output });
         },
       );
+    });
+    if (error === null) return { stderr, stdout };
+
+    const detail = stderr.trim() === "" ? error.message : stderr.trim();
+    throw new PostgresClientError({
+      code: error.code ?? undefined,
+      detail: maskPostgresCredentials(detail, connection?.password),
+      tool,
     });
   }
 
@@ -175,6 +201,36 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
+   * The base tables of `schema` but the migrations table, sorted, as
+   * `schema.table`.
+   * @throws PostgresListTablesError when it cannot connect or run.
+   */
+  async listTables({
+    connection,
+    schema,
+  }: PostgresListTablesOptions): Promise<string[]> {
+    const dataSource = this.dataSource(connection);
+
+    try {
+      await dataSource.initialize();
+      const rows = POSTGRES_SCHEMA_TABLES_SCHEMA.parse(
+        await dataSource.query<unknown[]>(POSTGRES_SCHEMA_TABLES_SQL, [
+          schema,
+          POSTGRES_MIGRATIONS_TABLE,
+        ]),
+      );
+      return rows.map(({ table }) => `${schema}.${table}`);
+    } catch (error) {
+      const detail = error instanceof Error ? error.message : String(error);
+      throw new PostgresListTablesError(
+        maskPostgresCredentials(detail, connection.password),
+      );
+    } finally {
+      if (dataSource.isInitialized) await dataSource.destroy();
+    }
+  }
+
+  /**
    * Restores exactly `tables` in one transaction. A `--use-list` keeps their
    * indexes and constraints, which `--table` would omit.
    * @throws PostgresClientError when pg_restore fails.
@@ -229,17 +285,8 @@ export class PostgresqlUtilitiesService {
     connection,
     tables,
   }: PostgresTruncateOptions): Promise<void> {
-    const { database, host, password, port, username } = connection;
-    const dataSource = new DataSource({
-      applicationName: "database",
-      database,
-      host,
-      logging: false,
-      password,
-      port,
-      type: "postgres",
-      username,
-    });
+    const dataSource = this.dataSource(connection);
+    const { password } = connection;
 
     try {
       await dataSource.initialize();

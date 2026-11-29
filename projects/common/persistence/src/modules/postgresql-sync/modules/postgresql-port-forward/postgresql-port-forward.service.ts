@@ -1,0 +1,211 @@
+import { execFile, spawn } from "node:child_process";
+import net from "node:net";
+
+import { Injectable } from "@nestjs/common";
+
+import {
+  forwardFailureMessage,
+  POSTGRES_CLUSTER_NAMESPACE,
+  POSTGRES_CLUSTER_PORT,
+  POSTGRES_CLUSTER_SERVICE,
+  POSTGRES_FORWARD_ADDRESS,
+  POSTGRES_FORWARD_READY_PATTERN,
+  POSTGRES_FORWARD_READY_TIMEOUT_MILLISECONDS,
+  POSTGRES_ROLE_SECRET_SCHEMA,
+  PostgresPortForwardError,
+  secretUnreadableMessage,
+} from "./postgresql-port-forward.constants";
+
+import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type {
+  PostgresqlForwardOutcome,
+  PostgresqlPortForward,
+  PostgresqlPortForwardOptions,
+} from "./postgresql-port-forward.types";
+import type { ChildProcess } from "node:child_process";
+
+/**
+ * Reaches a project's database in the cluster through `kubectl port-forward`:
+ * reads the role from the `<project>-postgres` Secret, forwards a free local
+ * port to the cluster's Postgres, and stops the forward when the work is done,
+ * whether it finished, failed, or the process exits.
+ */
+@Injectable()
+export class PostgresqlPortForwardService {
+  // 🏗 Dependency Injection
+
+  constructor() {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** A local port nothing is listening on. */
+  private async freePort(): Promise<number> {
+    const server = net.createServer();
+    await new Promise<void>((resolve) => {
+      server.listen(0, POSTGRES_FORWARD_ADDRESS, resolve);
+    });
+    const address = server.address();
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        resolve();
+      });
+    });
+
+    if (address === null || typeof address === "string") {
+      throw new PostgresPortForwardError("Could not find a free local port");
+    }
+    return address.port;
+  }
+
+  /**
+   * The role in the `<project>-postgres` Secret.
+   * @throws PostgresPortForwardError when `kubectl` cannot read it.
+   */
+  private async readRole(
+    project: string,
+  ): Promise<Pick<PostgresUriConnection, "password" | "username">> {
+    const secret = `${project}-postgres`;
+    const { error, stderr, stdout } = await new Promise<{
+      error: Error | null;
+      stderr: string;
+      stdout: string;
+    }>((resolve) => {
+      execFile(
+        "kubectl",
+        [
+          "get",
+          "secret",
+          secret,
+          "--namespace",
+          POSTGRES_CLUSTER_NAMESPACE,
+          "--output",
+          "json",
+        ],
+        (failure, output, errorOutput) => {
+          resolve({ error: failure, stderr: errorOutput, stdout: output });
+        },
+      );
+    });
+    if (error !== null) {
+      throw new PostgresPortForwardError(
+        secretUnreadableMessage(
+          secret,
+          stderr.trim() === "" ? error.message : stderr.trim(),
+        ),
+      );
+    }
+
+    try {
+      const { data } = POSTGRES_ROLE_SECRET_SCHEMA.parse(JSON.parse(stdout));
+      return {
+        password: Buffer.from(data.password, "base64").toString("utf8"),
+        username: Buffer.from(data.username, "base64").toString("utf8"),
+      };
+    } catch {
+      throw new PostgresPortForwardError(
+        secretUnreadableMessage(secret, "it holds no username and password"),
+      );
+    }
+  }
+
+  /**
+   * Starts `kubectl port-forward` and resolves once it reports the port ready.
+   * @throws PostgresPortForwardError when it exits, fails to start, or is not
+   * ready in time; the process is stopped first.
+   */
+  private async start(port: number): Promise<ChildProcess> {
+    const child = spawn(
+      "kubectl",
+      [
+        "port-forward",
+        "--namespace",
+        POSTGRES_CLUSTER_NAMESPACE,
+        POSTGRES_CLUSTER_SERVICE,
+        `${String(port)}:${String(POSTGRES_CLUSTER_PORT)}`,
+        "--address",
+        POSTGRES_FORWARD_ADDRESS,
+      ],
+      { stdio: ["ignore", "pipe", "pipe"] },
+    );
+    let stderr = "";
+    child.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString();
+    });
+
+    const outcome = await new Promise<PostgresqlForwardOutcome>((resolve) => {
+      const timer = setTimeout(() => {
+        resolve({ kind: "timeout" });
+      }, POSTGRES_FORWARD_READY_TIMEOUT_MILLISECONDS);
+      child.stdout.on("data", (chunk: Buffer) => {
+        if (POSTGRES_FORWARD_READY_PATTERN.test(chunk.toString())) {
+          clearTimeout(timer);
+          resolve({ kind: "ready" });
+        }
+      });
+      child.once("error", (error) => {
+        clearTimeout(timer);
+        resolve({ detail: error.message, kind: "error" });
+      });
+      child.once("close", (code) => {
+        clearTimeout(timer);
+        resolve({ code, kind: "closed" });
+      });
+    });
+
+    if (outcome.kind !== "ready") {
+      child.kill();
+      throw new PostgresPortForwardError(
+        forwardFailureMessage(outcome, stderr),
+      );
+    }
+    return child;
+  }
+
+  /** Stops `child`, resolving once it has exited. */
+  private async stop(child: ChildProcess): Promise<void> {
+    if (child.exitCode !== null || child.signalCode !== null) return;
+    await new Promise<void>((resolve) => {
+      child.once("close", () => {
+        resolve();
+      });
+      child.kill("SIGTERM");
+    });
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Opens a forward to the project's cluster database, which the caller must
+   * close. The forward is also stopped when the process exits.
+   * @throws PostgresPortForwardError when the cluster cannot be reached.
+   */
+  async open({
+    environment,
+    project,
+  }: PostgresqlPortForwardOptions): Promise<PostgresqlPortForward> {
+    const role = await this.readRole(project);
+    const port = await this.freePort();
+    const child = await this.start(port);
+    const killOnExit = (): void => {
+      child.kill();
+    };
+    process.once("exit", killOnExit);
+
+    return {
+      close: async (): Promise<void> => {
+        process.removeListener("exit", killOnExit);
+        await this.stop(child);
+      },
+      connection: {
+        ...role,
+        database: `${project}_${environment}`,
+        host: POSTGRES_FORWARD_ADDRESS,
+        port,
+      },
+    };
+  }
+}

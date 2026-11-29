@@ -1,8 +1,8 @@
 # persistence
 
 **Type**: NestJS library package (`@codebase/persistence`) and nest-commander
-command line (`postgresql-export`, `postgresql-import`, `typeorm-migration-sql`,
-and the drawing commands `render-tree-data`,
+command line (`postgresql-export`, `postgresql-import`, `postgresql-push`,
+`postgresql-pull`, `typeorm-migration-sql`, and the drawing commands `render-tree-data`,
 `render-directed-acyclic-graph-data`, and `render-graph-data`)
 
 **Purpose**: Three jobs. The library is the one way a database-backed project
@@ -10,7 +10,8 @@ connects to Postgres: the `<PROJECT>_POSTGRES_*` environment fragment, the
 TypeORM options factory, the NestJS module and command-line data source built
 from it, and the naming convention behind them. The command line moves
 selected tables between databases through `pg_dump` and `pg_restore`, each
-database named by a URI. See the [README](README.md) for the exports, the
+database named by a URI, and syncs a project's tables with its database in the
+cluster over a `kubectl port-forward`. See the [README](README.md) for the exports, the
 naming table, and every command-line option. The third job is drawing: the
 drawing commands read a `@Tree` entity, or a `@DirectedAcyclicGraph` or `@Graph` entity's edge
 rows, and print them as a Mermaid flowchart on stdout or write them to files.
@@ -44,7 +45,13 @@ src/
       postgresql-container.*.ts       # startPostgresContainer, the testing entry's harness
     postgresql-export/              # The postgresql-export command: options, plan, dry run, atomic write
     postgresql-import/              # The postgresql-import command: options, plan, --clean (no prompt), dry run
-    postgresql-utilities/           # pg_dump, pg_restore, and truncate behind one service
+    postgresql-sync/                # PostgresqlSyncService, which both commands share: tables, merge or replace, dry run
+      modules/postgresql-merge/     # Inserts new rows and updates changed ones through JSON, in one transaction, deleting none
+      modules/postgresql-port-forward/  # Reads the project's role Secret and holds a kubectl port-forward open for one piece of work
+      modules/postgresql-pull/      # The postgresql-pull command: the cluster's tables down to the local database
+      modules/postgresql-push/      # The postgresql-push command: the local tables up to the cluster
+      modules/postgresql-sync-command/  # PostgresqlSyncCommand: the flags and validation push and pull share
+    postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
       modules/render-command/       # RenderCommand: the flags and run flow every drawing command shares
       modules/render-entities/      # @DirectedAcyclicGraph, @Graph (two forms), the endpoint and reverse-relation decorators, the generated edge entity; globs to entity classes; the @Tree pick
@@ -188,6 +195,11 @@ the modules, so the roots carry no `moved` blocks.
 `postgresql-import --clean` never prompts and has no `--yes`; the preview is
 `postgresql-import --dry-run`, which names what `--clean` would drop or truncate. Run it
 first.
+
+`postgresql-push` and `postgresql-pull` never prompt either: `--dry-run` is the
+preview, and `merge`, the default mode, deletes nothing. They need `kubectl`
+pointed at the cluster, and open the forward only after every option is
+validated. Never read a Secret value into a log line or an error.
 
 The `start` configurations run the command line with the working directory at
 `projects/common/persistence`, so the drawing commands' `--entities` globs and
