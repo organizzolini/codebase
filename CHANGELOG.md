@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.18.1](https://github.com/organizzolini/codebase/compare/v6.18.0...v6.18.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 set the search path inside the migration transaction ([#2699](https://github.com/organizzolini/codebase/issues/2699)) ([74b6df0](https://github.com/organizzolini/codebase/commit/74b6df0964c9149aa5f5bbb16859e87b68f9d316)), closes [#2698](https://github.com/organizzolini/codebase/issues/2698) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+
 ## [6.18.0](https://github.com/organizzolini/codebase/compare/v6.17.5...v6.18.0) (2026-11-29)
 
 ### ✨ Features
