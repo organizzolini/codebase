@@ -174,7 +174,10 @@ empty JSDoc blocks TypeORM writes into a new migration. Describe the class
 and its `up` and `down` methods, then run `lint-code:write` again.
 
 Every pooled connection pins its session's `search_path` to the project's
-schema alone, with no `public` after it. Unqualified SQL lands in the
+schema alone, with no `public` after it, through a startup parameter. A
+transaction-mode pooler drops that parameter, so `runMigrationsLocked` also runs
+`set local search_path` inside its transaction, which holds through the pooler.
+Unqualified SQL lands in the
 project's schema, or fails if that schema is missing, and TypeORM's
 `current_schema()` fallback names it too, so a generated column's
 `typeorm_metadata` row is planned under the project's schema with no edit.

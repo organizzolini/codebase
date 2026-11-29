@@ -18,6 +18,7 @@ import {
   postgresDataSourceOptions,
   postgresEnvironment,
   postgresEnvironmentSchema,
+  postgresSetLocalSearchPath,
   runMigrationsLocked,
   withGeneratedEntities,
 } from "./postgresql.utilities";
@@ -284,6 +285,20 @@ describe("database utilities", () => {
     });
   });
 
+  describe(postgresSetLocalSearchPath, () => {
+    it("sets the search path to the schema alone, for the transaction only", () => {
+      expect(postgresSetLocalSearchPath("fixture")).toBe(
+        "set local search_path to fixture",
+      );
+    });
+
+    it("refuses a schema it could not name unquoted", () => {
+      expect(() => postgresSetLocalSearchPath("fixture,public")).toThrow(
+        /fixture,public/,
+      );
+    });
+  });
+
   describe(runMigrationsLocked, () => {
     /** A runner recording, in `calls`, each step it is asked to take. */
     const recordingRunner = (calls: string[]): QueryRunner => {
@@ -309,11 +324,12 @@ describe("database utilities", () => {
       return runner;
     };
 
-    /** A data source handing out `runner`, whose migrations succeed or fail. */
+    /** A data source handing out `runner`; `failure` and `schema` are optional. */
     const sourceOf = (
       runner: QueryRunner,
       calls: string[],
       failure?: Error,
+      schema?: string,
     ): DataSource => {
       vi.spyOn(
         MigrationExecutor.prototype,
@@ -328,7 +344,13 @@ describe("database utilities", () => {
         return [];
       });
 
-      return createMock<DataSource>({ createQueryRunner: () => runner });
+      return createMock<DataSource>({
+        createQueryRunner: () => runner,
+        options: {
+          type: "postgres",
+          ...(schema === undefined ? {} : { schema }),
+        },
+      });
     };
 
     it("migrates in one transaction that holds a transaction-scoped lock", async () => {
@@ -344,6 +366,45 @@ describe("database utilities", () => {
         "commit",
         "release",
       ]);
+    });
+
+    it("sets the search path inside the transaction, after the lock and before the migrations", async () => {
+      const calls: string[] = [];
+
+      await runMigrationsLocked(
+        sourceOf(recordingRunner(calls), calls, undefined, "fixture"),
+      );
+
+      expect(calls).toStrictEqual([
+        "connect",
+        "start",
+        "select pg_advisory_xact_lock(7361040911)",
+        "set local search_path to fixture",
+        "migrate",
+        "commit",
+        "release",
+      ]);
+    });
+
+    it("sets no search path for a data source that names no schema", async () => {
+      const calls: string[] = [];
+
+      await runMigrationsLocked(sourceOf(recordingRunner(calls), calls));
+
+      expect(calls).not.toContain("set local search_path to fixture");
+      expect(calls.some((call) => call.includes("search_path"))).toBe(false);
+    });
+
+    it("refuses to migrate under a schema it could not name unquoted", async () => {
+      const calls: string[] = [];
+
+      await expect(
+        runMigrationsLocked(
+          sourceOf(recordingRunner(calls), calls, undefined, "fixture,public"),
+        ),
+      ).rejects.toThrow(/fixture,public/);
+
+      expect(calls).not.toContain("migrate");
     });
 
     it("runs the migrations on the runner that holds the lock", async () => {

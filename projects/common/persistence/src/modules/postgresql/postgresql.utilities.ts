@@ -210,13 +210,19 @@ export function postgresEnvironmentSchema<Project extends string>({
  * `public` is left off, so unqualified DDL fails.
  */
 export function postgresSearchPathOption(schema: string): string {
-  if (!PROJECT_NAME_PATTERN.test(schema)) {
-    throw new Error(
-      `Schema '${schema}' must match ${String(PROJECT_NAME_PATTERN)} to be set as the search path unquoted.`,
-    );
-  }
+  assertUnquotedSchema(schema);
 
   return `-c search_path=${schema}`;
+}
+
+/**
+ * Sets a transaction's `search_path` to `schema` alone. A pooler drops the
+ * startup parameter, and `set local` ends with the transaction.
+ */
+export function postgresSetLocalSearchPath(schema: string): string {
+  assertUnquotedSchema(schema);
+
+  return `set local search_path to ${schema}`;
 }
 
 /**
@@ -253,6 +259,11 @@ export async function runMigrationsLocked(
     await runner.query(
       `select pg_advisory_xact_lock(${String(MIGRATION_LOCK_KEY)})`,
     );
+    // The migrations' DDL names no schema, and a pooler between here and Postgres drops the
+    // startup `search_path`, which put a first run's tables in `public`.
+    if ("schema" in dataSource.options && dataSource.options.schema) {
+      await runner.query(postgresSetLocalSearchPath(dataSource.options.schema));
+    }
     // Given the runner, the executor joins its open transaction and leaves the commit to this function.
     await new MigrationExecutor(dataSource, runner).executePendingMigrations();
     await runner.commitTransaction();
@@ -279,4 +290,15 @@ export function withGeneratedEntities(
   return Array.isArray(entities)
     ? [...entities, ...generatedEntitiesOf(entities)]
     : entities;
+}
+
+/**
+ * Refuses a schema name that could not be written unquoted in a search path.
+ */
+function assertUnquotedSchema(schema: string): void {
+  if (!PROJECT_NAME_PATTERN.test(schema)) {
+    throw new Error(
+      `Schema '${schema}' must match ${String(PROJECT_NAME_PATTERN)} to be set as the search path unquoted.`,
+    );
+  }
 }
