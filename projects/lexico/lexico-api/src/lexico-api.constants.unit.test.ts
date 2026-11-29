@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useWorkingDirectory } from "@codebase/testing";
 
-describe("lexico api constants", () => {
+describe("lexico-api constants", () => {
   afterEach(() => {
     vi.resetModules();
   });

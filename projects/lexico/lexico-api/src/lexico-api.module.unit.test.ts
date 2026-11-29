@@ -42,7 +42,7 @@ function findAutoSchemaFile(rootModule: object): unknown {
   return undefined;
 }
 
-describe("lexico api module suite", () => {
+describe("lexico-api module suite", () => {
   it("instantiates LexicoApiModule", () => {
     expect.hasAssertions();
 
