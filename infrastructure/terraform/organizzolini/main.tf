@@ -81,21 +81,3 @@ provider "helm" {
     cluster_ca_certificate = local.ca
   }
 }
-
-# The linode root's outputs: the Postgres backups bucket key. Every read is wrapped in
-# `try`, since a pull request can plan before the linode root has applied its new outputs.
-data "terraform_remote_state" "linode" {
-  backend = "s3"
-
-  config = {
-    bucket = var.state_bucket
-    key    = "linode.tfstate"
-    region = "us-east-1"
-
-    skip_credentials_validation = true
-    skip_metadata_api_check     = true
-    skip_region_validation      = true
-    skip_requesting_account_id  = true
-    skip_s3_checksum            = true
-  }
-}

@@ -1,19 +1,9 @@
-# Platform secrets: what the shared Postgres cluster and the tunnel connector need.
-module "postgres_backups_secret" {
-  source = "../../../projects/common/persistence/infrastructure/terraform/postgres-backups-secret"
+# Temporary: forgets the platform secrets of the old cluster, without destroying them. The
+# follow-up pull request reverts this commit.
+removed {
+  from = module.postgres_backups_secret
 
-  namespace  = kubernetes_namespace_v1.organizzolini.metadata[0].name
-  access_key = try(data.terraform_remote_state.linode.outputs.organizzolini_postgres_backups_access_key, "")
-  secret_key = try(data.terraform_remote_state.linode.outputs.organizzolini_postgres_backups_secret_key, "")
-}
-
-resource "kubernetes_secret_v1" "cloudflared_token" {
-  metadata {
-    name      = "cloudflared-token"
-    namespace = kubernetes_namespace_v1.organizzolini.metadata[0].name
-  }
-
-  data = {
-    token = data.cloudflare_zero_trust_tunnel_cloudflared_token.organizzolini.token
+  lifecycle {
+    destroy = false
   }
 }

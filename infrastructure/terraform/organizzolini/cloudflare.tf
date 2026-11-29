@@ -40,8 +40,3 @@ resource "cloudflare_zero_trust_tunnel_cloudflared_config" "organizzolini" {
     ]
   }
 }
-
-data "cloudflare_zero_trust_tunnel_cloudflared_token" "organizzolini" {
-  account_id = var.cloudflare_account_id
-  tunnel_id  = cloudflare_zero_trust_tunnel_cloudflared.organizzolini.id
-}

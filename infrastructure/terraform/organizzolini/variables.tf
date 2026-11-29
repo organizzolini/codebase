@@ -23,7 +23,7 @@ variable "cloudflare_zone_id" {
 variable "region" {
   description = "Linode region of the cluster."
   type        = string
-  default     = "us-iad"
+  default     = "us-east"
 }
 
 variable "node_type" {
@@ -48,9 +48,4 @@ variable "repository" {
   description = "Repository that receives the KUBECONFIG Actions secret."
   type        = string
   default     = "codebase"
-}
-
-variable "state_bucket" {
-  description = "Bucket that holds the linode root's state, read for its outputs."
-  type        = string
 }
