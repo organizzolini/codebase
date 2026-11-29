@@ -1,0 +1,275 @@
+# ------------------------------------------------------
+# THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
+# ------------------------------------------------------
+
+"""How many meanders hold a characteristic at a value."""
+type CharacteristicValueCountEntity {
+  """How many meanders hold exactly this value."""
+  meanderCount: Float!
+
+  """The stored value; 1 stands for true."""
+  value: Float!
+}
+
+"""A characteristic the draw run measures."""
+type CharacteristicEntity {
+  """Where it is measured: submatrix, path, or compound."""
+  category: String!
+
+  """What it measures."""
+  description: String!
+
+  """Where it is documented."""
+  documentationUrl: String
+
+  """How it is computed."""
+  formula: String
+
+  """The catalog id."""
+  id: Int!
+
+  """Whether it names a kind of meander."""
+  isPattern: Boolean!
+
+  """The name an evaluator registers it under."""
+  key: String!
+
+  """How many meanders hold it."""
+  meanderCount: Float!
+
+  """Its display name."""
+  name: String!
+
+  """How many meanders hold each stored value, where counts exist."""
+  valueCounts: [CharacteristicValueCountEntity!]!
+
+  """number or boolean."""
+  valueType: String!
+}
+
+"""A meander, addressed by its Code."""
+type MeanderEntity {
+  """The meander's Code."""
+  code: String!
+
+  """How many columns one repeat spans."""
+  columns: Int!
+
+  """The meander's id."""
+  id: ID!
+
+  """Whether it came from the historical corpus."""
+  isHardcoded: Boolean!
+
+  """Which lattice it sits on."""
+  lattice: String!
+
+  """How many times its unit repeats."""
+  repeats: Int!
+
+  """How many rows deep it is."""
+  rows: Int!
+
+  """Sorted Codes of the symmetry class's other members."""
+  symmetricalCodes: [String!]!
+
+  """
+  The characteristics the meander holds, by key; a missing one reads as 0 or false.
+  """
+  characteristics: [MeanderCharacteristicValueEntity!]!
+
+  """
+  The meander's drawing as an SVG document, rendered on request from its Code, its tile repeated `repeats` times across (1 to 24).
+  """
+  svg(
+    """How many times the tile repeats across, from 1 to 24."""
+    repeats: Int! = 1
+  ): String!
+}
+
+"""Information about pagination in a connection."""
+type MeanderPageInfo {
+  """When paginating forwards, the cursor to continue."""
+  endCursor: String
+
+  """When paginating forwards, are there more items?"""
+  hasNextPage: Boolean!
+
+  """When paginating backwards, are there more items?"""
+  hasPreviousPage: Boolean!
+
+  """When paginating backwards, the cursor to continue."""
+  startCursor: String
+}
+
+type MeanderEntityEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: MeanderEntity!
+}
+
+"""A page of meanders."""
+type MeanderConnection {
+  """A list of edges."""
+  edges: [MeanderEntityEdge!]!
+
+  """Information to aid in pagination."""
+  pageInfo: MeanderPageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+"""A characteristic a meander holds at a non-zero value."""
+type MeanderCharacteristicValueEntity {
+  """Whether it names a kind of meander."""
+  isPattern: Boolean!
+
+  """The catalog key."""
+  key: String!
+
+  """Its display name."""
+  name: String!
+
+  """The stored value; 1 stands for true."""
+  value: Float!
+}
+
+"""A group of meanders and its exact count."""
+type MeanderGroupEntity {
+  """How many meanders the group holds."""
+  count: Int!
+
+  """The level this group is a key of."""
+  field: String!
+
+  """The groups of the next level, empty at the last."""
+  groups: [MeanderGroupEntity!]!
+
+  """
+  The key: a number, true or false, a lattice, or rows and columns as RxC.
+  """
+  value: String!
+}
+
+type Query {
+  """
+  The characteristic catalog, by key, each with how many meanders hold each stored value. The 0 or false bucket has no row.
+  """
+  characteristics: [CharacteristicEntity!]!
+
+  """
+  A page of meanders, sorted by any characteristic or shape field, ties broken by Code. A missing characteristic value sorts as 0 or false. Pagination is by keyset cursor.
+  """
+  meanders(
+    """The cursor of the last meander already seen."""
+    after: String
+
+    """
+    A tree of and/or groups and rules on shape fields and characteristics. A missing characteristic value reads as 0 or false in every rule.
+    """
+    filter: MeanderFilterGroupInput
+
+    """How many meanders to return; 50 when left out, at most 200."""
+    first: Int
+
+    """
+    How many meanders to skip first, after the cursor if there is one; to jump to a page.
+    """
+    offset: Int
+
+    """
+    Fields to sort by, in order, each a shape field (code, rows, columns, lattice, repeats, isHardcoded) or a characteristic key with a direction. Several fields allow no cursor: page with offset. Without it, meanders come in Code order.
+    """
+    sort: [MeanderSortInput!]
+  ): MeanderConnection!
+
+  """
+  Counts the meanders a filter keeps, grouped by one or more levels, nested level by level. Counts are exact; the 0 or false bucket of a characteristic is its own group.
+  """
+  meanderGroups(
+    """The meanders to group, as in `meanders`; all when left out."""
+    filter: MeanderFilterGroupInput
+
+    """
+    The levels, outermost first: rows, columns, rowsColumns, lattice, isHardcoded or a characteristic key.
+    """
+    groupBy: [MeanderGroupLevelInput!]!
+  ): [MeanderGroupEntity!]!
+}
+
+"""Rules and nested groups under one combinator."""
+input MeanderFilterGroupInput {
+  """How the rules and groups are joined."""
+  combinator: MeanderFilterCombinator!
+
+  """The groups nested in this one."""
+  groups: [MeanderFilterGroupInput!]
+
+  """The rules of this group."""
+  rules: [MeanderFilterRuleInput!]
+}
+
+"""How a filter group joins the rules and groups in it."""
+enum MeanderFilterCombinator {
+  AND
+  OR
+}
+
+"""A field, an operator and the value it compares."""
+input MeanderFilterRuleInput {
+  """
+  A shape field (rows, columns, lattice, repeats, isHardcoded) or a characteristic key.
+  """
+  field: String!
+
+  """What is and is_not compare with, for a boolean field."""
+  flag: Boolean
+
+  """The number a comparison uses, or the two ends of a between, low first."""
+  numbers: [Float!]
+
+  """How to compare."""
+  operator: MeanderFilterOperator!
+
+  """What eq and ne compare with, for the lattice."""
+  text: String
+}
+
+"""How a rule compares; a missing value reads as 0 or false."""
+enum MeanderFilterOperator {
+  BETWEEN
+  EQ
+  GT
+  GTE
+  IS
+  IS_NOT
+  LT
+  LTE
+  NE
+}
+
+"""A field to sort by and a direction."""
+input MeanderSortInput {
+  """Which way to sort."""
+  direction: SortDirection! = ASC
+
+  """A shape field or a characteristic key."""
+  field: String!
+}
+
+"""The direction a sort runs."""
+enum SortDirection {
+  ASC
+  DESC
+}
+
+"""One level to group meanders by."""
+input MeanderGroupLevelInput {
+  """
+  rows, columns, rowsColumns, lattice, isHardcoded or a characteristic key.
+  """
+  field: String!
+}

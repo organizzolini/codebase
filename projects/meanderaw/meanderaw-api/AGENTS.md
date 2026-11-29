@@ -9,6 +9,7 @@ nx run meanderaw-api:start
 
 The database must be running and migrated first (`nx run meanderaw-db:migration:run`).
 
+- **Schema**: code-first, emitted to `src/schema.gql` beside the root module (`GRAPHQL_SCHEMA_FILE`), whatever the working directory, and the image links it to `/tmp`. The file is committed so web codegen needs no running API, and the same text the schema target writes is what the API emits at startup. `nx run meanderaw-api:schema` checks it and `nx run meanderaw-api:schema:write` writes it, from the resolvers alone with no database; a pull request fails when it is stale, and the release writes and commits it, like the entity relationship diagrams.
 - **Database**: Postgres through `MeanderawDatabaseModule` (`@codebase/meanderaw-db`); services read it through TypeORM repositories
 
 ```text
