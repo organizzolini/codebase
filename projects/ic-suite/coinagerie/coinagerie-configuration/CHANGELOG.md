@@ -1,3 +1,9 @@
+## 0.0.40 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-core to 0.0.40
+
 ## 0.0.39 (2026-11-29)
 
 ### 🧱 Updated Dependencies

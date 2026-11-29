@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.17.2](https://github.com/organizzolini/codebase/compare/v6.17.1...v6.17.2) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 move the organizzolini cluster to Newark ([#2680](https://github.com/organizzolini/codebase/issues/2680)) ([4f5627a](https://github.com/organizzolini/codebase/commit/4f5627a01590491df5565edf3099b23593cac54b)), closes [#2679](https://github.com/organizzolini/codebase/issues/2679) [#2611](https://github.com/organizzolini/codebase/issues/2611) [#2678](https://github.com/organizzolini/codebase/issues/2678)
+
 ## [6.17.1](https://github.com/organizzolini/codebase/compare/v6.17.0...v6.17.1) (2026-11-29)
 
 ### 🐛 Bug Fixes
