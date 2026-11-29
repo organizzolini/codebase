@@ -51,7 +51,7 @@ jobs:
           - id: build-devcontainer
             name: Devcontainer
             emoji: 🧑‍🏭
-            timeout: 15
+            timeout: 12
           # Sized for a release of many packages: a 28-package release once outran a
           # 24-minute limit. A release now takes 15 to 21 minutes, and a timeout before
           # the push leaves nothing behind.
@@ -64,9 +64,10 @@ jobs:
           - id: apply-terraform
             name: Infrastructure
             emoji: 🏗️
-            # shortcut: 30 covers the first apply, which creates the cluster in about 20
-            # minutes. Once it exists an apply takes 18 to 31 seconds plus about 5 of setup.
-            timeout: 30
+            # shortcut: 40 covers the first apply: about 5 minutes of setup, the cluster in
+            # about 20, and up to 10 for the Argo CD release. State has no lock, so a kill
+            # mid-create could orphan a cluster. Once it exists, drop this to about 10.
+            timeout: 40
 
     steps:
       # Decides from the GitHub API alone, before any checkout. The devcontainer is
@@ -143,6 +144,7 @@ jobs:
           filters: |
             terraform:
               - infrastructure/terraform/**
+              - projects/*/*/infrastructure/terraform/**
 
       # Devcontainer Build & Publish Steps
       - name: 🗂️ Setup Environment File
@@ -264,7 +266,7 @@ jobs:
           env.RELEASE_SUPERSEDED != 'true'
         run: pnpm exec nx run-many --target=build
 
-      - name: 🔭 Trace Calls
+      - name: 🔬 Trace Calls
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases' &&

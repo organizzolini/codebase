@@ -3243,6 +3243,7 @@ const HOME_WORDS = {
     "statistic",
     "trace",
   ],
+  infrastructure: ["organizzolini"],
   testing: ["dispose", "sandbox"],
 };
 

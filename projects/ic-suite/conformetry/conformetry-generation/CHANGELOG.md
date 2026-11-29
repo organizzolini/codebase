@@ -1,3 +1,42 @@
+## 0.0.104 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.104
+- Updated conformetry-core to 0.0.102
+
+## 0.0.103 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.103
+- Updated conformetry-core to 0.0.101
+
+## 0.0.102 (2026-11-28)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.102
+- Updated conformetry-core to 0.0.100
+
+## 0.0.101 (2026-11-26)
+
+### 💅 Refactors
+
+- **callidescope,caelundas:** ♻️ move callidescope to the microscope emoji and caelundas to the telescope ([#2618](https://github.com/organizzolini/codebase/pull/2618), [#2617](https://github.com/organizzolini/codebase/issues/2617))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.101
+- Updated conformetry-core to 0.0.99
+
+## 0.0.100 (2026-11-26)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.100
+- Updated conformetry-core to 0.0.98
+
 ## 0.0.99 (2026-11-25)
 
 ### 🚀 Features

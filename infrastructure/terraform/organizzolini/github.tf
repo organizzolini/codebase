@@ -29,7 +29,7 @@ resource "github_actions_variable" "nx_cache_region" {
 }
 
 # The keys CI signs bucket requests with: read-only for pull request runs,
-# read-write for trusted ones. Their permissions are set on the keys in
+# read-write for trusted ones. Their permissions are set on the keys in the
 # linode.tf, so a run cannot widen them.
 resource "github_actions_secret" "nx_cache_read_only_access_key_id" {
   repository      = var.repository
@@ -278,12 +278,10 @@ resource "terraform_data" "main_ruleset_unsupported_rules" {
   }
 }
 
-# The cluster's kubeconfig, for the workflows that reach the cluster. It is written here,
-# next to the cluster, so no other root reads this root's state.
+# The cluster's kubeconfig, for the workflows that reach the cluster. A GitHub secret write
+# never touches the cluster API, so it does not wait for the readiness check.
 resource "github_actions_secret" "kubeconfig" {
   repository      = var.repository
   secret_name     = "KUBECONFIG"
   plaintext_value = local.kubeconfig
-
-  depends_on = [terraform_data.cluster_ready]
 }

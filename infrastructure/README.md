@@ -6,13 +6,13 @@
 
 ## Contents
 
-| Directory                                            | Purpose                                                                                  |
-| ---------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [helm/kubernetes-job](helm/kubernetes-job)           | Reusable Helm chart for batch job deployments with PVC storage                           |
-| [helm/postgres](helm/postgres)                       | Shared PostgreSQL on CloudNativePG, with PgBouncer and backups                           |
-| [helm/cloudflared](helm/cloudflared)                 | Cloudflare Tunnel connector, routed from Cloudflare                                      |
-| [helm/argocd-applications](helm/argocd-applications) | Argo CD app-of-apps tree, synced in waves, plus `batch-low`                              |
-| [terraform/organizzolini](terraform/organizzolini)   | The one Terraform root: cluster, Cloudflare, Argo CD, GitHub, OpenRouter, Object Storage |
+| Directory                                                                                 | Purpose                                                                                               |
+| ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| [helm/kubernetes-job](helm/kubernetes-job)                                                | Reusable Helm chart for batch job deployments with PVC storage                                        |
+| [persistence postgres chart](../projects/common/persistence/infrastructure/helm/postgres) | Shared PostgreSQL on CloudNativePG, with PgBouncer and backups                                        |
+| [helm/cloudflared](helm/cloudflared)                                                      | Cloudflare Tunnel connector, routed from Cloudflare                                                   |
+| [helm/argocd](helm/argocd)                                                                | Argo CD app-of-apps tree, synced in waves, plus `batch-low`                                           |
+| [terraform/organizzolini](terraform/organizzolini)                                        | The one Terraform root: cluster, Cloudflare, Argo CD, GitHub settings, OpenRouter, and Object Storage |
 
 ## Quick Start
 
@@ -38,8 +38,7 @@ The `terraform/organizzolini` root manages everything Terraform owns here, in on
 
 ```bash
 nx run infrastructure:terraform-format    # fmt -check, part of lint-code
-nx run infrastructure:terraform-validate  # no backend or credentials needed, part of lint-code
-nx run infrastructure:terraform-test      # mock providers, no credentials, part of lint-code
+nx run infrastructure:terraform-validate  # validate and unit-test the root and the project modules, no backend or credentials needed, part of lint-code
 nx run infrastructure:terraform-plan      # writes plan.tfplan
 nx run infrastructure:terraform-apply     # applies; CI does this on main
 ```
@@ -48,33 +47,54 @@ Continuous Integration plans a pull request that changes the root and comments t
 
 ### The Cluster in the Organizzolini Root
 
-The `organizzolini` root also holds everything the cluster needs. It creates the `organizzolini` LKE cluster (region `us-iad`, one `g6-standard-2` pool whose autoscaler keeps 1 to 2 nodes) and the Cloudflare tunnel. It imports the existing `organizzolini.net` zone, which it refuses to destroy, and manages no zone settings or other records. The tunnel answers 404 to everything and has no DNS record: no public hostname exists until an application adds its routing rules and a record.
+The root also holds everything the cluster needs. It creates the `organizzolini` LKE cluster (region `us-east`, Newark, one `g6-standard-2` pool whose autoscaler keeps 1 to 2 nodes, on the Kubernetes version hardcoded in `cluster.tf`; bump it by hand together with the version the `kubeconform` and `pluto` targets check against) and the Cloudflare tunnel. It imports the existing `organizzolini.net` zone, which it refuses to destroy, and manages no zone settings or other records. The tunnel answers 404 to everything and has no DNS record: no public hostname exists until an application adds its routing rules and a record.
 
-Inside the cluster it holds what must not live in git, or must exist before Argo CD. **It creates the `organizzolini` and `caelundas` namespaces**, because the Argo CD applications do not set `CreateNamespace` for them. It generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` secret in both namespaces, writes `postgres-backups` and `cloudflared-token` into `organizzolini`, installs the pinned `argo-cd` chart in the core profile (no API server, Dex, or notifications; zero ApplicationSet replicas, since the chart has no switch for that controller), and installs the `argocd-apps` chart with one `root` Application that follows `infrastructure/helm/argocd-applications` on `main`. It also publishes the cluster's kubeconfig as the `KUBECONFIG` Actions secret. It uses the `kubernetes_namespace_v1` and `kubernetes_secret_v1` resources, since the unsuffixed ones are deprecated in provider 3.x. Each app's pieces live in one file (`caelundas.tf`), so another app is another file.
+Inside the cluster it holds what must not live in git, or must exist before Argo CD. **It creates the `organizzolini` and `caelundas` namespaces**, because the Argo CD applications do not set `CreateNamespace` for them. Through the project modules below, it generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` secret in both namespaces, and writes `postgres-backups`, and, itself, `cloudflared-token` into `organizzolini`, installs the pinned `argo-cd` chart in the core profile (no API server, Dex, or notifications; zero ApplicationSet replicas, since the chart has no switch for that controller), and installs the `argocd-apps` chart with one `root` Application that follows `infrastructure/helm/argocd` on `main`. It also publishes the cluster's kubeconfig as the `KUBECONFIG` Actions secret. It reads only the `linode` root's state, for the backups key, through `try`, so a pull request plans before that output exists.
 
-In CI the Cloudflare account and zone IDs come from the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_ID` repository secrets, next to `CLOUDFLARE_API_TOKEN`. The optional `TF_VAR_k8s_version` pins the LKE Kubernetes version; unset, the cluster takes the newest available. The readiness wait runs `kubectl`.
+In CI the Cloudflare account and zone IDs come from the `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_ZONE_ID` repository secrets, next to `CLOUDFLARE_API_TOKEN`. The readiness wait runs `kubectl`, which must be on `PATH`.
 
 **Known caveat**: the kubernetes and helm providers are configured from the cluster resource's kubeconfig in the same root. That suits one cluster and one maintainer, but the provider configuration is unknown at plan time until the cluster exists, so the first plan shows the cluster and its dependents, and replacing or destroying the cluster requires removing the Kubernetes and Helm resources from state, or destroying them first, since Terraform cannot configure the providers for a cluster that is going away.
 
-The Cloudflare token needs these permissions, and nothing else:
+The Cloudflare token needs these permissions, and nothing else (the tunnel and its configuration need the first; the zone import only reads the second). The application pull request adds Zone → DNS → Edit when it creates the tunnel's CNAME record:
 
 - Account → Cloudflare Tunnel → Edit
 - Zone → Zone → Read, on `organizzolini.net` only
-- Zone → DNS → Edit, on `organizzolini.net` only
 
-The readiness wait writes the kubeconfig to a temporary file and needs `kubectl` on the runner. Its `kubeconfig` output and the tunnel token are sensitive.
+**Reaching the cluster**: among the root's outputs is the sensitive `kubeconfig`. The `KUBECONFIG` Actions secret is write-only and serves the workflows, so an operator reads the output from state with the backend variables CI uses (`TF_STATE_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`):
+
+```bash
+nx run infrastructure:terraform-init
+(cd infrastructure/terraform/organizzolini && umask 077 && terraform output -raw kubeconfig > ~/.kube/organizzolini.yaml)
+export KUBECONFIG=~/.kube/organizzolini.yaml
+kubectl get applications -n argocd   # every Application Synced and Healthy
+```
+
+### Merging the Stack
+
+The application pull request (#2609) is stacked on the platform one (#2611), and the repository squash-merges, so merge in this order:
+
+1. Merge the platform pull request. Confirm the Continuous Deployment `Infrastructure` leg applied, then that every Argo CD `Application` is `Synced` and `Healthy` (the command above).
+2. Change the application pull request's base to `main`. GitHub does it when the platform branch is deleted on merge. Merge `main` into it: that is clean while the platform branch's last head is an ancestor of the application branch's head.
+3. Merge the application pull request, then make its three GHCR packages public.
+
+Owner prerequisites, all in one place:
+
+- **Actions secrets**: `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, and `CLOUDFLARE_ZONE_ID` (secrets, not variables).
+- **`LINODE_TOKEN`**: Object Storage and Kubernetes read and write.
+- **`GH_TOKEN`**: able to write Actions secrets.
+- **GHCR visibility**: after the application pull request's first push, set `caelundas-api`, `caelundas-web`, and `caelundas-cli` to public in the package settings. No API does it, and until it is done the pods stay in `ImagePullBackOff` while Continuous Deployment reports success.
 
 ### Run Local Services
 
 ```bash
-nx run infrastructure:postgres:up
+nx run persistence:postgres:up
 nx run infrastructure:searxng:up
 nx run infrastructure:open-webui:up
 ```
 
 ### Project Databases on an Existing Volume
 
-The Compose `postgres` service creates every database-backed project's
+The Compose `postgres` service, defined in the persistence project's `infrastructure/docker` folder, creates every database-backed project's
 `<project>_username` role, `<project>_development` database, and `<project>`
 schema from its `POSTGRES_PROJECTS` list, but only when the volume is empty.
 To add a project to a volume that already holds data, add its name to the
@@ -82,7 +102,7 @@ list, recreate the container while keeping its volume, and run the same init
 script for that project alone:
 
 ```bash
-nx run infrastructure:postgres:up
+nx run persistence:postgres:up
 docker exec -e POSTGRES_PROJECTS=<project> postgres sh /docker-entrypoint-initdb.d/databases.sh
 ```
 
@@ -93,31 +113,22 @@ docker exec -e POSTGRES_PROJECTS=caelundas postgres sh /docker-entrypoint-initdb
 ```
 
 The script stops at the first object that already exists, so name only the
-projects the volume lacks. Never use `infrastructure:postgres:recreate` for this:
+projects the volume lacks. Never use `persistence:postgres:recreate` for this:
 it deletes the volume and every row in it.
 
 ## Nx Targets
 
-| Target            | Does                                                                   |
-| ----------------- | ---------------------------------------------------------------------- |
-| `postgres`        | `up`, `down`, `recreate` (removes the volume) for the local PostgreSQL |
-| `searxng`         | `up`, `down`, `open` for the SearxNG metasearch service                |
-| `open-webui`      | `up`, `down`, `open` for the Open WebUI service                        |
-| `terraform-init`  | Initialize the `organizzolini` root against its Object Storage backend |
-| `terraform-plan`  | Plan the `organizzolini` root and write `plan.tfplan`                  |
-| `terraform-apply` | Apply the `organizzolini` root                                         |
-| `terraform-test`  | Run the Terraform unit tests of the `organizzolini` root               |
-| `tflint`          | Lint the `organizzolini` root with tflint's terraform ruleset          |
-| `trivy-config`    | Trivy misconfiguration scan of the Terraform code and rendered charts  |
-| `helm-lint`       | `helm lint --strict` every Helm release, with its Argo CD values files |
-| `helm-render`     | Render every release to `dist/infrastructure/helm-render/`             |
-| `kubeconform`     | Validate the rendered manifests against Kubernetes and CRD schemas     |
-| `kube-linter`     | Lint the rendered manifests for hardening and resource settings        |
-| `pluto`           | Flag deprecated or removed Kubernetes APIs in the rendered manifests   |
-| `helm-test`       | Run the helm-unittest suites under every chart with a `tests/` folder  |
-| `compose-config`  | Validate the Docker Compose file                                       |
+| Target               | Does                                                                   |
+| -------------------- | ---------------------------------------------------------------------- |
+| `searxng`            | `up`, `down`, `open` for the SearxNG metasearch service                |
+| `open-webui`         | `up`, `down`, `open` for the Open WebUI service                        |
+| `terraform-init`     | Initialize the `organizzolini` root against its Object Storage backend |
+| `terraform-plan`     | Plan the `organizzolini` root and write `plan.tfplan`                  |
+| `terraform-apply`    | Apply the `organizzolini` root                                         |
+| `terraform-validate` | Validate the root and the project modules, then run their unit tests   |
+| `compose-config`     | Validate the Docker Compose file                                       |
 
-`helm-lint`, `helm-test`, `kubeconform`, `kube-linter`, `pluto`, `tflint`, `terraform-test`, and `compose-config` also run in CI: `lint-code` depends on them, so the Lint leg of [continuous-integration.yml](../../.github/workflows/continuous-integration.yml) runs them. The workflow linters `actionlint` and `zizmor` belong to the configuration project and run in the same leg. The linters come from the `installation` project's `software` command (kubeconform, kube-linter, and pluto through its `infrastructure` group, actionlint through `configuration`, each built with `go install` from a pinned tag), setup-tflint, and the uv lockfile (zizmor), through the `infrastructure` and `configuration` inputs of the setup-codebase action and the devcontainer. They need `helm` and `docker compose` (`helm-test` installs the pinned helm-unittest plugin on first run); `compose-config` creates a missing root `.env` from `.env.default` and never overwrites an existing one.
+The Helm and Terraform linters that read this project's files belong to other projects: `deployment:helm-lint`, `deployment:helm-render`, and `deployment:helm-test` (the `deployment` project's helm commands and chart tests), and `integration:kubeconform`, `integration:kube-linter`, `integration:pluto`, `integration:tflint`, and `integration:trivy-config` (the repository-wide CI linters and scanner, applied by the `name:integration` tag; `trivy-config` runs under `secure-code`, the others under `lint-code`). `terraform-validate` and `compose-config` also run in CI: `lint-code` depends on all of them, so the Lint leg of [continuous-integration.yml](../../.github/workflows/continuous-integration.yml) runs them. The workflow linters `actionlint` and `zizmor` belong to the configuration project and run in the same leg. The linters come from the `installation` project's `software` command (kubeconform, kube-linter, and pluto through its `infrastructure` group, actionlint through `configuration`, each built with `go install` from a pinned tag), setup-tflint, and the uv lockfile (zizmor), through the `infrastructure` and `configuration` inputs of the setup-codebase action and the devcontainer. They need `helm` and `docker compose` (`deployment:helm-test` installs the pinned helm-unittest plugin on first run); `compose-config` creates a missing root `.env` from `.env.default` and never overwrites an existing one.
 
 ## Documentation
 
@@ -125,6 +136,6 @@ it deletes the volume and every row in it.
 - **[caelundas AGENTS.md](../caelundas/caelundas-cli/AGENTS.md)**: Application deployment example
 - **[Main AGENTS.md](../../AGENTS.md)**: Codebase architecture and Nx workflows
 
-`github.tf` imports the repository's settings (merge methods, features, secret scanning, Dependabot security updates) and its `main` ruleset, and sets the `OPENWIKI_MODEL_ID` Actions variable to the OpenRouter preset (`@preset/refresh-documentation`) that `openrouter.tf` writes. It needs `TF_VAR_github_token`; CI reads the `GH_TOKEN` repository secret, which needs Administration and Variables write on this repository, because `GITHUB_TOKEN` cannot be granted either. Because the provider cannot express the ruleset's `code_quality` rule or its unattributed-changes approval, `terraform_data.main_ruleset_unsupported_rules` patches both back through the GitHub REST API whenever the ruleset updates. Terraform cannot read the value of the imported "Default key", so `OPENROUTER_API_KEY` stays a hand-set secret.
+`github.tf` imports the repository's settings (merge methods, features, secret scanning, Dependabot security updates) and its `main` ruleset, and sets the `OPENWIKI_MODEL_ID` Actions variable to the OpenRouter preset (`@preset/refresh-documentation`) that `openrouter.tf` writes. It needs `TF_VAR_github_token`. CI reads the `GH_TOKEN` repository secret, which needs Administration, Variables and Secrets write on this repository, because `GITHUB_TOKEN` cannot be granted any of them. Because the provider cannot express the ruleset's `code_quality` rule or its unattributed-changes approval, `terraform_data.main_ruleset_unsupported_rules` patches both back through the GitHub REST API whenever the ruleset updates. Terraform cannot read the value of the imported "Default key", so `OPENROUTER_API_KEY` stays a hand-set secret.
 
-`linode.tf` manages the Terraform state bucket (`organizzolini-terraform-state`) and its access key, the shared Nx cache bucket and its keys, and imports the original state bucket (`organizzolini`, region `us-iad-2`) and key, refusing to destroy any of them. It also creates the Postgres backups bucket (`organizzolini-postgres-backups`, region `us-iad-2`, private) and a key that reads and writes only that bucket, which CloudNativePG archives to; the bucket has no lifecycle rule, since Barman's retention deletes old backups, and it refuses to destroy. It needs `TF_VAR_linode_token`; CI reads the `LINODE_TOKEN` repository secret, a Linode API token with Object Storage read and write.
+`linode.tf` manages the Terraform state bucket (`organizzolini-terraform-state`) and its access key, and the shared Nx cache bucket (`organizzolini-nx-cache`) and its keys. It imports the original state bucket (`organizzolini`, region `us-iad-2`) and its key, refusing to destroy any of them. It also instantiates the persistence project's `postgres-backups-bucket` module, which creates the Postgres backups bucket (`organizzolini-postgres-backups`, region `us-iad-2`, private) and a key that reads and writes only that bucket, which CloudNativePG archives to. That bucket has no lifecycle rule, since Barman's retention deletes old backups, and it refuses to destroy. It needs `TF_VAR_linode_token`; CI reads the `LINODE_TOKEN` repository secret, a Linode API token with Object Storage and Kubernetes read and write.

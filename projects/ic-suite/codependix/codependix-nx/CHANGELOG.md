@@ -1,3 +1,42 @@
+## 0.0.89 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.102
+- Updated codependix-cli to 0.0.103
+
+## 0.0.88 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.101
+- Updated codependix-cli to 0.0.102
+
+## 0.0.87 (2026-11-28)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.100
+- Updated codependix-cli to 0.0.101
+
+## 0.0.86 (2026-11-26)
+
+### 💅 Refactors
+
+- **callidescope,caelundas:** ♻️ move callidescope to the microscope emoji and caelundas to the telescope ([#2618](https://github.com/organizzolini/codebase/pull/2618), [#2617](https://github.com/organizzolini/codebase/issues/2617))
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.99
+- Updated codependix-cli to 0.0.100
+
+## 0.0.85 (2026-11-26)
+
+### 🧱 Updated Dependencies
+
+- Updated codependix-configuration to 0.0.98
+- Updated codependix-cli to 0.0.99
+
 ## 0.0.84 (2026-11-25)
 
 ### 🚀 Features

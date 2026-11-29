@@ -1,18 +1,18 @@
-data "linode_lke_versions" "available" {}
-
 resource "linode_lke_cluster" "organizzolini" {
   label  = "organizzolini"
   region = var.region
-  # A conditional evaluates only the branch it takes, so a pinned version never reads the data source.
-  k8s_version = var.k8s_version != null ? var.k8s_version : reverse(sort([for v in data.linode_lke_versions.available.versions : v.id]))[0]
+  # Bump deliberately, with the Kubernetes version kubeconform and pluto check against
+  # (the `kubeconform` and `pluto` targets of the infrastructure project).
+  k8s_version = "1.37"
 
   control_plane {
     high_availability = false
   }
 
+  # No count: the autoscaler sets the initial size (its min), and a fixed count
+  # would read every scale-up as drift.
   pool {
-    type  = var.node_type
-    count = 1
+    type = var.node_type
 
     autoscaler {
       min = 1

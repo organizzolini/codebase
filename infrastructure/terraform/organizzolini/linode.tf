@@ -142,28 +142,11 @@ resource "linode_object_storage_key" "nx_cache_read_write" {
   }
 }
 
-# The bucket CloudNativePG archives Postgres WAL and base backups to. Barman
-# runs the retention, so there is no lifecycle rule: one would expire backups
-# Barman still needs. Destroying it deletes every backup, so Terraform refuses to.
-resource "linode_object_storage_bucket" "organizzolini_postgres_backups" {
-  label         = var.postgres_backups_bucket_label
-  region        = var.object_storage_region
-  endpoint_type = "E3"
-  acl           = "private"
+# The Postgres backups bucket and its key belong to the persistence project; this
+# root only instantiates them, because it is the one that holds the Linode token.
+module "postgres_backups" {
+  source = "../../../projects/common/persistence/infrastructure/terraform/postgres-backups-bucket"
 
-  lifecycle {
-    prevent_destroy = true
-  }
-}
-
-# The key CloudNativePG authenticates with. It reaches only the backups bucket,
-# and a rotated key loses no backups, so it has no prevent_destroy.
-resource "linode_object_storage_key" "organizzolini_postgres_backups" {
-  label = var.postgres_backups_bucket_label
-
-  bucket_access {
-    bucket_name = linode_object_storage_bucket.organizzolini_postgres_backups.label
-    region      = var.object_storage_region
-    permissions = "read_write"
-  }
+  label  = var.postgres_backups_bucket_label
+  region = var.object_storage_region
 }

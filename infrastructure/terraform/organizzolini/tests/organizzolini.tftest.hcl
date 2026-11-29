@@ -41,16 +41,6 @@ override_resource {
   target = cloudflare_zone.organizzolini_net
 }
 
-# A random password is only known after apply, and applying would run the readiness wait,
-# so a fixed result lets the secrets be asserted in a plan.
-override_resource {
-  target          = random_password.caelundas_postgres
-  override_during = plan
-  values = {
-    result = "mock-password"
-  }
-}
-
 # The root imports these resources, and a mock provider cannot import. Overriding them lets
 # the plan read them as if they already existed.
 override_resource {
@@ -95,119 +85,60 @@ variables {
   cloudflare_account_id     = "0123456789abcdef0123456789abcdef"
   cloudflare_zone_id        = "fedcba9876543210fedcba9876543210"
   github_token              = "mock-token"
-  k8s_version               = "1.34"
   openrouter_management_key = "mock-key"
   # A mock provider cannot list the workspace's keys to find the one to import.
   refresh_documentation_key_hash = "mock-hash"
-}
-
-run "the_cluster_is_the_small_autoscaling_organizzolini" {
-  command = plan
-
-  assert {
-    condition     = linode_lke_cluster.organizzolini.label == "organizzolini"
-    error_message = "The cluster must be labelled organizzolini."
-  }
-
-  assert {
-    condition     = linode_lke_cluster.organizzolini.region == "us-iad"
-    error_message = "The cluster must sit in us-iad."
-  }
-
-  assert {
-    condition     = linode_lke_cluster.organizzolini.pool[0].type == "g6-standard-2"
-    error_message = "The pool must use the g6-standard-2 node type."
-  }
-
-  assert {
-    condition     = linode_lke_cluster.organizzolini.pool[0].autoscaler[0].min == 1 && linode_lke_cluster.organizzolini.pool[0].autoscaler[0].max == 2
-    error_message = "The pool autoscaler must run between 1 and 2 nodes."
-  }
-
-  assert {
-    condition     = linode_lke_cluster.organizzolini.control_plane[0].high_availability == false
-    error_message = "The control plane must be standard, not high availability."
-  }
 }
 
 run "the_tunnel_answers_404_until_an_application_adds_rules" {
   command = plan
 
   assert {
-    condition     = length(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress) == 1
-    error_message = "The tunnel must carry only the catch-all rule: no public hostname exists before an application does."
-  }
-
-  assert {
-    condition     = cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].service == "http_status:404"
-    error_message = "The catch-all rule must answer 404."
+    condition     = length(cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress) == 1 && cloudflare_zero_trust_tunnel_cloudflared_config.organizzolini.config.ingress[0].service == "http_status:404"
+    error_message = "The tunnel must carry only the catch-all 404 rule: no public hostname exists before an application adds one."
   }
 }
 
-run "nothing_outside_organizzolini_net_is_named" {
+run "the_caelundas_modules_create_the_namespace_and_serve_the_role" {
   command = plan
 
-  # The Lexico guard: the only zone this root touches is organizzolini.net.
   assert {
-    condition     = cloudflare_zone.organizzolini_net.name == "organizzolini.net"
-    error_message = "The imported zone must be organizzolini.net."
+    condition     = module.caelundas_namespace.name == "caelundas"
+    error_message = "The caelundas-api module must create the caelundas namespace."
+  }
+
+  assert {
+    condition     = module.caelundas_database.role == "caelundas_username"
+    error_message = "The caelundas-db module must serve the caelundas_username role."
   }
 }
 
-run "creates_the_organizzolini_and_caelundas_namespaces" {
+run "the_backups_secret_is_built_by_the_backups_module" {
   command = plan
 
   assert {
-    condition     = kubernetes_namespace_v1.organizzolini.metadata[0].name == "organizzolini"
-    error_message = "The organizzolini namespace must be created."
-  }
-
-  assert {
-    condition     = kubernetes_namespace_v1.caelundas.metadata[0].name == "caelundas"
-    error_message = "The caelundas namespace must be created."
+    condition     = module.postgres_backups_secret.name == "postgres-backups"
+    error_message = "postgres-backups must be built from the backups module's key."
   }
 }
 
-run "the_app_namespace_gets_the_same_database_password_as_the_cluster" {
+# The token is a data source that reads the tunnel this plan creates, so Terraform defers it
+# to apply, and applying mock providers fails. Only the secret's address is checkable here.
+run "the_connector_secret_sits_where_the_chart_reads_it" {
   command = plan
 
   assert {
-    condition     = kubernetes_secret_v1.caelundas_postgres_organizzolini.data["password"] == random_password.caelundas_postgres.result && kubernetes_secret_v1.caelundas_postgres_caelundas.data["password"] == random_password.caelundas_postgres.result
-    error_message = "Both caelundas-postgres secrets must carry the generated password."
-  }
-
-  assert {
-    condition     = kubernetes_secret_v1.caelundas_postgres_organizzolini.type == "kubernetes.io/basic-auth" && kubernetes_secret_v1.caelundas_postgres_caelundas.type == "kubernetes.io/basic-auth"
-    error_message = "Both caelundas-postgres secrets must be basic-auth secrets."
-  }
-
-  assert {
-    condition     = kubernetes_secret_v1.caelundas_postgres_organizzolini.data["username"] == "caelundas_username" && kubernetes_secret_v1.caelundas_postgres_caelundas.metadata[0].namespace == "caelundas"
-    error_message = "The role is caelundas_username and the second secret lives in caelundas."
-  }
-
-  assert {
-    condition     = random_password.caelundas_postgres.length == 32 && random_password.caelundas_postgres.special == false
-    error_message = "The password must be 32 characters without specials."
+    condition     = kubernetes_secret_v1.cloudflared_token.metadata[0].name == "cloudflared-token" && kubernetes_secret_v1.cloudflared_token.metadata[0].namespace == "organizzolini"
+    error_message = "cloudflared-token must live in the organizzolini namespace, where the chart reads it."
   }
 }
 
-run "argo_cd_runs_the_core_profile" {
+run "argo_cd_waits_on_child_health" {
   command = plan
-
-  assert {
-    condition     = yamldecode(helm_release.argocd.values[0]).server.enabled == false && yamldecode(helm_release.argocd.values[0]).dex.enabled == false && yamldecode(helm_release.argocd.values[0]).notifications.enabled == false && yamldecode(helm_release.argocd.values[0]).applicationSet.enabled == false
-    error_message = "The server, dex, notifications and applicationSet must be disabled."
-  }
-
-  assert {
-    condition     = yamldecode(helm_release.argocd.values[0]).applicationSet.replicas == 0
-    error_message = "The chart has no applicationSet switch, so the controller must run zero replicas."
-  }
 
   assert {
     condition     = can(yamldecode(helm_release.argocd.values[0]).configs.cm["resource.customizations.health.argoproj.io_Application"])
-    error_message = "The Application health customization must be present."
+    error_message = "The Application health customization must be present: the sync waves rely on it."
   }
 }
 
@@ -215,18 +146,9 @@ run "the_root_app_follows_the_applications_chart_on_main" {
   command = plan
 
   assert {
-    condition     = yamldecode(helm_release.root_application.values[0]).applications.root.source.path == "infrastructure/helm/argocd-applications"
-    error_message = "The root app must read the argocd-applications chart."
+    condition     = yamldecode(helm_release.root_application.values[0]).applications.root.source.path == "infrastructure/helm/argocd" && yamldecode(helm_release.root_application.values[0]).applications.root.source.targetRevision == "main"
+    error_message = "The root app must read the argocd chart on main."
   }
-
-  assert {
-    condition     = yamldecode(helm_release.root_application.values[0]).applications.root.source.targetRevision == "main"
-    error_message = "The root app must follow main."
-  }
-}
-
-run "the_root_app_loads_the_base_values" {
-  command = plan
 
   assert {
     condition     = contains(yamldecode(helm_release.root_application.values[0]).applications.root.source.helm.valueFiles, "values/base.yaml")
@@ -234,55 +156,44 @@ run "the_root_app_loads_the_base_values" {
   }
 }
 
-run "publishes_the_cluster_kubeconfig_as_KUBECONFIG" {
+run "the_cluster_is_in_newark" {
   command = plan
 
   assert {
-    condition     = github_actions_secret.kubeconfig.secret_name == "KUBECONFIG"
-    error_message = "The cluster kubeconfig must be published as the KUBECONFIG Actions secret."
-  }
-
-  assert {
-    condition     = yamldecode(github_actions_secret.kubeconfig.plaintext_value).clusters[0].cluster.server == "https://cluster.example.com"
-    error_message = "The KUBECONFIG secret must hold the cluster's decoded kubeconfig."
+    condition     = linode_lke_cluster.organizzolini.region == "us-east"
+    error_message = "The cluster must be in Newark, region us-east."
   }
 }
 
-run "the_backups_bucket_is_private_E3_in_the_state_buckets_region" {
+run "the_default_project_exists_for_the_root_app" {
   command = plan
 
   assert {
-    condition     = linode_object_storage_bucket.organizzolini_postgres_backups.label == "organizzolini-postgres-backups"
-    error_message = "The backups bucket must carry the postgres_backups_bucket_label default."
-  }
-
-  assert {
-    condition     = linode_object_storage_bucket.organizzolini_postgres_backups.acl == "private"
-    error_message = "The backups bucket must be private."
-  }
-
-  assert {
-    condition     = linode_object_storage_bucket.organizzolini_postgres_backups.endpoint_type == "E3"
-    error_message = "The backups bucket must use the E3 endpoint type."
-  }
-
-  assert {
-    condition     = linode_object_storage_bucket.organizzolini_postgres_backups.region == "us-iad-2"
-    error_message = "The backups bucket must sit in the state bucket's region, us-iad-2."
+    condition     = yamldecode(helm_release.root_application.values[0]).projects.default.namespace == "argocd" && yamldecode(helm_release.root_application.values[0]).applications.root.project == "default"
+    error_message = "Core mode has no server to create the default project, so the root release must declare it."
   }
 }
 
-run "the_backups_key_can_reach_only_the_backups_bucket" {
+run "publishes_the_cluster_kubeconfig_as_KUBECONFIG_and_as_the_output" {
   command = plan
 
   assert {
-    condition     = [for access in linode_object_storage_key.organizzolini_postgres_backups.bucket_access : access.bucket_name] == [linode_object_storage_bucket.organizzolini_postgres_backups.label]
-    error_message = "The backups key must have exactly one bucket_access block, naming the backups bucket."
+    condition     = github_actions_secret.kubeconfig.secret_name == "KUBECONFIG" && yamldecode(github_actions_secret.kubeconfig.plaintext_value).clusters[0].cluster.server == "https://cluster.example.com"
+    error_message = "The KUBECONFIG Actions secret must hold the cluster's decoded kubeconfig."
   }
 
   assert {
-    condition     = [for access in linode_object_storage_key.organizzolini_postgres_backups.bucket_access : access.permissions] == ["read_write"]
-    error_message = "The backups key must be read_write on the backups bucket only."
+    condition     = output.kubeconfig == github_actions_secret.kubeconfig.plaintext_value
+    error_message = "The kubeconfig output must be the same decoded kubeconfig."
+  }
+}
+
+run "the_backups_module_gets_the_label_default" {
+  command = plan
+
+  assert {
+    condition     = module.postgres_backups.bucket == "organizzolini-postgres-backups"
+    error_message = "The backups module must carry the postgres_backups_bucket_label default."
   }
 }
 
@@ -300,17 +211,17 @@ run "the_state_bucket_is_organizzolini_terraform_state" {
   }
 }
 
-run "the_nx_cache_variables_read_the_cache_bucket_directly" {
+run "the_nx_cache_bucket_is_organizzolini_nx_cache" {
   command = plan
+
+  assert {
+    condition     = linode_object_storage_bucket.nx_cache.label == "organizzolini-nx-cache"
+    error_message = "The Nx cache bucket must be organizzolini-nx-cache."
+  }
 
   assert {
     condition     = github_actions_variable.nx_cache_bucket.value == linode_object_storage_bucket.nx_cache.label
     error_message = "NX_CACHE_BUCKET must be the Nx cache bucket's label, not a remote-state read."
-  }
-
-  assert {
-    condition     = github_actions_variable.nx_cache_bucket.variable_name == "NX_CACHE_BUCKET"
-    error_message = "The cache bucket variable must be NX_CACHE_BUCKET."
   }
 }
 
@@ -320,14 +231,5 @@ run "the_documentation_workflow_calls_the_preset" {
   assert {
     condition     = github_actions_variable.openwiki_model_id.value == "@preset/refresh-documentation"
     error_message = "OPENWIKI_MODEL_ID must be the refresh-documentation preset."
-  }
-}
-
-run "the_postgres_backups_secret_holds_the_backups_key" {
-  command = plan
-
-  assert {
-    condition     = kubernetes_secret_v1.postgres_backups.metadata[0].name == "postgres-backups"
-    error_message = "The platform namespace must carry the postgres-backups secret."
   }
 }

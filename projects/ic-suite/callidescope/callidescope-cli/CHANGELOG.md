@@ -1,3 +1,52 @@
+## 0.0.102 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.102
+- Updated callidescope-output to 0.0.101
+- Updated callidescope-graph to 0.0.101
+- Updated callidescope-core to 0.0.101
+
+## 0.0.101 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.101
+- Updated callidescope-output to 0.0.100
+- Updated callidescope-graph to 0.0.100
+- Updated callidescope-core to 0.0.100
+
+## 0.0.100 (2026-11-28)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.100
+- Updated callidescope-output to 0.0.99
+- Updated callidescope-graph to 0.0.99
+- Updated callidescope-core to 0.0.99
+
+## 0.0.99 (2026-11-26)
+
+### 💅 Refactors
+
+- **callidescope,caelundas:** ♻️ move callidescope to the microscope emoji and caelundas to the telescope ([#2618](https://github.com/organizzolini/codebase/pull/2618), [#2617](https://github.com/organizzolini/codebase/issues/2617))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.99
+- Updated callidescope-output to 0.0.98
+- Updated callidescope-graph to 0.0.98
+- Updated callidescope-core to 0.0.98
+
+## 0.0.98 (2026-11-26)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.98
+- Updated callidescope-output to 0.0.97
+- Updated callidescope-graph to 0.0.97
+- Updated callidescope-core to 0.0.97
+
 ## 0.0.97 (2026-11-25)
 
 ### 🚀 Features

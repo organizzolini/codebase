@@ -1,11 +1,11 @@
 variable "linode_token" {
-  description = "A Linode API token with Object Storage read and write, and the right to create LKE clusters."
+  description = "A Linode API token with Object Storage and Kubernetes read and write."
   type        = string
   sensitive   = true
 }
 
 variable "bucket_label" {
-  description = "Label of the original Object Storage bucket that holds Terraform state until the move to terraform_state_bucket_label is retired."
+  description = "Label of the original Object Storage bucket that held Terraform state, kept until it is retired by hand."
   type        = string
   default     = "organizzolini"
 }
@@ -19,7 +19,7 @@ variable "object_storage_region" {
 variable "nx_cache_bucket_label" {
   description = "Label of the Object Storage bucket the shared Nx cache stores task outputs in."
   type        = string
-  default     = "organizzolini-codebase-nx-cache"
+  default     = "organizzolini-nx-cache"
 }
 
 variable "terraform_state_bucket_label" {
@@ -28,16 +28,50 @@ variable "terraform_state_bucket_label" {
   default     = "organizzolini-terraform-state"
 }
 
+variable "postgres_backups_bucket_label" {
+  description = "Label of the Object Storage bucket CloudNativePG archives Postgres backups to."
+  type        = string
+  default     = "organizzolini-postgres-backups"
+}
+
 variable "github_token" {
   description = "A token that can write Actions variables and secrets on the repository."
   type        = string
   sensitive   = true
 }
 
+variable "cloudflare_api_token" {
+  description = "A Cloudflare API token scoped as the README's Terraform section describes."
+  type        = string
+  sensitive   = true
+}
+
+variable "cloudflare_account_id" {
+  description = "Cloudflare account that owns the tunnel."
+  type        = string
+}
+
+variable "cloudflare_zone_id" {
+  description = "ID of the existing organizzolini.net zone, imported rather than created."
+  type        = string
+}
+
+variable "region" {
+  description = "Linode region of the cluster."
+  type        = string
+  default     = "us-east"
+}
+
+variable "node_type" {
+  description = "Linode plan of each node in the cluster pool."
+  type        = string
+  default     = "g6-standard-2"
+}
+
 variable "owner" {
   description = "Account or organization that owns the repository."
   type        = string
-  default     = "Organizzolini"
+  default     = "organizzolini"
 }
 
 variable "repository" {
@@ -71,12 +105,11 @@ variable "workspace_id" {
 }
 
 variable "models" {
-  description = "Models OpenRouter may route to, ranked: the first is tried first and each later one is a fallback when it is rate-limited, down or rejects the request. Only :free models are allowed, to keep requests free. Each needs tool calling and 16,384 output tokens, which the documentation refresh asks for, and the fallbacks come from other providers than the first."
+  description = "Models OpenRouter may route to, ranked: the first is tried first and each later one is a fallback when it is rate-limited, down or rejects the request. Only :free models are allowed, to keep requests free. Each needs tool calling and 16,384 output tokens, which the documentation refresh asks for, and the fallback comes from another provider than the first."
   type        = list(string)
   default = [
-    "nvidia/nemotron-3-ultra-550b-a55b:free",
     "google/gemma-4-31b-it:free",
-    "inclusionai/ling-3.2-flash:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
   ]
 
   validation {
@@ -100,44 +133,4 @@ variable "preset_slug" {
   description = "Slug of the preset the workflow calls as @preset/<slug>."
   type        = string
   default     = "refresh-documentation"
-}
-
-variable "postgres_backups_bucket_label" {
-  description = "Label of the Object Storage bucket CloudNativePG archives Postgres backups to."
-  type        = string
-  default     = "organizzolini-postgres-backups"
-}
-
-variable "cloudflare_api_token" {
-  description = "A Cloudflare API token scoped as the README's Terraform section describes."
-  type        = string
-  sensitive   = true
-}
-
-variable "cloudflare_account_id" {
-  description = "Cloudflare account that owns the tunnel."
-  type        = string
-}
-
-variable "cloudflare_zone_id" {
-  description = "ID of the existing organizzolini.net zone, imported rather than created."
-  type        = string
-}
-
-variable "region" {
-  description = "Linode region of the LKE cluster."
-  type        = string
-  default     = "us-iad"
-}
-
-variable "node_type" {
-  description = "Linode plan of each node in the cluster pool."
-  type        = string
-  default     = "g6-standard-2"
-}
-
-variable "k8s_version" {
-  description = "Pins the LKE Kubernetes version. Null means the newest available."
-  type        = string
-  default     = null
 }

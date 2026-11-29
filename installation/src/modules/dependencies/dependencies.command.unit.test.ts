@@ -1,6 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
-
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -18,19 +15,12 @@ import { DependenciesService } from "./dependencies.service";
 
 import type { FakeMachine } from "../../../testing/fake-process-runner";
 import type { TemporaryWorkspace } from "../../../testing/temporary-workspace";
-import type { ProcessOptions } from "../process-runner/process-runner.types";
 
 const INSTALL_STEPS = [
   "pnpm install",
   "nx reset",
   "uv sync --project configuration/python",
-  "terraform init",
 ];
-const CREDENTIALS = [
-  'TF_VAR_linode_token="secret-token"',
-  "TF_VAR_linode_kubernetes_engine_cluster_id=lke12345-6789-abcd",
-  "",
-].join("\n");
 
 describe(DependenciesCommand, () => {
   let workspace: TemporaryWorkspace;
@@ -42,9 +32,8 @@ describe(DependenciesCommand, () => {
   ): Promise<{
     command: DependenciesCommand;
     commands: string[];
-    options: Map<string, ProcessOptions>;
   }> => {
-    const { commands, options, runner } = createFakeProcessRunner(machine);
+    const { commands, runner } = createFakeProcessRunner(machine);
     const { module } = await buildTestingModule(DependenciesCommand, {
       providers: [
         DependenciesService,
@@ -56,17 +45,12 @@ describe(DependenciesCommand, () => {
     return {
       command: await module.resolve(DependenciesCommand),
       commands,
-      options,
     };
   };
 
   beforeEach(() => {
     workspace = createTemporaryWorkspace();
     enterWorkspace(workspace);
-    // Nx loads the root `.env` into the task environment, where a credential
-    // can be defined but empty. Unset them so each test states its own.
-    vi.stubEnv("TF_VAR_linode_token", undefined);
-    vi.stubEnv("TF_VAR_linode_kubernetes_engine_cluster_id", undefined);
     report = captureReport();
   });
 
@@ -90,7 +74,7 @@ describe(DependenciesCommand, () => {
     });
   });
 
-  it("installs in order and skips kubeconfig without credentials", async () => {
+  it("installs the Node and Python dependencies in order", async () => {
     expect.hasAssertions();
 
     const { command: subject, commands } = await createCommand();
@@ -105,134 +89,7 @@ describe(DependenciesCommand, () => {
       "✅ Nx cache reset",
       "🐍 Setting up Python virtual environment...",
       "✅ Python dependencies installed (.venv)",
-      "🏗  Initializing Terraform...",
-      "✅ Terraform initialized",
-      "🔑 Setting up kubeconfig...",
-      "⚠️  Skipping kubeconfig: set TF_VAR_linode_token and TF_VAR_linode_kubernetes_engine_cluster_id in .env",
     ]);
-  });
-
-  it("skips kubeconfig when the credentials are set but empty", async () => {
-    expect.hasAssertions();
-
-    vi.stubEnv("TF_VAR_linode_token", "");
-    vi.stubEnv("TF_VAR_linode_kubernetes_engine_cluster_id", "");
-    const { command: subject, commands } = await createCommand();
-
-    await subject.run();
-
-    expect(commands).toStrictEqual(INSTALL_STEPS);
-    expect(report.at(-1)).toBe(
-      "⚠️  Skipping kubeconfig: set TF_VAR_linode_token and TF_VAR_linode_kubernetes_engine_cluster_id in .env",
-    );
-  });
-
-  it("imports the cluster and writes kubeconfig from the root .env credentials", async () => {
-    expect.hasAssertions();
-
-    fs.writeFileSync(path.join(workspace.root, ".env"), CREDENTIALS);
-    const { command: subject, commands } = await createCommand({
-      responses: {
-        "terraform output -raw kubeconfig": { stdout: "a3ViZQ==" },
-        "terraform state list": { stdout: "linode_lke_node_pool.pool\n" },
-      },
-    });
-
-    await subject.run();
-
-    expect(commands.slice(INSTALL_STEPS.length)).toStrictEqual([
-      "terraform state list",
-      "terraform import linode_lke_cluster.cluster 12345",
-      "terraform output -raw kubeconfig",
-    ]);
-    expect(report).toContain(
-      "📥 Importing the cluster into Terraform state...",
-    );
-    expect(report.at(-1)).toBe("✅ kubeconfig saved to ~/.kube/config");
-    expect(
-      fs.readFileSync(path.join(workspace.home, ".kube", "config"), "utf8"),
-    ).toBe("kube");
-  });
-
-  it("skips the import when Terraform already tracks the cluster", async () => {
-    expect.hasAssertions();
-
-    fs.writeFileSync(path.join(workspace.root, ".env"), CREDENTIALS);
-    const { command: subject, commands } = await createCommand({
-      responses: {
-        "terraform output -raw kubeconfig": { stdout: "a3ViZQ==" },
-        "terraform state list": { stdout: "linode_lke_cluster.cluster\n" },
-      },
-    });
-
-    await subject.run();
-
-    expect(commands).not.toContain(
-      "terraform import linode_lke_cluster.cluster 12345",
-    );
-  });
-
-  it("leaves an existing kubeconfig alone", async () => {
-    expect.hasAssertions();
-
-    fs.writeFileSync(path.join(workspace.root, ".env"), CREDENTIALS);
-    fs.mkdirSync(path.join(workspace.home, ".kube"));
-    fs.writeFileSync(path.join(workspace.home, ".kube", "config"), "mine");
-    const { command: subject, commands } = await createCommand();
-
-    await subject.run();
-
-    expect(commands).toStrictEqual(INSTALL_STEPS);
-    expect(report.at(-1)).toBe(
-      "👍 kubeconfig already exists at ~/.kube/config",
-    );
-  });
-
-  it("runs Terraform where its configuration lives, with the .env credentials", async () => {
-    expect.hasAssertions();
-
-    fs.writeFileSync(
-      path.join(workspace.root, ".env"),
-      [
-        "# credentials",
-        "",
-        "export TF_VAR_linode_token='single-quoted'",
-        "TF_VAR_linode_kubernetes_engine_cluster_id=lke99_1",
-        "NOT A VARIABLE",
-        "=orphan",
-      ].join("\n"),
-    );
-    vi.stubEnv("TF_VAR_linode_token", "from-the-process");
-    const { command: subject, options } = await createCommand({
-      responses: { "terraform output -raw kubeconfig": { stdout: "a3ViZQ==" } },
-    });
-
-    await subject.run();
-
-    expect(options.get("terraform init")?.cwd).toBe(
-      path.join(workspace.root, "infrastructure/terraform"),
-    );
-    expect(
-      options.get("terraform import linode_lke_cluster.cluster 99")
-        ?.environment,
-    ).toStrictEqual(
-      expect.objectContaining({ TF_VAR_linode_token: "single-quoted" }),
-    );
-  });
-
-  it("refuses to write a kubeconfig that is not valid base64", async () => {
-    expect.hasAssertions();
-
-    fs.writeFileSync(path.join(workspace.root, ".env"), CREDENTIALS);
-    const { command: subject } = await createCommand({
-      responses: { "terraform output -raw kubeconfig": { stdout: "!!!" } },
-    });
-
-    await expect(subject.run()).rejects.toThrow("not valid base64");
-
-    expect(fs.existsSync(path.join(workspace.home, ".kube", "config"))).toBe(
-      false,
-    );
   });
 
   it("leaves the Nx cache alone when run inside an Nx task", async () => {

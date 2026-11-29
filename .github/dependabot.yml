@@ -93,7 +93,6 @@ updates:
     directories:
       - /
       - /.github/actions/setup-codebase
-      - /.github/actions/setup-pnpm
     schedule:
       interval: weekly
       day: friday
@@ -116,10 +115,13 @@ updates:
         patterns:
           - "*"
 
-  # The organizzolini Terraform root pins its providers. One entry per root, so a
-  # new root under infrastructure/terraform needs one added.
+  # Every Terraform root under infrastructure/terraform pins its providers, and
+  # so does every module a project keeps under its own infrastructure/terraform
+  # folder. One ecosystem covers them all, so a new module needs no entry.
   - package-ecosystem: terraform
-    directory: /infrastructure/terraform/organizzolini
+    directories:
+      - /infrastructure/terraform/*
+      - /projects/*/*/infrastructure/terraform/*
     schedule:
       interval: weekly
       day: friday

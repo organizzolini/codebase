@@ -26,7 +26,7 @@ nx run infrastructure:terraform-apply
 ```text
 infrastructure/
 ├── helm/
-│   ├── argocd-applications/ # Argo CD app-of-apps tree and the batch-low PriorityClass
+│   ├── argocd/ # Argo CD app-of-apps tree and the batch-low PriorityClass
 │   ├── cloudflared/         # Cloudflare Tunnel connector, routing held in Cloudflare
 │   ├── kubernetes-job/      # Reusable chart for K8s Jobs
 │   └── postgres/            # Shared PostgreSQL as CloudNativePG resources
@@ -38,9 +38,9 @@ infrastructure/
         ├── argocd.tf        # Argo CD core and the root Application
         ├── namespaces.tf    # The platform namespace
         ├── secrets.tf       # Platform secrets
-        ├── caelundas.tf     # Caelundas namespace, database password, and secrets
-        ├── github.tf        # Repository settings, ruleset, Actions variables and secrets
-        ├── linode.tf        # Object Storage buckets: the state, the shared Nx cache, and Postgres backups
+        ├── caelundas.tf     # The caelundas-api and caelundas-db module calls
+        ├── github.tf        # Repository settings, ruleset, Actions variables and secrets, KUBECONFIG
+        ├── linode.tf        # Object Storage buckets: the state, the shared Nx cache, and (through the persistence module) Postgres backups
         └── openrouter.tf    # OpenRouter workspace, key, guardrail, preset
 ```
 
@@ -53,13 +53,22 @@ infrastructure/
 - Data migrations
 - Report generation
 
-Use a Job for work that runs to completion and leaves output behind (caelundas writes iCalendar files to a PVC); use a Deployment for anything that serves requests continuously.
+Use a Job for work that runs to completion and leaves output behind; use a Deployment for anything that serves requests continuously.
 
-**Chart tests**: `tests/*_test.yaml` holds helm-unittest suites, run by `nx run infrastructure:helm-test` over every chart that has a `tests/` folder.
+**Chart tests**: `tests/*_test.yaml` holds helm-unittest suites, run by `nx run deployment:helm-test` over every chart that has a `tests/` folder.
 
-**Organizzolini root**: `terraform/organizzolini` is the one root for all of this repository's infrastructure, in one state (`organizzolini.tfstate`). It replaces the former `openrouter`, `github`, and `linode` roots, so no root reads another's state and there is no apply order to keep. `github.tf` holds the repository settings, the `main` ruleset, the `OPENWIKI_MODEL_ID` and Nx cache Actions variables and secrets, and the `KUBECONFIG` secret; `linode.tf` holds the Object Storage buckets and keys for the state, the shared Nx cache, and Postgres backups; `openrouter.tf` holds the OpenRouter workspace, key, guardrail, and preset. For the cluster it holds: the LKE cluster and its readiness wait (`cluster.tf`), the Cloudflare zone import and tunnel, which answers 404 until an application adds routing rules (`cloudflare.tf`), the `organizzolini` namespace (`namespaces.tf`), the platform secrets `postgres-backups` and `cloudflared-token` (`secrets.tf`), Argo CD core and a `root` Application on `main` (`argocd.tf`), and everything Terraform owns for Caelundas: its namespace and the `caelundas-postgres` secret in both namespaces (`caelundas.tf`). Adding another app means adding another file like `caelundas.tf`. The apps do not set `CreateNamespace`, so Terraform creates their namespaces. `k8s_version` is optional and pins the cluster's Kubernetes version; unset, it takes the newest from `linode_lke_versions`. `region` is the cluster's region and `object_storage_region` the buckets' (`us-iad-2`, whose S3 endpoint is `us-iad-18`). `refresh_documentation_key_hash` pins the OpenRouter key to import and skips the lookup by name, which a plan under a mock provider cannot make. `github_token` (`TF_VAR_github_token`) writes the Actions variables and secrets. The kubernetes and helm providers are configured from the cluster resource's own kubeconfig, so every Kubernetes and Helm resource depends on `terraform_data.cluster_ready`; the known caveats are in the README. The `argo-cd` chart has no ApplicationSet switch, so `argocd-values.yaml` sets `applicationSet.replicas: 0`. The namespaces and secrets use the `kubernetes_namespace_v1` and `kubernetes_secret_v1` resources, since the unsuffixed ones are deprecated in provider 3.x. New cloud-visible resources carry the `organizzolini_codebase_` address prefix and the `organizzolini-codebase-` label prefix.
+**Organizzolini root**: `terraform/organizzolini` is the one root for all of this repository's infrastructure, in one state (`organizzolini.tfstate`); it replaces the former `openrouter`, `github`, and `linode` roots, so no root reads another's state and there is no apply order to keep. `github.tf`, `linode.tf`, and `openrouter.tf` hold what those roots held. What it holds and how to run it are in the [README](README.md#the-cluster-in-the-organizzolini-root), and Key Files below maps each file. Its conventions:
 
-**Terraform tests**: `tests/` holds the `terraform test` suites written in HCL, which run against `mock_provider` blocks, so they need no credentials. `nx run infrastructure:terraform-test` initializes the root with `-backend=false` and runs its tests. A mock provider cannot import, so the suite overrides each imported resource.
+- **Central roots compose, projects own their modules.** A root here calls modules that live in the project they serve, under `projects/<domain>/<project>/infrastructure/terraform/<module>/` (`main.tf`, `variables.tf`, `outputs.tf`, and a `tests/` folder of mock-provider tests): `postgres-backups-bucket` and `postgres-backups-secret` in persistence, `namespace` in caelundas-api (the `caelundas` namespace every Caelundas workload shares), and `database` in caelundas-db (the role's password and Secrets). The root keeps what only it can hold: providers, state, tokens, the cluster, and the `depends_on` that orders a module after the cluster. A new app is a module in its project and a short call in a file like `caelundas.tf`. The apps do not set `CreateNamespace`, so a module creates the app's namespace.
+- **`infrastructure` is `type:infrastructure`, not `type:package`, so it may depend on any project, applications included.** The `packages-do-not-depend-on-applications` codependix rule and its `@nx/enforce-module-boundaries` twin both select `type:package`, and an `allow` cannot exempt a source from a `forbid`; typing the project apart is how the owner's rule stays one tag instead of an exception list. Keep `implicitDependencies` listing every project that holds a module.
+- A live resource that moves from a root into a module needs a `moved` block in the root, or a plan destroys and recreates it. The `terraform-format`, `terraform-validate`, `tflint`, and `trivy-config` targets, the CI and CD path filters, and Dependabot read `projects/*/*/infrastructure/terraform`, and `infrastructure` depends on the projects that hold modules, so `nx affected` runs them when a module changes.
+- The kubernetes and helm providers are configured from the cluster resource's own kubeconfig, so every Kubernetes and Helm resource that calls the cluster depends on `terraform_data.cluster_ready`. The known caveats are in the README.
+- `region` is the cluster's region and `object_storage_region` the buckets' (`us-iad-2`, whose S3 endpoint is `us-iad-18`). `refresh_documentation_key_hash` pins the OpenRouter key to import and skips the lookup by name, which a plan under a mock provider cannot make.
+- The `argo-cd` chart has no ApplicationSet switch, so `argocd-values.yaml` sets `applicationSet.replicas: 0`.
+- Namespaces and secrets use `kubernetes_namespace_v1` and `kubernetes_secret_v1`, since the unsuffixed ones are deprecated in provider 3.x.
+- New cloud-visible resources carry the `organizzolini_` address prefix and the `organizzolini-` label prefix.
+
+**Terraform tests**: `tests/` holds the `terraform test` suites written in HCL, which run against `mock_provider` blocks, so they need no credentials. `nx run infrastructure:terraform-validate` initializes the root and each project module with `-backend=false`, validates it, and runs its tests when it has a `tests/` folder. A mock provider cannot import, so the root's suite overrides each imported resource.
 
 ### cloudflared Chart
 
@@ -74,7 +83,7 @@ Use a Job for work that runs to completion and leaves output behind (caelundas w
 
 ### postgres Chart
 
-**Purpose**: The shared PostgreSQL cluster in the `organizzolini` namespace, as CloudNativePG resources: a `Cluster` (`postgres`, PostgreSQL 18 pinned to an exact minor), a managed role and `Database` per project database, a `Pooler` (`postgres-pooler-rw`, PgBouncer in transaction mode), and Barman Cloud backups (`ObjectStore` `postgres-backups` with 30-day retention, and a daily `ScheduledBackup` at 03:00 UTC).
+**Purpose**: The shared PostgreSQL cluster, owned by the persistence project at `projects/common/persistence/infrastructure/helm/postgres`, in the `organizzolini` namespace, as CloudNativePG resources: a `Cluster` (`postgres`, PostgreSQL 18 pinned to an exact minor), a managed role and `Database` per project database, a `Pooler` (`postgres-pooler-rw`, PgBouncer in transaction mode), and Barman Cloud backups (`ObjectStore` `postgres-backups` with 30-day retention, and a daily `ScheduledBackup` at 03:00 UTC).
 
 - `projects` lists each project with its `databases`. Each project gets role `<name>_username` (password from the `<name>-postgres` Secret) and each database a `Database` resource whose PostgreSQL name is `<name>_<database>`, owned by that role, with schema `<name>`. Adding a project is adding a list entry, as with `POSTGRES_PROJECTS` in the local Compose file.
 - The direct service is `postgres-rw`; the app and jobs address the pooler, `postgres-pooler-rw`.
@@ -102,9 +111,9 @@ Use `caelundas_staging` in place of `caelundas_production` for staging. The same
 
 **Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget`, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
-### argocd-applications Chart
+### argocd Chart
 
-**Purpose**: The Argo CD app-of-apps tree. Each `applications` entry renders one `Application` in the `argocd` namespace, ordered by `argocd.argoproj.io/sync-wave` (0 cert-manager, 1 cloudnative-pg, 2 plugin-barman-cloud, 3 postgres, 4 cloudflared). The chart also renders the `batch-low` PriorityClass (value -10, `preemptionPolicy: Never`, not global), which batch Jobs use.
+**Purpose**: The Argo CD app-of-apps tree (this repository's `helm/argocd` chart, not the upstream `argo-cd` chart that Terraform installs as the `argocd` release). Each `applications` entry renders one `Application` in the `argocd` namespace, ordered by `argocd.argoproj.io/sync-wave` (0 cert-manager, 1 cloudnative-pg, 2 plugin-barman-cloud, 3 postgres, 4 cloudflared). The chart also renders the `batch-low` PriorityClass (value -10, `preemptionPolicy: Never`, not global), which batch Jobs use.
 
 - Upstream entries (`chart`) pin an exact `version`, never a range. `cert-manager` installs its CRDs through a Helm parameter and uses `ServerSideApply=true`; the two operator namespaces set `CreateNamespace=true`.
 - Repository entries (`path`) take `valueFiles` relative to the chart path. `organizzolini` and `caelundas` come from Terraform, so their apps do not set `CreateNamespace`.
@@ -128,52 +137,117 @@ argocd app diff --core <name>                 # the live-versus-desired diff, re
 - Chart metadata: [helm/cloudflared/Chart.yaml](helm/cloudflared/Chart.yaml)
 - Base values: [helm/cloudflared/values/base.yaml](helm/cloudflared/values/base.yaml)
 - Templates: [helm/cloudflared/templates/](helm/cloudflared/templates/)
-- Chart metadata: [helm/postgres/Chart.yaml](helm/postgres/Chart.yaml)
-- Base values: [helm/postgres/values/base.yaml](helm/postgres/values/base.yaml)
-- Templates: [helm/postgres/templates/](helm/postgres/templates/)
-- Chart metadata: [helm/argocd-applications/Chart.yaml](helm/argocd-applications/Chart.yaml)
-- Base values: [helm/argocd-applications/values/base.yaml](helm/argocd-applications/values/base.yaml)
-- Templates: [helm/argocd-applications/templates/](helm/argocd-applications/templates/)
+- Chart metadata: [postgres/Chart.yaml](../projects/common/persistence/infrastructure/helm/postgres/Chart.yaml)
+- Base values: [postgres/values/base.yaml](../projects/common/persistence/infrastructure/helm/postgres/values/base.yaml)
+- Templates: [postgres/templates/](../projects/common/persistence/infrastructure/helm/postgres/templates/)
+- Chart metadata: [helm/argocd/Chart.yaml](helm/argocd/Chart.yaml)
+- Base values: [helm/argocd/values/base.yaml](helm/argocd/values/base.yaml)
+- Templates: [helm/argocd/templates/](helm/argocd/templates/)
 
 ## Kubernetes Deployment
 
-See [README.md](README.md) for the Helm deploy commands and the `nx run infrastructure:*` targets. `helm-lint`, `helm-test`, `kubeconform`, `kube-linter`, `pluto`, `tflint`, `terraform-test`, and `compose-config` run in CI as part of `lint-code`, in the Lint leg of [continuous-integration.yml](../../.github/workflows/continuous-integration.yml).
+See [README.md](README.md) for the Helm deploy commands and the `nx run infrastructure:*` targets. `terraform-validate` (validate and test) and `compose-config` of this project run in CI as part of `lint-code`, as do `deployment:helm-lint`, `deployment:helm-test`, and the linters of the `integration` project (`kubeconform`, `kube-linter`, `pluto`, `tflint`), in the Lint leg of [continuous-integration.yml](../../.github/workflows/continuous-integration.yml).
 
 ## Linters
 
-The `helm-releases` command of the `deployment` project discovers the Helm releases, so none is listed anywhere: every folder under `helm/` holding a `Chart.yaml` installs as `<chart>` with `values/base.yaml`, and once more as `<chart>-<name>` for each other `values/<name>.yaml` layered over it. The namespace comes from the Argo CD Application in `helm/argocd-applications/values/base.yaml` whose `path` and `valueFiles` match the release, else `default`; an empty `image.tag` in the values is filled with a placeholder so the chart renders. A chart whose release the files cannot describe adds an optional `release.yaml` beside `Chart.yaml` with `namespace` and `strings` (extra `--set-string` pairs), as `argocd-applications` does for its namespace. `helm-lint` runs `helm lint --strict` over the releases, and `helm-render` templates them into `dist/infrastructure/helm-render/`, which `kubeconform`, `kube-linter`, `pluto`, and `trivy-config` read. Add a chart or values file and the next run picks it up; edit no code.
+The `helm-lint` and `helm-render` commands, and targets, of the `deployment` project discover the Helm releases, so none is listed anywhere: every folder holding a `Chart.yaml` directly under this project's `helm/` or under a project's own `infrastructure/helm/` (the `postgres` chart lives in the persistence project) installs as `<chart>` with `values/base.yaml`, and once more as `<chart>-<name>` for each other `values/<name>.yaml` layered over it. The namespace comes from the Argo CD Application in `helm/argocd/values/base.yaml` whose `path` and `valueFiles` match the release, else `default`; an empty `image.tag` in the values is filled with a placeholder so the chart renders. A chart whose release the files cannot describe adds an optional `release.yaml` beside `Chart.yaml` with `namespace` and `strings` (extra `--set-string` pairs), as `argocd` does for its namespace. `deployment:helm-lint` runs `helm lint --strict` over the releases, and `deployment:helm-render` templates them into `dist/deployment/helm-render/`, which `integration:kubeconform`, `integration:kube-linter`, `integration:pluto`, and `integration:trivy-config` read. The four linters are defined in `nx.json` and applied to the `integration` project by its `name:integration` tag; they read this project's charts and Terraform through their inputs. Chart names must be unique across both places. Add a chart or values file and the next run picks it up; edit no code. Only charts every project shares stay in this folder; a chart for one project or one common project belongs in that project's `infrastructure/` folder.
 
-- **kubeconform**: strict schemas for Kubernetes 1.35.0 plus the datreeio CRDs catalog for Argo CD, CloudNativePG, Barman Cloud, and cert-manager. A kind with no schema fails, so nothing is skipped. It reads schemas from raw.githubusercontent.com.
-- **kube-linter**: `configuration/kube-linter.yaml` adds the hardening checks to the defaults, with no exclusions. Fix the chart, not the config.
+- **kubeconform**: strict schemas for Kubernetes 1.37.0 plus the datreeio CRDs catalog for Argo CD, CloudNativePG, Barman Cloud, and cert-manager. A kind with no schema fails, so nothing is skipped. It reads schemas from raw.githubusercontent.com.
+- **kube-linter**: runs its default checks, which include the hardening ones, with no config and no exclusions. Fix the chart, not the check.
 - **pluto**: a removed API fails, a deprecated one prints and passes.
-- **trivy-config**: also scans the rendered manifests at CRITICAL and HIGH. Fix the chart; never add a trivyignore entry.
+- **integration:trivy-config**: also scans the rendered manifests at CRITICAL and HIGH. Fix the chart; never add a trivyignore entry.
 - **tflint**: `terraform/.tflint.hcl` enables the bundled terraform ruleset (`preset = "all"`).
 - **actionlint** and **zizmor** (configuration project): `.github/actionlint.yaml` and `.github/zizmor.yml` record every ignored message and changed rule with its reason.
 
-A failure prints the tool's own message with the file and line; the rendered file name is the release, so open `dist/infrastructure/helm-render/<release>.yaml` to see what was linted.
+A failure prints the tool's own message with the file and line; the rendered file name is the release, so open `dist/deployment/helm-render/<release>.yaml` to see what was linted.
 
-## Merging the Terraform Roots
+## Consolidating the Terraform State
 
-The `openrouter`, `github`, and `linode` roots became the one `organizzolini` root, and its state moves to the `organizzolini-terraform-state` bucket as `organizzolini.tfstate`. Linode cannot rename a bucket, so `linode.tf` creates that bucket and its key beside the original `organizzolini` ones. A person merges the three states and uploads the result **before** the pull request merges: Continuous Deployment applies on any change under `infrastructure/terraform`, and against a missing state it would try to create everything again, including a second set of keys whose secrets the cache secrets depend on.
+The `openrouter`, `github`, `linode`, and `organizzolini` roots became one `organizzolini` root, and its state moves to the `organizzolini-terraform-state` bucket. Two buckets are renamed with it (`organizzolini-codebase-terraform-state` to `organizzolini-terraform-state`, `organizzolini-codebase-nx-cache` to `organizzolini-nx-cache`), and Linode cannot rename a bucket, so each is a new bucket and the old one is deleted by hand.
 
-Never re-import instead of moving: the `nx_cache_*` keys' secrets exist only in the old state, and a fresh import loses them. Work on local copies, never on the live remote state, and keep CI and Continuous Deployment quiet until step 6.
+A person does this **before the pull request merges**: Continuous Deployment applies on any change under `infrastructure/terraform`, and against a state that holds only the cluster it would plan every other resource as a create, including a second set of keys. Never re-import instead: the `nx_cache_*` keys' secrets exist only in the old state.
 
-1. **Read the credentials**: with `TF_STATE_BUCKET`, `AWS_ENDPOINT_URL_S3` (`https://us-iad-18.linodeobjects.com`), and the old key in `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY`, initialize the original `linode` state, then read the new bucket's key without printing it:
+Work in an empty directory outside the repository, keep every file there until the last step, and run nothing else that applies Terraform meanwhile. The original `*.tfstate` objects stay untouched in the original bucket, so rolling back is restoring the four `TERRAFORM_STATE_*` secrets.
+
+1. **Back up** the four states with the old key (the one the `TERRAFORM_STATE_*` secrets hold now):
 
    ```bash
-   terraform output -raw terraform_state_access_key
-   terraform output -raw terraform_state_secret_key
+   mkdir ~/terraform-state-move && cd ~/terraform-state-move
+   export AWS_ENDPOINT_URL_S3=https://us-iad-18.linodeobjects.com
+   export AWS_ACCESS_KEY_ID=<old access key> AWS_SECRET_ACCESS_KEY=<old secret key>
+   for root in openrouter github linode organizzolini; do
+     aws s3 cp "s3://organizzolini/${root}.tfstate" "${root}.tfstate"
+   done
+   mkdir backup && cp ./*.tfstate backup/
    ```
 
-   If the new bucket does not exist yet, apply it first with the old layout. `terraform_state_bucket_label` is `organizzolini-terraform-state`; if the `organizzolini-codebase-terraform-state` bucket was already created, `terraform state rm` its bucket and key and delete them in Linode by hand.
+2. **Merge** the three older states into the cluster's `organizzolini.tfstate`. Addresses do not change, so nothing is recreated. Data sources are skipped, since they refresh, and a module moves whole:
 
-2. **Back up**: copy every `*.tfstate` out of both buckets into a local directory, and keep that directory until step 8.
-3. **Merge**: `terraform state mv -state=<root>.tfstate -state-out=organizzolini.tfstate <address> <address>` for every managed resource in `openrouter.tfstate`, `github.tfstate`, and `linode.tfstate`, from `terraform state list`. Skip data sources: they refresh. Addresses do not change, since the root has no modules. If the cluster root was applied before this change, `organizzolini.tfstate` already exists in the original bucket: download it first and move into it, so the cluster's resources stay.
-4. **Prove it**: point `nx run infrastructure:terraform-init` at a bucket holding `organizzolini.tfstate`, then `terraform plan`. It must show no changes.
-5. **Upload**: put `organizzolini.tfstate` in `organizzolini-terraform-state` and compare the object with the local file.
-6. **Switch**: set `TERRAFORM_STATE_BUCKET`, `TERRAFORM_STATE_ENDPOINT`, `TERRAFORM_STATE_ACCESS_KEY_ID`, and `TERRAFORM_STATE_SECRET_ACCESS_KEY` to the new values with `gh secret set`, then merge the pull request. Its plan must show no changes. Roll back by restoring the four secrets; the old `*.tfstate` objects are untouched.
-7. **Retire the old roots' states** once a week of runs is clean: delete `openrouter.tfstate`, `github.tfstate`, and `linode.tfstate` from the original bucket.
-8. **Retire the original bucket**: `terraform state rm` the `state` bucket and key, delete their resources and `bucket_label` from `linode.tf` and `variables.tf`, then delete the bucket and key in Linode by hand. Both set `prevent_destroy` so that Terraform cannot do this itself.
+   ```bash
+   for root in openrouter github linode; do
+     terraform state list -state="${root}.tfstate" \
+       | grep -v '^data\.' | sed -E 's/^(module\.[^.]+)(\[.*\])?\..*/\1/' | sort -u \
+       | while read -r address; do
+           terraform state mv -state="${root}.tfstate" -state-out=organizzolini.tfstate "${address}" "${address}"
+         done
+   done
+   terraform state list -state=organizzolini.tfstate | grep -v '^data\.'
+   ```
+
+3. **Drop what the renames replace**, so Terraform does not try to destroy a non-empty bucket. Both buckets exist only to be recreated under the new names:
+
+   ```bash
+   terraform state rm -state=organizzolini.tfstate \
+     linode_object_storage_bucket.terraform_state linode_object_storage_key.terraform_state \
+     linode_object_storage_bucket.nx_cache
+   ```
+
+   Skip an address the earlier `state list` did not show.
+
+4. **Create the new state bucket** while the state is still local. Put a `backend_override.tf` beside the root's files that swaps the backend, then apply only the bucket and its key:
+
+   ```bash
+   cd <repository>/infrastructure/terraform/organizzolini
+   printf 'terraform {\n  backend "local" {\n    path = "%s/organizzolini.tfstate"\n  }\n}\n' "$HOME/terraform-state-move" > backend_override.tf
+   export TF_VAR_linode_token=... TF_VAR_github_token=... TF_VAR_openrouter_management_key=...
+   export TF_VAR_cloudflare_api_token=... TF_VAR_cloudflare_account_id=... TF_VAR_cloudflare_zone_id=...
+   terraform init -reconfigure
+   terraform plan
+   terraform apply -target=linode_object_storage_bucket.terraform_state -target=linode_object_storage_key.terraform_state
+   ```
+
+   The plan should create the new state bucket and key and the new `nx_cache` bucket, and replace or update the cache keys and the three `NX_CACHE_*` variables, and nothing else.
+
+5. **Copy the state to the new bucket** with the new key (read it without printing it), then remove the override:
+
+   ```bash
+   export AWS_ACCESS_KEY_ID="$(terraform output -raw terraform_state_access_key)"
+   export AWS_SECRET_ACCESS_KEY="$(terraform output -raw terraform_state_secret_key)"
+   rm backend_override.tf
+   terraform init -migrate-state -force-copy -backend-config="bucket=organizzolini-terraform-state"
+   terraform plan   # the same plan as before, now read from the new bucket
+   ```
+
+6. **Switch and merge**, one after the other: set the four secrets to the new values, then merge the pull request. Its plan must match step 5, and the apply creates the new Nx cache bucket and keys.
+
+   ```bash
+   gh secret set TERRAFORM_STATE_BUCKET --body organizzolini-terraform-state
+   gh secret set TERRAFORM_STATE_ENDPOINT --body "$(terraform output -raw terraform_state_endpoint)"
+   gh secret set TERRAFORM_STATE_ACCESS_KEY_ID --body "${AWS_ACCESS_KEY_ID}"
+   gh secret set TERRAFORM_STATE_SECRET_ACCESS_KEY --body "${AWS_SECRET_ACCESS_KEY}"
+   ```
+
+7. **Clean up** after a week of clean runs. Delete the two old buckets with their objects, and the old state bucket's key, in Cloud Manager, or with `aws s3 rb --force` and the `nx_cache_provisioner` key from `terraform state show` (it reaches every bucket). Then `terraform state rm` the original `state` bucket and key, and delete them from `linode.tf` and `bucket_label` from `variables.tf`:
+
+   ```bash
+   export AWS_ACCESS_KEY_ID=<provisioner access key> AWS_SECRET_ACCESS_KEY=<provisioner secret key>
+   aws s3 rb s3://organizzolini-codebase-nx-cache --force
+   aws s3 rb s3://organizzolini-codebase-terraform-state --force
+   ```
+
+   The original `organizzolini` bucket and key set `prevent_destroy` so that Terraform cannot delete them itself.
+
+Every developer's local read-only Nx cache key points at the deleted bucket: delete `~/.config/codebase/nx-shared-cache-remote.env` and run `nx run installation:start:remote-cache` for a new one.
 
 ## Troubleshooting
 
@@ -190,6 +264,6 @@ Never re-import instead of moving: the `nx_cache_*` keys' secrets exist only in 
 - [terraform/organizzolini/cluster.tf](terraform/organizzolini/cluster.tf): LKE cluster and its readiness wait
 - [terraform/organizzolini/cloudflare.tf](terraform/organizzolini/cloudflare.tf): Zone import and tunnel
 - [terraform/organizzolini/argocd.tf](terraform/organizzolini/argocd.tf): Argo CD core and the root Application
-- [terraform/organizzolini/secrets.tf](terraform/organizzolini/secrets.tf): Platform secrets
-- [terraform/organizzolini/caelundas.tf](terraform/organizzolini/caelundas.tf): Caelundas namespace, database password, and secrets
+- [terraform/organizzolini/secrets.tf](terraform/organizzolini/secrets.tf): Platform secrets, with `postgres-backups` from the persistence module
+- [terraform/organizzolini/caelundas.tf](terraform/organizzolini/caelundas.tf): The caelundas-api namespace and caelundas-db database module calls
 - [terraform/organizzolini/github.tf](terraform/organizzolini/github.tf), [linode.tf](terraform/organizzolini/linode.tf), [openrouter.tf](terraform/organizzolini/openrouter.tf): Repository settings and Actions secrets, Object Storage, and OpenRouter
