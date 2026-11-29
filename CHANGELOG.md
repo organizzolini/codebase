@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.17.3](https://github.com/organizzolini/codebase/compare/v6.17.2...v6.17.3) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 restore the in-cluster resources on the Newark cluster ([#2682](https://github.com/organizzolini/codebase/issues/2682)) ([efc71e8](https://github.com/organizzolini/codebase/commit/efc71e8e75f01e521404573d7270d30f473eea2b)), closes [#2681](https://github.com/organizzolini/codebase/issues/2681) [#2680](https://github.com/organizzolini/codebase/issues/2680)
+
 ## [6.17.2](https://github.com/organizzolini/codebase/compare/v6.17.1...v6.17.2) (2026-11-29)
 
 ### 🐛 Bug Fixes
