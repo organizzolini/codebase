@@ -51,14 +51,14 @@
     "schema": {
       "configurations": {
         "check": {
-          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register --eval \"import('./src/modules/schema/schema.utilities.ts').then((module) => module.runSchemaCommand())\" caelundas-api schema --output src/schema.gql --check"
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/interface/src/interface.main.ts graphql-schema --module src/caelundas-api.module.ts --export CaelundasApiModule --check"
         },
         "write": {
-          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register --eval \"import('./src/modules/schema/schema.utilities.ts').then((module) => module.runSchemaCommand())\" caelundas-api schema --output src/schema.gql"
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/interface/src/interface.main.ts graphql-schema --module src/caelundas-api.module.ts --export CaelundasApiModule"
         }
       },
       "defaultConfiguration": "check",
-      "description": "Check or write src/schema.gql, the GraphQL schema the resolvers define, which caelundas-web codegen reads. It needs no database or running API",
+      "description": "Check or write src/schema.gql, the GraphQL schema the resolvers define, which the web app codegen reads. It needs no database or running API",
       "executor": "nx:run-commands",
       "options": {
         "cwd": "{projectRoot}"
