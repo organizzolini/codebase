@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.17.5](https://github.com/organizzolini/codebase/compare/v6.17.4...v6.17.5) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 give the Argo CD repo-server the memory to clone the repository ([#2686](https://github.com/organizzolini/codebase/issues/2686)) ([08cec7b](https://github.com/organizzolini/codebase/commit/08cec7b2c90edb4f45c731976109f80b38710ebb)), closes [#2685](https://github.com/organizzolini/codebase/issues/2685) [#2684](https://github.com/organizzolini/codebase/issues/2684)
+
 ## [6.17.4](https://github.com/organizzolini/codebase/compare/v6.17.3...v6.17.4) (2026-11-29)
 
 ### 🐛 Bug Fixes
