@@ -1,11 +1,14 @@
+import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+
 import { Injectable, Module } from "@nestjs/common";
 import { Query, Resolver } from "@nestjs/graphql";
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
-import {
-  findResolvers,
-  printApiSchema,
-} from "./caelundas-api-schema.utilities";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { SchemaService } from "./schema.service";
 
 import type { Type } from "@nestjs/common";
 
@@ -55,14 +58,24 @@ function createFixtures(): Record<
   };
 }
 
-describe("caelundas api schema utilities suite", () => {
-  describe(findResolvers, () => {
+describe(SchemaService, () => {
+  const service = new SchemaService();
+
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(SchemaService);
+
+    expect(instance).toBeInstanceOf(SchemaService);
+  });
+
+  describe("findResolvers", () => {
     it("finds the resolvers a module provides and leaves other providers out", () => {
       expect.hasAssertions();
 
       const { FirstResolver, OuterModule } = createFixtures();
 
-      expect(findResolvers(OuterModule)).toStrictEqual([FirstResolver]);
+      expect(service.findResolvers(OuterModule)).toStrictEqual([FirstResolver]);
     });
 
     it("follows imported modules, dynamic ones included, once each", () => {
@@ -76,7 +89,7 @@ describe("caelundas api schema utilities suite", () => {
       })
       class RootModule {}
 
-      expect(findResolvers(RootModule)).toStrictEqual([
+      expect(service.findResolvers(RootModule)).toStrictEqual([
         SecondResolver,
         FirstResolver,
       ]);
@@ -91,7 +104,7 @@ describe("caelundas api schema utilities suite", () => {
       class HostModule {}
 
       expect(
-        findResolvers({ imports: [OuterModule], module: HostModule }),
+        service.findResolvers({ imports: [OuterModule], module: HostModule }),
       ).toStrictEqual([FirstResolver]);
     });
 
@@ -103,11 +116,11 @@ describe("caelundas api schema utilities suite", () => {
       @Module({ imports: [Promise.resolve(InnerModule) as never] })
       class RootModule {}
 
-      expect(findResolvers(RootModule)).toStrictEqual([]);
+      expect(service.findResolvers(RootModule)).toStrictEqual([]);
     });
   });
 
-  describe(printApiSchema, () => {
+  describe("print", () => {
     it("prints the queries the resolvers define, ending in a newline", async () => {
       expect.hasAssertions();
 
@@ -116,11 +129,61 @@ describe("caelundas api schema utilities suite", () => {
       @Module({ imports: [OuterModule, InnerModule] })
       class RootModule {}
 
-      const schema = await printApiSchema(RootModule);
+      const schema = await service.print(RootModule);
 
       expect(schema).toContain("first: Boolean!");
       expect(schema).toContain("second: Boolean!");
       expect(schema.endsWith("}\n")).toBe(true);
+    });
+  });
+
+  describe("files", () => {
+    let directory: string;
+    let file: string;
+
+    beforeEach(async () => {
+      directory = await mkdtemp(path.join(tmpdir(), "schema-service-"));
+      file = path.join(directory, "schema.gql");
+    });
+
+    afterEach(async () => {
+      await rm(directory, { force: true, recursive: true });
+    });
+
+    it("writes the schema to the file", async () => {
+      expect.hasAssertions();
+
+      await service.write(file, "type Query {}\n");
+
+      await expect(readFile(file, "utf8")).resolves.toBe("type Query {}\n");
+    });
+
+    it("finds a file that holds the schema current", async () => {
+      expect.hasAssertions();
+
+      await writeFile(file, "type Query {}\n");
+
+      await expect(service.isCurrent(file, "type Query {}\n")).resolves.toBe(
+        true,
+      );
+    });
+
+    it("finds a file that differs stale", async () => {
+      expect.hasAssertions();
+
+      await writeFile(file, "type Query { old: Int }\n");
+
+      await expect(service.isCurrent(file, "type Query {}\n")).resolves.toBe(
+        false,
+      );
+    });
+
+    it("finds a missing file stale", async () => {
+      expect.hasAssertions();
+
+      await expect(service.isCurrent(file, "type Query {}\n")).resolves.toBe(
+        false,
+      );
     });
   });
 });

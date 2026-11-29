@@ -1,26 +1,25 @@
-import { readFile, writeFile } from "node:fs/promises";
+import "reflect-metadata";
+import { CommandFactory } from "nest-commander";
 
-import { printApiSchema } from "./caelundas-api-schema.utilities";
-import { CaelundasApiModule } from "./caelundas-api.module";
+import { LoggerService } from "@codebase/observability";
 
-// `--output <file>` writes the schema there, and with `--check` compares it instead.
-const arguments_ = process.argv.slice(2);
-const output = arguments_[arguments_.indexOf("--output") + 1];
-const shouldWrite = arguments_.includes("--output") && output !== undefined;
+import { SchemaModule } from "./modules/schema/schema.module";
 
-const schema = await printApiSchema(CaelundasApiModule);
+/** Bootstraps the command line that prints the API's GraphQL schema. */
+async function main(): Promise<void> {
+  const logger = new LoggerService();
+  logger.setContext("CommandFactory");
 
-if (!shouldWrite) {
-  process.stdout.write(schema);
-} else if (arguments_.includes("--check")) {
-  const committed = await readFile(output, "utf8").catch(() => "");
-
-  if (committed !== schema) {
-    process.stderr.write(
-      `${output} is stale: run the schema target with --configuration=write and commit it.\n`,
-    );
-    process.exitCode = 1;
-  }
-} else {
-  await writeFile(output, schema);
+  await CommandFactory.run(SchemaModule, {
+    bufferLogs: true,
+    logger,
+    // nest-commander's default `serviceErrorHandler` leaves the process to exit `0` on a thrown
+    // command error, so set a non-zero exit code for CI to fail on.
+    serviceErrorHandler: (error: Error) => {
+      logger.error(error.message, error.stack);
+      process.exitCode = 1;
+    },
+  });
 }
+
+void main();

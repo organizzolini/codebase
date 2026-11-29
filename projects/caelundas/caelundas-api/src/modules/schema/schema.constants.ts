@@ -2,6 +2,8 @@ import { createRequire } from "node:module";
 
 import type { printSchema } from "graphql";
 
+// ♟️ Constants
+
 /** The metadata `@Resolver()` leaves on a class. */
 export const RESOLVER_METADATA = "graphql:resolver_type";
 
