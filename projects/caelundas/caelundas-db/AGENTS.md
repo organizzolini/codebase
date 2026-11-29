@@ -143,6 +143,10 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   there because this project's callidescope limits leave no room for it) from the local database
   (`:check` compares); do not edit the block, and rewrite it when a metric or its expression changes.
 
+## Infrastructure
+
+`infrastructure/terraform/database` is the Terraform module that generates the `caelundas_username` role's password and writes it as the `caelundas-postgres` Secret in the platform namespace, where the postgres chart reads it, and in the `caelundas` namespace, where the apps do. It takes both namespaces as input; `caelundas-api` owns the `caelundas` one. The `organizzolini` root in the `infrastructure` project instantiates it.
+
 ## Commands
 
 ```bash
