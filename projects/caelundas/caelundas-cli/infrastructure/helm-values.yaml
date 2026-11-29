@@ -5,7 +5,7 @@ chart: kubernetes-job
 image:
   repository: ghcr.io/organizzolini/caelundas-cli
   # The release commit fills the tag with the codebase release version.
-  tag: 6.18.0
+  tag: "6.18.1"
 
 priorityClassName: batch-low
 
