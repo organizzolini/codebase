@@ -24,7 +24,7 @@ const config: CodegenConfig = {
     },
   },
   ignoreNoDocuments: false,
-  schema: "../caelundas-api/src/schema.gql",
+  schema: "../caelundas-api/src/caelundas-api-schema.gql",
 };
 
 export default config;

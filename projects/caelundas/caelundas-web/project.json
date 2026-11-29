@@ -43,7 +43,7 @@
       "inputs": [
         "{projectRoot}/configuration/codegen.ts",
         "{projectRoot}/src/graphql/operations/**/*.graphql",
-        "{workspaceRoot}/projects/caelundas/caelundas-api/src/schema.gql"
+        "{workspaceRoot}/projects/caelundas/caelundas-api/src/caelundas-api-schema.gql"
       ],
       "options": {
         "command": "pnpm run codegen",
@@ -56,7 +56,6 @@
     },
     "codegen-watch": {
       "continuous": true,
-      "dependsOn": ["caelundas-api:await-health", "caelundas-api:start"],
       "description": "Regenerate GraphQL artifacts when schema or operations change",
       "executor": "nx:run-commands",
       "options": {
