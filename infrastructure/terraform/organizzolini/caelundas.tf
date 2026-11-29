@@ -4,6 +4,9 @@
 module "caelundas_namespace" {
   source = "../../../projects/caelundas/caelundas-api/infrastructure/terraform/namespace"
 
+  registry_username = var.ghcr_pull_username
+  registry_token    = var.ghcr_pull_token
+
   depends_on = [terraform_data.cluster_ready]
 }
 

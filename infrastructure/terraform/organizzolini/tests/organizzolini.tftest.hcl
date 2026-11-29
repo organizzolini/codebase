@@ -57,6 +57,7 @@ variables {
   cloudflare_zone_id    = "fedcba9876543210fedcba9876543210"
   github_token          = "mock-token"
   state_bucket          = "mock-state-bucket"
+  ghcr_pull_token       = "mock-token"
 }
 
 run "the_tunnel_sends_graphql_to_the_api_and_everything_else_to_the_web" {

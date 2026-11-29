@@ -60,3 +60,15 @@ variable "state_bucket" {
   description = "Bucket that holds the linode root's state, read for its outputs."
   type        = string
 }
+
+variable "ghcr_pull_username" {
+  description = "GitHub login that owns ghcr_pull_token."
+  type        = string
+  default     = "JimmyPaolini"
+}
+
+variable "ghcr_pull_token" {
+  description = "Classic token with only the read:packages scope, which the cluster pulls the private ghcr.io images with."
+  type        = string
+  sensitive   = true
+}
