@@ -44,7 +44,7 @@ function findAutoSchemaFile(rootModule: object): unknown {
   return undefined;
 }
 
-describe("caelundas api module suite", () => {
+describe("caelundas-api module suite", () => {
   it("instantiates CaelundasApiModule", () => {
     expect.hasAssertions();
 

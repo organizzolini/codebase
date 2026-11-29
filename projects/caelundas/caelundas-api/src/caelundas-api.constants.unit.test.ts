@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { useWorkingDirectory } from "@codebase/testing";
 
-describe("caelundas api constants", () => {
+describe("caelundas-api constants", () => {
   afterEach(() => {
     vi.resetModules();
   });
