@@ -1,8 +1,3 @@
-import {
-  findCascaderItem,
-  keepHiddenValues,
-} from "../../../query-cascader/query-cascader.utilities";
-
 import type { FacetMenu } from "./facet-chip-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -11,30 +6,27 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
- * The menu of the tags beneath a facet's row, which keeps the other values when one is picked; none when nothing lies beneath it.
+ * The menu of a chip: the whole list, its chip's values picked, and the row newly picked handed on; clearing the row picked is none.
  */
 export function createFacetMenu(
   items: readonly CascaderNode[],
-  facet: string,
   context: Readonly<{
-    onChange: (next: string[]) => void;
+    defaultExpanded?: readonly string[] | undefined;
+    onPick: (picked: string) => void;
     selectable?: ((node: CascaderNode) => boolean) | undefined;
     value: readonly string[];
   }>,
-): FacetMenu | undefined {
-  const children = findCascaderItem(items, facet)?.children ?? [];
-
-  if (children.length === 0) {
-    return undefined;
-  }
-
+): FacetMenu {
   return {
-    items: children,
+    defaultExpanded: context.defaultExpanded,
+    items,
     onValueChange: (next) => {
-      // The list hands back every value it was given, so the hidden ones come twice.
-      context.onChange([
-        ...new Set(keepHiddenValues(next, context.value, children)),
-      ]);
+      // The list hands back every value it was given along with the new one.
+      const picked = next.find((value) => !context.value.includes(value));
+
+      if (picked !== undefined) {
+        context.onPick(picked);
+      }
     },
     selectable: context.selectable,
     value: context.value,

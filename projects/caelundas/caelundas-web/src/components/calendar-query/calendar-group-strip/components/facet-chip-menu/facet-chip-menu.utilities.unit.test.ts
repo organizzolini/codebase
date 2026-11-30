@@ -17,38 +17,33 @@ const ITEMS: CascaderNode[] = [
 ];
 
 describe(createFacetMenu, () => {
-  it("lists the tags beneath the facet's row", () => {
-    const menu = createFacetMenu(ITEMS, "body", {
-      onChange: () => {},
-      value: [],
+  it("lists the whole tree, with the chip's values picked", () => {
+    const menu = createFacetMenu(ITEMS, {
+      defaultExpanded: ["body"],
+      onPick: () => {},
+      value: ["sign"],
     });
 
-    expect(menu?.items.map((item) => item.value)).toStrictEqual([
-      "planet",
-      "point",
-    ]);
+    expect(menu.items).toBe(ITEMS);
+    expect(menu.value).toStrictEqual(["sign"]);
+    expect(menu.defaultExpanded).toStrictEqual(["body"]);
   });
 
-  it("offers no menu for a facet with nothing beneath it, or one the list lacks", () => {
-    const context = { onChange: () => {}, value: [] };
+  it("hands on the row newly picked", () => {
+    const onPick = vi.fn<(picked: string) => void>();
+    const menu = createFacetMenu(ITEMS, { onPick, value: ["sign"] });
 
-    expect(createFacetMenu(ITEMS, "sign", context)).toBeUndefined();
-    expect(createFacetMenu(ITEMS, "missing", context)).toBeUndefined();
+    menu.onValueChange(["sign", "planet"]);
+
+    expect(onPick).toHaveBeenCalledExactlyOnceWith("planet");
   });
 
-  it("hands on a pick with the values the menu does not list, each once", () => {
-    const onChange = vi.fn<(next: string[]) => void>();
-    const menu = createFacetMenu(ITEMS, "body", {
-      onChange,
-      value: ["body", "sign"],
-    });
+  it("hands on nothing when the row picked is cleared", () => {
+    const onPick = vi.fn<(picked: string) => void>();
+    const menu = createFacetMenu(ITEMS, { onPick, value: ["sign"] });
 
-    menu?.onValueChange(["planet", "body", "sign"]);
+    menu.onValueChange([]);
 
-    expect(onChange).toHaveBeenCalledExactlyOnceWith([
-      "planet",
-      "body",
-      "sign",
-    ]);
+    expect(onPick).not.toHaveBeenCalled();
   });
 });

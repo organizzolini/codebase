@@ -11,6 +11,7 @@ import {
   resolveSelectable,
   settleFullBranches,
   toExpansion,
+  toRows,
 } from "./query-cascader.utilities";
 
 import type { CascaderActionItem, CascaderNode } from "@codebase/presentation";
@@ -32,7 +33,7 @@ export interface QueryCascaderProperties {
   /**
    * Values of the branches open at first; only as a tree.
    */
-  defaultExpanded?: readonly string[];
+  defaultExpanded?: readonly string[] | undefined;
   /**
    * Values of the branches open, when the parent keeps them; only as a tree.
    */
@@ -56,6 +57,10 @@ export interface QueryCascaderProperties {
    */
   panels?: Readonly<Record<string, ReactNode>>;
   placeholder: string;
+  /**
+   * Whether rows draw round radios in place of boxes, for a list picking one row; only when several can be picked.
+   */
+  radio?: boolean;
   /** Which rows can be picked; others open their branch when pressed. */
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   value: readonly string[];
@@ -82,6 +87,7 @@ export function QueryCascader(
     onValueChange,
     panels,
     placeholder,
+    radio,
     selectable,
     value,
   } = properties;
@@ -139,7 +145,7 @@ export function QueryCascader(
           {...shared}
           actions={[...actions]}
           cascade={cascade}
-          items={[...items]}
+          items={toRows(items, radio)}
           mode={mode}
           onValueChange={(next) => {
             onValueChange(settleFullBranches(next, full, { isOffered, items }));

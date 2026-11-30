@@ -138,14 +138,16 @@ describe(CalendarGroupStrip, () => {
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 
-  it("opens a facet chip on the tags beneath it, and applies a pick to the whole grouping", async () => {
+  it("opens a facet chip on the whole tree, and replaces its facet with the pick", async () => {
     const { onGroupingChange } = renderStrip([TYPE]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type" }));
+    fireEvent.change(await screen.findByPlaceholderText("Search..."), {
+      target: { value: "Aspect" },
+    });
     fireEvent.click(await screen.findByText("Aspect"));
 
     expect(onGroupingChange).toHaveBeenCalledWith([
-      TYPE,
       { field: "tag:type", parent: "aspect" },
     ]);
   });

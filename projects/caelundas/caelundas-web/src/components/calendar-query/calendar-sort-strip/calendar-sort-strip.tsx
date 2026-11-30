@@ -21,7 +21,7 @@ import { keepHiddenValues } from "../query-cascader/query-cascader.utilities";
 import {
   DEFAULT_SORT_LABEL,
   DEFAULT_SORTS,
-  TAG_SORT_PARENT,
+  SORT_EXPANDED,
   TITLE,
 } from "./calendar-sort-strip.constants";
 import {
@@ -32,6 +32,7 @@ import {
   labelSortChip,
   listSortNames,
   pathSort,
+  replaceSortAt,
   toSorts,
   toSortValue,
 } from "./calendar-sort-strip.utilities";
@@ -95,11 +96,6 @@ export function CalendarSortStrip(
   const isDefault = sort === undefined || sort.length === 0;
 
   // 💪 Handlers
-  // The chips' menus pick from the same values as the list, each beneath their own sort.
-  const applyValues = (next: string[]): void => {
-    onSortChange(toSorts(next, sorts));
-  };
-
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
@@ -135,7 +131,7 @@ export function CalendarSortStrip(
           >
             <QueryCascader
               cascade={false}
-              defaultExpanded={["order", TAG_SORT_PARENT]}
+              defaultExpanded={SORT_EXPANDED}
               items={items}
               mode="tree"
               onValueChange={(next) => {
@@ -171,10 +167,13 @@ export function CalendarSortStrip(
                   ? DEFAULT_SORT_LABEL
                   : labelSortChip(current, fields, catalog.bySlug)
               }
-              menu={createFacetMenu(items, toSortValue([current])[0] ?? "", {
-                onChange: applyValues,
+              menu={createFacetMenu(items, {
+                defaultExpanded: SORT_EXPANDED,
+                onPick: (picked) => {
+                  onSortChange(replaceSortAt(sorts, index, picked));
+                },
                 selectable: isSortChoice,
-                value: toSortValue(sorts),
+                value: toSortValue([current]),
               })}
               {...createSortChipActions(sorts, index, {
                 isDefault,

@@ -182,11 +182,9 @@ export function CalendarGroupStrip(
             fields={fields}
             isDefaultGrouping={isDefaultGrouping}
             items={items}
-            onFacetChange={applyValues}
             onGroupingChange={onGroupingChange}
             runLevels={runLevels}
             runs={runs}
-            value={rowValues}
             view={view}
           />
           <PickedGroupChips view={view} />

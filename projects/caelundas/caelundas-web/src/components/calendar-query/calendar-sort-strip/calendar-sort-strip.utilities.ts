@@ -356,6 +356,34 @@ export function pathSort(
   return undefined;
 }
 
+/**
+ * The sorts after the sort at an index is replaced by the one a picked value names: it keeps the place and direction, and any other sort of the same value is removed.
+ */
+export function replaceSortAt(
+  sorts: readonly GroupSort[],
+  index: number,
+  picked: string,
+): GroupSort[] {
+  const replacement = parseSortToken(picked);
+
+  if (replacement === undefined) {
+    return [...sorts];
+  }
+
+  const next: GroupSort[] = [];
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const [position, sort] of sorts.entries()) {
+    if (position === index) {
+      next.push({ ...replacement, direction: sort.direction });
+    } else if (toSortToken(sort) !== picked) {
+      next.push(sort);
+    }
+  }
+
+  return next;
+}
+
 /** The sorts after a list click: sorts still ticked keep their place and direction, newly ticked ones follow, ascending; none means the default. */
 export function toSorts(
   next: readonly string[],

@@ -24,7 +24,7 @@ export interface FacetChipMenuProperties {
 // 🧩 Component
 
 /**
- * Renders a facet's chip as a button opening a searchable tree of the tags beneath it, as a filter's chip does.
+ * Renders a facet's chip as a button opening the strip's whole searchable tree, one row picked, which replaces the chip's.
  */
 export function FacetChipMenu(
   properties: Readonly<FacetChipMenuProperties>,
@@ -52,6 +52,7 @@ export function FacetChipMenu(
       >
         <QueryCascader
           cascade={false}
+          defaultExpanded={menu.defaultExpanded}
           items={menu.items}
           mode="tree"
           onValueChange={menu.onValueChange}
@@ -59,6 +60,7 @@ export function FacetChipMenu(
           selectable={menu.selectable}
           value={menu.value}
           multiple
+          radio
         />
       </PopoverContent>
     </Popover>

@@ -17,6 +17,7 @@ import {
   labelSortChip,
   listSortNames,
   pathSort,
+  replaceSortAt,
   toSorts,
   toSortValue,
 } from "./calendar-sort-strip.utilities";
@@ -366,6 +367,38 @@ describe("calendar-sort-strip utilities", () => {
           CATALOG,
         ).map((item) => item.value),
       ).not.toContain("first");
+    });
+  });
+
+  describe(replaceSortAt, () => {
+    const SORTS: GroupSort[] = [
+      { direction: "desc", key: "name" },
+      { direction: "asc", key: "count" },
+    ];
+
+    it("puts the picked sort in the chip's place, keeping its direction", () => {
+      expect(replaceSortAt(SORTS, 0, "start")).toStrictEqual([
+        { direction: "desc", key: "start" },
+        { direction: "asc", key: "count" },
+      ]);
+    });
+
+    it("moves a sort another chip holds, leaving no copy", () => {
+      expect(replaceSortAt(SORTS, 1, "name")).toStrictEqual([
+        { direction: "asc", key: "name" },
+      ]);
+      expect(replaceSortAt(SORTS, 0, "count")).toStrictEqual([
+        { direction: "desc", key: "count" },
+      ]);
+    });
+
+    it("replaces with a tag sort, and leaves the sorts for a stale value", () => {
+      expect(replaceSortAt(SORTS, 0, "by:major")[0]).toStrictEqual({
+        direction: "desc",
+        key: "tag",
+        tag: "major",
+      });
+      expect(replaceSortAt(SORTS, 0, "nonsense")).toStrictEqual(SORTS);
     });
   });
 

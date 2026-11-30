@@ -27,6 +27,22 @@ describe(CalendarGroupList, () => {
     );
   });
 
+  it("wraps its pills inline, each outlined", () => {
+    render(
+      <CalendarGroupList
+        day="2026-03-03"
+        events={EVENTS}
+        timeZone="UTC"
+      />,
+    );
+
+    const list = screen.getByTestId("calendar-group-list");
+
+    expect(list.className).toContain("flex-wrap");
+    expect(list.className).not.toContain("flex-col");
+    expect(list.querySelector("li")?.className).toContain("border");
+  });
+
   it("lists every event with its time", () => {
     render(
       <CalendarGroupList

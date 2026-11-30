@@ -209,6 +209,13 @@ export function toTaggedIds(
 }
 
 /**
+ * The tag id a row's value holds.
+ */
+export function toTagId(value: string): string {
+  return value.split(SHARED_SEPARATOR)[0] ?? value;
+}
+
+/**
  * Each offered tag as a row at its depth, a shared tag's value holding its path.
  */
 export function toTagItemRows(
@@ -242,11 +249,4 @@ export function toTagItemRows(
   }
 
   return rows;
-}
-
-/**
- * The tag id a row's value holds.
- */
-function toTagId(value: string): string {
-  return value.split(SHARED_SEPARATOR)[0] ?? value;
 }

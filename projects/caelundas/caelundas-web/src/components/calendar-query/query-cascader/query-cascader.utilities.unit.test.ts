@@ -7,6 +7,7 @@ import {
   resolveSelectable,
   settleFullBranches,
   toExpansion,
+  toRows,
 } from "./query-cascader.utilities";
 
 import type { CascaderNode } from "@codebase/presentation";
@@ -161,6 +162,24 @@ describe("query-cascader utilities", () => {
       expect(
         settleFullBranches(["quintile"], new Set(["harmonic-5"]), context),
       ).toStrictEqual(["quintile"]);
+    });
+  });
+
+  describe(toRows, () => {
+    it("marks every row, branches too, as a radio when one is picked", () => {
+      const [branch] = toRows(TREE, true);
+      const marked: boolean[] = [];
+
+      for (const row of [branch, ...(branch?.children ?? [])]) {
+        marked.push(row?.radio === true);
+      }
+
+      expect(marked.every(Boolean)).toBe(true);
+      expect(TREE[0]?.radio).toBeUndefined();
+    });
+
+    it("leaves the rows boxes otherwise", () => {
+      expect(toRows(TREE, undefined)).toStrictEqual(TREE);
     });
   });
 });

@@ -14,6 +14,7 @@ import {
 } from "../../../calendar-format/calendar-format.utilities";
 
 import { GROUP_LIST_CAP } from "./calendar-group-list.constants";
+import { getEventOutline } from "./calendar-group-list.utilities";
 
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -44,7 +45,7 @@ export interface CalendarGroupListProperties {
 // 🧩 Component
 
 /**
- * Lists a group's events a row each, with +N more opening the rest past the cap.
+ * Lists a group's events as outlined pills that fill in and wrap, with +N more opening the rest past the cap.
  */
 export function CalendarGroupList(
   properties: Readonly<CalendarGroupListProperties>,
@@ -73,14 +74,17 @@ export function CalendarGroupList(
   // 🎨 Markup
   return (
     <ul
-      className={`mt-1 flex flex-col gap-1 ${className ?? ""}`}
+      className={`mt-1 flex flex-wrap items-start gap-1 ${className ?? ""}`}
       data-testid="calendar-group-list"
     >
       {shown.map((event) => (
         <li
           key={event.id}
-          className="bg-background relative flex min-h-6 items-center gap-1.5 rounded-md border px-1.5 text-xs"
-          style={getNameTint(event.color, NAME_TINT_PERCENT)}
+          className="bg-background relative flex max-w-full min-h-6 min-w-0 items-center gap-1.5 rounded-md border px-1.5 text-xs"
+          style={{
+            ...getNameTint(event.color, NAME_TINT_PERCENT),
+            ...getEventOutline(event.color),
+          }}
         >
           {showTime ? (
             <span className="text-muted-foreground w-16 shrink-0 tabular-nums whitespace-nowrap">
@@ -94,12 +98,12 @@ export function CalendarGroupList(
         </li>
       ))}
       {hidden > 0 ? (
-        <li>
+        <li className="max-w-full">
           <Popover>
             <PopoverTrigger
               render={
                 <button
-                  className="bg-muted text-foreground w-full cursor-pointer rounded-md border px-2 py-0.5 text-start text-xs"
+                  className="bg-muted text-foreground cursor-pointer rounded-md border px-2 py-0.5 text-start text-xs"
                   type="button"
                 />
               }

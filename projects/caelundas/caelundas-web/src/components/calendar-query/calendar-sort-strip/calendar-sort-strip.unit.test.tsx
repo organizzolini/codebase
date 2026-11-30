@@ -123,7 +123,7 @@ describe(CalendarSortStrip, () => {
     expect(screen.getByText("Type")).toBeDefined();
   });
 
-  it("opens a tag sort's chip on the tags beneath it, and adds one picked", async () => {
+  it("opens a tag sort's chip on the whole tree, and replaces it with the pick", async () => {
     const tag: GroupSort = { direction: "asc", key: "tag", tag: "tag:type" };
     const onSortChange = vi.fn<(sort: GroupSort[] | undefined) => void>();
 
@@ -154,10 +154,12 @@ describe(CalendarSortStrip, () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Sorted by Type, ascending" }),
     );
+    fireEvent.change(await screen.findByPlaceholderText("Search..."), {
+      target: { value: "Aspect" },
+    });
     fireEvent.click(await screen.findByText("Aspect"));
 
     expect(onSortChange).toHaveBeenCalledWith([
-      tag,
       { direction: "asc", key: "tag", tag: "aspect" },
     ]);
   });

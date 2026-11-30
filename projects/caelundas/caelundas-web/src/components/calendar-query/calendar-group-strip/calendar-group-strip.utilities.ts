@@ -195,6 +195,13 @@ export function labelGroupLevel(
   return parent === undefined ? label : `${label} › ${parent.name}`;
 }
 
+/**
+ * What tells one level from another: its field and parent, and whether it picks tags.
+ */
+export function levelKey(level: EventGroupLevel): string {
+  return `${level.field}|${level.parent ?? ""}${level.tags === undefined ? "" : "|*"}`;
+}
+
 /** The grouping the ticked values mean: kept levels keep their place, new ones follow, senseless ones drop, up to the maximum. */
 export function toGrouping(
   value: readonly string[],
@@ -258,6 +265,39 @@ export function toGroupValue(
 }
 
 /**
+ * The levels the ticked values ask for, by key.
+ */
+export function wantLevels(
+  value: readonly string[],
+  fields: readonly EventGroupField[],
+): Map<string, EventGroupLevel> {
+  const ticked = new Set(value);
+  const wanted = new Map<string, EventGroupLevel>();
+
+  for (const field of fields) {
+    // The tags ticked that no tag lies beneath are one level's groups, in place of the root's own.
+    const tags = pickTags(field, ticked);
+
+    if (tags.length > 0) {
+      wanted.set(`${field.id}||*`, { field: field.id, tags });
+    } else if (ticked.has(field.id)) {
+      wanted.set(`${field.id}|`, { field: field.id });
+    }
+
+    for (const node of field.nodes) {
+      if (ticked.has(node.id)) {
+        wanted.set(`${field.id}|${node.id}`, {
+          field: field.id,
+          parent: node.id,
+        });
+      }
+    }
+  }
+
+  return wanted;
+}
+
+/**
  * The index of the last level of a field, or -1 when it has none.
  */
 function lastOfField(
@@ -274,13 +314,6 @@ function lastOfField(
   }
 
   return last;
-}
-
-/**
- * What tells one level from another: its field and parent, and whether it picks tags.
- */
-function levelKey(level: EventGroupLevel): string {
-  return `${level.field}|${level.parent ?? ""}${level.tags === undefined ? "" : "|*"}`;
 }
 
 /**
@@ -360,37 +393,4 @@ function placeLevels(
   }
 
   return kept;
-}
-
-/**
- * The levels the ticked values ask for, by key.
- */
-function wantLevels(
-  value: readonly string[],
-  fields: readonly EventGroupField[],
-): Map<string, EventGroupLevel> {
-  const ticked = new Set(value);
-  const wanted = new Map<string, EventGroupLevel>();
-
-  for (const field of fields) {
-    // The tags ticked that no tag lies beneath are one level's groups, in place of the root's own.
-    const tags = pickTags(field, ticked);
-
-    if (tags.length > 0) {
-      wanted.set(`${field.id}||*`, { field: field.id, tags });
-    } else if (ticked.has(field.id)) {
-      wanted.set(`${field.id}|`, { field: field.id });
-    }
-
-    for (const node of field.nodes) {
-      if (ticked.has(node.id)) {
-        wanted.set(`${field.id}|${node.id}`, {
-          field: field.id,
-          parent: node.id,
-        });
-      }
-    }
-  }
-
-  return wanted;
 }

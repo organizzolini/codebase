@@ -137,6 +137,36 @@ export function toExpansion(
 }
 
 /**
+ * The rows marked to draw round radios, every branch beneath them too.
+ */
+export function toRadioItems(items: readonly CascaderNode[]): CascaderNode[] {
+  const marked: CascaderNode[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const item of items) {
+    marked.push({
+      ...item,
+      ...(item.children === undefined
+        ? {}
+        : { children: toRadioItems(item.children) }),
+      radio: true,
+    });
+  }
+
+  return marked;
+}
+
+/**
+ * The rows a list draws: the items, as round radios when it picks one.
+ */
+export function toRows(
+  items: readonly CascaderNode[],
+  radio: boolean | undefined,
+): CascaderNode[] {
+  return radio === true ? toRadioItems(items) : [...items];
+}
+
+/**
  * Whether the rows directly beneath a node that can be ticked are all ticked, some are not, or none can be.
  */
 function coverOf(
