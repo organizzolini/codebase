@@ -102,22 +102,17 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 kubectl port-forward -n organizzolini svc/postgres-rw 5433:5432
 ```
 
-**Copy local data up, or cluster data down**: each `*-db` project has a `push` and a `pull` target that forward the cluster's database, move the tables, and close the forward afterwards. Run the `--dry-run` first: it connects, reads, and writes nothing, and says what would change.
+**Copy data between local and the cluster**: each `*-db` project has a `sync` target that forwards the cluster's database, moves the tables from `--source` to `--target`, and closes the forward afterwards. Each end is `local`, `production`, or `staging`. Run the `--dry-run` first: it connects, reads, and writes nothing, and says what would change.
 
 ```bash
-nx run caelundas-db:push:production -- --dry-run
-nx run caelundas-db:push:production
-nx run caelundas-db:pull:production
+nx run caelundas-db:sync -- --source local --target production --dry-run
+nx run caelundas-db:sync -- --source local --target production
+nx run caelundas-db:sync -- --source production --target local
 ```
 
-The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing; `--mode replace` drops the tables and creates them again from the source. Use the `staging` configuration for `caelundas_staging`, and `--table` to move only some tables. The targets need `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
+The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
 
-**Copy staging to production**: the targets move data between local and the cluster only, so for this use the dump and restore pair against the forwarded service, as the `caelundas_production` role:
-
-```bash
-pg_dump --schema caelundas --format custom --dbname caelundas_staging > caelundas.dump
-pg_restore --no-owner --role caelundas_username --dbname caelundas_production caelundas.dump
-```
+**Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
 **Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget`, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 
