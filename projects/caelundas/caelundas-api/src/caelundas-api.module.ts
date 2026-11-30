@@ -8,10 +8,7 @@ import compression from "compression";
 import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
 import { LoggerModule } from "@codebase/observability";
 
-import {
-  environmentSchema,
-  GRAPHQL_SCHEMA_FILE,
-} from "./caelundas-api.constants";
+import { environmentSchema } from "./caelundas-api.constants";
 import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
 import { HealthModule } from "./modules/health/health.module";
@@ -31,7 +28,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
         environmentSchema.parse(config),
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
-      autoSchemaFile: GRAPHQL_SCHEMA_FILE,
+      autoSchemaFile: true,
       driver: ApolloDriver,
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
