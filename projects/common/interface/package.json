@@ -1,28 +1,35 @@
 {
   "dependencies": {
+    "@codebase/observability": "workspace:*",
     "@graphql-codegen/cli": "catalog:",
-    "@nestjs/common": "catalog:",
-    "@nestjs/core": "catalog:",
+    "@nestjs/common": "catalog:ic-suite",
+    "@nestjs/config": "catalog:",
+    "@nestjs/core": "catalog:ic-suite",
     "@nestjs/graphql": "catalog:",
     "graphql": "catalog:",
     "msw": "catalog:",
     "nest-commander": "catalog:",
     "reflect-metadata": "catalog:",
-    "tslib": "catalog:"
+    "tslib": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
+    "@swc-node/register": "catalog:",
+    "@swc/core": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/modules/graphql-client/graphql-client.utilities.ts",
+    "./client": "./src/lib/graphql-client/graphql-client.utilities.ts",
     "./testing": "./testing/index.ts",
     "./package.json": "./package.json"
   },
@@ -41,8 +48,8 @@
         "types": "./dist/src/index.d.ts"
       },
       "./client": {
-        "default": "./dist/src/modules/graphql-client/graphql-client.utilities.js",
-        "types": "./dist/src/modules/graphql-client/graphql-client.utilities.d.ts"
+        "default": "./dist/src/lib/graphql-client/graphql-client.utilities.js",
+        "types": "./dist/src/lib/graphql-client/graphql-client.utilities.d.ts"
       },
       "./testing": {
         "default": "./dist/testing/index.js",

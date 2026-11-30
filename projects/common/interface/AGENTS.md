@@ -1,4 +1,4 @@
-# Interface: Shared GraphQL Package
+# interface
 
 ## Quick Start
 
@@ -13,8 +13,10 @@ clients share. A third, `graphql-schema`, is a command line the APIs' `schema`
 targets run by path to write or check each API's committed `src/schema.gql`.
 See the [README](README.md) for the exports.
 
-This package imports no workspace package, so any API can depend on it without
-inheriting an edge. It never imports an application.
+The library entries (`.`, `./client`, `./testing`) import no workspace package,
+so any API can depend on it without inheriting an edge; only the command line
+(`src/interface.main.ts`, run by path) uses `@codebase/observability`. It never
+imports an application.
 
 ## Architecture Overview
 
@@ -28,7 +30,7 @@ inheriting an edge. It never imports an application.
 ```text
 src/
   index.ts                          # Public API, the server module only
-  modules/
+  lib/
     graphql-server/
       graphql-server.entities.ts    # PageInfo
       graphql-server.types.ts       # Connection, Edge, GraphQLObjectOf, GraphQLFields
@@ -37,6 +39,7 @@ src/
       graphql-client.constants.ts   # Scalar map and generated paths
       graphql-client.types.ts       # GraphqlCodegenOptions
       graphql-client.utilities.ts   # createGraphqlCodegenConfig, the @codebase/interface/client entry
+  modules/
     graphql-schema/
       graphql-schema.command.ts     # Writes or checks an API's schema file
       graphql-schema.service.ts     # Finds resolvers and options, prints the schema
@@ -72,7 +75,7 @@ The `validators` option defaults to on; a client whose nested input objects
 generate Zod schemas that fail typecheck under `exactOptionalPropertyTypes`
 passes `validators: false` and deletes the emitted `validation.ts`.
 
-### Key Commands
+## Commands
 
 ```bash
 nx run interface:typecheck-code,lint-code,format-code,deprecate-code,guard-code

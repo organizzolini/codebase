@@ -1,17 +1,23 @@
 import "reflect-metadata";
 import { CommandFactory } from "nest-commander";
 
-import { GraphqlSchemaModule } from "./modules/graphql-schema/graphql-schema.module";
+import { LoggerService } from "@codebase/observability";
+
+import { MainModule } from "./interface.module";
 
 /**
  * Bootstraps the interface command line, which an API's `schema` target runs
- * by path. Prints a failed command's message and sets a non-zero exit code.
+ * by path. Sets a non-zero exit code when a command fails.
  */
 async function main(): Promise<void> {
-  await CommandFactory.run(GraphqlSchemaModule, {
-    logger: false,
-    serviceErrorHandler: (error) => {
-      process.stderr.write(`${error.message}\n`);
+  const logger = new LoggerService();
+  logger.setContext("CommandFactory");
+
+  await CommandFactory.run(MainModule, {
+    bufferLogs: true,
+    logger,
+    serviceErrorHandler: (error: Error) => {
+      logger.error(error.message, error.stack);
       process.exitCode = 1;
     },
   });

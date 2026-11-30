@@ -1,4 +1,4 @@
-export { PageInfo } from "./modules/graphql-server/graphql-server.entities";
+export { PageInfo } from "./lib/graphql-server/graphql-server.entities";
 // 📤 Exports
 export type {
   ClassConstructor,
@@ -12,7 +12,7 @@ export type {
   MappedFields,
   Related,
   RelationKey,
-} from "./modules/graphql-server/graphql-server.types";
+} from "./lib/graphql-server/graphql-server.types";
 export {
   createConnection,
   createEdge,
@@ -31,4 +31,4 @@ export {
   Paginated,
   toCursor,
   toDeletableFields,
-} from "./modules/graphql-server/graphql-server.utilities";
+} from "./lib/graphql-server/graphql-server.utilities";

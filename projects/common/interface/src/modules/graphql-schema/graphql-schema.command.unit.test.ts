@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GraphqlSchemaCommand } from "./graphql-schema.command";
@@ -57,6 +58,12 @@ describe(GraphqlSchemaCommand, () => {
     });
 
     expect(instance).toBeInstanceOf(GraphqlSchemaCommand);
+  });
+
+  it("sets logger context", async () => {
+    await expectLoggerContext(GraphqlSchemaCommand, {
+      mocks: [GraphqlSchemaService],
+    });
   });
 
   it("parses the flags to the values named", async () => {

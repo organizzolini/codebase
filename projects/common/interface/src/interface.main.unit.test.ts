@@ -3,9 +3,20 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { captureExitCode } from "@codebase/testing";
 
-vi.mock("./modules/graphql-schema/graphql-schema.module", () => ({
-  GraphqlSchemaModule: function GraphqlSchemaModule() {
+const setContextMock = vi.fn<(context: string) => void>();
+const errorMock = vi.fn<(message: string, trace?: string) => void>();
+
+vi.mock("./interface.module", () => ({
+  MainModule: function MainModule() {
     return undefined;
+  },
+}));
+
+vi.mock("@codebase/observability", () => ({
+  LoggerService: class MockLoggerService {
+    error = errorMock;
+
+    setContext = setContextMock;
   },
 }));
 
@@ -15,10 +26,11 @@ describe("main bootstrap", () => {
   });
 
   afterEach(() => {
+    vi.clearAllMocks();
     vi.restoreAllMocks();
   });
 
-  it("boots the command factory on GraphqlSchemaModule", async () => {
+  it("boots the command factory on MainModule with buffered logs", async () => {
     const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
 
     await import("./interface.main");
@@ -27,15 +39,15 @@ describe("main bootstrap", () => {
       expect(runSpy).toHaveBeenCalledTimes(1);
     });
 
+    expect(setContextMock).toHaveBeenCalledWith("CommandFactory");
     expect(runSpy).toHaveBeenCalledWith(
       expect.any(Function),
-      expect.objectContaining({ logger: false }),
+      expect.objectContaining({ bufferLogs: true }),
     );
   });
 
-  it("prints a failed command's message and fails the process", async () => {
+  it("logs a failed command's message and fails the process", async () => {
     const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
-    const stderr = vi.spyOn(process.stderr, "write").mockReturnValue(true);
     const exitCode = captureExitCode();
 
     await import("./interface.main");
@@ -49,9 +61,10 @@ describe("main bootstrap", () => {
       typeof options === "object" && "serviceErrorHandler" in options
         ? options.serviceErrorHandler
         : undefined;
-    handler?.(new Error("boom"));
+    const error = new Error("boom");
+    handler?.(error);
 
-    expect(stderr).toHaveBeenCalledWith("boom\n");
+    expect(errorMock).toHaveBeenCalledWith("boom", error.stack);
     expect(exitCode()).toBe(1);
   });
 });

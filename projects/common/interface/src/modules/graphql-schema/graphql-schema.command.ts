@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
+import { LoggerService } from "@codebase/observability";
+
 import { GraphqlSchemaService } from "./graphql-schema.service";
 
 import type { GraphqlSchemaOptions } from "./graphql-schema.types";
@@ -19,8 +21,12 @@ import type { GraphqlSchemaOptions } from "./graphql-schema.types";
 export class GraphqlSchemaCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  constructor(private readonly schemaService: GraphqlSchemaService) {
+  constructor(
+    private readonly schemaService: GraphqlSchemaService,
+    private readonly logger: LoggerService,
+  ) {
     super();
+    this.logger.setContext(GraphqlSchemaCommand.name);
   }
 
   // 🔐 Private Fields

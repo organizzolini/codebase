@@ -43,6 +43,12 @@ that module imports, and prints the schema from its resolvers without a database
 or a running API. An API builds its schema in memory at startup
 (`autoSchemaFile: true`), so this command is the only thing that writes the file.
 
+## Start
+
+```bash
+nx run interface:start
+```
+
 ## Testing
 
 From `@codebase/interface/testing`:
@@ -61,4 +67,4 @@ nx run interface:vitest
 
 ## 👔 Conformetry
 
-This project was generated from the [nestjs-service-project](../../../configuration/ic-suite/conformetry-templates/nestjs-service-project) conformetry template.
+This project was generated from the [nestjs-command-project](../../../configuration/ic-suite/conformetry-templates/nestjs-command-project) conformetry template.

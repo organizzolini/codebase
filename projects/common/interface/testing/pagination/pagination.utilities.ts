@@ -1,14 +1,14 @@
 import {
   createEdge,
   toCursor,
-} from "../../src/modules/graphql-server/graphql-server.utilities";
+} from "../../src/lib/graphql-server/graphql-server.utilities";
 
 import { FULL_LIMITS, QUICK_LIMITS } from "./pagination.constants";
 
 import type {
   Connection,
   Edge,
-} from "../../src/modules/graphql-server/graphql-server.types";
+} from "../../src/lib/graphql-server/graphql-server.types";
 import type {
   MatrixOptions,
   PageRequest,
