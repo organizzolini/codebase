@@ -110,9 +110,10 @@ export function FilterCascader(
             ),
           );
         }}
-        placeholder="Search attributes"
+        placeholder="Filter by..."
         selectable={isValue}
         value={toFilterValue(fields, query)}
+        branchBoxes
         multiple
       />
     </div>

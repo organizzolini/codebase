@@ -87,6 +87,7 @@ export function SortChip(properties: Readonly<SortChipProperties>): ReactNode {
         <FacetChipMenu
           label={title ?? label}
           menu={menu}
+          placeholder="Sort by..."
           trigger={
             <Button
               aria-label={`Sorted by ${label}, ${directionName}`}

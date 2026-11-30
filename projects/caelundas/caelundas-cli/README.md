@@ -294,7 +294,7 @@ pairwise conjunct bodies with three or more members.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  tags, and classifies as `Sign / Transit` and `Temporality /
+  tags, and classifies as `Sign / Transit / Full` and `Temporality /
 Progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
@@ -303,7 +303,7 @@ Aries`, and **peak transit** its stay in the first or second 15° of a sign,
   before or after the peak, named like `Sun in first half of Aries`. A decan
   transit runs between sign and decan ingresses, a peak transit between sign
   and peak ingresses, and each classifies only under its decan, `Sign / Transit / Decan / Second Decan`, or its half,
-  `Sign / Transit / Half / First Half` or `Second Half`, never `Sign / Transit` itself. Each slice is read from the ephemeris at
+  `Sign / Transit / Half / First Half` or `Second Half`, never `Sign / Transit / Full`. Each slice is read from the ephemeris at
   the change, not from the tags, since a retrograde body leaving a sign enters
   its last decan, and the second half, not the first.
 - **Window edges.** See Window edges above: the stay in progress at the window
@@ -376,7 +376,7 @@ Cardinal` and `Sign / Polarity / Positive` side by side:
 
 | Root          | Its nodes                                                                                                                                                                                                                                                                                                                                          |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Sign`        | `Transit`, a body moving through a sign (the stay in the whole sign, or in a `Decan` or `Half` of it, each stay under exactly one), `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a traditional planet's `Dignity` in the sign it enters                                                                                     |
+| `Sign`        | `Transit`, a body moving through a sign (`Full` for the stay in the whole sign, `Decan` or `Half` for a part of it, each stay under exactly one), `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a traditional planet's `Dignity` in the sign it enters                                                                       |
 | `Body`        | Every body under its class: `Luminary`, `Planet` (holding `Inner`, which holds `Personal` and `Social`, then `Outer` and `Polarity`, holding `Benefic` and `Malefic`, and each planet directly), `Asteroid` or `Point`                                                                                                                             |
 | `Aspect`      | `Simple` (`Major`, `Minor` and `Specialty`) and `Compound` (`Triple`, `Quadruple`, `Quintuple`, `Sextuple` and `Stellium`) aspects by name, with their `Nature`, `Harmonic` (`Harmonic 1` to `Harmonic 12`) and `Phase` (`Exact`, the only phase stored); a compound pattern's `Focal Body` sits under `Compound`                                  |
 | `Lunar`       | The `Phase`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                                          |

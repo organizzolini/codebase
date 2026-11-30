@@ -34,19 +34,7 @@ const SIGNS: readonly string[] = [
 export const VIEWS: readonly ViewDefinition[] = [
   {
     description: "Which sign each body is in: its whole stay there.",
-    filter: [
-      {
-        except: [
-          "Transit / Decan / First Decan",
-          "Transit / Decan / Second Decan",
-          "Transit / Decan / Third Decan",
-          "Transit / Half / First Half",
-          "Transit / Half / Second Half",
-        ],
-        paths: ["Transit"],
-        root: "Sign",
-      },
-    ],
+    filter: [{ paths: ["Transit / Full"], root: "Sign" }],
     group: [{ paths: SIGNS, root: "Sign" }, { root: "Body" }],
     icon: "stars",
     id: "body-signs",

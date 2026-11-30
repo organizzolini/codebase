@@ -165,7 +165,7 @@ export function CalendarGroupStrip(
               items={items}
               mode="tree"
               onValueChange={applyValues}
-              placeholder="Group by"
+              placeholder="Group by..."
               selectable={isOfferedRow}
               value={rowValues}
               multiple

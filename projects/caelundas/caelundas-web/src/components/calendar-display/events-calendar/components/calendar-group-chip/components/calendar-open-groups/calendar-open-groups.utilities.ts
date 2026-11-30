@@ -17,6 +17,17 @@ import type { CSSProperties } from "react";
 // 🌎 Public Functions
 
 /**
+ * The classes of a card: closed, a pill; open, a box that is the width of its row, or inside another card flows inline and wraps with the rest.
+ */
+export function getCardClassName(isOpen: boolean, nested: boolean): string {
+  if (!isOpen) {
+    return "max-w-full min-w-0";
+  }
+
+  return `flex min-w-0 flex-col gap-1 rounded-md border p-1 ${nested ? "max-w-full min-w-[min(14rem,100%)] flex-auto" : "w-full"}`;
+}
+
+/**
  * The tint of an open card in its group's color; a card inside another is outlined in it too.
  */
 export function getCardStyle(

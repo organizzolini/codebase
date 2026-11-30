@@ -142,7 +142,7 @@ describe(CalendarGroupStrip, () => {
     const { onGroupingChange } = renderStrip([TYPE]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type" }));
-    fireEvent.change(await screen.findByPlaceholderText("Search..."), {
+    fireEvent.change(await screen.findByPlaceholderText("Group by..."), {
       target: { value: "Aspect" },
     });
     fireEvent.click(await screen.findByText("Aspect"));

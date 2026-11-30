@@ -154,7 +154,7 @@ describe(CalendarSortStrip, () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Sorted by Type, ascending" }),
     );
-    fireEvent.change(await screen.findByPlaceholderText("Search..."), {
+    fireEvent.change(await screen.findByPlaceholderText("Sort by..."), {
       target: { value: "Aspect" },
     });
     fireEvent.click(await screen.findByText("Aspect"));

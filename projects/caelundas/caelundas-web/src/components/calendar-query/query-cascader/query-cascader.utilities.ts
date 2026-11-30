@@ -1,10 +1,8 @@
-import type { BranchState } from "./query-cascader.types";
+import type { BranchState, PickModel } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { KeyboardEvent } from "react";
 
 // 🔏 Private Functions
-
-// 🌎 Public Functions
 
 /**
  * Left on any row of a tree closes the row's parent and moves to it, whether or not the row itself opens; a top-level row is left to the list. Handled in the capture phase, so the list's own handler does not also run.
@@ -57,6 +55,48 @@ export function closeParentOnLeft(
 
   context.update(context.current.filter((value) => value !== target.parent));
 }
+
+/**
+ * How a list of several picks reads and settles them. With branch boxes, a branch above rows that can be picked has one that picks or clears them all and shows ticked, partly or empty by how many are picked; the branch's own value is never a pick, and one picked is read as all its rows.
+ */
+export function createPickModel(
+  items: readonly CascaderNode[],
+  context: Readonly<{
+    branchBoxes: boolean | undefined;
+    canPick: (node: CascaderNode) => boolean;
+    selection: PickModel["selectable"];
+    value: readonly string[];
+  }>,
+): PickModel {
+  const branches =
+    context.branchBoxes === true
+      ? listBranchTargets(items, context.canPick)
+      : new Map<string, string[]>();
+  const isOffered = (node: CascaderNode): boolean =>
+    branches.has(node.value) || context.canPick(node);
+  const picked = [
+    ...new Set([
+      ...context.value,
+      ...context.value.flatMap((value) => branches.get(value) ?? []),
+    ]),
+  ];
+  const full = findFullBranches(items, picked, isOffered);
+  const shown = [...picked, ...full];
+
+  return {
+    isOffered,
+    selectable: context.branchBoxes === true ? isOffered : context.selection,
+    settle: (next) =>
+      settleBranchPress(
+        settleFullBranches(next, full, { isOffered, items }),
+        next,
+        { branches, previous: shown },
+      ),
+    shown,
+  };
+}
+
+// 🌎 Public Functions
 
 /**
  * The values of the branches above each picked row, outermost first, so a tree can open to what is picked.
@@ -338,6 +378,36 @@ function coverOf(
 }
 
 /**
+ * Each branch above rows that can be picked, with those rows: those that can be picked and hold none that can be themselves.
+ */
+function listBranchTargets(
+  items: readonly CascaderNode[],
+  canPick: (node: CascaderNode) => boolean,
+): Map<string, string[]> {
+  const branches = new Map<string, string[]>();
+  const targets = new Map<string, string[]>();
+
+  for (const node of listPostOrder(items)) {
+    const below: string[] = [];
+
+    for (const child of node.children ?? []) {
+      below.push(...(targets.get(child.value) ?? []));
+    }
+
+    if (below.length > 0) {
+      branches.set(node.value, below);
+    }
+
+    targets.set(
+      node.value,
+      below.length === 0 && canPick(node) ? [node.value] : below,
+    );
+  }
+
+  return branches;
+}
+
+/**
  * Every node of the trees, each after the nodes beneath it.
  */
 function listPostOrder(items: readonly CascaderNode[]): CascaderNode[] {
@@ -359,6 +429,29 @@ function listPostOrder(items: readonly CascaderNode[]): CascaderNode[] {
   }
 
   return ordered;
+}
+
+/**
+ * The picks after a press on a branch's box: its rows picked or cleared, never its own value.
+ */
+function settleBranchPress(
+  settled: readonly string[],
+  next: readonly string[],
+  context: Readonly<{
+    branches: ReadonlyMap<string, readonly string[]>;
+    previous: readonly string[];
+  }>,
+): string[] {
+  const rows = next
+    .filter((value) => !context.previous.includes(value))
+    .flatMap((value) => context.branches.get(value) ?? []);
+
+  return [
+    ...new Set([
+      ...settled.filter((value) => !context.branches.has(value)),
+      ...rows,
+    ]),
+  ];
 }
 
 /**

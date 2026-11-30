@@ -43,11 +43,7 @@ const FACETS = [
   facet("aspect", "Aspect", ["Simple / Major"]),
   facet("body", "Body", ["Luminary / Moon", "Luminary / Sun"]),
   facet("planetary", "Planetary", ["Direction"]),
-  facet("sign", "Sign", [
-    "Transit",
-    "Transit / Decan / First Decan",
-    "Transit / Half / First Half",
-  ]),
+  facet("sign", "Sign", ["Transit", "Transit / Full"]),
 ];
 
 describe(PresetsService, () => {
@@ -81,15 +77,7 @@ describe(PresetsService, () => {
               {
                 operator: "is_any_of",
                 path: ["tag:sign"],
-                values: ["sign:Transit"],
-              },
-              {
-                operator: "is_none_of",
-                path: ["tag:sign"],
-                values: [
-                  "sign:Transit / Decan / First Decan",
-                  "sign:Transit / Half / First Half",
-                ],
+                values: ["sign:Transit / Full"],
               },
               { path: ["tag:body"] },
             ],

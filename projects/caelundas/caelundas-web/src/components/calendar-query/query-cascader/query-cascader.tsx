@@ -8,11 +8,10 @@ import { QueryCascaderPanel } from "./components/query-cascader-panel/query-casc
 import { LABELS, NOTHING } from "./query-cascader.constants";
 import {
   closeParentOnLeft,
-  findFullBranches,
+  createPickModel,
   listOpenBranches,
   resolveExpansion,
   resolveSelectable,
-  settleFullBranches,
   toRows,
 } from "./query-cascader.utilities";
 
@@ -27,6 +26,10 @@ export interface QueryCascaderProperties {
    * Commands pinned below the list, such as opening a panel of settings.
    */
   actions?: readonly CascaderActionItem[];
+  /**
+   * Whether every branch above rows that can be picked has a box that picks or clears them all, ticked, partly or empty, and is never a pick itself; only when several can be picked.
+   */
+  branchBoxes?: boolean;
   /**
    * Whether ticking a branch ticks everything beneath it, as picking several does by default; only when several can be picked.
    */
@@ -78,6 +81,7 @@ export function QueryCascader(
 ): ReactNode {
   const {
     actions = [],
+    branchBoxes,
     multiple = false,
     cascade = multiple,
     className,
@@ -109,9 +113,12 @@ export function QueryCascader(
       ? selection(node)
       : selection === "any" || (node.children ?? []).length === 0;
   // A branch with every row beneath it ticked shows ticked, whatever else it says.
-  const full = multiple
-    ? findFullBranches(items, value, isOffered)
-    : new Set<string>();
+  const model = createPickModel(items, {
+    branchBoxes,
+    canPick: isOffered,
+    selection,
+    value,
+  });
   const panel = (
     <QueryCascaderPanel
       mode={mode}
@@ -171,10 +178,10 @@ export function QueryCascader(
           items={toRows(items, radio)}
           mode={mode}
           onValueChange={(next) => {
-            onValueChange(settleFullBranches(next, full, { isOffered, items }));
+            onValueChange(model.settle(next));
           }}
-          selectable={selection}
-          value={[...value, ...full]}
+          selectable={model.selectable}
+          value={model.shown}
           multiple
         >
           {panel}

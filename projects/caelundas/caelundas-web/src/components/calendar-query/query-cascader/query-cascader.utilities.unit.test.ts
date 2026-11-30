@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  createPickModel,
   findAncestorValues,
   findCascaderItem,
   findFullBranches,
@@ -241,6 +242,71 @@ describe("query-cascader utilities", () => {
       expect(findLeftTarget(nested, open, 0)).toBeUndefined();
       expect(findLeftTarget(nested, open, 4)).toBeUndefined();
       expect(findLeftTarget(nested, open, -1)).toBeUndefined();
+    });
+  });
+
+  describe(createPickModel, () => {
+    const boxes = (value: string[]): ReturnType<typeof createPickModel> =>
+      createPickModel(TREE, {
+        branchBoxes: true,
+        canPick: OFFERED,
+        selection: OFFERED,
+        value,
+      });
+
+    it("shows a branch ticked once every row beneath it is picked", () => {
+      expect(boxes(["quintile", "biquintile"]).shown).toStrictEqual([
+        "quintile",
+        "biquintile",
+        "harmonic-5",
+      ]);
+      expect(boxes(["quintile"]).shown).toStrictEqual(["quintile"]);
+    });
+
+    it("reads a branch picked as all its rows", () => {
+      expect(boxes(["harmonic-5"]).shown).toStrictEqual([
+        "harmonic-5",
+        "quintile",
+        "biquintile",
+      ]);
+    });
+
+    it("picks every row beneath a branch pressed, never the branch", () => {
+      const model = boxes(["quintile"]);
+
+      expect(model.settle(["quintile", "harmonic-5"])).toStrictEqual([
+        "quintile",
+        "biquintile",
+      ]);
+    });
+
+    it("clears every row beneath a ticked branch pressed", () => {
+      const model = boxes(["quintile", "biquintile", "mars"]);
+
+      expect(model.settle(["quintile", "biquintile", "mars"])).toStrictEqual([
+        "mars",
+      ]);
+    });
+
+    it("offers a box to a branch above rows that can be picked, not to a folder", () => {
+      const { isOffered } = boxes([]);
+
+      expect(isOffered({ label: "Tag", value: "field|tag" })).toBe(true);
+      expect(isOffered({ label: "Empty", value: "field|empty" })).toBe(false);
+    });
+
+    it("keeps the picks as they were without branch boxes", () => {
+      const model = createPickModel(TREE, {
+        branchBoxes: false,
+        canPick: OFFERED,
+        selection: OFFERED,
+        value: ["quintile"],
+      });
+
+      expect(model.settle(["quintile", "harmonic-5"])).toStrictEqual([
+        "quintile",
+        "harmonic-5",
+      ]);
     });
   });
 });

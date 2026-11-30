@@ -41,21 +41,12 @@ const MAJOR_ASPECTS: PresetRule = {
   root: "Aspect",
 };
 
-/** A planet's whole stay in a sign: Transit, less the decan and half stays beneath it. */
-const SIGN_STAYS: readonly PresetRule[] = [
-  { operator: TAG_OPERATORS.isAnyOf, paths: ["Transit"], root: "Sign" },
-  {
-    operator: TAG_OPERATORS.isNoneOf,
-    paths: [
-      "Transit / Decan / First Decan",
-      "Transit / Decan / Second Decan",
-      "Transit / Decan / Third Decan",
-      "Transit / Half / First Half",
-      "Transit / Half / Second Half",
-    ],
-    root: "Sign",
-  },
-];
+/** A planet's whole stay in a sign, which Full holds apart from its decan and half stays. */
+const SIGN_STAYS: PresetRule = {
+  operator: TAG_OPERATORS.isAnyOf,
+  paths: ["Transit / Full"],
+  root: "Sign",
+};
 
 /** Presets in menu order; missing tags are skipped, not fatal. */
 export const PRESETS: readonly Preset[] = [
@@ -71,7 +62,7 @@ export const PRESETS: readonly Preset[] = [
         },
         {
           combinator: EventFilterCombinator.AND,
-          rules: [...SIGN_STAYS, WITHOUT_THE_MOON],
+          rules: [SIGN_STAYS, WITHOUT_THE_MOON],
         },
         LONG_CYCLES,
       ],

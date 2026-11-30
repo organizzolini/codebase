@@ -1,4 +1,4 @@
-import { ChevronsDown, ChevronsUp, Layers } from "lucide-react";
+import { Rows3, Shapes, Type } from "lucide-react";
 
 // ♟️ Constants
 
@@ -19,35 +19,30 @@ export const NEXT_ALL_DAY_MODE: Readonly<
 };
 
 /**
- * What the control's tooltip calls each state.
+ * What each state is called, and so what the control says when its next click moves to it: Icon is the slim row of icons and counts, Name adds each group's name, Card opens every group as a card.
  */
 export const ALL_DAY_LABELS: Readonly<
   Record<(typeof ALL_DAY_MODES)[number], string>
 > = {
-  contracted: "one row of counts",
-  expanded: "every event",
-  grouped: "grouped",
+  contracted: "Icon",
+  expanded: "Card",
+  grouped: "Name",
 };
 
 /**
- * What the control says its next click does, by the state it is in: Group from the slim row, Expand from the groups, Collapse from every event.
+ * The icon of each state, which the control draws for the state its click moves to.
  */
-export const ALL_DAY_ACTIONS: Readonly<
-  Record<(typeof ALL_DAY_MODES)[number], string>
-> = {
-  contracted: "Group",
-  expanded: "Collapse",
-  grouped: "Expand",
-};
-
-/**
- * The icon of what the next click does, by the state the row is in.
- */
-export const ALL_DAY_ACTION_ICONS = {
-  contracted: Layers,
-  expanded: ChevronsUp,
-  grouped: ChevronsDown,
+export const ALL_DAY_MODE_ICONS = {
+  contracted: Shapes,
+  expanded: Rows3,
+  grouped: Type,
 } as const;
+
+/**
+ * The pixels between chips of the slim row, and the room kept for its "+N" button.
+ */
+export const FIT_GAP = 4;
+export const FIT_MORE_WIDTH = 36;
 
 /**
  * The tallest the row grows before it scrolls.

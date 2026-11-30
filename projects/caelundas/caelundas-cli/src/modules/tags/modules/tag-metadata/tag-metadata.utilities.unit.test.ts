@@ -26,7 +26,7 @@ function generatedPaths(): string[][] {
     }
   }
 
-  add(["Sign", "Transit"]);
+  add(["Sign", "Transit", "Full"]);
   add(["Body", "Planet", "Polarity"]);
 
   for (const dignity of [
@@ -147,6 +147,7 @@ describe("tag metadata", () => {
         ["Planetary", "Synodic Stage"],
         ["Temporality", "Progressive"],
         ["Sign", "Transit"],
+        ["Sign", "Transit", "Full"],
         ["Yearly", "Quarters"],
         ["Yearly", "Eighths"],
         ["Yearly", "Hexadecan"],

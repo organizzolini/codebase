@@ -142,7 +142,7 @@ export function CalendarSortStrip(
                   ),
                 );
               }}
-              placeholder="Sort by"
+              placeholder="Sort by..."
               selectable={isSortChoice}
               value={toSortValue(sorts)}
               multiple

@@ -142,7 +142,7 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
   "Sign / Element": ["Fire", "Earth", "Air", "Water"],
   "Sign / Modality": ["Cardinal", "Fixed", "Mutable"],
   "Sign / Polarity": ["Positive", "Negative"],
-  "Sign / Transit": ["Decan", "Half"],
+  "Sign / Transit": ["Full", "Decan", "Half"],
   "Sign / Transit / Decan": ["First Decan", "Second Decan", "Third Decan"],
   "Sign / Transit / Half": ["First Half", "Second Half"],
   "Sign / Zodiac": [

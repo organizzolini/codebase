@@ -229,13 +229,18 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   the first key of its first level. Chips show the group's icon, name and count
   and open in place; the Sort strip's sorts order the groups and the events in
   them (`sortCalendarGroups`, no metric sorts). The week and day's all-day row
-  has three states, kept in the `ad` link parameter (`c` one slim row of counts,
-  `e` every event, none the groups), which a reload ignores. The control names
-  what its next click does (Group, Expand, Collapse), and a slim row's chip,
-  clicked, opens its group and moves the row to the grouped state. Nested
-  subgroup cards are outlined in their group's color. Each group is colored by
-  its own tag in the scheme (`createColorScheme`; a level under a `parent` gives
-  each child of that tag a palette color), nothing when `colors=false`.
+  has three states, kept in the `ad` link parameter (`c` Icon, one slim row of
+  icon and count chips; none Name, chips with icon, name and count; `e` Card,
+  every group open as a card), which a reload ignores. A gutter holds an "All
+  day" label card over the state button, which names the state its click moves
+  to (Icon to Name to Card and back), and the row is always two of them tall. In
+  Icon a chip that is pressed opens its group in place as a card, the row
+  staying Icon; chips that do not fit the column end in a "+N" button whose
+  popover lists them the same way (`useFittingCount`, `getFittingCount`). Nested
+  subgroup cards flow inline and wrap, outlined in their group's color. Each
+  group is colored by its own tag in the scheme (`createColorScheme`; a level
+  under a `parent` gives each child of that tag a palette color), nothing when
+  `colors=false`.
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
   from the earliest start to the latest end, labeled with the group chip. Open
@@ -363,7 +368,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 count, and `alsoUnder` naming its other parents) is a row under each, with a small link
 mark and "also Benefic" under its name; ticking it anywhere ticks it everywhere, a
 parent's partial and full states count it once, and the rule's chip carries the same
-link mark. Event pills show it once. The Filter menu's tree (`filter-cascader.utilities.ts`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere and its parents showing partly ticked, and draws a folder (a tag Filter leaves out) with only its caret, icon and name, no checkbox slot. The Group menu lists the groupable tags, leaves too,
+link mark. Event pills show it once. The Filter menu's tree (`filter-cascader.utilities.ts`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere and its parents showing partly ticked, and gives every branch above tags it offers, a field, a folder (a tag Filter leaves out) or a parent tag, a box (`branchBoxes` on `QueryCascader`) that ticks or clears all of them at once, ticked, partly or empty by how many are ticked; pressing its caret opens it instead. The branch's own value is never a pick, so the rule holds only the tags that have none beneath them (`createPickModel`), and a parent tag already picked, as a preset writes it, reads as all its tags. A folder's count stays. The Group menu lists the groupable tags, leaves too,
 and a shared tag is a row under each parent with "also Benefic" in its description and one id
 (the cascader holds one row to a value, so a shared row's value is `id@@path` and
 `toTaggedIds` and `toRowValues` make a click on any row tick or clear the tag everywhere).

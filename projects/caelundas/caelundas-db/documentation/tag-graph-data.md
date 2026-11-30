@@ -105,7 +105,7 @@ flowchart LR
     n137 --> n208 & n221 & n204 & n219
     n274["Half"] --> n275["Second Half"] & n276["First Half"]
     n23 --> n202 & n218 & n205 & n220 & n208 & n206 & n203 & n221 & n204 & n209 & n207 & n219
-    n24 --> n122 & n274
+    n24 --> n122 & n274 & n316["Full"]
     class n18 root
     class n202,n203,n204,n205,n206,n207,n208,n209,n218,n219,n220,n221 shared
 ```
@@ -157,7 +157,7 @@ flowchart LR
     n177 --> n269 & n248 & n266 & n249
     n36 --> n277["Post-Winter Solstice"] & n278["Pre-Imbolc"] & n279["Post-Imbolc"] & n280["Pre-Vernal Equinox"] & n281["Post-Vernal Equinox"] & n282["Pre-Beltane"] & n283["Post-Beltane"] & n284["Pre-Summer Solstice"] & n285["Post-Summer Solstice"] & n286["Pre-Lammas"] & n287["Post-Lammas"] & n288["Pre-Autumnal Equinox"] & n289["Post-Autumnal Equinox"] & n290["Pre-Samhain"] & n291["Post-Samhain"] & n292["Pre-Winter Solstice"]
     n37 --> n268 & n271
-    n38 --> n316["Perihelion"] & n317["Retreating"] & n318["Aphelion"] & n319["Advancing"]
+    n38 --> n317["Perihelion"] & n318["Retreating"] & n319["Aphelion"] & n320["Advancing"]
     class n32 root
     class n240,n241,n242,n243,n244,n245,n246,n247,n248,n249,n264,n265,n266,n267,n269,n270 shared
 ```

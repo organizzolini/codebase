@@ -80,6 +80,7 @@ export function GroupLevelChip(
         <FacetChipMenu
           label={title ?? label}
           menu={menu}
+          placeholder="Group by..."
           trigger={
             <Button
               className={CHIP_CLASS_NAME}

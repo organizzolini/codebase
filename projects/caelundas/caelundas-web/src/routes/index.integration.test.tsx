@@ -338,7 +338,7 @@ describe("index", () => {
     );
 
     await expect(screen.findByTestId("filter-cascader")).resolves.toBeDefined();
-    expect(screen.getByPlaceholderText("Search attributes")).toBeDefined();
+    expect(screen.getByPlaceholderText("Filter by...")).toBeDefined();
     await expect(
       screen.findByRole("treeitem", { name: /^Body/u }),
     ).resolves.toBeDefined();
@@ -354,8 +354,15 @@ describe("index", () => {
           name: /^Filter(,|$)/u,
         }),
       );
+      // Pressing the row ticks every value beneath it, so the caret opens it.
+      const body = await screen.findByRole(
+        "treeitem",
+        { name: /^Body/u },
+        BUILDER_WAIT,
+      );
+
       fireEvent.click(
-        await screen.findByRole("treeitem", { name: /^Body/u }, BUILDER_WAIT),
+        body.querySelector('[data-slot="cascader-item-expander"]') ?? body,
       );
       fireEvent.click(
         await screen.findByRole(
@@ -610,9 +617,9 @@ describe("index", () => {
     const api = readServedApi();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /^All day: grouped/u }),
+      await screen.findByRole("button", { name: /^All day: Name/u }),
     );
-    await screen.findByRole("button", { name: /^All day: every event/u });
+    await screen.findByRole("button", { name: /^All day: Card/u });
 
     expect(router.state.location.search).toMatchObject({ ad: "e" });
     expect(api.requests.events).toHaveLength(1);

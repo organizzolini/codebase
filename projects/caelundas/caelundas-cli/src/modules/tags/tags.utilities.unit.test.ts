@@ -343,11 +343,12 @@ describe("tags utilities", () => {
       [["Ingress", "Mars", "Aries"], AT],
       [["Ingress", "Mars", "Aries"], LATER],
     ])(
-      "files a whole-sign %j ending at %s directly under Sign / Transit",
+      "files a whole-sign %j ending at %s under Sign / Transit / Full",
       (tags, end) => {
         expect(under(classify(tags, end), "Sign")).toContainEqual([
           "Sign",
           "Transit",
+          "Full",
         ]);
       },
     );
@@ -362,12 +363,12 @@ describe("tags utilities", () => {
         ["Sign", "Transit", "Half", "First Half"],
       ],
     ])(
-      "files a decan or half stay %j only under %j, never Sign / Transit itself",
+      "files a decan or half stay %j only under %j, never Sign / Transit / Full",
       (tags, path) => {
         const paths = under(classify(tags, LATER), "Sign");
 
         expect(paths).toContainEqual(path);
-        expect(paths).not.toContainEqual(["Sign", "Transit"]);
+        expect(paths).not.toContainEqual(["Sign", "Transit", "Full"]);
       },
     );
 
@@ -611,6 +612,8 @@ describe("tags utilities", () => {
       [["Yearly"], 7],
       [["Temporality"], 9],
       [["Sign", "Transit"], 1],
+      [["Sign", "Transit", "Full"], 1],
+      [["Sign", "Transit", "Decan"], 2],
       [["Sign", "Zodiac"], 2],
       [["Temporality", "Progressive", "Centuries"], 9],
       [["Sign", "Zodiac", "Aries"], 1],

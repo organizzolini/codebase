@@ -47,8 +47,7 @@ export interface FilterTags {
   readonly aspect: Tag;
   readonly body: Tag;
   readonly direction: Tag;
-  readonly firstDecan: Tag;
-  readonly firstHalf: Tag;
+  readonly full: Tag;
   readonly harmonic: Tag;
   readonly harmonic2: Tag;
   readonly harmonic6: Tag;
@@ -205,16 +204,19 @@ export async function seedFilterTags(
   const transit = await tags.save(
     tags.create({ name: "Transit", parent: sign, slug: "transit" }),
   );
+  const full = await tags.save(
+    tags.create({ name: "Full", parent: transit, slug: "full" }),
+  );
   const decan = await tags.save(
     tags.create({ name: "Decan", parent: transit, slug: "decan" }),
   );
-  const firstDecan = await tags.save(
+  await tags.save(
     tags.create({ name: "First Decan", parent: decan, slug: "first-decan" }),
   );
   const half = await tags.save(
     tags.create({ name: "Half", parent: transit, slug: "half" }),
   );
-  const firstHalf = await tags.save(
+  await tags.save(
     tags.create({ name: "First Half", parent: half, slug: "first-half" }),
   );
   const planetary = await tags.save(
@@ -237,8 +239,8 @@ export async function seedFilterTags(
   );
   const given: [string, Tag[]][] = [
     ["Moon Conjunct Mars", [major, moon, luminaryMoon, harmonic2]],
-    ["Sun Enters Aries", [transit, harmonic12, aries]],
-    ["Mars Retrograde", [direction, transit, taurus]],
+    ["Sun Enters Aries", [full, harmonic12, aries]],
+    ["Mars Retrograde", [direction, full, taurus]],
     ["Equinox Watch", [harmonic6, aries]],
   ];
 
@@ -264,8 +266,7 @@ export async function seedFilterTags(
     aspect,
     body,
     direction,
-    firstDecan,
-    firstHalf,
+    full,
     harmonic,
     harmonic2,
     harmonic6,

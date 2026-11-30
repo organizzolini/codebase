@@ -124,16 +124,9 @@ describe("calendar-view-strip utilities", () => {
             {
               count: 1,
               depth: 1,
-              id: "transit",
-              name: "Transit",
-              path: "Transit",
-            },
-            {
-              count: 1,
-              depth: 3,
-              id: "first-decan",
-              name: "First Decan",
-              path: "Transit / Decan / First Decan",
+              id: "full",
+              name: "Full",
+              path: "Transit / Full",
             },
           ],
         },
@@ -148,21 +141,7 @@ describe("calendar-view-strip utilities", () => {
       expect(signs?.id).toBe("body-signs");
       expect(signs?.filter).toMatchObject({
         rules: [
-          {
-            combinator: "and",
-            rules: [
-              {
-                operator: "is_any_of",
-                path: ["tag:zodiac"],
-                value: ["transit"],
-              },
-              {
-                operator: "is_none_of",
-                path: ["tag:zodiac"],
-                value: ["first-decan"],
-              },
-            ],
-          },
+          { operator: "is_any_of", path: ["tag:zodiac"], value: ["full"] },
         ],
       });
       expect(signs?.group).toStrictEqual([

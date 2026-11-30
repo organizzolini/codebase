@@ -149,12 +149,16 @@ export const TAG_METADATA: Readonly<
     "The polarity of a sign: positive or negative.",
   ],
   "Sign / Transit": [
-    "log-in",
+    "route",
     "A body moving through a sign, a decan, or a half, as an instant or a span.",
   ],
   "Sign / Transit / Decan": [
     "layers",
     "The ten-degree third of a sign a body is in.",
+  ],
+  "Sign / Transit / Full": [
+    "log-in",
+    "A body entering a whole sign or staying in it.",
   ],
   "Sign / Transit / Half": [
     "split",

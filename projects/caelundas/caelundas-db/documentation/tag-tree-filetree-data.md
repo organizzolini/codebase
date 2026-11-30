@@ -203,7 +203,8 @@ Planetary [orbit] — The planets' own cycles.
 
 ```text
 Sign [star] — The signs and what they imply.
-├── Transit [log-in] — A body moving through a sign, a decan, or a half, as an instant or a span.
+├── Transit [route] — A body moving through a sign, a decan, or a half, as an instant or a span.
+│   ├── Full [log-in] — A body entering a whole sign or staying in it.
 │   ├── Decan [layers] — The ten-degree third of a sign a body is in.
 │   │   ├── First Decan [layers] — The first ten degrees of a sign.
 │   │   ├── Second Decan [layers] — The middle ten degrees of a sign.

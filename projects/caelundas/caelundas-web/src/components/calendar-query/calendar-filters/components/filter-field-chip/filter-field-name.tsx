@@ -89,6 +89,7 @@ export function FilterFieldName(
     <FacetChipMenu
       label={display.pathText}
       menu={menu}
+      placeholder="Filter by..."
       trigger={
         <Button
           className={`${CHIP_CLASS_NAME} gap-1.5`}

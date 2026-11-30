@@ -106,7 +106,7 @@ describe(CalendarAllDay, () => {
     renderAllDay("grouped", onModeChange);
 
     const control = screen.getByRole("button", {
-      name: "All day: grouped. Expand to show every event.",
+      name: "All day: Name. Click for Card.",
     });
 
     expect(control.getAttribute("aria-expanded")).toBe("true");
@@ -118,9 +118,9 @@ describe(CalendarAllDay, () => {
 
   it("names what the next click does, in its word and its label", () => {
     const words: [AllDayMode, string][] = [
-      ["contracted", "Group"],
-      ["grouped", "Expand"],
-      ["expanded", "Collapse"],
+      ["contracted", "Name"],
+      ["grouped", "Card"],
+      ["expanded", "Icon"],
     ];
 
     for (const [mode, word] of words) {
@@ -144,42 +144,30 @@ describe(CalendarAllDay, () => {
     }
   });
 
-  it("opens the group of a slim row's chip that is clicked, and asks for the grouped row", () => {
+  it("opens the group of a slim row's chip that is clicked in place, the row staying Icon and the other groups chips", () => {
     const onModeChange = vi.fn<(mode: AllDayMode) => void>();
-    const view = render(
-      <CalendarAllDay
-        days={[DAY]}
-        groupColors={undefined}
-        grouping={[{ field: "tag:*", tags: ["a"] }]}
-        mode="contracted"
-        onModeChange={onModeChange}
-        segments={SEGMENTS}
-        timeZone="UTC"
-      />,
-    );
 
+    renderAllDay("contracted", onModeChange);
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
-    expect(onModeChange).toHaveBeenCalledWith("grouped");
-
-    view.rerender(
-      <CalendarAllDay
-        days={[DAY]}
-        groupColors={undefined}
-        grouping={[{ field: "tag:*", tags: ["a"] }]}
-        mode="grouped"
-        onModeChange={onModeChange}
-        segments={SEGMENTS}
-        timeZone="UTC"
-      />,
-    );
-
+    expect(onModeChange).not.toHaveBeenCalled();
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+    expect(
+      screen.getByRole("button", { name: "Sign, 1 events" }),
+    ).toBeDefined();
     expect(
       screen
-        .getByRole("button", { name: "Aspect, 1 events" })
-        .getAttribute("aria-expanded"),
+        .getAllByRole("button", { name: "Aspect, 1 events" })[0]
+        ?.getAttribute("aria-expanded"),
     ).toBe("true");
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+  });
+
+  it("closes an opened group from its header, back to a chip in the row", () => {
+    renderAllDay("contracted");
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
+
+    expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
   });
 
   it("says a contracted row is not open", () => {
@@ -188,9 +176,43 @@ describe(CalendarAllDay, () => {
     expect(
       screen
         .getByRole("button", {
-          name: "All day: one row of counts. Group to show grouped.",
+          name: "All day: Icon. Click for Name.",
         })
         .getAttribute("aria-expanded"),
     ).toBe("false");
+  });
+
+  it("ends a slim row too narrow for its chips with a +N button listing the rest, each opening its group in place", () => {
+    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
+
+    const offset = vi
+      .spyOn(HTMLElement.prototype, "offsetWidth", "get")
+      .mockReturnValue(40);
+    const client = vi
+      .spyOn(HTMLElement.prototype, "clientWidth", "get")
+      .mockReturnValue(70);
+
+    try {
+      renderAllDay("contracted", onModeChange);
+
+      const more = screen.getByTestId("calendar-all-day-more");
+
+      expect(more.textContent).toBe("+2");
+
+      fireEvent.click(more);
+      fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
+
+      expect(onModeChange).not.toHaveBeenCalled();
+      expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+    } finally {
+      offset.mockRestore();
+      client.mockRestore();
+    }
+  });
+
+  it("offers no +N button when every chip fits", () => {
+    renderAllDay("contracted");
+
+    expect(screen.queryByTestId("calendar-all-day-more")).toBeNull();
   });
 });

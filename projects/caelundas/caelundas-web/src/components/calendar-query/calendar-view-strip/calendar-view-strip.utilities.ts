@@ -127,11 +127,13 @@ function findTag(
 function listTagIds(facet: EventFacet, paths: readonly string[]): string[] {
   const ids: string[] = [];
 
+  // The lookup is inline, as one more call here would make the stack too deep.
   for (const path of paths) {
-    const tag = findTag(facet, path);
-
-    if (tag !== undefined) {
-      ids.push(tag.id);
+    for (const value of facet.values) {
+      if (value.path === path) {
+        ids.push(value.id);
+        break;
+      }
     }
   }
 

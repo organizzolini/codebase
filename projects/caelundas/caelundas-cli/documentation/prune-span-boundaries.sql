@@ -67,9 +67,9 @@ rules (rule_family, instant_paths, edge, span_paths) as (
     ('eclipse ending', array['Eclipse / Phase / Ending'], 'end', array['Eclipse / Frame']),
     (
         'ingress',
-        array['Sign / Transit'],
+        array['Sign / Transit / Full', 'Sign / Transit / Decan', 'Sign / Transit / Half'],
         'either',
-        array['Sign / Transit']
+        array['Sign / Transit / Full', 'Sign / Transit / Decan', 'Sign / Transit / Half']
     ),
     ('solar year point', array['Yearly / Annual Cycle'], 'either', array['Yearly / Annual Cycle']),
     ('twilight boundary', array['Daily / Twilight'], 'either', array['Daily / Twilight'])

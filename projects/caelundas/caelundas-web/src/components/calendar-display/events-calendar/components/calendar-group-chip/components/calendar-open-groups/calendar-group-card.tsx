@@ -1,6 +1,9 @@
 import { CalendarGroupChip } from "../../calendar-group-chip";
 
-import { getCardStyle } from "./calendar-open-groups.utilities";
+import {
+  getCardClassName,
+  getCardStyle,
+} from "./calendar-open-groups.utilities";
 
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
 import type { ReactNode } from "react";
@@ -44,11 +47,7 @@ export function CalendarGroupCard(
   // 🎨 Markup
   return (
     <div
-      className={
-        isOpen
-          ? "flex w-full min-w-0 flex-col gap-1 rounded-md border p-1"
-          : "max-w-full min-w-0"
-      }
+      className={getCardClassName(isOpen, nested)}
       data-nested={nested}
       data-open={isOpen || undefined}
       data-testid="calendar-group-card"

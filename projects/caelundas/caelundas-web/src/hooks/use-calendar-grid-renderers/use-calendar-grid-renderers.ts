@@ -103,6 +103,8 @@ export function useCalendarGridRenderers(
         ? createElement(
             CalendarDayLink,
             {
+              // Fills the heading's own box, so the hover is as round as the box and no ellipse.
+              className: "-mx-2 -my-0.5 block px-2 py-0.5",
               day,
               label: `Open ${day}`,
               level: isWeek ? "week" : "day",

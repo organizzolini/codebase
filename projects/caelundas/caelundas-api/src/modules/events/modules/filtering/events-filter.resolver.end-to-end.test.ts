@@ -148,7 +148,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     it("matches an event carrying the tag or any tag beneath it", async () => {
       expect.hasAssertions();
 
-      const { aspect, direction, major, simple, transit } = tags;
+      const { aspect, direction, full, major, simple } = tags;
 
       await expect(
         keepWhere(tagRule(aspect, "is_any_of", [major.id])),
@@ -158,7 +158,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
         keepWhere(
-          tagRule(aspect, "is_any_of", [simple.id, transit.id, direction.id]),
+          tagRule(aspect, "is_any_of", [simple.id, full.id, direction.id]),
         ),
       ).resolves.toStrictEqual([
         MARS_RETROGRADE,
@@ -624,13 +624,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
                 negated: false,
                 operator: "is_any_of",
                 path: [`tag:${tags.sign.id}`],
-                values: [tags.transit.id],
-              },
-              {
-                negated: false,
-                operator: "is_none_of",
-                path: [`tag:${tags.sign.id}`],
-                values: [tags.firstDecan.id, tags.firstHalf.id],
+                values: [tags.full.id],
               },
               notTheMoon,
             ],
@@ -661,16 +655,20 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
         return names.toSorted();
       };
 
+      await expect(sorted(tags.full.id, tags.aries.id)).resolves.toStrictEqual([
+        "Sun Enters Aries",
+      ]);
       await expect(
-        sorted(tags.transit.id, tags.aries.id),
-      ).resolves.toStrictEqual(["Sun Enters Aries"]);
-      await expect(
-        sorted(tags.transit.id, tags.aries.id, tags.taurus.id),
+        sorted(tags.full.id, tags.aries.id, tags.taurus.id),
       ).resolves.toStrictEqual(["Mars Retrograde", "Sun Enters Aries"]);
       await expect(
         sorted(tags.aries.id, tags.taurus.id),
       ).resolves.toStrictEqual([
         "Equinox Watch",
+        "Mars Retrograde",
+        "Sun Enters Aries",
+      ]);
+      await expect(sorted(tags.full.id)).resolves.toStrictEqual([
         "Mars Retrograde",
         "Sun Enters Aries",
       ]);

@@ -111,7 +111,7 @@ export function CalendarLayoutMenu(
               mode="tree"
               onExpandedChange={handleExpandedChange}
               onValueChange={handleValueChange}
-              placeholder="Search layouts"
+              placeholder="Search layouts..."
               selectable={isLayoutChoice}
               value={value}
               multiple

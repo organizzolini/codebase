@@ -109,7 +109,7 @@ describe(CalendarGrid, () => {
       screen.getByTestId("calendar-all-day").matches("[data-mode=grouped]"),
     ).toBe(true);
 
-    fireEvent.click(screen.getByRole("button", { name: /^All day: grouped/u }));
+    fireEvent.click(screen.getByRole("button", { name: /^All day: Name/u }));
 
     expect(onAllDayModeChange).toHaveBeenCalledWith("expanded");
   });

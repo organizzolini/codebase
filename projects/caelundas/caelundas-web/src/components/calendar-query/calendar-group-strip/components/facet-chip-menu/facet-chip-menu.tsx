@@ -16,6 +16,10 @@ export interface FacetChipMenuProperties {
   label: string;
   menu: FacetMenu;
   /**
+   * The search box's prompt, such as "Group by...".
+   */
+  placeholder: string;
+  /**
    * The button that opens the menu.
    */
   trigger: ReactElement;
@@ -29,7 +33,7 @@ export interface FacetChipMenuProperties {
 export function FacetChipMenu(
   properties: Readonly<FacetChipMenuProperties>,
 ): ReactNode {
-  const { label, menu, trigger } = properties;
+  const { label, menu, placeholder, trigger } = properties;
 
   // 🪝 Hooks
 
@@ -56,7 +60,7 @@ export function FacetChipMenu(
           items={menu.items}
           mode="tree"
           onValueChange={menu.onValueChange}
-          placeholder="Search..."
+          placeholder={placeholder}
           selectable={menu.selectable}
           value={menu.value}
           multiple
