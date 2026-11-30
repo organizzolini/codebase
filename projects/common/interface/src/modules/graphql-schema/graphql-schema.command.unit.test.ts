@@ -16,13 +16,12 @@ describe(GraphqlSchemaCommand, () => {
   const options: GraphqlSchemaOptions = {
     export: "ApiModule",
     module: "src/api.module.ts",
+    output: "src/schema.gql",
   };
   let stderr: ReturnType<typeof vi.spyOn>;
 
   /** Builds the command over a service whose API emits a fixed schema. */
-  const build = async (
-    autoSchemaFile: unknown = "src/schema.gql",
-  ): Promise<{
+  const build = async (): Promise<{
     command: GraphqlSchemaCommand;
     service: GraphqlSchemaService;
   }> => {
@@ -33,7 +32,6 @@ describe(GraphqlSchemaCommand, () => {
     const service = module.get(GraphqlSchemaService);
     vi.mocked(service.load).mockResolvedValue(ApiModule);
     vi.mocked(service.findSettings).mockReturnValue({
-      autoSchemaFile,
       buildSchemaOptions: { orphanedTypes: [] },
     });
     vi.mocked(service.print).mockResolvedValue("type Query {}\n");
@@ -70,7 +68,13 @@ describe(GraphqlSchemaCommand, () => {
       command.parseCheck(),
       command.parseExport("ApiModule"),
       command.parseModule("src/api.module.ts"),
-    ]).toStrictEqual([true, "ApiModule", "src/api.module.ts"]);
+      command.parseOutput("src/schema.gql"),
+    ]).toStrictEqual([
+      true,
+      "ApiModule",
+      "src/api.module.ts",
+      "src/schema.gql",
+    ]);
   });
 
   it("refuses to run without the root module named", async () => {
@@ -80,20 +84,10 @@ describe(GraphqlSchemaCommand, () => {
 
     await expect(
       command.run([], { module: "src/api.module.ts" }),
-    ).rejects.toThrow("--module and --export");
+    ).rejects.toThrow("--module, --export, and --output");
   });
 
-  it("refuses a root module that names no schema file", async () => {
-    expect.hasAssertions();
-
-    const { command } = await build(true);
-
-    await expect(command.run([], options)).rejects.toThrow(
-      "sets no autoSchemaFile path",
-    );
-  });
-
-  it("writes the schema to the file the root module names, built with its options", async () => {
+  it("writes the schema to the output file, built with the module's options", async () => {
     expect.hasAssertions();
 
     const { command, service } = await build();
@@ -101,7 +95,6 @@ describe(GraphqlSchemaCommand, () => {
     await command.run([], options);
 
     expect(service.print).toHaveBeenCalledWith(expect.any(Function), {
-      autoSchemaFile: "src/schema.gql",
       buildSchemaOptions: { orphanedTypes: [] },
     });
     expect(service.write).toHaveBeenCalledWith(

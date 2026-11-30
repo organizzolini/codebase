@@ -130,7 +130,7 @@ describe(GraphqlSchemaService, () => {
     it("finds the options a dynamic module provides for GraphQLModule", () => {
       expect.hasAssertions();
 
-      const settings = { autoSchemaFile: "src/schema.gql" };
+      const settings = { sortSchema: true };
 
       @Injectable()
       class Unrelated {}

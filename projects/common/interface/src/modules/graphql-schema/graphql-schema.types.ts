@@ -11,12 +11,12 @@ export interface GraphqlSchemaOptions {
   export?: string;
   /** The file that exports the API's root module. */
   module?: string;
+  /** The schema file to write, or to compare with under `check`. */
+  output?: string;
 }
 
 /** The `GraphQLModule.forRoot` options this command reads. */
 export interface GraphqlSchemaSettings {
-  /** The file the API writes its schema to at startup. */
-  autoSchemaFile?: unknown;
   /** The options the API builds its schema with, such as orphaned types. */
   buildSchemaOptions?: Record<string, unknown>;
   /** Whether the API sorts its schema, so field order never follows load order. */

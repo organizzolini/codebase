@@ -6,8 +6,7 @@ import { GraphqlSchemaService } from "./graphql-schema.service";
 import type { GraphqlSchemaOptions } from "./graphql-schema.types";
 
 /**
- * Writes the GraphQL schema an API serves to the file its root module names,
- * or checks that the file is current, for a project's `schema` target.
+ * Writes the GraphQL schema an API serves to a file, or checks that the file is current, for a project's `schema` target.
  *
  * Exits 0 when it wrote or found the file current, and 1 when it is stale.
  */
@@ -59,30 +58,34 @@ export class GraphqlSchemaCommand extends CommandRunner {
     return value;
   }
 
+  /** Parses `--output`, the schema file to write or to compare with. */
+  @Option({
+    description: "Schema file to write, or to compare with under --check",
+    flags: "-o, --output <file>",
+  })
+  public parseOutput(value: string): string {
+    return value;
+  }
+
   /** Writes or checks the schema file, and exits with the outcome. */
   public async run(
     _passedParameters: string[],
     options: GraphqlSchemaOptions = {},
   ): Promise<void> {
-    if (options.module === undefined || options.export === undefined) {
-      throw new Error("Name the root module with --module and --export");
+    const { export: name, module: file, output } = options;
+    if (file === undefined || name === undefined || output === undefined) {
+      throw new Error("Name --module, --export, and --output");
     }
 
-    const root = await this.schemaService.load(options.module, options.export);
+    const root = await this.schemaService.load(file, name);
     const settings = this.schemaService.findSettings(root);
-    const file = settings.autoSchemaFile;
-    if (typeof file !== "string") {
-      throw new TypeError(
-        `${options.export} sets no autoSchemaFile path on its GraphQLModule`,
-      );
-    }
     const schema = await this.schemaService.print(root, settings);
 
     if (options.check !== true) {
-      await this.schemaService.write(file, schema);
-    } else if (!(await this.schemaService.isCurrent(file, schema))) {
+      await this.schemaService.write(output, schema);
+    } else if (!(await this.schemaService.isCurrent(output, schema))) {
       process.stderr.write(
-        `${file} is stale: run the schema target with --configuration=write and commit it.\n`,
+        `${output} is stale: run the schema target with --configuration=write and commit it.\n`,
       );
       process.exitCode = 1;
     }
