@@ -12,11 +12,7 @@ import {
   GraphQLSchemaFactory,
 } from "@nestjs/graphql";
 
-import {
-  PRINT_SCHEMA,
-  RESOLVER_METADATA,
-  SORT_SCHEMA,
-} from "./graphql-schema.constants";
+import { PRINT_SCHEMA, RESOLVER_METADATA } from "./graphql-schema.constants";
 
 import type {
   Class,
@@ -192,12 +188,7 @@ export class GraphqlSchemaService {
         .get(GraphQLSchemaFactory)
         .create(this.findResolvers(root), settings.buildSchemaOptions ?? {});
 
-      return (
-        GRAPHQL_SDL_FILE_HEADER +
-        PRINT_SCHEMA(
-          settings.sortSchema === true ? SORT_SCHEMA(schema) : schema,
-        )
-      );
+      return GRAPHQL_SDL_FILE_HEADER + PRINT_SCHEMA(schema);
     } finally {
       await application.close();
     }
