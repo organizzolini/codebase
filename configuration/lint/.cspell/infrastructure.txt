@@ -11,6 +11,7 @@ buildkit
 buildx
 bullmq
 burstable
+bytea
 configmap
 confrelid
 conrelid
@@ -96,6 +97,7 @@ rhysd
 SEARCHPATH
 seccomp
 sendgrid
+setval
 signups
 stackrox
 STDSTRINGS
