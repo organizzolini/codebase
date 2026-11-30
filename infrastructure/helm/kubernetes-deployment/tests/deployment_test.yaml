@@ -9,6 +9,8 @@ tests:
     values:
       - ../values/base.yaml
       - ../../../../projects/caelundas/caelundas-api/infrastructure/helm-values.yaml
+    set:
+      image.tag: ""
     asserts:
       - template: templates/deployment.yaml
         hasDocuments:
