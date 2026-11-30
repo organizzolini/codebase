@@ -291,7 +291,15 @@ const config: KnipConfig = {
     // interface: Shared GraphQL package and its command line. Each API's
     // `schema` target runs the entry file by path, never by import.
     "projects/common/interface": {
-      entry: ["src/interface.main.ts"],
+      entry: ["src/interface.main.ts", "src/interface.repl.ts"],
+      // The command-project template lists these as devDependencies: the
+      // command line is run by path through `@swc-node/register` (`@swc/core`
+      // compiles for it), and `@codebase/observability` is the logger it boots.
+      ignoreDependencies: [
+        "@codebase/observability",
+        "@swc-node/register",
+        "@swc/core",
+      ],
       project: ["src/**/*.ts", "testing/**/*.ts"],
     },
 
