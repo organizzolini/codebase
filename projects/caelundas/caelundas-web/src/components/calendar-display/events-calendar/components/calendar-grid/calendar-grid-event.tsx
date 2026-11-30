@@ -79,14 +79,20 @@ export function CalendarGridEvent(
   // A block's clipped side is squared off by the surface classes, which read this marker.
   return (
     <span
-      className={className ?? "block min-w-0"}
+      className={className ?? "block h-full min-w-0"}
       data-edge={isEdgeId(eventId) ? eventId.split(":")[1] : undefined}
       data-testid="calendar-grid-event"
     >
-      <CalendarEventChip
-        description={description}
-        event={record}
-      />
+      {/* The label stays at the top of the visible part of a tall block, until the block's end pushes it out. */}
+      <span
+        className="sticky top-0 flex h-(--ec-event-min-h,2.25rem) items-center"
+        data-testid="calendar-grid-event-label"
+      >
+        <CalendarEventChip
+          description={description}
+          event={record}
+        />
+      </span>
     </span>
   );
 }

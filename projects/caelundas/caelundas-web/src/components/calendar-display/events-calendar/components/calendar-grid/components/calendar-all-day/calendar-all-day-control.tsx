@@ -1,13 +1,16 @@
 import {
   Button,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuTrigger,
 } from "@codebase/presentation";
 
 import {
   ALL_DAY_LABELS,
   ALL_DAY_MODE_ICONS,
+  ALL_DAY_MODES,
 } from "./calendar-all-day.constants";
 import { getNextAllDayMode } from "./calendar-all-day.utilities";
 
@@ -17,7 +20,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The all-day row's state, and where to ask for the next.
+ * The all-day row's state, and where to ask for another.
  */
 export interface CalendarAllDayControlProperties {
   className?: string;
@@ -28,7 +31,7 @@ export interface CalendarAllDayControlProperties {
 // 🧩 Component
 
 /**
- * A button that steps the all-day row from Icon to Name to Expand, its icon and word naming the state the next click moves to.
+ * One "All day" button drawing the state the row is in: a click steps to the next state, a right click lists the three to pick from.
  */
 export function CalendarAllDayControl(
   properties: Readonly<CalendarAllDayControlProperties>,
@@ -39,9 +42,8 @@ export function CalendarAllDayControl(
 
   // 🏗 Setup
   const next = getNextAllDayMode(mode);
-  const action = ALL_DAY_LABELS[next];
-  const Icon = ALL_DAY_MODE_ICONS[next];
-  const label = `All day: ${ALL_DAY_LABELS[mode]}. Click for ${action}.`;
+  const Icon = ALL_DAY_MODE_ICONS[mode];
+  const label = `All day: ${ALL_DAY_LABELS[mode]}. Click for ${ALL_DAY_LABELS[next]}. Right-click to choose.`;
 
   // 💪 Handlers
 
@@ -55,29 +57,57 @@ export function CalendarAllDayControl(
       className={className}
       data-testid="calendar-all-day-control"
     >
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              aria-expanded={mode !== "contracted"}
-              aria-label={label}
-              className="bg-background h-6 w-full min-w-0 cursor-pointer justify-center gap-1.5 px-1 text-xs whitespace-nowrap"
-              onClick={() => {
-                onModeChange(next);
-              }}
-              size="sm"
-              variant="outline"
+      <ContextMenu>
+        <ContextMenuTrigger render={<span className="block w-full" />}>
+          <Button
+            aria-label={label}
+            className="bg-background h-6 w-full min-w-0 cursor-pointer justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap"
+            onClick={() => {
+              onModeChange(next);
+            }}
+            size="sm"
+            title={label}
+            variant="outline"
+          >
+            <Icon
+              aria-hidden="true"
+              className="size-3 shrink-0"
             />
-          }
+            All day
+          </Button>
+        </ContextMenuTrigger>
+        <ContextMenuContent
+          align="start"
+          side="bottom"
         >
-          <Icon
-            aria-hidden="true"
-            className="size-3 shrink-0"
-          />
-          {action}
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+          <ContextMenuRadioGroup
+            onValueChange={(value: unknown) => {
+              const picked = ALL_DAY_MODES.find(
+                (candidate) => candidate === value,
+              );
+
+              if (picked !== undefined) {
+                onModeChange(picked);
+              }
+            }}
+            value={mode}
+          >
+            {ALL_DAY_MODES.map((state) => {
+              const StateIcon = ALL_DAY_MODE_ICONS[state];
+
+              return (
+                <ContextMenuRadioItem
+                  key={state}
+                  value={state}
+                >
+                  <StateIcon aria-hidden="true" />
+                  {ALL_DAY_LABELS[state]}
+                </ContextMenuRadioItem>
+              );
+            })}
+          </ContextMenuRadioGroup>
+        </ContextMenuContent>
+      </ContextMenu>
     </div>
   );
 }

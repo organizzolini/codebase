@@ -33,6 +33,10 @@ export interface CalendarOpenGroupsProperties {
   grouping?: EventGrouping | undefined;
   groups: readonly CalendarEventGroup[];
   /**
+   * The id of a group that starts open though the rest start closed, each opening one level.
+   */
+  initialOpen?: string | undefined;
+  /**
    * The grouping level these groups are of; the first when absent.
    */
   level?: number;
@@ -66,6 +70,7 @@ export function CalendarOpenGroups(
     groupColors,
     grouping,
     groups,
+    initialOpen,
     level = 0,
     onGroupToggle,
     showRange = false,
@@ -76,7 +81,7 @@ export function CalendarOpenGroups(
   // 🪝 Hooks
   const sort = use(CalendarGroupSortContext);
   const [toggled, setToggled] = useState<ReadonlySet<string>>(
-    () => new Set<string>(),
+    () => new Set<string>(initialOpen === undefined ? [] : [initialOpen]),
   );
 
   // 🏗 Setup

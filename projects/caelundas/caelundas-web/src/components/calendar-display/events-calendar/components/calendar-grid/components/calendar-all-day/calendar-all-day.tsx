@@ -36,7 +36,7 @@ export interface CalendarAllDayProperties {
 // 🧩 Component
 
 /**
- * Renders the all-day row: each day's events as the Icon row of chips, the Name chips, or the Card state with every group open, beside a gutter of its label and control.
+ * Renders the all-day row: each day's events as the Icon row of chips, the Name chips, or the Card state with every group open, beside a gutter holding its one button.
  */
 export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,
@@ -92,17 +92,14 @@ export function CalendarAllDay(
   // 🎨 Markup
   return (
     <div
-      className={`flex min-h-16 min-w-0 flex-1 ${className ?? ""}`}
+      className={`flex min-h-9 min-w-0 flex-1 ${className ?? ""}`}
       data-mode={mode}
       data-testid="calendar-all-day"
     >
       <div
-        className="text-muted-foreground flex w-(--ec-gutter-width,4.5rem) shrink-0 flex-col gap-1 overflow-hidden border-e px-0.5 py-1.5"
+        className="text-muted-foreground flex w-(--ec-gutter-width,4.5rem) shrink-0 flex-col overflow-hidden border-e px-0.5 py-1.5"
         data-testid="calendar-all-day-gutter"
       >
-        <span className="bg-background text-foreground block h-6 truncate rounded-md border px-1 text-center text-xs leading-[1.375rem] whitespace-nowrap">
-          All day
-        </span>
         <CalendarAllDayControl
           className="w-full"
           mode={mode}

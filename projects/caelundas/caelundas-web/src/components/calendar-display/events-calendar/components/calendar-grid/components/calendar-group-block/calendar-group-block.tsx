@@ -66,13 +66,18 @@ export function CalendarGroupBlock(
   if (!expanded) {
     return (
       <span className="@container block h-full w-full">
-        <CalendarGroupChip
-          className="h-6!"
-          count={members.length}
-          expanded={false}
-          group={group}
-          bare
-        />
+        <span
+          className="sticky top-0 block"
+          data-testid="calendar-group-block-label"
+        >
+          <CalendarGroupChip
+            className="h-6!"
+            count={members.length}
+            expanded={false}
+            group={group}
+            bare
+          />
+        </span>
       </span>
     );
   }
@@ -80,13 +85,18 @@ export function CalendarGroupBlock(
   // 🎨 Markup
   return (
     <span className="@container flex h-full w-full min-w-0 flex-col gap-1">
-      <CalendarGroupChip
-        className="h-6! shrink-0"
-        count={members.length}
-        group={group}
-        bare
-        expanded
-      />
+      <span
+        className="bg-background/70 sticky top-0 z-10 block shrink-0 rounded-md"
+        data-testid="calendar-group-block-label"
+      >
+        <CalendarGroupChip
+          className="h-6!"
+          count={members.length}
+          group={group}
+          bare
+          expanded
+        />
+      </span>
       <span
         className="relative block min-h-0 min-w-0 flex-1"
         data-testid="calendar-group-block-body"

@@ -18,6 +18,32 @@ const SEGMENTS = [
     ({ day: DAY, occurrence: { event: { data: record } } }) as never,
 );
 
+const NESTED = [
+  createRecord("n1", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z", [
+    "Aspect",
+  ]),
+  createRecord("n2", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z", [
+    "Aspect",
+  ]),
+].map((record, index): EventCalendarSegment<CalendarEventRecord> => {
+  const key = index === 0 ? "Fire" : "Earth";
+
+  return {
+    day: DAY,
+    occurrence: {
+      event: {
+        data: {
+          ...record,
+          groups: [
+            record.groups[0] ?? [],
+            [{ key: `sub-${key}`, label: key, path: key, rank: key }],
+          ],
+        },
+      },
+    },
+  } as never;
+});
+
 function renderAllDay(
   mode: AllDayMode,
   onModeChange = vi.fn<(mode: AllDayMode) => void>(),
@@ -30,6 +56,20 @@ function renderAllDay(
       mode={mode}
       onModeChange={onModeChange}
       segments={SEGMENTS}
+      timeZone="UTC"
+    />,
+  );
+}
+
+function renderNested(mode: AllDayMode): void {
+  render(
+    <CalendarAllDay
+      days={[DAY]}
+      groupColors={undefined}
+      grouping={[{ field: "tag:aspect" }, { field: "tag:sign" }]}
+      mode={mode}
+      onModeChange={() => {}}
+      segments={NESTED}
       timeZone="UTC"
     />,
   );
@@ -100,48 +140,64 @@ describe(CalendarAllDay, () => {
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
   });
 
-  it("offers the next state from a button that says whether it is open", () => {
+  it("steps to the next state on a click", () => {
     const onModeChange = vi.fn<(mode: AllDayMode) => void>();
 
     renderAllDay("grouped", onModeChange);
 
     const control = screen.getByRole("button", {
-      name: "All day: Name. Click for Card.",
+      name: "All day: Name. Click for Card. Right-click to choose.",
     });
-
-    expect(control.getAttribute("aria-expanded")).toBe("true");
 
     fireEvent.click(control);
 
     expect(onModeChange).toHaveBeenCalledWith("expanded");
   });
 
-  it("names what the next click does, in its word and its label", () => {
-    const words: [AllDayMode, string][] = [
-      ["contracted", "Name"],
-      ["grouped", "Card"],
-      ["expanded", "Icon"],
-    ];
+  it("is one button of the state the row is in, saying what a click and a right click do", () => {
+    renderAllDay("expanded");
 
-    for (const [mode, word] of words) {
-      const { unmount } = render(
-        <CalendarAllDay
-          days={[DAY]}
-          groupColors={undefined}
-          grouping={[{ field: "tag:*", tags: ["a"] }]}
-          mode={mode}
-          onModeChange={() => {}}
-          segments={SEGMENTS}
-          timeZone="UTC"
-        />,
-      );
+    const control = screen.getByTestId("calendar-all-day-control");
 
-      expect(screen.getByTestId("calendar-all-day-control").textContent).toBe(
-        word,
-      );
+    expect(control.textContent).toBe("All day");
+    expect(screen.queryByText("Name")).toBeNull();
+    expect(
+      screen.getByRole("button", {
+        name: "All day: Card. Click for Icon. Right-click to choose.",
+      }),
+    ).toBeDefined();
+  });
 
-      unmount();
-    }
+  it("lists the three states on a right click, the current one checked, to pick one directly", () => {
+    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
+
+    renderAllDay("grouped", onModeChange);
+    fireEvent.contextMenu(
+      screen.getByRole("button", { name: /^All day: Name/u }),
+    );
+
+    const items = screen.getAllByRole("menuitemradio");
+
+    expect(items.map((item) => item.textContent)).toStrictEqual([
+      "Icon",
+      "Name",
+      "Card",
+    ]);
+    expect(items[1]?.getAttribute("aria-checked")).toBe("true");
+
+    fireEvent.click(items[2] as Element);
+
+    expect(onModeChange).toHaveBeenCalledWith("expanded");
+  });
+
+  it("opens one level of a chip's group, as the Name state does, its subgroups closed", () => {
+    renderNested("contracted");
+    fireEvent.click(
+      screen.getAllByRole("button", { name: "Aspect, 2 events" })[0] as Element,
+    );
+
+    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
+    expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
   });
 
   it("opens the group of a slim row's chip that is clicked in place, the row staying Icon and the other groups chips", () => {
@@ -168,18 +224,6 @@ describe(CalendarAllDay, () => {
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
     expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
-  });
-
-  it("says a contracted row is not open", () => {
-    renderAllDay("contracted");
-
-    expect(
-      screen
-        .getByRole("button", {
-          name: "All day: Icon. Click for Name.",
-        })
-        .getAttribute("aria-expanded"),
-    ).toBe("false");
   });
 
   it("ends a slim row too narrow for its chips with a +N button listing the rest, each opening its group in place", () => {

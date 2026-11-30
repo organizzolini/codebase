@@ -30,6 +30,12 @@ export const VENDORED_SURFACE_CLASS_NAMES = {
 export const EDGE_CLASS_NAMES =
   "[&_[data-slot=event-calendar-event]:has([data-edge=start])]:rounded-b-none [&_[data-slot=event-calendar-event]:has([data-edge=end])]:rounded-t-none";
 
+/**
+ * Clips an hour-grid event's box by painting alone, not as a scroll container, so a label sticky inside it pins to the grid's own scroll.
+ */
+export const STICKY_CLASS_NAMES =
+  "[&_[data-slot=event-calendar-event]]:overflow-clip";
+
 /** Buttons and event chips drawn solid over the sky. */
 export const OPAQUE_CLASS_NAMES = {
   buttons:

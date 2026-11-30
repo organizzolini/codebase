@@ -231,10 +231,11 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   them (`sortCalendarGroups`, no metric sorts). The week and day's all-day row
   has three states, kept in the `ad` link parameter (`c` Icon, one slim row of
   icon and count chips; none Name, chips with icon, name and count; `e` Card,
-  every group open as a card), which a reload ignores. A gutter holds an "All
-  day" label card over the state button, which names the state its click moves
-  to (Icon to Name to Card and back), and the row is always two of them tall. In
-  Icon a chip that is pressed opens its group in place as a card, the row
+  every group open as a card), which a reload ignores. One "All day" button
+  draws the icon of the state the row is in; a click steps to the next (Icon to
+  Name to Card and back), a right click lists the three with the current one
+  checked, and its label says both. In Icon a chip that is pressed opens its
+  group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
   staying Icon; chips that do not fit the column end in a "+N" button whose
   popover lists them the same way (`useFittingCount`, `getFittingCount`). Nested
   subgroup cards flow inline and wrap, outlined in their group's color. Each

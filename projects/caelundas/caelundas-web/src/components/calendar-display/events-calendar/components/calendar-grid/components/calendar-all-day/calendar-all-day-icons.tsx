@@ -133,26 +133,27 @@ export function CalendarAllDayIcons(
           ) : null}
         </div>
       ) : null}
-      {opened.length > 0 ? (
+      {opened.map((group) => (
         <CalendarOpenGroups
+          key={group.id}
           day={day}
           groupColors={groupColors}
           grouping={grouping}
-          groups={opened}
-          onGroupToggle={(id) => {
+          groups={[group]}
+          initialOpen={group.id}
+          onGroupToggle={() => {
             setOpen((previous) => {
               const next = new Set(previous);
 
-              next.delete(id);
+              next.delete(group.id);
 
               return next;
             });
           }}
           showTime={false}
           timeZone={timeZone}
-          allOpen
         />
-      ) : null}
+      ))}
     </div>
   );
 }
