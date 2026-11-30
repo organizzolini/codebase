@@ -2,16 +2,7 @@
 
 import { z } from "zod";
 
-import type {
-  PostgresqlClusterEnvironment,
-  PostgresqlForwardOutcome,
-} from "./postgresql-port-forward.types";
-
-/** The databases each project keeps in the cluster: `<project>_<environment>`. */
-export const POSTGRES_CLUSTER_ENVIRONMENTS = [
-  "production",
-  "staging",
-] as const satisfies readonly PostgresqlClusterEnvironment[];
+import type { PostgresqlForwardOutcome } from "./postgresql-port-forward.types";
 
 /** The namespace of the shared cluster and each role Secret. */
 export const POSTGRES_CLUSTER_NAMESPACE = "organizzolini";

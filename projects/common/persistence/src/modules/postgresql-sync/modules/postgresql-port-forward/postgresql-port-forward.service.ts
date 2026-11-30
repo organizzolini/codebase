@@ -178,12 +178,11 @@ export class PostgresqlPortForwardService {
   // 🌎 Public Methods
 
   /**
-   * Opens a forward to the project's cluster database, which the caller closes;
-   * it also stops at process exit.
+   * Opens a forward to the cluster's Postgres, which the caller closes; it
+   * also stops at process exit.
    * @throws PostgresPortForwardError.
    */
   async open({
-    environment,
     project,
   }: PostgresqlPortForwardOptions): Promise<PostgresqlPortForward> {
     const role = await this.readRole(project);
@@ -199,12 +198,12 @@ export class PostgresqlPortForwardService {
         process.removeListener("exit", killOnExit);
         await this.stop(child);
       },
-      connection: {
+      connect: (environment) => ({
         ...role,
         database: `${project}_${environment}`,
         host: POSTGRES_FORWARD_ADDRESS,
         port,
-      },
+      }),
     };
   }
 }

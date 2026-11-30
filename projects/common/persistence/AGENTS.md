@@ -1,8 +1,8 @@
 # persistence
 
 **Type**: NestJS library package (`@codebase/persistence`) and nest-commander
-command line (`postgresql-export`, `postgresql-import`, `postgresql-push`,
-`postgresql-pull`, `typeorm-migration-sql`, and the drawing commands `render-tree-data`,
+command line (`postgresql-export`, `postgresql-import`, `postgresql-sync`,
+`typeorm-migration-sql`, and the drawing commands `render-tree-data`,
 `render-directed-acyclic-graph-data`, and `render-graph-data`)
 
 **Purpose**: Three jobs. The library is the one way a database-backed project
@@ -45,12 +45,10 @@ src/
       postgresql-container.*.ts       # startPostgresContainer, the testing entry's harness
     postgresql-export/              # The postgresql-export command: options, plan, dry run, atomic write
     postgresql-import/              # The postgresql-import command: options, plan, --clean (no prompt), dry run
-    postgresql-sync/                # PostgresqlSyncService, which both commands share: tables, merge or replace, dry run
+    postgresql-sync/                # The postgresql-sync command: --source and --target, each local, production, or staging
       modules/postgresql-merge/     # Inserts new rows and updates changed ones through JSON, in one transaction, deleting none
-      modules/postgresql-port-forward/  # Reads the project's role Secret and holds a kubectl port-forward open for one piece of work
-      modules/postgresql-pull/      # The postgresql-pull command: the cluster's tables down to the local database
-      modules/postgresql-push/      # The postgresql-push command: the local tables up to the cluster
-      modules/postgresql-sync-command/  # PostgresqlSyncCommand: the flags and validation push and pull share
+      modules/postgresql-port-forward/  # Reads the project's role Secret and holds one kubectl port-forward open for every cluster database
+      modules/postgresql-transfer/  # PostgresqlTransferService: resolves both ends, lists the tables, then merges or replaces them, dry run included
     postgresql-utilities/           # pg_dump, pg_restore, truncate, and the table listing behind one service
     render/                         # RenderService: connects, reads, draws, and writes for every drawing command
       modules/render-command/       # RenderCommand: the flags and run flow every drawing command shares
@@ -196,10 +194,11 @@ the modules, so the roots carry no `moved` blocks.
 `postgresql-import --dry-run`, which names what `--clean` would drop or truncate. Run it
 first.
 
-`postgresql-push` and `postgresql-pull` never prompt either: `--dry-run` is the
-preview, and `merge`, the default mode, deletes nothing. They need `kubectl`
-pointed at the cluster, and open the forward only after every option is
-validated. Never read a Secret value into a log line or an error.
+`postgresql-sync` never prompts either: `--dry-run` is the preview, and `merge`, the
+default mode, deletes nothing. It names its source and target, with no default for
+either, so a run always says which database it writes to. It needs `kubectl` pointed
+at the cluster, and opens the forward only after every option is validated. Never
+read a Secret value into a log line or an error.
 
 The `start` configurations run the command line with the working directory at
 `projects/common/persistence`, so the drawing commands' `--entities` globs and

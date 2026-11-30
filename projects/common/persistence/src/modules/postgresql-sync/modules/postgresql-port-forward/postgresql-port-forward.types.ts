@@ -12,23 +12,19 @@ export type PostgresqlForwardOutcome =
   | { readonly kind: "ready" }
   | { readonly kind: "timeout" };
 
-/** An open port forward to a project's cluster database. */
+/** An open port forward to the cluster's Postgres. */
 export interface PostgresqlPortForward {
-  /**
-   * Stops the forward, resolving once it has exited. Closing a forward that
-   * is already closed does nothing.
-   */
+  /** Stops the forward; closing one already closed does nothing. */
   readonly close: () => Promise<void>;
 
-  /** The cluster database, reached over the forward's local port. */
-  readonly connection: PostgresUriConnection;
+  /** The project's database for `environment`, over the forward's local port. */
+  readonly connect: (
+    environment: PostgresqlClusterEnvironment,
+  ) => PostgresUriConnection;
 }
 
 /** What `PostgresqlPortForwardService.open` is given. */
 export interface PostgresqlPortForwardOptions {
-  /** Which of the project's cluster databases to forward to. */
-  readonly environment: PostgresqlClusterEnvironment;
-
   /** The project whose `<project>-postgres` Secret holds the role. */
   readonly project: string;
 }

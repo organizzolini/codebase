@@ -34,10 +34,7 @@ describe(PostgresqlPortForwardService, () => {
     vi.spyOn(net, "createServer").mockReturnValue(serverAt(address));
 
     await expect(
-      new PostgresqlPortForwardService().open({
-        environment: "production",
-        project: "fixture",
-      }),
+      new PostgresqlPortForwardService().open({ project: "fixture" }),
     ).rejects.toThrow(PostgresPortForwardError);
   });
 });

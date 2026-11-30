@@ -15,25 +15,25 @@ import {
   FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
-} from "../../../testing/fixture-persistence";
-import { PostgresqlUtilitiesService } from "../postgresql-utilities/postgresql-utilities.service";
+} from "../../../../../testing/fixture-persistence";
+import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
+import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
+import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
 
-import { PostgresqlMergeService } from "./modules/postgresql-merge/postgresql-merge.service";
-import { PostgresqlPortForwardService } from "./modules/postgresql-port-forward/postgresql-port-forward.service";
-import { PostgresqlSyncService } from "./postgresql-sync.service";
+import { PostgresqlTransferService } from "./postgresql-transfer.service";
 
-import type { FixtureDatabase } from "../../../testing/fixture-persistence";
-import type { PostgresqlSyncPlan } from "./postgresql-sync.types";
+import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
+import type { PostgresqlTransferPlan } from "./postgresql-transfer.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const WIDGET_ONE = "019a0000-0000-7000-8000-000000000001";
 const WIDGET_TWO = "019a0000-0000-7000-8000-000000000002";
 const WIDGET_THREE = "019a0000-0000-7000-8000-000000000003";
 
-describe(PostgresqlSyncService, () => {
+describe(PostgresqlTransferService, () => {
   let local: FixtureDatabase;
   let cluster: FixtureDatabase;
-  let service: PostgresqlSyncService;
+  let service: PostgresqlTransferService;
   let portForward: DeepMocked<PostgresqlPortForwardService>;
   let logger: DeepMocked<LoggerService>;
   const close = vi.fn<() => Promise<void>>();
@@ -43,7 +43,7 @@ describe(PostgresqlSyncService, () => {
       startFixtureDatabase(),
       startFixtureDatabase(),
     ]);
-    const built = await buildTestingModule(PostgresqlSyncService, {
+    const built = await buildTestingModule(PostgresqlTransferService, {
       mocks: [PostgresqlPortForwardService],
       providers: [PostgresqlMergeService, PostgresqlUtilitiesService],
     });
@@ -63,7 +63,8 @@ describe(PostgresqlSyncService, () => {
     portForward.open.mockReset();
     portForward.open.mockResolvedValue({
       close,
-      connection: cluster.connection,
+      connect: (environment) =>
+        environment === "production" ? cluster.connection : local.connection,
     });
     logger.log.mockClear();
   });
@@ -74,14 +75,14 @@ describe(PostgresqlSyncService, () => {
 
   /** A plan for the fixture project, overridden by `overrides`. */
   const plan = (
-    overrides: Partial<PostgresqlSyncPlan> = {},
-  ): PostgresqlSyncPlan => ({
-    direction: "push",
+    overrides: Partial<PostgresqlTransferPlan> = {},
+  ): PostgresqlTransferPlan => ({
     dryRun: false,
-    environment: "production",
     local: local.connection,
     mode: "merge",
     project: "fixture",
+    source: "local",
+    target: "production",
     ...overrides,
   });
 
@@ -100,17 +101,38 @@ describe(PostgresqlSyncService, () => {
     logger.log.mock.calls.map(([message]) => String(message));
 
   it(
-    "forwards the project's cluster database for the environment it was asked for",
+    "opens one forward for the project, and closes it",
     async () => {
       expect.hasAssertions();
 
-      await service.run(plan({ environment: "staging" }));
+      await service.run(plan());
 
       expect(portForward.open).toHaveBeenCalledExactlyOnceWith({
-        environment: "staging",
         project: "fixture",
       });
       expect(close).toHaveBeenCalledExactlyOnceWith();
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "syncs one cluster database to another over the same forward",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'staging')",
+        [WIDGET_ONE],
+      );
+
+      await service.run(plan({ source: "staging", target: "production" }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "staging",
+      });
+      expect(portForward.open).toHaveBeenCalledExactlyOnceWith({
+        project: "fixture",
+      });
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
@@ -144,7 +166,7 @@ describe(PostgresqlSyncService, () => {
   );
 
   it(
-    "pushes by merge: the cluster gains the local rows and keeps its own",
+    "merges from local into the cluster: the cluster gains the local rows and keeps its own",
     async () => {
       expect.hasAssertions();
 
@@ -169,7 +191,7 @@ describe(PostgresqlSyncService, () => {
   );
 
   it(
-    "pulls by merge: the local database gains the cluster rows and keeps its own",
+    "merges from the cluster into local: the local database gains the cluster rows and keeps its own",
     async () => {
       expect.hasAssertions();
 
@@ -182,7 +204,7 @@ describe(PostgresqlSyncService, () => {
         [WIDGET_TWO],
       );
 
-      await service.run(plan({ direction: "pull" }));
+      await service.run(plan({ source: "production", target: "local" }));
 
       await expect(widgetsOf(local)).resolves.toStrictEqual({
         [WIDGET_ONE]: "cluster",

@@ -1,52 +1,54 @@
-import { CommandRunner, Option } from "nest-commander";
+import { Injectable } from "@nestjs/common";
+import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { postgresConnection } from "../../../postgresql/postgresql.utilities";
-import { PostgresqlSyncService } from "../../postgresql-sync.service";
+import { postgresConnection } from "../postgresql/postgresql.utilities";
 
+import { PostgresqlTransferService } from "./modules/postgresql-transfer/postgresql-transfer.service";
 import {
+  POSTGRESQL_SYNC_DESCRIPTION,
   POSTGRESQL_SYNC_OPTIONS_SCHEMA,
   PostgresqlSyncOptionsError,
-} from "./postgresql-sync-command.constants";
+} from "./postgresql-sync.constants";
 
-import type {
-  PostgresqlSyncDirection,
-  PostgresqlSyncPlan,
-} from "../../postgresql-sync.types";
-import type { PostgresqlSyncCommandOptions } from "./postgresql-sync-command.types";
+import type { PostgresqlTransferPlan } from "./modules/postgresql-transfer/postgresql-transfer.types";
+import type { PostgresqlSyncCommandOptions } from "./postgresql-sync.types";
 
 /**
- * What `postgresql-push` and `postgresql-pull` share: the flags, their
- * validation, and the local database read from the project's
- * `<PROJECT>_POSTGRES_*` variables. A subclass names its direction.
+ * Moves a project's tables from a source database to a target database, each
+ * the local one or one of the project's in the cluster, over a
+ * `kubectl port-forward` that closes afterwards. Every option is validated
+ * before any connection opens.
  */
-export abstract class PostgresqlSyncCommand extends CommandRunner {
+@Command({
+  description: POSTGRESQL_SYNC_DESCRIPTION,
+  name: "postgresql-sync",
+})
+@Injectable()
+export class PostgresqlSyncCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  protected constructor(
-    protected readonly logger: LoggerService,
-    protected readonly sync: PostgresqlSyncService,
+  constructor(
+    private readonly logger: LoggerService,
+    private readonly transfer: PostgresqlTransferService,
   ) {
     super();
-    this.logger.setContext(new.target.name);
+    this.logger.setContext(PostgresqlSyncCommand.name);
   }
 
   // 🔐 Private Fields
 
   // 🔑 Public Fields
 
-  /** Which way the command moves data. */
-  protected abstract readonly direction: PostgresqlSyncDirection;
-
   // 🔏 Private Methods
 
   /**
    * Validates every option and reads the local connection, before any
    * connection opens.
-   * @throws PostgresqlSyncOptionsError on the first option that cannot be used.
+   * @throws PostgresqlSyncOptionsError.
    */
-  private plan(options: PostgresqlSyncCommandOptions): PostgresqlSyncPlan {
+  private plan(options: PostgresqlSyncCommandOptions): PostgresqlTransferPlan {
     const parsed = POSTGRESQL_SYNC_OPTIONS_SCHEMA.safeParse(options);
     if (!parsed.success) {
       throw new PostgresqlSyncOptionsError(
@@ -54,15 +56,15 @@ export abstract class PostgresqlSyncCommand extends CommandRunner {
       );
     }
 
-    const { dryRun, environment, mode, project, table } = parsed.data;
+    const { dryRun, mode, project, source, table, target } = parsed.data;
     return {
-      direction: this.direction,
       dryRun: dryRun === true,
-      environment,
       local: postgresConnection({ environment: process.env, project }),
       mode,
       project,
+      source,
       tables: table,
+      target,
     };
   }
 
@@ -76,16 +78,6 @@ export abstract class PostgresqlSyncCommand extends CommandRunner {
   })
   parseDryRun(): boolean {
     return true;
-  }
-
-  /** Parses `--environment`, the project's cluster database. */
-  @Option({
-    description:
-      "The project's cluster database to sync with: production (default) or staging",
-    flags: "--environment <name>",
-  })
-  parseEnvironment(value: string): string {
-    return value;
   }
 
   /** Parses `--mode`. */
@@ -108,6 +100,16 @@ export abstract class PostgresqlSyncCommand extends CommandRunner {
     return value;
   }
 
+  /** Parses `--source`, where the tables are read from. */
+  @Option({
+    description:
+      "Where to read from: local, or the project's production or staging database in the cluster",
+    flags: "--source <endpoint>",
+  })
+  parseSource(value: string): string {
+    return value;
+  }
+
   /** Collects each repeated `--table` into one list. */
   @Option({
     description:
@@ -118,11 +120,21 @@ export abstract class PostgresqlSyncCommand extends CommandRunner {
     return [...previous, value];
   }
 
-  /** Syncs the project's tables in the command's direction. */
+  /** Parses `--target`, where the tables are written to. */
+  @Option({
+    description:
+      "Where to write to: local, production, or staging; never the same as --source",
+    flags: "--target <endpoint>",
+  })
+  parseTarget(value: string): string {
+    return value;
+  }
+
+  /** Syncs the project's tables from the source to the target. */
   async run(
     _passedParameters: string[],
     options: PostgresqlSyncCommandOptions,
   ): Promise<void> {
-    await this.sync.run(this.plan(options));
+    await this.transfer.run(this.plan(options));
   }
 }

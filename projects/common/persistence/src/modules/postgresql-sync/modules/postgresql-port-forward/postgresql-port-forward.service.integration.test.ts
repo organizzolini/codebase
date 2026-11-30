@@ -73,27 +73,31 @@ function useFakeKubectl(mode = "ok"): string {
 }
 
 describe(PostgresqlPortForwardService, () => {
-  it("opens the cluster database over a local port", async () => {
+  it("opens one forward that reaches each of the project's cluster databases", async () => {
     expect.hasAssertions();
 
     const directory = useFakeKubectl();
 
     const forward = await new PostgresqlPortForwardService().open({
-      environment: "staging",
       project: "fixture",
     });
     onTestFinished(forward.close);
+    const staging = forward.connect("staging");
 
-    expect(forward.connection).toStrictEqual({
+    expect(staging).toStrictEqual({
       database: "fixture_staging",
       host: "127.0.0.1",
       password: "hunter2-secret",
-      port: forward.connection.port,
+      port: staging.port,
       username: "fixture_username",
     });
-    expect(forward.connection.port).toBeGreaterThan(0);
+    expect(forward.connect("production")).toStrictEqual({
+      ...staging,
+      database: "fixture_production",
+    });
+    expect(staging.port).toBeGreaterThan(0);
     expect(fs.readFileSync(path.join(directory, "forward.args"), "utf8")).toBe(
-      `port-forward --namespace organizzolini svc/postgres-rw ${String(forward.connection.port)}:5432 --address 127.0.0.1\n`,
+      `port-forward --namespace organizzolini svc/postgres-rw ${String(staging.port)}:5432 --address 127.0.0.1\n`,
     );
   });
 
@@ -103,7 +107,6 @@ describe(PostgresqlPortForwardService, () => {
     const directory = useFakeKubectl();
 
     const forward = await new PostgresqlPortForwardService().open({
-      environment: "production",
       project: "fixture",
     });
 
@@ -119,7 +122,6 @@ describe(PostgresqlPortForwardService, () => {
 
     useFakeKubectl();
     const forward = await new PostgresqlPortForwardService().open({
-      environment: "production",
       project: "fixture",
     });
 
@@ -134,10 +136,7 @@ describe(PostgresqlPortForwardService, () => {
     const directory = useFakeKubectl("no-secret");
 
     await expect(
-      new PostgresqlPortForwardService().open({
-        environment: "production",
-        project: "fixture",
-      }),
+      new PostgresqlPortForwardService().open({ project: "fixture" }),
     ).rejects.toThrow(/fixture-postgres.*not found/su);
 
     expect(fs.existsSync(path.join(directory, "forward.pid"))).toBe(false);
@@ -149,10 +148,7 @@ describe(PostgresqlPortForwardService, () => {
     useFakeKubectl("forward-fails");
 
     await expect(
-      new PostgresqlPortForwardService().open({
-        environment: "production",
-        project: "fixture",
-      }),
+      new PostgresqlPortForwardService().open({ project: "fixture" }),
     ).rejects.toThrow(PostgresPortForwardError);
   });
 
@@ -162,12 +158,11 @@ describe(PostgresqlPortForwardService, () => {
     useFakeKubectl("noisy");
 
     const forward = await new PostgresqlPortForwardService().open({
-      environment: "production",
       project: "fixture",
     });
     onTestFinished(forward.close);
 
-    expect(forward.connection.port).toBeGreaterThan(0);
+    expect(forward.connect("production").port).toBeGreaterThan(0);
   });
 
   it("refuses a Secret that holds no username and password", async () => {
@@ -176,10 +171,7 @@ describe(PostgresqlPortForwardService, () => {
     useFakeKubectl("bad-secret");
 
     await expect(
-      new PostgresqlPortForwardService().open({
-        environment: "production",
-        project: "fixture",
-      }),
+      new PostgresqlPortForwardService().open({ project: "fixture" }),
     ).rejects.toThrow(/fixture-postgres.*no username and password/su);
   });
 
@@ -191,10 +183,7 @@ describe(PostgresqlPortForwardService, () => {
     });
 
     await expect(
-      new PostgresqlPortForwardService().open({
-        environment: "production",
-        project: "fixture",
-      }),
+      new PostgresqlPortForwardService().open({ project: "fixture" }),
     ).rejects.toThrow(/Could not read the fixture-postgres Secret.*ENOENT/su);
   });
 });

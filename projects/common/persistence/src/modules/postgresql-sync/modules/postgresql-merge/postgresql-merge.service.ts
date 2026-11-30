@@ -17,17 +17,13 @@ import {
   POSTGRES_MERGE_UPSERT_SCHEMA,
   PostgresMergeError,
 } from "./postgresql-merge.constants";
-import {
-  orderParentsFirst,
-  readBatchSql,
-  upsertBatchSql,
-} from "./postgresql-merge.utilities";
 
 import type {
   PostgresQuery,
   PostgresUriConnection,
 } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type {
+  PostgresMergeColumns,
   PostgresMergeOptions,
   PostgresMergeResult,
   PostgresMergeSession,
@@ -194,6 +190,22 @@ export class PostgresqlMergeService {
     return { inserted, table, updated };
   }
 
+  /** The index of the first table with no parent still waiting, else the first. */
+  private nextIndex(
+    remaining: readonly string[],
+    parentsOf: ReadonlyMap<string, ReadonlySet<string>>,
+    waiting: ReadonlySet<string>,
+  ): number {
+    for (const [index, table] of remaining.entries()) {
+      let blocked = false;
+      for (const parent of parentsOf.get(table) ?? []) {
+        blocked ||= waiting.has(parent);
+      }
+      if (!blocked) return index;
+    }
+    return 0;
+  }
+
   /** A session on each side, none yet connected. */
   private open({
     source,
@@ -212,7 +224,7 @@ export class PostgresqlMergeService {
         details.map(({ name }) => name),
       ]),
     );
-    const order = orderParentsFirst(
+    const order = this.orderParentsFirst(
       details.map(({ table }) => table),
       references,
     );
@@ -227,6 +239,11 @@ export class PostgresqlMergeService {
       POSTGRES_MERGE_ROWS_SCHEMA.parse(
         await runner.query(sql, [...parameters]),
       );
+  }
+
+  /** Quotes one identifier, doubling any quote inside it. */
+  private quoteIdentifier(identifier: string): string {
+    return `"${identifier.replaceAll('"', '""')}"`;
   }
 
   /** Merges every table, parents first, inside the open transactions. */
@@ -249,11 +266,11 @@ export class PostgresqlMergeService {
     for (const { columns, name, table } of ordered) {
       results.push(
         await this.mergeTable({
-          read: readBatchSql(name, columns),
+          read: this.readBatchSql(name, columns),
           source: queries.source,
           table,
           target: queries.target,
-          upsert: upsertBatchSql(name, columns),
+          upsert: this.upsertBatchSql(name, columns),
         }),
       );
     }
@@ -281,5 +298,61 @@ export class PostgresqlMergeService {
     } finally {
       await this.close(sessions);
     }
+  }
+
+  /**
+   * `tables` with each parent before its children, else in the given order; a
+   * reference cycle keeps its given order after the rest.
+   */
+  orderParentsFirst(
+    tables: readonly string[],
+    references: readonly { child: string; parent: string }[],
+  ): string[] {
+    const parentsOf = new Map<string, Set<string>>();
+    for (const { child, parent } of references) {
+      parentsOf.set(child, (parentsOf.get(child) ?? new Set()).add(parent));
+    }
+
+    const ordered: string[] = [];
+    const remaining = [...tables];
+    const waiting = new Set(tables);
+
+    while (remaining.length > 0) {
+      const picked = remaining.splice(
+        this.nextIndex(remaining, parentsOf, waiting),
+        1,
+      );
+      ordered.push(...picked);
+      for (const table of picked) waiting.delete(table);
+    }
+    return ordered;
+  }
+
+  /**
+   * Reads one page of `table` as JSON text, `$1` rows from offset `$2`, in key
+   * order so pages never overlap.
+   */
+  readBatchSql(table: string, { all, key }: PostgresMergeColumns): string {
+    const columns = all.map((column) => this.quoteIdentifier(column));
+    const order = key.map((column) => this.quoteIdentifier(column));
+    return `SELECT coalesce(jsonb_agg(to_jsonb(batch)), '[]'::jsonb)::text AS rows, count(*)::int AS count FROM (SELECT ${columns.join(", ")} FROM ${table} ORDER BY ${order.join(", ")} LIMIT $1 OFFSET $2) AS batch`;
+  }
+
+  /**
+   * Inserts a page of rows (`$1`, JSON text), or updates the row with the same
+   * key when a value differs.
+   */
+  upsertBatchSql(table: string, { all, key }: PostgresMergeColumns): string {
+    const columns = all.map((column) => this.quoteIdentifier(column));
+    const keys = key.map((column) => this.quoteIdentifier(column));
+    const changing = all
+      .filter((column) => !key.includes(column))
+      .map((column) => this.quoteIdentifier(column));
+    const conflict =
+      changing.length === 0
+        ? "DO NOTHING"
+        : `DO UPDATE SET ${changing.map((column) => `${column} = EXCLUDED.${column}`).join(", ")} WHERE (${changing.map((column) => `target.${column}::text`).join(", ")}) IS DISTINCT FROM (${changing.map((column) => `EXCLUDED.${column}::text`).join(", ")})`;
+
+    return `INSERT INTO ${table} AS target (${columns.join(", ")}) OVERRIDING SYSTEM VALUE SELECT ${columns.join(", ")} FROM jsonb_populate_recordset(NULL::${table}, $1::jsonb) ON CONFLICT (${keys.join(", ")}) ${conflict} RETURNING (xmax = 0) AS inserted`;
   }
 }

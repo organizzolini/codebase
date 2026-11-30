@@ -6,29 +6,31 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { PostgresqlUtilitiesService } from "../postgresql-utilities/postgresql-utilities.service";
-import { qualifyTableNames } from "../postgresql-utilities/postgresql-utilities.utilities";
+import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
+import { qualifyTableNames } from "../../../postgresql-utilities/postgresql-utilities.utilities";
+import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
+import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
 
-import { PostgresqlMergeService } from "./modules/postgresql-merge/postgresql-merge.service";
-import { PostgresqlPortForwardService } from "./modules/postgresql-port-forward/postgresql-port-forward.service";
 import {
   mergedTableMessage,
   noTablesMessage,
-  POSTGRESQL_SYNC_REPLACE_CONTENT,
-  PostgresqlSyncError,
+  POSTGRESQL_TRANSFER_REPLACE_CONTENT,
+  PostgresqlTransferError,
   replaceDryRunMessage,
-  syncDoneMessage,
-  syncStartMessage,
-} from "./postgresql-sync.constants";
+  transferDoneMessage,
+  transferStartMessage,
+} from "./postgresql-transfer.constants";
 
-import type { PostgresUriConnection } from "../postgresql-utilities/postgresql-utilities.types";
-import type { PostgresMergeResult } from "./modules/postgresql-merge/postgresql-merge.types";
+import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresMergeResult } from "../postgresql-merge/postgresql-merge.types";
+import type { PostgresqlPortForward } from "../postgresql-port-forward/postgresql-port-forward.types";
 import type {
-  PostgresqlSyncLabels,
-  PostgresqlSyncPlan,
-  PostgresqlSyncSession,
-  PostgresqlSyncTransfer,
-} from "./postgresql-sync.types";
+  PostgresqlTransferEndpoint,
+  PostgresqlTransferLabels,
+  PostgresqlTransferPlan,
+  PostgresqlTransferSession,
+  PostgresqlTransferWork,
+} from "./postgresql-transfer.types";
 
 /**
  * Moves a project's tables between its local database and its database in the
@@ -37,7 +39,7 @@ import type {
  * the tables and creates them again from the source.
  */
 @Injectable()
-export class PostgresqlSyncService {
+export class PostgresqlTransferService {
   // 🏗 Dependency Injection
 
   constructor(
@@ -46,7 +48,7 @@ export class PostgresqlSyncService {
     private readonly postgresClient: PostgresqlUtilitiesService,
     private readonly logger: LoggerService,
   ) {
-    this.logger.setContext(PostgresqlSyncService.name);
+    this.logger.setContext(PostgresqlTransferService.name);
   }
 
   // 🔐 Private Fields
@@ -57,59 +59,60 @@ export class PostgresqlSyncService {
 
   /** Logs what the sync is about to do. */
   private announce(
-    plan: PostgresqlSyncPlan,
+    plan: PostgresqlTransferPlan,
     tables: readonly string[],
-    labels: PostgresqlSyncLabels,
+    labels: PostgresqlTransferLabels,
   ): void {
-    this.logger.log(syncStartMessage(plan, tables, labels));
+    this.logger.log(transferStartMessage(plan, tables, labels));
   }
 
   /** Logs what a merge did to each table, then the end of the sync. */
   private conclude(
-    plan: PostgresqlSyncPlan,
-    labels: PostgresqlSyncLabels,
+    plan: PostgresqlTransferPlan,
+    labels: PostgresqlTransferLabels,
     results: readonly PostgresMergeResult[],
   ): void {
     for (const result of results) this.logger.log(mergedTableMessage(result));
-    this.logger.log(syncDoneMessage(plan.dryRun, labels.target));
+    this.logger.log(transferDoneMessage(plan.dryRun, labels.target));
   }
 
   /**
-   * Opens the forward and says which end is the source: local for a push, the
-   * cluster for a pull.
+   * Opens the forward, then reads the source and target as the plan names them.
    * @throws PostgresPortForwardError.
    */
   private async connect(
-    plan: PostgresqlSyncPlan,
-  ): Promise<PostgresqlSyncSession> {
-    const forward = await this.portForward.open({
-      environment: plan.environment,
-      project: plan.project,
-    });
-    const { database, host, password, port, username } = plan.local;
-    const local: PostgresUriConnection = {
-      database,
-      host,
-      password,
-      port,
-      username,
-    };
-    const cluster = `${plan.project}_${plan.environment} in the cluster`;
-    const here = `local ${database}`;
+    plan: PostgresqlTransferPlan,
+  ): Promise<PostgresqlTransferSession> {
+    const forward = await this.portForward.open({ project: plan.project });
+    const source = this.endpoint(plan, forward, plan.source);
+    const target = this.endpoint(plan, forward, plan.target);
 
-    return plan.direction === "push"
-      ? {
-          forward,
-          labels: { source: here, target: cluster },
-          source: local,
-          target: forward.connection,
-        }
-      : {
-          forward,
-          labels: { source: cluster, target: here },
-          source: forward.connection,
-          target: local,
-        };
+    return {
+      forward,
+      labels: { source: source.label, target: target.label },
+      source: source.connection,
+      target: target.connection,
+    };
+  }
+
+  /** The connection to one end of the transfer, and how it reads in the log. */
+  private endpoint(
+    { local, project }: PostgresqlTransferPlan,
+    forward: PostgresqlPortForward,
+    endpoint: PostgresqlTransferEndpoint,
+  ): { connection: PostgresUriConnection; label: string } {
+    if (endpoint !== "local") {
+      return {
+        connection: forward.connect(endpoint),
+        label: `${project}_${endpoint} in the cluster`,
+      };
+    }
+
+    const { database, host, password, port, username } = local;
+    return {
+      connection: { database, host, password, port, username },
+      label: `local ${database}`,
+    };
   }
 
   /**
@@ -122,7 +125,7 @@ export class PostgresqlSyncService {
     source,
     tables,
     target,
-  }: PostgresqlSyncTransfer): Promise<void> {
+  }: PostgresqlTransferWork): Promise<void> {
     if (plan.dryRun) {
       this.logger.log(
         replaceDryRunMessage(tables, labels.source, labels.target),
@@ -140,14 +143,14 @@ export class PostgresqlSyncService {
     try {
       await this.postgresClient.dump({
         connection: source,
-        content: POSTGRESQL_SYNC_REPLACE_CONTENT,
+        content: POSTGRESQL_TRANSFER_REPLACE_CONTENT,
         file,
         tables,
       });
       await this.postgresClient.restore({
         clean: true,
         connection: target,
-        content: POSTGRESQL_SYNC_REPLACE_CONTENT,
+        content: POSTGRESQL_TRANSFER_REPLACE_CONTENT,
         contents: await this.postgresClient.list(file),
         file,
         tables,
@@ -160,10 +163,10 @@ export class PostgresqlSyncService {
   /**
    * The tables to sync: those named, or every table of the source's schema
    * but the migrations table.
-   * @throws PostgresqlSyncError when there are none.
+   * @throws PostgresqlTransferError when there are none.
    */
   private async tablesOf(
-    plan: PostgresqlSyncPlan,
+    plan: PostgresqlTransferPlan,
     source: PostgresUriConnection,
     label: string,
   ): Promise<string[]> {
@@ -174,7 +177,7 @@ export class PostgresqlSyncService {
         : [...new Set(qualifyTableNames(plan.tables, schema))];
 
     if (tables.length === 0) {
-      throw new PostgresqlSyncError(noTablesMessage(schema, label));
+      throw new PostgresqlTransferError(noTablesMessage(schema, label));
     }
     return tables;
   }
@@ -182,10 +185,10 @@ export class PostgresqlSyncService {
   // 🌎 Public Methods
 
   /**
-   * Syncs the plan's tables in its direction, closing the forward however it ends.
-   * @throws PostgresqlSyncError, PostgresMergeError, or a client tool's error.
+   * Syncs the plan's tables from source to target, closing the forward however
+   * it ends. @throws PostgresqlTransferError, PostgresMergeError, a tool's error.
    */
-  async run(plan: PostgresqlSyncPlan): Promise<void> {
+  async run(plan: PostgresqlTransferPlan): Promise<void> {
     const session = await this.connect(plan);
 
     try {

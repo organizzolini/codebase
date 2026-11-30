@@ -407,27 +407,31 @@ therefore not reachable through these commands today.
 
 ## Syncing with the cluster
 
-`postgresql-push` and `postgresql-pull` move a project's tables between its
-local database and its database in the cluster (`<project>_production` or
-`<project>_staging`). Each reads the role from the `<project>-postgres` Secret
-with `kubectl`, forwards a free local port to the cluster's `postgres-rw`
-service, moves the tables, and closes the forward afterwards, whether the run
-finished, failed, or was interrupted. The local end is the project's
-`<PROJECT>_POSTGRES_*` variables, with their defaults. Every `*-db` project has
-a `pull` and a `push` target that names its project:
+`postgresql-sync` moves a project's tables from a source database to a target
+database. Each is `local`, the project's `<PROJECT>_POSTGRES_*` database, or
+one of its databases in the cluster, `production` or `staging`
+(`<project>_production`, `<project>_staging`). Syncing from `production`
+to `local` brings cluster data down, `local` to `production` sends it up, and
+`staging` to `production` promotes it. The command reads the role from the `<project>-postgres`
+Secret with `kubectl`, forwards a free local port to the cluster's
+`postgres-rw` service once for both ends, moves the tables, and closes the
+forward afterwards, whether the run finished, failed, or was interrupted.
+Every `*-db` project has a `sync` target that names its project:
 
 ```bash
-pnpm exec nx run caelundas-db:pull:production -- --dry-run
-pnpm exec nx run caelundas-db:push:staging -- --mode replace --table calendar_events
+pnpm exec nx run caelundas-db:sync -- --source production --target local --dry-run
+pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode replace --table calendar_events
+pnpm exec nx run caelundas-db:sync -- --source staging --target production
 ```
 
-| Option                 | Does                                                                                          |
-| ---------------------- | --------------------------------------------------------------------------------------------- |
-| `--project <name>`     | Required. The project whose database to sync; each `*-db` target passes its own               |
-| `--environment <name>` | `production` (the default) or `staging`; each `*-db` target's configuration sets it           |
-| `--mode <mode>`        | `merge` (the default) or `replace`; see below                                                 |
-| `--table <name>`       | Repeatable. A table in the project's schema, or `schema.table`; default is all but migrations |
-| `--dry-run`            | Connect and read, write nothing, and say what would change                                    |
+| Option                | Does                                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                                |
+| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                               |
+| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`                  |
+| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                                   |
+| `--table <name>`      | Repeatable. A table in the project's schema, or `schema.table`; default is every table but the migrations table |
+| `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
 differ, matching by primary key, and never deletes. A table with no primary key
@@ -444,11 +448,12 @@ tools, and the tables the selection leaves out must not reference the ones it
 drops. `--dry-run` names the tables it would replace and connects to nothing
 but the table list.
 
-Neither command asks for confirmation: `--dry-run` is the preview, so run it
-first. TypeORM's migrations table is never synced unless named with
-`--table migrations`, so a pull does not mark a migration as run that the local
-database has not applied; run the migrations after a `replace` pull of a table
-whose definition has changed.
+Neither mode asks for confirmation: `--dry-run` is the preview, so run it
+first. There is no default source or target, so a run always says which
+database it writes to. TypeORM's migrations table is never synced unless named
+with `--table migrations`, so a sync does not mark a migration as run that the
+target has not applied; run the migrations after a `replace` of a table whose
+definition has changed.
 
 ## Drawing diagrams
 
