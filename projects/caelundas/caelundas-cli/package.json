@@ -33,6 +33,7 @@
     "yaml": "catalog:"
   },
   "name": "caelundas-cli",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,
