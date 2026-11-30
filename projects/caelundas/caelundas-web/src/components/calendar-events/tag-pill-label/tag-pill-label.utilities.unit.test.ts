@@ -65,8 +65,27 @@ describe("tag-pill-label utilities", () => {
       expect(getTagGlyph("Stellium")).toBe("🎆");
     });
 
+    it("gives the elements their alchemical symbols and the polarities two distinct ones", () => {
+      expect(getTagGlyph("Fire")).toBe("🜂");
+      expect(getTagGlyph("Earth")).toBe("🜃");
+      expect(getTagGlyph("Air")).toBe("🜁");
+      expect(getTagGlyph("Water")).toBe("🜄");
+      expect(getTagGlyph("Positive")).not.toBe(getTagGlyph("Negative"));
+    });
+
+    it("gives the planets' cycles their symbols", () => {
+      expect(getTagGlyph("Martian")).toBe("♂");
+      expect(getTagGlyph("Planetary / Direction / Retrograde")).toBe("↩️");
+      expect(getTagGlyph("Prograde")).toBe("↪️");
+    });
+
+    it("tells the Moon's advancing from the Sun's by the node above it", () => {
+      expect(getTagGlyph("Apsides / Advancing")).toBe("🌝");
+      expect(getTagGlyph("Helios / Advancing")).toBeUndefined();
+    });
+
     it("gives nothing for a tag with no known symbol", () => {
-      expect(getTagGlyph("Retrograde Period")).toBeUndefined();
+      expect(getTagGlyph("Hours")).toBeUndefined();
     });
   });
 

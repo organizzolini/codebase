@@ -12,12 +12,7 @@ import { readDepth } from "../../../filter-tag-editor/event-filter-tag-tree.util
 import { TagIcon } from "../../../tag-icon/tag-icon";
 
 import { ALL_MENUS, ALL_TAGS_FIELD } from "./event-group-fields.constants";
-import {
-  DERIVED_GROUP_DESCRIPTIONS,
-  DERIVED_GROUP_ICONS,
-  DERIVED_GROUP_LABELS,
-  DERIVED_GROUP_ORDER,
-} from "./event-groups.constants";
+import { DERIVED_GROUPS } from "./event-groups.constants";
 
 import type {
   EventFacet,
@@ -32,7 +27,7 @@ import type {
 } from "./event-groups.types";
 
 /**
- * The fields events group by: one per tag root in facet order, then the periods and duration derived from each event.
+ * The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each event.
  */
 export function createEventGroupFields(
   facets: readonly EventFacet[],
@@ -68,12 +63,14 @@ export function createEventGroupFields(
     });
   }
 
-  const derivedFields = DERIVED_GROUP_ORDER.map((id) => ({
-    description: DERIVED_GROUP_DESCRIPTIONS[id],
-    icon: createElement(TagIcon, { name: DERIVED_GROUP_ICONS[id] }),
-    id,
-    label: DERIVED_GROUP_LABELS[id],
+  const derivedFields = DERIVED_GROUPS.map((group) => ({
+    description: group.description,
+    edge: group.edge,
+    icon: createElement(TagIcon, { name: group.icon }),
+    id: group.id,
+    label: group.label,
     levels: [],
+    menuLabel: group.periodLabel,
     menus: ALL_MENUS,
     nodes: [],
     options: [],

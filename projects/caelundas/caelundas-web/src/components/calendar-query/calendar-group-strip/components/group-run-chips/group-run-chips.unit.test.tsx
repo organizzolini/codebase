@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { GroupRunChips } from "./group-run-chips";
 
 import type { GroupRun } from "../../calendar-group-strip.types";
+import type { CascaderNode } from "@codebase/presentation";
 
 const RUNS: GroupRun[] = [
   { field: "month", levels: [{ field: "month" }] },
@@ -16,9 +17,12 @@ describe(GroupRunChips, () => {
       <GroupRunChips
         defaultLevels={[0, 1]}
         fields={[]}
+        items={[]}
+        onFacetChange={() => {}}
         onGroupingChange={() => {}}
         runLevels={[]}
         runs={RUNS}
+        value={[]}
         view="table"
         isDefaultGrouping
       />,
@@ -34,9 +38,12 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
+        onFacetChange={() => {}}
         onGroupingChange={() => {}}
         runLevels={[[0], [1]]}
         runs={RUNS}
+        value={[]}
         view="table"
       />,
     );
@@ -53,9 +60,12 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
+        onFacetChange={() => {}}
         onGroupingChange={onGroupingChange}
         runLevels={[[0], [1]]}
         runs={RUNS}
+        value={[]}
         view="table"
       />,
     );
@@ -75,9 +85,12 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
+        onFacetChange={() => {}}
         onGroupingChange={onGroupingChange}
         runLevels={[[0], [1]]}
         runs={RUNS}
+        value={[]}
         view="table"
       />,
     );
@@ -98,9 +111,12 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
+        onFacetChange={() => {}}
         onGroupingChange={onGroupingChange}
         runLevels={[[0], [1]]}
         runs={RUNS}
+        value={[]}
         view="table"
       />,
     );
@@ -120,9 +136,12 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
+        onFacetChange={() => {}}
         onGroupingChange={onGroupingChange}
         runLevels={[[0], [1]]}
         runs={RUNS}
+        value={[]}
         view="table"
       />,
     );
@@ -140,9 +159,12 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
+        onFacetChange={() => {}}
         onGroupingChange={onGroupingChange}
         runLevels={[[0]]}
         runs={RUNS.slice(0, 1)}
+        value={[]}
         view="table"
       />,
     );
@@ -151,5 +173,63 @@ describe(GroupRunChips, () => {
     const only = await screen.findByRole("menuitem", { name: "Only" });
 
     expect(only.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  describe("a chip's tags menu", () => {
+    const ITEMS: CascaderNode[] = [
+      {
+        children: [{ label: "Fire", value: "fire" }],
+        label: "Month",
+        value: "month",
+      },
+      { label: "Year", value: "year" },
+    ];
+
+    it("opens on the chip of a run with tags beneath it, and applies a pick whole", async () => {
+      const onFacetChange = vi.fn<(value: string[]) => void>();
+
+      render(
+        <GroupRunChips
+          defaultLevels={[]}
+          fields={[]}
+          isDefaultGrouping={false}
+          items={ITEMS}
+          onFacetChange={onFacetChange}
+          onGroupingChange={() => {}}
+          runLevels={[[0], [1]]}
+          runs={RUNS}
+          value={["month", "year"]}
+          view="table"
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "month" }));
+      fireEvent.click(await screen.findByText("Fire"));
+
+      expect(onFacetChange).toHaveBeenCalledExactlyOnceWith([
+        "month",
+        "year",
+        "fire",
+      ]);
+    });
+
+    it("leaves the chip of a run with nothing beneath it plain", () => {
+      render(
+        <GroupRunChips
+          defaultLevels={[]}
+          fields={[]}
+          isDefaultGrouping={false}
+          items={ITEMS}
+          onFacetChange={() => {}}
+          onGroupingChange={() => {}}
+          runLevels={[[0], [1]]}
+          runs={RUNS}
+          value={[]}
+          view="table"
+        />,
+      );
+
+      expect(screen.queryByRole("button", { name: "year" })).toBeNull();
+      expect(screen.getByText("year")).toBeDefined();
+    });
   });
 });

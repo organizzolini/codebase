@@ -38,13 +38,16 @@ export function createTagIcons(
 }
 
 /**
- * The symbol of a tag by the last name of its label, or of its body for "Sun Focal"; none when unknown.
+ * The symbol of a tag by its last two names, else its last, or its body for "Sun Focal"; none when unknown.
  */
 export function getTagGlyph(label: string): string | undefined {
-  const name = label.split(" / ").at(-1) ?? label;
+  const names = label.split(" / ");
+  const name = names.at(-1) ?? label;
 
   return (
-    GLYPH_BY_TAG_NAME[name] ?? GLYPH_BY_TAG_NAME[name.replace(/ Focal$/u, "")]
+    GLYPH_BY_TAG_NAME[names.slice(-2).join(" / ")] ??
+    GLYPH_BY_TAG_NAME[name] ??
+    GLYPH_BY_TAG_NAME[name.replace(/ Focal$/u, "")]
   );
 }
 

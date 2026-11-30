@@ -3,7 +3,6 @@ import { createElement } from "react";
 import { NONE_OPEN } from "../../../hooks/use-metric-layout/use-metric-layout.constants";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
 import { listOfferedValues } from "../calendar-filters/components/event-filter-model/event-filter-fields.utilities";
-import { TAG_FIELD_PREFIX } from "../calendar-filters/components/event-filter-model/event-filters.constants";
 import { TagIcon } from "../tag-icon/tag-icon";
 
 import {
@@ -14,18 +13,27 @@ import {
   toFieldItem,
   toTagItemRows,
 } from "./calendar-group-strip-items.utilities";
-import { COLOR_HINT, GROUP_MENU } from "./calendar-group-strip.constants";
+import {
+  COLOR_HINT,
+  GROUP_MENU,
+  TAG_PARENT,
+} from "./calendar-group-strip.constants";
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 import {
   getRootGrouping,
   resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
+import {
+  DERIVED_EDGES,
+  TEMPORALITY_ROOT,
+} from "./components/event-group-model/event-groups.constants";
 
 import type { TableGroupsValue } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
 import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { TagItemsMenu } from "./calendar-group-strip.types";
 import type {
+  DerivedEdge,
   EventGroupField,
   EventGroupLevel,
 } from "./components/event-group-model/event-groups.types";
@@ -34,14 +42,63 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🔏 Private Functions
 
 /**
- * The nested choices: a Tag row holding each tag root with the tags the menu offers beneath it, then each derived field.
+ * The Tag row, with Start and End rows of derived periods beneath Temporality's tags, or beside it without one.
+ */
+export function attachEdgeRows(
+  roots: readonly CascaderNode[],
+  edges: Readonly<Record<DerivedEdge, CascaderNode[]>>,
+): CascaderNode[] {
+  const rows: CascaderNode[] = [];
+  let temporality: CascaderNode | undefined;
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const root of roots) {
+    if (root.label === TEMPORALITY_ROOT) {
+      temporality = root;
+    }
+  }
+
+  for (const edge of ["start", "end"] as const) {
+    const { icon, label, value, verb } = DERIVED_EDGES[edge];
+
+    rows.push({
+      children: edges[edge],
+      data: { folder: true },
+      description: `Periods of when an event ${verb}.`,
+      icon: createElement(TagIcon, { name: icon }),
+      keywords: [label],
+      label,
+      value,
+    });
+  }
+
+  if (temporality !== undefined) {
+    temporality.children = [...(temporality.children ?? []), ...rows];
+  }
+
+  const beside = temporality === undefined ? rows : [];
+
+  return roots.length === 0
+    ? beside
+    : [
+        {
+          ...TAG_PARENT,
+          children: [...roots],
+          icon: createElement(TagIcon, { name: "tags" }),
+        },
+        ...beside,
+      ];
+}
+
+/**
+ * The nested choices: a Tag row of each tag root with its offered tags, and the Start and End rows of derived periods.
  */
 export function createGroupItems(
   fields: readonly EventGroupField[],
   menu: Readonly<TagItemsMenu> = GROUP_MENU,
 ): CascaderNode[] {
   const roots: CascaderNode[] = [];
-  const derived: CascaderNode[] = [];
+  const edges: Record<DerivedEdge, CascaderNode[]> = { end: [], start: [] };
 
   // Loops rather than callbacks keep the call stacks shallow; every callee is a leaf.
   for (const field of fields) {
@@ -58,11 +115,11 @@ export function createGroupItems(
     const item = toFieldItem(field, children, menu.flag);
 
     if (item !== undefined) {
-      (field.id.startsWith(TAG_FIELD_PREFIX) ? roots : derived).push(item);
+      (field.edge === undefined ? roots : edges[field.edge]).push(item);
     }
   }
 
-  return roots.length === 0 ? derived : [createTagParent(roots), ...derived];
+  return attachEdgeRows(roots, edges);
 }
 
 /**
@@ -70,16 +127,11 @@ export function createGroupItems(
  */
 export function createTagParent(roots: CascaderNode[]): CascaderNode {
   return {
+    ...TAG_PARENT,
     children: roots,
-    description: "Every tag root, in order.",
     icon: createElement(TagIcon, { name: "tags" }),
-    keywords: ["tags"],
-    label: "Tag",
-    value: ALL_TAGS_FIELD,
   };
 }
-
-// 🌎 Public Functions
 
 /** What a chip's menu offers for its run's levels: collapse all, expand all, in the table and timeline. */
 export function getCollapseHandlers(
@@ -117,6 +169,8 @@ export function getCollapseHandlers(
 export function getGroupHint(view: CalendarViewName): string | undefined {
   return hasGroupRows(view) ? undefined : COLOR_HINT;
 }
+
+// 🌎 Public Functions
 
 /**
  * Whether a view has groups of rows to open and close: the table, the timeline and the metric layouts.

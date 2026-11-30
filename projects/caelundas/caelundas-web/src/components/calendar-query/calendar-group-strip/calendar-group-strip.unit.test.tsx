@@ -138,6 +138,18 @@ describe(CalendarGroupStrip, () => {
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 
+  it("opens a facet chip on the tags beneath it, and applies a pick to the whole grouping", async () => {
+    const { onGroupingChange } = renderStrip([TYPE]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Type" }));
+    fireEvent.click(await screen.findByText("Aspect"));
+
+    expect(onGroupingChange).toHaveBeenCalledWith([
+      TYPE,
+      { field: "tag:type", parent: "aspect" },
+    ]);
+  });
+
   it("takes a level out from its ellipsis menu", async () => {
     const { onGroupingChange } = renderStrip([TYPE]);
 
@@ -360,7 +372,7 @@ describe(CalendarGroupStrip, () => {
 
       const count = screen.getByRole("button", { name: /2 Facets/u });
 
-      expect(count.title).toBe("Type, Year");
+      expect(count.title).toBe("Type, Start / Year");
 
       fireEvent.click(count);
 
@@ -416,7 +428,9 @@ describe(CalendarGroupStrip, () => {
 
       expect(screen.queryByTestId("strip-fold-button")).toBeNull();
 
-      fireEvent.click(screen.getByRole("button", { name: "Year options" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "Start / Year options" }),
+      );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
 
       expect(fold.onFold).toHaveBeenCalledTimes(1);

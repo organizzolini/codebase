@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  findCascaderItem,
   findFullBranches,
   keepHiddenValues,
   resolveSelectable,
@@ -68,6 +69,13 @@ describe("query-cascader utilities", () => {
 
       expect(resolveSelectable(true, predicate)).toBe(predicate);
       expect(resolveSelectable(false, predicate)).toBe(predicate);
+    });
+  });
+
+  describe(findCascaderItem, () => {
+    it("finds a row at any depth, and nothing for a value the list lacks", () => {
+      expect(findCascaderItem(TREE, "quintile")?.label).toBe("Quintile");
+      expect(findCascaderItem(TREE, "nope")).toBeUndefined();
     });
   });
 

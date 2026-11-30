@@ -183,7 +183,7 @@ function IndexPage(): ReactNode {
                     facets={facets}
                     filter={search.filter}
                     fold={search.fold}
-                    grouping={grouping}
+                    grouping={search.group ?? []}
                     isDefaultGrouping={search.group === undefined}
                     layout={<CalendarLayoutMenu {...menu} />}
                     metrics={search.metrics}

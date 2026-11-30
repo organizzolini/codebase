@@ -7,9 +7,36 @@ import type { FilterOption } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 /**
- * A derived field's id: a time period.
+ * The event time a derived field reads.
  */
-export type DerivedGroupId =
+export type DerivedEdge = "end" | "start";
+
+/**
+ * A derived field: a period of an event's start or end.
+ */
+export interface DerivedGroupDefinition {
+  description: string;
+  edge: DerivedEdge;
+  icon: string;
+  /**
+   * The period's id, prefixed `end-` for the end; bare for the start.
+   */
+  id: string;
+  /**
+   * The edge and period, as a chip names it.
+   */
+  label: string;
+  period: DerivedPeriodId;
+  /**
+   * The period alone, as the menu names it beneath its edge.
+   */
+  periodLabel: string;
+}
+
+/**
+ * A time period a derived field reads.
+ */
+export type DerivedPeriodId =
   | "day"
   | "hour"
   | "month"
@@ -28,6 +55,10 @@ export interface EventGroupField {
    */
   description: string;
   /**
+   * For a derived field, the event time it reads, which the menu nests it under.
+   */
+  edge?: DerivedEdge;
+  /**
    * The root's lucide icon, drawn beside its name, when it has one.
    */
   icon?: ReactNode;
@@ -40,6 +71,10 @@ export interface EventGroupField {
    * For a tag root, the tag names at each depth below it, from depth 1; empty for a derived field.
    */
   levels: readonly (readonly string[])[];
+  /**
+   * For a derived field, its name beneath its edge's row in the menu.
+   */
+  menuLabel?: string;
   /**
    * Whether each menu offers the field: a tag root's flags, all on for a derived field.
    */

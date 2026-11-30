@@ -196,6 +196,8 @@ describe("event group tree", () => {
         field: "day",
         key: "2026-03-25",
       },
+      { expected: "March 2026", field: "end-month", key: "2026-03" },
+      { expected: "11 PM", field: "end-hour", key: "23" },
       { expected: "Wednesday", field: "weekday", key: "3" },
       { expected: "12 AM", field: "hour", key: "00" },
       { expected: "11 PM", field: "hour", key: "23" },

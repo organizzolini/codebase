@@ -6,6 +6,26 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
+ * The row of a value, searched through every branch, or nothing.
+ */
+export function findCascaderItem(
+  items: readonly CascaderNode[],
+  value: string,
+): CascaderNode | undefined {
+  const pending = [...items].toReversed();
+
+  for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
+    if (item.value === value) {
+      return item;
+    }
+
+    pending.push(...(item.children ?? []).toReversed());
+  }
+
+  return undefined;
+}
+
+/**
  * The branches shown ticked though their own value is not picked: those with every row beneath them that can be offered ticked.
  */
 export function findFullBranches(

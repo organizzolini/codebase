@@ -123,11 +123,11 @@ describe("event grouping", () => {
   it.each([
     { expected: "GroupTags", group: "not-a-grouping" },
     {
-      expected: "GroupMonth",
+      expected: "GroupStart / Month",
       group: [{ field: "tag:tag-moon" }, { field: "month" }],
     },
     {
-      expected: "GroupAspectMonth",
+      expected: "GroupAspectStart / Month",
       group: [
         { depth: 0, field: "tag:tag-aspect" },
         { field: 7 },
@@ -135,7 +135,7 @@ describe("event grouping", () => {
       ],
     },
     {
-      expected: "GroupElementMonthBodyHour",
+      expected: "GroupElementStart / MonthBodyStart / Hour",
       group: [
         { field: "tag:tag-element" },
         { field: "month" },
@@ -163,7 +163,7 @@ describe("event grouping", () => {
       screen.findByTestId("calendar-timeline"),
     ).resolves.toBeDefined();
 
-    await expect(readGrouping()).resolves.toBe("GroupMonth");
+    await expect(readGrouping()).resolves.toBe("GroupStart / Month");
   });
 
   it.each(["Charts", "Totals"])(

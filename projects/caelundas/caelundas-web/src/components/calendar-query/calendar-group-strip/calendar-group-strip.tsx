@@ -111,6 +111,16 @@ export function CalendarGroupStrip(
   );
 
   // 💪 Handlers
+  // The list and the chips' menus pick from the same values.
+  const applyValues = (next: string[]): void => {
+    onGroupingChange(
+      toGroupingChange(toTaggedIds(next, rowValues), {
+        fields,
+        grouping,
+        isDefaultGrouping,
+      }),
+    );
+  };
 
   // ♻️ Lifecycle
 
@@ -154,15 +164,7 @@ export function CalendarGroupStrip(
               defaultExpanded={[ALL_TAGS_FIELD]}
               items={items}
               mode="tree"
-              onValueChange={(next) => {
-                onGroupingChange(
-                  toGroupingChange(toTaggedIds(next, rowValues), {
-                    fields,
-                    grouping,
-                    isDefaultGrouping,
-                  }),
-                );
-              }}
+              onValueChange={applyValues}
               placeholder="Group by"
               selectable={isOfferedRow}
               value={rowValues}
@@ -179,9 +181,12 @@ export function CalendarGroupStrip(
             defaultLevels={defaultLevels}
             fields={fields}
             isDefaultGrouping={isDefaultGrouping}
+            items={items}
+            onFacetChange={applyValues}
             onGroupingChange={onGroupingChange}
             runLevels={runLevels}
             runs={runs}
+            value={rowValues}
             view={view}
           />
           <PickedGroupChips view={view} />

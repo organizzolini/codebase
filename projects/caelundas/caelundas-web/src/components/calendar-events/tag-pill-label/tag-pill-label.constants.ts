@@ -73,6 +73,27 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   Semisextile: "⚺",
   Semisquare: "∠",
   Sesquiquadrate: "⚼",
+  // Elements, modalities and polarities
+  Air: "🜁",
+  Cardinal: "✚",
+  Earth: "🜃",
+  Fire: "🜂",
+  Fixed: "■",
+  Mutable: "∿",
+  Negative: "⚋",
+  Positive: "⚊",
+  Water: "🜄",
+  // The planets' cycles: their markers, directions and the aspects of their stages
+  Conjunction: "☌",
+  Martian: "♂",
+  Mercurian: "☿",
+  Opposition: "☍",
+  Prograde: "↪️",
+  Retrograde: "↩️",
+  Venusian: "♀",
+  // The Moon's nearing and leaving of the Earth, by the apsis it moves toward
+  "Apsides / Advancing": "🌝",
+  "Apsides / Retreating": "🌚",
   // Moon phases and the Moon's apsides
   Apogee: "🌚",
   "First Quarter": "🌓",

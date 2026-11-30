@@ -2,6 +2,7 @@ import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
 import { TableGroupsContext } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+import { isOfferedRow } from "../../calendar-group-strip-items.utilities";
 import {
   flattenGroupRuns,
   iconGroupRun,
@@ -10,7 +11,11 @@ import {
 } from "../../calendar-group-strip-runs.utilities";
 import { getCollapseHandlers } from "../../calendar-group-strip.utilities";
 import { moveListItem } from "../chip-menu/chip-menu.utilities";
-import { DEFAULT_GROUP_LABEL } from "../event-group-model/event-group-fields.constants";
+import {
+  ALL_TAGS_FIELD,
+  DEFAULT_GROUP_LABEL,
+} from "../event-group-model/event-group-fields.constants";
+import { createFacetMenu } from "../facet-chip-menu/facet-chip-menu.utilities";
 import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 
 import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
@@ -19,6 +24,7 @@ import type {
   EventGroupField,
   EventGroupLevel,
 } from "../event-group-model/event-groups.types";
+import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -31,12 +37,24 @@ export interface GroupRunChipsProperties {
   defaultLevels: readonly number[];
   fields: readonly EventGroupField[];
   isDefaultGrouping: boolean;
+  /**
+   * The Group list's rows, whose tags each chip's menu lists.
+   */
+  items: readonly CascaderNode[];
+  /**
+   * Applies the values ticked in a chip's menu.
+   */
+  onFacetChange: (value: string[]) => void;
   onGroupingChange: (grouping: EventGroupLevel[]) => void;
   /**
    * The levels of each run, in the runs' order.
    */
   runLevels: readonly (readonly number[])[];
   runs: readonly GroupRun[];
+  /**
+   * The values the Group list ticks.
+   */
+  value: readonly string[];
   view: CalendarViewName;
 }
 
@@ -52,9 +70,12 @@ export function GroupRunChips(
     defaultLevels,
     fields,
     isDefaultGrouping,
+    items,
+    onFacetChange,
     onGroupingChange,
     runLevels,
     runs,
+    value,
     view,
   } = properties;
 
@@ -62,6 +83,11 @@ export function GroupRunChips(
   const tableGroups = use(TableGroupsContext);
 
   // 🏗 Setup
+  const menuContext = {
+    onChange: onFacetChange,
+    selectable: isOfferedRow,
+    value,
+  };
 
   // 💪 Handlers
 
@@ -73,6 +99,7 @@ export function GroupRunChips(
       <GroupLevelChip
         icon={<Tags aria-hidden="true" />}
         label={DEFAULT_GROUP_LABEL}
+        menu={createFacetMenu(items, ALL_TAGS_FIELD, menuContext)}
         {...getCollapseHandlers(view, tableGroups, defaultLevels)}
       />
     );
@@ -86,6 +113,7 @@ export function GroupRunChips(
           key={run.field}
           icon={iconGroupRun(run, fields)}
           label={labelGroupRun(run, fields)}
+          menu={createFacetMenu(items, run.field, menuContext)}
           {...getCollapseHandlers(view, tableGroups, runLevels[index] ?? [])}
           onMoveLeft={
             index === 0

@@ -167,6 +167,7 @@ function listValues(field: EventGroupField): ColorLegendEntry[] {
   const keys: { key: string; label: string }[] = [];
 
   switch (field.id) {
+    case "end-hour":
     case "hour": {
       for (const hour of HOURS) {
         keys.push({ key: hour, label: formatDerivedKey("hour", hour) });
@@ -174,6 +175,7 @@ function listValues(field: EventGroupField): ColorLegendEntry[] {
 
       break;
     }
+    case "end-weekday":
     case "weekday": {
       for (const [day, label] of WEEKDAY_LABELS.entries()) {
         keys.push({ key: String(day), label });

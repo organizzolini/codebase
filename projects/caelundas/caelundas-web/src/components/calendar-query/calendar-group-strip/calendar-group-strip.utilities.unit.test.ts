@@ -59,7 +59,9 @@ describe("calendar-group-strip utilities", () => {
       const type = items[0]?.children?.find(
         (item) => item.value === "tag:type",
       );
-      const day = items.find((item) => item.value === "day");
+      const day = items
+        .flatMap((item) => item.children ?? [])
+        .find((item) => item.value === "day");
 
       expect(type?.children?.map((child) => child.value)).toStrictEqual([
         "aspect",
@@ -177,6 +179,44 @@ describe("calendar-group-strip utilities", () => {
       ).toBe(true);
     });
 
+    it("puts Start and End folders beneath the Temporality root, after its tags", () => {
+      const fields = createEventGroupFields([
+        {
+          id: "temporality",
+          name: "Temporality",
+          values: [
+            {
+              count: 1,
+              depth: 1,
+              id: "perfective",
+              name: "Perfective",
+              path: "Perfective",
+            },
+          ],
+        },
+      ]);
+      const items = createGroupItems(fields);
+      const temporality = items[0]?.children?.[0];
+      const [perfective, start, end] = temporality?.children ?? [];
+
+      expect(items).toHaveLength(1);
+      expect(perfective?.value).toBe("perfective");
+      expect([start?.label, end?.label]).toStrictEqual(["Start", "End"]);
+      expect(start?.data).toStrictEqual({ folder: true });
+      expect(start?.children?.map((child) => child.label)).toContain("Month");
+      expect(end?.children?.map((child) => child.value)).toContain("end-month");
+    });
+
+    it("leaves Start and End at the top when there is no Temporality root", () => {
+      const items = createGroupItems(FIELDS);
+
+      expect(items.map((item) => item.label)).toStrictEqual([
+        "Tag",
+        "Start",
+        "End",
+      ]);
+    });
+
     it("has no Tag row where there are no tag roots", () => {
       expect(
         createGroupItems(
@@ -248,6 +288,20 @@ describe("calendar-group-strip utilities", () => {
       expect(toGrouping(["week"], [DAY], FIELDS)).toStrictEqual([
         { field: "week" },
       ]);
+    });
+
+    it("reads the end's period as its own level, beside the start's", () => {
+      expect(toGrouping(["month", "end-month"], [], FIELDS)).toStrictEqual([
+        { field: "month" },
+        { field: "end-month" },
+      ]);
+      expect(toGroupValue([{ field: "end-month" }])).toStrictEqual([
+        "end-month",
+      ]);
+      expect(labelGroupLevel({ field: "end-month" }, FIELDS)).toBe(
+        "End / Month",
+      );
+      expect(labelGroupLevel({ field: "month" }, FIELDS)).toBe("Start / Month");
     });
 
     it("reads a tag root ticked alone as a level of its own children", () => {

@@ -13,6 +13,7 @@ import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-met
 import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { createFacetMenu } from "../calendar-group-strip/components/facet-chip-menu/facet-chip-menu.utilities";
 import { StripFoldSection } from "../calendar-group-strip/components/strip-fold-button/strip-fold-section";
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { keepHiddenValues } from "../query-cascader/query-cascader.utilities";
@@ -94,6 +95,10 @@ export function CalendarSortStrip(
   const isDefault = sort === undefined || sort.length === 0;
 
   // 💪 Handlers
+  // The chips' menus pick from the same values as the list, each beneath their own sort.
+  const applyValues = (next: string[]): void => {
+    onSortChange(toSorts(next, sorts));
+  };
 
   // ♻️ Lifecycle
 
@@ -166,6 +171,11 @@ export function CalendarSortStrip(
                   ? DEFAULT_SORT_LABEL
                   : labelSortChip(current, fields, catalog.bySlug)
               }
+              menu={createFacetMenu(items, toSortValue([current])[0] ?? "", {
+                onChange: applyValues,
+                selectable: isSortChoice,
+                value: toSortValue(sorts),
+              })}
               {...createSortChipActions(sorts, index, {
                 isDefault,
                 onSortChange,

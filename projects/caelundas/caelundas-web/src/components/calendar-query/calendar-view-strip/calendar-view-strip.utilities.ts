@@ -122,6 +122,23 @@ function findTag(
   return undefined;
 }
 
+/** The ids of the tags a root has at the paths, leaving out any it lacks. */
+function listTagIds(facet: EventFacet, paths: readonly string[]): string[] {
+  const ids: string[] = [];
+
+  for (const path of paths) {
+    const tag = findTag(facet, path);
+
+    if (tag !== undefined) {
+      ids.push(tag.id);
+    }
+  }
+
+  return ids;
+}
+
+// 🌎 Public Functions
+
 /** The group levels a definition resolves to; none for the default grouping. */
 function resolveGroup(
   definition: Readonly<ViewDefinition>,
@@ -150,8 +167,6 @@ function resolveGroup(
 
   return group.length === 0 ? undefined : group;
 }
-
-// 🌎 Public Functions
 
 /** The level of one group for each tag a reference lists by paths, when the data has any of them. */
 function resolvePickedTags(
@@ -205,24 +220,26 @@ function resolveRules(
 
   for (const reference of definition.filter) {
     const facet = findRoot(facets, reference.root);
-    const ids: string[] = [];
+    const kept = facet === undefined ? [] : listTagIds(facet, reference.paths);
 
-    for (const path of reference.paths) {
-      const tag = facet === undefined ? undefined : findTag(facet, path);
+    if (facet !== undefined && kept.length > 0) {
+      rules.push(
+        toTagRule(`view-${definition.id}-${String(rules.length)}`, facet, {
+          ids: kept,
+          operator: "is_any_of",
+        }),
+      );
 
-      if (tag !== undefined) {
-        ids.push(tag.id);
+      const excluded = listTagIds(facet, reference.except ?? []);
+
+      if (excluded.length > 0) {
+        rules.push(
+          toTagRule(`view-${definition.id}-${String(rules.length)}`, facet, {
+            ids: excluded,
+            operator: "is_none_of",
+          }),
+        );
       }
-    }
-
-    if (facet !== undefined && ids.length > 0) {
-      rules.push({
-        id: `view-${definition.id}-${String(rules.length)}`,
-        operator: "is_any_of",
-        path: [`${TAG_FIELD_PREFIX}${facet.id}`],
-        type: "rule",
-        value: ids,
-      });
     }
   }
 
@@ -265,4 +282,19 @@ function toSelectionKey(selection: Readonly<ViewSelection>): string {
   }
 
   return JSON.stringify([toEventFilterInput(selection.filter), group, sort]);
+}
+
+/** One rule of a view over a tag root's tags. */
+function toTagRule(
+  id: string,
+  facet: EventFacet,
+  pick: Readonly<{ ids: string[]; operator: "is_any_of" | "is_none_of" }>,
+): EventFilterNode {
+  return {
+    id,
+    operator: pick.operator,
+    path: [`${TAG_FIELD_PREFIX}${facet.id}`],
+    type: "rule",
+    value: pick.ids,
+  };
 }

@@ -178,7 +178,7 @@ describe("group runs", () => {
           state,
           view: "charts",
         }),
-      ).toStrictEqual(["Aspect", "Year", "Alpha"]);
+      ).toStrictEqual(["Aspect", "Start / Year", "Alpha"]);
     });
 
     it("names no picked group in a view that lists none", () => {

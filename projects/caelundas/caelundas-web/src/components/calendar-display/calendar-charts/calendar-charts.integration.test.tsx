@@ -204,7 +204,7 @@ describe("charts layout", () => {
       expect(bar?.getAttribute("aria-expanded")).toBe("false");
       expect(readServedApi().requests.metrics.at(-1)?.grouping).toHaveLength(2);
 
-      fireEvent.click(await findChipMenu("Month options"));
+      fireEvent.click(await findChipMenu("Start / Month options"));
       fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
       await waitFor(() => {

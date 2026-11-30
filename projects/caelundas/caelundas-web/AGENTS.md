@@ -255,7 +255,12 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   one pick; with none ticked it groups by the root's first level, and a link
   from before tags could be picked still names a `depth`. A level may instead
   be a year, quarter, month, week, day, weekday, or hour
-  read in each event's own zone; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
+  read in each event's own zone, of its start or of its end (a perfective event's end is its start).
+  The menu lists them as Start and End folders beside Perfective and Progressive beneath the Temporality root
+  (`createGroupItems`; at the top when the data has no such root), the catalog being `DERIVED_GROUPS` in
+  `event-groups.constants.ts`: a start period keeps its bare id (`month`, as links made before the end existed
+  name it) and an end period is `end-month`; chips read `Start / Month` and `End / Month`. They are computed
+  by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toEventGroupingInput` in `src/components/calendar-query/calendar-group-by/` turns a grouping
   into the query's grouping input, and the API returns each event's group keys
   in its `groups`; `buildEventGroups` builds the tree from them. An event

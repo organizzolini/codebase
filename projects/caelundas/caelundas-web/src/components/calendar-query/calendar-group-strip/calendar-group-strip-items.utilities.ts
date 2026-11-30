@@ -147,7 +147,7 @@ export function toFieldItem(
     description: field.description,
     ...(field.icon === undefined ? {} : { icon: field.icon }),
     keywords: [field.label],
-    label: field.label,
+    label: field.menuLabel ?? field.label,
     value: field.id,
   };
 }

@@ -27,14 +27,14 @@ const FACETS = [
   },
   {
     id: "lunar",
-    name: "Lunar",
+    name: "Lunary",
     values: [
       {
         count: 4,
         depth: 1,
         id: "monthly",
-        name: "Monthly Cycle",
-        path: "Monthly Cycle",
+        name: "Phase",
+        path: "Phase",
       },
     ],
   },
@@ -127,13 +127,20 @@ describe("calendar-view-strip utilities", () => {
           id: "ingress",
           name: "Ingress",
           values: [
-            { count: 1, depth: 1, id: "stay", name: "Stay", path: "Stay" },
+            { count: 1, depth: 1, id: "sign", name: "Sign", path: "Sign" },
+            {
+              count: 1,
+              depth: 1,
+              id: "decan",
+              name: "Decan",
+              path: "Decan",
+            },
             {
               count: 1,
               depth: 2,
-              id: "whole",
-              name: "Full Sign",
-              path: "Stay / Full Sign",
+              id: "first-decan",
+              name: "First Decan",
+              path: "Decan / First Decan",
             },
           ],
         },
@@ -147,7 +154,14 @@ describe("calendar-view-strip utilities", () => {
 
       expect(signs?.id).toBe("body-signs");
       expect(signs?.filter).toMatchObject({
-        rules: [{ path: ["tag:ingress"], value: ["whole"] }],
+        rules: [
+          { operator: "is_any_of", path: ["tag:ingress"], value: ["sign"] },
+          {
+            operator: "is_none_of",
+            path: ["tag:ingress"],
+            value: ["first-decan"],
+          },
+        ],
       });
       expect(signs?.group).toStrictEqual([
         { field: "tag:zodiac", tags: ["aries"] },
