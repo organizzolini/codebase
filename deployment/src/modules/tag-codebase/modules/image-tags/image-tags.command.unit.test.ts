@@ -50,6 +50,12 @@ describe(ImageTagsCommand, () => {
         "image:\n  repository: ghcr.io/organizzolini/caelundas-api\n",
       [CLI_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n",
+      "projects/caelundas/caelundas-api/project.json":
+        '{"tags": ["container:image"]}',
+      "projects/caelundas/caelundas-cli/project.json":
+        '{"tags": ["container:image"]}',
+      "projects/caelundas/caelundas-web/project.json":
+        '{"tags": ["container:image"]}',
       [WEB_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
     });

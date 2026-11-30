@@ -26,6 +26,21 @@ const WEB_VALUES =
 const THIRD_PARTY_VALUES =
   "projects/example/third-party/infrastructure/helm-values.yaml";
 
+/** A project that names an image it never pushes, so it has no `container:image` tag. */
+const NO_IMAGE_VALUES =
+  "projects/example/no-image/infrastructure/helm-values.yaml";
+
+/** The `project.json` of a project that builds and pushes its image. */
+const IMAGE_PROJECT = '{"tags": ["container:image"]}';
+
+/** The projects, one `project.json` beside each values file's `infrastructure` folder. */
+const PROJECTS = {
+  "projects/caelundas/caelundas-api/project.json": IMAGE_PROJECT,
+  "projects/caelundas/caelundas-cli/project.json": IMAGE_PROJECT,
+  "projects/caelundas/caelundas-web/project.json": IMAGE_PROJECT,
+  "projects/example/no-image/project.json": '{"tags": ["type:application"]}',
+};
+
 /** Values files as found, with comments and blank lines. */
 const VALUES = {
   [API_VALUES]:
@@ -33,6 +48,8 @@ const VALUES = {
   [BASE_VALUES]: "image:\n  tag: ignored\n",
   [CLI_VALUES]:
     'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: ""\n\njob: {}\n',
+  [NO_IMAGE_VALUES]:
+    "image:\n  repository: ghcr.io/organizzolini/no-image\n  tag: 1.0.0\n",
   [THIRD_PARTY_VALUES]: "image:\n  repository: cloudflare/cloudflared\n",
   [WEB_VALUES]: "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
 };
@@ -58,7 +75,7 @@ describe(ImageTagsService, () => {
   beforeEach(() => {
     workspace = createTemporaryDirectory("workspace", TEMPORARY_ROOT);
     vi.spyOn(process, "cwd").mockReturnValue(workspace);
-    writeFileTree(workspace, VALUES);
+    writeFileTree(workspace, { ...PROJECTS, ...VALUES });
     vi.spyOn(console, "info").mockReturnValue(undefined);
   });
 
@@ -96,6 +113,16 @@ describe(ImageTagsService, () => {
     expect(read(THIRD_PARTY_VALUES)).toBe(VALUES[THIRD_PARTY_VALUES]);
   });
 
+  it("leaves a project that pushes no image untagged, though its values file names one", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService();
+
+    service.run("2.0.0");
+
+    expect(read(NO_IMAGE_VALUES)).toBe(VALUES[NO_IMAGE_VALUES]);
+  });
+
   it("tags a fourth image from its values file alone", async () => {
     expect.hasAssertions();
 
@@ -104,6 +131,7 @@ describe(ImageTagsService, () => {
 
     writeFileTree(workspace, {
       [fourth]: "image:\n  repository: ghcr.io/organizzolini/other\n",
+      "projects/caelundas/caelundas-other/project.json": IMAGE_PROJECT,
     });
 
     const service = await buildService();

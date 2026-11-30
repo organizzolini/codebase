@@ -148,9 +148,8 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
   `try_files` fallback, and hashed assets cached as immutable match the
   SPA-mode guidance.
 - **Read-only root filesystem.** The charts turn it on, with `/tmp` writable.
-  The API's `autoSchemaFile` writes `schema.gql` beside its module on every
-  start, and the generator template pins that literal, so the image links the
-  file to `/tmp` (`TEMPORARY_PATHS`) at build time. Run the API image with a
+  The APIs build their GraphQL schema in memory and write no file at startup,
+  so the image needs no writable path beyond `/tmp`. Run the API image with a
   read-only root and only `/tmp` writable to check it.
 
 ## Image size

@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 // ♟️ Constants
 
 /** What a release version looks like. */
@@ -5,6 +7,14 @@ export const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[\w.\-]+)?$/v;
 
 /** Every project-owned Helm values file, which semantic-release also commits. */
 export const VALUES_GLOB = "projects/*/*/infrastructure/helm-values.yaml";
+
+/** The tag of a project whose release builds and pushes its image. */
+export const IMAGE_PROJECT_TAG = "container:image";
+
+/** The part of a `project.json` this command reads. */
+export const projectSchema = z.looseObject({
+  tags: z.array(z.string()).default([]),
+});
 
 /** Where this repository's images live. */
 export const IMAGE_REPOSITORY_PREFIX = "ghcr.io/organizzolini/";

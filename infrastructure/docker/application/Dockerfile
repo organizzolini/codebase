@@ -36,8 +36,6 @@ ARG ENTRY=""
 ARG PREPARE_COMMAND=""
 # Project paths copied beside the build output.
 ARG RUNTIME_PATHS=""
-# Files under /app the application writes at startup: each links to the same name in /tmp, the one place a read-only root filesystem leaves writable.
-ARG TEMPORARY_PATHS=""
 WORKDIR /workspace/${PROJECT_DIRECTORY}
 RUN env ${BUILD_ENVIRONMENT} sh -c "${BUILD_COMMAND}"
 RUN --mount=type=secret,id=ca-bundle,required=false \
@@ -46,8 +44,7 @@ RUN --mount=type=secret,id=ca-bundle,required=false \
 RUN mkdir /out && \
     cp -a "${OUTPUT_PATH}/." /out/ && \
     if [ -n "$ENTRY" ]; then mv "/out/${ENTRY}" /out/main.js; fi && \
-    for path in ${RUNTIME_PATHS}; do cp -a "$path" /out/; done && \
-    for path in ${TEMPORARY_PATHS}; do ln -s "/tmp/$(basename "$path")" "/out/$path"; done
+    for path in ${RUNTIME_PATHS}; do cp -a "$path" /out/; done
 
 # What the Node runtime keeps from Debian: `tini`. The `app` directory is owned by the runtime user, and `node` is reachable on PATH,
 # as the entrypoint and a Kubernetes `command` name it.

@@ -6,9 +6,11 @@ import { ConfigService } from "@nestjs/config";
 import { parseDocument } from "yaml";
 
 import {
+  IMAGE_PROJECT_TAG,
   IMAGE_REPOSITORY_PREFIX,
   invalidVersionMessage,
   NO_IMAGES_MESSAGE,
+  projectSchema,
   VALUES_GLOB,
   VERSION_PATTERN,
 } from "./image-tags.constants";
@@ -29,6 +31,26 @@ export class ImageTagsService {
 
   // 🔏 Private Methods
 
+  /**
+   * Whether the project that owns a values file pushes an image, which its
+   * `container:image` tag says. A project that names an image it never builds
+   * is left untagged, so no values file names a missing one.
+   */
+  private pushesImage(file: string): boolean {
+    const project = path.join(
+      process.cwd(),
+      path.dirname(path.dirname(file)),
+      "project.json",
+    );
+    if (!fs.existsSync(project)) return false;
+
+    const { tags } = projectSchema.parse(
+      JSON.parse(fs.readFileSync(project, "utf8")),
+    );
+
+    return tags.includes(IMAGE_PROJECT_TAG);
+  }
+
   /** Reads the values files that set an image repository. */
   private readImages(): ImageValues[] {
     const images: ImageValues[] = [];
@@ -43,7 +65,8 @@ export class ImageTagsService {
 
       if (
         typeof repository === "string" &&
-        repository.startsWith(IMAGE_REPOSITORY_PREFIX)
+        repository.startsWith(IMAGE_REPOSITORY_PREFIX) &&
+        this.pushesImage(file)
       ) {
         images.push({ document, file });
       }
