@@ -4,13 +4,18 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
+import {
+  createTemporaryDirectory,
+  FakeProcessRunner,
+  writeFileTree,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { ProcessRunnerService } from "../process-runner/process-runner.service";
 
-import { VALUES_GLOB } from "./tag-images.constants";
-import { TagImagesService } from "./tag-images.service";
+import { VALUES_GLOB } from "./push-images.constants";
+import { PushImagesService } from "./push-images.service";
 
 const API_VALUES =
   "projects/caelundas/caelundas-api/infrastructure/helm-values.yaml";
@@ -41,13 +46,24 @@ const VALUES = {
   [WEB_VALUES]: "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
 };
 
-describe(TagImagesService, () => {
-  /** Builds the service with `DRY_RUN` as given. */
-  const buildService = async (dryRun?: string): Promise<TagImagesService> => {
+describe(PushImagesService, () => {
+  const PUSH =
+    "pnpm exec nx run-many --target=docker --configuration=push --parallel=1 --nxBail";
+
+  /** Builds the service with `DRY_RUN` as given, over a runner whose push exits with `pushStatus`. */
+  const buildService = async (
+    dryRun?: string,
+    pushStatus = 0,
+  ): Promise<PushImagesService> => {
     vi.stubEnv("DRY_RUN", dryRun);
 
-    const { instance } = await buildTestingModule(TagImagesService, {
-      providers: [{ provide: ConfigService, useValue: new ConfigService() }],
+    runner = new FakeProcessRunner({}, pushStatus);
+
+    const { instance } = await buildTestingModule(PushImagesService, {
+      providers: [
+        { provide: ConfigService, useValue: new ConfigService() },
+        { provide: ProcessRunnerService, useValue: runner },
+      ],
     });
 
     return instance;
@@ -57,6 +73,7 @@ describe(TagImagesService, () => {
   const read = (file: string): string =>
     fs.readFileSync(path.join(workspace, file), "utf8");
 
+  let runner: FakeProcessRunner;
   let workspace: string;
 
   beforeEach(() => {
@@ -73,11 +90,11 @@ describe(TagImagesService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(TagImagesService, {
-      mocks: [ConfigService],
+    const { instance } = await buildTestingModule(PushImagesService, {
+      mocks: [ConfigService, ProcessRunnerService],
     });
 
-    expect(instance).toBeInstanceOf(TagImagesService);
+    expect(instance).toBeInstanceOf(PushImagesService);
   });
 
   it("writes each project's own version into its file, keeping comments", async () => {
@@ -125,13 +142,34 @@ describe(TagImagesService, () => {
 
     service.run();
 
+    expect(runner.streamed).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
       `🌵 Dry run, would write image.tag 1.2.3 to ${CLI_VALUES}`,
     );
-    expect(console.info).toHaveBeenCalledTimes(3);
+    expect(console.info).toHaveBeenCalledTimes(4);
     expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
     expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
     expect(read(WEB_VALUES)).toBe(VALUES[WEB_VALUES]);
+  });
+
+  it("pushes the images first, then tags them, and returns 0", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService();
+
+    expect(service.run()).toBe(0);
+    expect(runner.lines).toStrictEqual([PUSH]);
+    expect(read(CLI_VALUES)).toContain("tag: ");
+  });
+
+  it("tags nothing and returns the push's code when a push fails", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService(undefined, 3);
+
+    expect(service.run()).toBe(3);
+    expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
+    expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
   });
 
   it("fails when no values file names an image", async () => {

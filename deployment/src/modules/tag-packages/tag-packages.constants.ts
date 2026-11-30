@@ -15,7 +15,6 @@ export const VERSIONED_FILE_PATTERNS = [
   "projects/ic-suite/*/*/package.json",
   "projects/caelundas/*/CHANGELOG.md",
   "projects/caelundas/*/package.json",
-  "projects/*/*/infrastructure/helm-values.yaml",
   "pnpm-lock.yaml",
 ];
 

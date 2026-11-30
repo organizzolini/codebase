@@ -17,8 +17,8 @@ const COMMAND_NAMES = [
   "helm-render",
   "link-packages",
   "publish-packages",
+  "push-images",
   "tag-codebase",
-  "tag-images",
   "tag-packages",
   "version-packages",
 ];
