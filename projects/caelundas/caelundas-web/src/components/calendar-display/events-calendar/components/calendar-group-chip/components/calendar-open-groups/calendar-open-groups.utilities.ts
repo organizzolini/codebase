@@ -1,7 +1,10 @@
+import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
+import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 import {
   groupCalendarEvents,
   isDefaultGrouping,
 } from "../../../calendar-groups/calendar-groups.utilities";
+import { getEventOutline } from "../calendar-group-list/calendar-group-list.utilities";
 
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type {
@@ -9,8 +12,22 @@ import type {
   CalendarGroupSort,
 } from "../../../calendar-groups/calendar-groups.types";
 import type { SubGroups } from "./calendar-open-groups.types";
+import type { CSSProperties } from "react";
 
 // 🌎 Public Functions
+
+/**
+ * The tint of an open card in its group's color; a card inside another is outlined in it too.
+ */
+export function getCardStyle(
+  color: null | string,
+  nested: boolean,
+): CSSProperties {
+  return {
+    ...getNameTint(color, NAME_TINT_PERCENT),
+    ...(nested ? getEventOutline(color) : undefined),
+  };
+}
 
 /**
  * The groups nested in a group: the next level that splits its events by a key; none for the default grouping.

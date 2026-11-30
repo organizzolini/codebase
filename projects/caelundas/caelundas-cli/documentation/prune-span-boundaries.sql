@@ -51,8 +51,8 @@ with recursive tag_paths (id, tag_path) as (
 
 rules (rule_family, instant_paths, edge, span_paths) as (
     values
-    ('moon phase', array['Lunary / Phase'], 'either', array['Lunary / Phase']),
-    ('lunar apsis', array['Lunary / Apsides'], 'either', array['Lunary / Apsides']),
+    ('moon phase', array['Lunar / Phase'], 'either', array['Lunar / Phase']),
+    ('lunar apsis', array['Lunar / Apsides'], 'either', array['Lunar / Apsides']),
     (
         'planetary rise, set, elongation, opposition',
         array[
@@ -65,7 +65,12 @@ rules (rule_family, instant_paths, edge, span_paths) as (
     ),
     ('eclipse beginning', array['Eclipse / Phase / Beginning'], 'start', array['Eclipse / Frame']),
     ('eclipse ending', array['Eclipse / Phase / Ending'], 'end', array['Eclipse / Frame']),
-    ('ingress', array['Ingress / Sign'], 'either', array['Ingress / Sign']),
+    (
+        'ingress',
+        array['Sign / Transit'],
+        'either',
+        array['Sign / Transit']
+    ),
     ('solar year point', array['Yearly / Annual Cycle'], 'either', array['Yearly / Annual Cycle']),
     ('twilight boundary', array['Daily / Twilight'], 'either', array['Daily / Twilight'])
 ),

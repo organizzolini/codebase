@@ -74,7 +74,7 @@ describe("event group tree", () => {
         ["Body 6", ["Mars 2", "Mercury 1", "Saturn 1", "Sun 2", "Venus 2"]],
         ["Element 2", ["Fire 2"]],
         ["Planetary 1", [["Direction 1", ["Retrograde Period 1"]]]],
-        ["Sign 3", ["Aries 2", "Ingress 3"]],
+        ["Sign 3", ["Aries 2", "Transit 3"]],
       ]);
     });
 
@@ -139,7 +139,7 @@ describe("event group tree", () => {
 
       expect(summarize(tree)).toStrictEqual([
         "Aries 2",
-        "Ingress 3",
+        "Transit 3",
         "No Sign 3",
       ]);
     });

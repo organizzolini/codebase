@@ -143,4 +143,23 @@ describe(CalendarGrid, () => {
 
     expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
   });
+
+  it("lists each event of an open group block with its own start and end", () => {
+    renderGrid({
+      events: [
+        createRecord("a", "2026-03-04T10:00:00Z", "2026-03-04T11:00:00Z"),
+        createRecord("b", "2026-03-04T10:30:00Z", "2026-03-04T12:15:00Z"),
+      ],
+      view: "week",
+    });
+
+    expect(screen.queryByTestId("calendar-group-block-body")).toBeNull();
+
+    fireEvent.click(screen.getByTestId("calendar-group-chip"));
+
+    const body = screen.getByTestId("calendar-group-block-body");
+
+    expect(body.textContent).toContain("10:00 AM – 11:00 AM");
+    expect(body.textContent).toContain("10:30 AM – 12:15 PM");
+  });
 });

@@ -216,7 +216,7 @@ describe("index", () => {
 
     expect(screen.getByText("No events yet")).toBeDefined();
     expect(
-      screen.queryAllByRole("button", { name: /Conjunct|Ingress/u }),
+      screen.queryAllByRole("button", { name: /Conjunct|Transit/u }),
     ).toHaveLength(0);
   });
 

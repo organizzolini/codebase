@@ -10,6 +10,7 @@ import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/tabl
 import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 import {
   describeEvent,
+  formatEventRange,
   formatEventTime,
 } from "../../../calendar-format/calendar-format.utilities";
 
@@ -36,6 +37,10 @@ export interface CalendarGroupListProperties {
   day: string;
   events: readonly CalendarEventRecord[];
   /**
+   * Whether the time is the start and the end, which a block of the hour grid reads its events by.
+   */
+  showRange?: boolean;
+  /**
    * Whether each row starts with the event's time; it does when absent.
    */
   showTime?: boolean;
@@ -55,6 +60,7 @@ export function CalendarGroupList(
     className,
     day,
     events,
+    showRange = false,
     showTime = true,
     timeZone,
   } = properties;
@@ -80,15 +86,19 @@ export function CalendarGroupList(
       {shown.map((event) => (
         <li
           key={event.id}
-          className="bg-background relative flex max-w-full min-h-6 min-w-0 items-center gap-1.5 rounded-md border px-1.5 text-xs"
+          className={`bg-background relative flex max-w-full min-h-6 min-w-0 items-center gap-x-1.5 rounded-md border px-1.5 text-xs ${showRange ? "flex-wrap" : ""}`}
           style={{
             ...getNameTint(event.color, NAME_TINT_PERCENT),
             ...getEventOutline(event.color),
           }}
         >
           {showTime ? (
-            <span className="text-muted-foreground w-16 shrink-0 tabular-nums whitespace-nowrap">
-              {formatEventTime(event.start, timeZone)}
+            <span
+              className={`text-muted-foreground shrink-0 tabular-nums whitespace-nowrap ${showRange ? "" : "w-16"}`}
+            >
+              {showRange
+                ? formatEventRange(event, timeZone)
+                : formatEventTime(event.start, timeZone)}
             </span>
           ) : null}
           <CalendarEventChip

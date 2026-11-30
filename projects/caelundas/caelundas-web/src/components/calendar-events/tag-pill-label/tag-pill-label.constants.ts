@@ -129,8 +129,8 @@ export const GLYPH_BY_TAG_NAME: Readonly<Record<string, string>> = {
   "Vernal Equinox": "🌸",
   "Winter Solstice": "☃️",
   // Ingresses, with the symbols their events carry
-  Ingress: "→",
-  Peak: "⛰",
+  Half: "⛰",
+  Transit: "→",
   // The twilights, with the symbols their events carry
   "Astronomical Dawn": "🌠",
   "Astronomical Dusk": "🌌",

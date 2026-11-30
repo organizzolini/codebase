@@ -106,7 +106,7 @@ describe(CalendarAllDay, () => {
     renderAllDay("grouped", onModeChange);
 
     const control = screen.getByRole("button", {
-      name: "All day: grouped. Show every event.",
+      name: "All day: grouped. Expand to show every event.",
     });
 
     expect(control.getAttribute("aria-expanded")).toBe("true");
@@ -116,13 +116,79 @@ describe(CalendarAllDay, () => {
     expect(onModeChange).toHaveBeenCalledWith("expanded");
   });
 
+  it("names what the next click does, in its word and its label", () => {
+    const words: [AllDayMode, string][] = [
+      ["contracted", "Group"],
+      ["grouped", "Expand"],
+      ["expanded", "Collapse"],
+    ];
+
+    for (const [mode, word] of words) {
+      const { unmount } = render(
+        <CalendarAllDay
+          days={[DAY]}
+          groupColors={undefined}
+          grouping={[{ field: "tag:*", tags: ["a"] }]}
+          mode={mode}
+          onModeChange={() => {}}
+          segments={SEGMENTS}
+          timeZone="UTC"
+        />,
+      );
+
+      expect(screen.getByTestId("calendar-all-day-control").textContent).toBe(
+        word,
+      );
+
+      unmount();
+    }
+  });
+
+  it("opens the group of a slim row's chip that is clicked, and asks for the grouped row", () => {
+    const onModeChange = vi.fn<(mode: AllDayMode) => void>();
+    const view = render(
+      <CalendarAllDay
+        days={[DAY]}
+        groupColors={undefined}
+        grouping={[{ field: "tag:*", tags: ["a"] }]}
+        mode="contracted"
+        onModeChange={onModeChange}
+        segments={SEGMENTS}
+        timeZone="UTC"
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
+
+    expect(onModeChange).toHaveBeenCalledWith("grouped");
+
+    view.rerender(
+      <CalendarAllDay
+        days={[DAY]}
+        groupColors={undefined}
+        grouping={[{ field: "tag:*", tags: ["a"] }]}
+        mode="grouped"
+        onModeChange={onModeChange}
+        segments={SEGMENTS}
+        timeZone="UTC"
+      />,
+    );
+
+    expect(
+      screen
+        .getByRole("button", { name: "Aspect, 1 events" })
+        .getAttribute("aria-expanded"),
+    ).toBe("true");
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
+  });
+
   it("says a contracted row is not open", () => {
     renderAllDay("contracted");
 
     expect(
       screen
         .getByRole("button", {
-          name: "All day: one row of counts. Show grouped.",
+          name: "All day: one row of counts. Group to show grouped.",
         })
         .getAttribute("aria-expanded"),
     ).toBe("false");

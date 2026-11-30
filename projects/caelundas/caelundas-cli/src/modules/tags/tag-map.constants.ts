@@ -150,7 +150,8 @@ export const SHARED_TAG_MAP: TagMap = {
     ]),
   ),
   ...mapEach(Object.values(DECAN_TAG_BY_DECAN), (name) => [
-    TAG_ROOT.ingress,
+    TAG_ROOT.sign,
+    "Transit",
     "Decan",
     name,
   ]),
@@ -158,7 +159,7 @@ export const SHARED_TAG_MAP: TagMap = {
     Object.entries(HALF_NAME_BY_RAW_TAG).map(
       ([rawTag, name]): [string, readonly TagPath[]] => [
         rawTag,
-        one([TAG_ROOT.ingress, "Peak", name]),
+        one([TAG_ROOT.sign, "Transit", "Half", name]),
       ],
     ),
   ),

@@ -1,4 +1,4 @@
-[Aspect](#aspect) · [Yearly](#yearly) · [Planetary](#planetary) · [Sign](#sign) · [Daily](#daily-eclipse) · [Eclipse](#daily-eclipse) · [Body](#body-ingress) · [Ingress](#body-ingress) · [Temporality](#temporality-lunary) · [Lunary](#temporality-lunary)
+[Aspect](#aspect) · [Yearly](#yearly) · [Planetary](#planetary) · [Sign](#sign) · [Daily](#daily-eclipse) · [Eclipse](#daily-eclipse) · [Body](#body) · [Temporality](#temporality-lunar) · [Lunar](#temporality-lunar)
 
 ## Aspect
 
@@ -203,6 +203,14 @@ Planetary [orbit] — The planets' own cycles.
 
 ```text
 Sign [star] — The signs and what they imply.
+├── Transit [log-in] — A body moving through a sign, a decan, or a half, as an instant or a span.
+│   ├── Decan [layers] — The ten-degree third of a sign a body is in.
+│   │   ├── First Decan [layers] — The first ten degrees of a sign.
+│   │   ├── Second Decan [layers] — The middle ten degrees of a sign.
+│   │   └── Third Decan [layers] — The last ten degrees of a sign.
+│   └── Half [split] — Which half of a sign, before or after its peak at 15°, a body is in.
+│       ├── First Half [split] — The first fifteen degrees of a sign.
+│       └── Second Half [split] — The last fifteen degrees of a sign.
 ├── Zodiac [stars] — The twelve signs of the zodiac, in order.
 │   ├── Aries [stars] — The sign of the Ram, a cardinal fire sign. (also under Positive, Cardinal, Fire)
 │   ├── Taurus [stars] — The sign of the Bull, a fixed earth sign. (also under Earth, Negative, Fixed)
@@ -280,7 +288,7 @@ Eclipse [eclipse] — Solar and lunar eclipses.
     └── Ending [circle-stop] — The eclipse ends.
 ```
 
-## Body, Ingress
+## Body
 
 ```text
 Body [globe] — The bodies an event involves, grouped by class.
@@ -312,18 +320,9 @@ Body [globe] — The bodies an event involves, grouped by class.
     ├── Lilith [map-pin] — The Moon's far point, the black moon.
     ├── North Lunar Node [map-pin] — Where the Moon crosses the ecliptic heading north.
     └── Lunar Apogee [map-pin] — The point where the Moon is farthest from the Earth.
-Ingress [log-in] — A body entering a sign and staying in it, whole or by a decan or half of it.
-├── Sign [log-in] — A body entering a sign, or staying in it.
-├── Decan [layers] — The ten-degree third of a sign a body is in.
-│   ├── First Decan [layers] — The first ten degrees of a sign.
-│   ├── Second Decan [layers] — The middle ten degrees of a sign.
-│   └── Third Decan [layers] — The last ten degrees of a sign.
-└── Peak [split] — Which side of a sign's peak, at 15°, a body is on.
-    ├── First Half [split] — The first fifteen degrees of a sign.
-    └── Second Half [split] — The last fifteen degrees of a sign.
 ```
 
-## Temporality, Lunary
+## Temporality, Lunar
 
 ```text
 Temporality [timer] — Whether an event is an instant or progresses over time.
@@ -338,7 +337,7 @@ Temporality [timer] — Whether an event is an instant or progresses over time.
     ├── Years [calendar] — A year of 365 days to under ten years.
     ├── Decades [history] — Ten years to under a hundred.
     └── Centuries [landmark] — A hundred years or more.
-Lunary [moon] — The Moon's month and orbit.
+Lunar [moon] — The Moon's month and orbit.
 ├── Phase [moon-star] — The Moon's phases through the month.
 │   ├── New [circle-dot] — The Moon is between the Earth and the Sun, dark.
 │   ├── Waxing Crescent [moon-star] — A thin crescent, growing from new.

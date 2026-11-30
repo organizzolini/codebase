@@ -134,7 +134,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **longitude**: Angle in degrees placing a body along the ecliptic, and the observer east-west coordinate set by LONGITUDE.
 - **luminary**:
 - **lunar**: Relating to the Moon, covering its phases, nodes, apogee and perigee, daily rise and set, and eclipse events.
-- **lunary**: Root tag holding the Moon's phases and apsides, named like Planetary and Yearly.
 - **mag**: Column of the night-sky star catalog holding a star's brightness on the astronomical magnitude scale.
 - **magnitude**: Brightness of a body on the astronomical scale, estimated by the phenomena service and listed in the night-sky star catalog.
 - **malefic**:

@@ -52,7 +52,6 @@ export interface FilterTags {
   readonly harmonic2: Tag;
   readonly harmonic6: Tag;
   readonly harmonic12: Tag;
-  readonly ingress: Tag;
   readonly luminary: Tag;
   readonly luminaryMoon: Tag;
   readonly major: Tag;
@@ -61,6 +60,7 @@ export interface FilterTags {
   readonly planetary: Tag;
   readonly sign: Tag;
   readonly simple: Tag;
+  readonly transit: Tag;
 }
 
 /** The body of a GraphQL response: data, errors, or both. */
@@ -190,23 +190,21 @@ export async function seedFilterTags(
   const major = await tags.save(
     tags.create({ name: "Major", parent: simple, slug: "major" }),
   );
-  const ingress = await tags.save(
-    tags.create({ name: "Ingress", slug: "ingress" }),
-  );
-  const sign = await tags.save(
-    tags.create({ name: "Sign", parent: ingress, slug: "sign" }),
+  const sign = await tags.save(tags.create({ name: "Sign", slug: "sign" }));
+  const transit = await tags.save(
+    tags.create({ name: "Transit", parent: sign, slug: "transit" }),
   );
   const decan = await tags.save(
-    tags.create({ name: "Decan", parent: ingress, slug: "decan" }),
+    tags.create({ name: "Decan", parent: transit, slug: "decan" }),
   );
   const firstDecan = await tags.save(
     tags.create({ name: "First Decan", parent: decan, slug: "first-decan" }),
   );
-  const peak = await tags.save(
-    tags.create({ name: "Peak", parent: ingress, slug: "peak" }),
+  const half = await tags.save(
+    tags.create({ name: "Half", parent: transit, slug: "half" }),
   );
   const firstHalf = await tags.save(
-    tags.create({ name: "First Half", parent: peak, slug: "first-half" }),
+    tags.create({ name: "First Half", parent: half, slug: "first-half" }),
   );
   const planetary = await tags.save(
     tags.create({ name: "Planetary", slug: "planetary" }),
@@ -228,7 +226,7 @@ export async function seedFilterTags(
   );
   const given: [string, Tag[]][] = [
     ["Moon Conjunct Mars", [major, moon, luminaryMoon, harmonic2]],
-    ["Sun Enters Aries", [sign, harmonic12]],
+    ["Sun Enters Aries", [transit, harmonic12]],
     ["Mars Retrograde", [direction]],
     ["Equinox Watch", [harmonic6]],
   ];
@@ -260,7 +258,6 @@ export async function seedFilterTags(
     harmonic2,
     harmonic6,
     harmonic12,
-    ingress,
     luminary,
     luminaryMoon,
     major,
@@ -269,6 +266,7 @@ export async function seedFilterTags(
     planetary,
     sign,
     simple,
+    transit,
   };
 }
 

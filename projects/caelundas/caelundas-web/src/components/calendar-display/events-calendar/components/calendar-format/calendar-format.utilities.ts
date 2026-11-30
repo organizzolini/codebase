@@ -65,6 +65,20 @@ export function formatDuration(minutes: number): string {
 }
 
 /**
+ * Writes the times an event runs between, such as "10:20 AM – 11:05 AM"; an instant is its time alone.
+ */
+export function formatEventRange(
+  event: Readonly<{ end: Date; start: Date }>,
+  timeZone: string,
+): string {
+  const start = formatEventTime(event.start, timeZone);
+
+  return event.end.getTime() === event.start.getTime()
+    ? start
+    : `${start} – ${formatEventTime(event.end, timeZone)}`;
+}
+
+/**
  * Writes the day and time an event begins and ends in a zone, such as
  * "Mar 4, 2:03 AM – Mar 5, 7:40 AM".
  */

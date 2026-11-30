@@ -26,7 +26,7 @@ function generatedPaths(): string[][] {
     }
   }
 
-  add(["Ingress", "Sign"]);
+  add(["Sign", "Transit"]);
 
   for (const dignity of [
     "Detriment",
@@ -80,7 +80,7 @@ describe("tag metadata", () => {
 
     it("keeps a header out of Filter, and its values in, unless a preset names it", () => {
       for (const path of [
-        ["Ingress", "Peak"],
+        ["Sign", "Transit", "Half"],
         ["Yearly", "Season"],
         ["Aspect", "Simple", "Minor"],
       ]) {
@@ -137,12 +137,13 @@ describe("tag metadata", () => {
         ["Daily", "Twilight"],
         ["Eclipse", "Lunar"],
         ["Eclipse", "Solar"],
-        ["Lunary", "Apsides"],
-        ["Lunary", "Phase"],
+        ["Lunar", "Apsides"],
+        ["Lunar", "Phase"],
         ["Planetary", "Direction"],
         ["Planetary", "Synodic"],
         ["Planetary", "Synodic Stage"],
-        ["Ingress", "Sign"],
+        ["Temporality", "Progressive"],
+        ["Sign", "Transit"],
         ["Yearly", "Quarters"],
         ["Yearly", "Eighths"],
         ["Yearly", "Hexadecan"],

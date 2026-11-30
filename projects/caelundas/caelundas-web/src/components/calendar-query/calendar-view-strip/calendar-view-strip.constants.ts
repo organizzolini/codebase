@@ -37,14 +37,14 @@ export const VIEWS: readonly ViewDefinition[] = [
     filter: [
       {
         except: [
-          "Decan / First Decan",
-          "Decan / Second Decan",
-          "Decan / Third Decan",
-          "Peak / First Half",
-          "Peak / Second Half",
+          "Transit / Decan / First Decan",
+          "Transit / Decan / Second Decan",
+          "Transit / Decan / Third Decan",
+          "Transit / Half / First Half",
+          "Transit / Half / Second Half",
         ],
-        paths: ["Sign"],
-        root: "Ingress",
+        paths: ["Transit"],
+        root: "Sign",
       },
     ],
     group: [{ paths: SIGNS, root: "Sign" }, { root: "Body" }],
@@ -84,12 +84,12 @@ export const VIEWS: readonly ViewDefinition[] = [
   },
   {
     description: "The eight phases of the Moon, new to waning crescent.",
-    filter: [{ paths: ["Phase"], root: "Lunary" }],
-    group: [{ path: "Phase", root: "Lunary" }],
+    filter: [{ paths: ["Phase"], root: "Lunar" }],
+    group: [{ path: "Phase", root: "Lunar" }],
     icon: "moon",
     id: "lunar-phases",
     name: "Lunar Phases",
-    sort: [{ path: "Phase", root: "Lunary" }],
+    sort: [{ path: "Phase", root: "Lunar" }],
   },
   {
     description:

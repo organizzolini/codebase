@@ -12,7 +12,7 @@ import type { ViewSelection } from "./calendar-view-strip.types";
 const FACETS = [
   {
     id: "lunar",
-    name: "Lunary",
+    name: "Lunar",
     values: [
       {
         count: 4,

@@ -623,13 +623,13 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
               {
                 negated: false,
                 operator: "is_any_of",
-                path: [`tag:${tags.ingress.id}`],
-                values: [tags.sign.id],
+                path: [`tag:${tags.sign.id}`],
+                values: [tags.transit.id],
               },
               {
                 negated: false,
                 operator: "is_none_of",
-                path: [`tag:${tags.ingress.id}`],
+                path: [`tag:${tags.sign.id}`],
                 values: [tags.firstDecan.id, tags.firstHalf.id],
               },
               notTheMoon,

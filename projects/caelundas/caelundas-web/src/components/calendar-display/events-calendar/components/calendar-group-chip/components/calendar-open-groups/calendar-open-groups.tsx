@@ -33,9 +33,17 @@ export interface CalendarOpenGroupsProperties {
   grouping?: EventGrouping | undefined;
   groups: readonly CalendarEventGroup[];
   /**
+   * The id of a group that starts open, though the rest start closed.
+   */
+  initialOpen?: string | undefined;
+  /**
    * The grouping level these groups are of; the first when absent.
    */
   level?: number;
+  /**
+   * Whether each listed event shows its start and end; its start alone when absent.
+   */
+  showRange?: boolean;
   /**
    * Whether each listed event starts with its time; it does when absent.
    */
@@ -58,7 +66,9 @@ export function CalendarOpenGroups(
     groupColors,
     grouping,
     groups,
+    initialOpen,
     level = 0,
+    showRange = false,
     showTime = true,
     timeZone,
   } = properties;
@@ -66,7 +76,7 @@ export function CalendarOpenGroups(
   // 🪝 Hooks
   const sort = use(CalendarGroupSortContext);
   const [toggled, setToggled] = useState<ReadonlySet<string>>(
-    () => new Set<string>(),
+    () => new Set<string>(initialOpen === undefined ? [] : [initialOpen]),
   );
 
   // 🏗 Setup
@@ -106,6 +116,7 @@ export function CalendarOpenGroups(
           key={group.id}
           group={group}
           isOpen={isOpen}
+          nested={level > 0}
           onToggle={() => {
             setToggled((previous) => toggleOpen(previous, group.id));
           }}
@@ -118,6 +129,7 @@ export function CalendarOpenGroups(
               grouping={grouping}
               groups={nested.groups}
               level={nested.level}
+              showRange={showRange}
               showTime={showTime}
               timeZone={timeZone}
             />
@@ -127,6 +139,7 @@ export function CalendarOpenGroups(
               className="mt-0"
               day={day}
               events={group.events}
+              showRange={showRange}
               showTime={showTime}
               timeZone={timeZone}
             />

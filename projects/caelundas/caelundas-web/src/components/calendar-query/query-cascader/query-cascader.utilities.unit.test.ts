@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  findAncestorValues,
   findCascaderItem,
   findFullBranches,
   keepHiddenValues,
@@ -180,6 +181,19 @@ describe("query-cascader utilities", () => {
 
     it("leaves the rows boxes otherwise", () => {
       expect(toRows(TREE, undefined)).toStrictEqual(TREE);
+    });
+  });
+
+  describe(findAncestorValues, () => {
+    it("lists the branches above a picked row, outermost first", () => {
+      expect(findAncestorValues(TREE, ["quintile"])).toStrictEqual([
+        "field|tag",
+        "harmonic-5",
+      ]);
+    });
+
+    it("lists none when nothing is picked", () => {
+      expect(findAncestorValues(TREE, [])).toStrictEqual([]);
     });
   });
 });

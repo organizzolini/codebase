@@ -1,4 +1,4 @@
-import { use, useMemo } from "react";
+import { use, useMemo, useState } from "react";
 
 import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
 import { CalendarOpenGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
@@ -54,6 +54,8 @@ export function CalendarAllDay(
 
   // 🪝 Hooks
   const { ranks, roots, sorts } = use(CalendarGroupSortContext);
+  // The group a slim row's chip was clicked for, which the grouped row opens.
+  const [pending, setPending] = useState<string | undefined>();
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
     const built: {
@@ -99,7 +101,10 @@ export function CalendarAllDay(
       <CalendarAllDayControl
         className="text-muted-foreground flex w-(--ec-gutter-width,4.5rem) shrink-0 justify-end overflow-hidden border-e px-1 pt-1.5"
         mode={mode}
-        onModeChange={onModeChange}
+        onModeChange={(next) => {
+          setPending(undefined);
+          onModeChange(next);
+        }}
       />
       <div
         className={`grid min-w-0 flex-1 overflow-y-auto ${isContracted ? "" : ALL_DAY_MAX_HEIGHT}`}
@@ -122,6 +127,10 @@ export function CalendarAllDay(
                     color={group.color}
                     count={group.events.length}
                     group={group}
+                    onToggle={() => {
+                      setPending(group.id);
+                      onModeChange("grouped");
+                    }}
                     dense
                   />
                 ))}
@@ -134,6 +143,7 @@ export function CalendarAllDay(
                 groupColors={groupColors}
                 grouping={grouping}
                 groups={column.groups}
+                initialOpen={pending}
                 showTime={false}
                 timeZone={timeZone}
               />

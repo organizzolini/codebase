@@ -163,6 +163,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **refetch**:
 - **retrograde**: Apparent backward motion of a planet, a station event with its own icon in the glyph set.
 - **rise**: A planet stage relative to the Sun, such as rising or setting, in the planetary phase filter.
+- **room**:
 - **sagittarius**:
 - **samhain**: Seasonal festival event at a cross-quarter day, mapped to its own PNG icon in the glyph set.
 - **saturn**: Ringed planet whose glyph and aspect events, such as Mars squares, appear across the calendar.
@@ -189,6 +190,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sun**: Central body of the solar system, whose glyph and events label Sun-relative stages and twilight.
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **temporality**: Derived filter field classing an event as Instant or Duration, from whether its start equals its end.
+- **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Body Signs view filters by.
 - **trapeze**: Four-body aspect pattern that no code in this project uses, so only this glossary names it.
 - **tridecile**: The 108-degree aspect, mapped to its own PNG icon in the glyph set.
 - **trine**: The 120-degree aspect, a harmonic-three pattern, shown in event names with a triangle glyph.

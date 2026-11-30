@@ -2,6 +2,7 @@ import { useCallback, useMemo, useState } from "react";
 
 import { toCalendarEvents } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/calendar-grid.utilities";
 import { addEdgeBlocks } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-edges/calendar-edges.utilities";
+import { getOpenBlockMinutes } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-group-block/calendar-group-block.utilities";
 import { createGroupOf } from "../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { getViewWindows } from "../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 
@@ -22,7 +23,7 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Marks where long events start and end, merges events of a group that run together, and holds open clusters.
+ * Marks where long events start and end, merges a group's events that run together into one block, and holds open blocks, grown to fit their cards.
  */
 export function useCalendarClusters(
   properties: Readonly<UseCalendarClustersProperties>,
@@ -76,15 +77,27 @@ export function useCalendarClusters(
   }, [anchor, compact, events, groupColors, groupOf, timeZone, view]);
 
   // 🏗 Setup
+  // An open block grows downward to make room for its cards, never past its day.
   const shown = useMemo(() => {
+    const room = view === "day" ? "day" : "week";
     const open: CalendarEventRecord[] = [];
 
-    for (const id of expanded) {
-      open.push(...(clustered.members.get(id) ?? []));
+    for (const event of clustered.events) {
+      const count = expanded.has(event.id)
+        ? (clustered.members.get(event.id)?.length ?? 0)
+        : 0;
+      const needed =
+        event.start.getTime() + getOpenBlockMinutes(count, room) * 60_000;
+
+      open.push(
+        count > 0 && needed > event.end.getTime()
+          ? { ...event, end: new Date(needed) }
+          : event,
+      );
     }
 
-    return [...clustered.events, ...open];
-  }, [clustered, expanded]);
+    return open;
+  }, [clustered, expanded, view]);
   // The month is drawn by the app, so the event calendar is handed none for it.
   const calendarEvents = useMemo(
     () =>

@@ -48,17 +48,20 @@ export function useCalendarGridRenderers(
       return event.data === undefined
         ? event.title
         : createElement(CalendarGridEvent, {
-            count: clustered.members.get(eventId)?.length ?? 0,
             description: describeEvent(
               clustered.origins.get(eventId) ?? event.data,
             ),
             eventId,
             expanded: clustered.expanded.has(eventId),
             group: clustered.groups.get(eventId),
+            groupColors,
+            grouping,
+            members: clustered.members.get(eventId),
             record: event.data,
+            timeZone,
           });
     },
-    [clustered],
+    [clustered, groupColors, grouping, timeZone],
   );
   // A busy day's "+N more" lists the whole day, as a windowed list, out of
   // every event loaded rather than only the ones its cell left out.

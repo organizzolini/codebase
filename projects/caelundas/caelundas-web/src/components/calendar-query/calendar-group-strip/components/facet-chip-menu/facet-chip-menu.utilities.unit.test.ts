@@ -29,6 +29,15 @@ describe(createFacetMenu, () => {
     expect(menu.defaultExpanded).toStrictEqual(["body"]);
   });
 
+  it("opens the branches above the picked row", () => {
+    const menu = createFacetMenu(ITEMS, {
+      onPick: () => {},
+      value: ["planet"],
+    });
+
+    expect(menu.defaultExpanded).toStrictEqual(["body"]);
+  });
+
   it("hands on the row newly picked", () => {
     const onPick = vi.fn<(picked: string) => void>();
     const menu = createFacetMenu(ITEMS, { onPick, value: ["sign"] });

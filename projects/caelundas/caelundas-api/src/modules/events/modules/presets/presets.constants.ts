@@ -32,7 +32,7 @@ const LONG_CYCLES: PresetGroup = {
     {
       operator: TAG_OPERATORS.isAnyOf,
       paths: ["Phase", "Apsides"],
-      root: "Lunary",
+      root: "Lunar",
     },
     {
       operator: TAG_OPERATORS.isAnyOf,
@@ -49,19 +49,19 @@ const MAJOR_ASPECTS: PresetRule = {
   root: "Aspect",
 };
 
-/** A planet's whole stay in a sign: no decan, no half. */
+/** A planet's whole stay in a sign: Transit, less the decan and half stays beneath it. */
 const SIGN_STAYS: readonly PresetRule[] = [
-  { operator: TAG_OPERATORS.isAnyOf, paths: ["Sign"], root: "Ingress" },
+  { operator: TAG_OPERATORS.isAnyOf, paths: ["Transit"], root: "Sign" },
   {
     operator: TAG_OPERATORS.isNoneOf,
     paths: [
-      "Decan / First Decan",
-      "Decan / Second Decan",
-      "Decan / Third Decan",
-      "Peak / First Half",
-      "Peak / Second Half",
+      "Transit / Decan / First Decan",
+      "Transit / Decan / Second Decan",
+      "Transit / Decan / Third Decan",
+      "Transit / Half / First Half",
+      "Transit / Half / Second Half",
     ],
-    root: "Ingress",
+    root: "Sign",
   },
 ];
 
@@ -139,8 +139,8 @@ export const PRESETS: readonly Preset[] = [
       rules: [
         {
           operator: TAG_OPERATORS.isAnyOf,
-          paths: ["Sign"],
-          root: "Ingress",
+          paths: ["Transit"],
+          root: "Sign",
         },
       ],
     },

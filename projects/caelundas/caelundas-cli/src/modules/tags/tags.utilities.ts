@@ -158,14 +158,20 @@ function findRawTag(
 }
 
 /**
- * Every ingress and stay sits under Sign, beside any decan or half it names; a traditional planet's also carries dignity.
+ * An ingress or stay sits under Sign / Transit: directly when it is of the whole sign, or under its decan or half when its raw tags carry one. A traditional planet's also carries dignity.
  */
 function ingressPaths(rawTags: ReadonlySet<string>): TagPath[] {
   if (!rawTags.has("Ingress")) {
     return [];
   }
 
-  return [[TAG_ROOT.ingress, "Sign"], ...dignityPaths(rawTags)];
+  const slice = (["Decan", "Peak"] as const).find((tag) => rawTags.has(tag));
+  const transit: TagPath =
+    slice === undefined
+      ? [TAG_ROOT.sign, "Transit"]
+      : [TAG_ROOT.sign, "Transit", slice === "Peak" ? "Half" : slice];
+
+  return [transit, ...dignityPaths(rawTags)];
 }
 
 /** Whether an event is a single moment rather than a span. */

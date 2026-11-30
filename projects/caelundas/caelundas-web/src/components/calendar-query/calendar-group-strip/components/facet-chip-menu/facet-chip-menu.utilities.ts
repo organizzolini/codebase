@@ -1,3 +1,5 @@
+import { findAncestorValues } from "../../../query-cascader/query-cascader.utilities";
+
 import type { FacetMenu } from "./facet-chip-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -18,7 +20,13 @@ export function createFacetMenu(
   }>,
 ): FacetMenu {
   return {
-    defaultExpanded: context.defaultExpanded,
+    // The branches above the picked row open too, so what is picked shows.
+    defaultExpanded: [
+      ...new Set([
+        ...(context.defaultExpanded ?? []),
+        ...findAncestorValues(items, context.value),
+      ]),
+    ],
     items,
     onValueChange: (next) => {
       // The list hands back every value it was given along with the new one.

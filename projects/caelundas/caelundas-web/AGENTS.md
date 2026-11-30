@@ -230,8 +230,18 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   and open in place; the Sort strip's sorts order the groups and the events in
   them (`sortCalendarGroups`, no metric sorts). The week and day's all-day row
   has three states, kept in the `ad` link parameter (`c` one slim row of counts,
-  `e` every event, none the groups), which a reload ignores. A cluster in the
-  hour grid is a group chip that opens in place.
+  `e` every event, none the groups), which a reload ignores. The control names
+  what its next click does (Group, Expand, Collapse), and a slim row's chip,
+  clicked, opens its group and moves the row to the grouped state. Nested
+  subgroup cards are outlined in their group's color. Each group is colored by
+  its own tag in the scheme (`createColorScheme`; a level under a `parent` gives
+  each child of that tag a palette color), nothing when `colors=false`.
+- The hour grid groups the same way: events of one group that overlap, or start
+  within a few minutes of the region's first (`clusterEvents`), are one block
+  from the earliest start to the latest end, labeled with the group chip. Open
+  in place, the block grows downward to fit a card for each event with its start
+  and end, or the nested subgroup cards (`CalendarGroupBlock`); closed is the
+  default.
 - A long event also draws, in the hour grid, a block from its start to midnight
   on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`); the days between show it in the all-day row alone. The
@@ -316,6 +326,14 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   the tree being edited, so an edit shows before the link catches up, and
   writes it to the link only when the compiled query changes: an unfinished
   rule does not reload the calendar. The facets are read per window and filter.
+- A filter chip's left button (its field name) opens the list of every offered
+  field, tag roots under a Tag row, with round radios and the rule's field
+  picked (`FilterFieldChip`, drawn through the builder's `renderChip`, as the
+  vendored chip's field segment is display only). Picking one switches the
+  rule to that field with its default operator and no values; a rule already on
+  that field moves to this spot with its own operator and values and is removed
+  from its old one (`moveRuleField`). The date range's name stays plain, and no
+  other rule can take its field.
 - Presets are named sets of filters, applied in one step from the menu
   beside the Filters button (`presets.ts`). They are written
   by tag names, such as `Type` and `Aspect / Simple Aspect / Major Aspect`,

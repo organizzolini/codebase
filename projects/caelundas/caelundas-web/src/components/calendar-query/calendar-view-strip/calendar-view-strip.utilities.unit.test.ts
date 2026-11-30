@@ -27,7 +27,7 @@ const FACETS = [
   },
   {
     id: "lunar",
-    name: "Lunary",
+    name: "Lunar",
     values: [
       {
         count: 4,
@@ -121,26 +121,19 @@ describe("calendar-view-strip utilities", () => {
               path: "Zodiac / Aries",
             },
             { count: 1, depth: 1, id: "fire", name: "Fire", path: "Fire" },
-          ],
-        },
-        {
-          id: "ingress",
-          name: "Ingress",
-          values: [
-            { count: 1, depth: 1, id: "sign", name: "Sign", path: "Sign" },
             {
               count: 1,
               depth: 1,
-              id: "decan",
-              name: "Decan",
-              path: "Decan",
+              id: "transit",
+              name: "Transit",
+              path: "Transit",
             },
             {
               count: 1,
-              depth: 2,
+              depth: 3,
               id: "first-decan",
               name: "First Decan",
-              path: "Decan / First Decan",
+              path: "Transit / Decan / First Decan",
             },
           ],
         },
@@ -155,10 +148,10 @@ describe("calendar-view-strip utilities", () => {
       expect(signs?.id).toBe("body-signs");
       expect(signs?.filter).toMatchObject({
         rules: [
-          { operator: "is_any_of", path: ["tag:ingress"], value: ["sign"] },
+          { operator: "is_any_of", path: ["tag:zodiac"], value: ["transit"] },
           {
             operator: "is_none_of",
-            path: ["tag:ingress"],
+            path: ["tag:zodiac"],
             value: ["first-decan"],
           },
         ],

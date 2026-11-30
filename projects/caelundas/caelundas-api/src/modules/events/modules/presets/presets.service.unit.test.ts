@@ -43,10 +43,10 @@ const FACETS = [
   facet("aspect", "Aspect", ["Simple / Major"]),
   facet("body", "Body", ["Luminary / Moon", "Luminary / Sun"]),
   facet("planetary", "Planetary", ["Direction"]),
-  facet("ingress", "Ingress", [
-    "Sign",
-    "Decan / First Decan",
-    "Peak / First Half",
+  facet("sign", "Sign", [
+    "Transit",
+    "Transit / Decan / First Decan",
+    "Transit / Half / First Half",
   ]),
 ];
 
@@ -80,15 +80,15 @@ describe(PresetsService, () => {
             rules: [
               {
                 operator: "is_any_of",
-                path: ["tag:ingress"],
-                values: ["ingress:Sign"],
+                path: ["tag:sign"],
+                values: ["sign:Transit"],
               },
               {
                 operator: "is_none_of",
-                path: ["tag:ingress"],
+                path: ["tag:sign"],
                 values: [
-                  "ingress:Decan / First Decan",
-                  "ingress:Peak / First Half",
+                  "sign:Transit / Decan / First Decan",
+                  "sign:Transit / Half / First Half",
                 ],
               },
               { path: ["tag:body"] },

@@ -1,3 +1,5 @@
+import { ChevronsDown, ChevronsUp, Layers } from "lucide-react";
+
 // ♟️ Constants
 
 /**
@@ -26,6 +28,26 @@ export const ALL_DAY_LABELS: Readonly<
   expanded: "every event",
   grouped: "grouped",
 };
+
+/**
+ * What the control says its next click does, by the state it is in: Group from the slim row, Expand from the groups, Collapse from every event.
+ */
+export const ALL_DAY_ACTIONS: Readonly<
+  Record<(typeof ALL_DAY_MODES)[number], string>
+> = {
+  contracted: "Group",
+  expanded: "Collapse",
+  grouped: "Expand",
+};
+
+/**
+ * The icon of what the next click does, by the state the row is in.
+ */
+export const ALL_DAY_ACTION_ICONS = {
+  contracted: Layers,
+  expanded: ChevronsUp,
+  grouped: ChevronsDown,
+} as const;
 
 /**
  * The tallest the row grows before it scrolls.

@@ -6,6 +6,33 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
+ * The values of the branches above each picked row, outermost first, so a tree can open to what is picked.
+ */
+export function findAncestorValues(
+  items: readonly CascaderNode[],
+  picked: readonly string[],
+): string[] {
+  const ancestors: string[] = [];
+  const pending: { node: CascaderNode; path: readonly string[] }[] = [...items]
+    .toReversed()
+    .map((node) => ({ node, path: [] }));
+
+  for (let entry = pending.pop(); entry !== undefined; entry = pending.pop()) {
+    if (picked.includes(entry.node.value)) {
+      ancestors.push(...entry.path);
+    }
+
+    const path = [...entry.path, entry.node.value];
+
+    for (const child of (entry.node.children ?? []).toReversed()) {
+      pending.push({ node: child, path });
+    }
+  }
+
+  return [...new Set(ancestors)];
+}
+
+/**
  * The row of a value, searched through every branch, or nothing.
  */
 export function findCascaderItem(

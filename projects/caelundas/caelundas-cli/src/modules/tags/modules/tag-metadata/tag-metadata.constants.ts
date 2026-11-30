@@ -94,30 +94,17 @@ export const TAG_METADATA: Readonly<
     "Where an eclipse is: beginning, maximum or ending.",
   ],
   "Eclipse / Solar": ["sun", "The Moon covers the Sun."],
-  Ingress: [
-    "log-in",
-    "A body entering a sign and staying in it, whole or by a decan or half of it.",
-  ],
-  "Ingress / Decan": ["layers", "The ten-degree third of a sign a body is in."],
-  "Ingress / Peak": [
-    "split",
-    "Which side of a sign's peak, at 15°, a body is on.",
-  ],
-  "Ingress / Sign": ["log-in", "A body entering a sign, or staying in it."],
-  Lunary: ["moon", "The Moon's month and orbit."],
-  "Lunary / Apsides": [
+  Lunar: ["moon", "The Moon's month and orbit."],
+  "Lunar / Apsides": [
     "orbit",
     "The Moon's nearest and farthest points from the Earth.",
   ],
-  "Lunary / Apsides / Apogee": [
+  "Lunar / Apsides / Apogee": [
     "arrow-up",
     "The Moon is farthest from the Earth.",
   ],
-  "Lunary / Apsides / Perigee": [
-    "arrow-down",
-    "The Moon is nearest the Earth.",
-  ],
-  "Lunary / Phase": ["moon-star", "The Moon's phases through the month."],
+  "Lunar / Apsides / Perigee": ["arrow-down", "The Moon is nearest the Earth."],
+  "Lunar / Phase": ["moon-star", "The Moon's phases through the month."],
   Planetary: ["orbit", "The planets' own cycles."],
   "Planetary / Direction": [
     "compass",
@@ -156,6 +143,18 @@ export const TAG_METADATA: Readonly<
   "Sign / Polarity": [
     "contrast",
     "The polarity of a sign: positive or negative.",
+  ],
+  "Sign / Transit": [
+    "log-in",
+    "A body moving through a sign, a decan, or a half, as an instant or a span.",
+  ],
+  "Sign / Transit / Decan": [
+    "layers",
+    "The ten-degree third of a sign a body is in.",
+  ],
+  "Sign / Transit / Half": [
+    "split",
+    "Which half of a sign, before or after its peak at 15°, a body is in.",
   ],
   "Sign / Zodiac": ["stars", "The twelve signs of the zodiac, in order."],
   Temporality: [
