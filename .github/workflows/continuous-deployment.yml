@@ -316,6 +316,29 @@ jobs:
           pnpm exec nx run-many --target=coinagerie-check \
             --configuration=write
 
+      # Pushes each image whose version is not in the registry yet, tagged with its
+      # own project's version. It comes before the tags are written, so no release
+      # commit names an image that does not exist.
+      - name: 🐳 Push Images
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.target.id == 'push-releases' &&
+          env.RELEASE_SUPERSEDED != 'true'
+        run: |
+          pnpm exec nx run-many --target=docker --configuration=push \
+            --parallel=1 --nxBail
+
+      # Writes each project's version into its own Helm values, uncommitted, for the
+      # codebase release commit or the leftover commit of 🔖 Tag Packages.
+      - name: 🏷️ Tag Images
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.target.id == 'push-releases' &&
+          env.RELEASE_SUPERSEDED != 'true'
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts tag-images
+
       # semantic-release versions and tags the codebase itself, and creates the
       # `v*` release the README badge shows, never an ic-suite package. Its one
       # `chore(release): 🔖 tag codebase` commit also carries the package
