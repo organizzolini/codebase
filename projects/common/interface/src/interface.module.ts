@@ -5,7 +5,9 @@ import { DiscoveryModule } from "@nestjs/core";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./interface.constants";
+import { GraphqlClientModule } from "./modules/graphql-client/graphql-client.module";
 import { GraphqlSchemaModule } from "./modules/graphql-schema/graphql-schema.module";
+import { GraphqlServerModule } from "./modules/graphql-server/graphql-server.module";
 
 /**
  * Root NestJS application module.
@@ -19,7 +21,9 @@ import { GraphqlSchemaModule } from "./modules/graphql-schema/graphql-schema.mod
         environmentSchema.parse(config),
     }),
     DiscoveryModule,
+    GraphqlClientModule,
     GraphqlSchemaModule,
+    GraphqlServerModule,
     LoggerModule,
   ],
 })

@@ -30,16 +30,17 @@ imports an application.
 ```text
 src/
   index.ts                          # Public API, the server module only
-  lib/
+  modules/
     graphql-server/
       graphql-server.entities.ts    # PageInfo
       graphql-server.types.ts       # Connection, Edge, GraphQLObjectOf, GraphQLFields
       graphql-server.utilities.ts   # Paginated, cursors, mapRelation* helpers
+      graphql-server.service.ts     # The cursor and connection helpers, injectable
     graphql-client/
       graphql-client.constants.ts   # Scalar map and generated paths
       graphql-client.types.ts       # GraphqlCodegenOptions
       graphql-client.utilities.ts   # createGraphqlCodegenConfig, the @codebase/interface/client entry
-  modules/
+      graphql-client.service.ts     # The codegen configuration, injectable
     graphql-schema/
       graphql-schema.command.ts     # Writes or checks an API's schema file
       graphql-schema.service.ts     # Finds resolvers and options, prints the schema
@@ -67,9 +68,10 @@ testing package to host owner-specific helpers.
 ### Code Generation
 
 A web client's `codegen.ts` calls `createGraphqlCodegenConfig` from
-`@codebase/interface/client` and passes its schema path. Keep `graphql-client` free
-of Nest decorators and server imports, since the code generator loads it
-directly and a client must not inherit `@nestjs/graphql`. The plugins the
+`@codebase/interface/client` and passes its schema path. Keep `graphql-client.utilities.ts` and
+what it imports free of Nest decorators and server imports, since the code
+generator loads it directly and a client must not inherit `@nestjs/graphql`; the
+module and service beside it are not part of that entry. The plugins the
 configuration names are installed by the client that runs `graphql-codegen`.
 The `validators` option defaults to on; a client whose nested input objects
 generate Zod schemas that fail typecheck under `exactOptionalPropertyTypes`

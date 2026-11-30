@@ -29,7 +29,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
-    "./client": "./src/lib/graphql-client/graphql-client.utilities.ts",
+    "./client": "./src/modules/graphql-client/graphql-client.utilities.ts",
     "./testing": "./testing/index.ts",
     "./package.json": "./package.json"
   },
@@ -48,8 +48,8 @@
         "types": "./dist/src/index.d.ts"
       },
       "./client": {
-        "default": "./dist/src/lib/graphql-client/graphql-client.utilities.js",
-        "types": "./dist/src/lib/graphql-client/graphql-client.utilities.d.ts"
+        "default": "./dist/src/modules/graphql-client/graphql-client.utilities.js",
+        "types": "./dist/src/modules/graphql-client/graphql-client.utilities.d.ts"
       },
       "./testing": {
         "default": "./dist/testing/index.js",
