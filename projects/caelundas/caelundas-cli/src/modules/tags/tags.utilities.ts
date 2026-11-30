@@ -158,17 +158,14 @@ function findRawTag(
 }
 
 /**
- * A plain sign ingress is an instant, where its stay is a span; a traditional planet's ingress also carries dignity.
+ * Every ingress and stay sits under Sign, beside any decan or half it names; a traditional planet's also carries dignity.
  */
 function ingressPaths(rawTags: ReadonlySet<string>): TagPath[] {
   if (!rawTags.has("Ingress")) {
     return [];
   }
 
-  return [
-    [TAG_ROOT.ingress, "Stay", stayKind(rawTags)],
-    ...dignityPaths(rawTags),
-  ];
+  return [[TAG_ROOT.ingress, "Sign"], ...dignityPaths(rawTags)];
 }
 
 /** Whether an event is a single moment rather than a span. */
@@ -204,12 +201,4 @@ function pruneAncestorPaths(paths: readonly TagPath[]): TagPath[] {
     .filter(([key]) => !keys.some((other) => other.startsWith(`${key}\u0000`)))
     .toSorted(([a], [b]) => (a < b ? -1 : 1))
     .map(([, path]) => path);
-}
-
-/** The kind of stay an ingress event bounds or is: of a decan, of half a sign, or of the whole sign. */
-function stayKind(rawTags: ReadonlySet<string>): string {
-  if (rawTags.has("Decan")) {
-    return "Decan Stay";
-  }
-  return rawTags.has("Peak") ? "Half Stay" : "Full Sign";
 }

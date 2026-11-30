@@ -21,7 +21,7 @@ const LONG_CYCLES: PresetGroup = {
   rules: [
     {
       operator: TAG_OPERATORS.isAnyOf,
-      paths: ["Direction", "Phase"],
+      paths: ["Direction", "Synodic"],
       root: "Planetary",
     },
     {
@@ -31,22 +31,12 @@ const LONG_CYCLES: PresetGroup = {
     },
     {
       operator: TAG_OPERATORS.isAnyOf,
-      paths: ["Monthly Cycle", "Apsides"],
-      root: "Lunar",
+      paths: ["Phase", "Apsides"],
+      root: "Lunary",
     },
     {
       operator: TAG_OPERATORS.isAnyOf,
-      paths: [
-        "Solstice",
-        "Equinox",
-        "Cross-Quarter Day",
-        "Hexadecan",
-        "Interval",
-        "Perihelion",
-        "Aphelion",
-        "Advancing",
-        "Retreating",
-      ],
+      paths: ["Quarters", "Eighths", "Hexadecan", "Interval", "Helios"],
       root: "Yearly",
     },
   ],
@@ -59,12 +49,21 @@ const MAJOR_ASPECTS: PresetRule = {
   root: "Aspect",
 };
 
-/** A planet's whole stay in a sign, as a rule. */
-const SIGN_STAYS: PresetRule = {
-  operator: TAG_OPERATORS.isAnyOf,
-  paths: ["Stay / Full Sign"],
-  root: "Ingress",
-};
+/** A planet's whole stay in a sign: no decan, no half. */
+const SIGN_STAYS: readonly PresetRule[] = [
+  { operator: TAG_OPERATORS.isAnyOf, paths: ["Sign"], root: "Ingress" },
+  {
+    operator: TAG_OPERATORS.isNoneOf,
+    paths: [
+      "Decan / First Decan",
+      "Decan / Second Decan",
+      "Decan / Third Decan",
+      "Peak / First Half",
+      "Peak / Second Half",
+    ],
+    root: "Ingress",
+  },
+];
 
 /** Presets in menu order; missing tags are skipped, not fatal. */
 export const PRESETS: readonly Preset[] = [
@@ -80,7 +79,7 @@ export const PRESETS: readonly Preset[] = [
         },
         {
           combinator: EventFilterCombinator.AND,
-          rules: [SIGN_STAYS, WITHOUT_THE_MOON],
+          rules: [...SIGN_STAYS, WITHOUT_THE_MOON],
         },
         LONG_CYCLES,
       ],
@@ -140,7 +139,7 @@ export const PRESETS: readonly Preset[] = [
       rules: [
         {
           operator: TAG_OPERATORS.isAnyOf,
-          paths: ["Stay"],
+          paths: ["Sign"],
           root: "Ingress",
         },
       ],

@@ -79,10 +79,10 @@ describe("tag extra parents", () => {
   });
 
   it("lists a solar point under its season", () => {
-    expect(parentsOf("Yearly / Equinox / Vernal Equinox")).toStrictEqual([
-      "Yearly / Season / Spring",
-    ]);
-    expect(parentsOf("Yearly / Cross-Quarter Day / Samhain")).toStrictEqual([
+    expect(
+      parentsOf("Yearly / Quarters / Equinox / Vernal Equinox"),
+    ).toStrictEqual(["Yearly / Season / Spring"]);
+    expect(parentsOf("Yearly / Eighths / Samhain")).toStrictEqual([
       "Yearly / Season / Autumn",
     ]);
   });

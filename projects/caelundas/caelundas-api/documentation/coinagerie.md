@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
+- **decan**:
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of night-sky inputs and geometry, as in `latitudeDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.

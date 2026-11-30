@@ -9,7 +9,7 @@ export const TAG_ROOT = {
   daily: "Daily",
   eclipse: "Eclipse",
   ingress: "Ingress",
-  lunar: "Lunar",
+  lunar: "Lunary",
   planetary: "Planetary",
   sign: "Sign",
   temporality: "Temporality",

@@ -96,45 +96,42 @@ export const TAG_METADATA: Readonly<
   "Eclipse / Solar": ["sun", "The Moon covers the Sun."],
   Ingress: [
     "log-in",
-    "A body entering a sign, and how long it stays: the whole sign, a decan, or half a sign.",
+    "A body entering a sign and staying in it, whole or by a decan or half of it.",
   ],
   "Ingress / Decan": ["layers", "The ten-degree third of a sign a body is in."],
   "Ingress / Peak": [
     "split",
     "Which side of a sign's peak, at 15°, a body is on.",
   ],
-  "Ingress / Stay": [
-    "log-in",
-    "How long a body stays: the whole sign, a decan, or half a sign.",
-  ],
-  Lunar: ["moon", "The Moon's month and orbit."],
-  "Lunar / Apsides": [
+  "Ingress / Sign": ["log-in", "A body entering a sign, or staying in it."],
+  Lunary: ["moon", "The Moon's month and orbit."],
+  "Lunary / Apsides": [
     "orbit",
     "The Moon's nearest and farthest points from the Earth.",
   ],
-  "Lunar / Apsides / Apogee": [
+  "Lunary / Apsides / Apogee": [
     "arrow-up",
     "The Moon is farthest from the Earth.",
   ],
-  "Lunar / Apsides / Perigee": ["arrow-down", "The Moon is nearest the Earth."],
-  "Lunar / Monthly Cycle": [
-    "moon-star",
-    "The Moon's phases through the month.",
+  "Lunary / Apsides / Perigee": [
+    "arrow-down",
+    "The Moon is nearest the Earth.",
   ],
+  "Lunary / Phase": ["moon-star", "The Moon's phases through the month."],
   Planetary: ["orbit", "The planets' own cycles."],
   "Planetary / Direction": [
     "compass",
     "A planet's apparent direction against the stars.",
   ],
-  "Planetary / Direction / Direct Period": [
+  "Planetary / Direction / Prograde": [
     "rotate-cw",
     "The span a planet moves forward.",
   ],
-  "Planetary / Direction / Retrograde Period": [
+  "Planetary / Direction / Retrograde": [
     "rotate-ccw",
     "The span a planet moves backward.",
   ],
-  "Planetary / Phase": [
+  "Planetary / Synodic": [
     "refresh-cw",
     "The phases of Mercury, Venus and Mars in their cycles with the Sun.",
   ],
@@ -156,7 +153,10 @@ export const TAG_METADATA: Readonly<
     "repeat",
     "The modality of a sign: cardinal, fixed or mutable.",
   ],
-  "Sign / Polarity": ["plus", "The polarity of a sign: positive or negative."],
+  "Sign / Polarity": [
+    "contrast",
+    "The polarity of a sign: positive or negative.",
+  ],
   "Sign / Zodiac": ["stars", "The twelve signs of the zodiac, in order."],
   Temporality: [
     "timer",
@@ -198,18 +198,32 @@ export const TAG_METADATA: Readonly<
     "A year of 365 days to under ten years.",
   ],
   Yearly: ["sun", "The Sun's year."],
-  "Yearly / Cross-Quarter Day": [
+  "Yearly / Eighths": [
     "calendar-check",
-    "Days midway between a solstice and an equinox.",
+    "The four days midway between a solstice and an equinox.",
   ],
-  "Yearly / Equinox": ["equal", "Day and night are of equal length."],
+  "Yearly / Helios": [
+    "sun-dim",
+    "The Earth's distance from the Sun: its nearest and farthest points, and the spans between.",
+  ],
   "Yearly / Hexadecan": ["grid-2x2", "The sixteen divisions of the year."],
   "Yearly / Interval": [
     "ruler",
     "The sixteen spans between the year's points, each after a named point or before the next.",
   ],
+  "Yearly / Quarters": [
+    "calendar-clock",
+    "The four turning points of the year: the solstices and equinoxes.",
+  ],
+  "Yearly / Quarters / Equinox": [
+    "equal",
+    "Day and night are of equal length.",
+  ],
+  "Yearly / Quarters / Solstice": [
+    "sun-medium",
+    "The longest and shortest days.",
+  ],
   "Yearly / Season": ["leaf", "The season of the year."],
-  "Yearly / Solstice": ["sun-medium", "The longest and shortest days."],
 };
 
 /** An icon by a node's last name, when its family's is vague. */

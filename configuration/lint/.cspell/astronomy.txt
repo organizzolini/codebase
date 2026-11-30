@@ -58,6 +58,7 @@ liberfa
 litha
 Lons
 lughnasadh
+lunary
 mabon
 meeus
 mercurian

@@ -281,7 +281,7 @@ describe("tags utilities", () => {
       ["Martian", "Mars", "Morning Widening", "Widening"],
       ["Martian", "Mars", "Evening Closing", "Closing"],
     ])(
-      "files a %s %s event under Planetary Phase, with its planet and the %s stage",
+      "files a %s %s event under Planetary Synodic, with its planet and the %s stage",
       (marker, planet, phase, stage) => {
         const paths = classify([
           "Astronomy",
@@ -292,7 +292,7 @@ describe("tags utilities", () => {
         ]);
 
         expect(under(paths, "Planetary")).toStrictEqual([
-          ["Planetary", "Phase", marker, phase],
+          ["Planetary", "Synodic", marker, phase],
           ["Planetary", "Synodic Stage", planet, stage],
         ]);
         expect(under(paths, "Body")).toStrictEqual([
@@ -305,7 +305,7 @@ describe("tags utilities", () => {
       const paths = classify(["Planetary Phase", "Martian", "Opposition"]);
 
       expect(under(paths, "Planetary")).toStrictEqual([
-        ["Planetary", "Phase", "Martian", "Martian Opposition"],
+        ["Planetary", "Synodic", "Martian", "Martian Opposition"],
         ["Planetary", "Synodic Stage", "Mars", "Opposition"],
       ]);
     });
@@ -313,7 +313,7 @@ describe("tags utilities", () => {
     it("keeps a planetary phase named like a lunar phase out of the Moon's", () => {
       const paths = classify(["Planetary Phase", "Venusian", "Full"]);
 
-      expect(under(paths, "Lunar")).toStrictEqual([]);
+      expect(under(paths, "Lunary")).toStrictEqual([]);
       expect(under(paths, "Planetary")).toContainEqual([
         "Planetary",
         "Synodic Stage",
@@ -339,15 +339,14 @@ describe("tags utilities", () => {
     });
 
     it.each([
-      [["Ingress", "Mars", "Aries"], AT, "Full Sign"],
-      [["Ingress", "Mars", "Aries"], LATER, "Full Sign"],
-      [["Ingress", "Decan", "Mars", "Aries"], LATER, "Decan Stay"],
-      [["Ingress", "Peak", "Mars", "Aries"], LATER, "Half Stay"],
-    ])("files %j ending at %s as a %s stay", (tags, end, kind) => {
+      [["Ingress", "Mars", "Aries"], AT],
+      [["Ingress", "Mars", "Aries"], LATER],
+      [["Ingress", "Decan", "Mars", "Aries"], LATER],
+      [["Ingress", "Peak", "Mars", "Aries"], LATER],
+    ])("files %j ending at %s under Ingress / Sign", (tags, end) => {
       expect(under(classify(tags, end), "Ingress")).toContainEqual([
         "Ingress",
-        "Stay",
-        kind,
+        "Sign",
       ]);
     });
 
@@ -373,10 +372,10 @@ describe("tags utilities", () => {
     });
 
     it.each([
-      [["Retrogrades"], ["Planetary", "Direction", "Retrograde Period"]],
-      [["Directs"], ["Planetary", "Direction", "Direct Period"]],
-      [["Before Peak"], ["Ingress", "Peak", "Before Peak"]],
-      [["After Peak"], ["Ingress", "Peak", "After Peak"]],
+      [["Retrogrades"], ["Planetary", "Direction", "Retrograde"]],
+      [["Directs"], ["Planetary", "Direction", "Prograde"]],
+      [["Before Peak"], ["Ingress", "Peak", "First Half"]],
+      [["After Peak"], ["Ingress", "Peak", "Second Half"]],
       [
         ["Annual Solar Cycle", "Spring"],
         ["Yearly", "Season", "Spring"],
@@ -427,15 +426,15 @@ describe("tags utilities", () => {
       ],
       [
         ["Lunar Apsides", "Lunar", "Apogee"],
-        ["Lunar", "Apsides", "Apogee"],
+        ["Lunary", "Apsides", "Apogee"],
       ],
       [
         ["Lunar Apsides", "Lunar", "Advancing"],
-        ["Lunar", "Apsides", "Advancing"],
+        ["Lunary", "Apsides", "Advancing"],
       ],
       [
         ["Lunar Apsides", "Lunar", "Retreating"],
-        ["Lunar", "Apsides", "Retreating"],
+        ["Lunary", "Apsides", "Retreating"],
       ],
       [
         ["Daily Lunar Cycle", "Lunar", "Moon Up"],
@@ -459,7 +458,7 @@ describe("tags utilities", () => {
       ],
       [
         ["Planetary Phase", "Venusian", "Evening Widening"],
-        ["Planetary", "Phase", "Venusian", "Evening Widening"],
+        ["Planetary", "Synodic", "Venusian", "Evening Widening"],
       ],
       [
         ["Planetary Phase", "Mercurian", "Morning Closing"],
@@ -467,11 +466,11 @@ describe("tags utilities", () => {
       ],
       [
         ["Annual Solar Cycle", "Solar", "Perihelion"],
-        ["Yearly", "Perihelion"],
+        ["Yearly", "Helios", "Perihelion"],
       ],
       [
         ["Monthly Lunar Cycle", "Lunar", "Waxing Gibbous"],
-        ["Lunar", "Monthly Cycle", "Waxing Gibbous"],
+        ["Lunary", "Phase", "Waxing Gibbous"],
       ],
     ])("files %j as %j", (tags, path) => {
       expect(under(classify(tags), path[0] ?? "")).toContainEqual(path);
@@ -536,7 +535,7 @@ describe("tags utilities", () => {
           classify(["Annual Solar Cycle", "Solar", "Vernal Equinox"]),
           "Yearly",
         ),
-      ).toContainEqual(["Yearly", "Equinox", "Vernal Equinox"]);
+      ).toContainEqual(["Yearly", "Quarters", "Equinox", "Vernal Equinox"]);
     });
 
     it("files daylight and night under Solar, not under Twilight, which a twilight span keeps, and drops the morning and evening", () => {

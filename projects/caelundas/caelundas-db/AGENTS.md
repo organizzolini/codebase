@@ -81,7 +81,7 @@ longitude)`; never insert an event without it. Its columns are `name`, `note`, `
   zone is `timezone`.
 - **`tags.slug` is the machine-readable name,** `name` lowercased, each run of characters
   outside a-z and 0-9 replaced by one `-`, leading and trailing `-` trimmed (`Forming` is
-  `forming`, `Cross-Quarter Day` is `cross-quarter-day`), unique among siblings like the
+  `forming`, `Post-Beltane` is `post-beltane`), unique among siblings like the
   name, by the two guard triggers (the same name may repeat elsewhere in the tree).
 - **`tags.is_filterable`, `is_groupable`, `is_sortable` and `is_selectable` say what the web's menus offer,**
   `boolean not null default true` each, one set per tag whatever number of parents it has. They never say what

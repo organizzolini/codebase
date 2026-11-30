@@ -148,7 +148,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     it("matches an event carrying the tag or any tag beneath it", async () => {
       expect.hasAssertions();
 
-      const { aspect, direction, major, simple, stay } = tags;
+      const { aspect, direction, major, sign, simple } = tags;
 
       await expect(
         keepWhere(tagRule(aspect, "is_any_of", [major.id])),
@@ -158,7 +158,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
         keepWhere(
-          tagRule(aspect, "is_any_of", [simple.id, stay.id, direction.id]),
+          tagRule(aspect, "is_any_of", [simple.id, sign.id, direction.id]),
         ),
       ).resolves.toStrictEqual([
         MARS_RETROGRADE,
@@ -170,13 +170,13 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     it("requires all of the picked tags for has_all_of", async () => {
       expect.hasAssertions();
 
-      const { aspect, major, moon, signStay } = tags;
+      const { aspect, major, moon, sign } = tags;
 
       await expect(
         keepWhere(tagRule(aspect, "has_all_of", [major.id, moon.id])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere(tagRule(aspect, "has_all_of", [major.id, signStay.id])),
+        keepWhere(tagRule(aspect, "has_all_of", [major.id, sign.id])),
       ).resolves.toStrictEqual([]);
     });
 
@@ -624,7 +624,13 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
                 negated: false,
                 operator: "is_any_of",
                 path: [`tag:${tags.ingress.id}`],
-                values: [tags.signStay.id],
+                values: [tags.sign.id],
+              },
+              {
+                negated: false,
+                operator: "is_none_of",
+                path: [`tag:${tags.ingress.id}`],
+                values: [tags.firstDecan.id, tags.firstHalf.id],
               },
               notTheMoon,
             ],

@@ -270,7 +270,7 @@ describe("tag map vocabulary", () => {
     });
 
     expect(map["Odd Phase"]).toStrictEqual([
-      [TAG_ROOT.planetary, "Phase", "Venusian", "Venusian Odd Phase"],
+      [TAG_ROOT.planetary, "Synodic", "Venusian", "Venusian Odd Phase"],
       [TAG_ROOT.planetary, "Synodic Stage", "Venus", "Odd Phase"],
     ]);
   });

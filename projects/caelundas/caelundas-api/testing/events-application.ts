@@ -46,6 +46,8 @@ export interface FilterTags {
   readonly aspect: Tag;
   readonly body: Tag;
   readonly direction: Tag;
+  readonly firstDecan: Tag;
+  readonly firstHalf: Tag;
   readonly harmonic: Tag;
   readonly harmonic2: Tag;
   readonly harmonic6: Tag;
@@ -57,9 +59,8 @@ export interface FilterTags {
   readonly moon: Tag;
   readonly planet: Tag;
   readonly planetary: Tag;
-  readonly signStay: Tag;
+  readonly sign: Tag;
   readonly simple: Tag;
-  readonly stay: Tag;
 }
 
 /** The body of a GraphQL response: data, errors, or both. */
@@ -192,15 +193,20 @@ export async function seedFilterTags(
   const ingress = await tags.save(
     tags.create({ name: "Ingress", slug: "ingress" }),
   );
-  const stay = await tags.save(
-    tags.create({ name: "Stay", parent: ingress, slug: "stay" }),
+  const sign = await tags.save(
+    tags.create({ name: "Sign", parent: ingress, slug: "sign" }),
   );
-  const signStay = await tags.save(
-    tags.create({
-      name: "Full Sign",
-      parent: stay,
-      slug: "full-sign",
-    }),
+  const decan = await tags.save(
+    tags.create({ name: "Decan", parent: ingress, slug: "decan" }),
+  );
+  const firstDecan = await tags.save(
+    tags.create({ name: "First Decan", parent: decan, slug: "first-decan" }),
+  );
+  const peak = await tags.save(
+    tags.create({ name: "Peak", parent: ingress, slug: "peak" }),
+  );
+  const firstHalf = await tags.save(
+    tags.create({ name: "First Half", parent: peak, slug: "first-half" }),
   );
   const planetary = await tags.save(
     tags.create({ name: "Planetary", slug: "planetary" }),
@@ -222,7 +228,7 @@ export async function seedFilterTags(
   );
   const given: [string, Tag[]][] = [
     ["Moon Conjunct Mars", [major, moon, luminaryMoon, harmonic2]],
-    ["Sun Enters Aries", [signStay, harmonic12]],
+    ["Sun Enters Aries", [sign, harmonic12]],
     ["Mars Retrograde", [direction]],
     ["Equinox Watch", [harmonic6]],
   ];
@@ -248,6 +254,8 @@ export async function seedFilterTags(
     aspect,
     body,
     direction,
+    firstDecan,
+    firstHalf,
     harmonic,
     harmonic2,
     harmonic6,
@@ -259,9 +267,8 @@ export async function seedFilterTags(
     moon,
     planet,
     planetary,
-    signStay,
+    sign,
     simple,
-    stay,
   };
 }
 
