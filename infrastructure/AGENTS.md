@@ -102,7 +102,7 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 kubectl port-forward -n organizzolini svc/postgres-rw 5433:5432
 ```
 
-**Copy data between local and the cluster**: each `*-db` project has a `sync` target that forwards the cluster's database, moves the tables from `--source` to `--target`, and closes the forward afterwards. Each end is `local`, `production`, or `staging`. Run the `--dry-run` first: it connects, reads, and writes nothing, and says what would change.
+**Copy data between local and the cluster**: each `*-db` project has a `sync` target that forwards the cluster's database, moves the tables from `--source` to `--target`, and closes the forward afterwards. Each end is `local`, `production`, or `staging`. Run the `--dry-run` first. For a merge it connects, reads, and writes nothing, and says what would change; for a replace it checks the client tools and names the tables it would drop.
 
 ```bash
 nx run caelundas-db:sync -- --source local --target production --dry-run
@@ -110,7 +110,7 @@ nx run caelundas-db:sync -- --source local --target production
 nx run caelundas-db:sync -- --source production --target local
 ```
 
-The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
+The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
 
 **Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
