@@ -4,7 +4,6 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ImageBuildFilesService } from "../image-build-files/image-build-files.service";
 import { MainTipService } from "../main-tip/main-tip.service";
 import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import {
@@ -13,6 +12,7 @@ import {
 } from "../process-runner/process-runner.utilities";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
+import { ImageBuildFilesService } from "./modules/image-build-files/image-build-files.service";
 import {
   authenticatedRemote,
   NX_RELEASE,
@@ -23,16 +23,12 @@ import {
 import type { Environment } from "../../deployment.types";
 
 /**
- * Versions ic-suite packages and their changelogs, uncommitted, for
+ * Versions ic-suite packages and images, and their changelogs, uncommitted, for
  * semantic-release.
  *
- * Nx's own commit and tags are off (`release.git`), so a release is one commit.
- * The `configuration` project is ignored, so a tooling-only change releases
- * nothing.
- *
- * Then bumps the images whose shared build files changed, which Nx cannot see.
- *
- * Points `origin` at the release token, which later pushes keep.
+ * Nx's own commit and tags are off, so a release is one commit. The
+ * `configuration` project is ignored. Bumps images whose shared build files
+ * changed afterwards, then points `origin` at the release token.
  */
 @Injectable()
 export class VersionPackagesService {

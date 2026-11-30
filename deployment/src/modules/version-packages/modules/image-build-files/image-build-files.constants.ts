@@ -1,13 +1,9 @@
 // ♟️ Constants
 
-/**
- * The paths every image is built from that belong to no application: a change
- * under one reaches no application in the project graph, so it patch-bumps
- * every image by hand.
- */
+/** The shared image build files no application depends on. */
 export const IMAGE_BUILD_PATHS = ["infrastructure/docker/application"];
 
-/** The Compose file only a project that builds an image has, beside its Helm values. */
+/** The Compose file only an image-building project has. */
 export const IMAGE_COMPOSE_FILE = "infrastructure/docker-compose.yml";
 
 /** Reports an image bumped because its shared build files changed. */

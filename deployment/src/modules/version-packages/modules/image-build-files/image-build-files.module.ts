@@ -1,7 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
-import { ReleaseGroupModule } from "../release-group/release-group.module";
+import { ProcessRunnerModule } from "../../../process-runner/process-runner.module";
+import { ReleaseGroupModule } from "../../../release-group/release-group.module";
 
 import { ImageBuildFilesService } from "./image-build-files.service";
 

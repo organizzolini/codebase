@@ -11,13 +11,13 @@ import {
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { ReleaseGroupService } from "../release-group/release-group.service";
+import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
+import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
+import { ReleaseGroupService } from "../../../release-group/release-group.service";
 
 import { ImageBuildFilesService } from "./image-build-files.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
+import type { CapturedProcess } from "../../../process-runner/process-runner.types";
 import type { ScriptedAnswer } from "@codebase/testing";
 
 const API = { project: "caelundas-api", root: "projects/caelundas/api" };

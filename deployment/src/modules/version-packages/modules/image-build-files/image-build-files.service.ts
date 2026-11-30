@@ -3,9 +3,9 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { requireSuccess } from "../process-runner/process-runner.utilities";
-import { ReleaseGroupService } from "../release-group/release-group.service";
+import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
+import { requireSuccess } from "../../../process-runner/process-runner.utilities";
+import { ReleaseGroupService } from "../../../release-group/release-group.service";
 
 import {
   bumpedMessage,
@@ -14,14 +14,12 @@ import {
   noVersionLineMessage,
 } from "./image-build-files.constants";
 
-import type { ReleaseGroupMember } from "../release-group/release-group.types";
+import type { ReleaseGroupMember } from "../../../release-group/release-group.types";
 
 /**
  * Patch-bumps every image whose shared build files changed since its last tag.
- *
- * Nx release versions a project when a commit touches it or a project it
- * depends on, and the Dockerfile every image builds from belongs to none of
- * them, so a change to it would otherwise ship no new image.
+ * Nx release cannot see those files, since no project the images depend on
+ * owns them, so a change would otherwise ship no new image.
  */
 @Injectable()
 export class ImageBuildFilesService {
@@ -89,10 +87,7 @@ export class ImageBuildFilesService {
 
   // 🌎 Public Methods
 
-  /**
-   * Bumps each image whose build files changed and whose version Nx left alone.
-   * A project never tagged is left for its first tag. Returns how many it bumped.
-   */
+  /** Bumps each image whose build files changed and Nx left alone; returns how many. */
   public run(): number {
     let bumped = 0;
 

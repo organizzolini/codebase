@@ -179,11 +179,7 @@ export class ReleaseGroupService {
     ) as PackageManifest;
   }
 
-  /**
-   * Lists the group's members that go to a registry: every one whose manifest
-   * is not `private`. An application is versioned and tagged with the group but
-   * shipped as an image, never as a package.
-   */
+  /** Lists the group's members that are not `private`: the ones published to a registry. */
   public readPublished(): ReleaseGroupMember[] {
     return this.readGroup().filter(
       (member) => this.readManifest(member.root).private !== true,

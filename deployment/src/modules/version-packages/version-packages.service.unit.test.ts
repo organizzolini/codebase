@@ -8,11 +8,11 @@ import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ImageBuildFilesService } from "../image-build-files/image-build-files.service";
 import { MainTipService } from "../main-tip/main-tip.service";
 import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
+import { ImageBuildFilesService } from "./modules/image-build-files/image-build-files.service";
 import { VersionPackagesService } from "./version-packages.service";
 
 describe(VersionPackagesService, () => {
