@@ -78,6 +78,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
+- **taurus**:
 - **temporality**: Filter field classing an event as `Instant` or `Duration`.
 - **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
 - **tuesday**: Test name for a count of events that fall on a Tuesday.

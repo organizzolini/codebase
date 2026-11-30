@@ -45,21 +45,25 @@ export const TAG_METADATA: Readonly<
     "earth",
     "The planets, by how far they reach and by tradition's fortune.",
   ],
-  "Body / Planet / Benefic": [
-    "smile",
-    "The bodies tradition counts as fortunate: Venus and Jupiter.",
-  ],
   "Body / Planet / Inner": [
     "orbit",
     "The inner planets: the personal and social ones, Mercury to Saturn.",
   ],
   "Body / Planet / Inner / Personal": ["user", "Mercury, Venus and Mars."],
   "Body / Planet / Inner / Social": ["users", "Jupiter and Saturn."],
-  "Body / Planet / Malefic": [
+  "Body / Planet / Outer": ["telescope", "Uranus, Neptune and Pluto."],
+  "Body / Planet / Polarity": [
+    "scale",
+    "Whether tradition counts a planet as fortunate or difficult.",
+  ],
+  "Body / Planet / Polarity / Benefic": [
+    "smile",
+    "The bodies tradition counts as fortunate: Venus and Jupiter.",
+  ],
+  "Body / Planet / Polarity / Malefic": [
     "frown",
     "The bodies tradition counts as difficult: Mars and Saturn.",
   ],
-  "Body / Planet / Outer": ["telescope", "Uranus, Neptune and Pluto."],
   "Body / Point": [
     "map-pin",
     "Calculated points: Lilith, the lunar nodes and apsides.",

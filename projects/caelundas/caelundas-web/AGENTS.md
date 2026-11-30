@@ -239,9 +239,13 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
   from the earliest start to the latest end, labeled with the group chip. Open
-  in place, the block grows downward to fit a card for each event with its start
-  and end, or the nested subgroup cards (`CalendarGroupBlock`); closed is the
-  default.
+  in place (`CalendarGroupBlock`; closed is the default), its events are drawn as a
+  time grid draws them (`placeSpans`): each card at its own start and as tall as
+  it runs, in lanes side by side where they overlap, clipped to the block, text
+  truncated, with the start and end in the card when it fits and always in its
+  title. Nested subgroup cards span their events' time and hold theirs the same
+  way. The block grows downward only by what a legible card (1.5rem) and its
+  header need, never past ten hours or its day.
 - A long event also draws, in the hour grid, a block from its start to midnight
   on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`); the days between show it in the all-day row alone. The
@@ -374,6 +378,7 @@ shape the menus, and a link naming such a tag has it dropped, silently: the API 
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for that window and cached per window), not of
   the whole dataset.
+- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view or preset that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `calendar-view-strip.utilities.ts`).
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and

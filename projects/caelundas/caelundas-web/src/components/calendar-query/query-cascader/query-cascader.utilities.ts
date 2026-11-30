@@ -1,9 +1,62 @@
 import type { BranchState } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
+import type { KeyboardEvent } from "react";
 
 // 🔏 Private Functions
 
 // 🌎 Public Functions
+
+/**
+ * Left on any row of a tree closes the row's parent and moves to it, whether or not the row itself opens; a top-level row is left to the list. Handled in the capture phase, so the list's own handler does not also run.
+ */
+export function closeParentOnLeft(
+  event: KeyboardEvent<HTMLDivElement>,
+  context: Readonly<{
+    current: readonly string[];
+    items: readonly CascaderNode[];
+    update: (expanded: string[]) => void;
+  }>,
+): void {
+  const field = event.target;
+
+  if (
+    event.key !== "ArrowLeft" ||
+    !(field instanceof HTMLInputElement) ||
+    field.value !== "" ||
+    field.selectionStart !== 0
+  ) {
+    return;
+  }
+
+  const rows = [
+    ...event.currentTarget.querySelectorAll<HTMLElement>('[role="treeitem"]'),
+  ];
+  const target = findLeftTarget(
+    context.items,
+    context.current,
+    rows.findIndex((row) => Object.hasOwn(row.dataset, "highlighted")),
+  );
+
+  if (target === undefined) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  // Up, row by row, while the rows between are still drawn.
+  for (let step = 0; step < target.steps; step += 1) {
+    field.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        key: "ArrowUp",
+      }),
+    );
+  }
+
+  context.update(context.current.filter((value) => value !== target.parent));
+}
 
 /**
  * The values of the branches above each picked row, outermost first, so a tree can open to what is picked.
@@ -80,6 +133,41 @@ export function findFullBranches(
 }
 
 /**
+ * What Left does on the row at a position of the tree as drawn: the parent to close, and how many rows up its row is; none for a top-level row.
+ */
+export function findLeftTarget(
+  items: readonly CascaderNode[],
+  expanded: readonly string[],
+  position: number,
+): undefined | { parent: string; steps: number } {
+  const rows: { parent: string | undefined; value: string }[] = [];
+  const pending: { node: CascaderNode; parent: string | undefined }[] = [
+    ...items,
+  ]
+    .toReversed()
+    .map((node) => ({ node, parent: undefined }));
+
+  for (let entry = pending.pop(); entry !== undefined; entry = pending.pop()) {
+    rows.push({ parent: entry.parent, value: entry.node.value });
+
+    if (expanded.includes(entry.node.value)) {
+      for (const child of (entry.node.children ?? []).toReversed()) {
+        pending.push({ node: child, parent: entry.node.value });
+      }
+    }
+  }
+
+  const parent = rows[position]?.parent;
+
+  return parent === undefined
+    ? undefined
+    : {
+        parent,
+        steps: position - rows.findIndex((row) => row.value === parent),
+      };
+}
+
+/**
  * The values after a change, with the earlier ones the list does not offer kept.
  */
 export function keepHiddenValues(
@@ -96,6 +184,38 @@ export function keepHiddenValues(
   }
 
   return [...next, ...previous.filter((value) => !offered.has(value))];
+}
+
+/**
+ * The branches open before any press: those the owner holds, else those to open at first.
+ */
+export function listOpenBranches(
+  expanded: readonly string[] | undefined,
+  defaultExpanded: readonly string[] | undefined,
+): string[] {
+  return [...(expanded ?? defaultExpanded ?? [])];
+}
+
+/**
+ * The expansion props: a tree's are always controlled by its owner's state, so Left can close a branch; other modes pass on what is given.
+ */
+export function resolveExpansion(
+  mode: "columns" | "drill" | "tree",
+  context: Readonly<{
+    current: readonly string[];
+    defaultExpanded: readonly string[] | undefined;
+    expanded: readonly string[] | undefined;
+    onExpandedChange: ((expanded: string[]) => void) | undefined;
+    update: (expanded: string[]) => void;
+  }>,
+): ReturnType<typeof toExpansion> {
+  return mode === "tree"
+    ? { expanded: [...context.current], onExpandedChange: context.update }
+    : toExpansion(
+        context.defaultExpanded,
+        context.expanded,
+        context.onExpandedChange,
+      );
 }
 
 /**

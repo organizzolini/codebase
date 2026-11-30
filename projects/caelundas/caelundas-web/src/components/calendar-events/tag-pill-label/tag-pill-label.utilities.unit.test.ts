@@ -73,6 +73,14 @@ describe("tag-pill-label utilities", () => {
       expect(getTagGlyph("Positive")).not.toBe(getTagGlyph("Negative"));
     });
 
+    it("tells the planets' Polarity from the signs' by their own names, so neither borrows a glyph", () => {
+      expect(getTagGlyph("Body / Planet / Polarity")).toBeUndefined();
+      expect(getTagGlyph("Sign / Polarity")).toBeUndefined();
+      expect(getTagGlyph("Sign / Polarity / Positive")).toBe(
+        getTagGlyph("Positive"),
+      );
+    });
+
     it("gives the planets' cycles their symbols", () => {
       expect(getTagGlyph("Martian")).toBe("♂");
       expect(getTagGlyph("Planetary / Direction / Retrograde")).toBe("↩️");

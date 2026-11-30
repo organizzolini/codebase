@@ -1,19 +1,23 @@
 // ♟️ Constants
 
 /**
- * What an open block lays out in: the header and padding, a row of cards and the cards a row fits, in rem, by view.
+ * The minutes a group's header takes at the top of an open block, as tall as a chip: 1.75rem of an hour of 4rem.
  */
-export const BLOCK_ROOM = {
-  day: { cardsPerRow: 4, headerRem: 2.25, rowRem: 1.875 },
-  week: { cardsPerRow: 1, headerRem: 2.25, rowRem: 3.5 },
-} as const;
+export const HEADER_MINUTES = 26;
 
 /**
- * The most hours an open block grows to, though a day has more room.
+ * The fewest minutes a card of one event is drawn for, so a short event's text stays legible: 1.5rem of an hour of 4rem.
  */
-export const BLOCK_MAXIMUM_HOURS = 10;
+export const CARD_MINIMUM_MINUTES = 23;
 
 /**
- * The height of an hour of the grid, in rem.
+ * The fewest minutes a nested group's card is drawn for: its header and one card.
  */
-export const HOUR_REM = 4;
+export const GROUP_MINIMUM_MINUTES = HEADER_MINUTES + CARD_MINIMUM_MINUTES;
+
+/**
+ * The most minutes an open block grows to, though a day has more room.
+ */
+export const BLOCK_MAXIMUM_MINUTES = 10 * 60;
+
+export const MINUTE_MILLISECONDS = 60_000;

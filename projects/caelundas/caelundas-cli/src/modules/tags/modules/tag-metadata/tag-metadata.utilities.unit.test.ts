@@ -27,6 +27,7 @@ function generatedPaths(): string[][] {
   }
 
   add(["Sign", "Transit"]);
+  add(["Body", "Planet", "Polarity"]);
 
   for (const dignity of [
     "Detriment",
@@ -119,7 +120,9 @@ describe("tag metadata", () => {
     });
 
     it("keeps Benefic out of the Sort and Select menus but in the Group menu", () => {
-      expect(tagMenuFlags(["Body", "Planet", "Benefic"])).toStrictEqual({
+      expect(
+        tagMenuFlags(["Body", "Planet", "Polarity", "Benefic"]),
+      ).toStrictEqual({
         isDefaultGroup: true,
         isFilterable: false,
         isGroupable: true,

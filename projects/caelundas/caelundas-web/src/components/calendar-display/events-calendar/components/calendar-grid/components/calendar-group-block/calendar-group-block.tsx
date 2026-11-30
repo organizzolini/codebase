@@ -1,12 +1,11 @@
 import { use } from "react";
 
 import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
-import { CalendarGroupList } from "../../../calendar-group-chip/components/calendar-group-list/calendar-group-list";
-import { CalendarOpenGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
 import { getSubGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../calendar-groups/calendar-groups.utilities";
-import { formatCalendarDate } from "../../../calendar-window/calendar-window.utilities";
+
+import { CalendarBlockSpans } from "./calendar-block-spans";
 
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { SubGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups.types";
@@ -58,10 +57,6 @@ export function CalendarGroupBlock(
       : getSubGroups(whole, { colors: groupColors, grouping, level: 0, sort });
 
   // 🏗 Setup
-  const [first] = members;
-  const day =
-    first === undefined ? "" : formatCalendarDate(first.start, timeZone);
-
   // 💪 Handlers
 
   // ♻️ Lifecycle
@@ -93,7 +88,7 @@ export function CalendarGroupBlock(
         expanded
       />
       <span
-        className="block min-h-0 min-w-0 flex-1 overflow-y-auto"
+        className="relative block min-h-0 min-w-0 flex-1"
         data-testid="calendar-group-block-body"
         // A click on a card opens or closes that card, never the whole block.
         onClick={(event) => {
@@ -101,27 +96,14 @@ export function CalendarGroupBlock(
         }}
         role="presentation"
       >
-        {nested.groups.length > 0 ? (
-          <CalendarOpenGroups
-            day={day}
-            groupColors={groupColors}
-            grouping={grouping}
-            groups={nested.groups}
-            level={nested.level}
-            timeZone={timeZone}
-            allOpen
-            showRange
-          />
-        ) : (
-          <CalendarGroupList
-            cap={Number.POSITIVE_INFINITY}
-            className="mt-0"
-            day={day}
-            events={members}
-            timeZone={timeZone}
-            showRange
-          />
-        )}
+        <CalendarBlockSpans
+          groupColors={groupColors}
+          grouping={grouping}
+          groups={nested.groups}
+          level={nested.level}
+          members={members}
+          timeZone={timeZone}
+        />
       </span>
     </span>
   );

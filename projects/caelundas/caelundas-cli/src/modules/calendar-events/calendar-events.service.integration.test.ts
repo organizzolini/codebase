@@ -732,6 +732,7 @@ describe("calendar events service integration", () => {
         "Inner",
         "Personal",
         "Planet",
+        "Polarity",
         "Venus",
       ]);
     });

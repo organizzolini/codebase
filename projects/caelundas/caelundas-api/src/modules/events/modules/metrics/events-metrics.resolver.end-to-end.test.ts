@@ -283,7 +283,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
       "shortest-duration": 90,
       "total-time-percent": minutesPercent(330),
       "unique-names": 5,
-      "unique-tags": 12,
+      "unique-tags": 14,
     };
 
     expect(timezone).toBe("America/New_York");

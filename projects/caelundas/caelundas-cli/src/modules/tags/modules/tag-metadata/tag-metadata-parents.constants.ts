@@ -78,7 +78,7 @@ export const TAG_EXTRA_PARENTS: Readonly<
         : []),
       ...(fortune === undefined
         ? []
-        : [[TAG_ROOT.body, "Planet", fortune] as const]),
+        : [[TAG_ROOT.body, "Planet", "Polarity", fortune] as const]),
     ];
 
     return parents.length === 0

@@ -308,8 +308,9 @@ Body [globe] — The bodies an event involves, grouped by class.
 │   │   ├── Personal [user] — Mercury, Venus and Mars.
 │   │   └── Social [users] — Jupiter and Saturn.
 │   ├── Outer [telescope] — Uranus, Neptune and Pluto.
-│   ├── Benefic [smile] — The bodies tradition counts as fortunate: Venus and Jupiter.
-│   └── Malefic [frown] — The bodies tradition counts as difficult: Mars and Saturn.
+│   └── Polarity [scale] — Whether tradition counts a planet as fortunate or difficult.
+│       ├── Benefic [smile] — The bodies tradition counts as fortunate: Venus and Jupiter.
+│       └── Malefic [frown] — The bodies tradition counts as difficult: Mars and Saturn.
 ├── Asteroid [mountain] — Asteroids and Chiron.
 │   ├── Ceres [mountain] — The asteroid of nurture and harvest.
 │   ├── Pallas [mountain] — The asteroid of strategy and wisdom.

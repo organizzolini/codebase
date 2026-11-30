@@ -7,15 +7,17 @@ import { useScrollExpandedToTop } from "../../../hooks/use-tag-picker/hooks/use-
 import { QueryCascaderPanel } from "./components/query-cascader-panel/query-cascader-panel";
 import { LABELS, NOTHING } from "./query-cascader.constants";
 import {
+  closeParentOnLeft,
   findFullBranches,
+  listOpenBranches,
+  resolveExpansion,
   resolveSelectable,
   settleFullBranches,
-  toExpansion,
   toRows,
 } from "./query-cascader.utilities";
 
 import type { CascaderActionItem, CascaderNode } from "@codebase/presentation";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 // 🔖 Type
 
@@ -95,6 +97,10 @@ export function QueryCascader(
   // 🪝 Hooks
   const [query, setQuery] = useState("");
   const { reference } = useScrollExpandedToTop();
+  // A tree keeps its open branches here, so Left can close a parent.
+  const [open, setOpen] = useState<readonly string[]>(() =>
+    listOpenBranches(expanded, defaultExpanded),
+  );
 
   // 🏗 Setup
   const selection = resolveSelectable(cascade, selectable);
@@ -113,7 +119,18 @@ export function QueryCascader(
       placeholder={placeholder}
     />
   );
-  const expansion = toExpansion(defaultExpanded, expanded, onExpandedChange);
+  const current = listOpenBranches(expanded, open);
+  const update = (next: string[]): void => {
+    setOpen(next);
+    onExpandedChange?.(next);
+  };
+  const expansion = resolveExpansion(mode, {
+    current,
+    defaultExpanded,
+    expanded,
+    onExpandedChange,
+    update,
+  });
   const shared = {
     ...expansion,
     indicator: multiple,
@@ -128,6 +145,11 @@ export function QueryCascader(
   } as const;
 
   // 💪 Handlers
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (mode === "tree") {
+      closeParentOnLeft(event, { current, items, update });
+    }
+  };
 
   // ♻️ Lifecycle
 
@@ -139,6 +161,7 @@ export function QueryCascader(
       ref={reference}
       className={className}
       data-testid="query-cascader"
+      onKeyDownCapture={handleKeyDown}
     >
       {multiple ? (
         <Cascader

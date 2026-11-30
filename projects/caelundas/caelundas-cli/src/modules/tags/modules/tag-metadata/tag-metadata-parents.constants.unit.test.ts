@@ -25,18 +25,18 @@ describe("tag extra parents", () => {
 
   it("lists every planet under Planet itself, and a fortunate or difficult one under Benefic or Malefic too", () => {
     expect(parentsOf("Body / Planet / Inner / Personal / Venus")).toStrictEqual(
-      ["Body / Planet", "Body / Planet / Benefic"],
+      ["Body / Planet", "Body / Planet / Polarity / Benefic"],
     );
     expect(parentsOf("Body / Planet / Inner / Social / Jupiter")).toStrictEqual(
-      ["Body / Planet", "Body / Planet / Benefic"],
+      ["Body / Planet", "Body / Planet / Polarity / Benefic"],
     );
     expect(parentsOf("Body / Planet / Inner / Personal / Mars")).toStrictEqual([
       "Body / Planet",
-      "Body / Planet / Malefic",
+      "Body / Planet / Polarity / Malefic",
     ]);
     expect(parentsOf("Body / Planet / Inner / Social / Saturn")).toStrictEqual([
       "Body / Planet",
-      "Body / Planet / Malefic",
+      "Body / Planet / Polarity / Malefic",
     ]);
     expect(
       parentsOf("Body / Planet / Inner / Personal / Mercury"),

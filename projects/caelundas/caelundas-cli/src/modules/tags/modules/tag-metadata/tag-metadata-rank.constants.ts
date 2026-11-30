@@ -66,10 +66,8 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Pluto",
     "Inner",
     "Outer",
-    "Benefic",
-    "Malefic",
+    "Polarity",
   ],
-  "Body / Planet / Benefic": ["Jupiter", "Venus"],
   "Body / Planet / Inner": ["Personal", "Social"],
   "Body / Planet / Inner / Personal": ["Mercury", "Venus", "Mars"],
   "Body / Planet / Inner / Social": [
@@ -79,7 +77,6 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Jupiter",
     "Saturn",
   ],
-  "Body / Planet / Malefic": ["Saturn", "Mars"],
   "Body / Planet / Outer": [
     "Mercury",
     "Venus",
@@ -90,6 +87,9 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Neptune",
     "Pluto",
   ],
+  "Body / Planet / Polarity": ["Benefic", "Malefic"],
+  "Body / Planet / Polarity / Benefic": ["Jupiter", "Venus"],
+  "Body / Planet / Polarity / Malefic": ["Saturn", "Mars"],
   "Body / Point": [
     "Lilith",
     "North Lunar Node",

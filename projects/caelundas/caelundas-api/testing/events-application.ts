@@ -43,6 +43,7 @@ export interface EventsApplication {
 
 /** The tags {@link seedFilterTags} adds, by name. */
 export interface FilterTags {
+  readonly aries: Tag;
   readonly aspect: Tag;
   readonly body: Tag;
   readonly direction: Tag;
@@ -60,6 +61,7 @@ export interface FilterTags {
   readonly planetary: Tag;
   readonly sign: Tag;
   readonly simple: Tag;
+  readonly taurus: Tag;
   readonly transit: Tag;
 }
 
@@ -191,6 +193,15 @@ export async function seedFilterTags(
     tags.create({ name: "Major", parent: simple, slug: "major" }),
   );
   const sign = await tags.save(tags.create({ name: "Sign", slug: "sign" }));
+  const zodiac = await tags.save(
+    tags.create({ name: "Zodiac", parent: sign, slug: "zodiac" }),
+  );
+  const aries = await tags.save(
+    tags.create({ name: "Aries", parent: zodiac, slug: "aries" }),
+  );
+  const taurus = await tags.save(
+    tags.create({ name: "Taurus", parent: zodiac, slug: "taurus" }),
+  );
   const transit = await tags.save(
     tags.create({ name: "Transit", parent: sign, slug: "transit" }),
   );
@@ -226,9 +237,9 @@ export async function seedFilterTags(
   );
   const given: [string, Tag[]][] = [
     ["Moon Conjunct Mars", [major, moon, luminaryMoon, harmonic2]],
-    ["Sun Enters Aries", [transit, harmonic12]],
-    ["Mars Retrograde", [direction]],
-    ["Equinox Watch", [harmonic6]],
+    ["Sun Enters Aries", [transit, harmonic12, aries]],
+    ["Mars Retrograde", [direction, transit, taurus]],
+    ["Equinox Watch", [harmonic6, aries]],
   ];
 
   for (const [name, eventTags] of given) {
@@ -249,6 +260,7 @@ export async function seedFilterTags(
     .refreshMetrics(database.dataSource.manager);
 
   return {
+    aries,
     aspect,
     body,
     direction,
@@ -266,6 +278,7 @@ export async function seedFilterTags(
     planetary,
     sign,
     simple,
+    taurus,
     transit,
   };
 }

@@ -52,10 +52,11 @@ flowchart LR
     n94["Personal"] --> n95["Venus"] & n96["Mars"] & n97["Mercury"]
     n107["Social"] --> n108["Jupiter"] & n109["Saturn"]
     n9 --> n110["Lunar Apogee"] & n111["North Lunar Node"] & n112["Lilith"]
-    n10 --> n86 & n87 & n95 & n108 & n96 & n88 & n97 & n109 & n89 & n272["Malefic"] & n273["Benefic"] & n274["Inner"]
-    n272 --> n96 & n109
-    n273 --> n95 & n108
-    n274 --> n94 & n107
+    n10 --> n86 & n87 & n95 & n108 & n96 & n88 & n97 & n109 & n89 & n272["Inner"] & n273["Polarity"]
+    n293["Malefic"] --> n96 & n109
+    n294["Benefic"] --> n95 & n108
+    n272 --> n94 & n107
+    n273 --> n293 & n294
     class n6 root
     class n87,n88,n89,n95,n96,n97,n108,n109 shared
 ```
@@ -102,9 +103,9 @@ flowchart LR
     n133 --> n205 & n208 & n209
     n134 --> n220 & n221 & n207
     n137 --> n208 & n221 & n204 & n219
-    n275["Half"] --> n276["Second Half"] & n277["First Half"]
+    n274["Half"] --> n275["Second Half"] & n276["First Half"]
     n23 --> n202 & n218 & n205 & n220 & n208 & n206 & n203 & n221 & n204 & n209 & n207 & n219
-    n24 --> n122 & n275
+    n24 --> n122 & n274
     class n18 root
     class n202,n203,n204,n205,n206,n207,n208,n209,n218,n219,n220,n221 shared
 ```
@@ -132,9 +133,9 @@ flowchart LR
     n171 --> n227["Morning Set"] & n228["Evening Rise"] & n229["Evening Visibility"] & n230["Eastern Elongation"] & n231["Evening Set"] & n232["Morning Rise"] & n233["Morning Visibility"] & n234["Western Elongation"] & n235["Western Brightest"] & n236["Morning Widening"] & n237["Morning Closing"] & n238["Evening Widening"] & n239["Evening Closing"]
     n172 --> n250["Evening Rise"] & n251["Evening Visibility"] & n252["Eastern Elongation"] & n253["Eastern Brightest"] & n254["Evening Set"] & n255["Morning Rise"] & n256["Western Brightest"] & n257["Evening Widening"] & n258["Evening Closing"] & n259["Morning Visibility"] & n260["Morning Widening"] & n261["Morning Closing"]
     n173 --> n262["Morning Rise"] & n263["Morning Widening"]
-    n168 --> n294["Rise and set"] & n295["Widening"] & n296["Conjunction"] & n297["Visibility"] & n298["Opposition"] & n299["Brightest"] & n300["Closing"]
-    n169 --> n301["Visibility"] & n302["Elongation"] & n303["Brightest"] & n304["Closing"] & n305["Widening"] & n306["Conjunction"] & n307["Rise and set"]
-    n170 --> n308["Brightest"] & n309["Closing"] & n310["Visibility"] & n311["Widening"] & n312["Conjunction"] & n313["Rise and set"] & n314["Elongation"]
+    n168 --> n295["Rise and set"] & n296["Widening"] & n297["Conjunction"] & n298["Visibility"] & n299["Opposition"] & n300["Brightest"] & n301["Closing"]
+    n169 --> n302["Visibility"] & n303["Elongation"] & n304["Brightest"] & n305["Closing"] & n306["Widening"] & n307["Conjunction"] & n308["Rise and set"]
+    n170 --> n309["Brightest"] & n310["Closing"] & n311["Visibility"] & n312["Widening"] & n313["Conjunction"] & n314["Rise and set"] & n315["Elongation"]
     class n28 root
 ```
 
@@ -154,9 +155,9 @@ flowchart LR
     n176 --> n270["Summer Solstice"] & n246 & n265 & n247
     n271["Solstice"] --> n270 & n243
     n177 --> n269 & n248 & n266 & n249
-    n36 --> n278["Post-Winter Solstice"] & n279["Pre-Imbolc"] & n280["Post-Imbolc"] & n281["Pre-Vernal Equinox"] & n282["Post-Vernal Equinox"] & n283["Pre-Beltane"] & n284["Post-Beltane"] & n285["Pre-Summer Solstice"] & n286["Post-Summer Solstice"] & n287["Pre-Lammas"] & n288["Post-Lammas"] & n289["Pre-Autumnal Equinox"] & n290["Post-Autumnal Equinox"] & n291["Pre-Samhain"] & n292["Post-Samhain"] & n293["Pre-Winter Solstice"]
+    n36 --> n277["Post-Winter Solstice"] & n278["Pre-Imbolc"] & n279["Post-Imbolc"] & n280["Pre-Vernal Equinox"] & n281["Post-Vernal Equinox"] & n282["Pre-Beltane"] & n283["Post-Beltane"] & n284["Pre-Summer Solstice"] & n285["Post-Summer Solstice"] & n286["Pre-Lammas"] & n287["Post-Lammas"] & n288["Pre-Autumnal Equinox"] & n289["Post-Autumnal Equinox"] & n290["Pre-Samhain"] & n291["Post-Samhain"] & n292["Pre-Winter Solstice"]
     n37 --> n268 & n271
-    n38 --> n315["Perihelion"] & n316["Retreating"] & n317["Aphelion"] & n318["Advancing"]
+    n38 --> n316["Perihelion"] & n317["Retreating"] & n318["Aphelion"] & n319["Advancing"]
     class n32 root
     class n240,n241,n242,n243,n244,n245,n246,n247,n248,n249,n264,n265,n266,n267,n269,n270 shared
 ```

@@ -4,6 +4,7 @@ import {
   findAncestorValues,
   findCascaderItem,
   findFullBranches,
+  findLeftTarget,
   keepHiddenValues,
   resolveSelectable,
   settleFullBranches,
@@ -194,6 +195,52 @@ describe("query-cascader utilities", () => {
 
     it("lists none when nothing is picked", () => {
       expect(findAncestorValues(TREE, [])).toStrictEqual([]);
+    });
+  });
+
+  describe(findLeftTarget, () => {
+    const nested: CascaderNode[] = [
+      {
+        children: [
+          {
+            children: [{ label: "Leaf", value: "leaf" }],
+            label: "Inner",
+            value: "inner",
+          },
+          { label: "Sibling", value: "sibling" },
+        ],
+        label: "Outer",
+        value: "outer",
+      },
+      { label: "Top", value: "top" },
+    ];
+    const open = ["outer", "inner"];
+
+    it("names the parent of a leaf and how far up it is", () => {
+      expect(findLeftTarget(nested, open, 2)).toStrictEqual({
+        parent: "inner",
+        steps: 1,
+      });
+    });
+
+    it("names the parent of an open branch too", () => {
+      expect(findLeftTarget(nested, open, 1)).toStrictEqual({
+        parent: "outer",
+        steps: 1,
+      });
+    });
+
+    it("counts only the rows drawn", () => {
+      expect(findLeftTarget(nested, ["outer"], 2)).toStrictEqual({
+        parent: "outer",
+        steps: 2,
+      });
+    });
+
+    it("names none for a top-level row or an unknown position", () => {
+      expect(findLeftTarget(nested, open, 0)).toBeUndefined();
+      expect(findLeftTarget(nested, open, 4)).toBeUndefined();
+      expect(findLeftTarget(nested, open, -1)).toBeUndefined();
     });
   });
 });

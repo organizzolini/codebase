@@ -27,11 +27,12 @@ const STRUCTURAL_TAGS: readonly string[] = [
   "Body / Asteroid",
   "Body / Luminary",
   "Body / Planet",
-  "Body / Planet / Benefic",
+  "Body / Planet / Polarity",
+  "Body / Planet / Polarity / Benefic",
   "Body / Planet / Inner",
   "Body / Planet / Inner / Personal",
   "Body / Planet / Inner / Social",
-  "Body / Planet / Malefic",
+  "Body / Planet / Polarity / Malefic",
   "Body / Planet / Outer",
   "Body / Point",
   "Daily",
@@ -127,6 +128,12 @@ export const TAG_MENU_EXCLUSIONS: Readonly<
 > = {
   isDefaultGroup: ["Body", "Temporality"],
   isFilterable: [...GROUPED_ONLY_TAGS],
-  isSelectable: ["Body / Planet / Benefic", "Body / Planet / Malefic"],
-  isSortable: ["Body / Planet / Benefic", "Body / Planet / Malefic"],
+  isSelectable: [
+    "Body / Planet / Polarity / Benefic",
+    "Body / Planet / Polarity / Malefic",
+  ],
+  isSortable: [
+    "Body / Planet / Polarity / Benefic",
+    "Body / Planet / Polarity / Malefic",
+  ],
 };

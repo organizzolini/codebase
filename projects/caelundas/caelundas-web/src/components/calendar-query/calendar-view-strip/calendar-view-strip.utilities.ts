@@ -17,6 +17,7 @@ import type {
   ViewLevelReference,
   ViewResolved,
   ViewSelection,
+  ViewTagsReference,
 } from "./calendar-view-strip.types";
 
 // 🔏 Private Functions
@@ -211,39 +212,81 @@ function resolveReference(
   return tag === undefined ? undefined : { field, tag: tag.id };
 }
 
-/** The filter rules the definition's tags resolve to, one for each root that has some. */
+/**
+ * The node one root's tags resolve to: its paths as alternatives, one rule each under an "or" since one rule's tags on different branches would all have to hold, and its exceptions after them in an "and"; none when no path is in the data.
+ */
+function resolveReferenceNode(
+  id: string,
+  facet: EventFacet,
+  reference: Readonly<ViewTagsReference>,
+): EventFilterNode | undefined {
+  const picks: EventFilterNode[] = [];
+
+  for (const path of reference.paths) {
+    const ids = listTagIds(facet, [path]);
+
+    if (ids.length > 0) {
+      picks.push(
+        toTagRule(`${id}-${String(picks.length)}`, facet, {
+          ids,
+          operator: "is_any_of",
+        }),
+      );
+    }
+  }
+
+  const [first] = picks;
+
+  if (first === undefined) {
+    return undefined;
+  }
+
+  const kept: EventFilterNode =
+    picks.length === 1
+      ? first
+      : { combinator: "or", id: `${id}-or`, rules: picks, type: "group" };
+  const excluded = listTagIds(facet, reference.except ?? []);
+
+  return excluded.length === 0
+    ? kept
+    : {
+        combinator: "and",
+        id: `${id}-and`,
+        rules: [
+          kept,
+          toTagRule(`${id}-except`, facet, {
+            ids: excluded,
+            operator: "is_none_of",
+          }),
+        ],
+        type: "group",
+      };
+}
+
+/** The filter nodes the definition's tags resolve to, one for each root that has some. */
 function resolveRules(
   definition: Readonly<ViewDefinition>,
   facets: readonly EventFacet[],
 ): EventFilterNode[] {
-  const rules: EventFilterNode[] = [];
+  const nodes: EventFilterNode[] = [];
 
   for (const reference of definition.filter) {
     const facet = findRoot(facets, reference.root);
-    const kept = facet === undefined ? [] : listTagIds(facet, reference.paths);
+    const node =
+      facet === undefined
+        ? undefined
+        : resolveReferenceNode(
+            `view-${definition.id}-${String(nodes.length)}`,
+            facet,
+            reference,
+          );
 
-    if (facet !== undefined && kept.length > 0) {
-      rules.push(
-        toTagRule(`view-${definition.id}-${String(rules.length)}`, facet, {
-          ids: kept,
-          operator: "is_any_of",
-        }),
-      );
-
-      const excluded = listTagIds(facet, reference.except ?? []);
-
-      if (excluded.length > 0) {
-        rules.push(
-          toTagRule(`view-${definition.id}-${String(rules.length)}`, facet, {
-            ids: excluded,
-            operator: "is_none_of",
-          }),
-        );
-      }
+    if (node !== undefined) {
+      nodes.push(node);
     }
   }
 
-  return rules;
+  return nodes;
 }
 
 /** The tag sorts a definition resolves to; none for the default sort. */

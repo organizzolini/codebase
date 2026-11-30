@@ -140,4 +140,46 @@ describe(QueryCascader, () => {
       container.querySelectorAll('[data-slot="cascader-item-checkbox"]'),
     ).not.toHaveLength(0);
   });
+
+  describe("left arrow", () => {
+    function renderTree(): void {
+      render(
+        <QueryCascader
+          defaultExpanded={["name"]}
+          items={ITEMS}
+          mode="tree"
+          onValueChange={() => {}}
+          placeholder="Filter by"
+          value={[]}
+        />,
+      );
+    }
+
+    it("closes the parent of the focused leaf", async () => {
+      renderTree();
+      const input = screen.getByPlaceholderText("Filter by");
+
+      fireEvent.focus(input);
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "ArrowLeft" });
+
+      await waitFor(() => {
+        expect(screen.getAllByRole("treeitem")).toHaveLength(2);
+      });
+    });
+
+    it("leaves a top-level row to the list, which closes its own branch", async () => {
+      renderTree();
+      const input = screen.getByPlaceholderText("Filter by");
+
+      fireEvent.focus(input);
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "ArrowLeft" });
+
+      await waitFor(() => {
+        expect(screen.getAllByRole("treeitem")).toHaveLength(2);
+      });
+    });
+  });
 });
