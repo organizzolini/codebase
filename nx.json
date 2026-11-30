@@ -161,6 +161,7 @@
     },
     "projects": [
       "projects/ic-suite/*/*",
+      "tag:container:image",
       "!callidescope-agents",
       "!callidescope-examples",
       "!codependix-agents",
@@ -337,11 +338,11 @@
             "command": "docker compose -f {projectRoot}/infrastructure/docker-compose.yml build"
           },
           "push": {
-            "command": "docker compose -f {projectRoot}/infrastructure/docker-compose.yml build --push"
+            "command": "IMAGE_TAG=$(node -p \"require('./{projectRoot}/package.json').version\") IMAGE=ghcr.io/organizzolini/$(node -p \"require('./{projectRoot}/package.json').name\"); if docker buildx imagetools inspect $IMAGE:$IMAGE_TAG >/dev/null 2>&1; then echo \"⏭️ $IMAGE:$IMAGE_TAG is already pushed\"; else IMAGE_TAG=$IMAGE_TAG docker compose -f {projectRoot}/infrastructure/docker-compose.yml build --push; fi"
           }
         },
         "defaultConfiguration": "build",
-        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local). Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
+        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local). `push` tags the image with the project's own package.json version and skips it when the registry already has that tag, so only an image with a new version is rebuilt. Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:container:image"]

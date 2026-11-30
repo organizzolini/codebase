@@ -1,7 +1,7 @@
 /**
  * semantic-release configuration. Only `main` releases. It versions the root
  * codebase and commits the release artifacts; Nx release versions the ic-suite
- * packages. Bump rules are `releaseRules`; commit format is in
+ * packages and each container image, independently. Bump rules are `releaseRules`; commit format is in
  * `.agents/skills/commit-code/SKILL.md`.
  * @see https://semantic-release.gitbook.io/semantic-release/usage/configuration
  */
@@ -72,12 +72,13 @@ module.exports = {
       },
     ],
 
-    // Pushes every image with a `docker` target, then writes the tag into the Helm values the next step commits
+    // Pushes each image whose version is not in the registry yet, tagged with its own project's version,
+    // then writes each version into that project's Helm values, which the next step commits
     [
       "@semantic-release/exec",
       {
         prepareCmd:
-          "IMAGE_TAG='${nextRelease.version}' pnpm exec nx run-many --target=docker --configuration=push --parallel=1 --nxBail && NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts image-tags '${nextRelease.version}'",
+          "pnpm exec nx run-many --target=docker --configuration=push --parallel=1 --nxBail && NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts image-tags",
       },
     ],
 
@@ -99,7 +100,9 @@ module.exports = {
           // adds assets with `git add --force`, and `projects/*/*/README.md`
           // also matches a gitignored `projects/<project>/dist/README.md`.
           "projects/caelundas/*/AGENTS.md",
+          "projects/caelundas/*/CHANGELOG.md",
           "projects/caelundas/*/README.md",
+          "projects/caelundas/*/package.json",
           "projects/caelundas/*/documentation/entity-relationship-diagram.md",
           "projects/caelundas/caelundas-api/src/schema.gql",
           "projects/lexico/*/AGENTS.md",
