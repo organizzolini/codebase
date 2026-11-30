@@ -50,7 +50,7 @@ describe(PushImagesService, () => {
   const PUSH =
     "pnpm exec nx run-many --target=docker --configuration=push --parallel=1 --nxBail";
 
-  /** Builds the service with `DRY_RUN` as given, over a runner whose push exits with `pushStatus`. */
+  /** Builds the service, over a runner whose push exits with `pushStatus`. */
   const buildService = async (
     dryRun?: string,
     pushStatus = 0,
