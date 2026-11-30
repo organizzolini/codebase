@@ -8,10 +8,7 @@ import { POSTGRES_CLUSTER_ENVIRONMENTS } from "../postgresql-port-forward/postgr
 /** What `--mode` can be: merge by default, which deletes nothing. */
 export const POSTGRESQL_SYNC_MODES = ["merge", "replace"] as const;
 
-/**
- * Options `postgresql-push` and `postgresql-pull` receive, with each
- * default and each message a bad one fails with.
- */
+/** The push and pull options, their defaults, and their failure messages. */
 export const POSTGRESQL_SYNC_OPTIONS_SCHEMA = z.object({
   dryRun: z.boolean().optional(),
   environment: z

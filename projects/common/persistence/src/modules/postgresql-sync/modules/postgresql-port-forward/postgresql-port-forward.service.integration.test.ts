@@ -11,16 +11,17 @@ import {
 import { PostgresPortForwardError } from "./postgresql-port-forward.constants";
 import { PostgresqlPortForwardService } from "./postgresql-port-forward.service";
 
-/**
- * A `kubectl` that answers `get secret` with a role and, for `port-forward`,
- * records its pid and arguments, prints what the real one prints, and stays
- * alive until killed. `FAKE_KUBECTL_MODE` makes either step fail.
- */
+// FAKE_KUBECTL_MODE makes the secret read or the forward fail.
+/** A fake `kubectl` answering secrets and forwards. */
 const FAKE_KUBECTL = `#!/bin/sh
 if [ "$1" = "get" ]; then
   if [ "$FAKE_KUBECTL_MODE" = "no-secret" ]; then
     echo 'Error from server (NotFound): secrets "fixture-postgres" not found' >&2
     exit 1
+  fi
+  if [ "$FAKE_KUBECTL_MODE" = "bad-secret" ]; then
+    printf '{"data":{}}'
+    exit 0
   fi
   printf '{"data":{"username":"%s","password":"%s"}}' \\
     "$(printf fixture_username | base64)" "$(printf hunter2-secret | base64)"
@@ -35,6 +36,10 @@ fi
 for argument in "$@"; do
   case "$argument" in *:5432) port="\${argument%%:*}" ;; esac
 done
+if [ "$FAKE_KUBECTL_MODE" = "noisy" ]; then
+  echo "Handling connection"
+  sleep 0.3
+fi
 echo "Forwarding from 127.0.0.1:$port -> 5432"
 exec sleep 300
 `;
@@ -149,5 +154,47 @@ describe(PostgresqlPortForwardService, () => {
         project: "fixture",
       }),
     ).rejects.toThrow(PostgresPortForwardError);
+  });
+
+  it("opens a forward whose first output is not the ready line", async () => {
+    expect.hasAssertions();
+
+    useFakeKubectl("noisy");
+
+    const forward = await new PostgresqlPortForwardService().open({
+      environment: "production",
+      project: "fixture",
+    });
+    onTestFinished(forward.close);
+
+    expect(forward.connection.port).toBeGreaterThan(0);
+  });
+
+  it("refuses a Secret that holds no username and password", async () => {
+    expect.hasAssertions();
+
+    useFakeKubectl("bad-secret");
+
+    await expect(
+      new PostgresqlPortForwardService().open({
+        environment: "production",
+        project: "fixture",
+      }),
+    ).rejects.toThrow(/fixture-postgres.*no username and password/su);
+  });
+
+  it("reports kubectl's own error when it is not installed", async () => {
+    expect.hasAssertions();
+
+    overrideEnvironment({
+      PATH: createTemporaryDirectory("no-kubectl"),
+    });
+
+    await expect(
+      new PostgresqlPortForwardService().open({
+        environment: "production",
+        project: "fixture",
+      }),
+    ).rejects.toThrow(/Could not read the fixture-postgres Secret.*ENOENT/su);
   });
 });

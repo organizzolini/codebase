@@ -50,7 +50,7 @@ export abstract class PostgresqlSyncCommand extends CommandRunner {
     const parsed = POSTGRESQL_SYNC_OPTIONS_SCHEMA.safeParse(options);
     if (!parsed.success) {
       throw new PostgresqlSyncOptionsError(
-        parsed.error.issues[0]?.message ?? "The options cannot be used",
+        parsed.error.issues.map(({ message }) => message).join("; "),
       );
     }
 

@@ -13,7 +13,7 @@ export const POSTGRES_CLUSTER_ENVIRONMENTS = [
   "staging",
 ] as const satisfies readonly PostgresqlClusterEnvironment[];
 
-/** The namespace of the shared Postgres cluster and of every project's role Secret. */
+/** The namespace of the shared cluster and each role Secret. */
 export const POSTGRES_CLUSTER_NAMESPACE = "organizzolini";
 
 /** The port the cluster's Postgres listens on. */
@@ -56,13 +56,13 @@ export const forwardExitedMessage = (detail: string): string =>
 export const forwardTimeoutMessage = (seconds: number): string =>
   `kubectl port-forward was not ready after ${String(seconds)} seconds: check that your kubeconfig points at the cluster`;
 
-/** Message: the role's Secret could not be read, or was not a role. */
+/** Message: the role's Secret could not be read. */
 export const secretUnreadableMessage = (
   secret: string,
   detail: string,
 ): string => `Could not read the ${secret} Secret with kubectl: ${detail}`;
 
-/** Message: why a forward that is not ready never was, from how the wait ended. */
+/** Message: why the forward never became ready. */
 export const forwardFailureMessage = (
   outcome: Exclude<PostgresqlForwardOutcome, { kind: "ready" }>,
   stderr: string,

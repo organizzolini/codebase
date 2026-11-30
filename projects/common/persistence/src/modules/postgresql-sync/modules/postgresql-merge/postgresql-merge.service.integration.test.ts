@@ -38,7 +38,7 @@ describe(PostgresqlMergeService, () => {
   beforeEach(async () => {
     for (const database of [source, target]) {
       await database.query("TRUNCATE TABLE fixture.parts, fixture.widgets");
-      await database.query("DROP TABLE IF EXISTS fixture.notes");
+      await database.query("DROP TABLE IF EXISTS fixture.notes, fixture.memos");
     }
   });
 
@@ -182,6 +182,23 @@ describe(PostgresqlMergeService, () => {
         { inserted: 1, table: "fixture.widgets", updated: 0 },
       ]);
       await expect(targetWidgets()).resolves.toStrictEqual({});
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "names every table with no primary key",
+    async () => {
+      expect.hasAssertions();
+
+      for (const database of [source, target]) {
+        await database.query("CREATE TABLE fixture.notes (body text)");
+        await database.query("CREATE TABLE fixture.memos (body text)");
+      }
+
+      await expect(merge(["fixture.notes", "fixture.memos"])).rejects.toThrow(
+        /fixture\.notes, fixture\.memos.*they have no primary key/su,
+      );
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

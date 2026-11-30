@@ -28,21 +28,19 @@ import type {
   PostgresUriConnection,
 } from "../../../postgresql-utilities/postgresql-utilities.types";
 import type {
-  PostgresMergeColumns,
   PostgresMergeOptions,
   PostgresMergeResult,
   PostgresMergeSession,
   PostgresMergeSessions,
+  PostgresMergeTable,
   PostgresMergeTableWork,
 } from "./postgresql-merge.types";
 import type { QueryRunner } from "typeorm";
 
 /**
- * Merges tables from one database into another: rows the target lacks are
- * inserted, rows it has whose values differ are updated, and nothing is ever
- * deleted. Rows travel as JSON text that Postgres itself writes and reads, so
- * no value is converted through JavaScript. The whole merge is one
- * transaction on the target, read from one snapshot of the source.
+ * Merges tables from one database into another: inserts rows the target
+ * lacks, updates rows whose values differ, and deletes nothing. Rows travel as
+ * JSON that Postgres writes and reads. One target transaction, one source snapshot.
  */
 @Injectable()
 export class PostgresqlMergeService {
@@ -90,34 +88,34 @@ export class PostgresqlMergeService {
   }
 
   /**
-   * Each table's columns the target lets an insert fill, and its primary key.
+   * Each table with the columns the target lets an insert fill, and its key.
    * @throws PostgresMergeError naming every table with no primary key.
    */
   private async columnsOf(
     query: PostgresQuery,
     quoted: ReadonlyMap<string, string>,
-  ): Promise<Map<string, PostgresMergeColumns>> {
-    const columns = new Map<string, PostgresMergeColumns>();
+  ): Promise<PostgresMergeTable[]> {
+    const tables: PostgresMergeTable[] = [];
+    const withoutKey: string[] = [];
 
     for (const [table, name] of quoted) {
       const rows = POSTGRES_MERGE_COLUMNS_SCHEMA.parse(
         await query(POSTGRES_MERGE_COLUMNS_SQL, [name]),
       );
-      columns.set(table, {
+      const columns = {
         all: rows.map(({ name: column }) => column),
         key: rows
           .filter(({ primary_key }) => primary_key)
           .map(({ name: column }) => column),
-      });
+      };
+      if (columns.key.length === 0) withoutKey.push(table);
+      tables.push({ columns, name, table });
     }
 
-    const withoutKey = [...quoted.keys()].filter(
-      (table) => columns.get(table)?.key.length === 0,
-    );
     if (withoutKey.length > 0) {
       throw new PostgresMergeError(missingPrimaryKeyMessage(withoutKey));
     }
-    return columns;
+    return tables;
   }
 
   /** A connection of its own to `connection`, with no schema on its search path. */
@@ -207,12 +205,20 @@ export class PostgresqlMergeService {
   /** The tables with parents first, by the foreign keys the target holds. */
   private async orderOf(
     query: PostgresQuery,
-    quoted: ReadonlyMap<string, string>,
-  ): Promise<string[]> {
+    details: readonly PostgresMergeTable[],
+  ): Promise<PostgresMergeTable[]> {
     const references = POSTGRES_MERGE_REFERENCES_SCHEMA.parse(
-      await query(POSTGRES_MERGE_REFERENCES_SQL, [[...quoted.values()]]),
+      await query(POSTGRES_MERGE_REFERENCES_SQL, [
+        details.map(({ name }) => name),
+      ]),
     );
-    return orderParentsFirst([...quoted.keys()], references);
+    const order = orderParentsFirst(
+      details.map(({ table }) => table),
+      references,
+    );
+    return details.toSorted(
+      (left, right) => order.indexOf(left.table) - order.indexOf(right.table),
+    );
   }
 
   /** Runs SQL on `runner`, resolving its rows. */
@@ -234,20 +240,20 @@ export class PostgresqlMergeService {
     };
     const quoted = new Map<string, string>();
     for (const table of tables) quoted.set(table, quotePostgresTable(table));
-    const columns = await this.columnsOf(queries.target, quoted);
+    const ordered = await this.orderOf(
+      queries.target,
+      await this.columnsOf(queries.target, quoted),
+    );
     const results: PostgresMergeResult[] = [];
 
-    for (const table of await this.orderOf(queries.target, quoted)) {
-      const tableColumns = columns.get(table);
-      const name = quoted.get(table);
-      if (tableColumns === undefined || name === undefined) continue;
+    for (const { columns, name, table } of ordered) {
       results.push(
         await this.mergeTable({
-          read: readBatchSql(name, tableColumns),
+          read: readBatchSql(name, columns),
           source: queries.source,
           table,
           target: queries.target,
-          upsert: upsertBatchSql(name, tableColumns),
+          upsert: upsertBatchSql(name, columns),
         }),
       );
     }
@@ -257,11 +263,9 @@ export class PostgresqlMergeService {
   // 🌎 Public Methods
 
   /**
-   * Merges `tables` from `source` into `target`, parents before their
-   * children, and resolves what each table gained and changed. A dry run does
-   * all of it and rolls the target back.
-   * @throws PostgresMergeError, with nothing written, when a table has no
-   * primary key or the database refuses a row.
+   * Merges `tables` from `source` into `target`, parents first, resolving what
+   * each gained and changed; a dry run rolls back.
+   * @throws PostgresMergeError.
    */
   async merge(options: PostgresMergeOptions): Promise<PostgresMergeResult[]> {
     const sessions = this.open(options);

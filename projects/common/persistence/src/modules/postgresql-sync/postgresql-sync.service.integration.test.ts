@@ -130,6 +130,20 @@ describe(PostgresqlSyncService, () => {
   );
 
   it(
+    "refuses a sync with no tables, and closes the forward",
+    async () => {
+      expect.hasAssertions();
+
+      await expect(service.run(plan({ tables: [] }))).rejects.toThrow(
+        /has no tables in schema fixture/u,
+      );
+
+      expect(close).toHaveBeenCalledExactlyOnceWith();
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
     "pushes by merge: the cluster gains the local rows and keeps its own",
     async () => {
       expect.hasAssertions();

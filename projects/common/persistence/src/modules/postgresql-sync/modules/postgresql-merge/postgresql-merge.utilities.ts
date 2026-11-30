@@ -2,11 +2,7 @@ import type { PostgresMergeColumns } from "./postgresql-merge.types";
 
 // 🌎 Utilities
 
-/**
- * `tables` with every parent before the tables that reference it, otherwise in
- * the order given. `references` names `child` and `parent` as `schema.table`.
- * Tables in a reference cycle keep their given order after the rest.
- */
+/** `tables` with each parent before its children, else in the given order; a reference cycle keeps its given order after the rest. */
 export function orderParentsFirst(
   tables: readonly string[],
   references: readonly { child: string; parent: string }[],
@@ -21,14 +17,12 @@ export function orderParentsFirst(
   const waiting = new Set(tables);
 
   while (remaining.length > 0) {
-    const [table] = remaining.splice(
+    const picked = remaining.splice(
       nextIndex(remaining, parentsOf, waiting),
       1,
     );
-    if (table !== undefined) {
-      ordered.push(table);
-      waiting.delete(table);
-    }
+    ordered.push(...picked);
+    for (const table of picked) waiting.delete(table);
   }
   return ordered;
 }
@@ -51,11 +45,7 @@ export function readBatchSql(
   return `SELECT coalesce(jsonb_agg(to_jsonb(batch)), '[]'::jsonb)::text AS rows, count(*)::int AS count FROM (SELECT ${columns.join(", ")} FROM ${table} ORDER BY ${order.join(", ")} LIMIT $1 OFFSET $2) AS batch`;
 }
 
-/**
- * Inserts a page of rows, `$1` as JSON text, or updates the row with the same
- * key when a value differs; a row that already matches is left alone. The
- * values are compared as text, which every type has.
- */
+/** Inserts a page of rows (`$1`, JSON text), or updates the row with the same key when a value differs. */
 export function upsertBatchSql(
   table: string,
   { all, key }: PostgresMergeColumns,

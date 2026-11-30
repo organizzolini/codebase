@@ -75,9 +75,9 @@ export class PostgresqlSyncService {
   }
 
   /**
-   * Opens the forward to the cluster and says which end is the source: the
-   * local database for a push, the cluster's for a pull.
-   * @throws PostgresPortForwardError when the cluster cannot be reached.
+   * Opens the forward and says which end is the source: local for a push, the
+   * cluster for a pull.
+   * @throws PostgresPortForwardError.
    */
   private async connect(
     plan: PostgresqlSyncPlan,
@@ -113,11 +113,8 @@ export class PostgresqlSyncService {
   }
 
   /**
-   * Drops the tables in the target and creates them again from the source,
-   * through a dump that is removed afterwards. A dry run only says what it
-   * would drop.
-   * @throws A client tool's error when `pg_dump` or `pg_restore` is missing,
-   * the wrong version, or fails.
+   * Drops the tables in the target and recreates them from the source through a
+   * temporary dump; a dry run only names them.
    */
   private async replaceTables({
     labels,
@@ -185,11 +182,8 @@ export class PostgresqlSyncService {
   // 🌎 Public Methods
 
   /**
-   * Syncs the plan's tables in its direction, and closes the forward however
-   * it ends.
-   * @throws PostgresqlSyncError, PostgresPortForwardError, PostgresMergeError,
-   * or a client tool's error, with the target as it was unless a replace was
-   * under way.
+   * Syncs the plan's tables in its direction, closing the forward however it ends.
+   * @throws PostgresqlSyncError, PostgresMergeError, or a client tool's error.
    */
   async run(plan: PostgresqlSyncPlan): Promise<void> {
     const session = await this.connect(plan);

@@ -2,20 +2,17 @@
 
 import { z } from "zod";
 
-/** Rows read from the source and upserted into the target at a time. */
+/** Rows read from the source and upserted per page. */
 export const POSTGRES_MERGE_BATCH_ROWS = 2000;
 
-/**
- * The columns of a table that an insert can fill, and which of them form its primary key.
- * Generated columns are left out, since an insert cannot fill them.
- */
+/** A table's fillable columns, and which form its primary key. */
 export const POSTGRES_MERGE_COLUMNS_SQL = `SELECT a.attname AS name, (i.indrelid IS NOT NULL) AS primary_key
 FROM pg_attribute a
 LEFT JOIN pg_index i ON i.indrelid = a.attrelid AND i.indisprimary AND a.attnum = ANY (i.indkey)
 WHERE a.attrelid = $1::regclass AND a.attnum > 0 AND NOT a.attisdropped AND a.attgenerated = ''
 ORDER BY a.attnum`;
 
-/** The foreign keys that join the selected tables, `$1` being their quoted names. */
+/** Foreign keys among the selected tables; `$1` holds their quoted names. */
 export const POSTGRES_MERGE_REFERENCES_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, pn.nspname || '.' || pc.relname AS parent
 FROM pg_constraint k
 JOIN pg_class cc ON cc.oid = k.conrelid
@@ -25,7 +22,7 @@ JOIN pg_namespace pn ON pn.oid = pc.relnamespace
 WHERE k.contype = 'f' AND k.conrelid <> k.confrelid
   AND k.conrelid = ANY ($1::regclass[]) AND k.confrelid = ANY ($1::regclass[])`;
 
-/** One page of a table's rows as JSON text, so no number or date passes through JavaScript. */
+/** One page of rows as JSON text, untouched by JavaScript. */
 export const POSTGRES_MERGE_BATCH_SCHEMA = z
   .tuple([z.object({ count: z.number(), rows: z.string() })])
   .transform(([batch]) => batch);
@@ -43,7 +40,7 @@ export const POSTGRES_MERGE_REFERENCES_SCHEMA = z.array(
   z.object({ child: z.string(), parent: z.string() }),
 );
 
-/** One row per upserted row: `true` when the row was inserted, not updated. */
+/** One row per upserted row: `true` when inserted. */
 export const POSTGRES_MERGE_UPSERT_SCHEMA = z.array(
   z.object({ inserted: z.boolean() }),
 );

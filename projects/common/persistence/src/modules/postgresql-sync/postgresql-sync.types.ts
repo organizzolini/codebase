@@ -7,7 +7,7 @@ import type {
   PostgresqlPortForward,
 } from "./modules/postgresql-port-forward/postgresql-port-forward.types";
 
-/** Which way data moves: `pull` brings the cluster's down, `push` sends the local database's up. */
+/** `pull` brings cluster data down; `push` sends local data up. */
 export type PostgresqlSyncDirection = "pull" | "push";
 
 /** How a sync's two ends read in the log. */
@@ -16,11 +16,7 @@ export interface PostgresqlSyncLabels {
   readonly target: string;
 }
 
-/**
- * `merge` inserts the rows the target lacks and updates the ones it has,
- * deleting nothing. `replace` drops the tables and creates them again from the
- * source's definitions and rows.
- */
+/** `merge` never deletes; `replace` drops and recreates the tables. */
 export type PostgresqlSyncMode = "merge" | "replace";
 
 /** A validated sync: what moves, which way, and how. */
@@ -56,7 +52,7 @@ export interface PostgresqlSyncSession {
   readonly target: PostgresUriConnection;
 }
 
-/** What moves, which way: the plan, its tables, both ends, and how they read in the log. */
+/** The plan, its tables, and both ends with their log labels. */
 export interface PostgresqlSyncTransfer {
   readonly labels: PostgresqlSyncLabels;
   readonly plan: PostgresqlSyncPlan;

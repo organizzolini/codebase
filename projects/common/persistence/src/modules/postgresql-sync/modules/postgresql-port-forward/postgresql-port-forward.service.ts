@@ -113,9 +113,8 @@ export class PostgresqlPortForwardService {
   }
 
   /**
-   * Starts `kubectl port-forward` and resolves once it reports the port ready.
-   * @throws PostgresPortForwardError when it exits, fails to start, or is not
-   * ready in time; the process is stopped first.
+   * Starts `kubectl port-forward`, resolving once the port is ready.
+   * @throws PostgresPortForwardError when it exits, errors, or times out.
    */
   private async start(port: number): Promise<ChildProcess> {
     const child = spawn(
@@ -179,9 +178,9 @@ export class PostgresqlPortForwardService {
   // 🌎 Public Methods
 
   /**
-   * Opens a forward to the project's cluster database, which the caller must
-   * close. The forward is also stopped when the process exits.
-   * @throws PostgresPortForwardError when the cluster cannot be reached.
+   * Opens a forward to the project's cluster database, which the caller closes;
+   * it also stops at process exit.
+   * @throws PostgresPortForwardError.
    */
   async open({
     environment,

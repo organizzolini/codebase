@@ -42,7 +42,7 @@ export interface PostgresMergeResult {
   readonly updated: number;
 }
 
-/** One side of a merge: its connection and the transaction open on it. */
+/** One side of a merge: its connection and open transaction. */
 export interface PostgresMergeSession {
   readonly dataSource: DataSource;
   readonly runner: QueryRunner;
@@ -54,7 +54,14 @@ export interface PostgresMergeSessions {
   readonly target: PostgresMergeSession;
 }
 
-/** What `mergeTable` is given: one table, its statements, and both ends to run them on. */
+/** A table's name as reported, as quoted, and its columns. */
+export interface PostgresMergeTable {
+  readonly columns: PostgresMergeColumns;
+  readonly name: string;
+  readonly table: string;
+}
+
+/** One table's statements and the two ends to run them on. */
 export interface PostgresMergeTableWork {
   /** Reads a page of the table, from the source. */
   readonly read: string;
