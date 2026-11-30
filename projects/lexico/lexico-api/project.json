@@ -48,10 +48,10 @@
     "schema": {
       "configurations": {
         "check": {
-          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/interface/src/interface.main.ts graphql-schema --module src/lexico-api.module.ts --export LexicoApiModule --check"
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/interface/src/interface.main.ts graphql-schema --module src/lexico-api.module.ts --export LexicoApiModule --output src/schema.gql --check"
         },
         "write": {
-          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/interface/src/interface.main.ts graphql-schema --module src/lexico-api.module.ts --export LexicoApiModule"
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register ../../../projects/common/interface/src/interface.main.ts graphql-schema --module src/lexico-api.module.ts --export LexicoApiModule --output src/schema.gql"
         }
       },
       "defaultConfiguration": "check",
