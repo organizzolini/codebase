@@ -9,11 +9,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **characteristic**:
 - **contradict**: What the marker row does when its meander count differs from the shape totals, which sends a request to the computed path.
 - **db**:
-- **dockerconfigjson**:
 - **eight**:
 - **golden**:
 - **huge**:
-- **jsondecode**:
 - **large**:
 - **lattice**:
 - **meander**:
@@ -21,7 +19,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ne**: The not-equal filter operator; a missing value reads as 0, so it keeps the meanders with no bridge row.
 - **nine**:
 - **nudge**: Test step that raises one stored count by hand to show a request is answered from the tables.
-- **opencontainer**:
 - **rare**: Held by few meanders, so a rule on it is selective and worth starting a filter from.
 - **unaggregated**:
 

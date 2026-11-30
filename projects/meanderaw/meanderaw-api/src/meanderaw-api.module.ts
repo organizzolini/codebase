@@ -29,7 +29,6 @@ import { MeandersModule } from "./modules/meanders/meanders.module";
       driver: ApolloDriver,
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
-      sortSchema: true,
     }),
     MeanderawDatabaseModule,
     LoggerModule,
