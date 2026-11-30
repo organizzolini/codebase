@@ -15,6 +15,7 @@ import {
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { ImageBuildFilesService } from "../image-build-files/image-build-files.service";
 import { MainTipService } from "../main-tip/main-tip.service";
 import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
@@ -72,6 +73,7 @@ describe(VersionPackagesCommand, () => {
     };
     const { module } = await buildTestingModule(VersionPackagesCommand, {
       providers: [
+        ImageBuildFilesService,
         MainTipService,
         ReleaseGroupService,
         TagPackagesService,

@@ -6,6 +6,7 @@ import {
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
 
+import { ImageBuildFilesModule } from "../image-build-files/image-build-files.module";
 import { MainTipModule } from "../main-tip/main-tip.module";
 import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { TagPackagesModule } from "../tag-packages/tag-packages.module";
@@ -20,6 +21,7 @@ describe(VersionPackagesModule, () => {
 
     expectModuleImports(
       VersionPackagesModule,
+      ImageBuildFilesModule,
       LoggerModule,
       MainTipModule,
       ProcessRunnerModule,

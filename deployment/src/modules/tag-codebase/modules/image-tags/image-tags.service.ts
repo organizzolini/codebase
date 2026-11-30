@@ -16,7 +16,11 @@ import {
 import type { Environment } from "../../../../deployment.types";
 import type { ImageValues } from "./image-tags.types";
 
-/** Writes a release's version as the image tag of every Helm values file that names one of this repository's images. */
+/**
+ * Writes each project's own version, read from its `package.json`, as the image
+ * tag of its Helm values file, for every values file that names one of this
+ * repository's images.
+ */
 @Injectable()
 export class ImageTagsService {
   // 🏗 Dependency Injection
@@ -52,19 +56,31 @@ export class ImageTagsService {
     return images;
   }
 
+  /** Reads the version of the project a values file belongs to: the `package.json` beside its `infrastructure` folder. */
+  private readVersion(file: string): string {
+    const manifest = path.join(
+      process.cwd(),
+      path.dirname(path.dirname(file)),
+      "package.json",
+    );
+    const { version } = JSON.parse(fs.readFileSync(manifest, "utf8")) as {
+      version?: unknown;
+    };
+
+    if (typeof version !== "string" || !VERSION_PATTERN.test(version)) {
+      throw new Error(invalidVersionMessage(`${file}: ${String(version)}`));
+    }
+
+    return version;
+  }
+
   // 🌎 Public Methods
 
   /**
-   * Writes the version as the tag, or with `DRY_RUN=1` only prints the files
-   * it would write.
-   *
-   * @param version - Release version.
+   * Writes each project's version as the tag, or with `DRY_RUN=1` only prints
+   * the files it would write.
    */
-  public run(version: string): void {
-    if (!VERSION_PATTERN.test(version)) {
-      throw new Error(invalidVersionMessage(version));
-    }
-
+  public run(): void {
     const images = this.readImages();
 
     if (images.length === 0) {
@@ -74,6 +90,8 @@ export class ImageTagsService {
     const dryRun = this.configService.get("DRY_RUN") === "1";
 
     for (const { document, file } of images) {
+      const version = this.readVersion(file);
+
       if (dryRun) {
         console.info(`🌵 Dry run, would write image.tag ${version} to ${file}`);
         continue;

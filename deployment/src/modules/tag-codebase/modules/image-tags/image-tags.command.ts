@@ -8,16 +8,14 @@ import { describeError } from "../../../process-runner/process-runner.utilities"
 import { ImageTagsService } from "./image-tags.service";
 
 /**
- * Writes the release version as the image tag in the Helm values, after
+ * Writes each project's version as the image tag in its Helm values, after
  * semantic-release's `prepareCmd` pushed the images.
  *
- * Takes the release version. `DRY_RUN=1` writes nothing. Exits 1 on any
- * failure.
+ * `DRY_RUN=1` writes nothing. Exits 1 on any failure.
  */
 @Command({
-  arguments: "<version>",
   description:
-    "Write the release version as the image tag in the Helm values files",
+    "Write each project's version as the image tag in its Helm values file",
   name: "image-tags",
 })
 @Injectable()
@@ -41,13 +39,11 @@ export class ImageTagsCommand extends CommandRunner {
   // 🌎 Public Methods
 
   /** Writes the tags, and exits with the outcome. */
-  public async run(passedParameters: string[]): Promise<void> {
-    const [version = ""] = passedParameters;
-
+  public async run(): Promise<void> {
     await Promise.resolve();
 
     try {
-      this.imageTagsService.run(version);
+      this.imageTagsService.run();
     } catch (error: unknown) {
       console.error(describeError(error));
       process.exitCode = 1;

@@ -180,6 +180,17 @@ export class ReleaseGroupService {
   }
 
   /**
+   * Lists the group's members that go to a registry: every one whose manifest
+   * is not `private`. An application is versioned and tagged with the group but
+   * shipped as an image, never as a package.
+   */
+  public readPublished(): ReleaseGroupMember[] {
+    return this.readGroup().filter(
+      (member) => this.readManifest(member.root).private !== true,
+    );
+  }
+
+  /**
    * Calls the task per item, `PARALLEL_CALLS` at a time, printing each output
    * whole, in order. Resolves to whether all succeeded.
    */

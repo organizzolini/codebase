@@ -4,6 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
+import { ImageBuildFilesService } from "../image-build-files/image-build-files.service";
 import { MainTipService } from "../main-tip/main-tip.service";
 import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import {
@@ -29,6 +30,8 @@ import type { Environment } from "../../deployment.types";
  * The `configuration` project is ignored, so a tooling-only change releases
  * nothing.
  *
+ * Then bumps the images whose shared build files changed, which Nx cannot see.
+ *
  * Points `origin` at the release token, which later pushes keep.
  */
 @Injectable()
@@ -37,6 +40,7 @@ export class VersionPackagesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
+    private readonly imageBuildFilesService: ImageBuildFilesService,
     private readonly mainTipService: MainTipService,
     private readonly processRunner: ProcessRunnerService,
     private readonly tagPackagesService: TagPackagesService,
@@ -110,6 +114,12 @@ export class VersionPackagesService {
       return tagged;
     }
 
-    return this.releaseWithoutConfiguration();
+    const released = this.releaseWithoutConfiguration();
+
+    if (released === 0) {
+      this.imageBuildFilesService.run();
+    }
+
+    return released;
   }
 }

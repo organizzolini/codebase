@@ -13,6 +13,8 @@ export const DEFAULT_PUSH_RETRY_DELAY = 20;
 export const VERSIONED_FILE_PATTERNS = [
   "projects/ic-suite/*/*/CHANGELOG.md",
   "projects/ic-suite/*/*/package.json",
+  "projects/caelundas/*/CHANGELOG.md",
+  "projects/caelundas/*/package.json",
   "pnpm-lock.yaml",
 ];
 

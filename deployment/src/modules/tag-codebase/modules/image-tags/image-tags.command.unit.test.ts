@@ -28,8 +28,8 @@ describe(ImageTagsCommand, () => {
   const moduleOptions = { mocks: [ImageTagsService] };
   const originalExitCode = process.exitCode;
 
-  /** Runs the command with the given arguments. */
-  const runCommand = async (parameters: string[]): Promise<void> => {
+  /** Runs the command. */
+  const runCommand = async (): Promise<void> => {
     const { module } = await buildTestingModule(ImageTagsCommand, {
       providers: [
         ImageTagsService,
@@ -38,7 +38,7 @@ describe(ImageTagsCommand, () => {
     });
     const subject = await module.resolve(ImageTagsCommand);
 
-    await subject.run(parameters);
+    await subject.run();
   };
 
   beforeEach(() => {
@@ -50,6 +50,9 @@ describe(ImageTagsCommand, () => {
         "image:\n  repository: ghcr.io/organizzolini/caelundas-api\n",
       [CLI_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n",
+      "projects/caelundas/caelundas-api/package.json": '{"version":"0.0.4"}',
+      "projects/caelundas/caelundas-cli/package.json": '{"version":"1.2.3"}',
+      "projects/caelundas/caelundas-web/package.json": '{"version":"0.1.0"}',
       [WEB_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
     });
@@ -78,10 +81,10 @@ describe(ImageTagsCommand, () => {
     await expectLoggerContext(ImageTagsCommand, moduleOptions);
   });
 
-  it("tags every image and exits 0", async () => {
+  it("tags every image with its own version and exits 0", async () => {
     expect.hasAssertions();
 
-    await runCommand(["1.2.3"]);
+    await runCommand();
 
     expect(fs.readFileSync(path.join(workspace, CLI_VALUES), "utf8")).toBe(
       "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  tag: 1.2.3\n",
@@ -89,13 +92,18 @@ describe(ImageTagsCommand, () => {
     expect(process.exitCode).toBeUndefined();
   });
 
-  it("exits 1 and says why when the version is missing", async () => {
+  it("exits 1 and says why when a project has no release version", async () => {
     expect.hasAssertions();
 
-    await runCommand([]);
+    fs.writeFileSync(
+      path.join(workspace, "projects/caelundas/caelundas-api/package.json"),
+      "{}",
+    );
+
+    await runCommand();
 
     expect(console.error).toHaveBeenCalledExactlyOnceWith(
-      '❌ "" is not a release version',
+      `❌ "${API_VALUES}: undefined" is not a release version`,
     );
     expect(process.exitCode).toBe(1);
   });
