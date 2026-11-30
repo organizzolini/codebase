@@ -3,9 +3,9 @@ import { Command, CommandRunner } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { describeError } from "../../../process-runner/process-runner.utilities";
+import { describeError } from "../process-runner/process-runner.utilities";
 
-import { ImageTagsService } from "./image-tags.service";
+import { TagImagesService } from "./tag-images.service";
 
 /**
  * Writes each project's version as the image tag in its Helm values, after
@@ -16,18 +16,18 @@ import { ImageTagsService } from "./image-tags.service";
 @Command({
   description:
     "Write each project's version as the image tag in its Helm values file",
-  name: "image-tags",
+  name: "tag-images",
 })
 @Injectable()
-export class ImageTagsCommand extends CommandRunner {
+export class TagImagesCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly imageTagsService: ImageTagsService,
+    private readonly tagImagesService: TagImagesService,
     private readonly logger: LoggerService,
   ) {
     super();
-    this.logger.setContext(ImageTagsCommand.name);
+    this.logger.setContext(TagImagesCommand.name);
   }
 
   // 🔐 Private Fields
@@ -43,7 +43,7 @@ export class ImageTagsCommand extends CommandRunner {
     await Promise.resolve();
 
     try {
-      this.imageTagsService.run();
+      this.tagImagesService.run();
     } catch (error: unknown) {
       console.error(describeError(error));
       process.exitCode = 1;

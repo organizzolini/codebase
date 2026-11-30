@@ -8,10 +8,10 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
+import { TEMPORARY_ROOT } from "../../../testing/mocks";
 
-import { ImageTagsCommand } from "./image-tags.command";
-import { ImageTagsService } from "./image-tags.service";
+import { TagImagesCommand } from "./tag-images.command";
+import { TagImagesService } from "./tag-images.service";
 
 const API_VALUES =
   "projects/caelundas/caelundas-api/infrastructure/helm-values.yaml";
@@ -22,21 +22,21 @@ const CLI_VALUES =
 const WEB_VALUES =
   "projects/caelundas/caelundas-web/infrastructure/helm-values.yaml";
 
-describe(ImageTagsCommand, () => {
+describe(TagImagesCommand, () => {
   let workspace: string;
 
-  const moduleOptions = { mocks: [ImageTagsService] };
+  const moduleOptions = { mocks: [TagImagesService] };
   const originalExitCode = process.exitCode;
 
   /** Runs the command. */
   const runCommand = async (): Promise<void> => {
-    const { module } = await buildTestingModule(ImageTagsCommand, {
+    const { module } = await buildTestingModule(TagImagesCommand, {
       providers: [
-        ImageTagsService,
+        TagImagesService,
         { provide: ConfigService, useValue: new ConfigService() },
       ],
     });
-    const subject = await module.resolve(ImageTagsCommand);
+    const subject = await module.resolve(TagImagesCommand);
 
     await subject.run();
   };
@@ -68,17 +68,17 @@ describe(ImageTagsCommand, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(
-      ImageTagsCommand,
+      TagImagesCommand,
       moduleOptions,
     );
 
-    expect(instance).toBeInstanceOf(ImageTagsCommand);
+    expect(instance).toBeInstanceOf(TagImagesCommand);
   });
 
   it("sets logger context", async () => {
     expect.hasAssertions();
 
-    await expectLoggerContext(ImageTagsCommand, moduleOptions);
+    await expectLoggerContext(TagImagesCommand, moduleOptions);
   });
 
   it("tags every image with its own version and exits 0", async () => {

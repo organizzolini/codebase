@@ -11,10 +11,10 @@ import {
   NO_IMAGES_MESSAGE,
   VALUES_GLOB,
   VERSION_PATTERN,
-} from "./image-tags.constants";
+} from "./tag-images.constants";
 
-import type { Environment } from "../../../../deployment.types";
-import type { ImageValues } from "./image-tags.types";
+import type { Environment } from "../../deployment.types";
+import type { ImageValues } from "./tag-images.types";
 
 /**
  * Writes each project's own version, read from its `package.json`, as the image
@@ -22,7 +22,7 @@ import type { ImageValues } from "./image-tags.types";
  * repository's images.
  */
 @Injectable()
-export class ImageTagsService {
+export class TagImagesService {
   // 🏗 Dependency Injection
 
   constructor(private readonly configService: ConfigService<Environment>) {}

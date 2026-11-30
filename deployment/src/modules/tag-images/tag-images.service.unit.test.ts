@@ -7,10 +7,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
+import { TEMPORARY_ROOT } from "../../../testing/mocks";
 
-import { VALUES_GLOB } from "./image-tags.constants";
-import { ImageTagsService } from "./image-tags.service";
+import { VALUES_GLOB } from "./tag-images.constants";
+import { TagImagesService } from "./tag-images.service";
 
 const API_VALUES =
   "projects/caelundas/caelundas-api/infrastructure/helm-values.yaml";
@@ -41,12 +41,12 @@ const VALUES = {
   [WEB_VALUES]: "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
 };
 
-describe(ImageTagsService, () => {
+describe(TagImagesService, () => {
   /** Builds the service with `DRY_RUN` as given. */
-  const buildService = async (dryRun?: string): Promise<ImageTagsService> => {
+  const buildService = async (dryRun?: string): Promise<TagImagesService> => {
     vi.stubEnv("DRY_RUN", dryRun);
 
-    const { instance } = await buildTestingModule(ImageTagsService, {
+    const { instance } = await buildTestingModule(TagImagesService, {
       providers: [{ provide: ConfigService, useValue: new ConfigService() }],
     });
 
@@ -73,11 +73,11 @@ describe(ImageTagsService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(ImageTagsService, {
+    const { instance } = await buildTestingModule(TagImagesService, {
       mocks: [ConfigService],
     });
 
-    expect(instance).toBeInstanceOf(ImageTagsService);
+    expect(instance).toBeInstanceOf(TagImagesService);
   });
 
   it("writes each project's own version into its file, keeping comments", async () => {
@@ -168,7 +168,7 @@ describe(ImageTagsService, () => {
     const config = fs.readFileSync(
       path.join(
         import.meta.dirname,
-        "../../../../../../configuration/repository/release.config.cjs",
+        "../../../../configuration/repository/release.config.cjs",
       ),
       "utf8",
     );

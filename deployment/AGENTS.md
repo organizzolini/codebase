@@ -12,7 +12,7 @@ one class.
 | Command            | Module                                        | Called from                                                               |
 | ------------------ | --------------------------------------------- | ------------------------------------------------------------------------- |
 | `version-packages` | `src/modules/version-packages`                | 🏷️ Version Packages in Continuous Deployment                              |
-| `image-tags`       | `src/modules/tag-codebase/modules/image-tags` | semantic-release's `prepareCmd`, inside 🔖 Tag Codebase, after the pushes |
+| `tag-images`       | `src/modules/tag-images`                      | 🏷️ Tag Images in Continuous Deployment, after 🐳 Push Images              |
 | `tag-codebase`     | `src/modules/tag-codebase`                    | 🔖 Tag Codebase in Continuous Deployment                                  |
 | `tag-packages`     | `src/modules/tag-packages`                    | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first    |
 | `publish-packages` | `src/modules/publish-packages`                | 📦 Publish Packages in Continuous Deployment                              |

@@ -9,12 +9,13 @@ export const PUSH_ATTEMPTS = 4;
 /** Seconds between push attempts, unless `PUSH_RETRY_DELAY` says otherwise. */
 export const DEFAULT_PUSH_RETRY_DELAY = 20;
 
-/** Files `version-packages` writes, as globs: no miss fails `git add`. */
+/** Files the version and image tag steps write, as globs: no miss fails `git add`. */
 export const VERSIONED_FILE_PATTERNS = [
   "projects/ic-suite/*/*/CHANGELOG.md",
   "projects/ic-suite/*/*/package.json",
   "projects/caelundas/*/CHANGELOG.md",
   "projects/caelundas/*/package.json",
+  "projects/*/*/infrastructure/helm-values.yaml",
   "pnpm-lock.yaml",
 ];
 
