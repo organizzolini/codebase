@@ -174,3 +174,10 @@ Merging is the default and deletes nothing; add `--mode replace` to drop and
 recreate the tables and `--dry-run` to preview. Run the dry run first, as
 nothing asks for confirmation. See the
 [persistence README](../../common/persistence/README.md#syncing-with-the-cluster).
+
+A sync does not refresh the materialized views `tag_trees` and
+`calendar_event_tag_sets`, and `--mode replace` cannot drop the tables they read
+(`tags`, `calendar_events`, `calendar_event_tags`), so merge those. After a
+sync, run `refresh materialized view concurrently tag_trees` and the same for
+`calendar_event_tag_sets` in the target, the first two statements of
+`METRICS_REFRESH_STATEMENTS`.
