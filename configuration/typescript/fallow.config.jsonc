@@ -87,9 +87,7 @@
     "projects/lexico/lexico-web/src/routeTree.gen.ts",
     "projects/lexico/lexico-web/src/router.tsx",
     // The API schemas the web codegen reads by path, never by import.
-    "projects/caelundas/caelundas-api/src/schema.gql",
-    "projects/lexico/lexico-api/src/schema.gql",
-    "projects/meanderaw/meanderaw-api/src/schema.gql",
+    "projects/*/*-api/src/schema.gql",
     "projects/caelundas/caelundas-db/src/modules/database/data-source.constants.ts",
     "projects/caelundas/caelundas-db/migrations/**/*.ts",
     "projects/lexico/lexico-db/migrations/**/*.ts",
