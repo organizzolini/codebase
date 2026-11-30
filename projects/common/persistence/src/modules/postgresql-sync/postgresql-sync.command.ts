@@ -44,6 +44,20 @@ export class PostgresqlSyncCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
+   * The project's local connection, from its `<PROJECT>_POSTGRES_*` variables.
+   * @throws PostgresqlSyncOptionsError when they cannot be used.
+   */
+  private localOf(project: string): PostgresqlTransferPlan["local"] {
+    try {
+      return postgresConnection({ environment: process.env, project });
+    } catch (error) {
+      throw new PostgresqlSyncOptionsError(
+        `The ${project.toUpperCase()}_POSTGRES_* variables cannot be used: ${String(error)}`,
+      );
+    }
+  }
+
+  /**
    * Validates every option and reads the local connection, before any
    * connection opens.
    * @throws PostgresqlSyncOptionsError.
@@ -59,7 +73,7 @@ export class PostgresqlSyncCommand extends CommandRunner {
     const { dryRun, mode, project, source, table, target } = parsed.data;
     return {
       dryRun: dryRun === true,
-      local: postgresConnection({ environment: process.env, project }),
+      local: this.localOf(project),
       mode,
       project,
       source,

@@ -22,10 +22,21 @@ JOIN pg_namespace pn ON pn.oid = pc.relnamespace
 WHERE k.contype = 'f' AND k.conrelid <> k.confrelid
   AND k.conrelid = ANY ($1::regclass[]) AND k.confrelid = ANY ($1::regclass[])`;
 
-/** One page of rows as JSON text, untouched by JavaScript. */
-export const POSTGRES_MERGE_BATCH_SCHEMA = z
-  .tuple([z.object({ count: z.number(), rows: z.string() })])
-  .transform(([batch]) => batch);
+/** The rows a cursor fetch returns: each one row as JSON text. */
+export const POSTGRES_MERGE_FETCH_SCHEMA = z.array(
+  z.object({ row: z.string() }),
+);
+
+/** A table's columns that a sequence or identity feeds, with that sequence. */
+export const POSTGRES_MERGE_SEQUENCES_SQL = `SELECT a.attname AS name, pg_get_serial_sequence($1, a.attname) AS sequence
+FROM pg_attribute a
+WHERE a.attrelid = $1::regclass AND a.attnum > 0 AND NOT a.attisdropped
+  AND pg_get_serial_sequence($1, a.attname) IS NOT NULL`;
+
+/** The rows of {@link POSTGRES_MERGE_SEQUENCES_SQL}. */
+export const POSTGRES_MERGE_SEQUENCES_SCHEMA = z.array(
+  z.object({ name: z.string(), sequence: z.string() }),
+);
 
 /** Whatever rows a statement returns, which the caller then parses. */
 export const POSTGRES_MERGE_ROWS_SCHEMA = z.array(z.unknown());
@@ -63,3 +74,11 @@ export const mergeFailedMessage = (detail: string): string =>
 /** Message: tables with no primary key, which cannot say which rows exist. */
 export const missingPrimaryKeyMessage = (tables: readonly string[]): string =>
   `Cannot merge ${tables.join(", ")}: ${tables.length === 1 ? "it has" : "they have"} no primary key to match rows by. Replace ${tables.length === 1 ? "it" : "them"} instead.`;
+
+/** Message: a table whose columns differ between the source and the target. */
+export const columnMismatchMessage = (
+  table: string,
+  onlySource: readonly string[],
+  onlyTarget: readonly string[],
+): string =>
+  `Cannot merge ${table}: its columns differ. Only in the source: ${onlySource.join(", ") || "none"}. Only in the target: ${onlyTarget.join(", ") || "none"}. Run the migrations on the side that is behind.`;

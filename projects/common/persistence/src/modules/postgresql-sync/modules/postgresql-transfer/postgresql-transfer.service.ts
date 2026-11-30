@@ -126,6 +126,8 @@ export class PostgresqlTransferService {
     tables,
     target,
   }: PostgresqlTransferWork): Promise<void> {
+    await this.postgresClient.ensureTool("pg_dump");
+    await this.postgresClient.ensureTool("pg_restore");
     if (plan.dryRun) {
       this.logger.log(
         replaceDryRunMessage(tables, labels.source, labels.target),
@@ -133,8 +135,6 @@ export class PostgresqlTransferService {
       return;
     }
 
-    await this.postgresClient.ensureTool("pg_dump");
-    await this.postgresClient.ensureTool("pg_restore");
     const directory = await fs.mkdtemp(
       path.join(os.tmpdir(), "database-sync-"),
     );

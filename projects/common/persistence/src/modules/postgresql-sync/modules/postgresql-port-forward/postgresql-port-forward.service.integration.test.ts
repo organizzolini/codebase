@@ -1,10 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { describe, expect, it, onTestFinished } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import {
   createTemporaryDirectory,
+  mockProcessExit,
   overrideEnvironment,
 } from "@codebase/testing";
 
@@ -185,5 +186,63 @@ describe(PostgresqlPortForwardService, () => {
     await expect(
       new PostgresqlPortForwardService().open({ project: "fixture" }),
     ).rejects.toThrow(/Could not read the fixture-postgres Secret.*ENOENT/su);
+  });
+
+  it("stops the forward and exits 130 when the process receives SIGINT", async () => {
+    expect.hasAssertions();
+
+    mockProcessExit();
+    const directory = useFakeKubectl();
+    const before = process.listeners("SIGINT");
+    const forward = await new PostgresqlPortForwardService().open({
+      project: "fixture",
+    });
+    onTestFinished(forward.close);
+    const handler = process
+      .listeners("SIGINT")
+      .find((listener) => !before.includes(listener));
+
+    expect(handler).toBeDefined();
+    expect(() => handler?.("SIGINT")).toThrow("process.exit:130");
+
+    await vi.waitFor(() => {
+      expect(isRunning(forwardPid(directory))).toBe(false);
+    });
+  });
+
+  it("stops the forward and exits 143 when the process receives SIGTERM", async () => {
+    expect.hasAssertions();
+
+    mockProcessExit();
+    const directory = useFakeKubectl();
+    const before = process.listeners("SIGTERM");
+    const forward = await new PostgresqlPortForwardService().open({
+      project: "fixture",
+    });
+    onTestFinished(forward.close);
+    const handler = process
+      .listeners("SIGTERM")
+      .find((listener) => !before.includes(listener));
+
+    expect(handler).toBeDefined();
+    expect(() => handler?.("SIGTERM")).toThrow("process.exit:143");
+
+    await vi.waitFor(() => {
+      expect(isRunning(forwardPid(directory))).toBe(false);
+    });
+  });
+
+  it("stops listening for signals once it is closed", async () => {
+    expect.hasAssertions();
+
+    useFakeKubectl();
+    const before = process.listeners("SIGTERM");
+    const forward = await new PostgresqlPortForwardService().open({
+      project: "fixture",
+    });
+
+    await forward.close();
+
+    expect(process.listeners("SIGTERM")).toStrictEqual(before);
   });
 });

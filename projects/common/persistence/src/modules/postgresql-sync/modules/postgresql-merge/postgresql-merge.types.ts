@@ -17,6 +17,9 @@ export interface PostgresMergeColumns {
 
 /** What `PostgresqlMergeService.merge` is given. */
 export interface PostgresMergeOptions {
+  /** Rows fetched from the source and upserted at a time; a default when not given. */
+  readonly batchRows?: number | undefined;
+
   /** Read everything, write nothing: the target's transaction is rolled back. */
   readonly dryRun: boolean;
 
@@ -28,6 +31,12 @@ export interface PostgresMergeOptions {
 
   /** The database to insert new rows into and update existing rows of. */
   readonly target: PostgresUriConnection;
+}
+
+/** A way to run a statement on each side of a merge. */
+export interface PostgresMergeQueries {
+  readonly source: PostgresQuery;
+  readonly target: PostgresQuery;
 }
 
 /** What merging one table did, or, for a dry run, would do. */
@@ -61,10 +70,22 @@ export interface PostgresMergeTable {
   readonly table: string;
 }
 
-/** One table's statements and the two ends to run them on. */
+/** One table's statements, and the two ends to run them on. */
 export interface PostgresMergeTableWork {
-  /** Reads a page of the table, from the source. */
-  readonly read: string;
+  /** Rows fetched and upserted at a time. */
+  readonly batchRows: number;
+
+  /** The source cursor's name, unique within the transaction. */
+  readonly cursor: string;
+
+  /** Opens the cursor over the table, in the source. */
+  readonly declare: string;
+
+  /** Read everything, write nothing: sequences stay as they are. */
+  readonly dryRun: boolean;
+
+  /** The quoted table, as the statements name it. */
+  readonly name: string;
 
   /** Runs a statement on the source. */
   readonly source: PostgresQuery;

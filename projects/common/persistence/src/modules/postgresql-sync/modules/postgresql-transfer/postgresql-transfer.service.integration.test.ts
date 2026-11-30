@@ -1,5 +1,6 @@
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -67,6 +68,10 @@ describe(PostgresqlTransferService, () => {
         environment === "production" ? cluster.connection : local.connection,
     });
     logger.log.mockClear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   afterAll(async () => {
@@ -307,6 +312,25 @@ describe(PostgresqlTransferService, () => {
           "SELECT 1 FROM information_schema.columns WHERE table_schema = 'fixture' AND table_name = 'widgets' AND column_name = 'extra'",
         ),
       ).resolves.toHaveLength(0);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "fails the dry run of a replace when a client tool is missing, and closes the forward",
+    async () => {
+      expect.hasAssertions();
+
+      vi.spyOn(
+        PostgresqlUtilitiesService.prototype,
+        "ensureTool",
+      ).mockRejectedValue(new Error("pg_dump was not found on your PATH"));
+
+      await expect(
+        service.run(plan({ dryRun: true, mode: "replace" })),
+      ).rejects.toThrow(/pg_dump was not found/u);
+
+      expect(close).toHaveBeenCalledExactlyOnceWith();
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

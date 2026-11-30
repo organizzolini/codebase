@@ -5,15 +5,18 @@ import { quotePostgresTable } from "../../../postgresql-utilities/postgresql-tru
 import { maskPostgresCredentials } from "../../../postgresql-utilities/postgresql-utilities.utilities";
 
 import {
+  columnMismatchMessage,
   mergeFailedMessage,
   missingPrimaryKeyMessage,
   POSTGRES_MERGE_BATCH_ROWS,
-  POSTGRES_MERGE_BATCH_SCHEMA,
   POSTGRES_MERGE_COLUMNS_SCHEMA,
   POSTGRES_MERGE_COLUMNS_SQL,
+  POSTGRES_MERGE_FETCH_SCHEMA,
   POSTGRES_MERGE_REFERENCES_SCHEMA,
   POSTGRES_MERGE_REFERENCES_SQL,
   POSTGRES_MERGE_ROWS_SCHEMA,
+  POSTGRES_MERGE_SEQUENCES_SCHEMA,
+  POSTGRES_MERGE_SEQUENCES_SQL,
   POSTGRES_MERGE_UPSERT_SCHEMA,
   PostgresMergeError,
 } from "./postgresql-merge.constants";
@@ -25,6 +28,7 @@ import type {
 import type {
   PostgresMergeColumns,
   PostgresMergeOptions,
+  PostgresMergeQueries,
   PostgresMergeResult,
   PostgresMergeSession,
   PostgresMergeSessions,
@@ -57,15 +61,31 @@ export class PostgresqlMergeService {
     }
   }
 
+  /** Moves each sequence the table draws from past its rows, never back. */
+  private async advanceSequences(
+    query: PostgresQuery,
+    name: string,
+  ): Promise<void> {
+    const sequences = POSTGRES_MERGE_SEQUENCES_SCHEMA.parse(
+      await query(POSTGRES_MERGE_SEQUENCES_SQL, [name]),
+    );
+
+    for (const { name: column, sequence } of sequences) {
+      await query(
+        `SELECT setval($1::regclass, counted.maximum) FROM (SELECT max(${this.quoteIdentifier(column)}) AS maximum FROM ${name}) AS counted WHERE counted.maximum IS NOT NULL AND counted.maximum > coalesce(pg_sequence_last_value($1::regclass), 0)`,
+        [sequence],
+      );
+    }
+  }
+
   /** Connects both, then opens the transactions: a snapshot of the source, and the target's own. */
   private async begin({
     source,
     target,
   }: PostgresMergeSessions): Promise<void> {
-    await Promise.all([
-      source.dataSource.initialize(),
-      target.dataSource.initialize(),
-    ]);
+    // One after the other: a failure of the first leaves nothing connecting.
+    await source.dataSource.initialize();
+    await target.dataSource.initialize();
     await source.runner.startTransaction("REPEATABLE READ");
     await target.runner.startTransaction();
   }
@@ -84,30 +104,27 @@ export class PostgresqlMergeService {
   }
 
   /**
-   * Each table with the columns the target lets an insert fill, and its key.
-   * @throws PostgresMergeError naming every table with no primary key.
+   * Each table with its fillable columns and key.
+   * @throws PostgresMergeError for columns that differ, or no primary key.
    */
   private async columnsOf(
-    query: PostgresQuery,
+    queries: PostgresMergeQueries,
     quoted: ReadonlyMap<string, string>,
   ): Promise<PostgresMergeTable[]> {
     const tables: PostgresMergeTable[] = [];
+    const mismatches: string[] = [];
     const withoutKey: string[] = [];
 
     for (const [table, name] of quoted) {
-      const rows = POSTGRES_MERGE_COLUMNS_SCHEMA.parse(
-        await query(POSTGRES_MERGE_COLUMNS_SQL, [name]),
-      );
-      const columns = {
-        all: rows.map(({ name: column }) => column),
-        key: rows
-          .filter(({ primary_key }) => primary_key)
-          .map(({ name: column }) => column),
-      };
+      const { columns, mismatch } = await this.describe(queries, table, name);
+      if (mismatch !== undefined) mismatches.push(mismatch);
       if (columns.key.length === 0) withoutKey.push(table);
       tables.push({ columns, name, table });
     }
 
+    if (mismatches.length > 0) {
+      throw new PostgresMergeError(mismatches.join("\n"));
+    }
     if (withoutKey.length > 0) {
       throw new PostgresMergeError(missingPrimaryKeyMessage(withoutKey));
     }
@@ -133,6 +150,41 @@ export class PostgresqlMergeService {
       username,
     });
     return { dataSource, runner: dataSource.createQueryRunner() };
+  }
+
+  /** A table's columns as the target has them, and how they differ from the source's, if they do. */
+  private async describe(
+    queries: PostgresMergeQueries,
+    table: string,
+    name: string,
+  ): Promise<{ columns: PostgresMergeColumns; mismatch: string | undefined }> {
+    const target = POSTGRES_MERGE_COLUMNS_SCHEMA.parse(
+      await queries.target(POSTGRES_MERGE_COLUMNS_SQL, [name]),
+    );
+    const source = POSTGRES_MERGE_COLUMNS_SCHEMA.parse(
+      await queries.source(POSTGRES_MERGE_COLUMNS_SQL, [name]),
+    );
+    const sourceNames = source.map(({ name: column }) => column);
+    const targetNames = target.map(({ name: column }) => column);
+    const onlySource = sourceNames.filter(
+      (column) => !targetNames.includes(column),
+    );
+    const onlyTarget = targetNames.filter(
+      (column) => !sourceNames.includes(column),
+    );
+
+    return {
+      columns: {
+        all: targetNames,
+        key: target
+          .filter(({ primary_key }) => primary_key)
+          .map(({ name: column }) => column),
+      },
+      mismatch:
+        onlySource.length > 0 || onlyTarget.length > 0
+          ? columnMismatchMessage(table, onlySource, onlyTarget)
+          : undefined,
+    };
   }
 
   /** The error a failed merge surfaces as, its passwords masked. */
@@ -162,9 +214,16 @@ export class PostgresqlMergeService {
       : target.runner.commitTransaction());
   }
 
-  /** Reads a table from the source a page at a time and upserts each page into the target. */
+  /**
+   * Reads a table from the source through one cursor, a page at a time, and
+   * upserts each page into the target.
+   */
   private async mergeTable({
-    read,
+    batchRows,
+    cursor,
+    declare,
+    dryRun,
+    name,
     source,
     table,
     target,
@@ -172,21 +231,27 @@ export class PostgresqlMergeService {
   }: PostgresMergeTableWork): Promise<PostgresMergeResult> {
     let inserted = 0;
     let updated = 0;
+    await source(declare);
 
-    for (let offset = 0; ; offset += POSTGRES_MERGE_BATCH_ROWS) {
-      const batch = POSTGRES_MERGE_BATCH_SCHEMA.parse(
-        await source(read, [POSTGRES_MERGE_BATCH_ROWS, offset]),
+    for (;;) {
+      const rows = POSTGRES_MERGE_FETCH_SCHEMA.parse(
+        await source(`FETCH FORWARD ${String(batchRows)} FROM ${cursor}`),
       );
-      if (batch.count > 0) {
+      if (rows.length > 0) {
+        const page = `[${rows.map(({ row }) => row).join(",")}]`;
         const written = POSTGRES_MERGE_UPSERT_SCHEMA.parse(
-          await target(upsert, [batch.rows]),
+          await target(upsert, [page]),
         );
         const added = written.filter((row) => row.inserted).length;
         inserted += added;
         updated += written.length - added;
       }
-      if (batch.count < POSTGRES_MERGE_BATCH_ROWS) break;
+      if (rows.length < batchRows) break;
     }
+
+    await source(`CLOSE ${cursor}`);
+    // Sequences are not transactional, so a dry run must not move them.
+    if (!dryRun) await this.advanceSequences(target, name);
     return { inserted, table, updated };
   }
 
@@ -248,7 +313,7 @@ export class PostgresqlMergeService {
 
   /** Merges every table, parents first, inside the open transactions. */
   private async transfer(
-    { tables }: PostgresMergeOptions,
+    options: PostgresMergeOptions,
     { source, target }: PostgresMergeSessions,
   ): Promise<PostgresMergeResult[]> {
     const queries = {
@@ -256,17 +321,24 @@ export class PostgresqlMergeService {
       target: this.queryOn(target.runner),
     };
     const quoted = new Map<string, string>();
-    for (const table of tables) quoted.set(table, quotePostgresTable(table));
+    for (const table of options.tables) {
+      quoted.set(table, quotePostgresTable(table));
+    }
     const ordered = await this.orderOf(
       queries.target,
-      await this.columnsOf(queries.target, quoted),
+      await this.columnsOf(queries, quoted),
     );
     const results: PostgresMergeResult[] = [];
 
-    for (const { columns, name, table } of ordered) {
+    for (const [index, { columns, name, table }] of ordered.entries()) {
+      const cursor = `merge_cursor_${String(index)}`;
       results.push(
         await this.mergeTable({
-          read: this.readBatchSql(name, columns),
+          batchRows: options.batchRows ?? POSTGRES_MERGE_BATCH_ROWS,
+          cursor,
+          declare: this.declareCursorSql(name, columns, cursor),
+          dryRun: options.dryRun,
+          name,
           source: queries.source,
           table,
           target: queries.target,
@@ -278,6 +350,20 @@ export class PostgresqlMergeService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Opens a cursor over `table` in key order, one row of JSON text per
+   * fetch, so one pass reads it all.
+   */
+  declareCursorSql(
+    table: string,
+    { all, key }: PostgresMergeColumns,
+    cursor: string,
+  ): string {
+    const columns = all.map((column) => this.quoteIdentifier(column));
+    const order = key.map((column) => this.quoteIdentifier(column));
+    return `DECLARE ${cursor} NO SCROLL CURSOR FOR SELECT to_jsonb(batch)::text AS row FROM (SELECT ${columns.join(", ")} FROM ${table} ORDER BY ${order.join(", ")}) AS batch`;
+  }
 
   /**
    * Merges `tables` from `source` into `target`, parents first, resolving what
@@ -326,16 +412,6 @@ export class PostgresqlMergeService {
       for (const table of picked) waiting.delete(table);
     }
     return ordered;
-  }
-
-  /**
-   * Reads one page of `table` as JSON text, `$1` rows from offset `$2`, in key
-   * order so pages never overlap.
-   */
-  readBatchSql(table: string, { all, key }: PostgresMergeColumns): string {
-    const columns = all.map((column) => this.quoteIdentifier(column));
-    const order = key.map((column) => this.quoteIdentifier(column));
-    return `SELECT coalesce(jsonb_agg(to_jsonb(batch)), '[]'::jsonb)::text AS rows, count(*)::int AS count FROM (SELECT ${columns.join(", ")} FROM ${table} ORDER BY ${order.join(", ")} LIMIT $1 OFFSET $2) AS batch`;
   }
 
   /**

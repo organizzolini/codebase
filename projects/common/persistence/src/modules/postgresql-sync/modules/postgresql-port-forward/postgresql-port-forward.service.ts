@@ -11,6 +11,7 @@ import {
   POSTGRES_FORWARD_ADDRESS,
   POSTGRES_FORWARD_READY_PATTERN,
   POSTGRES_FORWARD_READY_TIMEOUT_MILLISECONDS,
+  POSTGRES_FORWARD_SIGNALS,
   POSTGRES_ROLE_SECRET_SCHEMA,
   PostgresPortForwardError,
   secretUnreadableMessage,
@@ -59,6 +60,29 @@ export class PostgresqlPortForwardService {
       throw new PostgresPortForwardError("Could not find a free local port");
     }
     return address.port;
+  }
+
+  /** Stops `child` when the process exits or is told to stop; returns the undo. */
+  private guard(child: ChildProcess): () => void {
+    const killOnExit = (): void => {
+      child.kill();
+    };
+    process.once("exit", killOnExit);
+    const listeners = POSTGRES_FORWARD_SIGNALS.map(([signal, code]) => {
+      const listener = (): void => {
+        child.kill();
+        process.exit(code);
+      };
+      process.on(signal, listener);
+      return [signal, listener] as const;
+    });
+
+    return () => {
+      process.removeListener("exit", killOnExit);
+      for (const [signal, listener] of listeners) {
+        process.removeListener(signal, listener);
+      }
+    };
   }
 
   /**
@@ -188,14 +212,11 @@ export class PostgresqlPortForwardService {
     const role = await this.readRole(project);
     const port = await this.freePort();
     const child = await this.start(port);
-    const killOnExit = (): void => {
-      child.kill();
-    };
-    process.once("exit", killOnExit);
+    const release = this.guard(child);
 
     return {
       close: async (): Promise<void> => {
-        process.removeListener("exit", killOnExit);
+        release();
         await this.stop(child);
       },
       connect: (environment) => ({

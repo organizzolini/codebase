@@ -16,6 +16,15 @@ export const POSTGRES_CLUSTER_SERVICE = "svc/postgres-rw";
 /** Where the forward listens, so nothing but this machine can reach it. */
 export const POSTGRES_FORWARD_ADDRESS = "127.0.0.1";
 
+/** The signals that stop the forward, and their exit codes. */
+export const POSTGRES_FORWARD_SIGNALS: readonly (readonly [
+  NodeJS.Signals,
+  number,
+])[] = [
+  ["SIGINT", 130],
+  ["SIGTERM", 143],
+];
+
 /** What `kubectl port-forward` prints once the local port accepts connections. */
 export const POSTGRES_FORWARD_READY_PATTERN = /^Forwarding from /mu;
 

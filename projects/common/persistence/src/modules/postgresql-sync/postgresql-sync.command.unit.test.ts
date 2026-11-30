@@ -146,6 +146,21 @@ describe(PostgresqlSyncCommand, () => {
     );
   });
 
+  it("names the project's variables when they cannot be used", async () => {
+    expect.hasAssertions();
+
+    const transfer = stubTransfer();
+
+    const { exitCode, stderr } = await runSync(
+      ["--project", "fixture", "--source", "production", "--target", "local"],
+      { FIXTURE_POSTGRES_PORT: "not-a-port" },
+    );
+
+    expect(exitCode).toBe(1);
+    expect(stderr).toContain("FIXTURE_POSTGRES_* variables cannot be used");
+    expect(transfer).not.toHaveBeenCalled();
+  });
+
   it.each([
     [
       "no --project",

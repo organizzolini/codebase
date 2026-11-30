@@ -112,18 +112,28 @@ describe(PostgresqlMergeService, () => {
     });
   });
 
-  describe("readBatchSql", () => {
+  describe("declareCursorSql", () => {
     const service = new PostgresqlMergeService();
 
-    it("pages by the key so pages never overlap", () => {
+    it("reads in key order through one cursor", () => {
       expect(
-        service.readBatchSql('"s"."t"', { all: ["id", "name"], key: ["id"] }),
-      ).toContain('FROM "s"."t" ORDER BY "id" LIMIT $1 OFFSET $2');
+        service.declareCursorSql(
+          '"s"."t"',
+          { all: ["id", "name"], key: ["id"] },
+          "merge_cursor_0",
+        ),
+      ).toContain(
+        'DECLARE merge_cursor_0 NO SCROLL CURSOR FOR SELECT to_jsonb(batch)::text AS row FROM (SELECT "id", "name" FROM "s"."t" ORDER BY "id") AS batch',
+      );
     });
 
     it("doubles a quote inside a column name", () => {
       expect(
-        service.readBatchSql('"s"."t"', { all: ['we"ird'], key: ["id"] }),
+        service.declareCursorSql(
+          '"s"."t"',
+          { all: ['we"ird'], key: ["id"] },
+          "merge_cursor_0",
+        ),
       ).toContain('"we""ird"');
     });
   });
