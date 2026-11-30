@@ -434,19 +434,42 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 | `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
 
 `merge` inserts the rows the target lacks and updates the ones whose values
-differ, matching by primary key, and never deletes. A table with no primary key
-is refused, naming it, before anything is written. The whole merge is one
-transaction, so a row the target refuses (a unique label held by another id,
-say) rolls every table back. Rows travel as JSON text that Postgres writes and
-reads, so no value passes through JavaScript. `--dry-run` runs the merge and
-rolls it back, reporting rows inserted and updated per table.
+differ, matching by primary key, and never deletes. **The source always wins**:
+a row that differs is overwritten, even when the target's copy was edited
+later. Each table is read from the source through one cursor, so a large table
+costs one pass, and rows travel as JSON text that Postgres writes and reads, so
+numbers, dates, byte strings, and arrays keep their values. A `json` column
+(not `jsonb`) arrives in `jsonb` form, with its whitespace and key order
+normalized. Before anything is written, a table with no primary key is
+refused, and so is a table whose columns differ between the two databases; both
+messages name the table, and the second names the columns, so run the
+migrations on the side that is behind. The whole merge is one transaction, so a
+row the target refuses (a unique label held by another id, say) rolls every
+table back. A real merge then moves each identity or serial counter past the
+rows it copied, never back, so the target's next insert does not collide; a
+dry run leaves counters alone. `--dry-run` runs the merge and rolls it back,
+reporting rows inserted and updated per table.
 
 `replace` drops the tables and creates them again from the source's
 definitions and rows, through `pg_dump` and `pg_restore`, so the target ends
 as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
 tools, and the tables the selection leaves out must not reference the ones it
-drops. `--dry-run` names the tables it would replace and connects to nothing
-but the table list.
+drops. Postgres will not drop a table that a view or materialized view reads,
+so `replace` fails for such a table, with the target unchanged; use `merge`
+for it. `--dry-run` checks that the client tools are installed and names the
+tables it would replace. It reads the database only to list tables when
+`--table` is not given, and it cannot see views or other objects that depend on
+them.
+
+Some limits to know before a first real run:
+
+- **Materialized views are derived data and are not refreshed**, by either
+  mode. Refresh them in the target afterwards.
+- **A table with a foreign key to itself** can fail when a page of rows holds a
+  child before its parent. The merge rolls back and nothing changes.
+- **An interrupted run** (Ctrl-C or a termination signal) closes the forward
+  and drops the connections, so a merge's transaction rolls back. A `replace`'s
+  temporary dump directory, readable only by its owner, is not removed.
 
 Neither mode asks for confirmation: `--dry-run` is the preview, so run it
 first. There is no default source or target, so a run always says which

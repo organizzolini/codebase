@@ -198,7 +198,7 @@ first.
 default mode, deletes nothing. It names its source and target, with no default for
 either, so a run always says which database it writes to. It needs `kubectl` pointed
 at the cluster, and opens the forward only after every option is validated. Never
-read a Secret value into a log line or an error.
+read a Secret value into a log line or an error. Sequences are not transactional, so only a real merge, never a dry run, advances them. The forward stops on `SIGINT` and `SIGTERM` too, since `finally` does not run when a signal ends the process.
 
 The `start` configurations run the command line with the working directory at
 `projects/common/persistence`, so the drawing commands' `--entities` globs and
