@@ -872,6 +872,8 @@ export const externalWordExclusions: string[] = [
   "dnd",
   "doc",
   "docker",
+  // Kubernetes Secret type that holds registry credentials in the format Docker clients read.
+  "dockerconfigjson",
   "dockerfile",
   "dockerignore",
   "docstring",
@@ -1480,6 +1482,8 @@ export const externalWordExclusions: string[] = [
   "json",
   "jsonb",
   "jsonc",
+  // Terraform function that parses a JSON string into a value.
+  "jsondecode",
   "jsonencode",
   "jsonl",
   "jsx",
@@ -1880,6 +1884,8 @@ export const externalWordExclusions: string[] = [
   "op",
   "opacity",
   "opaque",
+  // The `org.opencontainers.image.source` label that links an image to its repository.
+  "opencontainer",
   "opendocument",
   "opener",
   "openrouter",
