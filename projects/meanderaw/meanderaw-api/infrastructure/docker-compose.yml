@@ -21,5 +21,3 @@ services:
         PROJECT: meanderaw-api
         PROJECT_DIRECTORY: projects/meanderaw/meanderaw-api
         ENTRY: meanderaw-api.js
-        # The GraphQL schema is written beside the root module at startup; the image links it into its one writable directory so the root filesystem can stay read-only.
-        TEMPORARY_PATHS: projects/meanderaw/meanderaw-api/src/schema.gql
