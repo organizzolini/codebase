@@ -11,12 +11,11 @@ services:
     image: ghcr.io/organizzolini/lexico-api:${IMAGE_TAG:-local}
     build:
       context: ../../../..
-      dockerfile: infrastructure/docker/application/Dockerfile
+      dockerfile: infrastructure/docker/application/api.Dockerfile
       platforms: [linux/amd64]
       labels:
         org.opencontainers.image.source: https://github.com/organizzolini/codebase
       secrets: [ca-bundle]
-      target: node
       args:
         PROJECT: lexico-api
         PROJECT_DIRECTORY: projects/lexico/lexico-api
