@@ -34,9 +34,11 @@ allowBuilds:
   sweph: true
   unrs-resolver: true
 minimumReleaseAge: 10080
-# The one version inside the window: it fixes GHSA-ghv9-86vm-4v8m, so remove this once it is a week old.
+# Versions inside the window that fix an advisory, so remove each once it is a week old: cross-spawn@7.1.0
+# fixes GHSA-ghv9-86vm-4v8m, and tar@8.0.0 fixes GHSA-25mm-r35j-6hgm.
 minimumReleaseAgeExclude:
   - cross-spawn@7.1.0
+  - tar@8.0.0
 catalogMode: strict
 cleanupUnusedCatalogs: true
 overrides:
@@ -56,6 +58,7 @@ overrides:
   minimatch@>=7.0.0 <11.0.8: ^11.0.8
   multer@<2.5.0: ^2.5.0
   re2js@<2.8.7: ^2.8.7
+  tar@>=7.5.22 <8.0.0: ^8.0.0
   undici@>=6.0.0 <6.29.1: ^6.29.1
   undici@>=7.0.0 <7.30.1: ^7.30.1
   ws@>=8.0.0 <8.23.0: ^8.23.0
