@@ -6,7 +6,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   createTemporaryDirectory,
+  failed,
   FakeProcessRunner,
+  succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -61,17 +63,68 @@ const VALUES = {
 };
 
 describe(PushImagesService, () => {
-  const PUSH =
-    "pnpm exec nx run-many --target=docker --configuration=push --parallel=1 --nxBail";
+  const REFERENCES = {
+    api: "ghcr.io/organizzolini/caelundas-api:0.0.4",
+    cli: "ghcr.io/organizzolini/caelundas-cli:1.2.3",
+    other: "ghcr.io/organizzolini/other:3.0.0",
+    web: "ghcr.io/organizzolini/caelundas-web:0.1.0",
+  };
 
-  /** Builds the service, over a runner whose push exits with `pushStatus`. */
-  const buildService = async (
-    dryRun?: string,
-    pushStatus = 0,
-  ): Promise<PushImagesService> => {
+  /** The command line that asks the registry about an image. */
+  const inspect = (reference: string): string =>
+    `docker buildx imagetools inspect ${reference}`;
+
+  /** The digest the registry gives an image, 64 characters of its own. */
+  const digestOf = (reference: string): string =>
+    String(Object.values(REFERENCES).indexOf(reference)).repeat(64);
+
+  /** The nx call that pushes one image. */
+  const push = (name: string): string => `pnpm exec nx run ${name}:docker:push`;
+
+  interface BuildOptions {
+    /** `DRY_RUN`, as the environment sets it. */
+    dryRun?: string;
+    /** Image references the registry already holds. */
+    held?: string[];
+    /** Whether the workflow's output and scratch variables are set. */
+    inWorkflow?: boolean;
+    /** Exit codes of the streamed pushes, by command line. */
+    pushes?: Record<string, number>;
+    /** Whether the registry reports no digest for an image. */
+    withoutDigest?: boolean;
+  }
+
+  /** Builds the service over a registry holding `held`, pushes as `pushes` says. */
+  const buildService = async ({
+    dryRun,
+    held = Object.values(REFERENCES),
+    inWorkflow = false,
+    pushes = {},
+    withoutDigest = false,
+  }: BuildOptions = {}): Promise<PushImagesService> => {
     vi.stubEnv("DRY_RUN", dryRun);
+    vi.stubEnv("RUNNER_TEMP", inWorkflow ? workspace : undefined);
+    vi.stubEnv(
+      "GITHUB_OUTPUT",
+      inWorkflow ? path.join(workspace, "github-output") : undefined,
+    );
 
-    runner = new FakeProcessRunner({}, pushStatus);
+    runner = new FakeProcessRunner(
+      Object.fromEntries(
+        Object.values(REFERENCES).flatMap((reference) => [
+          [
+            inspect(reference),
+            held.includes(reference) ? succeeded() : failed(),
+          ],
+          [
+            `${inspect(reference)} --format {{.Manifest.Digest}}`,
+            succeeded(withoutDigest ? "" : `sha256:${digestOf(reference)}\n`),
+          ],
+        ]),
+      ),
+      0,
+      pushes,
+    );
 
     const { instance } = await buildTestingModule(PushImagesService, {
       providers: [
@@ -175,41 +228,122 @@ describe(PushImagesService, () => {
     expect(read(fourth)).toContain("tag: 3.0.0");
   });
 
-  it("prints the files it would write on a dry run, writing nothing", async () => {
+  it("pushes only the images the registry lacks, then tags every image", async () => {
     expect.hasAssertions();
 
-    const service = await buildService("1");
+    const service = await buildService({
+      held: [REFERENCES.api, REFERENCES.web],
+    });
+
+    expect(service.run()).toBe(0);
+    expect(runner.streamed.map((call) => call.args.join(" "))).toStrictEqual([
+      "exec nx run caelundas-cli:docker:push",
+    ]);
+    expect(read(CLI_VALUES)).toContain('tag: "1.2.3"');
+    expect(read(API_VALUES)).toContain('tag: "0.0.4"');
+  });
+
+  it("pushes nothing when the registry holds every image, and says so", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService();
 
     service.run();
 
     expect(runner.streamed).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
-      `🌵 Dry run, would write image.tag 1.2.3 to ${CLI_VALUES}`,
+      `⏭️ ${REFERENCES.cli} is already pushed`,
     );
-    expect(console.info).toHaveBeenCalledTimes(4);
-    expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
-    expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
-    expect(read(WEB_VALUES)).toBe(VALUES[WEB_VALUES]);
   });
 
-  it("pushes the images first, then tags them, and returns 0", async () => {
+  it("records the digest of each pushed image for the attestation step", async () => {
     expect.hasAssertions();
 
-    const service = await buildService();
+    const service = await buildService({
+      held: [REFERENCES.api],
+      inWorkflow: true,
+    });
+
+    service.run();
+
+    expect(read("image-attestation-subjects.txt")).toBe(
+      `${digestOf(REFERENCES.cli)}  ghcr.io/organizzolini/caelundas-cli\n${digestOf(REFERENCES.web)}  ghcr.io/organizzolini/caelundas-web\n`,
+    );
+    expect(read("github-output")).toBe("attest-images=true\n");
+  });
+
+  it("records nothing when no image was pushed", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({ inWorkflow: true });
+
+    service.run();
+
+    expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
+    expect(
+      fs.existsSync(path.join(workspace, "image-attestation-subjects.txt")),
+    ).toBe(false);
+  });
+
+  it("records nothing outside a workflow, and still pushes", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({ held: [REFERENCES.api] });
 
     expect(service.run()).toBe(0);
-    expect(runner.lines).toStrictEqual([PUSH]);
-    expect(read(CLI_VALUES)).toContain("tag: ");
+    expect(runner.streamed).toHaveLength(2);
   });
 
-  it("tags nothing and returns the push's code when a push fails", async () => {
+  it("prints what it would push and write on a dry run, changing nothing", async () => {
     expect.hasAssertions();
 
-    const service = await buildService(undefined, 3);
+    const service = await buildService({
+      dryRun: "1",
+      held: [REFERENCES.api],
+      inWorkflow: true,
+    });
+
+    service.run();
+
+    expect(runner.streamed).toHaveLength(0);
+    expect(console.info).toHaveBeenCalledWith(
+      `🌵 Dry run, would push ${REFERENCES.cli}`,
+    );
+    expect(console.info).toHaveBeenCalledWith(
+      `🌵 Dry run, would write image.tag 1.2.3 to ${CLI_VALUES}`,
+    );
+    expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
+    expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
+  });
+
+  it("stops at a failed push, tags nothing, and still records the images already pushed", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [],
+      inWorkflow: true,
+      pushes: { [push("caelundas-cli")]: 3 },
+    });
 
     expect(service.run()).toBe(3);
+    expect(runner.streamed).toHaveLength(2);
+    expect(read("image-attestation-subjects.txt")).toBe(
+      `${digestOf(REFERENCES.api)}  ghcr.io/organizzolini/caelundas-api\n`,
+    );
     expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
-    expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
+  });
+
+  it("fails when the registry gives no digest for a pushed image", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [REFERENCES.api, REFERENCES.web],
+      withoutDigest: true,
+    });
+
+    expect(() => service.run()).toThrow(
+      `Cannot read the digest of ${REFERENCES.cli}`,
+    );
   });
 
   it("fails when no values file names an image", async () => {

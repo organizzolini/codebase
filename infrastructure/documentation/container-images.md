@@ -62,24 +62,19 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
 
 ## Decisions
 
-- **One Dockerfile per kind of application.** `infrastructure/docker/application/`
-  holds `api.Dockerfile`, `cli.Dockerfile`, and `web.Dockerfile`. Each is a
-  short `install`, `build`, and runtime sequence of its own: an API is a Node
-  application built with rolldown, a command line adds the native rebuild, the
-  prepare step, the runtime paths and the heap option a Job needs, and a web
-  app is built with Vite and served by nginx. A build argument one kind never
-  uses is not declared in it. Each application owns its build in
-  `<project>/infrastructure/docker-compose.yml`, a standard Compose file with
-  one service: its context, Dockerfile, arguments, label, platform and optional
-  CA-bundle secret. The shared `docker` target in `nx.json` applies to every
-  project tagged `container:image`: `docker:build` runs `docker compose build`
-  (loaded into the daemon) and `docker:push` runs `docker compose build --push`,
-  one step. A new image is a Compose file and the tag;
-  `nx run-many --target=docker --configuration=push` then picks it up.
-  Rejected: one Dockerfile with a `node` and a `static` target, whose build
-  arguments mixed what three kinds of application need, and a per-project
-  Dockerfile that `FROM`s a shared base image, which needs a second build
-  before the first.
+- **One shared Dockerfile.** `infrastructure/docker/application/Dockerfile` has
+  an `install` and a `build` stage every image shares, then a `node` target for
+  the applications and a `static` target for the web app.
+  Each application owns its build in `<project>/infrastructure/docker-compose.yml`,
+  a standard Compose file with one service: its context, Dockerfile, arguments,
+  label, platform and optional CA-bundle secret. The shared `docker` target in
+  `nx.json` applies to every project tagged `container:image`: `docker:build`
+  runs `docker compose build` (loaded into the daemon) and `docker:push` runs
+  `docker compose build --push`, one step. A new image is a Compose file and the
+  tag; `nx run-many --target=docker --configuration=push` then picks it up.
+  Rejected: a Dockerfile per project, which repeated the install, non-root, label
+  and tini lines three times, and a per-project Dockerfile that `FROM`s a shared
+  base image, which needs a second build before the first.
 - **Compile every module to a file; install the rest as production packages.**
   rolldown writes one JavaScript file per module at its source path (decorator
   metadata on, `keepNames` for class names) and builds the migrations as entry
@@ -147,16 +142,19 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
   variable package list (`tini` is the one pinned package). The tag
   tracks Node 26 by minor; Dependabot has no `docker` entry for these
   Dockerfiles, so a digest would freeze security fixes.
-- **No provenance or SBOM.** Each Compose build sets `provenance: false`, so a
-  tag is one manifest and one GHCR version, not three. Nothing reads the image
-  attestations, and the flags fail on the classic image store.
+- **No BuildKit provenance or SBOM.** Each Compose build sets
+  `provenance: false`, so a tag is one manifest and one GHCR version, not three,
+  and the flags fail on the classic image store. The release attests each pushed
+  image with `actions/attest` instead: signed provenance tied to the workflow,
+  kept in GitHub's attestation store, checked with `gh attestation verify`.
 - **Web image.** Built by `web.Dockerfile` with a shared nginx server
   block. nginx-unprivileged as UID 101, the shell at `index.html` with a
   `try_files` fallback, and hashed assets cached as immutable match the
   SPA-mode guidance.
 - **Read-only root filesystem.** The charts turn it on, with `/tmp` writable.
-  The APIs build their GraphQL schema in memory and write no file at startup,
-  so the image needs no writable path beyond `/tmp`. Run the API image with a
+  The API's `autoSchemaFile` writes `schema.gql` beside its module on every
+  start, and the generator template pins that literal, so the image links the
+  file to `/tmp` (`TEMPORARY_PATHS`) at build time. Run the API image with a
   read-only root and only `/tmp` writable to check it.
 
 ## Image size
