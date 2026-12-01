@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.22.1](https://github.com/organizzolini/codebase/compare/v6.22.0...v6.22.1) (2026-12-01)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ skip progressive work for families a sweep leaves out ([#2732](https://github.com/organizzolini/codebase/issues/2732)) ([21feabb](https://github.com/organizzolini/codebase/commit/21feabb8da055ded539d8142e20a2f3870a8dc7a)), closes [#2731](https://github.com/organizzolini/codebase/issues/2731)
+
 ## [6.22.0](https://github.com/organizzolini/codebase/compare/v6.21.0...v6.22.0) (2026-12-01)
 
 ### ✨ Features

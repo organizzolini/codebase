@@ -11,9 +11,13 @@ import { PipelineWindowModule } from "../pipeline/pipeline-window.module";
 
 import type { Aspect, Body } from "../../src/modules/caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
+import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 import type { INestApplicationContext } from "@nestjs/common";
 
 const philadelphia = { latitude: 39.949_309, longitude: -75.171_69 };
+
+/** Only the aspect detectors: the test reads simple-aspect events alone. */
+const aspectsOnly = { families: new Set<DetectorFamily>(["aspects"]) };
 
 /** Windows of the two compound-aspect fixtures, shared across sweeps. */
 const windows = [
@@ -67,7 +71,10 @@ describe(
       async (_name, window) => {
         expect.hasAssertions();
 
-        const { input, perfective } = await runPipelineWindow(window);
+        const { input, perfective } = await runPipelineWindow(
+          window,
+          aspectsOnly,
+        );
         const firstMinute = input.start.clone().startOf("day");
         const previousMinute = firstMinute.clone().subtract(1, "minute");
         const coordinateEphemerisByBody = context
