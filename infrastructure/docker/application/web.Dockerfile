@@ -22,12 +22,12 @@ RUN --mount=type=secret,id=ca-bundle,required=false \
 # Builds the site with Vite and gathers the output in /out.
 FROM install AS build
 ARG PROJECT
-ARG PROJECT_DIRECTORY
+ARG DIRECTORY
 ARG BUILD_COMMAND="pnpm exec vite build"
 # `NAME=value` pairs for the build command's environment: Vite reads its VITE_ variables when it builds.
 ARG BUILD_ENVIRONMENT=""
 ARG OUTPUT_PATH=dist
-WORKDIR /workspace/${PROJECT_DIRECTORY}
+WORKDIR /workspace/${DIRECTORY}
 RUN env ${BUILD_ENVIRONMENT} sh -c "${BUILD_COMMAND}"
 RUN mkdir /out && cp -a "${OUTPUT_PATH}/." /out/
 

@@ -22,12 +22,12 @@ RUN --mount=type=secret,id=ca-bundle,required=false \
 # Builds the application with rolldown and gathers what the image ships in /out.
 FROM install AS build
 ARG PROJECT
-ARG PROJECT_DIRECTORY
+ARG DIRECTORY
 ARG BUILD_COMMAND="pnpm exec rolldown --config configuration/rolldown.config.ts"
 ARG OUTPUT_PATH=/workspace/dist/${PROJECT}
 # The built entry file, which the image runs as main.js.
 ARG ENTRY
-WORKDIR /workspace/${PROJECT_DIRECTORY}
+WORKDIR /workspace/${DIRECTORY}
 RUN sh -c "${BUILD_COMMAND}"
 RUN mkdir /out && \
     cp -a "${OUTPUT_PATH}/." /out/ && \
