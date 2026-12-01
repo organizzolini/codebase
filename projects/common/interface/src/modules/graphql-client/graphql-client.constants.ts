@@ -1,3 +1,5 @@
+// ♟️ Constants
+
 /** How custom scalars reach a web client: JSON strings, not classes. */
 export const GRAPHQL_CODEGEN_SCALARS = {
   DateTime: { input: "string", output: "string" },

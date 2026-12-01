@@ -41,7 +41,6 @@
     },
     "codegen-watch": {
       "continuous": true,
-      "dependsOn": ["meanderaw-api:await-health", "meanderaw-api:start"],
       "description": "Regenerate GraphQL artifacts when schema or operations change",
       "executor": "nx:run-commands",
       "options": {

@@ -147,7 +147,7 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
   and the flags fail on the classic image store. The release attests each pushed
   image with `actions/attest` instead: signed provenance tied to the workflow,
   kept in GitHub's attestation store, checked with `gh attestation verify`.
-- **Web image.** Moved onto the shared Dockerfile with a shared nginx server
+- **Web image.** Built by `web.Dockerfile` with a shared nginx server
   block. nginx-unprivileged as UID 101, the shell at `index.html` with a
   `try_files` fallback, and hashed assets cached as immutable match the
   SPA-mode guidance.

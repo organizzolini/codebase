@@ -3,12 +3,18 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 
 import { Injectable, Module } from "@nestjs/common";
-import { Query, Resolver } from "@nestjs/graphql";
+import {
+  Field,
+  GRAPHQL_MODULE_OPTIONS,
+  ObjectType,
+  Query,
+  Resolver,
+} from "@nestjs/graphql";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SchemaService } from "./schema.service";
+import { GraphqlSchemaService } from "./graphql-schema.service";
 
 import type { Type } from "@nestjs/common";
 
@@ -58,15 +64,15 @@ function createFixtures(): Record<
   };
 }
 
-describe(SchemaService, () => {
-  const service = new SchemaService();
+describe(GraphqlSchemaService, () => {
+  const service = new GraphqlSchemaService();
 
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(SchemaService);
+    const { instance } = await buildTestingModule(GraphqlSchemaService);
 
-    expect(instance).toBeInstanceOf(SchemaService);
+    expect(instance).toBeInstanceOf(GraphqlSchemaService);
   });
 
   describe("findResolvers", () => {
@@ -120,6 +126,67 @@ describe(SchemaService, () => {
     });
   });
 
+  describe("findSettings", () => {
+    it("finds the options a dynamic module provides for GraphQLModule", () => {
+      expect.hasAssertions();
+
+      const settings = { buildSchemaOptions: {} };
+
+      @Injectable()
+      class Unrelated {}
+
+      @Module({})
+      class GraphqlHostModule {}
+
+      @Module({
+        imports: [
+          {
+            module: GraphqlHostModule,
+            providers: [
+              Unrelated,
+              { provide: GRAPHQL_MODULE_OPTIONS, useValue: settings },
+            ],
+          },
+        ],
+      })
+      class RootModule {}
+
+      expect(service.findSettings(RootModule)).toBe(settings);
+    });
+
+    it("refuses a root module that imports no GraphQLModule", () => {
+      expect.hasAssertions();
+
+      @Module({})
+      class RootModule {}
+
+      expect(() => service.findSettings(RootModule)).toThrow(
+        "imports no GraphQLModule.forRoot",
+      );
+    });
+  });
+
+  describe("load", () => {
+    it("loads the class a file exports under a name", async () => {
+      expect.hasAssertions();
+
+      const directory = await mkdtemp(path.join(tmpdir(), "schema-load-"));
+      const file = path.join(directory, "api.module.mjs");
+      await writeFile(file, "export class ApiModule {}\n");
+
+      try {
+        await expect(service.load(file, "ApiModule")).resolves.toBeTypeOf(
+          "function",
+        );
+        await expect(service.load(file, "Missing")).rejects.toThrow(
+          "exports no class named Missing",
+        );
+      } finally {
+        await rm(directory, { force: true, recursive: true });
+      }
+    });
+  });
+
   describe("print", () => {
     it("prints the queries the resolvers define under NestJS's header", async () => {
       expect.hasAssertions();
@@ -134,6 +201,66 @@ describe(SchemaService, () => {
       expect(schema).toContain("first: Boolean!");
       expect(schema).toContain("second: Boolean!");
       expect(schema.startsWith("# ----")).toBe(true);
+    });
+
+    it("prints the orphaned types the options name, which no resolver does", async () => {
+      expect.hasAssertions();
+
+      @ObjectType()
+      class Orphan {
+        @Field()
+        public name!: string;
+      }
+
+      @Resolver()
+      class OnlyResolver {
+        @Query(() => Boolean)
+        public only(): boolean {
+          return true;
+        }
+      }
+
+      @Module({ providers: [OnlyResolver] })
+      class RootModule {}
+
+      const schema = await service.print(RootModule, {
+        buildSchemaOptions: { orphanedTypes: [Orphan] },
+      });
+
+      expect(schema).toContain("type Orphan");
+    });
+  });
+
+  describe("sorting", () => {
+    it("lists fields in name order when the settings sort the schema, however the resolvers load", async () => {
+      expect.hasAssertions();
+
+      @Resolver()
+      class SecondResolver {
+        @Query(() => Boolean)
+        public second(): boolean {
+          return true;
+        }
+      }
+
+      @Resolver()
+      class FirstResolver {
+        @Query(() => Boolean)
+        public first(): boolean {
+          return true;
+        }
+      }
+
+      @Module({ providers: [SecondResolver, FirstResolver] })
+      class RootModule {}
+
+      const sorted = await service.print(RootModule, { sortSchema: true });
+      const unsorted = await service.print(RootModule);
+
+      expect(sorted.indexOf("first:")).toBeLessThan(sorted.indexOf("second:"));
+      expect(unsorted.indexOf("second:")).toBeLessThan(
+        unsorted.indexOf("first:"),
+      );
     });
   });
 

@@ -1,5 +1,7 @@
 import type { PageInfo } from "./graphql-server.entities";
 
+// 🏷️ Types
+
 /**
  * Constructor type for class references.
  */

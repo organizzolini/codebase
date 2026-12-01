@@ -1,5 +1,3 @@
-import path from "node:path";
-
 import { z } from "zod";
 
 import { postgresEnvironmentSchema } from "@codebase/persistence";
@@ -19,6 +17,3 @@ export const environmentSchema = z.object({
   LEXICO_API_LIGHTSHIP_PORT: z.coerce.number().default(9000),
   LEXICO_API_PORT: z.coerce.number().default(3000),
 });
-
-/** Code-first schema file, written beside the root module. */
-export const GRAPHQL_SCHEMA_FILE = path.join(import.meta.dirname, "schema.gql");

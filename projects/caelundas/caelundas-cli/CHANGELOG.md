@@ -1,3 +1,15 @@
+## 0.0.7 (2026-12-01)
+
+### 🚀 Features
+
+- **interface,lexico,meanderaw:** ✨ generate every API's GraphQL schema with one shared command ([#2702](https://github.com/organizzolini/codebase/pull/2702), [#2701](https://github.com/organizzolini/codebase/issues/2701))
+
+## 0.0.6 (2026-12-01)
+
+### 🚀 Features
+
+- **deployment,deployments,configuration:** ✨ attest each pushed image with GitHub build provenance ([#2720](https://github.com/organizzolini/codebase/pull/2720), [#2719](https://github.com/organizzolini/codebase/issues/2719))
+
 ## 0.0.5 (2026-12-01)
 
 This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.

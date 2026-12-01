@@ -94,7 +94,6 @@ module.exports = {
           "projects/caelundas/*/README.md",
           "projects/caelundas/*/package.json",
           "projects/caelundas/*/documentation/entity-relationship-diagram.md",
-          "projects/caelundas/caelundas-api/src/schema.gql",
           "projects/lexico/*/AGENTS.md",
           "projects/lexico/*/README.md",
           "projects/lexico/*/documentation/entity-relationship-diagram.md",
