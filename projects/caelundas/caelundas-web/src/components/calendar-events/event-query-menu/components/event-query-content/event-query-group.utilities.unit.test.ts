@@ -1,0 +1,106 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  createQueryValue,
+  QUERY_EVENT,
+} from "../../../../../../testing/calendar/calendar-event-query";
+
+import { buildGroupSections } from "./event-query-group.utilities";
+
+describe(buildGroupSections, () => {
+  it("lists the event's tags and the periods of its start and end", () => {
+    const { tags, timings } = buildGroupSections(
+      QUERY_EVENT,
+      createQueryValue(),
+    );
+
+    expect(tags.map((item) => item.label)).toStrictEqual([
+      "Body",
+      "Mars",
+      "Aspect",
+      "Simple",
+      "Major",
+      "Conjunct",
+    ]);
+    expect(timings).toHaveLength(14);
+    expect(timings[0]).toMatchObject({
+      detail: "2026",
+      label: "Start · Year",
+    });
+    expect(timings[13]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
+  });
+
+  it("ticks the tag roots while the link names no grouping", () => {
+    const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
+
+    expect(
+      tags.filter((item) => item.checked).map((item) => item.label),
+    ).toStrictEqual(["Body", "Aspect"]);
+  });
+
+  it("appends a period as the innermost level", () => {
+    const query = createQueryValue({
+      grouping: [{ field: "tag:root-body" }],
+      isDefaultGrouping: false,
+    });
+    const month = buildGroupSections(QUERY_EVENT, query).timings.find(
+      (item) => item.id === "end-month",
+    );
+
+    month?.onSelect();
+
+    expect(query.onGroupingChange).toHaveBeenCalledWith([
+      { field: "tag:root-body" },
+      { field: "end-month" },
+    ]);
+  });
+
+  it("moves a period already grouped to the end", () => {
+    const query = createQueryValue({
+      grouping: [{ field: "month" }, { field: "tag:root-body" }],
+      isDefaultGrouping: false,
+    });
+    const month = buildGroupSections(QUERY_EVENT, query).timings.find(
+      (item) => item.id === "month",
+    );
+
+    expect(month?.checked).toBe(true);
+
+    month?.onSelect();
+
+    expect(query.onGroupingChange).toHaveBeenCalledWith([
+      { field: "tag:root-body" },
+      { field: "month" },
+    ]);
+  });
+
+  it("groups by the tags beneath a branch tag", () => {
+    const query = createQueryValue({
+      grouping: [{ field: "end-day" }],
+      isDefaultGrouping: false,
+    });
+    const major = buildGroupSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Major",
+    );
+
+    major?.onSelect();
+
+    expect(query.onGroupingChange).toHaveBeenCalledWith([
+      { field: "end-day" },
+      { field: "tag:root-aspect", parent: "tag-major" },
+    ]);
+  });
+
+  it("leaves out a tag the Group menu does not offer", () => {
+    const query = createQueryValue();
+    const [body] = query.fields;
+
+    if (body !== undefined) {
+      body.menus = { ...body.menus, isGroupable: false };
+    }
+
+    expect(
+      buildGroupSections(QUERY_EVENT, query).tags.map((item) => item.label),
+    ).not.toContain("Body");
+  });
+});

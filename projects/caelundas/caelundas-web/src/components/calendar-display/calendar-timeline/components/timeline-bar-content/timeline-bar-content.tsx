@@ -1,4 +1,5 @@
 import { CalendarEventChip } from "../../../../calendar-events/calendar-event-chip/calendar-event-chip";
+import { EventQueryMenu } from "../../../../calendar-events/event-query-menu/event-query-menu";
 
 import type { TimelineBar } from "../../calendar-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
@@ -52,11 +53,13 @@ export function TimelineBarContent(
   } else if (occurrence.start.getTime() === occurrence.end.getTime()) {
     // The bar's hover card says what the circle is.
     content = (
-      <span
-        className="block size-3.5 shrink-0 rounded-full border border-(--gantt-event-color) bg-(--gantt-event-color)/80"
-        data-slot="timeline-instant"
-        aria-hidden
-      />
+      <EventQueryMenu event={record}>
+        <span
+          className="block size-3.5 shrink-0 rounded-full border border-(--gantt-event-color) bg-(--gantt-event-color)/80"
+          data-slot="timeline-instant"
+          aria-hidden
+        />
+      </EventQueryMenu>
     );
   } else {
     content = (

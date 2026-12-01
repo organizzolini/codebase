@@ -51,6 +51,23 @@ describe("calendar-format utilities", () => {
         formatEventSpan(START, new Date("2026-03-05T07:40:00.000Z"), "UTC"),
       ).toBe("Mar 4, 10:00 AM – Mar 5, 7:40 AM");
     });
+
+    it("names the years when the span crosses one or lasts a year", () => {
+      expect(
+        formatEventSpan(
+          new Date("2026-12-31T10:00:00.000Z"),
+          new Date("2027-01-02T10:00:00.000Z"),
+          "UTC",
+        ),
+      ).toBe("Dec 31, 2026, 10:00 AM – Jan 2, 2027, 10:00 AM");
+      expect(
+        formatEventSpan(
+          new Date("2026-01-26T10:00:00.000Z"),
+          new Date("2029-05-08T10:00:00.000Z"),
+          "UTC",
+        ),
+      ).toBe("Jan 26, 2026, 10:00 AM – May 8, 2029, 10:00 AM");
+    });
   });
 
   describe(formatEventWhen, () => {

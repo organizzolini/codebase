@@ -1,6 +1,7 @@
 import {
   MINUTES_PER_DAY,
   MINUTES_PER_HOUR,
+  MINUTES_PER_YEAR,
   UNIT_FORMATS,
 } from "./calendar-format.constants";
 
@@ -80,20 +81,28 @@ export function formatEventRange(
 
 /**
  * Writes the day and time an event begins and ends in a zone, such as
- * "Mar 4, 2:03 AM – Mar 5, 7:40 AM".
+ * "Mar 4, 2:03 AM – Mar 5, 7:40 AM"; the years join in when it crosses one or lasts a year.
  */
 export function formatEventSpan(
   start: Date,
   end: Date,
   timeZone: string,
 ): string {
-  return `${formatEventStamp(start, timeZone)} – ${formatEventStamp(end, timeZone)}`;
+  const withYear =
+    end.getTime() - start.getTime() >= MINUTES_PER_YEAR * 60_000 ||
+    readYear(start, timeZone) !== readYear(end, timeZone);
+
+  return `${formatEventStamp(start, timeZone, withYear)} – ${formatEventStamp(end, timeZone, withYear)}`;
 }
 
 /**
- * Writes the day and time of one moment in a zone, such as "Mar 4, 2:03 AM".
+ * Writes the day and time of one moment in a zone, such as "Mar 4, 2:03 AM"; "Mar 4, 2026, 2:03 AM" with the year.
  */
-export function formatEventStamp(date: Date, timeZone: string): string {
+export function formatEventStamp(
+  date: Date,
+  timeZone: string,
+  withYear = false,
+): string {
   return date
     .toLocaleString("en-US", {
       day: "numeric",
@@ -101,6 +110,7 @@ export function formatEventStamp(date: Date, timeZone: string): string {
       minute: "2-digit",
       month: "short",
       timeZone,
+      ...(withYear && { year: "numeric" }),
     })
     .replaceAll(" ", " ");
 }
@@ -127,4 +137,11 @@ export function formatEventWhen(event: CalendarEventRecord): string {
   }
 
   return `${formatEventSpan(event.start, event.end, event.timezone)} · ${formatDuration(event.durationMinutes)}`;
+}
+
+/**
+ * Reads the calendar year of an instant in a zone.
+ */
+function readYear(date: Date, timeZone: string): string {
+  return date.toLocaleDateString("en-US", { timeZone, year: "numeric" });
 }

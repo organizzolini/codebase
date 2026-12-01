@@ -611,6 +611,60 @@ describe("index", () => {
     });
   });
 
+  it("filters, groups and sorts by an event's tags and timings from its right-click menu", async () => {
+    await renderCalendarRoute("/?date=2026-03-01");
+    const router = getRenderedRouter();
+
+    fireEvent.contextMenu(
+      within(await findMonthEvent(/^Mars Conjunct Venus/u)).getByTestId(
+        "event-query-trigger",
+      ),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Filter by" }));
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /^Mars/u }),
+    );
+
+    await waitFor(() => {
+      expect(JSON.stringify(router.state.location.search.filter)).toContain(
+        "tag-mars",
+      );
+    });
+
+    fireEvent.contextMenu(
+      within(await findMonthEvent(/^Mars Conjunct Venus/u)).getByTestId(
+        "event-query-trigger",
+      ),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Sort by" }));
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /^Duration/u }),
+    );
+
+    await waitFor(() => {
+      expect(router.state.location.search.sort).toStrictEqual([
+        { direction: "asc", key: "order" },
+        { direction: "asc", key: "duration" },
+      ]);
+    });
+
+    fireEvent.contextMenu(
+      within(await findMonthEvent(/^Mars Conjunct Venus/u)).getByTestId(
+        "event-query-trigger",
+      ),
+    );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /^Start · Month/u }),
+    );
+
+    await waitFor(() => {
+      expect(JSON.stringify(router.state.location.search.group)).toContain(
+        "month",
+      );
+    });
+  });
+
   it("keeps the all-day state in the link, and never loads again for it", async () => {
     await renderCalendarRoute("/?view=week&date=2026-03-04");
     const router = getRenderedRouter();

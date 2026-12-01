@@ -242,6 +242,20 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   group is colored by its own tag in the scheme (`createColorScheme`; a level
   under a `parent` gives each child of that tag a palette color), nothing when
   `colors=false`.
+- Right clicking an event (a chip, a list row, a timeline instant) opens a
+  menu of Group by, Sort by and Filter by, each listing only what that event
+  has: its tags with the tags above them, then its timings. `EventQueryMenu`
+  (`src/components/calendar-events/event-query-menu/`) wraps each event in a
+  `display: contents` box and reads the link's query from `EventQueryContext`,
+  which `routes/index.tsx` provides; with no provider it only holds its
+  children, so tests and standalone uses are unchanged. Group appends the item
+  as the innermost level through `toGroupingChange` (one already grouped moves
+  to the end), Sort appends an ascending sort or flips one, and Filter adds the
+  tag to the root's `is_any_of` rule, or removes it when it is ticked. Timings
+  group by every start and end period; sort by Start, End and Duration; and
+  filter only by the day (the Date rule, overlapping), the start's weekday and
+  hour, and the duration, as the other periods have no filter field. Hover
+  cards are not wrapped, so each event has one menu.
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
   from the earliest start to the latest end, labeled with the group chip. Open
