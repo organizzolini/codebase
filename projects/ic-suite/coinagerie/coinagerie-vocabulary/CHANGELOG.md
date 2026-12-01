@@ -1,3 +1,10 @@
+## 0.0.43 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.43
+- Updated coinagerie-languages to 0.0.43
+
 ## 0.0.42 (2026-11-29)
 
 ### 🧱 Updated Dependencies
