@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.19.3](https://github.com/organizzolini/codebase/compare/v6.19.2...v6.19.3) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 start every sync log message with a verb ([#2724](https://github.com/organizzolini/codebase/issues/2724)) ([9afe3cb](https://github.com/organizzolini/codebase/commit/9afe3cb7482a3eef11b2adeb3082b075deed0752)), closes [#2723](https://github.com/organizzolini/codebase/issues/2723) [#2718](https://github.com/organizzolini/codebase/issues/2718)
+
 ## [6.19.2](https://github.com/organizzolini/codebase/compare/v6.19.1...v6.19.2) (2026-12-01)
 
 ### 🐛 Bug Fixes
