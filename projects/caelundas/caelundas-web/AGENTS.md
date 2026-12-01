@@ -213,7 +213,10 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 - A busy `+N more` list is the app's own, windowed by
   `VirtualList` over the pure functions in
   `src/components/calendar-display/virtual-list/calendar-virtual-window.utilities.ts`. An event is listed once, on
-  the day it begins, or on the first day for one already under way.
+  the day it begins, or on the first day for one already under way. An open
+  group's list (`CalendarGroupList`) has no cap and no "+N more": it shows every
+  event, wrapping inline, so the all-day row scrolls within `ALL_DAY_MAX_HEIGHT`
+  and a month cell or bar scrolls or grows rather than truncating.
 - The month is drawn by the app (`CalendarMonth`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header lists the events running through every day of the month once; the
@@ -255,7 +258,15 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   group by every start and end period; sort by Start, End and Duration; and
   filter only by the day (the Date rule, overlapping), the start's weekday and
   hour, and the duration, as the other periods have no filter field. Hover
-  cards are not wrapped, so each event has one menu.
+  cards are not wrapped, so each event has one menu. The menu also opens from
+  a right click anywhere on an event's box: the week and day grid's event box
+  (`CalendarGridEvent` wraps its whole box), an open group block's event cards
+  (`CalendarBlockSpans`), and every single-event timeline bar, through the
+  Gantt's `renderEventMenu` slot (`TimelineBarMenu`, the same choices as
+  `EventQueryItems`). A box inside another's menu adds none
+  (`EventQueryNestedContext`), so a right click on a chip in a box opens one
+  menu. A group's own block or card, a count marker and a row title stand for
+  no single event, so they have none.
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
   from the earliest start to the latest end, labeled with the group chip. Open

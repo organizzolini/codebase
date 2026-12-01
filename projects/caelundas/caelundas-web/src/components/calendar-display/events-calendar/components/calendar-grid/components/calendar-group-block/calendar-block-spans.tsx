@@ -1,6 +1,7 @@
 import { use } from "react";
 
 import { CalendarEventChip } from "../../../../../../calendar-events/calendar-event-chip/calendar-event-chip";
+import { EventQueryMenu } from "../../../../../../calendar-events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 import { formatEventRange } from "../../../calendar-format/calendar-format.utilities";
@@ -117,26 +118,30 @@ export function CalendarBlockSpans(
         </div>
       ))}
       {eventLayout.placed.map((placed) => (
-        <div
+        <EventQueryMenu
           key={placed.item.id}
-          className="bg-background @container absolute min-w-0 overflow-hidden rounded-md border text-xs"
-          data-testid="calendar-block-event"
-          style={{
-            ...getSpanStyle(placed, eventLayout.minutes),
-            ...getNameTint(placed.item.color, NAME_TINT_PERCENT),
-            ...getEventOutline(placed.item.color),
-          }}
-          title={`${formatEventRange(placed.item, timeZone)} ${placed.item.name}`}
+          event={placed.item}
         >
-          <div className="flex h-6 min-w-0 items-center gap-1 px-1">
-            <span className="text-muted-foreground shrink-0 whitespace-nowrap tabular-nums @max-[9rem]:hidden">
-              {formatEventRange(placed.item, timeZone)}
-            </span>
-            <span className="block min-w-0 overflow-hidden">
-              <CalendarEventChip event={placed.item} />
-            </span>
+          <div
+            className="bg-background @container absolute min-w-0 overflow-hidden rounded-md border text-xs"
+            data-testid="calendar-block-event"
+            style={{
+              ...getSpanStyle(placed, eventLayout.minutes),
+              ...getNameTint(placed.item.color, NAME_TINT_PERCENT),
+              ...getEventOutline(placed.item.color),
+            }}
+            title={`${formatEventRange(placed.item, timeZone)} ${placed.item.name}`}
+          >
+            <div className="flex h-6 min-w-0 items-center gap-1 px-1">
+              <span className="text-muted-foreground shrink-0 whitespace-nowrap tabular-nums @max-[9rem]:hidden">
+                {formatEventRange(placed.item, timeZone)}
+              </span>
+              <span className="block min-w-0 overflow-hidden">
+                <CalendarEventChip event={placed.item} />
+              </span>
+            </div>
           </div>
-        </div>
+        </EventQueryMenu>
       ))}
     </div>
   );

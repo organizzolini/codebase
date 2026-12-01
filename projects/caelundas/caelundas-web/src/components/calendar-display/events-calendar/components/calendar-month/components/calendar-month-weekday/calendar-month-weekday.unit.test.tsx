@@ -31,7 +31,9 @@ describe(CalendarMonthWeekday, () => {
       />,
     );
     fireEvent.click(
-      screen.getByRole("button", { name: "Open the week of 2026-10-01" }),
+      screen.getByRole("button", {
+        name: "Open the first week of October, Tuesday",
+      }),
     );
 
     expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("week", "2026-10-01");
@@ -49,7 +51,9 @@ describe(CalendarMonthWeekday, () => {
       />,
     );
     fireEvent.contextMenu(screen.getByTestId("calendar-day-link"));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Open day" }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Open day, Tuesday" }),
+    );
 
     expect(onOpenDay).toHaveBeenCalledExactlyOnceWith("day", "2026-10-06");
   });

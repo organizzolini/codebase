@@ -1,5 +1,5 @@
 import { CalendarEventChip } from "../../../../calendar-events/calendar-event-chip/calendar-event-chip";
-import { EventQueryMenu } from "../../../../calendar-events/event-query-menu/event-query-menu";
+import { EventQueryNestedContext } from "../../../../calendar-events/event-query-menu/event-query-menu.constants";
 
 import type { TimelineBar } from "../../calendar-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
@@ -53,13 +53,11 @@ export function TimelineBarContent(
   } else if (occurrence.start.getTime() === occurrence.end.getTime()) {
     // The bar's hover card says what the circle is.
     content = (
-      <EventQueryMenu event={record}>
-        <span
-          className="block size-3.5 shrink-0 rounded-full border border-(--gantt-event-color) bg-(--gantt-event-color)/80"
-          data-slot="timeline-instant"
-          aria-hidden
-        />
-      </EventQueryMenu>
+      <span
+        className="block size-3.5 shrink-0 rounded-full border border-(--gantt-event-color) bg-(--gantt-event-color)/80"
+        data-slot="timeline-instant"
+        aria-hidden
+      />
     );
   } else {
     content = (
@@ -84,7 +82,7 @@ export function TimelineBarContent(
       data-testid="timeline-bar-content"
       style={{ display: "contents" }}
     >
-      {content}
+      <EventQueryNestedContext value>{content}</EventQueryNestedContext>
     </div>
   );
 }

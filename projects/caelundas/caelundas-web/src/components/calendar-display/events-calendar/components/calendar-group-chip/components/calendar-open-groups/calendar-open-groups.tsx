@@ -141,9 +141,7 @@ export function CalendarOpenGroups(
             />
           ) : (
             <CalendarGroupList
-              cap={allOpen ? Number.POSITIVE_INFINITY : undefined}
               className="mt-0"
-              day={day}
               events={group.events}
               showRange={showRange}
               showTime={showTime}

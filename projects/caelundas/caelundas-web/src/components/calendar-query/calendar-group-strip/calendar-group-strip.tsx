@@ -23,7 +23,7 @@ import {
 } from "./calendar-group-strip-runs.utilities";
 import { TITLE } from "./calendar-group-strip.constants";
 import {
-  createGroupItems,
+  createMarkedGroupItems,
   getGroupHint,
 } from "./calendar-group-strip.utilities";
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
@@ -88,7 +88,10 @@ export function CalendarGroupStrip(
   );
 
   // 🏗 Setup
-  const items = useMemo(() => createGroupItems(fields), [fields]);
+  const items = useMemo(
+    () => createMarkedGroupItems(fields, isDefaultGrouping ? [] : grouping),
+    [fields, grouping, isDefaultGrouping],
+  );
   const { runLevels, runs } = useMemo(() => {
     const grouped = toGroupRuns(grouping);
 

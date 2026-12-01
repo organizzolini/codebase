@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../../../testing/calendar/calendar-records";
@@ -16,7 +16,6 @@ describe(CalendarGroupList, () => {
     render(
       <CalendarGroupList
         className="calendar-group-list"
-        day="2026-03-03"
         events={EVENTS}
         timeZone="UTC"
       />,
@@ -30,7 +29,6 @@ describe(CalendarGroupList, () => {
   it("wraps its pills inline, each outlined", () => {
     render(
       <CalendarGroupList
-        day="2026-03-03"
         events={EVENTS}
         timeZone="UTC"
       />,
@@ -46,7 +44,6 @@ describe(CalendarGroupList, () => {
   it("lists every event with its time", () => {
     render(
       <CalendarGroupList
-        day="2026-03-03"
         events={EVENTS}
         timeZone="UTC"
       />,
@@ -59,7 +56,6 @@ describe(CalendarGroupList, () => {
   it("leaves out the times when asked", () => {
     render(
       <CalendarGroupList
-        day="2026-03-03"
         events={EVENTS}
         showTime={false}
         timeZone="UTC"
@@ -69,20 +65,17 @@ describe(CalendarGroupList, () => {
     expect(screen.queryByText("10:00 AM")).toBeNull();
   });
 
-  it("lists up to its cap, the rest behind +N more", () => {
+  it("lists every event, with no +N more", () => {
     render(
       <CalendarGroupList
-        cap={2}
-        day="2026-03-03"
         events={EVENTS}
         timeZone="UTC"
       />,
     );
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
-
-    fireEvent.click(screen.getByRole("button", { name: "+1 more" }));
-
-    expect(screen.getByTestId("calendar-overflow-list")).toBeDefined();
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(
+      EVENTS.length,
+    );
+    expect(screen.queryByRole("button", { name: /more/ })).toBeNull();
   });
 });

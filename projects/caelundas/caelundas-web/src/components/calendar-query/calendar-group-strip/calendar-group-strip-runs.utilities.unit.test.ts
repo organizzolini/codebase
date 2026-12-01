@@ -177,7 +177,7 @@ describe("group runs", () => {
 
     it("falls back to the root when the tags share no tag above them", () => {
       expect(labelGroupRun(run(["conjunct", "stellium"]), FIELDS)).toBe(
-        "2 Aspects",
+        "2 of 5 Aspects",
       );
     });
 

@@ -174,11 +174,9 @@ describe(CalendarMonth, () => {
 
     renderMonth(undefined, onOpenDay);
     fireEvent.click(
-      screen
-        .getAllByRole("button", {
-          name: "Open the week of 2026-03-01",
-        })
-        .at(3) ?? document.body,
+      screen.getByRole("button", {
+        name: "Open the first week of March, Wednesday",
+      }),
     );
 
     expect(onOpenDay).toHaveBeenCalledWith("week", "2026-03-01");

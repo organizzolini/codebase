@@ -3,7 +3,10 @@ import { useContext } from "react";
 import { ContextMenu, ContextMenuTrigger } from "@codebase/presentation";
 
 import { EventQueryContent } from "./components/event-query-content/event-query-content";
-import { EventQueryContext } from "./event-query-menu.constants";
+import {
+  EventQueryContext,
+  EventQueryNestedContext,
+} from "./event-query-menu.constants";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -22,7 +25,7 @@ export interface EventQueryMenuProperties {
 // 🧩 Component
 
 /**
- * Opens a menu on a right click of an event to group, sort or filter by its tags and timings. With no query provided it only holds its children, drawing no box.
+ * Opens a menu on a right click of an event to group, sort or filter by its tags and timings. Inside another event menu, or with no query provided, it only holds its children, drawing no box.
  */
 export function EventQueryMenu(
   properties: Readonly<EventQueryMenuProperties>,
@@ -31,6 +34,7 @@ export function EventQueryMenu(
 
   // 🪝 Hooks
   const query = useContext(EventQueryContext);
+  const nested = useContext(EventQueryNestedContext);
 
   // 🏗 Setup
 
@@ -46,7 +50,7 @@ export function EventQueryMenu(
       className={className}
       data-testid="event-query-menu"
     >
-      {query === undefined ? (
+      {query === undefined || nested ? (
         children
       ) : (
         <ContextMenu>
@@ -58,7 +62,7 @@ export function EventQueryMenu(
               />
             }
           >
-            {children}
+            <EventQueryNestedContext value>{children}</EventQueryNestedContext>
           </ContextMenuTrigger>
           <EventQueryContent
             event={event}

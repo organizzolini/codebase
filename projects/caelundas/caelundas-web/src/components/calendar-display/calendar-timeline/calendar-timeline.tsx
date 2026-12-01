@@ -18,6 +18,7 @@ import {
   QUIET_VIEW_CLASS,
   renderBar,
   renderBarCard,
+  renderBarMenu,
   TIMELINE_GANTT_PROPS,
   TREE,
   TREE_PANE_FIT,
@@ -210,6 +211,7 @@ export function CalendarTimeline(
           setZoomed({ scale, zoom: next });
         }}
         renderEvent={renderBar}
+        renderEventMenu={renderBarMenu}
         renderEventTooltip={renderBarCard}
         resources={layout.resources}
         scale={scale}

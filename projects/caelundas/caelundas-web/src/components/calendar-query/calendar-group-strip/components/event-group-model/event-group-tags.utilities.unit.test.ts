@@ -90,13 +90,15 @@ describe("tags of a group level", () => {
     });
 
     it("counts under the nearest tag above all of them, through each tag's shortest path", () => {
-      expect(summarizeTags(BODY, ["inner", "neptune"]).label).toBe("2 Planets");
+      expect(summarizeTags(BODY, ["inner", "neptune"]).label).toBe(
+        "2 of 3 Planets",
+      );
       // Jupiter's shortest path is the one under Social, so that is its ancestry.
       expect(summarizeTags(BODY, ["jupiter", "social"]).label).toBe(
         "2 Socials",
       );
       expect(summarizeTags(BODY, ["jupiter", "neptune"]).label).toBe(
-        "2 Bodies",
+        "2 of 5 Bodies",
       );
     });
   });

@@ -39,7 +39,14 @@ export function CalendarMonthWeekday(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const cell = `text-muted-foreground truncate font-medium ${className}`;
+  const full = new Date(
+    `${getFirstWeekdayDate(firstDay, weekday)}T12:00:00.000Z`,
+  ).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
+  const month = new Date(`${firstDay}T12:00:00.000Z`).toLocaleDateString(
+    "en-US",
+    { month: "long", timeZone: "UTC" },
+  );
+  const cell = `text-muted-foreground flex truncate text-sm leading-5 font-medium ${className}`;
 
   // 💪 Handlers
 
@@ -49,7 +56,7 @@ export function CalendarMonthWeekday(
   if (onOpenDay === undefined) {
     return (
       <div
-        className={`${cell} px-2 py-1.5`}
+        className={`${cell} px-2 py-1`}
         data-testid="calendar-month-weekday"
         role="columnheader"
       >
@@ -66,14 +73,15 @@ export function CalendarMonthWeekday(
       role="columnheader"
     >
       <CalendarDayLink
-        className="block px-2 py-1.5"
+        className="block px-2 py-1"
         day={getFirstWeekdayDate(firstDay, weekday)}
-        label={`Open the week of ${firstDay}`}
+        label={`Open the first week of ${month}, ${full}`}
         level="month"
         onOpen={() => {
           onOpenDay("week", firstDay);
         }}
         onOpenDay={onOpenDay}
+        subject={full}
       >
         {name}
       </CalendarDayLink>

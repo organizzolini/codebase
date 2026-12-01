@@ -51,4 +51,37 @@ describe(EventQueryMenu, () => {
     expect(screen.getByText("Sort by").textContent).toBe("Sort by");
     expect(screen.getByText("Filter by").textContent).toBe("Filter by");
   });
+
+  it("opens one menu from a box around another event menu", async () => {
+    render(
+      <EventQueryContext value={createQueryValue()}>
+        <EventQueryMenu event={QUERY_EVENT}>
+          <div data-testid="box">
+            <EventQueryMenu event={QUERY_EVENT}>
+              <button type="button">Mars Conjunct Venus</button>
+            </EventQueryMenu>
+          </div>
+        </EventQueryMenu>
+      </EventQueryContext>,
+    );
+
+    fireEvent.contextMenu(screen.getByRole("button"));
+
+    await expect(screen.findAllByText("Group by")).resolves.toHaveLength(1);
+    expect(screen.getAllByTestId("event-query-trigger")).toHaveLength(1);
+  });
+
+  it("opens the menu from a right click on the box away from its chip", async () => {
+    render(
+      <EventQueryContext value={createQueryValue()}>
+        <EventQueryMenu event={QUERY_EVENT}>
+          <div data-testid="box" />
+        </EventQueryMenu>
+      </EventQueryContext>,
+    );
+
+    fireEvent.contextMenu(screen.getByTestId("box"));
+
+    await expect(screen.findByText("Sort by")).resolves.toBeTruthy();
+  });
 });

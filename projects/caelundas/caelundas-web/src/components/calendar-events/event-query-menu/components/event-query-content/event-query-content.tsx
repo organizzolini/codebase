@@ -1,4 +1,4 @@
-import { ArrowUpDown, ListFilter, ListTree } from "lucide-react";
+import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
 import { ContextMenuContent } from "@codebase/presentation";
 
@@ -62,7 +62,7 @@ export function EventQueryContent(
         label="Sort by"
       />
       <EventQuerySubmenu
-        icon={<ListFilter aria-hidden="true" />}
+        icon={<Funnel aria-hidden="true" />}
         items={buildFilterSections(event, query)}
         label="Filter by"
       />

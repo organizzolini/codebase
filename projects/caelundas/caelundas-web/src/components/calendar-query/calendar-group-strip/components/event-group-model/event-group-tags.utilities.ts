@@ -72,12 +72,39 @@ export function summarizeTags(
       parent === undefined
         ? field.icon
         : field.nodes.find((node) => node.id === parent.id)?.icon,
-    label: `${String(rows.length)} ${pluralize(parent?.name ?? field.label)}`,
+    label: `${countTags(rows.length, countBeneath(field.values, above))} ${pluralize(parent?.name ?? field.label)}`,
     names,
   };
 }
 
 // 🔏 Private Functions
+
+/**
+ * The tags beneath the tag at a path, or the root's own when none, each counted once.
+ */
+function countBeneath(
+  values: readonly EventFacetValue[],
+  above: string,
+): number {
+  const below = new Set<string>();
+
+  for (const value of values) {
+    if (above === "" || value.path.startsWith(`${above} / `)) {
+      below.add(value.id);
+    }
+  }
+
+  return below.size;
+}
+
+/**
+ * Writes how many tags are picked: "N" when every tag beneath their parent is, else "N of M".
+ */
+function countTags(picked: number, beneath: number): string {
+  return beneath > picked
+    ? `${String(picked)} of ${String(beneath)}`
+    : String(picked);
+}
 
 /**
  * The names the paths of the rows all begin with, from beneath the root.

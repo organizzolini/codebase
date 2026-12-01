@@ -24,8 +24,11 @@ import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
+import { getRootGrouping } from "../event-group-model/event-group-fields.utilities";
 import { createTagsMenu } from "../facet-chip-menu/facet-chip-menu.utilities";
 import { GroupLevelChip } from "../group-level-chip/group-level-chip";
+
+import { FIRST_CHIP_KEY } from "./group-run-chips.constants";
 
 import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { GroupRun } from "../../calendar-group-strip.types";
@@ -84,6 +87,7 @@ export function GroupRunChips(
 
   // 🏗 Setup
   const grouping = flattenGroupRuns(runs);
+  const defaultValue = getRootGrouping(fields).map((level) => level.field);
   // A chip's menu lists the whole tree, as the Group list does; the row picked replaces its facet.
   const toMenu = (
     indexes: readonly number[],
@@ -101,12 +105,23 @@ export function GroupRunChips(
         );
       },
       onPick: (next) => {
+        const picks = toTaggedIds(next, value).filter(
+          (id) => !defaultValue.includes(id),
+        );
+
+        if (isDefaultGrouping && picks.length === 0) {
+          return;
+        }
+
         onGroupingChange(
-          replaceGroupRun(toTaggedIds(next, value), {
-            fields,
-            grouping,
-            levels: indexes,
-          }),
+          replaceGroupRun(
+            isDefaultGrouping ? picks : toTaggedIds(next, value),
+            {
+              fields,
+              grouping,
+              levels: indexes,
+            },
+          ),
         );
       },
       selectable: isPickedRow,
@@ -120,12 +135,15 @@ export function GroupRunChips(
   // 🏁 Early Returns
   if (isDefaultGrouping) {
     return (
-      <GroupLevelChip
-        icon={<Tags aria-hidden="true" />}
-        label={DEFAULT_GROUP_LABEL}
-        menu={toMenu([...grouping.keys()], [])}
-        {...getCollapseHandlers(view, tableGroups, defaultLevels)}
-      />
+      <Fragment>
+        <GroupLevelChip
+          key={FIRST_CHIP_KEY}
+          icon={<Tags aria-hidden="true" />}
+          label={DEFAULT_GROUP_LABEL}
+          menu={toMenu([...grouping.keys()], defaultValue)}
+          {...getCollapseHandlers(view, tableGroups, defaultLevels)}
+        />
+      </Fragment>
     );
   }
 
@@ -134,7 +152,7 @@ export function GroupRunChips(
     <Fragment>
       {runs.map((run, index) => (
         <GroupLevelChip
-          key={run.field}
+          key={index === 0 ? FIRST_CHIP_KEY : run.field}
           icon={iconGroupRun(run, fields)}
           label={labelGroupRun(run, fields)}
           menu={toMenu(

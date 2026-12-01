@@ -56,3 +56,8 @@ export const EventQueryContext = createContext<EventQueryValue | undefined>(
  * Lets a long submenu scroll rather than leave the screen.
  */
 export const SUBMENU_CLASS_NAME = "max-h-80 min-w-48";
+
+/**
+ * Marks that an event's menu is already open from a box around this one, so the inner event adds none.
+ */
+export const EventQueryNestedContext = createContext<boolean>(false);
