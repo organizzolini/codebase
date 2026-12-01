@@ -127,7 +127,7 @@ See
 
 ```bash
 IMAGE_TAG=local nx run caelundas-cli:docker:build   # linux/amd64, from the workspace root
-IMAGE_TAG=1.2.3 nx run caelundas-cli:docker:push    # one docker compose build --push
+nx run caelundas-cli:docker:push                  # tags it with package.json version, skips a tag the registry has
 ```
 
 [infrastructure/docker/application/Dockerfile](../../../infrastructure/docker/application/Dockerfile)

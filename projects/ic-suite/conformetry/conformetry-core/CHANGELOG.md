@@ -1,3 +1,7 @@
+## 0.0.105 (2026-12-01)
+
+This was a version bump only for conformetry-core to align it with other projects, there were no code changes.
+
 ## 0.0.104 (2026-11-29)
 
 This was a version bump only for conformetry-core to align it with other projects, there were no code changes.

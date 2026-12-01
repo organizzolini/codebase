@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.19.0](https://github.com/organizzolini/codebase/compare/v6.18.2...v6.19.0) (2026-12-01)
+
+### ✨ Features
+
+* **deployment,configuration,caelundas:** ✨ version each container image independently ([#2707](https://github.com/organizzolini/codebase/issues/2707)) ([2c9aa19](https://github.com/organizzolini/codebase/commit/2c9aa19584e0d92b0cd2aa04786ca31696cc91e8)), closes [#2706](https://github.com/organizzolini/codebase/issues/2706)
+* **persistence,caelundas,lexico-db:** ✨ add a postgresql-sync command ([#2705](https://github.com/organizzolini/codebase/issues/2705)) ([634ce01](https://github.com/organizzolini/codebase/commit/634ce018811c7ebc1616d0e3c2e40b7edec68d8c)), closes [#2707](https://github.com/organizzolini/codebase/issues/2707) [#2704](https://github.com/organizzolini/codebase/issues/2704)
+
 ## [6.18.2](https://github.com/organizzolini/codebase/compare/v6.18.1...v6.18.2) (2026-11-29)
 
 ### 🐛 Bug Fixes

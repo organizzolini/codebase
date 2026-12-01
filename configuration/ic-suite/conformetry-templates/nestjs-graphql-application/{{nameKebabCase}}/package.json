@@ -27,6 +27,7 @@
     "vitest": "catalog:"
   },
   "name": "{{nameKebabCase}}",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,

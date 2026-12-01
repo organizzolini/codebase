@@ -7,8 +7,8 @@ import {
 } from "@codebase/testing/nestjs";
 
 import { MainTipModule } from "../main-tip/main-tip.module";
-import { SemanticReleaseModule } from "../semantic-release/semantic-release.module";
 
+import { SemanticReleaseModule } from "./modules/semantic-release/semantic-release.module";
 import { TagCodebaseCommand } from "./tag-codebase.command";
 import { TagCodebaseModule } from "./tag-codebase.module";
 import { TagCodebaseService } from "./tag-codebase.service";

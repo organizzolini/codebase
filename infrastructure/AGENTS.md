@@ -47,7 +47,7 @@ infrastructure/
 
 **Purpose**: Deploy long-running services as a Deployment and Service. The application migrates its own database at startup, under a Postgres advisory lock, so replicas starting together migrate one at a time and the chart has no hook.
 
-- `image.tag: ""` (default) renders nothing, so Argo CD reports the app Synced/Healthy before the first release. The release commit sets the tag.
+- `image.tag: ""` (default) renders nothing, so Argo CD reports the app Synced/Healthy before the first release. The release commit sets the tag to the project's own version, from its `package.json`.
 - The Deployment exposes `containerPort` (8080 for every application) as `http`, and a `probes` port when liveness probes use another port (Lightship uses 9000).
 - The Deployment pods and the Service selector both carry `app.kubernetes.io/component: server`.
 
@@ -106,14 +106,17 @@ The chart is the smallest correct Job: the image (`image.tag` is required, so an
 kubectl port-forward -n organizzolini svc/postgres-rw 5433:5432
 ```
 
-**Copy local data up**: dump the local schema, then restore it into a cluster database as the project role:
+**Copy data between local and the cluster**: each `*-db` project has a `sync` target that forwards the cluster's database, moves the tables from `--source` to `--target`, and closes the forward afterwards. Each end is `local`, `production`, or `staging`. Run the `--dry-run` first. For a merge it connects, reads, and writes nothing, and says what would change; for a replace it checks the client tools and names the tables it would drop.
 
 ```bash
-pg_dump --schema caelundas --format custom --dbname caelundas_development > caelundas.dump
-pg_restore --no-owner --role caelundas_username --dbname caelundas_production caelundas.dump
+nx run caelundas-db:sync -- --source local --target production --dry-run
+nx run caelundas-db:sync -- --source local --target production
+nx run caelundas-db:sync -- --source production --target local
 ```
 
-Use `caelundas_staging` in place of `caelundas_production` for staging. The same pair copies staging to production until the merge spec lands.
+The default `--mode merge` inserts the rows the target lacks and updates the ones that differ, deleting nothing, and the source always wins; `--mode replace` drops the tables and creates them again from the source. Use `--table` to move only some tables. The target needs `kubectl` pointed at the cluster; the [persistence README](../projects/common/persistence/README.md#syncing-with-the-cluster) lists every option.
+
+**Copy staging to production**: `nx run caelundas-db:sync -- --source staging --target production`, with `--dry-run` first. Both databases are reached over the one forward.
 
 **Rehearse a restore**: bootstrap a throwaway `Cluster` from `postgres-backups` with a `recoveryTarget`, check the row counts against the live cluster, then delete it. Never restore over `postgres`.
 

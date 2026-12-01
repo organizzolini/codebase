@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { DataSource } from "typeorm";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { processFailure, useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -11,6 +12,7 @@ import { mockProcesses } from "../../../testing/mocks";
 import {
   PostgresClientError,
   PostgresClientToolError,
+  PostgresListTablesError,
 } from "./postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "./postgresql-utilities.service";
 
@@ -318,6 +320,39 @@ describe(PostgresqlUtilitiesService, () => {
 
       expect(list).toBeDefined();
       expect(fs.existsSync(list ?? "")).toBe(false);
+    });
+  });
+
+  describe("listTables", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("reports a driver failure with no password in it", async () => {
+      expect.hasAssertions();
+
+      vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue(
+        new Error(`login failed for ${CONNECTION.password}`),
+      );
+      const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+
+      const failure = await instance
+        .listTables({ connection: CONNECTION, schema: "fixture" })
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(PostgresListTablesError);
+      expect(String(failure)).not.toContain(CONNECTION.password);
+    });
+
+    it("reports a rejection that is not an error", async () => {
+      expect.hasAssertions();
+
+      vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue("refused");
+      const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+
+      await expect(
+        instance.listTables({ connection: CONNECTION, schema: "fixture" }),
+      ).rejects.toThrow(/refused/u);
     });
   });
 });
