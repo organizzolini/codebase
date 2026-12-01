@@ -2,352 +2,28 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-interface Form {
-  id: ID!
-}
-
-interface Inflection {
-  id: ID!
-}
-
-"""Information about pagination in a connection."""
-type PageInfo {
-  """When paginating forwards, the cursor to continue."""
-  endCursor: String
-
-  """When paginating forwards, are there more items?"""
-  hasNextPage: Boolean!
-
-  """When paginating backwards, are there more items?"""
-  hasPreviousPage: Boolean!
-
-  """When paginating backwards, the cursor to continue."""
-  startCursor: String
-}
-
 type AdjectivalForm implements Form {
-  id: ID!
   case: String!
   gender: String!
+  id: ID!
   number: String!
-}
-
-type AdverbForm implements Form {
-  id: ID!
-  degree: String!
-}
-
-type FiniteVerbForm implements Form {
-  id: ID!
-  mood: String!
-  number: String!
-  person: String!
-  tense: String!
-  voice: String!
-}
-
-type GerundForm implements Form {
-  id: ID!
-  case: String!
-}
-
-type InfinitiveForm implements Form {
-  id: ID!
-  tense: String!
-  voice: String!
-}
-
-type NominalForm implements Form {
-  id: ID!
-  case: String!
-  number: String!
-}
-
-type ParticipleForm implements Form {
-  id: ID!
-  tense: String!
-  voice: String!
-}
-
-type SupineForm implements Form {
-  id: ID!
-  case: String!
 }
 
 type AdjectiveInflection implements Inflection {
-  id: ID!
   declension: String!
   degree: String!
+  id: ID!
+}
+
+type AdverbForm implements Form {
+  degree: String!
+  id: ID!
 }
 
 type AdverbInflection implements Inflection {
-  id: ID!
   adverbType: String!
   degree: String!
-}
-
-type NounInflection implements Inflection {
   id: ID!
-  declension: String!
-  gender: String!
-}
-
-type PrepositionInflection implements Inflection {
-  id: ID!
-  case: String!
-  other: String
-}
-
-type UninflectedInflection implements Inflection {
-  id: ID!
-}
-
-type VerbInflection implements Inflection {
-  id: ID!
-  conjugation: String!
-  other: String
-}
-
-type PrincipalPart {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  name: String!
-  text: [String!]!
-}
-
-"""
-A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
-"""
-scalar DateTime
-
-type Pronunciation {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  phonemes: String
-  phonemic: String
-  phonetic: String
-  variant: String!
-}
-
-type Translation {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  data: String!
-}
-
-type FormEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Form!
-}
-
-type FormConnection {
-  """A list of edges."""
-  edges: [FormEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type PrincipalPartEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: PrincipalPart!
-}
-
-type PrincipalPartConnection {
-  """A list of edges."""
-  edges: [PrincipalPartEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type PronunciationEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Pronunciation!
-}
-
-type PronunciationConnection {
-  """A list of edges."""
-  edges: [PronunciationEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type TranslationEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Translation!
-}
-
-type TranslationConnection {
-  """A list of edges."""
-  edges: [TranslationEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type Lexeme {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  disambiguator: Float!
-  etymology: String
-  forms: FormConnection!
-  inflection: Inflection
-  lemma: String!
-  partOfSpeech: String!
-  principalParts: PrincipalPartConnection!
-  pronunciations: PronunciationConnection
-  translations: TranslationConnection
-
-  """
-  Every written word that surfaces as one of this lexeme's forms, such as the genitive singular of rosa written rosae.
-  """
-  wordForms: LexemeWordFormConnection!
-}
-
-type LexemeWordForm {
-  form: Form!
-  id: ID!
-  word: String!
-}
-
-type WordForm {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  form: Form!
-  word: Word!
-}
-
-type WordLexeme {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  lexeme: Lexeme!
-  word: Word!
-}
-
-type WordFormEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: WordForm!
-}
-
-type WordFormConnection {
-  """A list of edges."""
-  edges: [WordFormEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type WordLexemeEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: WordLexeme!
-}
-
-type WordLexemeConnection {
-  """A list of edges."""
-  edges: [WordLexemeEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type LexemeWordFormEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: LexemeWordForm!
-}
-
-type LexemeWordFormConnection {
-  """A list of edges."""
-  edges: [LexemeWordFormEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type Word {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  data: String!
-  wordForms: WordFormConnection!
-  wordLexemes: WordLexemeConnection!
 }
 
 type Author {
@@ -355,9 +31,6 @@ type Author {
   createdBy: ID
   deletedAt: DateTime
   deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
 
   """The year the author died, negative for BCE."""
   endYear: Int
@@ -365,6 +38,7 @@ type Author {
   """The period the author belongs to."""
   era: AuthorEra
   fullName: String
+  id: ID!
   name: String!
   slug: String!
 
@@ -383,152 +57,8 @@ type Author {
     """Number of edges to return from the end."""
     last: Int
   ): TextConnection!
-}
-
-"""The period an author belongs to."""
-enum AuthorEra {
-  ARCHAIC
-  CLASSICAL
-  IMPERIAL
-  LATE
-  MEDIEVAL
-  NEO_LATIN
-}
-
-type Text {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
   updatedAt: DateTime!
   updatedBy: ID
-  author: Author!
-  collection: TextCollection
-  edition: String
-  editors: String
-
-  """The year an inscription is dated to, negative for BCE."""
-  endYear: Int
-
-  """The find-spot of an inscription."""
-  findSpot: String
-
-  """The EDCS type of an inscription."""
-  inscriptionType: String
-  lineCount: Int
-
-  """The material of an inscription."""
-  material: String
-  parentText: Text
-  printYear: Int
-
-  """The province an inscription was found in."""
-  province: String
-  publisher: String
-
-  """The number of Tokens linked to a dictionary Word."""
-  recognisedWordCount: Int
-  slug: String!
-
-  """The year an inscription is dated from, negative for BCE."""
-  startYear: Int
-  title: String!
-  type: String!
-
-  """The number of word Tokens in the text."""
-  wordCount: Int
-  workIdentifier: String
-  ancestors: [Text!]!
-  childTexts(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-  ): TextConnection!
-  lines(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-  ): LineConnection!
-  nextText: Text
-  previousText: Text
-}
-
-"""The source a text was ingested from."""
-enum TextCollection {
-  CSEL
-  EDCS
-  PERSEUS
-  THE_LATIN_LIBRARY
-}
-
-type Line {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  author: Author!
-  data: String!
-  index: Float!
-  label: String!
-  text: Text!
-  tokens(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-  ): TokenConnection!
-}
-
-type Token {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  author: Author!
-  data: String!
-  index: Float!
-  isPunctuation: Boolean!
-  line: Line!
-  text: Text!
-  word: Word
-}
-
-type AuthorEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Author!
 }
 
 type AuthorConnection {
@@ -542,17 +72,50 @@ type AuthorConnection {
   totalCount: Int!
 }
 
-type LineEdge {
+type AuthorEdge {
   """A cursor for use in pagination."""
   cursor: String!
 
   """The item at the end of the edge."""
-  node: Line!
+  node: Author!
 }
 
-type LineConnection {
+"""The period an author belongs to."""
+enum AuthorEra {
+  ARCHAIC
+  CLASSICAL
+  IMPERIAL
+  LATE
+  MEDIEVAL
+  NEO_LATIN
+}
+
+input AuthorLookupInput {
+  id: ID
+  slug: String
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type FiniteVerbForm implements Form {
+  id: ID!
+  mood: String!
+  number: String!
+  person: String!
+  tense: String!
+  voice: String!
+}
+
+interface Form {
+  id: ID!
+}
+
+type FormConnection {
   """A list of edges."""
-  edges: [LineEdge!]!
+  edges: [FormEdge!]!
 
   """Information to aid in pagination."""
   pageInfo: PageInfo!
@@ -561,121 +124,51 @@ type LineConnection {
   totalCount: Int!
 }
 
-type TextEdge {
+type FormEdge {
   """A cursor for use in pagination."""
   cursor: String!
 
   """The item at the end of the edge."""
-  node: Text!
+  node: Form!
 }
 
-type TextConnection {
-  """A list of edges."""
-  edges: [TextEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
+type GerundForm implements Form {
+  case: String!
+  id: ID!
 }
 
-type TokenEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Token!
+type InfinitiveForm implements Form {
+  id: ID!
+  tense: String!
+  voice: String!
 }
 
-type TokenConnection {
-  """A list of edges."""
-  edges: [TokenEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
+interface Inflection {
+  id: ID!
 }
 
-type LiteratureSearchResult {
-  authors: AuthorConnection!
-  lines: LineConnection!
-  texts: TextConnection!
-}
-
-type LibraryMatch {
-  """Offset just past the match."""
-  end: Int!
-
-  """The field the match is in, such as `name`."""
-  field: String!
-
-  """Offset of the first character matched."""
-  start: Int!
-}
-
-type LibraryText {
-  """The Texts directly under this one, whatever the search."""
-  childCount: Int!
-  matches: [LibraryMatch!]!
-
-  """The Text. Its parentText is the book it belongs to, if any."""
-  text: Text!
-}
-
-type LibraryAuthor {
-  author: Author!
-  matches: [LibraryMatch!]!
-
-  """Every top-level work in scope, even when works omits some."""
-  workCount: Int!
-
-  """
-  The card's top-level works in scope, at most 50. A work whose child matches is in scope.
-  """
-  works: [LibraryText!]!
-}
-
-type LibraryPage {
-  authors: [LibraryAuthor!]!
-  pageCount: Int!
-  totalCount: Int!
-}
-
-type LibraryTextsPage {
-  pageCount: Int!
-  texts: [LibraryText!]!
-  totalCount: Int!
-}
-
-type LibraryFacetValue {
-  """How many Texts carry this value."""
-  count: Int!
-
-  """The stored value."""
-  value: String!
-}
-
-type LibraryFacets {
-  """Distinct inscription types, sorted by value."""
-  inscriptionTypes: [LibraryFacetValue!]!
-
-  """Distinct inscription materials, sorted by value."""
-  materials: [LibraryFacetValue!]!
-
-  """Distinct inscription provinces, sorted by value."""
-  provinces: [LibraryFacetValue!]!
-}
-
-type WordCandidate {
-  definition: String
-  description: String!
+type Lexeme {
+  createdAt: DateTime!
+  createdBy: ID
+  deletedAt: DateTime
+  deletedBy: ID
+  disambiguator: Float!
+  etymology: String
+  forms: FormConnection!
+  id: ID!
+  inflection: Inflection
   lemma: String!
-  lexemeId: ID!
   partOfSpeech: String!
-  translations: [String!]!
+  principalParts: PrincipalPartConnection!
+  pronunciations: PronunciationConnection
+  translations: TranslationConnection
+  updatedAt: DateTime!
+  updatedBy: ID
+
+  """
+  Every written word that surfaces as one of this lexeme's forms, such as the genitive singular of rosa written rosae.
+  """
+  wordForms: LexemeWordFormConnection!
 }
 
 type LexemeSearchResult {
@@ -698,26 +191,6 @@ type LexemeSearchResult {
   source: SearchMatchSource!
 }
 
-"""Classification of where and how a search match was found."""
-enum SearchMatchSource {
-  ENCLITIC
-  FUZZY
-  LEMMA_EXACT
-  PREFIX
-  TRANSLATION_EXACT
-  TRANSLATION_FULLTEXT
-  TRANSLATION_PREFIX
-  WORD_EXACT
-}
-
-type LexemeSearchResultEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: LexemeSearchResult!
-}
-
 type LexemeSearchResultConnection {
   """A list of edges."""
   edges: [LexemeSearchResultEdge!]!
@@ -729,21 +202,343 @@ type LexemeSearchResultConnection {
   totalCount: Int!
 }
 
+type LexemeSearchResultEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: LexemeSearchResult!
+}
+
+type LexemeWordForm {
+  form: Form!
+  id: ID!
+  word: String!
+}
+
+type LexemeWordFormConnection {
+  """A list of edges."""
+  edges: [LexemeWordFormEdge!]!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+type LexemeWordFormEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: LexemeWordForm!
+}
+
+type LibraryAuthor {
+  author: Author!
+  matches: [LibraryMatch!]!
+
+  """Every top-level work in scope, even when works omits some."""
+  workCount: Int!
+
+  """
+  The card's top-level works in scope, at most 50. A work whose child matches is in scope.
+  """
+  works: [LibraryText!]!
+}
+
+type LibraryFacetValue {
+  """How many Texts carry this value."""
+  count: Int!
+
+  """The stored value."""
+  value: String!
+}
+
+type LibraryFacets {
+  """Distinct inscription types, sorted by value."""
+  inscriptionTypes: [LibraryFacetValue!]!
+
+  """Distinct inscription materials, sorted by value."""
+  materials: [LibraryFacetValue!]!
+
+  """Distinct inscription provinces, sorted by value."""
+  provinces: [LibraryFacetValue!]!
+}
+
+input LibraryFilters {
+  """
+  Authors whose years overlap this range. Authors missing a start or end year are left out, even when the range has one bound.
+  """
+  authorYears: LibraryRange
+
+  """Authors in any of these eras."""
+  eras: [AuthorEra!]
+
+  """Inscriptions of any of these EDCS types."""
+  inscriptionTypes: [String!]
+
+  """
+  Inscriptions whose dating overlaps this range. Texts missing a start or end year are left out, even when the range has one bound.
+  """
+  inscriptionYears: LibraryRange
+
+  """Texts with a line count in this range."""
+  lineCount: LibraryRange
+
+  """Inscriptions made of any of these materials."""
+  materials: [String!]
+
+  """Texts whose edition was printed in this range."""
+  printYears: LibraryRange
+
+  """Inscriptions found in any of these provinces."""
+  provinces: [String!]
+
+  """Texts with a word count in this range."""
+  wordCount: LibraryRange
+}
+
+"""An attribute the library's authors are grouped by."""
+enum LibraryGroupField {
+  ERA
+}
+
+type LibraryMatch {
+  """Offset just past the match."""
+  end: Int!
+
+  """The field the match is in, such as `name`."""
+  field: String!
+
+  """Offset of the first character matched."""
+  start: Int!
+}
+
+type LibraryPage {
+  authors: [LibraryAuthor!]!
+  pageCount: Int!
+  totalCount: Int!
+}
+
+input LibraryRange {
+  """The highest value kept, inclusive."""
+  max: Int
+
+  """The lowest value kept, inclusive."""
+  min: Int
+}
+
+input LibrarySort {
+  """The direction to order in. Defaults to ascending."""
+  direction: LibrarySortDirection
+
+  """The attribute to order by."""
+  field: LibrarySortField!
+}
+
+"""The direction a library page is ordered in."""
+enum LibrarySortDirection {
+  ASC
+  DESC
+}
+
+"""An attribute the library can be ordered by."""
+enum LibrarySortField {
+  AUTHOR_END_YEAR
+  AUTHOR_ERA
+  AUTHOR_FULL_NAME
+  AUTHOR_NAME
+  AUTHOR_START_YEAR
+  TEXT_COLLECTION
+  TEXT_EDITION
+  TEXT_END_YEAR
+  TEXT_LINE_COUNT
+  TEXT_PRINT_YEAR
+  TEXT_RECOGNISED_WORD_COUNT
+  TEXT_START_YEAR
+  TEXT_TITLE
+  TEXT_WORD_COUNT
+}
+
+type LibraryText {
+  """The Texts directly under this one, whatever the search."""
+  childCount: Int!
+  matches: [LibraryMatch!]!
+
+  """The Text. Its parentText is the book it belongs to, if any."""
+  text: Text!
+}
+
+type LibraryTextsPage {
+  pageCount: Int!
+  texts: [LibraryText!]!
+  totalCount: Int!
+}
+
+type Line {
+  author: Author!
+  createdAt: DateTime!
+  createdBy: ID
+  data: String!
+  deletedAt: DateTime
+  deletedBy: ID
+  id: ID!
+  index: Float!
+  label: String!
+  text: Text!
+  tokens(
+    """Returns edges after the given cursor."""
+    after: String
+
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+  ): TokenConnection!
+  updatedAt: DateTime!
+  updatedBy: ID
+}
+
+type LineConnection {
+  """A list of edges."""
+  edges: [LineEdge!]!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+type LineEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: Line!
+}
+
+input LinesRangeInput {
+  endIndex: Int
+  startIndex: Int
+}
+
+type LiteratureSearchResult {
+  authors: AuthorConnection!
+  lines: LineConnection!
+  texts: TextConnection!
+}
+
+type NominalForm implements Form {
+  case: String!
+  id: ID!
+  number: String!
+}
+
+type NounInflection implements Inflection {
+  declension: String!
+  gender: String!
+  id: ID!
+}
+
+"""Information about pagination in a connection."""
+type PageInfo {
+  """When paginating forwards, the cursor to continue."""
+  endCursor: String
+
+  """When paginating forwards, are there more items?"""
+  hasNextPage: Boolean!
+
+  """When paginating backwards, are there more items?"""
+  hasPreviousPage: Boolean!
+
+  """When paginating backwards, the cursor to continue."""
+  startCursor: String
+}
+
+type ParticipleForm implements Form {
+  id: ID!
+  tense: String!
+  voice: String!
+}
+
+type PrepositionInflection implements Inflection {
+  case: String!
+  id: ID!
+  other: String
+}
+
+type PrincipalPart {
+  createdAt: DateTime!
+  createdBy: ID
+  deletedAt: DateTime
+  deletedBy: ID
+  id: ID!
+  name: String!
+  text: [String!]!
+  updatedAt: DateTime!
+  updatedBy: ID
+}
+
+type PrincipalPartConnection {
+  """A list of edges."""
+  edges: [PrincipalPartEdge!]!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+type PrincipalPartEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: PrincipalPart!
+}
+
+type Pronunciation {
+  createdAt: DateTime!
+  createdBy: ID
+  deletedAt: DateTime
+  deletedBy: ID
+  id: ID!
+  phonemes: String
+  phonemic: String
+  phonetic: String
+  updatedAt: DateTime!
+  updatedBy: ID
+  variant: String!
+}
+
+type PronunciationConnection {
+  """A list of edges."""
+  edges: [PronunciationEdge!]!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+type PronunciationEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: Pronunciation!
+}
+
 type Query {
-  """Returns true if the GraphQL API service is running and healthy."""
-  health: Boolean!
-
-  """Retrieves a single dictionary lexeme by ID."""
-  lexeme(
-    """ID of the lexeme to retrieve."""
-    id: ID!
-  ): Lexeme
-
-  """Retrieves multiple dictionary lexemes by ID."""
-  lexemes(
-    """List of lexeme IDs to retrieve."""
-    ids: [ID!]!
-  ): [Lexeme!]!
   author(id: ID, lookup: AuthorLookupInput, slug: String): Author
   authors(
     """Returns edges after the given cursor."""
@@ -758,96 +553,21 @@ type Query {
     """Number of edges to return from the end."""
     last: Int
   ): AuthorConnection!
-  searchAuthors(
-    """Returns edges after the given cursor."""
-    after: String
 
-    """Returns edges before the given cursor."""
-    before: String
+  """Returns true if the GraphQL API service is running and healthy."""
+  health: Boolean!
 
-    """Number of edges to return from the start."""
-    first: Int
+  """Retrieves a single dictionary lexeme by ID."""
+  lexeme(
+    """ID of the lexeme to retrieve."""
+    id: ID!
+  ): Lexeme
 
-    """Number of edges to return from the end."""
-    last: Int
-    query: String!
-  ): AuthorConnection!
-  searchTexts(
-    """Returns edges after the given cursor."""
-    after: String
-    authorId: ID
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-    query: String!
-  ): TextConnection!
-  text(id: ID, lookup: TextLookupInput, slug: String): Text
-  texts(
-    """Returns edges after the given cursor."""
-    after: String
-    authorId: ID
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-    parentTextId: ID
-  ): TextConnection!
-  lines(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-    range: LinesRangeInput
-    textId: ID
-  ): LineConnection!
-  searchLines(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-    query: String!
-    textId: ID
-  ): LineConnection!
-  tokens(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-    lineId: ID!
-  ): TokenConnection!
-  searchLiterature(authorId: ID, query: String!): LiteratureSearchResult!
+  """Retrieves multiple dictionary lexemes by ID."""
+  lexemes(
+    """List of lexeme IDs to retrieve."""
+    ids: [ID!]!
+  ): [Lexeme!]!
   library(
     """Narrows the authors and Texts the library keeps."""
     filters: LibraryFilters
@@ -886,6 +606,8 @@ type Query {
   ): LibraryTextsPage!
   libraryFacets: LibraryFacets!
   libraryWorks(
+    authorId: ID!
+
     """Narrows the authors and Texts the library keeps."""
     filters: LibraryFilters
 
@@ -909,16 +631,36 @@ type Query {
     The attributes to order by, first is the primary key. Defaults to author name.
     """
     sort: [LibrarySort!]
-    authorId: ID!
   ): LibraryTextsPage!
+  lines(
+    """Returns edges after the given cursor."""
+    after: String
 
-  """
-  Lists the lexeme and form candidates a token's word can be, for a word card.
-  """
-  wordCandidates(
-    """Identifier of the token to look up candidates for."""
-    tokenId: ID!
-  ): [WordCandidate!]!
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+    range: LinesRangeInput
+    textId: ID
+  ): LineConnection!
+  searchAuthors(
+    """Returns edges after the given cursor."""
+    after: String
+
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+    query: String!
+  ): AuthorConnection!
 
   """
   Performs English definition and translation search with relevance ranking, returning at most the 200 best-ranked lexemes.
@@ -959,12 +701,81 @@ type Query {
     """Latin search query string."""
     query: String!
   ): LexemeSearchResultConnection!
+  searchLines(
+    """Returns edges after the given cursor."""
+    after: String
+
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+    query: String!
+    textId: ID
+  ): LineConnection!
+  searchLiterature(authorId: ID, query: String!): LiteratureSearchResult!
+  searchTexts(
+    """Returns edges after the given cursor."""
+    after: String
+    authorId: ID
+
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+    query: String!
+  ): TextConnection!
+  text(id: ID, lookup: TextLookupInput, slug: String): Text
+  texts(
+    """Returns edges after the given cursor."""
+    after: String
+    authorId: ID
+
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+    parentTextId: ID
+  ): TextConnection!
+  tokens(
+    """Returns edges after the given cursor."""
+    after: String
+
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+    lineId: ID!
+  ): TokenConnection!
 
   """Retrieves a surface Latin word and its morphological links."""
   word(
     """Surface word data to look up."""
     data: String!
   ): Word
+
+  """
+  Lists the lexeme and form candidates a token's word can be, for a word card.
+  """
+  wordCandidates(
+    """Identifier of the token to look up candidates for."""
+    tokenId: ID!
+  ): [WordCandidate!]!
 
   """Retrieves multiple surface Latin words and their links."""
   words(
@@ -973,9 +784,123 @@ type Query {
   ): [Word!]!
 }
 
-input AuthorLookupInput {
-  id: ID
-  slug: String
+"""Classification of where and how a search match was found."""
+enum SearchMatchSource {
+  ENCLITIC
+  FUZZY
+  LEMMA_EXACT
+  PREFIX
+  TRANSLATION_EXACT
+  TRANSLATION_FULLTEXT
+  TRANSLATION_PREFIX
+  WORD_EXACT
+}
+
+type SupineForm implements Form {
+  case: String!
+  id: ID!
+}
+
+type Text {
+  ancestors: [Text!]!
+  author: Author!
+  childTexts(
+    """Returns edges after the given cursor."""
+    after: String
+
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+  ): TextConnection!
+  collection: TextCollection
+  createdAt: DateTime!
+  createdBy: ID
+  deletedAt: DateTime
+  deletedBy: ID
+  edition: String
+  editors: String
+
+  """The year an inscription is dated to, negative for BCE."""
+  endYear: Int
+
+  """The find-spot of an inscription."""
+  findSpot: String
+  id: ID!
+
+  """The EDCS type of an inscription."""
+  inscriptionType: String
+  lineCount: Int
+  lines(
+    """Returns edges after the given cursor."""
+    after: String
+
+    """Returns edges before the given cursor."""
+    before: String
+
+    """Number of edges to return from the start."""
+    first: Int
+
+    """Number of edges to return from the end."""
+    last: Int
+  ): LineConnection!
+
+  """The material of an inscription."""
+  material: String
+  nextText: Text
+  parentText: Text
+  previousText: Text
+  printYear: Int
+
+  """The province an inscription was found in."""
+  province: String
+  publisher: String
+
+  """The number of Tokens linked to a dictionary Word."""
+  recognisedWordCount: Int
+  slug: String!
+
+  """The year an inscription is dated from, negative for BCE."""
+  startYear: Int
+  title: String!
+  type: String!
+  updatedAt: DateTime!
+  updatedBy: ID
+
+  """The number of word Tokens in the text."""
+  wordCount: Int
+  workIdentifier: String
+}
+
+"""The source a text was ingested from."""
+enum TextCollection {
+  CSEL
+  EDCS
+  PERSEUS
+  THE_LATIN_LIBRARY
+}
+
+type TextConnection {
+  """A list of edges."""
+  edges: [TextEdge!]!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+type TextEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: Text!
 }
 
 input TextLookupInput {
@@ -983,85 +908,162 @@ input TextLookupInput {
   slug: String
 }
 
-input LinesRangeInput {
-  endIndex: Int
-  startIndex: Int
+type Token {
+  author: Author!
+  createdAt: DateTime!
+  createdBy: ID
+  data: String!
+  deletedAt: DateTime
+  deletedBy: ID
+  id: ID!
+  index: Float!
+  isPunctuation: Boolean!
+  line: Line!
+  text: Text!
+  updatedAt: DateTime!
+  updatedBy: ID
+  word: Word
 }
 
-input LibraryFilters {
-  """
-  Authors whose years overlap this range. Authors missing a start or end year are left out, even when the range has one bound.
-  """
-  authorYears: LibraryRange
+type TokenConnection {
+  """A list of edges."""
+  edges: [TokenEdge!]!
 
-  """Authors in any of these eras."""
-  eras: [AuthorEra!]
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
 
-  """Inscriptions of any of these EDCS types."""
-  inscriptionTypes: [String!]
-
-  """
-  Inscriptions whose dating overlaps this range. Texts missing a start or end year are left out, even when the range has one bound.
-  """
-  inscriptionYears: LibraryRange
-
-  """Texts with a line count in this range."""
-  lineCount: LibraryRange
-
-  """Inscriptions made of any of these materials."""
-  materials: [String!]
-
-  """Texts whose edition was printed in this range."""
-  printYears: LibraryRange
-
-  """Inscriptions found in any of these provinces."""
-  provinces: [String!]
-
-  """Texts with a word count in this range."""
-  wordCount: LibraryRange
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
 }
 
-input LibraryRange {
-  """The highest value kept, inclusive."""
-  max: Int
+type TokenEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
 
-  """The lowest value kept, inclusive."""
-  min: Int
+  """The item at the end of the edge."""
+  node: Token!
 }
 
-"""An attribute the library's authors are grouped by."""
-enum LibraryGroupField {
-  ERA
+type Translation {
+  createdAt: DateTime!
+  createdBy: ID
+  data: String!
+  deletedAt: DateTime
+  deletedBy: ID
+  id: ID!
+  updatedAt: DateTime!
+  updatedBy: ID
 }
 
-input LibrarySort {
-  """The direction to order in. Defaults to ascending."""
-  direction: LibrarySortDirection
+type TranslationConnection {
+  """A list of edges."""
+  edges: [TranslationEdge!]!
 
-  """The attribute to order by."""
-  field: LibrarySortField!
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
 }
 
-"""The direction a library page is ordered in."""
-enum LibrarySortDirection {
-  ASC
-  DESC
+type TranslationEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: Translation!
 }
 
-"""An attribute the library can be ordered by."""
-enum LibrarySortField {
-  AUTHOR_END_YEAR
-  AUTHOR_ERA
-  AUTHOR_FULL_NAME
-  AUTHOR_NAME
-  AUTHOR_START_YEAR
-  TEXT_COLLECTION
-  TEXT_EDITION
-  TEXT_END_YEAR
-  TEXT_LINE_COUNT
-  TEXT_PRINT_YEAR
-  TEXT_RECOGNISED_WORD_COUNT
-  TEXT_START_YEAR
-  TEXT_TITLE
-  TEXT_WORD_COUNT
+type UninflectedInflection implements Inflection {
+  id: ID!
+}
+
+type VerbInflection implements Inflection {
+  conjugation: String!
+  id: ID!
+  other: String
+}
+
+type Word {
+  createdAt: DateTime!
+  createdBy: ID
+  data: String!
+  deletedAt: DateTime
+  deletedBy: ID
+  id: ID!
+  updatedAt: DateTime!
+  updatedBy: ID
+  wordForms: WordFormConnection!
+  wordLexemes: WordLexemeConnection!
+}
+
+type WordCandidate {
+  definition: String
+  description: String!
+  lemma: String!
+  lexemeId: ID!
+  partOfSpeech: String!
+  translations: [String!]!
+}
+
+type WordForm {
+  createdAt: DateTime!
+  createdBy: ID
+  deletedAt: DateTime
+  deletedBy: ID
+  form: Form!
+  id: ID!
+  updatedAt: DateTime!
+  updatedBy: ID
+  word: Word!
+}
+
+type WordFormConnection {
+  """A list of edges."""
+  edges: [WordFormEdge!]!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+type WordFormEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: WordForm!
+}
+
+type WordLexeme {
+  createdAt: DateTime!
+  createdBy: ID
+  deletedAt: DateTime
+  deletedBy: ID
+  id: ID!
+  lexeme: Lexeme!
+  updatedAt: DateTime!
+  updatedBy: ID
+  word: Word!
+}
+
+type WordLexemeConnection {
+  """A list of edges."""
+  edges: [WordLexemeEdge!]!
+
+  """Information to aid in pagination."""
+  pageInfo: PageInfo!
+
+  """Identifies the total count of items in the connection."""
+  totalCount: Int!
+}
+
+type WordLexemeEdge {
+  """A cursor for use in pagination."""
+  cursor: String!
+
+  """The item at the end of the edge."""
+  node: WordLexeme!
 }

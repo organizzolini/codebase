@@ -18,5 +18,5 @@ services:
       secrets: [ca-bundle]
       args:
         PROJECT: lexico-api
-        PROJECT_DIRECTORY: projects/lexico/lexico-api
+        DIRECTORY: projects/lexico/lexico-api
         ENTRY: lexico-api.js
