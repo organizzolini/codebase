@@ -35,7 +35,6 @@ export function useCalendarDisplay(timeZone: string): UseCalendarDisplayResult {
     handlers: {
       handleColorsChange: handlers.handleColorsChange,
       handleCompareChange: handlers.handleCompareChange,
-      handleHideEmptyChange: handlers.handleHideEmptyChange,
       handleScaleChange: handlers.handleScaleChange,
       handleSymbolsChange: handlers.handleSymbolsChange,
       handleViewChange: handlers.handleViewChange,
@@ -44,7 +43,6 @@ export function useCalendarDisplay(timeZone: string): UseCalendarDisplayResult {
     state: {
       colors: search.colors !== false,
       compare: search.compare === true,
-      hideEmpty: search.hideEmpty === true,
       scale: search.scale ?? DEFAULT_TIMELINE_SCALE,
       symbols: search.symbols ?? DEFAULT_CALENDAR_SYMBOLS,
     },

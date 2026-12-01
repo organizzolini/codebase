@@ -88,10 +88,6 @@ export interface EventsCalendarProperties {
    */
   grouping: readonly EventGroupLevel[];
   /**
-   * Whether groups with no events are left out; shown when absent.
-   */
-  hideEmpty?: boolean | undefined;
-  /**
    * The metrics the metric layouts measure, first first; the Charts defaults when absent.
    */
   metrics?: readonly string[] | undefined;
@@ -191,7 +187,6 @@ export function EventsCalendar(
     facets,
     groupColors,
     grouping,
-    hideEmpty: properties.hideEmpty,
     sort,
   };
   // What every layout is handed alike.

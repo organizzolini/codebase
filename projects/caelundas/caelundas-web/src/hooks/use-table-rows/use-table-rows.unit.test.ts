@@ -229,14 +229,8 @@ describe(useTableRows, () => {
       );
     }
 
-    it("shows every group, empty ones too, until asked", () => {
+    it("shows every group, empty ones too, always", () => {
       expect(listGroupRows(grouped)).toStrictEqual(["full", "empty", "hollow"]);
-    });
-
-    it("leaves out the groups with no events, and those with only empty subgroups", () => {
-      expect(listGroupRows({ ...grouped, hideEmpty: true })).toStrictEqual([
-        "full",
-      ]);
     });
   });
 });

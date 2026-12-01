@@ -163,18 +163,13 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
   (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
-  `compare` asks for the period before. `hideEmpty=true` (the Display menu's
-  Hide empty groups, offered on the table, timeline, Charts and Totals only; the
-  month, week and day have no groups and ignore it) leaves out every group with
-  no events in the days shown, and every parent all of whose subgroups are left
-  out and which has none of its own; a group with events but zero of a shown
-  metric stays. `pruneEmptyGroups`
-  (`src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-prune.utilities.ts`)
-  does it for every layout: the table's and the timeline's event trees (which
-  events can only build with some, so it changes nothing there), and the metric
-  layouts' API tree in `useMetricLayout`, which counts the `events` metric and
-  reads it too when it is not shown (the totals drop it again). Colors are shaped
-  from the tree before any group is left out, so the groups that stay keep theirs
+  `compare` asks for the period before. No group is ever hidden: the
+  table's and the timeline's trees are built from events, so a group exists
+  only if an event in the days shown has its key, and the metric layouts show
+  every group the API returns, empty ones too (a link still carrying the
+  removed `hideEmpty` is read and the parameter ignored). A Group level that
+  picks tags narrows the events through a real Filter rule instead (see below),
+  never by pruning. Colors are shaped from the whole tree
   (`colorGroups`); a total is the API's, never the visible groups' sum. The
   clustering of crowded hours in the day and week views is always on (the retired
   `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
@@ -192,6 +187,23 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   one) and the shared open groups gain no id. Their Select strip
   lists metrics, there is no Page strip, and Sort may order by a metric (`key:
   "metric"`).
+- **Group levels own Filter rules.** A level that picks tags of one tag root
+  (`{ field: "tag:<root>", tags }`, what the Group menu and the event menu's
+  Group by write) is mirrored as a top-level Filter rule `is_any_of` on that
+  root, id `group:<field>`, valued with the tags, so events outside the picked
+  tags are excluded for real and the rule shows as a chip the user may edit or
+  remove. The default (no `group`, or every root with no picked tags), an empty
+  grouping, and a `tag:*` level own no rule. Both directions are in
+  `useCalendarSearch` (`use-calendar-search.utilities.ts`), in the same `navigate`
+  call as the edit: `handleGroupingChange` runs `applyGroupRules` over the link's
+  filter (or the default preset's when the link has none), rewriting, adding or
+  removing the owned rules, one per root, in the same history entry;
+  `handleFilterChange` runs `syncGroupingFromFilter`, so a changed owned rule
+  moves its level's tags and a removed or emptied one makes the level pick the
+  whole root. A rule is owned while its id begins `group:` and it is a plain
+  not-negated "is any of" on one tag root, at the top level of an AND (an OR is
+  wrapped in an AND first); edit it into anything else and it is an ordinary rule.
+  The view presets set filter and group together and bypass this.
 - The Select, Group, Sort and Filter strips fold: the Fold item in any chip's
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
   it. `fold=select,group` in the link lists the folded strips (unknown names

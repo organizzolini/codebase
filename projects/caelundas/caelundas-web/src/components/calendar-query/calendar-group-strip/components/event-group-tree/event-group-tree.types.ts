@@ -91,13 +91,6 @@ export interface LevelContext {
 }
 
 /**
- * A group that may hold subgroups, whatever it measures.
- */
-export interface NestedGroup<Group> {
-  children?: readonly Group[] | undefined;
-}
-
-/**
  * A group, with the rank it sorts among its siblings by.
  */
 export interface RankedGroupNode {

@@ -144,11 +144,10 @@ function IndexPage(): ReactNode {
   const menu = { className: "contents", timeZone, view };
 
   // 💪 Handlers
-  const handlers = useCalendarSearch(
-    timeZone,
-    facets,
-    Route.useLoaderData().unoffered,
-  );
+  const handlers = useCalendarSearch(timeZone, facets, {
+    effectiveFilter: filter,
+    unoffered: Route.useLoaderData().unoffered,
+  });
   const agendaDays = search.days ?? AGENDA_DAY_COUNT;
   const eventQuery = {
     fields,
@@ -205,7 +204,6 @@ function IndexPage(): ReactNode {
                     />
                   }
                   grouping={grouping}
-                  hideEmpty={search.hideEmpty === true}
                   metrics={search.metrics}
                   onAllDayModeChange={handlers.handleAllDayModeChange}
                   onColumnsChange={handlers.handleColumnsChange}
