@@ -10,11 +10,13 @@ import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import {
   ATTEST_IMAGES_OUTPUT_LINE,
   dryRunPushMessage,
+  IMAGE_PROJECT_TAG,
   IMAGE_REPOSITORY_PREFIX,
   IMAGE_SUBJECTS_FILE,
   invalidVersionMessage,
   NO_IMAGES_MESSAGE,
   noDigestMessage,
+  projectSchema,
   pushArguments,
   skippedMessage,
   VALUES_GLOB,
@@ -62,6 +64,25 @@ export class PushImagesService {
     }
 
     return digest;
+  }
+
+  /**
+   * Whether a values file's project pushes an image, per its `container:image`
+   * tag; one that names an image it never pushes is left untagged.
+   */
+  private pushesImage(file: string): boolean {
+    const project = path.join(
+      process.cwd(),
+      path.dirname(path.dirname(file)),
+      "project.json",
+    );
+    if (!fs.existsSync(project)) return false;
+
+    const { tags } = projectSchema.parse(
+      JSON.parse(fs.readFileSync(project, "utf8")),
+    );
+
+    return tags.includes(IMAGE_PROJECT_TAG);
   }
 
   /** Pushes one image unless the registry holds it, and on success adds its digest to `subjects`. Returns the push's exit code. */
@@ -136,7 +157,8 @@ export class PushImagesService {
 
       if (
         typeof repository === "string" &&
-        repository.startsWith(IMAGE_REPOSITORY_PREFIX)
+        repository.startsWith(IMAGE_REPOSITORY_PREFIX) &&
+        this.pushesImage(file)
       ) {
         images.push({ document, file });
       }

@@ -1,4 +1,6 @@
 export { PageInfo } from "./modules/graphql-server/graphql-server.entities";
+export { GraphqlServerModule } from "./modules/graphql-server/graphql-server.module";
+export { GraphqlServerService } from "./modules/graphql-server/graphql-server.service";
 // 📤 Exports
 export type {
   ClassConstructor,

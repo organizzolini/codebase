@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /**
  * What one client says about its code generation; everything else is shared.
  */

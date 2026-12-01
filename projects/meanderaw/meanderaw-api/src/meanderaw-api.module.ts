@@ -7,10 +7,7 @@ import { GraphQLModule } from "@nestjs/graphql";
 import { MeanderawDatabaseModule } from "@codebase/meanderaw-db";
 import { LoggerModule } from "@codebase/observability";
 
-import {
-  environmentSchema,
-  GRAPHQL_SCHEMA_FILE,
-} from "./meanderaw-api.constants";
+import { environmentSchema } from "./meanderaw-api.constants";
 import { CharacteristicsModule } from "./modules/characteristics/characteristics.module";
 import { CorsModule } from "./modules/cors/cors.module";
 import { MeanderGroupsModule } from "./modules/meander-groups/meander-groups.module";
@@ -28,10 +25,11 @@ import { MeandersModule } from "./modules/meanders/meanders.module";
         environmentSchema.parse(config),
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
-      autoSchemaFile: GRAPHQL_SCHEMA_FILE,
+      autoSchemaFile: true,
       driver: ApolloDriver,
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
+      sortSchema: true,
     }),
     MeanderawDatabaseModule,
     LoggerModule,

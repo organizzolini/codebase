@@ -1,0 +1,24 @@
+# Builds the lexico-api image: `docker compose build` builds it, `build --push` pushes it (the project's `docker` target runs both).
+# IMAGE_TAG (default local) tags it. IMAGE_CA_BUNDLE is an optional PEM file for a TLS-inspecting proxy; unset, the secret is empty.
+name: lexico-api
+
+secrets:
+  ca-bundle:
+    file: ${IMAGE_CA_BUNDLE:-../../../../infrastructure/docker/application/no-ca-bundle.pem}
+
+services:
+  lexico-api:
+    image: ghcr.io/organizzolini/lexico-api:${IMAGE_TAG:-local}
+    build:
+      context: ../../../..
+      dockerfile: infrastructure/docker/application/api.Dockerfile
+      platforms: [linux/amd64]
+      # No provenance attestation: it adds two untagged versions to each tag in GHCR, and nothing reads it.
+      provenance: false
+      labels:
+        org.opencontainers.image.source: https://github.com/organizzolini/codebase
+      secrets: [ca-bundle]
+      args:
+        PROJECT: lexico-api
+        DIRECTORY: projects/lexico/lexico-api
+        ENTRY: lexico-api.js
