@@ -1,3 +1,9 @@
+## 0.0.7 (2026-12-01)
+
+### 🚀 Features
+
+- **interface,lexico,meanderaw:** ✨ generate every API's GraphQL schema with one shared command ([#2702](https://github.com/organizzolini/codebase/pull/2702), [#2701](https://github.com/organizzolini/codebase/issues/2701))
+
 ## 0.0.6 (2026-12-01)
 
 ### 🚀 Features

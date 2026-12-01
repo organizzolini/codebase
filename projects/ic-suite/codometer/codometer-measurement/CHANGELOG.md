@@ -1,3 +1,11 @@
+## 0.0.107 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.107
+- Updated codometer-languages to 0.0.107
+- Updated codometer-core to 0.0.107
+
 ## 0.0.106 (2026-12-01)
 
 ### 🧱 Updated Dependencies
