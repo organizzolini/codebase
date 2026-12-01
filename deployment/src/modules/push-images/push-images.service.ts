@@ -66,6 +66,25 @@ export class PushImagesService {
     return digest;
   }
 
+  /**
+   * Whether a values file's project pushes an image, per its `container:image`
+   * tag; one that names an image it never pushes is left untagged.
+   */
+  private pushesImage(file: string): boolean {
+    const project = path.join(
+      process.cwd(),
+      path.dirname(path.dirname(file)),
+      "project.json",
+    );
+    if (!fs.existsSync(project)) return false;
+
+    const { tags } = projectSchema.parse(
+      JSON.parse(fs.readFileSync(project, "utf8")),
+    );
+
+    return tags.includes(IMAGE_PROJECT_TAG);
+  }
+
   /** Pushes one image unless the registry holds it, and on success adds its digest to `subjects`. Returns the push's exit code. */
   private pushImage(
     { document, file }: ImageValues,
@@ -122,25 +141,6 @@ export class PushImagesService {
     }
 
     return 0;
-  }
-
-  /**
-   * Whether a values file's project pushes an image, per its `container:image`
-   * tag; one that names an image it never pushes is left untagged.
-   */
-  private pushesImage(file: string): boolean {
-    const project = path.join(
-      process.cwd(),
-      path.dirname(path.dirname(file)),
-      "project.json",
-    );
-    if (!fs.existsSync(project)) return false;
-
-    const { tags } = projectSchema.parse(
-      JSON.parse(fs.readFileSync(project, "utf8")),
-    );
-
-    return tags.includes(IMAGE_PROJECT_TAG);
   }
 
   /** Reads the values files that set an image repository. */
