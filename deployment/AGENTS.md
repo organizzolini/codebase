@@ -12,7 +12,7 @@ one class.
 | Command            | Module                                        | Called from                                                               |
 | ------------------ | --------------------------------------------- | ------------------------------------------------------------------------- |
 | `version-packages` | `src/modules/version-packages`                | 🏷️ Version Packages in Continuous Deployment                              |
-| `image-tags`       | `src/modules/tag-codebase/modules/image-tags` | semantic-release's `prepareCmd`, inside 🔖 Tag Codebase, after the pushes |
+| `push-images`      | `src/modules/push-images`                     | semantic-release's `prepareCmd`, inside 🔖 Tag Codebase, on release only  |
 | `tag-codebase`     | `src/modules/tag-codebase`                    | 🔖 Tag Codebase in Continuous Deployment                                  |
 | `tag-packages`     | `src/modules/tag-packages`                    | 🔖 Tag Packages in Continuous Deployment, and `version-packages` first    |
 | `publish-packages` | `src/modules/publish-packages`                | 📦 Publish Packages in Continuous Deployment                              |
@@ -24,7 +24,7 @@ one class.
 `src/modules/process-runner` holds the shared wrapper over `node:child_process`
 (`capture` returns the output, `captureAsync` does so without blocking, and
 `stream` inherits it, and `captureToFile` writes it to a file byte for byte).
-`src/modules/release-group` reads the Nx release
+`src/modules/version-packages/modules/image-build-files` patch-bumps the images whose shared build files changed, which Nx cannot see, at the end of `version-packages`. `src/modules/release-group` reads the Nx release
 group and runs registry calls six at a time; `src/modules/main-tip` notices when
 `main` moved during a release run and sets `RELEASE_SUPERSEDED`, which every
 later release step skips on.

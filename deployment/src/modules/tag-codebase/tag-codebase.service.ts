@@ -1,7 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { MainTipService } from "../main-tip/main-tip.service";
-import { SemanticReleaseService } from "../semantic-release/semantic-release.service";
+
+import { SemanticReleaseService } from "./modules/semantic-release/semantic-release.service";
 
 import type { TagCodebaseOptions } from "./tag-codebase.types";
 

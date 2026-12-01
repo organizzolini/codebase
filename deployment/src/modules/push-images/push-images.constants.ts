@@ -5,6 +5,17 @@ import { z } from "zod";
 /** What a release version looks like. */
 export const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[\w.\-]+)?$/v;
 
+/** The Nx call that pushes every image whose version the registry lacks. */
+export const PUSH_IMAGES_ARGUMENTS = [
+  "exec",
+  "nx",
+  "run-many",
+  "--target=docker",
+  "--configuration=push",
+  "--parallel=1",
+  "--nxBail",
+];
+
 /** Every project-owned Helm values file, which semantic-release also commits. */
 export const VALUES_GLOB = "projects/*/*/infrastructure/helm-values.yaml";
 

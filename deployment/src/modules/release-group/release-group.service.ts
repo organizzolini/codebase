@@ -179,6 +179,13 @@ export class ReleaseGroupService {
     ) as PackageManifest;
   }
 
+  /** Lists the group's members that are not `private`: the ones published to a registry. */
+  public readPublished(): ReleaseGroupMember[] {
+    return this.readGroup().filter(
+      (member) => this.readManifest(member.root).private !== true,
+    );
+  }
+
   /**
    * Calls the task per item, `PARALLEL_CALLS` at a time, printing each output
    * whole, in order. Resolves to whether all succeeded.

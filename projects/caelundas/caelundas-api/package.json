@@ -36,6 +36,7 @@
     "vitest": "catalog:"
   },
   "name": "caelundas-api",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,

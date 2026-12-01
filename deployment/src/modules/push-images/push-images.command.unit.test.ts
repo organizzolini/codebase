@@ -5,13 +5,18 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
+import {
+  createTemporaryDirectory,
+  FakeProcessRunner,
+  writeFileTree,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
+import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { ProcessRunnerService } from "../process-runner/process-runner.service";
 
-import { ImageTagsCommand } from "./image-tags.command";
-import { ImageTagsService } from "./image-tags.service";
+import { PushImagesCommand } from "./push-images.command";
+import { PushImagesService } from "./push-images.service";
 
 const API_VALUES =
   "projects/caelundas/caelundas-api/infrastructure/helm-values.yaml";
@@ -22,23 +27,27 @@ const CLI_VALUES =
 const WEB_VALUES =
   "projects/caelundas/caelundas-web/infrastructure/helm-values.yaml";
 
-describe(ImageTagsCommand, () => {
+describe(PushImagesCommand, () => {
   let workspace: string;
 
-  const moduleOptions = { mocks: [ImageTagsService] };
+  const moduleOptions = { mocks: [PushImagesService] };
   const originalExitCode = process.exitCode;
 
-  /** Runs the command with the given arguments. */
-  const runCommand = async (parameters: string[]): Promise<void> => {
-    const { module } = await buildTestingModule(ImageTagsCommand, {
+  /** Runs the command over a runner whose push exits with `pushStatus`. */
+  const runCommand = async (pushStatus = 0): Promise<void> => {
+    const { module } = await buildTestingModule(PushImagesCommand, {
       providers: [
-        ImageTagsService,
+        PushImagesService,
         { provide: ConfigService, useValue: new ConfigService() },
+        {
+          provide: ProcessRunnerService,
+          useValue: new FakeProcessRunner({}, pushStatus),
+        },
       ],
     });
-    const subject = await module.resolve(ImageTagsCommand);
+    const subject = await module.resolve(PushImagesCommand);
 
-    await subject.run(parameters);
+    await subject.run();
   };
 
   beforeEach(() => {
@@ -50,10 +59,13 @@ describe(ImageTagsCommand, () => {
         "image:\n  repository: ghcr.io/organizzolini/caelundas-api\n",
       [CLI_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n",
+      "projects/caelundas/caelundas-api/package.json": '{"version":"0.0.4"}',
       "projects/caelundas/caelundas-api/project.json":
         '{"tags": ["container:image"]}',
+      "projects/caelundas/caelundas-cli/package.json": '{"version":"1.2.3"}',
       "projects/caelundas/caelundas-cli/project.json":
         '{"tags": ["container:image"]}',
+      "projects/caelundas/caelundas-web/package.json": '{"version":"0.1.0"}',
       "projects/caelundas/caelundas-web/project.json":
         '{"tags": ["container:image"]}',
       [WEB_VALUES]:
@@ -71,38 +83,51 @@ describe(ImageTagsCommand, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(
-      ImageTagsCommand,
+      PushImagesCommand,
       moduleOptions,
     );
 
-    expect(instance).toBeInstanceOf(ImageTagsCommand);
+    expect(instance).toBeInstanceOf(PushImagesCommand);
   });
 
   it("sets logger context", async () => {
     expect.hasAssertions();
 
-    await expectLoggerContext(ImageTagsCommand, moduleOptions);
+    await expectLoggerContext(PushImagesCommand, moduleOptions);
   });
 
-  it("tags every image and exits 0", async () => {
+  it("tags every image with its own version and exits 0", async () => {
     expect.hasAssertions();
 
-    await runCommand(["1.2.3"]);
+    await runCommand();
 
     expect(fs.readFileSync(path.join(workspace, CLI_VALUES), "utf8")).toBe(
       "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  tag: 1.2.3\n",
     );
-    expect(process.exitCode).toBeUndefined();
+    expect(process.exitCode).toBe(0);
   });
 
-  it("exits 1 and says why when the version is missing", async () => {
+  it("exits 1 and says why when a project has no release version", async () => {
     expect.hasAssertions();
 
-    await runCommand([]);
+    fs.writeFileSync(
+      path.join(workspace, "projects/caelundas/caelundas-api/package.json"),
+      "{}",
+    );
+
+    await runCommand();
 
     expect(console.error).toHaveBeenCalledExactlyOnceWith(
-      '❌ "" is not a release version',
+      `❌ "${API_VALUES}: undefined" is not a release version`,
     );
     expect(process.exitCode).toBe(1);
+  });
+
+  it("exits with the push's code when a push fails", async () => {
+    expect.hasAssertions();
+
+    await runCommand(2);
+
+    expect(process.exitCode).toBe(2);
   });
 });

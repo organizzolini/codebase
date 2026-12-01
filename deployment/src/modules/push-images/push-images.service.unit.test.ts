@@ -4,13 +4,18 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
+import {
+  createTemporaryDirectory,
+  FakeProcessRunner,
+  writeFileTree,
+} from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
+import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { ProcessRunnerService } from "../process-runner/process-runner.service";
 
-import { VALUES_GLOB } from "./image-tags.constants";
-import { ImageTagsService } from "./image-tags.service";
+import { VALUES_GLOB } from "./push-images.constants";
+import { PushImagesService } from "./push-images.service";
 
 const API_VALUES =
   "projects/caelundas/caelundas-api/infrastructure/helm-values.yaml";
@@ -33,14 +38,6 @@ const NO_IMAGE_VALUES =
 /** The `project.json` of a project that builds and pushes its image. */
 const IMAGE_PROJECT = '{"tags": ["container:image"]}';
 
-/** The projects, one `project.json` beside each values file's `infrastructure` folder. */
-const PROJECTS = {
-  "projects/caelundas/caelundas-api/project.json": IMAGE_PROJECT,
-  "projects/caelundas/caelundas-cli/project.json": IMAGE_PROJECT,
-  "projects/caelundas/caelundas-web/project.json": IMAGE_PROJECT,
-  "projects/example/no-image/project.json": '{"tags": ["type:application"]}',
-};
-
 /** Values files as found, with comments and blank lines. */
 const VALUES = {
   [API_VALUES]:
@@ -50,17 +47,37 @@ const VALUES = {
     'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: ""\n\njob: {}\n',
   [NO_IMAGE_VALUES]:
     "image:\n  repository: ghcr.io/organizzolini/no-image\n  tag: 1.0.0\n",
+  "projects/caelundas/caelundas-api/package.json": '{"version":"0.0.4"}',
+  "projects/caelundas/caelundas-api/project.json": IMAGE_PROJECT,
+  "projects/caelundas/caelundas-cli/package.json": '{"version":"1.2.3"}',
+  "projects/caelundas/caelundas-cli/project.json": IMAGE_PROJECT,
+  "projects/caelundas/caelundas-web/package.json": '{"version":"0.1.0"}',
+  "projects/caelundas/caelundas-web/project.json": IMAGE_PROJECT,
+  "projects/example/no-image/package.json": '{"version":"2.0.0"}',
+  "projects/example/no-image/project.json": '{"tags": ["type:application"]}',
+  "projects/example/untagged/package.json": '{"version":"9.9.9"}',
   [THIRD_PARTY_VALUES]: "image:\n  repository: cloudflare/cloudflared\n",
   [WEB_VALUES]: "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
 };
 
-describe(ImageTagsService, () => {
-  /** Builds the service with `DRY_RUN` as given. */
-  const buildService = async (dryRun?: string): Promise<ImageTagsService> => {
+describe(PushImagesService, () => {
+  const PUSH =
+    "pnpm exec nx run-many --target=docker --configuration=push --parallel=1 --nxBail";
+
+  /** Builds the service, over a runner whose push exits with `pushStatus`. */
+  const buildService = async (
+    dryRun?: string,
+    pushStatus = 0,
+  ): Promise<PushImagesService> => {
     vi.stubEnv("DRY_RUN", dryRun);
 
-    const { instance } = await buildTestingModule(ImageTagsService, {
-      providers: [{ provide: ConfigService, useValue: new ConfigService() }],
+    runner = new FakeProcessRunner({}, pushStatus);
+
+    const { instance } = await buildTestingModule(PushImagesService, {
+      providers: [
+        { provide: ConfigService, useValue: new ConfigService() },
+        { provide: ProcessRunnerService, useValue: runner },
+      ],
     });
 
     return instance;
@@ -70,12 +87,13 @@ describe(ImageTagsService, () => {
   const read = (file: string): string =>
     fs.readFileSync(path.join(workspace, file), "utf8");
 
+  let runner: FakeProcessRunner;
   let workspace: string;
 
   beforeEach(() => {
     workspace = createTemporaryDirectory("workspace", TEMPORARY_ROOT);
     vi.spyOn(process, "cwd").mockReturnValue(workspace);
-    writeFileTree(workspace, { ...PROJECTS, ...VALUES });
+    writeFileTree(workspace, VALUES);
     vi.spyOn(console, "info").mockReturnValue(undefined);
   });
 
@@ -86,28 +104,28 @@ describe(ImageTagsService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(ImageTagsService, {
-      mocks: [ConfigService],
+    const { instance } = await buildTestingModule(PushImagesService, {
+      mocks: [ConfigService, ProcessRunnerService],
     });
 
-    expect(instance).toBeInstanceOf(ImageTagsService);
+    expect(instance).toBeInstanceOf(PushImagesService);
   });
 
-  it("writes the tag into each file that names an image, keeping comments", async () => {
+  it("writes each project's own version into its file, keeping comments", async () => {
     expect.hasAssertions();
 
     const service = await buildService();
 
-    service.run("2.0.0");
+    service.run();
 
     expect(read(API_VALUES)).toBe(
-      '# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: "2.0.0"\n',
+      '# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: "0.0.4"\n',
     );
     expect(read(CLI_VALUES)).toBe(
-      'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: "2.0.0"\n\njob: {}\n',
+      'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: "1.2.3"\n\njob: {}\n',
     );
     expect(read(WEB_VALUES)).toBe(
-      "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n  tag: 2.0.0\n",
+      "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n  tag: 0.1.0\n",
     );
     expect(read(BASE_VALUES)).toBe(VALUES[BASE_VALUES]);
     expect(read(THIRD_PARTY_VALUES)).toBe(VALUES[THIRD_PARTY_VALUES]);
@@ -118,7 +136,7 @@ describe(ImageTagsService, () => {
 
     const service = await buildService();
 
-    service.run("2.0.0");
+    service.run();
 
     expect(read(NO_IMAGE_VALUES)).toBe(VALUES[NO_IMAGE_VALUES]);
   });
@@ -131,14 +149,15 @@ describe(ImageTagsService, () => {
 
     writeFileTree(workspace, {
       [fourth]: "image:\n  repository: ghcr.io/organizzolini/other\n",
+      "projects/caelundas/caelundas-other/package.json": '{"version":"3.0.0"}',
       "projects/caelundas/caelundas-other/project.json": IMAGE_PROJECT,
     });
 
     const service = await buildService();
 
-    service.run("2.0.0");
+    service.run();
 
-    expect(read(fourth)).toContain("tag: 2.0.0");
+    expect(read(fourth)).toContain("tag: 3.0.0");
   });
 
   it("prints the files it would write on a dry run, writing nothing", async () => {
@@ -146,15 +165,36 @@ describe(ImageTagsService, () => {
 
     const service = await buildService("1");
 
-    service.run("2.0.0");
+    service.run();
 
+    expect(runner.streamed).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
-      `🌵 Dry run, would write image.tag 2.0.0 to ${CLI_VALUES}`,
+      `🌵 Dry run, would write image.tag 1.2.3 to ${CLI_VALUES}`,
     );
-    expect(console.info).toHaveBeenCalledTimes(3);
+    expect(console.info).toHaveBeenCalledTimes(4);
     expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
     expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
     expect(read(WEB_VALUES)).toBe(VALUES[WEB_VALUES]);
+  });
+
+  it("pushes the images first, then tags them, and returns 0", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService();
+
+    expect(service.run()).toBe(0);
+    expect(runner.lines).toStrictEqual([PUSH]);
+    expect(read(CLI_VALUES)).toContain("tag: ");
+  });
+
+  it("tags nothing and returns the push's code when a push fails", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService(undefined, 3);
+
+    expect(service.run()).toBe(3);
+    expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
+    expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
   });
 
   it("fails when no values file names an image", async () => {
@@ -167,18 +207,22 @@ describe(ImageTagsService, () => {
     const service = await buildService();
 
     expect(() => {
-      service.run("2.0.0");
+      service.run();
     }).toThrow("No Helm values file sets image.repository");
   });
 
-  it("refuses a version that is not a release version", async () => {
+  it("refuses a project version that is not a release version", async () => {
     expect.hasAssertions();
+
+    writeFileTree(workspace, {
+      "projects/caelundas/caelundas-web/package.json": '{"version":"latest"}',
+    });
 
     const service = await buildService();
 
     expect(() => {
-      service.run("latest");
-    }).toThrow('"latest" is not a release version');
+      service.run();
+    }).toThrow(`"${WEB_VALUES}: latest" is not a release version`);
   });
 
   it("commits the same glob semantic-release does", () => {
@@ -187,7 +231,7 @@ describe(ImageTagsService, () => {
     const config = fs.readFileSync(
       path.join(
         import.meta.dirname,
-        "../../../../../../configuration/repository/release.config.cjs",
+        "../../../../configuration/repository/release.config.cjs",
       ),
       "utf8",
     );

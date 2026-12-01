@@ -68,6 +68,15 @@ export interface PostgresDumpOptions {
   readonly tables: readonly string[];
 }
 
+/** What `PostgresqlUtilitiesService.listTables` is given. */
+export interface PostgresListTablesOptions {
+  /** The database to list from. */
+  readonly connection: PostgresUriConnection;
+
+  /** The schema whose tables to list. */
+  readonly schema: string;
+}
+
 /** Runs one parameterized SQL statement and resolves its rows. */
 export type PostgresQuery = (
   sql: string,

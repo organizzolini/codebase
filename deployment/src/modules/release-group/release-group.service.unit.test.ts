@@ -160,6 +160,29 @@ describe(ReleaseGroupService, () => {
     });
   });
 
+  describe("readPublished", () => {
+    it("leaves out a private member, such as an application", async () => {
+      expect.hasAssertions();
+
+      writeFileTree(workspace, {
+        "projects/caelundas/api/package.json": '{"private":true}',
+        "projects/ic-suite/codometer/cli/package.json": "{}",
+      });
+
+      const { service: subject } = await createService(
+        { [SHOW]: succeeded('["codometer-cli","caelundas-api"]') },
+        graphOf({
+          "caelundas-api": "projects/caelundas/api",
+          "codometer-cli": "projects/ic-suite/codometer/cli",
+        }),
+      );
+
+      expect(subject.readPublished()).toStrictEqual([
+        { project: "codometer-cli", root: "projects/ic-suite/codometer/cli" },
+      ]);
+    });
+  });
+
   describe("manifests", () => {
     it("reads the name and version of a package", async () => {
       expect.hasAssertions();

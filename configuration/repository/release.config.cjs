@@ -1,7 +1,7 @@
 /**
  * semantic-release configuration. Only `main` releases. It versions the root
  * codebase and commits the release artifacts; Nx release versions the ic-suite
- * packages. Bump rules are `releaseRules`; commit format is in
+ * packages and each container image, independently. Bump rules are `releaseRules`; commit format is in
  * `.agents/skills/commit-code/SKILL.md`.
  * @see https://semantic-release.gitbook.io/semantic-release/usage/configuration
  */
@@ -72,12 +72,14 @@ module.exports = {
       },
     ],
 
-    // Pushes every image with a `docker` target, then writes the tag into the Helm values the next step commits
+    // Pushes each image whose version is not in the registry yet, tagged with its own project's version,
+    // then writes each version into that project's Helm values, which the next step commits.
+    // It runs only when the codebase releases, so no image is pushed without a release
     [
       "@semantic-release/exec",
       {
         prepareCmd:
-          "IMAGE_TAG='${nextRelease.version}' pnpm exec nx run-many --target=docker --configuration=push --parallel=1 --nxBail && NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts image-tags '${nextRelease.version}'",
+          "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts push-images",
       },
     ],
 
@@ -99,7 +101,9 @@ module.exports = {
           // adds assets with `git add --force`, and `projects/*/*/README.md`
           // also matches a gitignored `projects/<project>/dist/README.md`.
           "projects/caelundas/*/AGENTS.md",
+          "projects/caelundas/*/CHANGELOG.md",
           "projects/caelundas/*/README.md",
+          "projects/caelundas/*/package.json",
           "projects/caelundas/*/documentation/entity-relationship-diagram.md",
           "projects/lexico/*/AGENTS.md",
           "projects/lexico/*/README.md",
@@ -109,7 +113,7 @@ module.exports = {
           "projects/meanderaw/*/documentation/entity-relationship-diagram.md",
           "projects/ic-suite/*/*/CHANGELOG.md",
           "projects/ic-suite/*/*/package.json",
-          // Image tags `@semantic-release/exec` wrote, so Argo CD syncs to images that exist. The same glob picks the files in image-tags.
+          // Image tags `push-images` wrote, so Argo CD syncs to images that exist. The same glob picks the files in push-images.
           "projects/*/*/infrastructure/helm-values.yaml",
         ],
         message: "chore(release): 🔖 tag codebase ${nextRelease.version}",

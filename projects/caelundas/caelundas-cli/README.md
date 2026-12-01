@@ -481,7 +481,7 @@ Frohn, after the IAU's constellation charts.
 
 ```bash
 IMAGE_TAG=local nx run caelundas-cli:docker:build   # loads the image into the local Docker
-IMAGE_TAG=1.2.3 nx run caelundas-cli:docker:push    # one docker compose build --push
+nx run caelundas-cli:docker:push                  # tags it with package.json version, skips a tag the registry has
 ```
 
 The image is `ghcr.io/organizzolini/caelundas-cli:<IMAGE_TAG>` for `linux/amd64`, built from the workspace root with the [application/cli.Dockerfile](../../../infrastructure/docker/application/cli.Dockerfile), through this project's own [docker-compose.yml](infrastructure/docker-compose.yml), which the shared `docker` target in `nx.json` runs. Its Helm values live beside it in [helm-values.yaml](infrastructure/helm-values.yaml), layered over the shared chart's base values. It runs as UID 10001 under `tini` as `node main.js`, which takes the `caelundas` subcommand as its argument (the Job's `args`), the way `nx run caelundas-cli:start` does, reading the environment and writing events to Postgres. It writes nothing to disk, so it runs with a read-only root filesystem. The CLI applies the pending `caelundas-db` migrations when it starts, under a Postgres advisory lock, so a fresh database needs nothing first and a restart applies nothing. The Swiss Ephemeris files are baked in at build time, so a run never downloads them. The image declares no `HEALTHCHECK`: an ingestion Job runs to completion and serves nothing. Set `IMAGE_CA_BUNDLE` to a PEM file to trust a TLS-inspecting proxy during the build.

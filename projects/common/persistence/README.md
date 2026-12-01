@@ -405,6 +405,79 @@ other connection option. The truncate for `--clean --data` connects through
 the `pg` driver with no `ssl` option at all. A server that requires TLS is
 therefore not reachable through these commands today.
 
+## Syncing with the cluster
+
+`postgresql-sync` moves a project's tables from a source database to a target
+database. Each is `local`, the project's `<PROJECT>_POSTGRES_*` database, or
+one of its databases in the cluster, `production` or `staging`
+(`<project>_production`, `<project>_staging`). Syncing from `production`
+to `local` brings cluster data down, `local` to `production` sends it up, and
+`staging` to `production` promotes it. The command reads the role from the `<project>-postgres`
+Secret with `kubectl`, forwards a free local port to the cluster's
+`postgres-rw` service once for both ends, moves the tables, and closes the
+forward afterwards, whether the run finished, failed, or was interrupted.
+Every `*-db` project has a `sync` target that names its project:
+
+```bash
+pnpm exec nx run caelundas-db:sync -- --source production --target local --dry-run
+pnpm exec nx run caelundas-db:sync -- --source local --target staging --mode replace --table calendar_events
+pnpm exec nx run caelundas-db:sync -- --source staging --target production
+```
+
+| Option                | Does                                                                                                            |
+| --------------------- | --------------------------------------------------------------------------------------------------------------- |
+| `--project <name>`    | Required. The project whose databases to sync; each `*-db` target passes its own                                |
+| `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                               |
+| `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`                  |
+| `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                                   |
+| `--table <name>`      | Repeatable. A table in the project's schema, or `schema.table`; default is every table but the migrations table |
+| `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
+
+`merge` inserts the rows the target lacks and updates the ones whose values
+differ, matching by primary key, and never deletes. **The source always wins**:
+a row that differs is overwritten, even when the target's copy was edited
+later. Each table is read from the source through one cursor, so a large table
+costs one pass, and rows travel as JSON text that Postgres writes and reads, so
+numbers, dates, byte strings, and arrays keep their values. A `json` column
+(not `jsonb`) arrives in `jsonb` form, with its whitespace and key order
+normalized. Before anything is written, a table with no primary key is
+refused, and so is a table whose columns differ between the two databases; both
+messages name the table, and the second names the columns, so run the
+migrations on the side that is behind. The whole merge is one transaction, so a
+row the target refuses (a unique label held by another id, say) rolls every
+table back. A real merge then moves each identity or serial counter past the
+rows it copied, never back, so the target's next insert does not collide; a
+dry run leaves counters alone. `--dry-run` runs the merge and rolls it back,
+reporting rows inserted and updated per table.
+
+`replace` drops the tables and creates them again from the source's
+definitions and rows, through `pg_dump` and `pg_restore`, so the target ends
+as the source, extra rows and columns gone. It needs the PostgreSQL 18 client
+tools, and the tables the selection leaves out must not reference the ones it
+drops. Postgres will not drop a table that a view or materialized view reads,
+so `replace` fails for such a table, with the target unchanged; use `merge`
+for it. `--dry-run` checks that the client tools are installed and names the
+tables it would replace. It reads the database only to list tables when
+`--table` is not given, and it cannot see views or other objects that depend on
+them.
+
+Some limits to know before a first real run:
+
+- **Materialized views are derived data and are not refreshed**, by either
+  mode. Refresh them in the target afterwards.
+- **A table with a foreign key to itself** can fail when a page of rows holds a
+  child before its parent. The merge rolls back and nothing changes.
+- **An interrupted run** (Ctrl-C or a termination signal) closes the forward
+  and drops the connections, so a merge's transaction rolls back. A `replace`'s
+  temporary dump directory, readable only by its owner, is not removed.
+
+Neither mode asks for confirmation: `--dry-run` is the preview, so run it
+first. There is no default source or target, so a run always says which
+database it writes to. TypeORM's migrations table is never synced unless named
+with `--table migrations`, so a sync does not mark a migration as run that the
+target has not applied; run the migrations after a `replace` of a table whose
+definition has changed.
+
 ## Drawing diagrams
 
 Three commands read a database table and draw it as a Mermaid flowchart. They
