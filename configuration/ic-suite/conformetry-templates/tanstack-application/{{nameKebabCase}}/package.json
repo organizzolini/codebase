@@ -34,6 +34,5 @@
       "src/router.tsx"
     ],
     "strict": true
-  },
-  "version": "0.0.1"
+  }
 }

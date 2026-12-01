@@ -27,15 +27,16 @@ export const replaceDryRunMessage = (
   source: string,
   target: string,
 ): string =>
-  `🔍 Dry run: would drop and recreate ${tables.join(", ")} in ${target} from ${source}, deleting every row they hold there; nothing was written`;
+  `🔍 Previewing a replace that would drop and recreate ${tables.join(", ")} in ${target} from ${source}, deleting every row they hold there; nothing was written`;
 
-/** Log: a merged table. */
-export const mergedTableMessage = ({
-  inserted,
-  table,
-  updated,
-}: PostgresMergeResult): string =>
-  `📋 ${table}: ${String(inserted)} inserted, ${String(updated)} updated`;
+/** Log: a merged table, or what a dry run found to merge. */
+export const mergedTableMessage = (
+  { inserted, table, updated }: PostgresMergeResult,
+  dryRun: boolean,
+): string =>
+  dryRun
+    ? `📋 Previewed ${table}: ${String(inserted)} to insert, ${String(updated)} to update`
+    : `📋 Merged ${table}: ${String(inserted)} inserted, ${String(updated)} updated`;
 
 /** Log: what a sync is about to do. */
 export const transferStartMessage = (
@@ -48,5 +49,5 @@ export const transferStartMessage = (
 /** Log: the end of a sync. */
 export const transferDoneMessage = (dryRun: boolean, target: string): string =>
   dryRun
-    ? `🔍 Dry run: nothing was written to ${target}`
+    ? `🔍 Previewed the sync; nothing was written to ${target}`
     : `✅ Synced ${target}`;

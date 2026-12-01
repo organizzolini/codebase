@@ -72,7 +72,9 @@ export class PostgresqlTransferService {
     labels: PostgresqlTransferLabels,
     results: readonly PostgresMergeResult[],
   ): void {
-    for (const result of results) this.logger.log(mergedTableMessage(result));
+    for (const result of results) {
+      this.logger.log(mergedTableMessage(result, plan.dryRun));
+    }
     this.logger.log(transferDoneMessage(plan.dryRun, labels.target));
   }
 
@@ -162,7 +164,7 @@ export class PostgresqlTransferService {
 
   /**
    * The tables to sync: those named, or every table of the source's schema
-   * but the migrations table.
+   * but `migrations` and `typeorm_metadata`.
    * @throws PostgresqlTransferError when there are none.
    */
   private async tablesOf(

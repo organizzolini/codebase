@@ -32,7 +32,6 @@
     "@oxc-project/runtime": "catalog:",
     "@semantic-release/changelog": "catalog:",
     "@semantic-release/commit-analyzer": "catalog:",
-    "@semantic-release/exec": "catalog:",
     "@semantic-release/git": "catalog:",
     "@semantic-release/github": "catalog:",
     "@semantic-release/npm": "catalog:",
@@ -113,5 +112,5 @@
     ]
   },
   "type": "module",
-  "version": "6.18.2"
+  "version": "6.20.0"
 }

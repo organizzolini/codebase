@@ -2,6 +2,48 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.20.0](https://github.com/organizzolini/codebase/compare/v6.19.4...v6.20.0) (2026-12-01)
+
+### ✨ Features
+
+* **installation:** ✨ download the cluster kubeconfig into .kube/config ([#2728](https://github.com/organizzolini/codebase/issues/2728)) ([7714bcb](https://github.com/organizzolini/codebase/commit/7714bcb881d9ae440ffbb2fcf1035afa02d9806f)), closes [#2727](https://github.com/organizzolini/codebase/issues/2727)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override glob and cross-spawn to their patched versions ([#2722](https://github.com/organizzolini/codebase/issues/2722)) ([c4309ac](https://github.com/organizzolini/codebase/commit/c4309accb8378376ba25dc6d7d483d3fece008bf)), closes [#2721](https://github.com/organizzolini/codebase/issues/2721)
+
+## [6.19.4](https://github.com/organizzolini/codebase/compare/v6.19.3...v6.19.4) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 leave the app version out of the GraphQL API and TanStack templates ([#2726](https://github.com/organizzolini/codebase/issues/2726)) ([c6a12eb](https://github.com/organizzolini/codebase/commit/c6a12ebec68aeb40e8b32f355a59090f7aa69bda)), closes [#2725](https://github.com/organizzolini/codebase/issues/2725)
+
+## [6.19.3](https://github.com/organizzolini/codebase/compare/v6.19.2...v6.19.3) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 start every sync log message with a verb ([#2724](https://github.com/organizzolini/codebase/issues/2724)) ([9afe3cb](https://github.com/organizzolini/codebase/commit/9afe3cb7482a3eef11b2adeb3082b075deed0752)), closes [#2723](https://github.com/organizzolini/codebase/issues/2723) [#2718](https://github.com/organizzolini/codebase/issues/2718)
+
+## [6.19.2](https://github.com/organizzolini/codebase/compare/v6.19.1...v6.19.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas,deployment:** 🐛 push the images without provenance attestations ([#2716](https://github.com/organizzolini/codebase/issues/2716)) ([87246d0](https://github.com/organizzolini/codebase/commit/87246d0ca213ee982091bf848dba4df9b60d3f09)), closes [#2713](https://github.com/organizzolini/codebase/issues/2713)
+* **persistence:** 🐛 skip typeorm_metadata when syncing every table ([#2718](https://github.com/organizzolini/codebase/issues/2718)) ([21c9257](https://github.com/organizzolini/codebase/commit/21c9257913a11cb65a9d8a5263e6f65b8c991919)), closes [#2717](https://github.com/organizzolini/codebase/issues/2717) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
+## [6.19.1](https://github.com/organizzolini/codebase/compare/v6.19.0...v6.19.1) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 write the cli args as a block list ([#2712](https://github.com/organizzolini/codebase/issues/2712)) ([6be6140](https://github.com/organizzolini/codebase/commit/6be61409ef4d99889e204613b6b9990f5430dc6d)), closes [#2711](https://github.com/organizzolini/codebase/issues/2711) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
+## [6.19.0](https://github.com/organizzolini/codebase/compare/v6.18.2...v6.19.0) (2026-12-01)
+
+### ✨ Features
+
+* **deployment,configuration,caelundas:** ✨ version each container image independently ([#2707](https://github.com/organizzolini/codebase/issues/2707)) ([2c9aa19](https://github.com/organizzolini/codebase/commit/2c9aa19584e0d92b0cd2aa04786ca31696cc91e8)), closes [#2706](https://github.com/organizzolini/codebase/issues/2706)
+* **persistence,caelundas,lexico-db:** ✨ add a postgresql-sync command ([#2705](https://github.com/organizzolini/codebase/issues/2705)) ([634ce01](https://github.com/organizzolini/codebase/commit/634ce018811c7ebc1616d0e3c2e40b7edec68d8c)), closes [#2707](https://github.com/organizzolini/codebase/issues/2707) [#2704](https://github.com/organizzolini/codebase/issues/2704)
+
 ## [6.18.2](https://github.com/organizzolini/codebase/compare/v6.18.1...v6.18.2) (2026-11-29)
 
 ### 🐛 Bug Fixes

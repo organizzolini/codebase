@@ -10,6 +10,7 @@ import { ReporterModule } from "../reporter/reporter.module";
 import { ShellConfigurationModule } from "../shell-configuration/shell-configuration.module";
 import { SoftwareModule } from "../software/software.module";
 
+import { KubeconfigModule } from "./modules/kubeconfig/kubeconfig.module";
 import { RemoteCacheModule } from "./modules/remote-cache/remote-cache.module";
 import { SetupCommand } from "./setup.command";
 import { SetupService } from "./setup.service";
@@ -22,6 +23,7 @@ import { SetupService } from "./setup.service";
     DependenciesModule,
     EnvironmentFilesModule,
     LocalServicesModule,
+    KubeconfigModule,
     LoggerModule,
     ProcessRunnerModule,
     RemoteCacheModule,
