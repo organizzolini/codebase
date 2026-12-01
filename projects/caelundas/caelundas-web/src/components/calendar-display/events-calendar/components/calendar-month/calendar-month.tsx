@@ -2,12 +2,14 @@ import { useMemo } from "react";
 
 import { formatCalendarDate } from "../calendar-window/calendar-window.utilities";
 
-import { WEEKDAY_NAMES } from "./calendar-month.constants";
+import { NOTHING, WEEKDAY_NAMES } from "./calendar-month.constants";
 import { getMonthGrid, indexMonthEvents } from "./calendar-month.utilities";
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
+import { CalendarMonthWeekday } from "./components/calendar-month-weekday/calendar-month-weekday";
 
 import type { EventGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { AllDayMode } from "../calendar-grid/components/calendar-all-day/calendar-all-day.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 import type { DayOpener } from "./calendar-month.types";
 import type { ReactNode } from "react";
@@ -23,6 +25,11 @@ export interface CalendarMonthProperties {
   events: readonly CalendarEventRecord[];
   groupColors: ReadonlyMap<string, string> | undefined;
   grouping: EventGrouping;
+  /**
+   * The state every bar of the month shares with the all-day row; the groups when absent.
+   */
+  mode?: AllDayMode | undefined;
+  onModeChange?: ((mode: AllDayMode) => void) | undefined;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }
@@ -30,7 +37,7 @@ export interface CalendarMonthProperties {
 // 🧩 Component
 
 /**
- * Renders the month: an All month band under the weekday header, over week rows that grow with their cells.
+ * Renders the month: an All month bar above the weekday header, then each week as an All week bar, when events run through the whole week, over its day cells, the weeks sharing the height there is.
  */
 export function CalendarMonth(
   properties: Readonly<CalendarMonthProperties>,
@@ -41,6 +48,8 @@ export function CalendarMonth(
     events,
     groupColors,
     grouping,
+    mode = "grouped",
+    onModeChange = NOTHING,
     onOpenDay,
     timeZone,
   } = properties;
@@ -75,49 +84,67 @@ export function CalendarMonth(
       role="grid"
     >
       <div className="bg-background/80 sticky top-0 z-20 backdrop-blur-sm">
-        <div
-          className="grid grid-cols-7 border-b"
-          data-slot="event-calendar-month-header"
-          role="row"
-        >
-          {WEEKDAY_NAMES.map((name) => (
-            <div
-              key={name}
-              className="text-muted-foreground truncate px-2 py-1.5 font-medium"
-              role="columnheader"
-            >
-              {name}
-            </div>
-          ))}
-        </div>
         <CalendarMonthBand
           day={grid.firstDay}
           events={index.allMonth}
           groupColors={groupColors}
           grouping={grouping}
+          label="All month"
+          mode={mode}
+          onModeChange={onModeChange}
           timeZone={timeZone}
         />
+        <div
+          className="grid grid-cols-7 border-b"
+          data-slot="event-calendar-month-header"
+          role="row"
+        >
+          {WEEKDAY_NAMES.map((name, weekday) => (
+            <CalendarMonthWeekday
+              key={name}
+              firstDay={grid.firstDay}
+              name={name}
+              onOpenDay={onOpenDay}
+              weekday={weekday}
+            />
+          ))}
+        </div>
       </div>
       {grid.weeks.map((week) => (
         <div
           key={week[0]}
-          className="grid min-h-32 grid-cols-7 border-b last:border-b-0"
-          data-slot="event-calendar-month-row"
-          role="row"
+          className="flex min-h-32 flex-1 basis-0 flex-col border-b last:border-b-0"
+          data-slot="event-calendar-month-week"
         >
-          {week.map((day) => (
-            <CalendarMonthCell
-              key={day}
-              day={day}
-              events={index.byDay.get(day) ?? []}
-              groupColors={groupColors}
-              grouping={grouping}
-              isOutside={day < grid.firstDay || day > grid.lastDay}
-              isToday={day === today}
-              onOpenDay={onOpenDay}
-              timeZone={timeZone}
-            />
-          ))}
+          <CalendarMonthBand
+            day={week[0] ?? grid.firstDay}
+            events={index.byWeek.get(week[0] ?? "") ?? []}
+            groupColors={groupColors}
+            grouping={grouping}
+            label="All week"
+            mode={mode}
+            onModeChange={onModeChange}
+            timeZone={timeZone}
+          />
+          <div
+            className="grid min-h-0 flex-1 grid-cols-7"
+            data-slot="event-calendar-month-row"
+            role="row"
+          >
+            {week.map((day) => (
+              <CalendarMonthCell
+                key={day}
+                day={day}
+                events={index.byDay.get(day) ?? []}
+                groupColors={groupColors}
+                grouping={grouping}
+                isOutside={day < grid.firstDay || day > grid.lastDay}
+                isToday={day === today}
+                onOpenDay={onOpenDay}
+                timeZone={timeZone}
+              />
+            ))}
+          </div>
         </div>
       ))}
     </div>

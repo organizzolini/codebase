@@ -35,14 +35,14 @@ export function buildGroupSections(
   const { fields, isDefaultGrouping, onGroupingChange } = query;
   // The default's menu ticks every tag root, so a change edits that list.
   const grouping = isDefaultGrouping ? getRootGrouping(fields) : query.grouping;
-  const ticked = toGroupValue(grouping);
+  const ticked = toGroupValue(grouping, fields);
   const sections: EventQuerySections = { tags: [], timings: [] };
   const select = (id: string) => (): void => {
     // Without its level, the value is new again, so it is placed last.
     const without: EventGroupLevel[] = [];
 
     for (const level of grouping) {
-      if (!toGroupValue([level]).includes(id)) {
+      if (!toGroupValue([level], fields).includes(id)) {
         without.push(level);
       }
     }
@@ -51,7 +51,6 @@ export function buildGroupSections(
       toGroupingChange([...ticked.filter((value) => value !== id), id], {
         fields,
         grouping: without,
-        isDefaultGrouping,
       }),
     );
   };

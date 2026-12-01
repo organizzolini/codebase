@@ -215,9 +215,9 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   `src/components/calendar-display/virtual-list/calendar-virtual-window.utilities.ts`. An event is listed once, on
   the day it begins, or on the first day for one already under way.
 - The month is drawn by the app (`CalendarMonth`), not the vendored calendar,
-  which is handed no events for it. An "All month" band under the weekday
+  which is handed no events for it. An "All month" bar above the weekday
   header lists the events running through every day of the month once; the
-  day cells do not repeat them, and grow downward with their groups. The week
+  day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters:
@@ -272,7 +272,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   clipped side of a block is squared off, with no marker.
 - Only a day's number opens the view below it: a month's day number opens its
   week, a week's day heading its day (`onDayOpen`), keeping every other link
-  parameter; the day view has nothing below.
+  parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
   (`getViewWindows` in `src/components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
   keyed by window and filter. The table lists 30 days from the one it opens on, or
@@ -387,12 +387,10 @@ link mark. Event pills show it once. The Filter menu's tree (`filter-cascader.ut
 and a shared tag is a row under each parent with "also Benefic" in its description and one id
 (the cascader holds one row to a value, so a shared row's value is `id@@path` and
 `toTaggedIds` and `toRowValues` make a click on any row tick or clear the tag everywhere).
-Ticking a tag with tags beneath it groups by its children, as before; ticking tags with none
-makes one level of groups of those tags (`tags` on the level), in place of the root's own
-level; a new level follows the last of its field's, so it refines that run. Each tag has four
+Every tag ticked in the Group list or a Group chip's menu, a tag with tags beneath it too, is one group of one level of its tag root (`tags` on the level), with no depth and no parent or child implied: an event falls in every group of the ticked tags it carries (or sits beneath), so with Inner and Jupiter both ticked it shows under both at that level, and the web never removes the duplicate. Each row is a checkbox (`branchAll` and `branchBoxes` on `QueryCascader`, `createAllPickModel`): a branch's box ticks every tag beneath it, intermediate tags among them but never the branch itself, clears them all when cleared, and shows partly ticked when only some are; pressing a branch's name, not its box, picks that tag alone (`onBranchName`; a root's name picks its first level, the Tag row the default). A level of one root is one chip: a tag picked in another chip's menu from a root the grouping already holds joins that root's level (`replaceGroupRun`). A chip of several tags says the count and the plural of the nearest tag above all of them, through each tag's shortest path (`summarizeTags`: "24 Bodies", "3 Planets"), or the root's own name when none is, and names every tag in its tooltip; one tag says its own name. The week and month show each event under one group, the picked tag furthest down its root. A link from before (`parent`, or a root alone) still parses and groups as it did; its menu ticks the tags it groups by. Each tag has four
 flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
-tag order and Select's columns. A tag a menu leaves out stays as a folder, a row that only
+tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
 opens, when a tag beneath it is offered, and goes with none, so no folder is empty; the flags
 shape the menus, and a link naming such a tag has it dropped, silently: the API ignores it in a filter or grouping, and `useUnofferedTagCleanup` rewrites the link without it (filter picks, group levels, sorts and columns) once the facets load.
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view

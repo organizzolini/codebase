@@ -237,6 +237,30 @@ export function listOpenBranches(
 }
 
 /**
+ * Every node of the trees, each after the nodes beneath it.
+ */
+export function listPostOrder(items: readonly CascaderNode[]): CascaderNode[] {
+  const ordered: CascaderNode[] = [];
+  const stack = items.map((node) => ({ node, visited: false })).toReversed();
+
+  for (let entry = stack.pop(); entry !== undefined; entry = stack.pop()) {
+    const children = entry.node.children ?? [];
+
+    if (entry.visited || children.length === 0) {
+      ordered.push(entry.node);
+    } else {
+      stack.push({ node: entry.node, visited: true });
+
+      for (const child of children.toReversed()) {
+        stack.push({ node: child, visited: false });
+      }
+    }
+  }
+
+  return ordered;
+}
+
+/**
  * The expansion props: a tree's are always controlled by its owner's state, so Left can close a branch; other modes pass on what is given.
  */
 export function resolveExpansion(
@@ -405,30 +429,6 @@ function listBranchTargets(
   }
 
   return branches;
-}
-
-/**
- * Every node of the trees, each after the nodes beneath it.
- */
-function listPostOrder(items: readonly CascaderNode[]): CascaderNode[] {
-  const ordered: CascaderNode[] = [];
-  const stack = items.map((node) => ({ node, visited: false })).toReversed();
-
-  for (let entry = stack.pop(); entry !== undefined; entry = stack.pop()) {
-    const children = entry.node.children ?? [];
-
-    if (entry.visited || children.length === 0) {
-      ordered.push(entry.node);
-    } else {
-      stack.push({ node: entry.node, visited: true });
-
-      for (const child of children.toReversed()) {
-        stack.push({ node: child, visited: false });
-      }
-    }
-  }
-
-  return ordered;
 }
 
 /**

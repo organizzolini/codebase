@@ -7,6 +7,7 @@ import {
 } from "../calendar-filters/components/event-filter-model/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../calendar-filters/components/event-filter-model/event-filters.constants";
 import { TAG_FOLDER } from "../filter-tag-editor/filter-tag-editor.constants";
+import { findCascaderItem } from "../query-cascader/query-cascader.utilities";
 
 import { SHARED_SEPARATOR } from "./calendar-group-strip.constants";
 
@@ -82,6 +83,13 @@ export function isOfferedRow(node: Readonly<CascaderNode>): boolean {
 }
 
 /**
+ * Whether a row is a pick: a tag, or a derived period, but not a tag root or the Tags row above them, which only hold tags, nor a folder.
+ */
+export function isPickedRow(node: Readonly<CascaderNode>): boolean {
+  return isOfferedRow(node) && !node.value.startsWith(TAG_FIELD_PREFIX);
+}
+
+/**
  * Nests rows depth first under each parent.
  */
 export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
@@ -103,6 +111,22 @@ export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
   }
 
   return roots;
+}
+
+/**
+ * Hands a branch whose name is pressed on only when it is a row that can be picked, not a folder, which only opens.
+ */
+export function onOfferedBranch(
+  items: readonly CascaderNode[],
+  handler: (value: string) => void,
+): (value: string) => void {
+  return (value) => {
+    const node = findCascaderItem(items, value);
+
+    if (node !== undefined && isOfferedRow(node)) {
+      handler(value);
+    }
+  };
 }
 
 /**

@@ -28,7 +28,7 @@ export interface FacetChipMenuProperties {
 // 🧩 Component
 
 /**
- * Renders a facet's chip as a button opening the strip's whole searchable tree, one row picked, which replaces the chip's.
+ * Renders a facet's chip as a button opening the strip's whole searchable tree, its chip's tags ticked, which several can be, and a branch's box ticking every tag beneath it.
  */
 export function FacetChipMenu(
   properties: Readonly<FacetChipMenuProperties>,
@@ -38,6 +38,7 @@ export function FacetChipMenu(
   // 🪝 Hooks
 
   // 🏗 Setup
+  const many = menu.onBranchName !== undefined;
 
   // 💪 Handlers
 
@@ -55,16 +56,19 @@ export function FacetChipMenu(
         className="w-80 max-w-[90vw] p-0"
       >
         <QueryCascader
+          branchAll={many}
+          branchBoxes={many}
           cascade={false}
           defaultExpanded={menu.defaultExpanded}
           items={menu.items}
           mode="tree"
+          onBranchName={menu.onBranchName}
           onValueChange={menu.onValueChange}
           placeholder={placeholder}
+          radio={!many}
           selectable={menu.selectable}
           value={menu.value}
           multiple
-          radio
         />
       </PopoverContent>
     </Popover>

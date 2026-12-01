@@ -19,3 +19,8 @@ export const WEEKDAY_NAMES = [
 export const MONTH_GROUP_CAP = 10;
 
 export const DAYS_PER_WEEK = 7;
+
+/**
+ * What a month without a handler for its bars' state does.
+ */
+export const NOTHING = (): void => {};

@@ -1,5 +1,6 @@
 import { hasGroupRows } from "./calendar-group-strip.utilities";
 import { DEFAULT_GROUP_LABEL } from "./components/event-group-model/event-group-fields.constants";
+import { summarizeTags } from "./components/event-group-model/event-group-tags.utilities";
 import { listPickedGroups } from "./components/picked-group-chips/picked-group-chips.utilities";
 
 import type { TableGroupsState } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
@@ -29,19 +30,24 @@ export function flattenGroupRuns(runs: readonly GroupRun[]): EventGroupLevel[] {
 }
 
 /**
- * The symbol that leads a run's chip: the first tag it groups by the children of, else its field's.
+ * The symbol that leads a run's chip: that of the tags it picks, else of the first tag it groups by the children of, else its field's.
  */
 export function iconGroupRun(
   run: GroupRun,
   fields: readonly EventGroupField[],
 ): ReactNode {
   const field = fields.find((candidate) => candidate.id === run.field);
+  const tags = collectRunTags(run);
+  const picked =
+    field !== undefined && tags.length > 0
+      ? summarizeTags(field, tags)
+      : undefined;
 
-  return findRunNodes(run, field)[0]?.icon ?? field?.icon;
+  return picked?.icon ?? findRunNodes(run, field)[0]?.icon ?? field?.icon;
 }
 
 /**
- * The name a run's chip shows: the tags it groups by the children of, by their own names, else its field's label.
+ * The name a run's chip shows: for picked tags, the one's own name or the count and plural of the tag above them all; with the tags it groups by the children of, their own names; else its field's label.
  */
 export function labelGroupRun(
   run: GroupRun,
@@ -49,6 +55,15 @@ export function labelGroupRun(
 ): string {
   const field = fields.find((candidate) => candidate.id === run.field);
   const names = findRunNodes(run, field).map((node) => node.name);
+  const tags = collectRunTags(run);
+  const picked =
+    field !== undefined && tags.length > 0
+      ? summarizeTags(field, tags)
+      : undefined;
+
+  if (picked !== undefined) {
+    names.push(picked.label);
+  }
 
   return names.length === 0 ? (field?.label ?? run.field) : names.join(", ");
 }
@@ -81,7 +96,7 @@ export function listGroupChipNames(
 }
 
 /**
- * The whole name of a run, for its tooltip: its field's label, then the tags it groups by the children of.
+ * The whole name of a run, for its tooltip and menu: its field's label, then the names of every tag it picks or groups by the children of.
  */
 export function pathGroupRun(
   run: GroupRun,
@@ -90,6 +105,12 @@ export function pathGroupRun(
   const field = fields.find((candidate) => candidate.id === run.field);
   const label = field?.label ?? run.field;
   const names = findRunNodes(run, field).map((node) => node.name);
+
+  const tags = collectRunTags(run);
+
+  if (field !== undefined && tags.length > 0) {
+    names.push(...summarizeTags(field, tags).names);
+  }
 
   return names.length === 0 ? label : `${label} › ${names.join(", ")}`;
 }
@@ -132,6 +153,19 @@ export function toRunLevels(runs: readonly GroupRun[]): number[][] {
   }
 
   return covered;
+}
+
+/**
+ * The tags the levels of a run pick.
+ */
+function collectRunTags(run: GroupRun): string[] {
+  const tags: string[] = [];
+
+  for (const level of run.levels) {
+    tags.push(...(level.tags ?? []));
+  }
+
+  return tags;
 }
 
 /**

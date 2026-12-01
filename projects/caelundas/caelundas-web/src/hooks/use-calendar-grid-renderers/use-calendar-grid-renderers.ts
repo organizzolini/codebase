@@ -98,7 +98,7 @@ export function useCalendarGridRenderers(
 
       const isWeek = heading.view === "week";
 
-      // The week's heading opens its day; the day's only offers the menu. No other heading is the app's.
+      // The week's heading opens its day and the day's its week. No other heading is the app's.
       return onOpenDay !== undefined && (isWeek || heading.view === "day")
         ? createElement(
             CalendarDayLink,
@@ -108,11 +108,9 @@ export function useCalendarGridRenderers(
               day,
               label: `Open ${day}`,
               level: isWeek ? "week" : "day",
-              onOpen: isWeek
-                ? () => {
-                    onOpenDay("day", day);
-                  }
-                : undefined,
+              onOpen: () => {
+                onOpenDay(isWeek ? "day" : "week", day);
+              },
               onOpenDay,
             },
             formatDayHeading(heading.day, timeZone),

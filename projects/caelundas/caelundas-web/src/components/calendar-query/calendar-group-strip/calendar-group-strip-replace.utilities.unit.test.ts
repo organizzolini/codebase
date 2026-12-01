@@ -22,32 +22,52 @@ const FIELDS = createEventGroupFields([
       { count: 1, depth: 1, id: "ingress", name: "Ingress", path: "Ingress" },
     ],
   },
+  {
+    id: "body",
+    name: "Body",
+    values: [
+      { count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" },
+      { count: 1, depth: 1, id: "moon", name: "Moon", path: "Moon" },
+    ],
+  },
 ]);
 const DAY: EventGroupLevel = { field: "day" };
 const WEEKDAY: EventGroupLevel = { field: "weekday" };
 const IN_ASPECT: EventGroupLevel = { field: "tag:type", parent: "aspect" };
+const TYPES: EventGroupLevel = { field: "tag:type", tags: ["aspect", "major"] };
 
 describe(replaceGroupRun, () => {
-  it("puts the picked facet in the chip's place", () => {
+  it("puts the ticked tags in the chip's place, one level a root", () => {
     expect(
-      replaceGroupRun("day", {
+      replaceGroupRun(["aspect", "major"], {
         fields: FIELDS,
-        grouping: [IN_ASPECT],
+        grouping: [IN_ASPECT, WEEKDAY],
         levels: [0],
       }),
-    ).toStrictEqual([DAY]);
+    ).toStrictEqual([TYPES, WEEKDAY]);
+    expect(
+      replaceGroupRun(["major", "sun", "day"], {
+        fields: FIELDS,
+        grouping: [WEEKDAY],
+        levels: [0],
+      }),
+    ).toStrictEqual([
+      { field: "tag:type", tags: ["major"] },
+      { field: "tag:body", tags: ["sun"] },
+      DAY,
+    ]);
   });
 
-  it("moves a facet another chip holds, leaving no copy", () => {
+  it("moves a period another chip holds, leaving no copy", () => {
     expect(
-      replaceGroupRun("day", {
+      replaceGroupRun(["day"], {
         fields: FIELDS,
         grouping: [DAY, IN_ASPECT],
         levels: [1],
       }),
     ).toStrictEqual([DAY]);
     expect(
-      replaceGroupRun("day", {
+      replaceGroupRun(["day"], {
         fields: FIELDS,
         grouping: [IN_ASPECT, DAY],
         levels: [0],
@@ -55,9 +75,22 @@ describe(replaceGroupRun, () => {
     ).toStrictEqual([DAY]);
   });
 
+  it("brings in the tags another chip holds of a root now picked here, so a root keeps one level", () => {
+    expect(
+      replaceGroupRun(["sun", "moon"], {
+        fields: FIELDS,
+        grouping: [
+          { field: "tag:type", tags: ["aspect"] },
+          { field: "tag:body", tags: ["sun"] },
+        ],
+        levels: [0],
+      }),
+    ).toStrictEqual([{ field: "tag:body", tags: ["sun", "moon"] }]);
+  });
+
   it("replaces only the chip's levels, keeping the others in order", () => {
     expect(
-      replaceGroupRun("day", {
+      replaceGroupRun(["day"], {
         fields: FIELDS,
         grouping: [IN_ASPECT, WEEKDAY],
         levels: [0],
@@ -65,9 +98,22 @@ describe(replaceGroupRun, () => {
     ).toStrictEqual([DAY, WEEKDAY]);
   });
 
+  it("removes the chip when nothing is ticked, the default once none is left", () => {
+    expect(
+      replaceGroupRun([], {
+        fields: FIELDS,
+        grouping: [TYPES, WEEKDAY],
+        levels: [0],
+      }),
+    ).toStrictEqual([WEEKDAY]);
+    expect(
+      replaceGroupRun([], { fields: FIELDS, grouping: [TYPES], levels: [0] }),
+    ).toStrictEqual([]);
+  });
+
   it("means the default for the Tag row", () => {
     expect(
-      replaceGroupRun(ALL_TAGS_FIELD, {
+      replaceGroupRun([ALL_TAGS_FIELD], {
         fields: FIELDS,
         grouping: [DAY],
         levels: [0],
@@ -75,13 +121,13 @@ describe(replaceGroupRun, () => {
     ).toStrictEqual([]);
   });
 
-  it("leaves the grouping when the row picked names no level", () => {
+  it("picks a root alone as its own children", () => {
     expect(
-      replaceGroupRun("nonsense", {
+      replaceGroupRun(["tag:type"], {
         fields: FIELDS,
-        grouping: [DAY],
+        grouping: [WEEKDAY, DAY],
         levels: [0],
       }),
-    ).toStrictEqual([DAY]);
+    ).toStrictEqual([{ field: "tag:type" }, DAY]);
   });
 });

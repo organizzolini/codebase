@@ -1,0 +1,148 @@
+import { createAllPickModel } from "./query-cascader-all.utilities";
+import { BOX_SELECTOR, LABELS, NOTHING } from "./query-cascader.constants";
+import {
+  createPickModel,
+  findCascaderItem,
+  resolveExpansion,
+  resolveSelectable,
+} from "./query-cascader.utilities";
+
+import type { PickModel } from "./query-cascader.types";
+import type { CascaderNode } from "@codebase/presentation";
+import type { MouseEvent } from "react";
+
+// 🌎 Public Functions
+
+/**
+ * What a press and a change of values do: a press records whether it landed on a row's name, and a change on a branch's name goes to the name's handler in place of ticking or clearing it.
+ */
+export function createPressHandlers(
+  context: Readonly<{
+    items: readonly CascaderNode[];
+    model: PickModel;
+    onBranchName: ((value: string) => void) | undefined;
+    onValueChange: (value: string[]) => void;
+    pressed: { current: boolean };
+  }>,
+): {
+  handlePress: (event: MouseEvent<HTMLDivElement>) => void;
+  handleValueChange: (next: string[]) => void;
+} {
+  const { items, model, onBranchName, onValueChange, pressed } = context;
+
+  return {
+    handlePress: (event) => {
+      pressed.current = isNamePress(event);
+    },
+    handleValueChange: (next) => {
+      const named =
+        pressed.current && onBranchName !== undefined
+          ? findNamedBranch(items, next, model.shown)
+          : undefined;
+
+      pressed.current = false;
+
+      if (named === undefined) {
+        onValueChange(model.settle(next));
+      } else {
+        onBranchName?.(named);
+      }
+    },
+  };
+}
+
+/**
+ * The branch a press changed, when it has rows beneath it, between the values the list gives back and those it was shown.
+ */
+export function findNamedBranch(
+  items: readonly CascaderNode[],
+  next: readonly string[],
+  shown: readonly string[],
+): string | undefined {
+  const changed = [...next, ...shown].find(
+    (candidate) => next.includes(candidate) !== shown.includes(candidate),
+  );
+  const row =
+    changed === undefined ? undefined : findCascaderItem(items, changed);
+
+  return (row?.children ?? []).length > 0 ? row?.value : undefined;
+}
+
+/**
+ * Whether a press landed on a row's name rather than its box.
+ */
+export function isNamePress(event: MouseEvent<HTMLDivElement>): boolean {
+  return (
+    event.target instanceof Element &&
+    event.target.closest(BOX_SELECTOR) === null
+  );
+}
+
+/**
+ * How the list reads and settles its picks: every row beneath a branch counting, branch boxes over the rows that can be picked, or the picks as they are.
+ */
+export function toPickModel(
+  items: readonly CascaderNode[],
+  context: Readonly<{
+    branchAll: boolean | undefined;
+    branchBoxes: boolean | undefined;
+    cascade: boolean;
+    selectable: ((node: CascaderNode) => boolean) | undefined;
+    value: readonly string[];
+  }>,
+): PickModel {
+  const selection = resolveSelectable(context.cascade, context.selectable);
+  const canPick = (node: CascaderNode): boolean =>
+    typeof selection === "function"
+      ? selection(node)
+      : selection === "any" || (node.children ?? []).length === 0;
+
+  return context.branchAll === true
+    ? createAllPickModel(items, { canPick, value: context.value })
+    : createPickModel(items, {
+        branchBoxes: context.branchBoxes,
+        canPick,
+        selection,
+        value: context.value,
+      });
+}
+
+/**
+ * The properties every cascader of the list shares: its expansion, its search and its fixed settings.
+ */
+export function toSharedProperties(
+  context: Readonly<{
+    current: readonly string[];
+    defaultExpanded: readonly string[] | undefined;
+    expanded: readonly string[] | undefined;
+    indicator: boolean;
+    mode: "columns" | "drill" | "tree";
+    onExpandedChange: ((expanded: string[]) => void) | undefined;
+    query: string;
+    setQuery: (query: string) => void;
+    update: (expanded: string[]) => void;
+  }>,
+): {
+  indicator: boolean;
+  inline: true;
+  inputValue: string;
+  labels: typeof LABELS;
+  maxHeight: 288;
+  onInputValueChange: (query: string) => void;
+  onOpenChange: () => void;
+  open: true;
+  searchScope: "deep";
+} & ReturnType<typeof resolveExpansion> {
+  return {
+    ...resolveExpansion(context.mode, context),
+    indicator: context.indicator,
+    inline: true,
+    inputValue: context.query,
+    labels: LABELS,
+    maxHeight: 288,
+    onInputValueChange: context.setQuery,
+    onOpenChange: NOTHING,
+    open: true,
+    searchScope: "deep",
+  };
+}

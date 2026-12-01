@@ -8,7 +8,7 @@ import { TAG_ICON_BY_NAME, TAG_METADATA } from "./tag-metadata.constants";
 import type { TagMenuFlags, TagMetadata } from "./tag-metadata.types";
 
 /**
- * Whether each menu offers the node at `path`: structural tags are only grouped and sorted, applied ones only filtered.
+ * Whether each menu offers the node at `path`: every tag is grouped by, leaves included; structural tags are only grouped and sorted, applied ones filtered and grouped.
  */
 export function tagMenuFlags(path: readonly string[]): TagMenuFlags {
   const key = path.join(" / ");
@@ -19,7 +19,7 @@ export function tagMenuFlags(path: readonly string[]): TagMenuFlags {
   return {
     isDefaultGroup: offers("isDefaultGroup"),
     isFilterable: offers("isFilterable"),
-    isGroupable: isStructural,
+    isGroupable: true,
     isSelectable: offers("isSelectable"),
     isSortable: isStructural && offers("isSortable"),
   };

@@ -227,57 +227,49 @@ describe("calendar-group-strip utilities", () => {
   });
 
   describe(toGroupingChange, () => {
-    it("is the default, no levels, when the Tag row is ticked anew", () => {
-      expect(
-        toGroupingChange(["tag:*", "day"], {
-          fields: FIELDS,
-          grouping: [DAY],
-          isDefaultGrouping: false,
-        }),
-      ).toStrictEqual([]);
-    });
-
     it("is the default again when every tag root, and nothing else, is ticked", () => {
       expect(
-        toGroupingChange(["tag:type"], {
-          fields: FIELDS,
-          grouping: [DAY],
-          isDefaultGrouping: false,
-        }),
+        toGroupingChange(["tag:type"], { fields: FIELDS, grouping: [DAY] }),
       ).toStrictEqual([]);
     });
 
-    it("leaves the Tag row out when it stays ticked with the default", () => {
+    it("groups by the tags ticked, branches among them, and the periods ticked", () => {
       expect(
-        toGroupingChange(["tag:*", "tag:type", "day"], {
+        toGroupingChange(["aspect", "conjunct", "day"], {
           fields: FIELDS,
           grouping: [TYPE],
-          isDefaultGrouping: true,
         }),
-      ).toStrictEqual([TYPE, DAY]);
+      ).toStrictEqual([
+        { field: "tag:type", tags: ["aspect", "conjunct"] },
+        DAY,
+      ]);
     });
   });
 
   describe(toGroupValue, () => {
-    it("also ticks the Tag row for the default", () => {
-      expect(toGroupValue([TYPE], true)).toStrictEqual(["tag:*", "tag:type"]);
+    it("ticks nothing for the default", () => {
+      expect(toGroupValue([TYPE], FIELDS, true)).toStrictEqual([]);
     });
 
-    it("ticks each level's tag, or its field when it groups by the root's own", () => {
-      expect(toGroupValue([DAY, TYPE, IN_ASPECT])).toStrictEqual([
+    it("ticks each level's tags, the tags beneath the parent or root of an older level, or its derived field", () => {
+      expect(toGroupValue([DAY, TYPE, IN_ASPECT], FIELDS)).toStrictEqual([
         "day",
-        "tag:type",
         "aspect",
+        "ingress",
+        "major",
       ]);
     });
 
     it("ticks nothing for no grouping", () => {
-      expect(toGroupValue([])).toStrictEqual([]);
+      expect(toGroupValue([], FIELDS)).toStrictEqual([]);
     });
 
     it("ticks the tags a level makes a group of each", () => {
       expect(
-        toGroupValue([{ field: "tag:type", tags: ["ingress", "conjunct"] }]),
+        toGroupValue(
+          [{ field: "tag:type", tags: ["ingress", "conjunct"] }],
+          FIELDS,
+        ),
       ).toStrictEqual(["ingress", "conjunct"]);
     });
   });
@@ -295,7 +287,7 @@ describe("calendar-group-strip utilities", () => {
         { field: "month" },
         { field: "end-month" },
       ]);
-      expect(toGroupValue([{ field: "end-month" }])).toStrictEqual([
+      expect(toGroupValue([{ field: "end-month" }], FIELDS)).toStrictEqual([
         "end-month",
       ]);
       expect(labelGroupLevel({ field: "end-month" }, FIELDS)).toBe(
@@ -308,48 +300,29 @@ describe("calendar-group-strip utilities", () => {
       expect(toGrouping(["tag:type"], [], FIELDS)).toStrictEqual([TYPE]);
     });
 
-    it("reads a ticked tag as a level of that tag's children", () => {
-      expect(toGrouping(["aspect"], [], FIELDS)).toStrictEqual([IN_ASPECT]);
-    });
-
-    it("lets a field repeat one tag deeper, straight after itself", () => {
-      expect(
-        toGrouping(["tag:type", "aspect", "major"], [], FIELDS),
-      ).toStrictEqual([TYPE, IN_ASPECT, IN_MAJOR]);
-      expect(toGrouping(["aspect", "day"], [], FIELDS)).toStrictEqual([
-        IN_ASPECT,
-        DAY,
+    it("reads every tag ticked, a tag with tags beneath it too, as the one level of groups, with no depth and nothing above or beneath implied", () => {
+      expect(toGrouping(["aspect"], [], FIELDS)).toStrictEqual([
+        { field: "tag:type", tags: ["aspect"] },
       ]);
-      expect(toGrouping(["major", "aspect"], [], FIELDS)).toStrictEqual([
-        IN_ASPECT,
-        IN_MAJOR,
+      expect(
+        toGrouping(["ingress", "major", "conjunct"], [], FIELDS),
+      ).toStrictEqual([
+        { field: "tag:type", tags: ["major", "conjunct", "ingress"] },
       ]);
     });
 
     it("keeps the levels already there in place and adds new ones after", () => {
       expect(toGrouping(["day", "aspect"], [DAY], FIELDS)).toStrictEqual([
         DAY,
-        IN_ASPECT,
+        { field: "tag:type", tags: ["aspect"] },
       ]);
       expect(
-        toGrouping(["aspect", "day"], [DAY, IN_ASPECT], FIELDS),
-      ).toStrictEqual([DAY, IN_ASPECT]);
-    });
-
-    it("applies a tag ticked beside a root that comes before other fields' levels", () => {
-      const levels = toGrouping(
-        ["tag:type", "aspect", "day"],
-        [TYPE, DAY],
-        FIELDS,
-      );
-
-      expect(levels).toStrictEqual([TYPE, IN_ASPECT, DAY]);
-    });
-
-    it("reads ticked tags with none beneath them as one level of groups, in place of the root's own", () => {
-      expect(
-        toGrouping(["tag:type", "ingress", "conjunct"], [TYPE], FIELDS),
-      ).toStrictEqual([{ field: "tag:type", tags: ["conjunct", "ingress"] }]);
+        toGrouping(
+          ["aspect", "day"],
+          [{ field: "tag:type", tags: ["aspect"] }, DAY],
+          FIELDS,
+        ),
+      ).toStrictEqual([{ field: "tag:type", tags: ["aspect"] }, DAY]);
     });
 
     it("gives a level of ticked tags the picks as they are now", () => {

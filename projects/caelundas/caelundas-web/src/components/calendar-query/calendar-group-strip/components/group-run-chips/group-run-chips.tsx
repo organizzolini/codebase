@@ -3,8 +3,10 @@ import { Fragment, use } from "react";
 
 import { TableGroupsContext } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import {
-  isOfferedRow,
+  isPickedRow,
   toRowValues,
+  toTaggedIds,
+  toTagId,
 } from "../../calendar-group-strip-items.utilities";
 import { replaceGroupRun } from "../../calendar-group-strip-replace.utilities";
 import {
@@ -22,7 +24,7 @@ import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
-import { createFacetMenu } from "../facet-chip-menu/facet-chip-menu.utilities";
+import { createTagsMenu } from "../facet-chip-menu/facet-chip-menu.utilities";
 import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 
 import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
@@ -87,14 +89,27 @@ export function GroupRunChips(
     indexes: readonly number[],
     value: readonly string[],
   ): FacetMenu =>
-    createFacetMenu(items, {
+    createTagsMenu(items, {
       defaultExpanded: [ALL_TAGS_FIELD],
-      onPick: (picked) => {
+      onOnly: (picked) => {
         onGroupingChange(
-          replaceGroupRun(picked, { fields, grouping, levels: indexes }),
+          replaceGroupRun([toTagId(picked)], {
+            fields,
+            grouping,
+            levels: indexes,
+          }),
         );
       },
-      selectable: isOfferedRow,
+      onPick: (next) => {
+        onGroupingChange(
+          replaceGroupRun(toTaggedIds(next, value), {
+            fields,
+            grouping,
+            levels: indexes,
+          }),
+        );
+      },
+      selectable: isPickedRow,
       value,
     });
 
@@ -108,7 +123,7 @@ export function GroupRunChips(
       <GroupLevelChip
         icon={<Tags aria-hidden="true" />}
         label={DEFAULT_GROUP_LABEL}
-        menu={toMenu(defaultLevels, [ALL_TAGS_FIELD])}
+        menu={toMenu([...grouping.keys()], [])}
         {...getCollapseHandlers(view, tableGroups, defaultLevels)}
       />
     );
@@ -124,7 +139,7 @@ export function GroupRunChips(
           label={labelGroupRun(run, fields)}
           menu={toMenu(
             runLevels[index] ?? [],
-            toRowValues(toGroupValue(run.levels), fields),
+            toRowValues(toGroupValue(run.levels, fields), fields),
           )}
           {...getCollapseHandlers(view, tableGroups, runLevels[index] ?? [])}
           onMoveLeft={

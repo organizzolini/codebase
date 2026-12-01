@@ -157,6 +157,8 @@ export function CalendarGrid(
                 events={events}
                 groupColors={groupColors}
                 grouping={grouping}
+                mode={allDayMode}
+                onModeChange={onAllDayModeChange}
                 onOpenDay={onOpenDay}
                 timeZone={timeZone}
               />

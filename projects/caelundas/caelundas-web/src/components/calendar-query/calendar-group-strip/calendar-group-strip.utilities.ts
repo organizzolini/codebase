@@ -18,11 +18,11 @@ import {
   GROUP_MENU,
   TAG_PARENT,
 } from "./calendar-group-strip.constants";
-import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 import {
   getRootGrouping,
   resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
+import { listChildTags } from "./components/event-group-model/event-group-tags.utilities";
 import {
   DERIVED_EDGES,
   TEMPORALITY_ROOT,
@@ -214,26 +214,16 @@ export function toGrouping(
   );
 }
 
-/** The grouping a list click means: none, the default, when the Tag row is newly ticked, else the levels ticked. */
+/** The grouping a list click means: the levels ticked, none, the default, when they are every tag root and nothing else. */
 export function toGroupingChange(
   next: readonly string[],
   context: Readonly<{
     fields: readonly EventGroupField[];
     grouping: readonly EventGroupLevel[];
-    isDefaultGrouping: boolean;
   }>,
 ): EventGroupLevel[] {
-  const { fields, grouping, isDefaultGrouping } = context;
-
-  if (!isDefaultGrouping && next.includes(ALL_TAGS_FIELD)) {
-    return [];
-  }
-
-  const levels = toGrouping(
-    next.filter((value) => value !== ALL_TAGS_FIELD),
-    grouping,
-    fields,
-  );
+  const { fields, grouping } = context;
+  const levels = toGrouping(next, grouping, fields);
   const roots = getRootGrouping(fields);
 
   // Every tag root and nothing else is the default, which the link leaves out.
@@ -245,19 +235,24 @@ export function toGroupingChange(
     : levels;
 }
 
-/** The values ticked for a grouping: each level's tag or root, and the Tag row for the default. */
+/** The values ticked for a grouping: each tag a level picks, and the tags beneath the parent or root a level of the older kind splits, which is what it groups by; none for the default. */
 export function toGroupValue(
   grouping: readonly EventGroupLevel[],
+  fields: readonly EventGroupField[],
   isDefaultGrouping = false,
 ): string[] {
-  const value: string[] = isDefaultGrouping ? [ALL_TAGS_FIELD] : [];
+  const value: string[] = [];
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const level of grouping) {
-    if (level.tags === undefined) {
-      value.push(level.parent ?? level.field);
-    } else {
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const level of isDefaultGrouping ? [] : grouping) {
+    const field = fields.find((candidate) => candidate.id === level.field);
+
+    if (level.tags !== undefined) {
       value.push(...level.tags);
+    } else if (field === undefined || field.levels.length === 0) {
+      value.push(level.field);
+    } else {
+      value.push(...listChildTags(field, level.parent));
     }
   }
 
@@ -275,22 +270,13 @@ export function wantLevels(
   const wanted = new Map<string, EventGroupLevel>();
 
   for (const field of fields) {
-    // The tags ticked that no tag lies beneath are one level's groups, in place of the root's own.
+    // Every tag ticked, a tag with tags beneath it too, is one group of the level, and nothing above or beneath it comes with it.
     const tags = pickTags(field, ticked);
 
     if (tags.length > 0) {
       wanted.set(`${field.id}||*`, { field: field.id, tags });
     } else if (ticked.has(field.id)) {
       wanted.set(`${field.id}|`, { field: field.id });
-    }
-
-    for (const node of field.nodes) {
-      if (ticked.has(node.id)) {
-        wanted.set(`${field.id}|${node.id}`, {
-          field: field.id,
-          parent: node.id,
-        });
-      }
     }
   }
 
@@ -337,26 +323,17 @@ function nameTags(
 }
 
 /**
- * The ticked tags of a field with none beneath them, in tree order.
+ * The ticked tags of a field, in tree order.
  */
 function pickTags(
   field: EventGroupField,
   ticked: ReadonlySet<string>,
 ): string[] {
-  const branches = new Set<string>();
   const tags: string[] = [];
 
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const node of field.nodes) {
-    branches.add(node.id);
-  }
-
+  // A loop rather than a callback keeps the call stacks shallow.
   for (const value of field.values) {
-    if (
-      ticked.has(value.id) &&
-      !branches.has(value.id) &&
-      !tags.includes(value.id)
-    ) {
+    if (ticked.has(value.id) && !tags.includes(value.id)) {
       tags.push(value.id);
     }
   }

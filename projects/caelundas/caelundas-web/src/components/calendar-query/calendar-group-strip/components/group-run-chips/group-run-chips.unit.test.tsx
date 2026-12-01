@@ -172,7 +172,7 @@ describe(GroupRunChips, () => {
       { label: "Day", value: "day" },
     ];
 
-    it("lists the whole tree on every chip, and replaces the chip's facet with a pick", async () => {
+    it("lists the whole tree on every chip, and adds the row ticked to the chip's rows", async () => {
       const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
 
       render(
@@ -191,6 +191,7 @@ describe(GroupRunChips, () => {
       fireEvent.click(await screen.findByText("Day"));
 
       expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
+        { field: "month" },
         { field: "day" },
         { field: "year" },
       ]);
@@ -216,6 +217,7 @@ describe(GroupRunChips, () => {
 
       expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
         { field: "year" },
+        { field: "month" },
       ]);
     });
   });

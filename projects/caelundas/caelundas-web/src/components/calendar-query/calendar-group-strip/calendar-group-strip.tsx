@@ -14,11 +14,8 @@ import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-stri
 import { TableGroupsContext } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryCascader } from "../query-cascader/query-cascader";
 
-import {
-  isOfferedRow,
-  toRowValues,
-  toTaggedIds,
-} from "./calendar-group-strip-items.utilities";
+import { isPickedRow } from "./calendar-group-strip-items.utilities";
+import { createGroupHandlers } from "./calendar-group-strip-replace.utilities";
 import {
   listGroupChipNames,
   toGroupRuns,
@@ -28,8 +25,6 @@ import { TITLE } from "./calendar-group-strip.constants";
 import {
   createGroupItems,
   getGroupHint,
-  toGroupingChange,
-  toGroupValue,
 } from "./calendar-group-strip.utilities";
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 import {
@@ -84,7 +79,6 @@ export function CalendarGroupStrip(
   const { reference } = useStripLines();
   const { state } = use(TableGroupsContext);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  // The default's menu ticks every tag root, so a change edits that list; its chip opens the levels it draws.
   const { defaultLevels, grouping } = useMemo(
     () => ({
       defaultLevels: [...getDefaultGrouping(fields).keys()],
@@ -95,32 +89,24 @@ export function CalendarGroupStrip(
 
   // 🏗 Setup
   const items = useMemo(() => createGroupItems(fields), [fields]);
-  const rowValues = useMemo(
-    () => toRowValues(toGroupValue(grouping, isDefaultGrouping), fields),
-    [fields, grouping, isDefaultGrouping],
-  );
   const { runLevels, runs } = useMemo(() => {
     const grouped = toGroupRuns(grouping);
 
     return { runLevels: toRunLevels(grouped), runs: grouped };
   }, [grouping]);
-
   const names = useMemo(
     () => listGroupChipNames({ fields, isDefaultGrouping, runs, state, view }),
     [fields, isDefaultGrouping, runs, state, view],
   );
 
   // 💪 Handlers
-  // The list and the chips' menus pick from the same values.
-  const applyValues = (next: string[]): void => {
-    onGroupingChange(
-      toGroupingChange(toTaggedIds(next, rowValues), {
-        fields,
-        grouping,
-        isDefaultGrouping,
-      }),
-    );
-  };
+  const { applyValues, pickAlone, rowValues } = createGroupHandlers({
+    fields,
+    grouping,
+    isDefaultGrouping,
+    items,
+    onGroupingChange,
+  });
 
   // ♻️ Lifecycle
 
@@ -164,10 +150,13 @@ export function CalendarGroupStrip(
               defaultExpanded={[ALL_TAGS_FIELD]}
               items={items}
               mode="tree"
+              onBranchName={pickAlone}
               onValueChange={applyValues}
               placeholder="Group by..."
-              selectable={isOfferedRow}
+              selectable={isPickedRow}
               value={rowValues}
+              branchAll
+              branchBoxes
               multiple
             />
           </PopoverContent>

@@ -59,11 +59,11 @@ function generatedPaths(): string[][] {
 
 describe("tag metadata", () => {
   describe(tagMenuFlags, () => {
-    it("offers a tag an event carries in Filter alone", () => {
+    it("offers a tag an event carries in Filter and Group, not Sort", () => {
       expect(tagMenuFlags(["Sign", "Zodiac", "Aries"])).toStrictEqual({
         isDefaultGroup: true,
         isFilterable: true,
-        isGroupable: false,
+        isGroupable: true,
         isSelectable: true,
         isSortable: false,
       });

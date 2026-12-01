@@ -140,23 +140,52 @@ describe("group runs", () => {
   });
 
   describe(toGrouping, () => {
-    it("keeps sibling tags ticked one after another", () => {
-      const first = toGrouping(
-        [ASPECT, "compound"],
-        [{ field: ASPECT }],
-        FIELDS,
-      );
+    it("keeps one level of picked tags as more are ticked", () => {
+      const first = toGrouping(["compound", "simple"], [], FIELDS);
       const second = toGrouping(
-        [...toGroupValue(first), "simple"],
+        [...toGroupValue(first, FIELDS), "stellium"],
         first,
         FIELDS,
       );
 
-      expect(second.map((level) => level.parent)).toStrictEqual([
-        undefined,
-        "compound",
-        "simple",
+      expect(second).toStrictEqual([
+        { field: ASPECT, tags: ["simple", "compound", "stellium"] },
       ]);
+    });
+  });
+
+  describe("the name of picked tags", () => {
+    const every = FIELDS[0]?.values.map((value) => value.id) ?? [];
+    const run = (tags: string[]): ReturnType<typeof toGroupRuns>[number] => ({
+      field: ASPECT,
+      levels: [{ field: ASPECT, tags }],
+    });
+
+    it("counts every tag beneath the root as its plural, with the root's own icon", () => {
+      expect(labelGroupRun(run(every), FIELDS)).toBe("5 Aspects");
+      expect(iconGroupRun(run(every), FIELDS)).toBe(FIELDS[0]?.icon);
+    });
+
+    it("counts the tags beneath the nearest tag above them all, itself among them", () => {
+      expect(labelGroupRun(run(["simple", "major", "conjunct"]), FIELDS)).toBe(
+        "3 Simples",
+      );
+      expect(labelGroupRun(run(["major", "conjunct"]), FIELDS)).toBe(
+        "2 Majors",
+      );
+    });
+
+    it("falls back to the root when the tags share no tag above them", () => {
+      expect(labelGroupRun(run(["conjunct", "stellium"]), FIELDS)).toBe(
+        "2 Aspects",
+      );
+    });
+
+    it("shows one tag by its own name and lists the names for the tooltip", () => {
+      expect(labelGroupRun(run(["stellium"]), FIELDS)).toBe("Stellium");
+      expect(pathGroupRun(run(["stellium", "conjunct"]), FIELDS)).toBe(
+        "Aspect › Conjunct, Stellium",
+      );
     });
   });
 

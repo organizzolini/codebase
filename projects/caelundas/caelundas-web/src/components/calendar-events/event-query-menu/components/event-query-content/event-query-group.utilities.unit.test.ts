@@ -30,12 +30,12 @@ describe(buildGroupSections, () => {
     expect(timings[13]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
   });
 
-  it("ticks the tag roots while the link names no grouping", () => {
+  it("ticks the tags the default's root levels group by, the first level of each root", () => {
     const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
 
     expect(
       tags.filter((item) => item.checked).map((item) => item.label),
-    ).toStrictEqual(["Body", "Aspect"]);
+    ).toStrictEqual(["Mars", "Simple"]);
   });
 
   it("appends a period as the innermost level", () => {
@@ -50,7 +50,7 @@ describe(buildGroupSections, () => {
     month?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:root-body" },
+      { field: "tag:root-body", tags: ["tag-sun", "tag-mars"] },
       { field: "end-month" },
     ]);
   });
@@ -69,12 +69,12 @@ describe(buildGroupSections, () => {
     month?.onSelect();
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:root-body" },
+      { field: "tag:root-body", tags: ["tag-sun", "tag-mars"] },
       { field: "month" },
     ]);
   });
 
-  it("groups by the tags beneath a branch tag", () => {
+  it("groups by a branch tag itself, never by the tags beneath it", () => {
     const query = createQueryValue({
       grouping: [{ field: "end-day" }],
       isDefaultGrouping: false,
@@ -87,7 +87,7 @@ describe(buildGroupSections, () => {
 
     expect(query.onGroupingChange).toHaveBeenCalledWith([
       { field: "end-day" },
-      { field: "tag:root-aspect", parent: "tag-major" },
+      { field: "tag:root-aspect", tags: ["tag-major"] },
     ]);
   });
 

@@ -2,7 +2,7 @@
 
 import type { TagMenuFlag } from "./tag-metadata.types";
 
-// A tag an event carries is only filtered by: Filter offers it, Group and Sort do not.
+// A tag an event carries is filtered and grouped by, as a leaf too, but not sorted by: Sort does not offer it.
 // A structural tag no event carries, a parent such as Zodiac or Major, is only grouped
 // and sorted by, and Filter leaves it out, unless a preset or view filters by it.
 
@@ -118,7 +118,7 @@ export const GROUPED_ONLY_TAGS: ReadonlySet<string> = new Set([
   ...DIGNITY_VALUES,
 ]);
 
-/** Tags that Group and Sort offer, which are all but the applied ones. */
+/** Tags that Sort offers too, which are all but the applied ones; Group offers every tag. */
 export const GROUPABLE_TAGS: ReadonlySet<string> = new Set([
   ...STRUCTURAL_TAGS,
   ...DIGNITY_VALUES,

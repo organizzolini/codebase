@@ -177,3 +177,18 @@ export interface ResolvedGroupLevel {
   above: null | string | undefined;
   level: EventGroupLevel;
 }
+
+/**
+ * What a chip says of the tags a level picks.
+ */
+export interface TagSummary {
+  /**
+   * The symbol of the tag, or of the nearest tag above all of them.
+   */
+  icon?: ReactNode;
+  label: string;
+  /**
+   * The picked tags' names, in tree order.
+   */
+  names: readonly string[];
+}

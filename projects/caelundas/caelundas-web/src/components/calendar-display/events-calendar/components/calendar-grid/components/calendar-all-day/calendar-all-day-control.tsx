@@ -11,6 +11,7 @@ import {
   ALL_DAY_LABELS,
   ALL_DAY_MODE_ICONS,
   ALL_DAY_MODES,
+  ALL_DAY_NAME,
 } from "./calendar-all-day.constants";
 import { getNextAllDayMode } from "./calendar-all-day.utilities";
 
@@ -24,6 +25,10 @@ import type { ReactNode } from "react";
  */
 export interface CalendarAllDayControlProperties {
   className?: string;
+  /**
+   * What the button says and its label names; "All day" when absent.
+   */
+  label?: string;
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
 }
@@ -36,14 +41,19 @@ export interface CalendarAllDayControlProperties {
 export function CalendarAllDayControl(
   properties: Readonly<CalendarAllDayControlProperties>,
 ): ReactNode {
-  const { className, mode, onModeChange } = properties;
+  const {
+    className,
+    label: name = ALL_DAY_NAME,
+    mode,
+    onModeChange,
+  } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
   const next = getNextAllDayMode(mode);
   const Icon = ALL_DAY_MODE_ICONS[mode];
-  const label = `All day: ${ALL_DAY_LABELS[mode]}. Click for ${ALL_DAY_LABELS[next]}. Right-click to choose.`;
+  const label = `${name}: ${ALL_DAY_LABELS[mode]}. Click for ${ALL_DAY_LABELS[next]}. Right-click to choose.`;
 
   // 💪 Handlers
 
@@ -73,7 +83,7 @@ export function CalendarAllDayControl(
               aria-hidden="true"
               className="size-3 shrink-0"
             />
-            All day
+            {name}
           </Button>
         </ContextMenuTrigger>
         <ContextMenuContent

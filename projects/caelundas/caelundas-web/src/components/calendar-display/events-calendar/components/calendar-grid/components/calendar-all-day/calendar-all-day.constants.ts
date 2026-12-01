@@ -1,4 +1,4 @@
-import { Rows3, Shapes, Type } from "lucide-react";
+import { RectangleHorizontal, Shapes, Type } from "lucide-react";
 
 // ♟️ Constants
 
@@ -34,7 +34,7 @@ export const ALL_DAY_LABELS: Readonly<
  */
 export const ALL_DAY_MODE_ICONS = {
   contracted: Shapes,
-  expanded: Rows3,
+  expanded: RectangleHorizontal,
   grouped: Type,
 } as const;
 
@@ -48,3 +48,8 @@ export const FIT_MORE_WIDTH = 36;
  * The tallest the row grows before it scrolls.
  */
 export const ALL_DAY_MAX_HEIGHT = "max-h-[40vh]";
+
+/**
+ * What the row's button says, and a bar of the month's says in its place.
+ */
+export const ALL_DAY_NAME = "All day";
