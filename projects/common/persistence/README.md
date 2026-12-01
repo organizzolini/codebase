@@ -430,7 +430,7 @@ pnpm exec nx run caelundas-db:sync -- --source staging --target production
 | `--source <endpoint>` | Required. Where to read from: `local`, `production`, or `staging`                                               |
 | `--target <endpoint>` | Required. Where to write to: `local`, `production`, or `staging`; never the same as `--source`                  |
 | `--mode <mode>`       | `merge` (the default) or `replace`; see below                                                                   |
-| `--table <name>`      | Repeatable. A table in the project's schema, or `schema.table`; default is every table but TypeORM's bookkeeping tables |
+| `--table <name>`      | Repeatable. A table in the project's schema, or `schema.table`; default is every table but the migrations and typeorm_metadata tables |
 | `--dry-run`           | Connect and read, write nothing, and say what would change                                                      |
 
 `merge` inserts the rows the target lacks and updates the ones whose values

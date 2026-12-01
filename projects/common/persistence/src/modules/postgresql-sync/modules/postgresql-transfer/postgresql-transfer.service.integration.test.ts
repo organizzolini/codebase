@@ -220,7 +220,7 @@ describe(PostgresqlTransferService, () => {
   );
 
   it(
-    "moves every table of the schema but the bookkeeping tables when none is named",
+    "moves every table of the schema but the migrations and typeorm_metadata tables when none is named",
     async () => {
       expect.hasAssertions();
 

@@ -90,10 +90,10 @@ export const POSTGRES_REFERENCING_TABLES_SCHEMA = z.array(
   z.object({ table: z.string() }),
 );
 
-/** TypeORM's own tables, which record a database's history and hold no data. */
-export const POSTGRES_BOOKKEEPING_TABLES = ["migrations", "typeorm_metadata"];
+/** The `migrations` and `typeorm_metadata` tables, which a sync leaves out. */
+export const POSTGRES_SKIPPED_TABLES = ["migrations", "typeorm_metadata"];
 
-/** The base tables of schema `$1`, but the bookkeeping tables `$2`, sorted. */
+/** The base tables of schema `$1`, but the skipped tables `$2`, sorted. */
 export const POSTGRES_SCHEMA_TABLES_SQL = `SELECT table_name AS "table"
 FROM information_schema.tables
 WHERE table_schema = $1 AND table_type = 'BASE TABLE' AND table_name <> ALL ($2::text[])
