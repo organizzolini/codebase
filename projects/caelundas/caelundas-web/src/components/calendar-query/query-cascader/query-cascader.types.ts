@@ -5,7 +5,7 @@ import type { CascaderNode } from "@codebase/presentation";
 /** A branch's state: all rows ticked, none can be, or some not. */
 export type BranchState = "full" | "none" | "open";
 
-/** What a parent's rows read from: the leaves beneath each, and the picks. */
+/** What a parent's rows read from: its leaves and the picks. */
 export interface ParentContext {
   /**
    * Whether a parent is a pick of its own.

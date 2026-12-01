@@ -3,34 +3,33 @@ import { createElement } from "react";
 import {
   formatDuration,
   formatEventStamp,
-} from "../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+} from "../../../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
 import {
   DEFAULT_SORTS,
   SORT_OPTIONS,
   TAG_SORT_PREFIX,
-} from "../../../../calendar-query/calendar-sort-strip/calendar-sort-strip.constants";
+} from "../../../../../../calendar-query/calendar-sort-strip/calendar-sort-strip.constants";
 import {
   flipSortAt,
   toSorts,
   toSortValue,
-} from "../../../../calendar-query/calendar-sort-strip/calendar-sort-strip.utilities";
-import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
+} from "../../../../../../calendar-query/calendar-sort-strip/calendar-sort-strip.utilities";
+import { TagIcon } from "../../../../../../calendar-query/tag-icon/tag-icon";
+import { buildTagItems } from "../event-query-tags/event-query-tags.utilities";
 
-import { buildTagItems } from "./event-query-tags.utilities";
-
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventQueryItem,
   EventQuerySections,
   EventQueryTag,
   EventQueryValue,
   SortChoice,
-} from "../../event-query-menu.types";
+} from "../../../../event-query-menu.types";
 
 // 🔏 Private Functions
 
 /**
- * The Sort by choices of an event: the tags it has that order others, and its start, end and duration; one sorts ascending, or flips a sort it is.
+ * The Sort by choices of an event: its ordering tags, start, end and duration.
  */
 export function buildSortSections(
   event: Readonly<CalendarEventRecord>,

@@ -5,9 +5,9 @@ import { ContextMenuContent } from "@codebase/presentation";
 import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
 import { stopMenuClick } from "../event-query-submenu/event-query-submenu.utilities";
 
-import { buildFilterSections } from "./event-query-filter.utilities";
-import { buildGroupSections } from "./event-query-group.utilities";
-import { buildSortSections } from "./event-query-sort.utilities";
+import { buildFilterSections } from "./components/event-query-filter/event-query-filter.utilities";
+import { buildGroupSections } from "./components/event-query-group/event-query-group.utilities";
+import { buildSortSections } from "./components/event-query-sort/event-query-sort.utilities";
 
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryValue } from "../../event-query-menu.types";
@@ -27,7 +27,7 @@ export interface EventQueryContentProperties {
 // 🧩 Component
 
 /**
- * Renders the menu of an event: Group by, Sort by and Filter by, each listing only what the event has. Built when the menu opens.
+ * Renders an event's menu of Group by, Sort by and Filter by, built when it opens.
  */
 export function EventQueryContent(
   properties: Readonly<EventQueryContentProperties>,

@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { toGrouping, toGroupValue } from "../../calendar-group-strip.utilities";
+import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
+
 import {
   flattenGroupRuns,
   iconGroupRun,
@@ -9,8 +12,6 @@ import {
   toGroupRuns,
   toRunLevels,
 } from "./calendar-group-strip-runs.utilities";
-import { toGrouping, toGroupValue } from "./calendar-group-strip.utilities";
-import { createEventGroupFields } from "./components/event-group-model/event-group-fields.utilities";
 
 const FIELDS = createEventGroupFields([
   {

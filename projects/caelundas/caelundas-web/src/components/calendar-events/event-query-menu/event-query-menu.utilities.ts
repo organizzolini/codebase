@@ -92,7 +92,7 @@ export function listEventTags(
 // 🌎 Public Functions
 
 /**
- * Draws Element, Modality and Polarity, with the tags beneath them, inside Zodiac after its signs, one step deeper: the display of a Sign root's tags, whose data lists them beside Zodiac. Without Zodiac the tags stay as they are.
+ * Nests Element, Modality, Polarity and their tags one step inside Zodiac after its signs; without Zodiac, unchanged.
  */
 export function nestZodiacDimensions(
   tags: readonly EventQueryTag[],

@@ -1,8 +1,8 @@
 import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
-import { buildFilterSections } from "../event-query-content/event-query-filter.utilities";
-import { buildGroupSections } from "../event-query-content/event-query-group.utilities";
-import { buildSortSections } from "../event-query-content/event-query-sort.utilities";
+import { buildFilterSections } from "../event-query-content/components/event-query-filter/event-query-filter.utilities";
+import { buildGroupSections } from "../event-query-content/components/event-query-group/event-query-group.utilities";
+import { buildSortSections } from "../event-query-content/components/event-query-sort/event-query-sort.utilities";
 import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
 import { stopMenuClick } from "../event-query-submenu/event-query-submenu.utilities";
 

@@ -73,5 +73,5 @@ export const DEFAULT_SORTS: readonly GroupSort[] = [
 /** The name of the default sort. */
 export const DEFAULT_SORT_LABEL = "Tags";
 
-/** The branches the Sort list opens at first, in the strip and in a chip's menu. */
+/** The branches the Sort list first opens. */
 export const SORT_EXPANDED = ["order", TAG_SORT_PARENT];

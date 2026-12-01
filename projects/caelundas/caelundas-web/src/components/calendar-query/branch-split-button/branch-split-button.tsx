@@ -16,7 +16,7 @@ import type { MouseEvent, ReactNode } from "react";
 
 // 🔖 Type
 
-/** A parent row's split button: its name, how many of its leaves are picked, and its toggle. */
+/** A parent row's split button: name, picked count and toggle. */
 export interface BranchSplitButtonProperties {
   className?: string;
   disabled?: boolean | undefined;
@@ -38,7 +38,7 @@ export interface BranchSplitButtonProperties {
 // 🧩 Component
 
 /**
- * Renders the small button left of a parent's box that shows how much beneath the parent is picked, none, some or all, and picks or clears every tag beneath it.
+ * Renders the button left of a parent's box showing how much beneath is picked; picks or clears every tag beneath.
  */
 export function BranchSplitButton(
   properties: Readonly<BranchSplitButtonProperties>,

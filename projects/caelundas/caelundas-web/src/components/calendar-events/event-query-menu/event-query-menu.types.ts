@@ -66,9 +66,7 @@ export interface EventQuerySections {
   timings: EventQueryItem[];
 }
 
-/**
- * A tag the event carries or sits under, as a menu offers it.
- */
+/** A tag the event carries or sits under, as offered. */
 export interface EventQueryTag {
   /**
    * Whether tags lie beneath it, so a grouping or sort can split by them.
@@ -91,9 +89,7 @@ export interface EventQueryTag {
   value?: EventFacetValue | undefined;
 }
 
-/**
- * The link's query as the event menu reads it, and where it writes changes.
- */
+/** The link's query as the menu reads it, and where it writes. */
 export interface EventQueryValue {
   fields: readonly EventGroupField[];
   filter: EventFilterQuery;

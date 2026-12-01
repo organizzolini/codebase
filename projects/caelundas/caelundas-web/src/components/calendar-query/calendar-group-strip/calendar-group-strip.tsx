@@ -15,18 +15,18 @@ import { TableGroupsContext } from "../../calendar-display/calendar-table/compon
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
 
-import { isPickedRow } from "./calendar-group-strip-items.utilities";
-import { createGroupHandlers } from "./calendar-group-strip-replace.utilities";
-import {
-  listGroupChipNames,
-  toGroupRuns,
-  toRunLevels,
-} from "./calendar-group-strip-runs.utilities";
 import { TITLE } from "./calendar-group-strip.constants";
 import {
   createGroupItems,
   getGroupHint,
 } from "./calendar-group-strip.utilities";
+import { isPickedRow } from "./components/calendar-group-strip-items/calendar-group-strip-items.utilities";
+import { createGroupHandlers } from "./components/calendar-group-strip-replace/calendar-group-strip-replace.utilities";
+import {
+  listGroupChipNames,
+  toGroupRuns,
+  toRunLevels,
+} from "./components/calendar-group-strip-runs/calendar-group-strip-runs.utilities";
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 import {
   createEventGroupFields,

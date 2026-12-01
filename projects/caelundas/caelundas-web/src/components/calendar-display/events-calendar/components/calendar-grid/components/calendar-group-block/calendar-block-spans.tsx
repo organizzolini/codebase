@@ -25,9 +25,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/**
- * What a block holds at one level: events, or the subgroups that split them.
- */
+/** A block's contents at one level: events, or subgroups. */
 export interface CalendarBlockSpansProperties {
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping?: EventGrouping | undefined;
@@ -43,7 +41,7 @@ export interface CalendarBlockSpansProperties {
 // 🧩 Component
 
 /**
- * Draws events as a time grid does: each card at its own start and as tall as it runs, side by side in lanes where they overlap; subgroups nest as cards spanning their events.
+ * Draws events as a time grid: cards at their start and length, in lanes where they overlap.
  */
 export function CalendarBlockSpans(
   properties: Readonly<CalendarBlockSpansProperties>,

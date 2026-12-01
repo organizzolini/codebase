@@ -3,14 +3,14 @@ import { describe, expect, it } from "vitest";
 import {
   createQueryValue,
   QUERY_EVENT,
-} from "../../../../../../testing/calendar/calendar-event-query";
+} from "../../../../../../../../testing/calendar/calendar-event-query";
 
 import { buildFilterSections } from "./event-query-filter.utilities";
 
 import type {
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+} from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 
 const MARS_FILTER: EventFilterQuery = {
   combinator: "and",

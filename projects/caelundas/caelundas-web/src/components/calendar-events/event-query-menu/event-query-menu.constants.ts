@@ -17,9 +17,7 @@ const formatShortDay = (day: string): string =>
     timeZone: "UTC",
   });
 
-/**
- * Writes each period of a moment, from its zone's `YYYY-MM-DD` day, the moment and the zone.
- */
+/** Writes each period of a moment in its zone. */
 export const PERIOD_FORMATTERS: Readonly<
   Record<DerivedPeriodId, (day: string, date: Date, timeZone: string) => string>
 > = {
@@ -45,9 +43,7 @@ export const PERIOD_FORMATTERS: Readonly<
   year: (day) => day.slice(0, "YYYY".length),
 };
 
-/**
- * Hands the link's query to the events drawing a menu; without it they draw none.
- */
+/** The link's query for event menus; without it, none draw. */
 export const EventQueryContext = createContext<EventQueryValue | undefined>(
   undefined,
 );
@@ -57,9 +53,7 @@ export const EventQueryContext = createContext<EventQueryValue | undefined>(
  */
 export const SUBMENU_CLASS_NAME = "max-h-80 min-w-48";
 
-/**
- * Marks that an event's menu is already open from a box around this one, so the inner event adds none.
- */
+/** Marks a menu already open above, so inner events add none. */
 export const EventQueryNestedContext = createContext<boolean>(false);
 
 /**
@@ -67,9 +61,7 @@ export const EventQueryNestedContext = createContext<boolean>(false);
  */
 export const SIGN_ROOT_NAME = "Sign";
 
-/**
- * The tags the data lists beside Zodiac that the menu draws inside it, after its signs.
- */
+/** Tags the data lists beside Zodiac that the menu draws inside it. */
 export const ZODIAC_DIMENSIONS: readonly string[] = [
   "Element",
   "Modality",

@@ -215,7 +215,7 @@ function resolveReference(
 }
 
 /**
- * The node one root's tags resolve to: its paths as alternatives, one rule each under an "or" since one rule's tags on different branches would all have to hold, and its exceptions after them in an "and"; none when no path is in the data.
+ * The node a root's tags resolve to: paths as "or" rules, exceptions in an "and"; none when no path is in the data.
  */
 function resolveReferenceNode(
   id: string,

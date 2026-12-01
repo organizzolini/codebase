@@ -36,7 +36,7 @@ export interface CalendarAllDayControlProperties {
 // 🧩 Component
 
 /**
- * One "All day" button drawing the state the row is in: a click steps to the next state, a right click lists the three to pick from.
+ * An "All day" button: a click steps to the next state, a right click lists all three.
  */
 export function CalendarAllDayControl(
   properties: Readonly<CalendarAllDayControlProperties>,

@@ -27,7 +27,7 @@ import type { ReactNode } from "react";
 // 🌎 Public Functions
 
 /**
- * What a change of values does: the picks as the model settles them, with the picks of parents kept, which the list cannot change when a parent only opens.
+ * What a change of values does: picks as the model settles them, parents' picks kept.
  */
 export function createPressHandlers(
   context: Readonly<{
@@ -69,7 +69,7 @@ export function keepParentPicks(
 }
 
 /**
- * How the list reads and settles its picks: a branch's box being its own tag with a split button for its leaves, branch boxes over the rows that can be picked, or the picks as they are.
+ * How the list reads and settles picks: a branch box as its own tag or its leaves, or plain.
  */
 export function toPickModel(
   items: readonly CascaderNode[],
@@ -108,7 +108,7 @@ export function toPickModel(
 }
 
 /**
- * The rows a list of several picks draws: the items, as round radios when it picks one, with a box on each parent when parents have boxes, and a split button on each parent when a branch's box is its own tag.
+ * The rows of a multi-pick list: radios for one pick, parent boxes and split buttons as configured.
  */
 export function toRowItems(
   items: readonly CascaderNode[],
@@ -149,7 +149,7 @@ export function toRowItems(
 }
 
 /**
- * The label of each row that cannot be ticked, drawn grayed and `aria-disabled` as the event menu draws its disabled rows; a row that can be ticked keeps the list's own label.
+ * The label of each disabled row, grayed and `aria-disabled`; other rows keep the list's label.
  */
 export function toRowLabel(
   model: PickModel,

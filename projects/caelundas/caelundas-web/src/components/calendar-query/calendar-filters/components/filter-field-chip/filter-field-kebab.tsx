@@ -12,9 +12,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/**
- * What the menu is named for, the rule it acts on, and what a press moves.
- */
+/** The menu's name, its rule, and what a press moves. */
 export interface FilterFieldKebabProperties {
   label: string;
   onPress: () => void;

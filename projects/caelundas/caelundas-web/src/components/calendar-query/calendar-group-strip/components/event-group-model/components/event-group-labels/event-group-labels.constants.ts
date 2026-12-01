@@ -1,9 +1,8 @@
-import { formatCalendarDay } from "../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
-import { WEEKDAY_LABELS } from "../../../calendar-filters/components/event-filter-model/event-filters.constants";
+import { formatCalendarDay } from "../../../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+import { WEEKDAY_LABELS } from "../../../../../calendar-filters/components/event-filter-model/event-filters.constants";
+import { DERIVED_GROUPS } from "../../event-groups.constants";
 
-import { DERIVED_GROUPS } from "./event-groups.constants";
-
-import type { DerivedPeriodId } from "./event-groups.types";
+import type { DerivedPeriodId } from "../../event-groups.types";
 
 const HOURS_PER_HALF_DAY = 12;
 

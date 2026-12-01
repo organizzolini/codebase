@@ -107,9 +107,7 @@ export const renderBarCard = (
 ): ReactNode =>
   createElement(TimelineBarCard, { occurrence: properties.occurrence });
 
-/**
- * Draws the right-click menu of a single event's bar; none for a count marker or a row title, which stand for no one event.
- */
+/** An event bar's context menu; none for count markers or titles. */
 export const renderBarMenu = (
   properties: GanttRenderEventProps<TimelineBar>,
 ): ReactNode => {

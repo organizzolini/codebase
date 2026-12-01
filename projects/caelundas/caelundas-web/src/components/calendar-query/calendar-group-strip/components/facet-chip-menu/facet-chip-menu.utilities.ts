@@ -8,7 +8,7 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
- * The menu of a chip that stands for one row: the whole list, its row picked, and the row newly picked handed on; clearing the row picked is none.
+ * The menu of a one-row chip: the whole list, its row picked, the newly picked row handed on.
  */
 export function createFacetMenu(
   items: readonly CascaderNode[],
@@ -42,7 +42,7 @@ export function createFacetMenu(
 }
 
 /**
- * The menu of a chip that stands for several tags: the whole list, its chip's tags ticked and a press on a box handed on as the tags then ticked.
+ * The menu of a several-tag chip: the whole list, its tags ticked, a box press handed on.
  */
 export function createTagsMenu(
   items: readonly CascaderNode[],

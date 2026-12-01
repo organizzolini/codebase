@@ -56,7 +56,7 @@ export function findRuleOperator(
 // 🌎 Public Functions
 
 /**
- * Switches a rule to another field, with that field's own operator and no values; a rule already on that field moves here with its own, so no field is filtered twice.
+ * Moves a rule to another field with that field's operator and no values; no field is filtered twice.
  */
 export function moveRuleField(
   query: EventFilterQuery,

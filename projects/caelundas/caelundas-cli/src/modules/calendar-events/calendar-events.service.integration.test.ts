@@ -830,7 +830,7 @@ describe("calendar events service integration", () => {
         isSelectable: true,
         isSortable: true,
       });
-      expect(aries).toMatchObject({ isFilterable: true, isGroupable: false });
+      expect(aries).toMatchObject({ isFilterable: true, isGroupable: true });
 
       await tags.update(sign.id, { isFilterable: true, isSortable: false });
       await service.upsert(

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { createEventGroupFields } from "./event-group-fields.utilities";
+import { createEventGroupFields } from "../../event-group-fields.utilities";
+
 import {
   listChildTags,
   listLeafIds,

@@ -13,9 +13,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/**
- * The events running through the month or a week, and how to group them.
- */
+/** The events through a month or week, and how to group them. */
 export interface CalendarMonthBandProperties {
   className?: string;
   /**
@@ -40,7 +38,7 @@ export interface CalendarMonthBandProperties {
 // 🧩 Component
 
 /**
- * A bar of the month's groups of the events running through every day of the span it is above, the month or a week, with the one button that sets the state every bar shares; none when none do.
+ * A bar of the groups of events running through every day of its span, with the shared state button.
  */
 export function CalendarMonthBand(
   properties: Readonly<CalendarMonthBandProperties>,

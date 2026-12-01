@@ -80,8 +80,7 @@ export function formatEventRange(
 }
 
 /**
- * Writes the day and time an event begins and ends in a zone, such as
- * "Mar 4, 2:03 AM – Mar 5, 7:40 AM"; the years join in when it crosses one or lasts a year.
+ * Writes an event's start and end in a zone, adding years when it crosses one.
  */
 export function formatEventSpan(
   start: Date,
@@ -95,9 +94,7 @@ export function formatEventSpan(
   return `${formatEventStamp(start, timeZone, withYear)} – ${formatEventStamp(end, timeZone, withYear)}`;
 }
 
-/**
- * Writes the day and time of one moment in a zone, such as "Mar 4, 2:03 AM"; "Mar 4, 2026, 2:03 AM" with the year.
- */
+/** Writes one moment's day and time in a zone, with the year on request. */
 export function formatEventStamp(
   date: Date,
   timeZone: string,

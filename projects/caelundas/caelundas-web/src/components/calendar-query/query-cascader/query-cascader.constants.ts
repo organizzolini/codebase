@@ -6,9 +6,7 @@ import type { CascaderLabels } from "@codebase/presentation";
 
 // ♟️ Constants
 
-/**
- * The end of a shared tag's row value that its path adds, which a tag's id does not hold.
- */
+/** The path tail a shared tag's row value adds to its id. */
 export const SHARED_TAIL = new RegExp(`${SHARED_SEPARATOR}.*`);
 
 /**
@@ -21,18 +19,12 @@ export const LABELS: Partial<CascaderLabels> = {
 
 export const NOTHING = (): void => {};
 
-/**
- * The box a facet menu's tree opens in: wide enough for a split button, a box, an icon and a name on one line, and never wider than the screen.
- */
+/** A facet tree's box: wide for its controls, within the screen. */
 export const FACET_POPOVER_CLASS_NAME =
   "w-[min(32rem,calc(100vw-2rem))] max-w-none p-0";
 
-/**
- * The most a facet menu's list grows to before it scrolls: most of the screen's height.
- */
+/** The tallest a facet menu's list grows before scrolling. */
 export const FACET_LIST_MAX_HEIGHT = "min(40rem, 75vh)";
 
-/**
- * Marks the label of a row that cannot be ticked, which the rows above it read to gray it out as the event menu's disabled rows are.
- */
+/** Marks a disabled row's label, so the rows above gray it out. */
 export const UNSELECTABLE_CLASS_NAME = "opacity-50";

@@ -13,9 +13,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/**
- * The event a right click asks about, and what it is drawn as.
- */
+/** The event a right click asks about, and how it is drawn. */
 export interface EventQueryMenuProperties {
   children?: ReactNode;
   className?: string;
@@ -29,7 +27,7 @@ export interface EventQueryMenuProperties {
 // 🧩 Component
 
 /**
- * Opens a menu on a right click of an event to group, sort or filter by its tags and timings. Inside another event menu, or with no query provided, it only holds its children, drawing no box.
+ * Opens a menu on right click to group, sort or filter by an event; nested or without a query, it only holds its children.
  */
 export function EventQueryMenu(
   properties: Readonly<EventQueryMenuProperties>,

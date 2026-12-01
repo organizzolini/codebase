@@ -3,21 +3,21 @@ import { Fragment, use } from "react";
 
 import { TableGroupsContext } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import {
+  getCollapseHandlers,
+  toGroupValue,
+} from "../../calendar-group-strip.utilities";
+import {
   isPickedRow,
   toRowValues,
   toTaggedIds,
-} from "../../calendar-group-strip-items.utilities";
-import { replaceGroupRun } from "../../calendar-group-strip-replace.utilities";
+} from "../calendar-group-strip-items/calendar-group-strip-items.utilities";
+import { replaceGroupRun } from "../calendar-group-strip-replace/calendar-group-strip-replace.utilities";
 import {
   flattenGroupRuns,
   iconGroupRun,
   labelGroupRun,
   pathGroupRun,
-} from "../../calendar-group-strip-runs.utilities";
-import {
-  getCollapseHandlers,
-  toGroupValue,
-} from "../../calendar-group-strip.utilities";
+} from "../calendar-group-strip-runs/calendar-group-strip-runs.utilities";
 import { moveListItem } from "../chip-menu/chip-menu.utilities";
 import {
   ALL_TAGS_FIELD,

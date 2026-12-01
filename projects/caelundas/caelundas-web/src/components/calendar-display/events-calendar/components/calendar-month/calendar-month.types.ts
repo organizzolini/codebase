@@ -21,9 +21,7 @@ export interface MonthGrid {
   weeks: string[][];
 }
 
-/**
- * The month's events by day, those running through a whole week by the week's Sunday, and those running through all of the month.
- */
+/** The month's events by day, whole week and whole month. */
 export interface MonthIndex {
   allMonth: CalendarEventRecord[];
   byDay: Map<string, CalendarEventRecord[]>;

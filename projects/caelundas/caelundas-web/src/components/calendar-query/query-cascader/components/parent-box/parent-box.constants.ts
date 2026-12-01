@@ -1,14 +1,10 @@
 // ♟️ Constants
 
-/**
- * The box at rest: the size, border and shape of the list's own checkboxes.
- */
+/** The box at rest, sized like the list's checkboxes. */
 export const BOX_CLASS_NAME =
   "border-input focus-visible:ring-ring flex size-4 shrink-0 items-center justify-center border transition-colors outline-none focus-visible:ring-2";
 
-/**
- * What a ticked box adds: the solid fill of a picked row, held under the pointer.
- */
+/** What a ticked box adds: the solid fill of a picked row. */
 export const BOX_ON_CLASS_NAME =
   "bg-primary border-primary text-primary-foreground hover:bg-primary";
 
@@ -17,9 +13,7 @@ export const BOX_ON_CLASS_NAME =
  */
 export const BOX_EMPTY_CLASS_NAME = "bg-transparent hover:bg-transparent";
 
-/**
- * What a box that cannot be pressed adds, the same gray as a row that cannot be picked.
- */
+/** What a disabled box adds: a disabled row's gray. */
 export const BOX_DISABLED_CLASS_NAME = "cursor-default opacity-50";
 
 /**

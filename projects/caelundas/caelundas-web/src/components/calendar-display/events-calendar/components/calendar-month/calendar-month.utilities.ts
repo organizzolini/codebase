@@ -10,9 +10,7 @@ import type { MonthGrid, MonthIndex } from "./calendar-month.types";
 
 // 🌎 Public Functions
 
-/**
- * The first date of a weekday within the month, Sunday being 0: the first day itself when it is that weekday, else the next that is.
- */
+/** The first date of a weekday in the month, Sunday being 0. */
 export function getFirstWeekdayDate(firstDay: string, weekday: number): string {
   const first = new Date(`${firstDay}T12:00:00.000Z`).getUTCDay();
 
@@ -50,7 +48,7 @@ export function getMonthGrid(anchor: Date): MonthGrid {
 }
 
 /**
- * Files each event under the grid days it runs through, setting apart those that run through the whole month, and those that run through a whole week, which that week's bar lists in place of its days.
+ * Files each event under the days it runs through, setting apart whole-month and whole-week events.
  */
 export function indexMonthEvents(
   events: readonly CalendarEventRecord[],
@@ -113,7 +111,7 @@ function clampDays(
 }
 
 /**
- * Files an event week by week: under the week alone when it runs through all of it, else under each of the week's days it runs through.
+ * Files an event week by week: under the week when it fills it, else under its days.
  */
 function fileByWeek(
   index: Pick<MonthIndex, "byDay" | "byWeek">,

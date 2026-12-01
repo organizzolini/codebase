@@ -18,9 +18,7 @@ export interface LaneState<T extends Span> {
   laneEnds: number[];
 }
 
-/**
- * Where a span sits in its block: minutes from the block's first start, its height in minutes, and its lane among the lanes beside it.
- */
+/** A span's place in its block: start offset, height and lane. */
 export interface PlacedSpan<T extends Span> {
   /**
    * Minutes tall, never less than the least it was laid out with.
@@ -38,17 +36,13 @@ export interface PlacedSpan<T extends Span> {
   top: number;
 }
 
-/**
- * What is laid out in time: anything with a start and an end.
- */
+/** Anything laid out in time, with a start and an end. */
 export interface Span {
   end: Date;
   start: Date;
 }
 
-/**
- * The spans of a block laid out, and the minutes they need in all.
- */
+/** A block's laid-out spans and the minutes they need. */
 export interface SpanLayout<T extends Span> {
   minutes: number;
   placed: PlacedSpan<T>[];

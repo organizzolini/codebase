@@ -27,9 +27,7 @@ import type { ReactElement, ReactNode } from "react";
 
 // 🔖 Type
 
-/**
- * A submenu's name and icon, and the choices to list under Tags and Timings.
- */
+/** A submenu's name, icon, and the Tags and Timings choices. */
 export interface EventQuerySubmenuProperties {
   className?: string;
   icon: ReactNode;

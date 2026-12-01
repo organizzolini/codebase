@@ -38,7 +38,7 @@ export function getAllDayRecords(
 }
 
 /**
- * How many chips of a row fit its width: all when they do or it has no width yet, else as many as leave room for the "+N" button after them.
+ * How many chips fit the row's width: all, or as many as leave room for "+N".
  */
 export function getFittingCount(
   widths: readonly number[],

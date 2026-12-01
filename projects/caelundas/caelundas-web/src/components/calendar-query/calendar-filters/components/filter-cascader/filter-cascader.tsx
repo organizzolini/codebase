@@ -1,7 +1,7 @@
 import { CalendarDays } from "lucide-react";
 import { useMemo } from "react";
 
-import { toTaggedIds } from "../../../calendar-group-strip/calendar-group-strip-items.utilities";
+import { toTaggedIds } from "../../../calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
 import { QueryCascader } from "../../../query-cascader/query-cascader";
 import { keepHiddenValues } from "../../../query-cascader/query-cascader.utilities";
 

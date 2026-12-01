@@ -6,9 +6,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/**
- * A weekday's name over its column, the month's first day, and the day opener.
- */
+/** A weekday's name, the month's first day, and the day opener. */
 export interface CalendarMonthWeekdayProperties {
   className?: string;
   /**
@@ -29,7 +27,7 @@ export interface CalendarMonthWeekdayProperties {
 // 🧩 Component
 
 /**
- * Renders a weekday's name over its column: a click opens the week of the month's first day, a right click offers that week or the first day in the month that is this weekday.
+ * A weekday's name over its column: a click opens the first week, a right click offers more.
  */
 export function CalendarMonthWeekday(
   properties: Readonly<CalendarMonthWeekdayProperties>,

@@ -19,9 +19,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/**
- * A rule's field name, the fields to pick instead, and how to write the pick back.
- */
+/** A rule's field name, the fields to pick instead, and the write-back. */
 export interface FilterFieldNameProperties {
   display: Readonly<{ pathLabel: ReactNode; pathText: string }>;
   field: EventFilterField;
@@ -37,7 +35,7 @@ export interface FilterFieldNameProperties {
 // 🧩 Component
 
 /**
- * Renders a rule's field name as a button opening the list of fields; the required date range's name is plain, as no other rule can take its field.
+ * Renders a rule's field name as a button listing fields; the date range's name is plain.
  */
 export function FilterFieldName(
   properties: Readonly<FilterFieldNameProperties>,

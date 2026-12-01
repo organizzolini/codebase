@@ -5,8 +5,8 @@ import {
   resolveMetrics,
 } from "../../calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
-import { isOfferedRow } from "../calendar-group-strip/calendar-group-strip-items.utilities";
 import { createGroupItems } from "../calendar-group-strip/calendar-group-strip.utilities";
+import { isOfferedRow } from "../calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
 import { moveListItem } from "../calendar-group-strip/components/chip-menu/chip-menu.utilities";
 import {
   getSelectedColumnIds,
@@ -357,7 +357,7 @@ export function pathSort(
 }
 
 /**
- * The sorts after the sort at an index is replaced by the one a picked value names: it keeps the place and direction, and any other sort of the same value is removed.
+ * The sorts after the one at an index is replaced by a picked value, keeping its place and direction.
  */
 export function replaceSortAt(
   sorts: readonly GroupSort[],

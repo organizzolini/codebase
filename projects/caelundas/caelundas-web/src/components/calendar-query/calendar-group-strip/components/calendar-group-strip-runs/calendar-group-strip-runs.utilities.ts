@@ -1,16 +1,16 @@
-import { hasGroupRows } from "./calendar-group-strip.utilities";
-import { DEFAULT_GROUP_LABEL } from "./components/event-group-model/event-group-fields.constants";
-import { summarizeTags } from "./components/event-group-model/event-group-tags.utilities";
-import { listPickedGroups } from "./components/picked-group-chips/picked-group-chips.utilities";
+import { hasGroupRows } from "../../calendar-group-strip.utilities";
+import { summarizeTags } from "../event-group-model/components/event-group-tags/event-group-tags.utilities";
+import { DEFAULT_GROUP_LABEL } from "../event-group-model/event-group-fields.constants";
+import { listPickedGroups } from "../picked-group-chips/picked-group-chips.utilities";
 
-import type { TableGroupsState } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
-import type { GroupRun } from "./calendar-group-strip.types";
+import type { TableGroupsState } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
+import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { GroupRun } from "../../calendar-group-strip.types";
 import type {
   EventGroupField,
   EventGroupLevel,
   GroupNodeOption,
-} from "./components/event-group-model/event-groups.types";
+} from "../event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🌎 Public Functions
@@ -30,7 +30,7 @@ export function flattenGroupRuns(runs: readonly GroupRun[]): EventGroupLevel[] {
 }
 
 /**
- * The symbol that leads a run's chip: that of the tags it picks, else of the first tag it groups by the children of, else its field's.
+ * The symbol leading a run's chip: of its picked tags, else its split parent's, else its field's.
  */
 export function iconGroupRun(
   run: GroupRun,
@@ -47,7 +47,7 @@ export function iconGroupRun(
 }
 
 /**
- * The name a run's chip shows: for picked tags, the one's own name or the count and plural of the tag above them all; with the tags it groups by the children of, their own names; else its field's label.
+ * The name a run's chip shows: its tags' name or count and plural, its parents' names, else its field's label.
  */
 export function labelGroupRun(
   run: GroupRun,
@@ -96,7 +96,7 @@ export function listGroupChipNames(
 }
 
 /**
- * The whole name of a run, for its tooltip and menu: its field's label, then the names of every tag it picks or groups by the children of.
+ * A run's whole name for its tooltip: its field's label, then each tag or parent it groups by.
  */
 export function pathGroupRun(
   run: GroupRun,

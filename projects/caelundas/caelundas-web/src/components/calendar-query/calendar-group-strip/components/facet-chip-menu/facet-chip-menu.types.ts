@@ -2,7 +2,7 @@
 
 import type { CascaderNode } from "@codebase/presentation";
 
-/** The whole list a chip's menu opens, with the rows its chip stands for ticked. */
+/** The list a chip's menu opens, its chip's rows ticked. */
 export interface FacetMenu {
   /**
    * The values of the branches open at first, as the strip's own list opens them.

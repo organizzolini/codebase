@@ -3,9 +3,7 @@ import type {
   EventQueryTag,
 } from "../../event-query-menu.types";
 
-/**
- * What an action says of a tag row: whether it takes the tag, and the state and effect of the row.
- */
+/** An action's view of a tag row: takes it, state, effect. */
 export interface EventQueryTagRule {
   describe: (
     tag: Readonly<EventQueryTag>,

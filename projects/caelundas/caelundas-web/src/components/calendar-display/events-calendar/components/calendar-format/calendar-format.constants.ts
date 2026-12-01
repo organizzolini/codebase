@@ -4,9 +4,7 @@ export const MINUTES_PER_HOUR = 60;
 
 export const MINUTES_PER_DAY = 1440;
 
-/**
- * Minutes in a 365-day year, the span from which a range names its years.
- */
+/** Minutes in a 365-day year; a longer range names its years. */
 export const MINUTES_PER_YEAR = 525_600;
 
 /**

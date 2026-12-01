@@ -22,9 +22,7 @@ function createValue(
   return { count: 1, depth, id, name, path };
 }
 
-/**
- * Two tag roots, Body with two planets and Aspect with a chain down to Conjunct.
- */
+/** Two tag roots: Body with two planets, Aspect down to Conjunct. */
 export const QUERY_FACETS: readonly EventFacet[] = [
   {
     id: "root-body",
@@ -45,9 +43,7 @@ export const QUERY_FACETS: readonly EventFacet[] = [
   },
 ];
 
-/**
- * An event of Mars and a conjunction, on a Wednesday at 15:20 in New York, ending two days on.
- */
+/** A Mars conjunction, Wednesday 15:20 New York, ending two days on. */
 export const QUERY_EVENT: CalendarEventRecord = {
   color: null,
   durationMinutes: 2880,

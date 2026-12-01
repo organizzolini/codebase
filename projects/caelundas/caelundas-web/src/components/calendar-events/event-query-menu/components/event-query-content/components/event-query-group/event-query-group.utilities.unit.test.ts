@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   createQueryValue,
   QUERY_EVENT,
-} from "../../../../../../testing/calendar/calendar-event-query";
+} from "../../../../../../../../testing/calendar/calendar-event-query";
 
 import { buildGroupSections } from "./event-query-group.utilities";
 

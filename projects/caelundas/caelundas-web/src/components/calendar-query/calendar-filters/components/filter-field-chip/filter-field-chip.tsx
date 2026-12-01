@@ -28,9 +28,7 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/**
- * A rule, the fields that can be picked in place of its own, and how to write an edit back.
- */
+/** A rule, alternative fields, and how to write an edit back. */
 export interface FilterFieldChipProperties {
   /**
    * Every field, which names a rule's own.

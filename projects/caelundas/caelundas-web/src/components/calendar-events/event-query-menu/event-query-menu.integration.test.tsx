@@ -29,7 +29,7 @@ async function findPills(name: string): Promise<HTMLElement[]> {
 }
 
 /**
- * Right clicks the box an event's menu hangs on, as a browser does for a click on the event's surface away from its chip. The box must fill the surface, as a click on a part of the surface outside it opens nothing.
+ * Right clicks an event's menu box as a browser does; the box must fill the surface.
  */
 function rightClick(surface: Element | undefined): void {
   const trigger = surface?.querySelector("[data-testid=event-query-trigger]");

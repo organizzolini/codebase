@@ -29,11 +29,11 @@ export interface QueryCascaderProperties {
    */
   actions?: readonly CascaderActionItem[];
   /**
-   * Whether every branch above rows that can be picked has a box that picks or clears them all, ticked, partly or empty, and is never a pick itself; only when several can be picked.
+   * Whether branches above rows that can be picked get a box that picks all, ticked, partly or empty; with several picks.
    */
   branchBoxes?: boolean;
   /**
-   * Whether a branch's box is its own tag, with a split button left of it that picks or clears every leaf beneath it apart from the box; only with `branchBoxes`.
+   * Whether a branch box is its own tag, with a split button for its leaves; needs `branchBoxes`.
    */
   branchSplit?: boolean;
   /**
@@ -68,7 +68,7 @@ export interface QueryCascaderProperties {
    */
   panels?: Readonly<Record<string, ReactNode>>;
   /**
-   * Whether every parent has a box at its head and a press anywhere else on it opens or closes it, never picks it: a parent that is a pick of its own has a box that picks it, any other a grayed box that only shows what is picked beneath it; only when several can be picked.
+   * Whether parents get a box that picks or shows beneath; a press elsewhere only opens; with several picks.
    */
   parentBoxes?: boolean;
   placeholder: string;

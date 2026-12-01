@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import {
   keepPress,
   swallowPress,
-} from "../branch-split-button/branch-split-button.utilities";
+} from "../../../branch-split-button/branch-split-button.utilities";
 
 import {
   keepKey,
@@ -41,7 +41,7 @@ export interface ParentBoxProperties {
 // 🧩 Component
 
 /**
- * Renders the box at the head of a parent row: its own pick alone, empty and grayed when it is no pick; a press on it never opens or closes the row.
+ * Renders the box at a parent row's head: its own pick, grayed when none; pressing never opens the row.
  */
 export function ParentBox(
   properties: Readonly<ParentBoxProperties>,

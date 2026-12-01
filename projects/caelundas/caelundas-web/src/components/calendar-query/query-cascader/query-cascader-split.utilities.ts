@@ -30,7 +30,7 @@ export function countPicked(
 }
 
 /**
- * How a list of several picks reads and settles them when a branch's box is the branch's own tag: only a row that can be picked offers a box, a press ticks or clears only that row, and a branch is never ticked by the picks beneath it. A branch that cannot be picked has no box and only opens.
+ * How a multi-pick list settles picks when a branch box is its own tag: a press ticks only that row; disabled branches only open.
  */
 export function createTagPickModel(
   context: Readonly<{
@@ -59,7 +59,7 @@ export function isSplitFull(
 }
 
 /**
- * Each branch with the rows that can be picked and hold none beneath them, its leaves; a tag that sits beneath it more than once is one leaf.
+ * Each branch's leaves: rows that can be picked with none beneath, a repeated tag counted once.
  */
 export function listBranchLeaves(
   items: readonly CascaderNode[],
@@ -85,7 +85,7 @@ export function listBranchLeaves(
 }
 
 /**
- * The picks after a branch's split button: its leaves all picked, or all cleared when they already were; the branch's own pick is left as it is.
+ * The picks after a split button: all leaves picked, or cleared when already so; the branch's own pick stays.
  */
 export function toggleSplit(
   leaves: readonly string[],

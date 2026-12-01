@@ -5,7 +5,7 @@ import type { KeyboardEvent } from "react";
 // 🔏 Private Functions
 
 /**
- * Left on an open row of a tree closes that row; on any other row it closes the row's parent and moves to it; a closed top-level row is left to the list. Handled in the capture phase, so the list's own handler does not also run.
+ * Left closes an open row, else moves to and closes its parent; a closed top-level row is left alone. Captured first.
  */
 export function closeParentOnLeft(
   event: KeyboardEvent<HTMLDivElement>,
@@ -57,7 +57,7 @@ export function closeParentOnLeft(
 }
 
 /**
- * How a list of several picks reads and settles them. With branch boxes, a branch above rows that can be picked has one that picks or clears them all and shows ticked, partly or empty by how many are picked; the branch's own value is never a pick, and one picked is read as all its rows.
+ * How a multi-pick list settles picks: branch boxes pick or clear their rows and show their state; a pick reads as all its rows.
  */
 export function createPickModel(
   items: readonly CascaderNode[],
@@ -173,7 +173,7 @@ export function findFullBranches(
 }
 
 /**
- * What Left does on the row at a position of the tree as drawn: the row itself to close when it is open, else its parent and how many rows up that is; none for a closed top-level row.
+ * What Left does on a row: close it when open, else its parent and the rows up; none at the top.
  */
 export function findLeftTarget(
   items: readonly CascaderNode[],
@@ -251,7 +251,7 @@ export function listPostOrder(items: readonly CascaderNode[]): CascaderNode[] {
 }
 
 /**
- * The expansion props: a tree's are always controlled by its owner's state, so Left can close a branch; other modes pass on what is given.
+ * The expansion props: always controlled by the owner's state so Left can close a branch.
  */
 export function resolveExpansion(
   mode: "columns" | "drill" | "tree",
@@ -422,7 +422,7 @@ function listBranchTargets(
 }
 
 /**
- * The rows of the tree as drawn, each with its parent and whether it holds rows beneath it; only the rows of open branches are drawn.
+ * The tree's drawn rows, each with its parent and whether rows lie beneath; open branches only.
  */
 function listDrawnRows(
   items: readonly CascaderNode[],

@@ -17,7 +17,7 @@ import type { CSSProperties } from "react";
 // 🌎 Public Functions
 
 /**
- * The classes of a card: closed, a pill; open, a box that is the width of its row, or inside another card flows inline and wraps with the rest.
+ * A card's classes: a pill when closed; open, a row-wide box, or inline inside another card.
  */
 export function getCardClassName(isOpen: boolean, nested: boolean): string {
   if (!isOpen) {

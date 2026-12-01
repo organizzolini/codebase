@@ -33,7 +33,7 @@ export interface CalendarGroupBlockProperties {
 // 🧩 Component
 
 /**
- * Draws a block of one group's events that run together: its chip, and open, a card for each event with its times or each subgroup.
+ * Draws a group's events that run together: its chip and, open, a card per event or subgroup.
  */
 export function CalendarGroupBlock(
   properties: Readonly<CalendarGroupBlockProperties>,

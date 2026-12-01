@@ -1,14 +1,14 @@
 import { createElement } from "react";
 
-import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
+import { TagLead } from "../../../../../../calendar-events/tag-lead/tag-lead";
 
-import type { EventFacetValue } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupField, TagSummary } from "./event-groups.types";
+import type { EventFacetValue } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGroupField, TagSummary } from "../../event-groups.types";
 
 // 🌎 Public Functions
 
 /**
- * The ids of the tags directly beneath a tag, or beneath the root when none is given, which a level of that parent groups by.
+ * The ids of the tags directly beneath a tag, or beneath the root when none is given.
  */
 export function listChildTags(
   field: Pick<EventGroupField, "values">,
@@ -63,7 +63,7 @@ export function pluralize(word: string): string {
 }
 
 /**
- * What a chip says of a level's tags: one tag by its own name, several by the count and the plural of the nearest tag above all of them, found through each tag's shortest path, or the root's own name when none is; the names, in tree order, for its tooltip.
+ * What a chip says of a level's tags: one name, or a count and the nearest shared parent's plural; names for its tooltip.
  */
 export function summarizeTags(
   field: Pick<EventGroupField, "icon" | "label" | "nodes" | "values">,
@@ -135,7 +135,7 @@ function findCommonPath(rows: readonly EventFacetValue[]): string[] {
 }
 
 /**
- * What a chip says of several tags: the parents picked by name, then the leaves picked, one by its name or several by their count and the plural of the nearest tag above them, counting leaves only.
+ * What a chip says of several tags: parents by name, then leaves by name or count and plural.
  */
 function labelRows(
   field: Pick<EventGroupField, "label" | "values">,
@@ -169,7 +169,7 @@ function labelRows(
 }
 
 /**
- * The depths and path prefixes of the rows a parent's children sit beneath, the root's being none; a tag under several parents has a row each.
+ * The depths and path prefixes of a parent's child rows; a tag under several parents has a row each.
  */
 function listParentRows(
   values: readonly EventFacetValue[],

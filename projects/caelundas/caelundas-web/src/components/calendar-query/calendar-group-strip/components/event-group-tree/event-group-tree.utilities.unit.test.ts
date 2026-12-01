@@ -5,11 +5,11 @@ import {
   findEvents,
   findFacets,
 } from "../../../../calendar-display/events-calendar/components/events-api/events-api.utilities";
+import { formatDerivedKey } from "../event-group-model/components/event-group-labels/event-group-labels.utilities";
 import {
   createEventGroupFields,
   getDefaultGrouping,
 } from "../event-group-model/event-group-fields.utilities";
-import { formatDerivedKey } from "../event-group-model/event-group-labels.utilities";
 
 import { createTagRanks } from "./event-group-sort.utilities";
 import {

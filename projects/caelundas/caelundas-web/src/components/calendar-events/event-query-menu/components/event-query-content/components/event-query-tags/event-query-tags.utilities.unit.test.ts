@@ -3,19 +3,19 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createQueryValue,
   QUERY_EVENT,
-} from "../../../../../../testing/calendar/calendar-event-query";
-import { createEventGroupFields } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+} from "../../../../../../../../testing/calendar/calendar-event-query";
+import { createEventGroupFields } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { buildFilterSections } from "../event-query-filter/event-query-filter.utilities";
+import { buildGroupSections } from "../event-query-group/event-query-group.utilities";
+import { buildSortSections } from "../event-query-sort/event-query-sort.utilities";
 
-import { buildFilterSections } from "./event-query-filter.utilities";
-import { buildGroupSections } from "./event-query-group.utilities";
-import { buildSortSections } from "./event-query-sort.utilities";
 import { buildTagItems } from "./event-query-tags.utilities";
 
 import type {
   CalendarEventRecord,
   EventFacet,
   EventFacetValue,
-} from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 
 const value = (
   id: string,

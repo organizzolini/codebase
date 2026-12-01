@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { replaceGroupRun } from "./calendar-group-strip-replace.utilities";
-import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
-import { createEventGroupFields } from "./components/event-group-model/event-group-fields.utilities";
+import { ALL_TAGS_FIELD } from "../event-group-model/event-group-fields.constants";
+import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
-import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
+import { replaceGroupRun } from "./calendar-group-strip-replace.utilities";
+
+import type { EventGroupLevel } from "../event-group-model/event-groups.types";
 
 const FIELDS = createEventGroupFields([
   {

@@ -69,7 +69,7 @@ export function getSpanStyle<T extends Span>(
 }
 
 /**
- * Lays spans out as a time grid does: each at its start and as tall as it runs, never under the least, side by side in lanes where they overlap.
+ * Lays spans out as a time grid: at their start and length, in lanes where they overlap.
  */
 export function placeSpans<T extends Span>(
   items: readonly T[],

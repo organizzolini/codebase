@@ -35,7 +35,7 @@ export interface CalendarAllDayIconsProperties {
 // 🧩 Component
 
 /**
- * Draws a day's groups as icon and count chips in one row, as many as fit, then a "+N" button listing the rest in a popover; a chip pressed opens its group as a card beneath, the row staying as it is.
+ * Draws a day's groups as icon chips that fit, plus a "+N" popover for the rest.
  */
 export function CalendarAllDayIcons(
   properties: Readonly<CalendarAllDayIconsProperties>,

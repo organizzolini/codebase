@@ -1,4 +1,4 @@
 // 🏷️ Types
 
-/** How much of what lies beneath a parent is picked: none, some or all of it. */
+/** How much beneath a parent is picked: none, some or all. */
 export type SplitLevel = "all" | "none" | "some";

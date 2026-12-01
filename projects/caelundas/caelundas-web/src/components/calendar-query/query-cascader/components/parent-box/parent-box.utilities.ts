@@ -11,7 +11,7 @@ import type { KeyboardEvent } from "react";
 // 🌎 Public Functions
 
 /**
- * Keeps Enter and Space on the box, so the list's own handler does not also pick or open the row; the press itself still happens.
+ * Keeps Enter and Space on the box, so the list's handler does not also act.
  */
 export function keepKey(event: KeyboardEvent): void {
   if (event.key === "Enter" || event.key === " ") {

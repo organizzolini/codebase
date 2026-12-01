@@ -1,24 +1,24 @@
 import {
-  toRowValues,
-  toTaggedIds,
-  toTagId,
-} from "./calendar-group-strip-items.utilities";
-import {
   levelKey,
   toGroupingChange,
   toGroupValue,
   wantLevels,
-} from "./calendar-group-strip.utilities";
-import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
+} from "../../calendar-group-strip.utilities";
+import {
+  toRowValues,
+  toTaggedIds,
+  toTagId,
+} from "../calendar-group-strip-items/calendar-group-strip-items.utilities";
+import { ALL_TAGS_FIELD } from "../event-group-model/event-group-fields.constants";
 import {
   getRootGrouping,
   resolveEventGrouping,
-} from "./components/event-group-model/event-group-fields.utilities";
+} from "../event-group-model/event-group-fields.utilities";
 
 import type {
   EventGroupField,
   EventGroupLevel,
-} from "./components/event-group-model/event-groups.types";
+} from "../event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🔏 Private Functions
@@ -81,7 +81,7 @@ export function createGroupHandlers(
 }
 
 /**
- * The grouping after a chip's tags are replaced by those ticked: they take the chip's place, one level a tag root, and the tags another level held of a root now picked here are brought in, so a root keeps one level; the Tags row means the default, none, and nothing ticked removes the chip.
+ * The grouping after a chip's tags are replaced by those ticked: a root keeps one level; the Tags row means none.
  */
 export function replaceGroupRun(
   ticked: readonly string[],
@@ -121,7 +121,7 @@ export function replaceGroupRun(
 }
 
 /**
- * The levels with the chip's taken out and the replacements in the first one's place, or last when it has none; another level of a replacement's tag root holding tags joins it, and its twin goes from the rest.
+ * The levels with the chip's removed and its replacements spliced in; a root's other levels join, its twin goes.
  */
 function spliceRun(
   grouping: readonly EventGroupLevel[],

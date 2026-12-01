@@ -1,12 +1,12 @@
 import { flattenFilterRules } from "@codebase/presentation";
 
 import { SIGN_ROOT_NAME } from "../../../../calendar-events/event-query-menu/event-query-menu.constants";
+import { SHARED_SEPARATOR } from "../../../calendar-group-strip/calendar-group-strip.constants";
+import { createTagParent } from "../../../calendar-group-strip/calendar-group-strip.utilities";
 import {
   isOfferedRow,
   nestZodiacNodes,
-} from "../../../calendar-group-strip/calendar-group-strip-items.utilities";
-import { SHARED_SEPARATOR } from "../../../calendar-group-strip/calendar-group-strip.constants";
-import { createTagParent } from "../../../calendar-group-strip/calendar-group-strip.utilities";
+} from "../../../calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
 import {
   TAG_ALSO_UNDER,
   TAG_FOLDER,

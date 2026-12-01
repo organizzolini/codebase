@@ -6,8 +6,8 @@ import {
   toCountText,
   toSplitLevel,
 } from "../branch-split-button/branch-split-button.utilities";
-import { ParentBox } from "../parent-box/parent-box";
 
+import { ParentBox } from "./components/parent-box/parent-box";
 import { countPicked, toggleSplit } from "./query-cascader-split.utilities";
 
 import type { ParentContext } from "./query-cascader.types";
@@ -17,7 +17,7 @@ import type { ReactNode } from "react";
 // 🌎 Public Functions
 
 /**
- * What a parent's box shows: ticked when the parent is a pick and is picked itself, else empty; what lies beneath is the split button's and the count's to show.
+ * A parent's box state: ticked when the parent is itself picked, else empty; leaves show on the split button and count.
  */
 export function toBoxState(
   node: CascaderNode,
@@ -29,7 +29,7 @@ export function toBoxState(
 }
 
 /**
- * The chip at the right of a parent that counts the leaves picked beneath it over all of them; none while no leaf is picked.
+ * The chip right of a parent counting leaves picked over all; none when none are.
  */
 export function toCountBadge(picked: number, total: number): ReactNode {
   const text = toCountText(picked, total);
@@ -69,7 +69,7 @@ export function toggleParentBox(
 }
 
 /**
- * The rows with a box at the head of every parent, and its split button when asked: the box shows what lies beneath, and presses pick the parent, never open it.
+ * The rows with a box at every parent's head, and a split button when asked; presses pick the parent.
  */
 export function toParentItems(
   items: readonly CascaderNode[],

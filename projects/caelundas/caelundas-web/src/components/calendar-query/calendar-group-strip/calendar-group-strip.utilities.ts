@@ -6,23 +6,23 @@ import { listOfferedValues } from "../calendar-filters/components/event-filter-m
 import { TagIcon } from "../tag-icon/tag-icon";
 
 import {
+  COLOR_HINT,
+  GROUP_MENU,
+  TAG_PARENT,
+} from "./calendar-group-strip.constants";
+import {
   describeTagItems,
   dropListedRows,
   nestTagItems,
   pickCandidates,
   toFieldItem,
   toTagItemRows,
-} from "./calendar-group-strip-items.utilities";
-import {
-  COLOR_HINT,
-  GROUP_MENU,
-  TAG_PARENT,
-} from "./calendar-group-strip.constants";
+} from "./components/calendar-group-strip-items/calendar-group-strip-items.utilities";
+import { listChildTags } from "./components/event-group-model/components/event-group-tags/event-group-tags.utilities";
 import {
   getRootGrouping,
   resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
-import { listChildTags } from "./components/event-group-model/event-group-tags.utilities";
 import {
   DERIVED_EDGES,
   TEMPORALITY_ROOT,
@@ -235,7 +235,9 @@ export function toGroupingChange(
     : levels;
 }
 
-/** The values ticked for a grouping: each tag a level picks, and the tags beneath the parent or root a level of the older kind splits, which is what it groups by; none for the default. */
+/**
+ * The values ticked for a grouping: each picked tag, or the tags beneath a split parent; none for the default.
+ */
 export function toGroupValue(
   grouping: readonly EventGroupLevel[],
   fields: readonly EventGroupField[],

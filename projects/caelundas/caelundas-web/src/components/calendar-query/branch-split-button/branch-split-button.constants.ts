@@ -6,9 +6,7 @@
 export const BUTTON_CLASS_NAME =
   "text-muted-foreground flex size-5 shrink-0 items-center justify-center rounded-sm disabled:opacity-50";
 
-/**
- * What the button adds by how much beneath is picked: a hover tint for none, a half-filled tint for some, a solid fill for all.
- */
+/** What the button adds by how much is picked beneath. */
 export const BUTTON_LEVEL_CLASS_NAMES = {
   all: "bg-primary text-primary-foreground",
   none: "hover:bg-accent",
@@ -16,7 +14,7 @@ export const BUTTON_LEVEL_CLASS_NAMES = {
 } as const;
 
 /**
- * The chip right of a parent that counts the leaves picked beneath it: small, muted, compact, never wider than its digits.
+ * The small, muted, compact chip counting the leaves picked beneath a parent.
  */
 export const COUNT_BADGE_CLASS_NAME =
   "bg-muted text-muted-foreground ms-2 shrink-0 rounded-sm px-1 text-[0.6875rem] leading-4 whitespace-nowrap tabular-nums";

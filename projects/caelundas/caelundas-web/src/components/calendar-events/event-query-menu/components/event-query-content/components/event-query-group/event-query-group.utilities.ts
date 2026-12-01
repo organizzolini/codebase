@@ -1,34 +1,33 @@
 import { createElement } from "react";
 
-import { toSplitLevel } from "../../../../calendar-query/branch-split-button/branch-split-button.utilities";
+import { toSplitLevel } from "../../../../../../calendar-query/branch-split-button/branch-split-button.utilities";
 import {
   toGroupingChange,
   toGroupValue,
-} from "../../../../calendar-query/calendar-group-strip/calendar-group-strip.utilities";
-import { getRootGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { listLeafIds } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-tags.utilities";
+} from "../../../../../../calendar-query/calendar-group-strip/calendar-group-strip.utilities";
+import { listLeafIds } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-tags/event-group-tags.utilities";
+import { getRootGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
-} from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
-import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
-import { formatPeriodValue } from "../../event-query-menu.utilities";
+} from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
+import { TagIcon } from "../../../../../../calendar-query/tag-icon/tag-icon";
+import { formatPeriodValue } from "../../../../event-query-menu.utilities";
+import { buildTagItems } from "../event-query-tags/event-query-tags.utilities";
 
-import { buildTagItems } from "./event-query-tags.utilities";
-
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupLevel } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGroupLevel } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type {
   EventQueryItem,
   EventQuerySections,
   EventQueryTag,
   EventQueryValue,
-} from "../../event-query-menu.types";
+} from "../../../../event-query-menu.types";
 
 // 🌎 Public Functions
 
 /**
- * The Group by choices of an event: each tag it has and each period of its start and end; one appends its level, or moves it to the end.
+ * The Group by choices of an event: its tags and periods, each appending or moving a level.
  */
 export function buildGroupSections(
   event: Readonly<CalendarEventRecord>,
@@ -96,7 +95,7 @@ export function isTagGroupable(tag: Readonly<EventQueryTag>): boolean {
 }
 
 /**
- * A parent tag's split button: every leaf beneath it picked, or cleared when they all are, apart from the tag's own pick; none for a tag with no tags beneath it.
+ * A parent tag's split button: every leaf picked, or cleared when all are; none without leaves.
  */
 export function splitTag(
   tag: Readonly<EventQueryTag>,

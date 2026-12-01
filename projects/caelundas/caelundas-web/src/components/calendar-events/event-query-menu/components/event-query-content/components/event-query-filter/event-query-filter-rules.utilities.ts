@@ -2,8 +2,8 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { EventQueryPick } from "../../event-query-menu.types";
+} from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+import type { EventQueryPick } from "../../../../event-query-menu.types";
 
 // 🔏 Private Functions
 
@@ -28,9 +28,7 @@ export function isPickOn(
     : held.join("|") === wanted.join("|");
 }
 
-/**
- * The filter the menu's rules sit in: one that ANDs them, so a rule narrows the events; an OR of several wraps whole in an AND.
- */
+/** The menu's rules ANDed in one filter, an OR of several wrapped whole. */
 export function scopeFilter(
   filter: Readonly<EventFilterQuery>,
 ): EventFilterQuery {
@@ -45,7 +43,7 @@ export function scopeFilter(
 }
 
 /**
- * The filter with the pick added, or removed when it is already on: a value joins the field's rule, which goes once it holds none; a single value replaces the rule's.
+ * The filter with a pick added, or removed when on: values join the field's rule.
  */
 export function togglePick(
   query: Readonly<EventFilterQuery>,

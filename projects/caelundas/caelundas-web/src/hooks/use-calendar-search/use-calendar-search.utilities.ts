@@ -1,4 +1,4 @@
-import { scopeFilter } from "../../components/calendar-events/event-query-menu/components/event-query-content/event-query-filter-rules.utilities";
+import { scopeFilter } from "../../components/calendar-events/event-query-menu/components/event-query-content/components/event-query-filter/event-query-filter-rules.utilities";
 import {
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
@@ -22,7 +22,7 @@ import type { CalendarSearch } from "./calendar-search.types";
 // 🔏 Private Functions
 
 /**
- * The filter with a rule for each tag root whose Group level picks tags, and none else of the Group facet's: an existing one takes the level's tags, one for a root no level picks goes, and a new one is added last. The same filter when nothing changes.
+ * The filter with a rule per Group-picked tag root: updated, dropped or added; unchanged when nothing changes.
  */
 export function applyGroupRules(
   filter: Readonly<EventFilterQuery>,
@@ -53,7 +53,7 @@ export function applyGroupRules(
 }
 
 /**
- * The grouping after the filter changed: a level whose rule the Group facet owned takes the rule's tags now, or picks the whole root when the rule is gone or empty. The same grouping when no owned rule changed.
+ * The grouping after a filter change: owned levels take their rule's tags, or the whole root; unchanged otherwise.
  */
 export function syncGroupingFromFilter(
   change: Readonly<{ next: EventFilterQuery; previous: EventFilterQuery }>,
@@ -219,7 +219,7 @@ function listOwnedValues(
 // 🌎 Public Functions
 
 /**
- * The tag root a rule mirrors, when it is one the Group facet owns: its id begins `group:`, and it is a plain "is any of" on one tag root.
+ * The tag root a rule mirrors when the Group facet owns it: a `group:` id, plain "is any of".
  */
 function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
   return node.type === "rule" &&
@@ -285,7 +285,7 @@ function rewriteNodes(
 }
 
 /**
- * A level moved to the tags its owned rule holds now, or to the whole root when the rule is gone or empty; the same level when nothing changed.
+ * A level moved to its owned rule's tags, or the whole root; unchanged otherwise.
  */
 function syncLevel(
   level: EventGroupLevel,

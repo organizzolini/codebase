@@ -29,7 +29,7 @@ export interface FacetChipMenuProperties {
 // 🧩 Component
 
 /**
- * Renders a facet's chip as a button opening the strip's whole searchable tree, its chip's tags ticked, which several can be, and a parent's press opening it, its box ticking that tag alone, a split button beside it ticking every leaf beneath it.
+ * Renders a facet's chip as a button opening the strip's searchable tree, its tags ticked.
  */
 export function FacetChipMenu(
   properties: Readonly<FacetChipMenuProperties>,

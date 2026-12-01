@@ -37,7 +37,7 @@ export interface CalendarMonthProperties {
 // 🧩 Component
 
 /**
- * Renders the month: an All month bar above the weekday header, then each week as an All week bar, when events run through the whole week, over its day cells, the weeks sharing the height there is.
+ * Renders the month: an All month bar, a weekday header, then each week's bar over its day cells.
  */
 export function CalendarMonth(
   properties: Readonly<CalendarMonthProperties>,

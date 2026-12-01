@@ -1,37 +1,37 @@
 import { createElement } from "react";
 
-import { formatDuration } from "../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
-import { formatCalendarDate } from "../../../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
-import { NUMERIC_TAG_NAME } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filter-fields.constants";
+import { formatDuration } from "../../../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+import { formatCalendarDate } from "../../../../../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { NUMERIC_TAG_NAME } from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filter-fields.constants";
 import {
   DERIVED_FIELD_IDS,
   DERIVED_OPERATORS,
   NUMBER_OPERATORS,
   TAG_OPERATORS,
   WEEKDAYS,
-} from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
-import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
+} from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
+import { TagIcon } from "../../../../../../calendar-query/tag-icon/tag-icon";
 import {
   readLocalHour,
   readLocalWeekday,
-} from "../../event-query-menu.utilities";
+} from "../../../../event-query-menu.utilities";
+import { buildTagItems } from "../event-query-tags/event-query-tags.utilities";
 
 import { isPickOn, togglePick } from "./event-query-filter-rules.utilities";
-import { buildTagItems } from "./event-query-tags.utilities";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventQueryItem,
   EventQueryPick,
   EventQuerySections,
   EventQueryTag,
   EventQueryValue,
-} from "../../event-query-menu.types";
+} from "../../../../event-query-menu.types";
 
 // 🔏 Private Functions
 
 /**
- * The Filter by choices of an event: its tags below a root, and the timings the filter fields can hold; one adds its rule, merges into the tag root's, or removes it.
+ * The Filter by choices of an event: its tags and timings, each adding, merging or removing a rule.
  */
 export function buildFilterSections(
   event: Readonly<CalendarEventRecord>,
@@ -78,7 +78,7 @@ export function buildFilterSections(
 // 🌎 Public Functions
 
 /**
- * Whether a filter takes the tag: a tag the event carries that the Filter menu offers and is no number; a root is only a folder.
+ * Whether a filter takes the tag: one the event carries, the menu offers, and is no number.
  */
 export function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
   return (
@@ -91,7 +91,7 @@ export function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
 }
 
 /**
- * The timing rules an event can be filtered to: the days it overlaps, its start's weekday and hour, and its duration; the other periods have no filter field.
+ * The timing rules an event can be filtered to: days, start weekday and hour, duration.
  */
 function listTimingPicks(event: Readonly<CalendarEventRecord>): {
   detail: string;

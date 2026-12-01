@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 
+import { createGroupItems } from "../../calendar-group-strip.utilities";
+import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
+
 import {
   dropListedRows,
   isOfferedRow,
@@ -8,11 +11,9 @@ import {
   toRowValues,
   toTaggedIds,
 } from "./calendar-group-strip-items.utilities";
-import { createGroupItems } from "./calendar-group-strip.utilities";
-import { createEventGroupFields } from "./components/event-group-model/event-group-fields.utilities";
 
-import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TagItemRow } from "./calendar-group-strip.types";
+import type { EventFacetValue } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { TagItemRow } from "../../calendar-group-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 const BODY: EventFacetValue[] = [

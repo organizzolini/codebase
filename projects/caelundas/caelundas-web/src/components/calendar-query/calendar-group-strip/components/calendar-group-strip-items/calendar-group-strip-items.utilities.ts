@@ -1,23 +1,22 @@
 import { createElement } from "react";
 
-import { ZODIAC_DIMENSIONS } from "../../calendar-events/event-query-menu/event-query-menu.constants";
-import { TagLead } from "../../calendar-events/tag-lead/tag-lead";
+import { ZODIAC_DIMENSIONS } from "../../../../calendar-events/event-query-menu/event-query-menu.constants";
+import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
 import {
   EVENT_COUNT_FORMAT,
   EVENT_COUNT_NOUNS,
-} from "../calendar-filters/components/event-filter-model/event-filter-fields.constants";
-import { TAG_FIELD_PREFIX } from "../calendar-filters/components/event-filter-model/event-filters.constants";
-import { TAG_FOLDER } from "../filter-tag-editor/filter-tag-editor.constants";
-
-import { SHARED_SEPARATOR } from "./calendar-group-strip.constants";
+} from "../../../calendar-filters/components/event-filter-model/event-filter-fields.constants";
+import { TAG_FIELD_PREFIX } from "../../../calendar-filters/components/event-filter-model/event-filters.constants";
+import { TAG_FOLDER } from "../../../filter-tag-editor/filter-tag-editor.constants";
+import { SHARED_SEPARATOR } from "../../calendar-group-strip.constants";
 
 import type {
   EventFacetValue,
   OfferedValue,
   TagMenuFlag,
-} from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TagItemRow } from "./calendar-group-strip.types";
-import type { EventGroupField } from "./components/event-group-model/event-groups.types";
+} from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { TagItemRow } from "../../calendar-group-strip.types";
+import type { EventGroupField } from "../event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // Each function below is a leaf the caller strings together, as a call stack
@@ -83,7 +82,7 @@ export function isOfferedRow(node: Readonly<CascaderNode>): boolean {
 }
 
 /**
- * Whether a row is a pick: a tag, or a derived period, but not a tag root or the Tags row above them, which only hold tags, nor a folder.
+ * Whether a row is a pick: a tag or derived period, not a root, the Tags row or a folder.
  */
 export function isPickedRow(node: Readonly<CascaderNode>): boolean {
   return isOfferedRow(node) && !node.value.startsWith(TAG_FIELD_PREFIX);
@@ -124,7 +123,7 @@ export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
 }
 
 /**
- * Draws Element, Modality and Polarity inside Zodiac after its signs, as the data lists them beside it; without Zodiac the rows stay as they are.
+ * Nests Element, Modality and Polarity inside Zodiac after its signs; without Zodiac, unchanged.
  */
 export function nestZodiacNodes(
   nodes: readonly CascaderNode[],

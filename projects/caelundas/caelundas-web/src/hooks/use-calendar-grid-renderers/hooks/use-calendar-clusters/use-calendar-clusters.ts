@@ -26,7 +26,7 @@ import type { EventCalendarOccurrence } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * Marks where long events start and end, merges a group's events that run together into one block, and holds open blocks, grown to fit their cards.
+ * Marks long events' ends, merges a group's concurrent events into blocks, and holds open blocks.
  */
 export function useCalendarClusters(
   properties: Readonly<UseCalendarClustersProperties>,

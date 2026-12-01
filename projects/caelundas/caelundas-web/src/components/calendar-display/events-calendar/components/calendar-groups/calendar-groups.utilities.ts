@@ -1,5 +1,5 @@
+import { compareNatural } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
 import { ALL_TAGS_FIELD } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants";
-import { compareNatural } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-order.utilities";
 
 import { sortCalendarGroups } from "./calendar-groups-sort.utilities";
 import {
@@ -174,7 +174,7 @@ function createBucket(
 }
 
 /**
- * The key of the tag furthest down its root, the first by path among those as far, so an event of picked tags falls under its own tag, not one above it.
+ * The key of the deepest picked tag, first by path, so an event files under its own tag.
  */
 function findDeepestKey(
   keys: readonly CalendarEventGroupKey[],
