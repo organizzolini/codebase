@@ -60,7 +60,7 @@ describe(PushImagesService, () => {
   const inspect = (reference: string): string =>
     `docker buildx imagetools inspect ${reference}`;
 
-  /** The digest the registry gives an image, a hex string of its own. */
+  /** The digest the registry gives an image, 64 characters of its own. */
   const digestOf = (reference: string): string =>
     String(Object.values(REFERENCES).indexOf(reference)).repeat(64);
 
