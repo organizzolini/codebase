@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.19.1](https://github.com/organizzolini/codebase/compare/v6.19.0...v6.19.1) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 write the cli args as a block list ([#2712](https://github.com/organizzolini/codebase/issues/2712)) ([6be6140](https://github.com/organizzolini/codebase/commit/6be61409ef4d99889e204613b6b9990f5430dc6d)), closes [#2711](https://github.com/organizzolini/codebase/issues/2711) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
 ## [6.19.0](https://github.com/organizzolini/codebase/compare/v6.18.2...v6.19.0) (2026-12-01)
 
 ### ✨ Features
