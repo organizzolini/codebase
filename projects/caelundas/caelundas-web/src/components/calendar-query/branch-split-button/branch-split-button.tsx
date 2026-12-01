@@ -1,4 +1,4 @@
-import { ListChecks } from "lucide-react";
+import { Network } from "lucide-react";
 
 import {
   BUTTON_CLASS_NAME,
@@ -92,7 +92,7 @@ export function BranchSplitButton(
         title={label}
         type="button"
       >
-        <ListChecks
+        <Network
           aria-hidden="true"
           className="size-3.5"
         />

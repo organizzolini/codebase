@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { BranchSplitButton } from "../branch-split-button/branch-split-button";
 import { toSplitLevel } from "../branch-split-button/branch-split-button.utilities";
 
+import { SHARED_TAIL } from "./query-cascader.constants";
 import { listPostOrder } from "./query-cascader.utilities";
 
 import type { PickModel } from "./query-cascader.types";
@@ -58,7 +59,7 @@ export function isSplitFull(
 }
 
 /**
- * Each branch with the rows that can be picked and hold none beneath them, its leaves.
+ * Each branch with the rows that can be picked and hold none beneath them, its leaves; a tag that sits beneath it more than once is one leaf.
  */
 export function listBranchLeaves(
   items: readonly CascaderNode[],
@@ -71,11 +72,7 @@ export function listBranchLeaves(
     const children = node.children ?? [];
 
     if (children.length > 0) {
-      const below: string[] = [];
-
-      for (const child of children) {
-        below.push(...(leaves.get(child.value) ?? []));
-      }
+      const below = uniqueLeaves(children, leaves);
 
       branches.set(node.value, below);
       leaves.set(node.value, below);
@@ -148,4 +145,24 @@ export function toSplitItems(
   }
 
   return rows;
+}
+
+/**
+ * The leaves beneath some rows, a tag that sits beneath them more than once taken once.
+ */
+function uniqueLeaves(
+  children: readonly CascaderNode[],
+  leaves: ReadonlyMap<string, readonly string[]>,
+): string[] {
+  const unique = new Map<string, string>();
+
+  for (const child of children) {
+    for (const leaf of leaves.get(child.value) ?? []) {
+      const tag = leaf.replace(SHARED_TAIL, "");
+
+      unique.set(tag, unique.get(tag) ?? leaf);
+    }
+  }
+
+  return [...unique.values()];
 }

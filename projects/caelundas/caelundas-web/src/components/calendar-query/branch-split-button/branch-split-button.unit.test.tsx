@@ -20,6 +20,21 @@ describe(BranchSplitButton, () => {
     );
   });
 
+  it("draws the network icon", () => {
+    render(
+      <BranchSplitButton
+        level="none"
+        name="Lunar"
+        onToggle={() => {}}
+        total={12}
+      />,
+    );
+
+    expect(
+      screen.getByRole("button").querySelector("svg.lucide-network"),
+    ).not.toBeNull();
+  });
+
   it("offers to select all beneath the parent, and presses to deselect it", () => {
     const { rerender } = render(
       <BranchSplitButton

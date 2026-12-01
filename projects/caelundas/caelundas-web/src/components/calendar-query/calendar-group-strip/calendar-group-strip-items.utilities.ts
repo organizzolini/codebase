@@ -1,5 +1,6 @@
 import { createElement } from "react";
 
+import { ZODIAC_DIMENSIONS } from "../../calendar-events/event-query-menu/event-query-menu.constants";
 import { TagLead } from "../../calendar-events/tag-lead/tag-lead";
 import {
   EVENT_COUNT_FORMAT,
@@ -89,15 +90,25 @@ export function isPickedRow(node: Readonly<CascaderNode>): boolean {
 }
 
 /**
- * Nests rows depth first under each parent.
+ * Nests rows depth first under each parent, a Sign root's Element, Modality and Polarity inside its Zodiac.
  */
 export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
   const roots: CascaderNode[] = [];
   // The last row seen at each depth, which the next one deeper joins.
   const parents: CascaderNode[] = [];
 
+  // Element, Modality and Polarity, listed beside Zodiac, sit one step deeper: inside it, after its signs.
+  let shift = 0;
+  let zodiac = false;
+
   for (const row of rows) {
-    const parent = parents[row.depth - 1];
+    if (row.depth === 1) {
+      shift = zodiac && ZODIAC_DIMENSIONS.includes(row.node.label) ? 1 : 0;
+      zodiac ||= row.node.label === "Zodiac";
+    }
+
+    const depth = row.depth + shift;
+    const parent = parents[depth - 1];
 
     if (parent === undefined) {
       roots.push(row.node);
@@ -105,11 +116,44 @@ export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
       parent.children = [...(parent.children ?? []), row.node];
     }
 
-    parents[row.depth] = row.node;
-    parents.length = row.depth + 1;
+    parents[depth] = row.node;
+    parents.length = depth + 1;
   }
 
   return roots;
+}
+
+/**
+ * Draws Element, Modality and Polarity inside Zodiac after its signs, as the data lists them beside it; without Zodiac the rows stay as they are.
+ */
+export function nestZodiacNodes(
+  nodes: readonly CascaderNode[],
+): CascaderNode[] {
+  const kept: CascaderNode[] = [];
+  const moved: CascaderNode[] = [];
+  let zodiac = -1;
+
+  for (const node of nodes) {
+    if (ZODIAC_DIMENSIONS.includes(node.label)) {
+      moved.push(node);
+    } else {
+      kept.push(node);
+      zodiac = node.label === "Zodiac" ? kept.length - 1 : zodiac;
+    }
+  }
+
+  const target = kept[zodiac];
+
+  if (target === undefined || moved.length === 0) {
+    return [...nodes];
+  }
+
+  kept[zodiac] = {
+    ...target,
+    children: [...(target.children ?? []), ...moved],
+  };
+
+  return kept;
 }
 
 /**

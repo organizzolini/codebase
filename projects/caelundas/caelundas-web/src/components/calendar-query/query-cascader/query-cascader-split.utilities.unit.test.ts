@@ -34,6 +34,25 @@ describe("a branch's split button", () => {
     );
   });
 
+  it("counts a tag beneath a branch more than once as one leaf", () => {
+    const aries: CascaderNode = { label: "Aries", value: "aries@@Zodiac" };
+    const again: CascaderNode = { label: "Aries", value: "aries@@Fire" };
+    const tree: CascaderNode[] = [
+      {
+        children: [
+          { children: [aries], label: "Signs", value: "signs" },
+          { children: [again], label: "Fire", value: "fire" },
+        ],
+        label: "Zodiac",
+        value: "zodiac",
+      },
+    ];
+
+    expect(listBranchLeaves(tree, canPick).get("zodiac")).toStrictEqual([
+      "aries@@Zodiac",
+    ]);
+  });
+
   describe(isSplitFull, () => {
     it("is full only when every leaf is picked, whatever the branch itself is", () => {
       expect(isSplitFull(["jupiter", "neptune"], ["jupiter"])).toBe(false);

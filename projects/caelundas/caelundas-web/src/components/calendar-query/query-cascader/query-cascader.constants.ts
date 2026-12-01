@@ -1,8 +1,15 @@
 import { DEFAULT_FILTER_LABELS } from "@codebase/presentation";
 
+import { SHARED_SEPARATOR } from "../calendar-group-strip/calendar-group-strip.constants";
+
 import type { CascaderLabels } from "@codebase/presentation";
 
 // ♟️ Constants
+
+/**
+ * The end of a shared tag's row value that its path adds, which a tag's id does not hold.
+ */
+export const SHARED_TAIL = new RegExp(`${SHARED_SEPARATOR}.*`);
 
 /**
  * The filter's words, under the cascader's key names.

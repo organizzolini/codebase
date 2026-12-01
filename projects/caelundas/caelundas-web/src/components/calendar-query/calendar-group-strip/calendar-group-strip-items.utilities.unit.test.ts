@@ -4,6 +4,7 @@ import {
   dropListedRows,
   isOfferedRow,
   nestTagItems,
+  nestZodiacNodes,
   toRowValues,
   toTaggedIds,
 } from "./calendar-group-strip-items.utilities";
@@ -11,6 +12,7 @@ import { createGroupItems } from "./calendar-group-strip.utilities";
 import { createEventGroupFields } from "./components/event-group-model/event-group-fields.utilities";
 
 import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { TagItemRow } from "./calendar-group-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 const BODY: EventFacetValue[] = [
@@ -178,6 +180,65 @@ describe("tag items", () => {
         "venus",
       ]);
       expect(toTaggedIds([], ["sun"])).toStrictEqual([]);
+    });
+  });
+
+  it("nests Element and what lies beneath it inside Zodiac after its signs", () => {
+    const row = (depth: number, label: string): TagItemRow => ({
+      depth,
+      id: label,
+      node: { label, value: label },
+    });
+    const [sign] = nestTagItems([
+      row(1, "Zodiac"),
+      row(2, "Aries"),
+      row(1, "Element"),
+      row(2, "Fire"),
+      row(3, "Aries"),
+      row(1, "Dignity"),
+    ]);
+
+    expect(sign?.label).toBe("Zodiac");
+    expect(sign?.children?.map((child) => child.label)).toStrictEqual([
+      "Aries",
+      "Element",
+    ]);
+    expect(sign?.children?.[1]?.children?.[0]?.children).toHaveLength(1);
+  });
+
+  describe(nestZodiacNodes, () => {
+    const node = (label: string): CascaderNode => ({ label, value: label });
+    const labels = (nodes: readonly CascaderNode[]): string[] =>
+      nodes.map((entry) => entry.label);
+
+    it("moves Element, Modality and Polarity after the signs inside Zodiac", () => {
+      const zodiac: CascaderNode = {
+        children: [node("Aries"), node("Taurus")],
+        label: "Zodiac",
+        value: "Zodiac",
+      };
+      const nested = nestZodiacNodes([
+        zodiac,
+        node("Element"),
+        node("Modality"),
+        node("Transit"),
+        node("Polarity"),
+      ]);
+
+      expect(labels(nested)).toStrictEqual(["Zodiac", "Transit"]);
+      expect(labels(nested[0]?.children ?? [])).toStrictEqual([
+        "Aries",
+        "Taurus",
+        "Element",
+        "Modality",
+        "Polarity",
+      ]);
+    });
+
+    it("leaves the rows as they are without Zodiac", () => {
+      const rows = [node("Element"), node("Transit")];
+
+      expect(nestZodiacNodes(rows)).toStrictEqual(rows);
     });
   });
 
