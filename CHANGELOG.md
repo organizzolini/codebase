@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.19.2](https://github.com/organizzolini/codebase/compare/v6.19.1...v6.19.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas,deployment:** 🐛 push the images without provenance attestations ([#2716](https://github.com/organizzolini/codebase/issues/2716)) ([87246d0](https://github.com/organizzolini/codebase/commit/87246d0ca213ee982091bf848dba4df9b60d3f09)), closes [#2713](https://github.com/organizzolini/codebase/issues/2713)
+* **persistence:** 🐛 skip typeorm_metadata when syncing every table ([#2718](https://github.com/organizzolini/codebase/issues/2718)) ([21c9257](https://github.com/organizzolini/codebase/commit/21c9257913a11cb65a9d8a5263e6f65b8c991919)), closes [#2717](https://github.com/organizzolini/codebase/issues/2717) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
 ## [6.19.1](https://github.com/organizzolini/codebase/compare/v6.19.0...v6.19.1) (2026-12-01)
 
 ### 🐛 Bug Fixes
