@@ -147,6 +147,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **predicate**:
 - **prograde**: Direction of a planet moving forward through the zodiac, mapped to its own SVG icon.
 - **progressive**:
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **quadruple**: Stellium label for four bodies clustered together, mapped to a PNG icon in the glyph set.
 - **quaoar**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
 - **quarter**: Calendar quarter of the year, a group field keying events like 2026-Q1, and a Moon phase.

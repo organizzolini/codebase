@@ -135,7 +135,7 @@ export class PushImagesService {
       document.setIn(["image", "tag"], version);
       fs.writeFileSync(
         path.join(process.cwd(), file),
-        document.toString({ lineWidth: 0 }),
+        document.toString({ flowCollectionPadding: false, lineWidth: 0 }),
       );
     }
   }

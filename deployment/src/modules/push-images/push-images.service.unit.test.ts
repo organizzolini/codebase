@@ -141,6 +141,21 @@ describe(PushImagesService, () => {
     expect(read(NO_IMAGE_VALUES)).toBe(VALUES[NO_IMAGE_VALUES]);
   });
 
+  it("writes a flow sequence the way the formatter does, without padding", async () => {
+    expect.hasAssertions();
+
+    writeFileTree(workspace, {
+      [API_VALUES]:
+        "image:\n  repository: ghcr.io/organizzolini/caelundas-api\nargs: [main.js, serve]\n",
+    });
+
+    const service = await buildService();
+
+    service.run();
+
+    expect(read(API_VALUES)).toContain("args: [main.js, serve]\n");
+  });
+
   it("tags a fourth image from its values file alone", async () => {
     expect.hasAssertions();
 
