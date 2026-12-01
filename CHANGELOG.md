@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.21.0](https://github.com/organizzolini/codebase/compare/v6.20.0...v6.21.0) (2026-12-01)
+
+### ✨ Features
+
+* **deployment,deployments,configuration:** ✨ attest each pushed image with GitHub build provenance ([#2720](https://github.com/organizzolini/codebase/issues/2720)) ([8af235e](https://github.com/organizzolini/codebase/commit/8af235e58a8bcc9d130bd088682ad2c778dd999b)), closes [#2719](https://github.com/organizzolini/codebase/issues/2719)
+
 ## [6.20.0](https://github.com/organizzolini/codebase/compare/v6.19.4...v6.20.0) (2026-12-01)
 
 ### ✨ Features
