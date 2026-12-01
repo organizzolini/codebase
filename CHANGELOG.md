@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.22.2](https://github.com/organizzolini/codebase/compare/v6.22.1...v6.22.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 stop BuildKit's default attestations when the images are pushed ([#2730](https://github.com/organizzolini/codebase/issues/2730)) ([17a4eb6](https://github.com/organizzolini/codebase/commit/17a4eb6a11234a83ea5a6f5d6082702122f779f3)), closes [#2729](https://github.com/organizzolini/codebase/issues/2729)
+* **dependencies:** 🐛 override minimatch and ws to their patched versions ([#2736](https://github.com/organizzolini/codebase/issues/2736)) ([f54c2b5](https://github.com/organizzolini/codebase/commit/f54c2b5860ec922d5586f0a3d1a74dd6d6cb71a3)), closes [#2735](https://github.com/organizzolini/codebase/issues/2735)
+* **dependencies:** 🐛 override tar to its patched 8.0.0, inside the cooldown ([#2738](https://github.com/organizzolini/codebase/issues/2738)) ([af92bae](https://github.com/organizzolini/codebase/commit/af92bae7dd8e445f8b8da112262a28c5e1c094c7)), closes [#2737](https://github.com/organizzolini/codebase/issues/2737)
+
 ## [6.22.1](https://github.com/organizzolini/codebase/compare/v6.22.0...v6.22.1) (2026-12-01)
 
 ### ⚡ Performance Improvements
