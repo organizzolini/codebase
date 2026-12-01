@@ -4,7 +4,11 @@ import { formatCalendarDate } from "../../calendar-display/events-calendar/compo
 import { TAG_FIELD_PREFIX } from "../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
 import { TagLead } from "../tag-lead/tag-lead";
 
-import { PERIOD_FORMATTERS } from "./event-query-menu.constants";
+import {
+  PERIOD_FORMATTERS,
+  SIGN_ROOT_NAME,
+  ZODIAC_DIMENSIONS,
+} from "./event-query-menu.constants";
 
 import type {
   CalendarEventRecord,
@@ -37,10 +41,8 @@ export function formatPeriodValue(
  * How far beneath its tag root a tag sits; 0 for the root itself.
  */
 export function getTagDepth(tag: Readonly<EventQueryTag>): number {
-  return tag.value?.depth ?? 0;
+  return tag.depth ?? tag.value?.depth ?? 0;
 }
-
-// 🌎 Public Functions
 
 /**
  * The tags an event carries and those above them, each tag root first and its tags in tree order.
@@ -68,15 +70,54 @@ export function listEventTags(
       name: field.label,
     });
 
+    const beneath: EventQueryTag[] = [];
+
     // A tag under several parents is listed once.
     for (const value of field.values) {
       if (ids.delete(value.id)) {
-        tags.push(toQueryTag(field, value));
+        beneath.push(toQueryTag(field, value));
+      }
+    }
+
+    tags.push(
+      ...(field.label === SIGN_ROOT_NAME
+        ? nestZodiacDimensions(beneath)
+        : beneath),
+    );
+  }
+
+  return tags;
+}
+
+// 🌎 Public Functions
+
+/**
+ * Draws Element, Modality and Polarity, with the tags beneath them, inside Zodiac after its signs, one step deeper: the display of a Sign root's tags, whose data lists them beside Zodiac. Without Zodiac the tags stay as they are.
+ */
+export function nestZodiacDimensions(
+  tags: readonly EventQueryTag[],
+): EventQueryTag[] {
+  const kept: EventQueryTag[] = [];
+  const moved: EventQueryTag[] = [];
+  let zodiacEnd = -1;
+
+  for (const block of splitTagBlocks(tags)) {
+    const name = block[0]?.name ?? "";
+
+    if (ZODIAC_DIMENSIONS.includes(name)) {
+      moved.push(...deepenTags(block));
+    } else {
+      kept.push(...block);
+
+      if (name === "Zodiac") {
+        zodiacEnd = kept.length;
       }
     }
   }
 
-  return tags;
+  return zodiacEnd === -1
+    ? [...tags]
+    : [...kept.slice(0, zodiacEnd), ...moved, ...kept.slice(zodiacEnd)];
 }
 
 /**
@@ -150,6 +191,38 @@ function collectFieldTagIds(
   }
 
   return ids;
+}
+
+/**
+ * The tags drawn one step deeper than they sit in the data.
+ */
+function deepenTags(tags: readonly EventQueryTag[]): EventQueryTag[] {
+  const deeper: EventQueryTag[] = [];
+
+  for (const tag of tags) {
+    deeper.push({ ...tag, depth: (tag.value?.depth ?? 0) + 1 });
+  }
+
+  return deeper;
+}
+
+/**
+ * The tags split into blocks, each a tag directly beneath the root with the tags beneath it.
+ */
+function splitTagBlocks(tags: readonly EventQueryTag[]): EventQueryTag[][] {
+  const blocks: EventQueryTag[][] = [];
+
+  for (const tag of tags) {
+    const block = blocks.at(-1);
+
+    if (block === undefined || tag.value?.depth === 1) {
+      blocks.push([tag]);
+    } else {
+      block.push(tag);
+    }
+  }
+
+  return blocks;
 }
 
 /**

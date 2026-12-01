@@ -268,10 +268,15 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   `EventQueryItems`). A box inside another's menu adds none
   (`EventQueryNestedContext`), so a right click on a chip in a box opens one
   menu. A group's own block or card, a count marker and a row title stand for
-  no single event, so they have none. Each submenu lists the event's tags as the facet tree: a tag
-  indented by its depth under its root, a root that is no row of its own headed
-  by its name, then the timings (`depth` and `root` on `EventQueryItem`,
-  `isRootHeading`); the submenu scrolls within `SUBMENU_CLASS_NAME`.
+  no single event, so they have none. All three submenus list the same tag tree, built once by `buildTagItems`
+  (`event-query-tags.utilities.ts`): each tag root as a row, then the tags the
+  event carries, indented by depth; only which rows are enabled differs, the rest
+  being drawn grayed (`disabled` on `EventQueryItem`, `aria-disabled`). Group
+  enables every tag its flags offer, Sort a root with tags beneath or a tag with
+  some beneath it, Filter a carried tag that is no number (a root is a grayed
+  folder). The menu draws Element, Modality and Polarity inside Zodiac after its
+  signs (`nestZodiacDimensions`): display only, as the data and the facet
+  menus list them beside Zodiac; tag ids are unchanged. Timings follow; the submenu scrolls within `SUBMENU_CLASS_NAME`.
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
   from the earliest start to the latest end, labeled with the group chip. Open

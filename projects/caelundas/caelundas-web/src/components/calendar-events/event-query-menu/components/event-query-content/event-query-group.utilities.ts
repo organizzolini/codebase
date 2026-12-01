@@ -10,17 +10,16 @@ import {
   DERIVED_GROUPS,
 } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
 import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
-import {
-  formatPeriodValue,
-  getTagDepth,
-  listEventTags,
-} from "../../event-query-menu.utilities";
+import { formatPeriodValue } from "../../event-query-menu.utilities";
+
+import { buildTagItems } from "./event-query-tags.utilities";
 
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupLevel } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type {
   EventQueryItem,
   EventQuerySections,
+  EventQueryTag,
   EventQueryValue,
 } from "../../event-query-menu.types";
 
@@ -56,24 +55,14 @@ export function buildGroupSections(
     );
   };
 
-  for (const tag of listEventTags(event, fields)) {
-    const offered =
-      tag.value === undefined
-        ? tag.field.menus.isGroupable
-        : tag.value.isGroupable !== false;
-
-    if (offered) {
-      sections.tags.push({
-        checked: ticked.includes(tag.id),
-        depth: getTagDepth(tag),
-        icon: tag.icon,
-        id: tag.id,
-        label: tag.name,
-        onSelect: select(tag.id),
-        root: tag.field.label,
-      });
-    }
-  }
+  sections.tags = buildTagItems(event, fields, {
+    describe: (tag) => ({
+      checked: ticked.includes(tag.id),
+      id: tag.id,
+      onSelect: select(tag.id),
+    }),
+    isEnabled: isTagGroupable,
+  });
 
   for (const group of DERIVED_GROUPS) {
     const moment = group.edge === "start" ? event.start : event.end;
@@ -90,4 +79,13 @@ export function buildGroupSections(
   }
 
   return sections;
+}
+
+/**
+ * Whether a grouping takes the tag: its root or the tag itself is not kept out of the Group menu.
+ */
+export function isTagGroupable(tag: Readonly<EventQueryTag>): boolean {
+  return tag.value === undefined
+    ? tag.field.menus.isGroupable
+    : tag.value.isGroupable !== false;
 }

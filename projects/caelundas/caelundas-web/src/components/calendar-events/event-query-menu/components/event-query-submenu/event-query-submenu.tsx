@@ -1,5 +1,3 @@
-import { Fragment } from "react";
-
 import {
   ContextMenuCheckboxItem,
   ContextMenuGroup,
@@ -16,7 +14,7 @@ import {
   DIRECTION_MARKS,
   SECTION_LABELS,
 } from "./event-query-submenu.constants";
-import { isRootHeading, stopMenuClick } from "./event-query-submenu.utilities";
+import { stopMenuClick } from "./event-query-submenu.utilities";
 
 import type {
   EventQueryItem,
@@ -59,6 +57,7 @@ export function EventQuerySubmenu(
     <ContextMenuCheckboxItem
       key={item.id}
       checked={item.checked}
+      disabled={item.disabled === true}
       onCheckedChange={() => {
         item.onSelect();
       }}
@@ -105,16 +104,7 @@ export function EventQuerySubmenu(
           <ContextMenuGroup key={section.label}>
             {index === 0 ? null : <ContextMenuSeparator />}
             <ContextMenuLabel>{section.label}</ContextMenuLabel>
-            {section.items.map((item, at) => (
-              <Fragment key={item.id}>
-                {isRootHeading(item, section.items[at - 1]) ? (
-                  <ContextMenuLabel className="pt-1">
-                    {item.root}
-                  </ContextMenuLabel>
-                ) : null}
-                {renderItem(item)}
-              </Fragment>
-            ))}
+            {section.items.map((item) => renderItem(item))}
           </ContextMenuGroup>
         ))}
       </ContextMenuSubContent>

@@ -15,7 +15,8 @@ import {
   toSortValue,
 } from "../../../../calendar-query/calendar-sort-strip/calendar-sort-strip.utilities";
 import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
-import { getTagDepth, listEventTags } from "../../event-query-menu.utilities";
+
+import { buildTagItems } from "./event-query-tags.utilities";
 
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
@@ -55,10 +56,35 @@ export function buildSortSections(
   };
 
   return {
-    tags: listTagChoices(event, query, choice),
+    tags: buildTagItems(event, query.fields, {
+      describe: (tag) => {
+        const token = `${TAG_SORT_PREFIX}${tag.id}`;
+
+        return {
+          checked: choice.tokens.includes(token),
+          direction: choice.sorts[choice.tokens.indexOf(token)]?.direction,
+          id: token,
+          onSelect: choice.select(token),
+        };
+      },
+      isEnabled: isTagSortable,
+    }),
     timings: listTimingChoices(event, choice),
   };
 }
+
+/**
+ * Whether a sort ranks by the tag: its root with tags beneath, or a tag with some beneath it.
+ */
+export function isTagSortable(tag: Readonly<EventQueryTag>): boolean {
+  if (tag.value === undefined) {
+    return tag.field.menus.isSortable && tag.field.levels.length > 0;
+  }
+
+  return tag.value.isSortable !== false && tag.branch;
+}
+
+// 🌎 Public Functions
 
 /**
  * What a timing sort shows beside its name: the event's own start, end or duration.
@@ -77,49 +103,6 @@ function describeTiming(
 
   return undefined;
 }
-
-/**
- * Whether the Sort menu offers the tag: its root with tags beneath, or a tag with some beneath it.
- */
-function isTagSortable(tag: Readonly<EventQueryTag>): boolean {
-  if (tag.value === undefined) {
-    return tag.field.menus.isSortable && tag.field.levels.length > 0;
-  }
-
-  return tag.value.isSortable !== false && tag.branch;
-}
-
-/**
- * The tags of an event a sort can rank by: a root, or a tag with tags beneath it.
- */
-function listTagChoices(
-  event: Readonly<CalendarEventRecord>,
-  query: Readonly<EventQueryValue>,
-  choice: Readonly<SortChoice>,
-): EventQueryItem[] {
-  const items: EventQueryItem[] = [];
-
-  for (const tag of listEventTags(event, query.fields)) {
-    const token = `${TAG_SORT_PREFIX}${tag.id}`;
-
-    if (isTagSortable(tag)) {
-      items.push({
-        checked: choice.tokens.includes(token),
-        depth: getTagDepth(tag),
-        direction: choice.sorts[choice.tokens.indexOf(token)]?.direction,
-        icon: tag.icon,
-        id: token,
-        label: tag.name,
-        onSelect: choice.select(token),
-        root: tag.field.label,
-      });
-    }
-  }
-
-  return items;
-}
-
-// 🌎 Public Functions
 
 /**
  * The start, end and duration of an event, each with its value.

@@ -30,6 +30,12 @@ describe(buildGroupSections, () => {
     expect(timings[13]).toMatchObject({ detail: "3 PM", label: "End · Hour" });
   });
 
+  it("enables every tag, as a grouping holds explicit tag sets", () => {
+    const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
+
+    expect(tags.every((item) => item.disabled === false)).toBe(true);
+  });
+
   it("ticks the tags the default's root levels group by, the first level of each root", () => {
     const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
 
@@ -91,7 +97,7 @@ describe(buildGroupSections, () => {
     ]);
   });
 
-  it("leaves out a tag the Group menu does not offer", () => {
+  it("grays a tag the Group menu does not offer", () => {
     const query = createQueryValue();
     const [body] = query.fields;
 
@@ -99,8 +105,9 @@ describe(buildGroupSections, () => {
       body.menus = { ...body.menus, isGroupable: false };
     }
 
-    expect(
-      buildGroupSections(QUERY_EVENT, query).tags.map((item) => item.label),
-    ).not.toContain("Body");
+    const tags = buildGroupSections(QUERY_EVENT, query).tags;
+
+    expect(tags.find((item) => item.label === "Body")?.disabled).toBe(true);
+    expect(tags.find((item) => item.label === "Mars")?.disabled).toBe(false);
   });
 });

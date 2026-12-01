@@ -34,12 +34,12 @@ describe(buildFilterSections, () => {
       createQueryValue(),
     );
 
-    expect(tags.map((item) => item.label)).toStrictEqual([
-      "Mars",
-      "Simple",
-      "Major",
-      "Conjunct",
-    ]);
+    expect(
+      tags.filter((item) => item.disabled !== true).map((item) => item.label),
+    ).toStrictEqual(["Mars", "Simple", "Major", "Conjunct"]);
+    expect(
+      tags.filter((item) => item.disabled === true).map((item) => item.label),
+    ).toStrictEqual(["Body", "Aspect"]);
     expect(timings.map((item) => [item.label, item.detail])).toStrictEqual([
       ["Start · Day", "2026-03-04"],
       ["End · Day", "2026-03-06"],
@@ -51,7 +51,9 @@ describe(buildFilterSections, () => {
 
   it("adds a rule for a tag on its root", () => {
     const query = createQueryValue();
-    const [mars] = buildFilterSections(QUERY_EVENT, query).tags;
+    const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Mars",
+    );
 
     mars?.onSelect();
 
@@ -71,7 +73,9 @@ describe(buildFilterSections, () => {
 
   it("merges a tag into the root's rule rather than adding another", () => {
     const query = createQueryValue({ filter: MARS_FILTER });
-    const [mars] = buildFilterSections(QUERY_EVENT, query).tags;
+    const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Mars",
+    );
 
     mars?.onSelect();
 
@@ -99,7 +103,9 @@ describe(buildFilterSections, () => {
       ],
     };
     const query = createQueryValue({ filter: either });
-    const [mars] = buildFilterSections(QUERY_EVENT, query).tags;
+    const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Mars",
+    );
 
     mars?.onSelect();
 
@@ -127,7 +133,9 @@ describe(buildFilterSections, () => {
         rules: [{ ...MARS_FILTER.rules[0], value: ["tag-mars"] }],
       } as EventFilterQuery,
     });
-    const [mars] = buildFilterSections(QUERY_EVENT, query).tags;
+    const mars = buildFilterSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Mars",
+    );
 
     expect(mars?.checked).toBe(true);
 

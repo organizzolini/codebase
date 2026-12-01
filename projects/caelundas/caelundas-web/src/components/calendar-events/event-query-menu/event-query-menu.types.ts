@@ -23,14 +23,14 @@ export interface EventQueryItem {
    */
   detail?: string | undefined;
   direction?: "asc" | "desc" | undefined;
+  /**
+   * Whether the action cannot take this row: it is drawn grayed and does nothing.
+   */
+  disabled?: boolean | undefined;
   icon?: ReactNode;
   id: string;
   label: string;
   onSelect: () => void;
-  /**
-   * The name of the tag root a tag belongs to, headed above its tags when the root is not a row itself.
-   */
-  root?: string | undefined;
 }
 
 /**
@@ -62,6 +62,10 @@ export interface EventQueryTag {
    * Whether tags lie beneath it, so a grouping or sort can split by them.
    */
   branch: boolean;
+  /**
+   * How far beneath its tag root the menu draws the tag, when that is not the tag's own depth.
+   */
+  depth?: number | undefined;
   field: EventGroupField;
   icon: ReactNode;
   /**

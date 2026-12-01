@@ -12,19 +12,19 @@ import {
 } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
 import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
 import {
-  getTagDepth,
-  listEventTags,
   readLocalHour,
   readLocalWeekday,
 } from "../../event-query-menu.utilities";
 
 import { isPickOn, togglePick } from "./event-query-filter-rules.utilities";
+import { buildTagItems } from "./event-query-tags.utilities";
 
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventQueryItem,
   EventQueryPick,
   EventQuerySections,
+  EventQueryTag,
   EventQueryValue,
 } from "../../event-query-menu.types";
 
@@ -38,35 +38,24 @@ export function buildFilterSections(
   query: Readonly<EventQueryValue>,
 ): EventQuerySections {
   const { filter, onFilterChange } = query;
-  const sections: EventQuerySections = { tags: [], timings: [] };
 
-  for (const tag of listEventTags(event, query.fields)) {
-    const { value } = tag;
-    const numeric = tag.field.values.every((candidate) =>
-      NUMERIC_TAG_NAME.test(candidate.name),
-    );
+  const sections: EventQuerySections = {
+    tags: buildTagItems(event, query.fields, {
+      describe: (tag) => {
+        const pick = toTagPick(tag);
 
-    if (value !== undefined && value.isFilterable !== false && !numeric) {
-      const pick: EventQueryPick = {
-        fieldId: tag.field.id,
-        multi: true,
-        operator: TAG_OPERATORS.isAnyOf,
-        value: tag.id,
-      };
-
-      sections.tags.push({
-        checked: isPickOn(filter, pick),
-        depth: getTagDepth(tag),
-        icon: tag.icon,
-        id: tag.id,
-        label: tag.name,
-        onSelect: () => {
-          onFilterChange(togglePick(filter, pick));
-        },
-        root: tag.field.label,
-      });
-    }
-  }
+        return {
+          checked: isPickOn(filter, pick),
+          id: tag.id,
+          onSelect: () => {
+            onFilterChange(togglePick(filter, pick));
+          },
+        };
+      },
+      isEnabled: isTagFilterable,
+    }),
+    timings: [],
+  };
 
   for (const timing of listTimingPicks(event)) {
     const item: EventQueryItem = {
@@ -87,6 +76,19 @@ export function buildFilterSections(
 }
 
 // 🌎 Public Functions
+
+/**
+ * Whether a filter takes the tag: a tag the event carries that the Filter menu offers and is no number; a root is only a folder.
+ */
+export function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
+  return (
+    tag.value !== undefined &&
+    tag.value.isFilterable !== false &&
+    !tag.field.values.every((candidate) =>
+      NUMERIC_TAG_NAME.test(candidate.name),
+    )
+  );
+}
 
 /**
  * The timing rules an event can be filtered to: the days it overlaps, its start's weekday and hour, and its duration; the other periods have no filter field.
@@ -169,4 +171,16 @@ function listTimingPicks(event: Readonly<CalendarEventRecord>): {
   );
 
   return picks;
+}
+
+/**
+ * The rule that adds the tag to its root's values.
+ */
+function toTagPick(tag: Readonly<EventQueryTag>): EventQueryPick {
+  return {
+    fieldId: tag.field.id,
+    multi: true,
+    operator: TAG_OPERATORS.isAnyOf,
+    value: tag.id,
+  };
 }

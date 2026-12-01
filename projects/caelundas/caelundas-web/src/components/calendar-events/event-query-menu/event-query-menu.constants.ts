@@ -61,3 +61,17 @@ export const SUBMENU_CLASS_NAME = "max-h-80 min-w-48";
  * Marks that an event's menu is already open from a box around this one, so the inner event adds none.
  */
 export const EventQueryNestedContext = createContext<boolean>(false);
+
+/**
+ * The name of the tag root whose Zodiac holds the sign dimensions.
+ */
+export const SIGN_ROOT_NAME = "Sign";
+
+/**
+ * The tags the data lists beside Zodiac that the menu draws inside it, after its signs.
+ */
+export const ZODIAC_DIMENSIONS: readonly string[] = [
+  "Element",
+  "Modality",
+  "Polarity",
+];

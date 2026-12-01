@@ -8,18 +8,30 @@ import {
 import { buildSortSections } from "./event-query-sort.utilities";
 
 describe(buildSortSections, () => {
+  it("lists the whole tag tree, graying the tags a sort cannot rank by", () => {
+    const { tags } = buildSortSections(QUERY_EVENT, createQueryValue());
+
+    expect(
+      tags.map((item) => [item.label, item.depth, item.disabled]),
+    ).toStrictEqual([
+      ["Body", 0, false],
+      ["Mars", 1, true],
+      ["Aspect", 0, false],
+      ["Simple", 1, false],
+      ["Major", 2, false],
+      ["Conjunct", 3, true],
+    ]);
+  });
+
   it("offers the roots and the branch tags, and the event's own times", () => {
     const { tags, timings } = buildSortSections(
       QUERY_EVENT,
       createQueryValue(),
     );
 
-    expect(tags.map((item) => item.label)).toStrictEqual([
-      "Body",
-      "Aspect",
-      "Simple",
-      "Major",
-    ]);
+    expect(
+      tags.filter((item) => item.disabled !== true).map((item) => item.label),
+    ).toStrictEqual(["Body", "Aspect", "Simple", "Major"]);
     expect(timings.map((item) => item.label)).toStrictEqual([
       "Start",
       "End",
