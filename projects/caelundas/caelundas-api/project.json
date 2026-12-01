@@ -41,14 +41,7 @@
     "docker": {},
     "eslint": {},
     "format-code": {},
-    "guard-code": {},
-    "knip": {},
-    "lint-code": {},
-    "markdown-lint": {},
-    "oxfmt": {},
-    "oxlint": {},
-    "prettier": {},
-    "schema": {
+    "graphql-schema": {
       "configurations": {
         "check": {
           "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register $NX_WORKSPACE_ROOT/projects/common/interface/src/interface.main.ts graphql-schema --module src/caelundas-api.module.ts --export CaelundasApiModule --output src/schema.gql --check"
@@ -65,6 +58,13 @@
       },
       "outputs": ["{projectRoot}/src/schema.gql"]
     },
+    "guard-code": {},
+    "knip": {},
+    "lint-code": {},
+    "markdown-lint": {},
+    "oxfmt": {},
+    "oxlint": {},
+    "prettier": {},
     "spell-check": {},
     "start": {
       "continuous": true,

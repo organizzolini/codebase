@@ -42,7 +42,7 @@ The browser calls the API directly, so the API must allow this app's origin.
 the documents in `src/graphql/operations/` and the committed schema
 `caelundas-api/src/schema.gql`. Neither generating nor building
 needs the API running. After changing the API's resolvers or types, regenerate
-the schema with `nx run caelundas-api:schema:write`.
+the schema with `nx run caelundas-api:graphql-schema:write`.
 
 The metrics the Charts and Totals measure are not listed here: their names,
 icons, notes, units and defaults are loaded from the API's `eventMetricCatalog`

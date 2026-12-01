@@ -32,8 +32,8 @@ Not exported: each API's `schema` target runs `src/interface.main.ts` by path,
 like the `erd` target runs `persistence.main.ts`.
 
 ```bash
-nx run <api>:schema                      # Fail when src/schema.gql is stale
-nx run <api>:schema:write                # Write src/schema.gql
+nx run <api>:graphql-schema                      # Fail when src/schema.gql is stale
+nx run <api>:graphql-schema:write                # Write src/schema.gql
 ```
 
 The `graphql-schema` command takes the file and class of the API's root module

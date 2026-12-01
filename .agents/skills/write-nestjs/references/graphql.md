@@ -45,4 +45,4 @@ Every list query returns a Relay connection. `@codebase/interface` provides the 
 
 ## When the Schema Will Not Generate
 
-Check that every type carries `@ObjectType()` and its fields `@Field()`. The APIs set `playground: false`; explore a schema through an introspection query or the committed `src/schema.gql` (`nx run <api>:schema:write` regenerates it).
+Check that every type carries `@ObjectType()` and its fields `@Field()`. The APIs set `playground: false`; explore a schema through an introspection query or the committed `src/schema.gql` (`nx run <api>:graphql-schema:write` regenerates it).
