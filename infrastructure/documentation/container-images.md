@@ -50,8 +50,9 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
   module toolchain in a builder stage only.
 - **Probes.** Kubernetes runs the probes in the Pod spec. Its probe page does
   not mention Dockerfile `HEALTHCHECK`; that instruction is a Docker feature.
-- **Attestations.** BuildKit adds minimal provenance by default; SBOMs need
-  `--sbom=true`; the classic image store cannot keep either on `--load`.
+- **Attestations.** BuildKit adds minimal provenance by default, which shows
+  as two untagged versions beside each tag in GHCR; SBOMs need `--sbom=true`;
+  the classic image store cannot keep either on `--load`.
 - **TanStack Start.** SPA mode renders the root route ahead of time to a shell
   (`/_shell.html` unless `prerender.outputPath` changes it); "a CDN that serves
   static files is enough": serve files, then rewrite every other 404 to the
@@ -141,8 +142,9 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
   variable package list (`tini` is the one pinned package). The tag
   tracks Node 26 by minor; Dependabot has no `docker` entry for these
   Dockerfiles, so a digest would freeze security fixes.
-- **Not added: SBOM or provenance flags.** They fail on the classic image
-  store; BuildKit adds minimal provenance by default.
+- **No provenance or SBOM.** Each Compose build sets `provenance: false`, so a
+  tag is one manifest and one GHCR version, not three. Nothing reads the image
+  attestations, and the flags fail on the classic image store.
 - **Web image.** Moved onto the shared Dockerfile with a shared nginx server
   block. nginx-unprivileged as UID 101, the shell at `index.html` with a
   `try_files` fallback, and hashed assets cached as immutable match the
