@@ -78,7 +78,7 @@ jobs:
             name: Diagram Entity Relationships
             emoji: 🗃️
           - target: schema
-            name: Print GraphQL Schemas
+            name: Write GraphQL Schemas
             emoji: ✉️
           # The codometer limits that need no build: comment budgets and directory
           # ceilings. Compiled sizes stay with Build, which measures after building.

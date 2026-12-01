@@ -1484,6 +1484,8 @@ export const externalWordExclusions: string[] = [
   "jsonc",
   // Terraform function that parses a JSON string into a value.
   "jsondecode",
+  // The name order `lexicographicSortSchema` sorts a GraphQL schema by.
+  "lexicographic",
   "jsonencode",
   "jsonl",
   "jsx",
