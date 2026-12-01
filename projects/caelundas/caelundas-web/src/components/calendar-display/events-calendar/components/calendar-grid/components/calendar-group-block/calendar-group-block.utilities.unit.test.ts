@@ -1,7 +1,10 @@
 import { describe, expect, it } from "vitest";
 
+import { createRecord } from "../../../../../../../../testing/calendar/calendar-records";
+
 import {
   getOpenBlockMinutes,
+  getSpansOf,
   getSpanStyle,
   placeSpans,
 } from "./calendar-group-block.utilities";
@@ -76,6 +79,34 @@ describe("calendar-group-block utilities", () => {
         top: "0%",
         width: "50%",
       });
+    });
+  });
+
+  describe(getSpansOf, () => {
+    it("spans each group from its earliest start to its latest end", () => {
+      const early = createRecord(
+        "a",
+        "2026-03-04T10:00:00Z",
+        "2026-03-04T11:00:00Z",
+      );
+      const late = createRecord(
+        "b",
+        "2026-03-04T12:00:00Z",
+        "2026-03-04T15:00:00Z",
+      );
+      const group = {
+        color: undefined,
+        events: [late, early],
+        id: "g",
+        key: "g",
+        label: "G",
+        rank: "g",
+      };
+
+      expect(getSpansOf([group])).toStrictEqual([
+        { end: late.end, group, start: early.start },
+      ]);
+      expect(getSpansOf([])).toStrictEqual([]);
     });
   });
 

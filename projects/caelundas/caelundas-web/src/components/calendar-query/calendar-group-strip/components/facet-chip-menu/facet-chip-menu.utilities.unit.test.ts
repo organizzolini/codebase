@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { createFacetMenu } from "./facet-chip-menu.utilities";
+import { createFacetMenu, createTagsMenu } from "./facet-chip-menu.utilities";
 
 import type { CascaderNode } from "@codebase/presentation";
 
@@ -16,43 +16,76 @@ const ITEMS: CascaderNode[] = [
   { label: "Sign", value: "sign" },
 ];
 
-describe(createFacetMenu, () => {
-  it("lists the whole tree, with the chip's values picked", () => {
-    const menu = createFacetMenu(ITEMS, {
-      defaultExpanded: ["body"],
-      onPick: () => {},
-      value: ["sign"],
+describe("facet-chip-menu utilities", () => {
+  describe(createFacetMenu, () => {
+    it("lists the whole tree, with the chip's values picked", () => {
+      const menu = createFacetMenu(ITEMS, {
+        defaultExpanded: ["body"],
+        onPick: () => {},
+        value: ["sign"],
+      });
+
+      expect(menu.items).toBe(ITEMS);
+      expect(menu.value).toStrictEqual(["sign"]);
+      expect(menu.defaultExpanded).toStrictEqual(["body"]);
     });
 
-    expect(menu.items).toBe(ITEMS);
-    expect(menu.value).toStrictEqual(["sign"]);
-    expect(menu.defaultExpanded).toStrictEqual(["body"]);
-  });
+    it("opens the branches above the picked row", () => {
+      const menu = createFacetMenu(ITEMS, {
+        onPick: () => {},
+        value: ["planet"],
+      });
 
-  it("opens the branches above the picked row", () => {
-    const menu = createFacetMenu(ITEMS, {
-      onPick: () => {},
-      value: ["planet"],
+      expect(menu.defaultExpanded).toStrictEqual(["body"]);
     });
 
-    expect(menu.defaultExpanded).toStrictEqual(["body"]);
+    it("hands on the row newly picked", () => {
+      const onPick = vi.fn<(picked: string) => void>();
+      const menu = createFacetMenu(ITEMS, { onPick, value: ["sign"] });
+
+      menu.onValueChange(["sign", "planet"]);
+
+      expect(onPick).toHaveBeenCalledExactlyOnceWith("planet");
+    });
+
+    it("hands on nothing when the row picked is cleared", () => {
+      const onPick = vi.fn<(picked: string) => void>();
+      const menu = createFacetMenu(ITEMS, { onPick, value: ["sign"] });
+
+      menu.onValueChange([]);
+
+      expect(onPick).not.toHaveBeenCalled();
+    });
   });
 
-  it("hands on the row newly picked", () => {
-    const onPick = vi.fn<(picked: string) => void>();
-    const menu = createFacetMenu(ITEMS, { onPick, value: ["sign"] });
+  describe(createTagsMenu, () => {
+    it("opens the branches above the ticked rows, and those asked for, once each", () => {
+      const menu = createTagsMenu(ITEMS, {
+        defaultExpanded: ["body", "sign"],
+        onPick: () => {},
+        value: ["planet"],
+      });
 
-    menu.onValueChange(["sign", "planet"]);
+      expect(menu.defaultExpanded).toStrictEqual(["body", "sign"]);
+      expect(menu.many).toBe(true);
+    });
 
-    expect(onPick).toHaveBeenCalledExactlyOnceWith("planet");
-  });
+    it("opens only the branches above the ticked rows when none is asked for", () => {
+      const menu = createTagsMenu(ITEMS, {
+        onPick: () => {},
+        value: ["planet"],
+      });
 
-  it("hands on nothing when the row picked is cleared", () => {
-    const onPick = vi.fn<(picked: string) => void>();
-    const menu = createFacetMenu(ITEMS, { onPick, value: ["sign"] });
+      expect(menu.defaultExpanded).toStrictEqual(["body"]);
+    });
 
-    menu.onValueChange([]);
+    it("hands on every row ticked", () => {
+      const onPick = vi.fn<(ticked: string[]) => void>();
+      const menu = createTagsMenu(ITEMS, { onPick, value: [] });
 
-    expect(onPick).not.toHaveBeenCalled();
+      menu.onValueChange(["sign", "planet"]);
+
+      expect(onPick).toHaveBeenCalledExactlyOnceWith(["sign", "planet"]);
+    });
   });
 });

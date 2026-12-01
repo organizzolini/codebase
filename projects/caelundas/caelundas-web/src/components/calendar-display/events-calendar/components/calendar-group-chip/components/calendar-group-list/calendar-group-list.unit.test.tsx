@@ -78,4 +78,20 @@ describe(CalendarGroupList, () => {
     );
     expect(screen.queryByRole("button", { name: /more/ })).toBeNull();
   });
+
+  it("writes each event's start and end instead of its time, wrapping the pill, when asked for the range", () => {
+    render(
+      <CalendarGroupList
+        events={[
+          createRecord("a", "2026-03-03T10:00:00Z", "2026-03-03T11:30:00Z"),
+        ]}
+        timeZone="UTC"
+        showRange
+      />,
+    );
+
+    expect(screen.queryByText("10:00 AM")).toBeNull();
+    expect(screen.getByText(/10:00 AM/u)).toBeDefined();
+    expect(screen.getByText(/11:30 AM/u)).toBeDefined();
+  });
 });

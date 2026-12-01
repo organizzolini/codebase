@@ -135,4 +135,45 @@ describe(ParentBox, () => {
     expect(className).toContain("cursor-default");
     expect(className).not.toContain("cursor-pointer");
   });
+
+  it("keeps Enter and Space on the box, and lets other keys through", () => {
+    const onRowKey = vi.fn<() => void>();
+
+    render(
+      <div
+        onKeyDown={onRowKey}
+        role="presentation"
+      >
+        <ParentBox
+          name="Lunar"
+          onToggle={() => {}}
+          state="empty"
+        />
+      </div>,
+    );
+
+    const box = screen.getByRole("checkbox");
+
+    fireEvent.keyDown(box, { key: "Enter" });
+    fireEvent.keyDown(box, { key: " " });
+
+    expect(onRowKey).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(box, { key: "ArrowLeft" });
+
+    expect(onRowKey).toHaveBeenCalledTimes(1);
+  });
+
+  it("draws a round radio for a list picking one row", () => {
+    render(
+      <ParentBox
+        name="Lunar"
+        onToggle={() => {}}
+        state="empty"
+        radio
+      />,
+    );
+
+    expect(screen.getByRole("checkbox").className).toContain("rounded-full");
+  });
 });

@@ -97,7 +97,7 @@ export function toFilterSearch(
     filter,
     ...(previous.group === undefined || group === previous.group
       ? {}
-      : { group: group.length === 0 ? undefined : group }),
+      : { group }),
   };
 }
 

@@ -95,4 +95,45 @@ describe(splitByBranch, () => {
     expect(hasBranchRule(group([rule(["aries"])]))).toBe(false);
     expect(hasBranchRule(group([], [group([rule(["a", "b"])])]))).toBe(true);
   });
+
+  it("copes with filters that omit rules or groups, and rules that omit values or a known field", () => {
+    const bare: EventFilterGroupEntity = {
+      combinator: EventFilterCombinator.AND,
+    };
+
+    expect(hasBranchRule(bare)).toBe(false);
+    expect(splitByBranch(bare, BRANCHES)).toStrictEqual({
+      combinator: EventFilterCombinator.AND,
+      groups: [],
+      rules: [],
+    });
+
+    const noValues: EventFilterRuleEntity = {
+      operator: "is_any_of",
+      path: ["tag:sign"],
+    };
+
+    expect(hasBranchRule(group([noValues]))).toBe(false);
+    expect(splitByBranch(group([noValues]), BRANCHES).rules).toStrictEqual([
+      noValues,
+    ]);
+
+    const otherField = rule(["a", "b"], { path: ["tag:planet"] });
+
+    expect(splitByBranch(group([otherField]), BRANCHES).rules).toStrictEqual([
+      otherField,
+    ]);
+  });
+
+  it("carries an explicit false negation to each split rule", () => {
+    const result = splitByBranch(
+      group([rule(["transit", "aries"], { negated: false })]),
+      BRANCHES,
+    );
+
+    expect(result.groups?.[0]?.rules).toStrictEqual([
+      rule(["transit"], { negated: false }),
+      rule(["aries"], { negated: false }),
+    ]);
+  });
 });

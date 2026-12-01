@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   applyGroupRules,
   syncGroupingFromFilter,
+  toFilterSearch,
+  toGroupSearch,
 } from "./use-calendar-search.utilities";
 
 import type { EventFilterQuery } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
@@ -190,6 +192,89 @@ describe("the Group facet's filter rules", () => {
       expect(
         syncGroupingFromFilter({ next: EMPTY, previous: EMPTY }, grouping),
       ).toBe(grouping);
+    });
+  });
+
+  describe("rule values and merged levels", () => {
+    const scalar: EventFilterQuery = {
+      ...EMPTY,
+      rules: [
+        {
+          id: "group:tag:body",
+          operator: "is_any_of",
+          path: ["tag:body"],
+          type: "rule",
+          value: "sun",
+        },
+      ],
+    };
+
+    it("reads a lone value, and drops the empty ones of a list", () => {
+      const grouping = [{ field: "tag:body", tags: ["sun"] }];
+
+      expect(
+        syncGroupingFromFilter({ next: EMPTY, previous: scalar }, grouping),
+      ).toStrictEqual([{ field: "tag:body" }]);
+      expect(
+        syncGroupingFromFilter(
+          { next: owned(["sun", ""]), previous: owned(["sun", "", "moon"]) },
+          [{ field: "tag:body", tags: ["sun", "moon"] }],
+        ),
+      ).toStrictEqual([{ field: "tag:body", tags: ["sun"] }]);
+    });
+
+    it("merges the tags of several levels of one root into one rule", () => {
+      const filter = applyGroupRules(
+        EMPTY,
+        [
+          { field: "tag:body", tags: ["sun"] },
+          { field: "tag:body", tags: ["moon", "sun"] },
+        ],
+        FIELDS,
+      );
+
+      expect(filter.rules).toMatchObject([{ value: ["sun", "moon"] }]);
+    });
+  });
+
+  describe(toFilterSearch, () => {
+    const group = [{ field: "tag:body", tags: ["sun", "moon"] }];
+
+    it("writes the filter alone when the link has no grouping", () => {
+      expect(toFilterSearch({}, EMPTY, EMPTY)).toStrictEqual({ filter: EMPTY });
+    });
+
+    it("keeps the grouping when no owned rule changed", () => {
+      expect(
+        toFilterSearch({ filter: OWNED, group }, OWNED, EMPTY),
+      ).toStrictEqual({ filter: OWNED, group });
+    });
+
+    it("moves the grouping with a removed owned rule", () => {
+      expect(
+        toFilterSearch({ filter: OWNED, group }, EMPTY, EMPTY),
+      ).toStrictEqual({ filter: EMPTY, group: [{ field: "tag:body" }] });
+    });
+  });
+
+  describe(toGroupSearch, () => {
+    const context = { effectiveFilter: EMPTY, fields: FIELDS };
+
+    it("writes no group for none, and the rules the levels own into the filter", () => {
+      expect(toGroupSearch({}, [], context)).toStrictEqual({
+        group: undefined,
+      });
+
+      const result = toGroupSearch(
+        {},
+        [{ field: "tag:body", tags: ["sun"] }],
+        context,
+      );
+
+      expect(result.group).toStrictEqual([
+        { field: "tag:body", tags: ["sun"] },
+      ]);
+      expect(result.filter?.rules).toHaveLength(1);
     });
   });
 });

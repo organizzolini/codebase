@@ -1,9 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ALL_TAGS_FIELD } from "../event-group-model/event-group-fields.constants";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
-import { replaceGroupRun } from "./calendar-group-strip-replace.utilities";
+import {
+  createGroupHandlers,
+  replaceGroupRun,
+} from "./calendar-group-strip-replace.utilities";
 
 import type { EventGroupLevel } from "../event-group-model/event-groups.types";
 
@@ -37,98 +40,162 @@ const WEEKDAY: EventGroupLevel = { field: "weekday" };
 const IN_ASPECT: EventGroupLevel = { field: "tag:type", parent: "aspect" };
 const TYPES: EventGroupLevel = { field: "tag:type", tags: ["aspect", "major"] };
 
-describe(replaceGroupRun, () => {
-  it("puts the ticked tags in the chip's place, one level a root", () => {
-    expect(
-      replaceGroupRun(["aspect", "major"], {
-        fields: FIELDS,
-        grouping: [IN_ASPECT, WEEKDAY],
-        levels: [0],
-      }),
-    ).toStrictEqual([TYPES, WEEKDAY]);
-    expect(
-      replaceGroupRun(["major", "sun", "day"], {
-        fields: FIELDS,
-        grouping: [WEEKDAY],
-        levels: [0],
-      }),
-    ).toStrictEqual([
-      { field: "tag:type", tags: ["major"] },
-      { field: "tag:body", tags: ["sun"] },
-      DAY,
-    ]);
+describe("calendar-group-strip-replace utilities", () => {
+  describe(replaceGroupRun, () => {
+    it("puts the ticked tags in the chip's place, one level a root", () => {
+      expect(
+        replaceGroupRun(["aspect", "major"], {
+          fields: FIELDS,
+          grouping: [IN_ASPECT, WEEKDAY],
+          levels: [0],
+        }),
+      ).toStrictEqual([TYPES, WEEKDAY]);
+      expect(
+        replaceGroupRun(["major", "sun", "day"], {
+          fields: FIELDS,
+          grouping: [WEEKDAY],
+          levels: [0],
+        }),
+      ).toStrictEqual([
+        { field: "tag:type", tags: ["major"] },
+        { field: "tag:body", tags: ["sun"] },
+        DAY,
+      ]);
+    });
+
+    it("moves a period another chip holds, leaving no copy", () => {
+      expect(
+        replaceGroupRun(["day"], {
+          fields: FIELDS,
+          grouping: [DAY, IN_ASPECT],
+          levels: [1],
+        }),
+      ).toStrictEqual([DAY]);
+      expect(
+        replaceGroupRun(["day"], {
+          fields: FIELDS,
+          grouping: [IN_ASPECT, DAY],
+          levels: [0],
+        }),
+      ).toStrictEqual([DAY]);
+    });
+
+    it("brings in the tags another chip holds of a root now picked here, so a root keeps one level", () => {
+      expect(
+        replaceGroupRun(["sun", "moon"], {
+          fields: FIELDS,
+          grouping: [
+            { field: "tag:type", tags: ["aspect"] },
+            { field: "tag:body", tags: ["sun"] },
+          ],
+          levels: [0],
+        }),
+      ).toStrictEqual([{ field: "tag:body", tags: ["sun", "moon"] }]);
+    });
+
+    it("replaces only the chip's levels, keeping the others in order", () => {
+      expect(
+        replaceGroupRun(["day"], {
+          fields: FIELDS,
+          grouping: [IN_ASPECT, WEEKDAY],
+          levels: [0],
+        }),
+      ).toStrictEqual([DAY, WEEKDAY]);
+    });
+
+    it("removes the chip when nothing is ticked, the default once none is left", () => {
+      expect(
+        replaceGroupRun([], {
+          fields: FIELDS,
+          grouping: [TYPES, WEEKDAY],
+          levels: [0],
+        }),
+      ).toStrictEqual([WEEKDAY]);
+      expect(
+        replaceGroupRun([], { fields: FIELDS, grouping: [TYPES], levels: [0] }),
+      ).toStrictEqual([]);
+    });
+
+    it("means the default for the Tag row", () => {
+      expect(
+        replaceGroupRun([ALL_TAGS_FIELD], {
+          fields: FIELDS,
+          grouping: [DAY],
+          levels: [0],
+        }),
+      ).toStrictEqual([]);
+    });
+
+    it("picks a root alone as its own children", () => {
+      expect(
+        replaceGroupRun(["tag:type"], {
+          fields: FIELDS,
+          grouping: [WEEKDAY, DAY],
+          levels: [0],
+        }),
+      ).toStrictEqual([{ field: "tag:type" }, DAY]);
+    });
   });
 
-  it("moves a period another chip holds, leaving no copy", () => {
-    expect(
-      replaceGroupRun(["day"], {
-        fields: FIELDS,
-        grouping: [DAY, IN_ASPECT],
-        levels: [1],
-      }),
-    ).toStrictEqual([DAY]);
-    expect(
-      replaceGroupRun(["day"], {
-        fields: FIELDS,
-        grouping: [IN_ASPECT, DAY],
-        levels: [0],
-      }),
-    ).toStrictEqual([DAY]);
-  });
+  describe(createGroupHandlers, () => {
+    const DEFAULT = {
+      fields: FIELDS,
+      grouping: [],
+      isDefaultGrouping: true,
+      items: [],
+    };
 
-  it("brings in the tags another chip holds of a root now picked here, so a root keeps one level", () => {
-    expect(
-      replaceGroupRun(["sun", "moon"], {
-        fields: FIELDS,
-        grouping: [
-          { field: "tag:type", tags: ["aspect"] },
-          { field: "tag:body", tags: ["sun"] },
-        ],
-        levels: [0],
-      }),
-    ).toStrictEqual([{ field: "tag:body", tags: ["sun", "moon"] }]);
-  });
+    it("ticks the tag roots while the grouping is the default", () => {
+      const { rowValues } = createGroupHandlers({
+        ...DEFAULT,
+        onGroupingChange: vi.fn<() => void>(),
+      });
 
-  it("replaces only the chip's levels, keeping the others in order", () => {
-    expect(
-      replaceGroupRun(["day"], {
-        fields: FIELDS,
-        grouping: [IN_ASPECT, WEEKDAY],
-        levels: [0],
-      }),
-    ).toStrictEqual([DAY, WEEKDAY]);
-  });
+      expect(rowValues).toStrictEqual(["tag:type", "tag:body"]);
+    });
 
-  it("removes the chip when nothing is ticked, the default once none is left", () => {
-    expect(
-      replaceGroupRun([], {
-        fields: FIELDS,
-        grouping: [TYPES, WEEKDAY],
-        levels: [0],
-      }),
-    ).toStrictEqual([WEEKDAY]);
-    expect(
-      replaceGroupRun([], { fields: FIELDS, grouping: [TYPES], levels: [0] }),
-    ).toStrictEqual([]);
-  });
+    it("replaces the default's roots with a pick, and ignores a press on a root's own box", () => {
+      const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+      const { applyValues } = createGroupHandlers({
+        ...DEFAULT,
+        onGroupingChange,
+      });
 
-  it("means the default for the Tag row", () => {
-    expect(
-      replaceGroupRun([ALL_TAGS_FIELD], {
-        fields: FIELDS,
+      applyValues(["tag:type", "tag:body"]);
+
+      expect(onGroupingChange).not.toHaveBeenCalled();
+
+      applyValues(["tag:type", "tag:body", "major"]);
+
+      expect(onGroupingChange).toHaveBeenCalledWith([
+        { field: "tag:type", tags: ["major"] },
+      ]);
+    });
+
+    it("edits the levels of a grouping that is not the default", () => {
+      const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+      const { applyValues } = createGroupHandlers({
+        ...DEFAULT,
         grouping: [DAY],
-        levels: [0],
-      }),
-    ).toStrictEqual([]);
+        isDefaultGrouping: false,
+        onGroupingChange,
+      });
+
+      applyValues([]);
+
+      expect(onGroupingChange).toHaveBeenCalledTimes(1);
+    });
   });
 
-  it("picks a root alone as its own children", () => {
-    expect(
-      replaceGroupRun(["tag:type"], {
-        fields: FIELDS,
-        grouping: [WEEKDAY, DAY],
-        levels: [0],
-      }),
-    ).toStrictEqual([{ field: "tag:type" }, DAY]);
+  describe("replaceGroupRun appending", () => {
+    it("adds the ticked tags at the end when the chip holds no level", () => {
+      expect(
+        replaceGroupRun(["sun"], {
+          fields: FIELDS,
+          grouping: [DAY],
+          levels: [],
+        }),
+      ).toStrictEqual([DAY, { field: "tag:body", tags: ["sun"] }]);
+    });
   });
 });

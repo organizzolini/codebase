@@ -69,6 +69,12 @@ describe("a parent's box", () => {
       ).toStrictEqual(["apogee"]);
     });
 
+    it("never empties a list of one row with its own box", () => {
+      expect(
+        toggleParentBox({ ...PHASE, radio: true }, contextOf(["phase"])),
+      ).toStrictEqual(["phase"]);
+    });
+
     it("changes nothing for a parent that is no pick", () => {
       expect(toggleParentBox(LUNAR, contextOf(["new"]))).toStrictEqual(["new"]);
     });
