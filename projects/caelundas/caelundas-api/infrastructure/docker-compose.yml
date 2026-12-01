@@ -11,17 +11,14 @@ services:
     image: ghcr.io/organizzolini/caelundas-api:${IMAGE_TAG:-local}
     build:
       context: ../../../..
-      dockerfile: infrastructure/docker/application/Dockerfile
+      dockerfile: infrastructure/docker/application/api.Dockerfile
       platforms: [linux/amd64]
       # No BuildKit provenance: it adds two untagged versions to each tag in GHCR. The release attests the image through GitHub.
       provenance: false
       labels:
         org.opencontainers.image.source: https://github.com/organizzolini/codebase
       secrets: [ca-bundle]
-      target: node
       args:
         PROJECT: caelundas-api
-        PROJECT_DIRECTORY: projects/caelundas/caelundas-api
+        DIRECTORY: projects/caelundas/caelundas-api
         ENTRY: caelundas-api.js
-        # The GraphQL schema is written beside the root module at startup; the image links it into its one writable directory so the root filesystem can stay read-only.
-        TEMPORARY_PATHS: projects/caelundas/caelundas-api/src/schema.gql

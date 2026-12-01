@@ -1,9 +1,9 @@
 # syntax=docker/dockerfile:1
 
-# One Dockerfile for every Node application image (`--target node`) and every static site image
-# (`--target static`). The base image tags are literal so Dependabot reads them. Each application's own `infrastructure/docker-compose.yml` builds it
-# from the workspace root, passing the build arguments below. A Node application listens on 8080 (Lightship on 9000) and starts with `node main.js`.
-# The workspace install, shared by every image: the pnpm closure of one project, with its dev dependencies. The full
+# The image of a command line, run as a Kubernetes Job: a Node application built with rolldown, on a distroless base, started with `node main.js`.
+# The base image tags are literal so Dependabot reads them. The command line's own `infrastructure/docker-compose.yml` builds it from the workspace root, passing the build arguments below.
+
+# The workspace install: the pnpm closure of one project, with its dev dependencies. The full
 # (not slim) Node image carries the toolchain a native addon compiles with (g++, make, python3), and this stage never ships.
 FROM node:26.13.1-trixie AS install
 ARG PROJECT
@@ -22,32 +22,27 @@ RUN --mount=type=secret,id=ca-bundle,required=false \
     pnpm install --frozen-lockfile --ignore-scripts --filter "${PROJECT}..." && \
     if [ -n "$REBUILT_PACKAGES" ]; then pnpm rebuild $REBUILT_PACKAGES; fi
 
-# Builds the project and gathers what the image ships in /out: the build output and any runtime paths.
+# Builds the command line with rolldown and gathers what the image ships in /out: the build output and any runtime paths.
 FROM install AS build
 ARG PROJECT
-ARG PROJECT_DIRECTORY
+ARG DIRECTORY
 ARG BUILD_COMMAND="pnpm exec rolldown --config configuration/rolldown.config.ts"
-# `NAME=value` pairs for the build command's environment, such as a Vite variable baked into the app.
-ARG BUILD_ENVIRONMENT=""
 ARG OUTPUT_PATH=/workspace/dist/${PROJECT}
-# A Node application's built entry file, which the image runs as main.js.
-ARG ENTRY=""
+# The built entry file, which the image runs as main.js.
+ARG ENTRY
 # A step after the build that needs the network, such as fetching data the image bakes in.
 ARG PREPARE_COMMAND=""
 # Project paths copied beside the build output.
 ARG RUNTIME_PATHS=""
-# Files under /app the application writes at startup: each links to the same name in /tmp, the one place a read-only root filesystem leaves writable.
-ARG TEMPORARY_PATHS=""
-WORKDIR /workspace/${PROJECT_DIRECTORY}
-RUN env ${BUILD_ENVIRONMENT} sh -c "${BUILD_COMMAND}"
+WORKDIR /workspace/${DIRECTORY}
+RUN sh -c "${BUILD_COMMAND}"
 RUN --mount=type=secret,id=ca-bundle,required=false \
     if [ -s /run/secrets/ca-bundle ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca-bundle; fi; \
     if [ -n "$PREPARE_COMMAND" ]; then sh -c "$PREPARE_COMMAND"; fi
 RUN mkdir /out && \
     cp -a "${OUTPUT_PATH}/." /out/ && \
-    if [ -n "$ENTRY" ]; then mv "/out/${ENTRY}" /out/main.js; fi && \
-    for path in ${RUNTIME_PATHS}; do cp -a "$path" /out/; done && \
-    for path in ${TEMPORARY_PATHS}; do ln -s "/tmp/$(basename "$path")" "/out/$path"; done
+    mv "/out/${ENTRY}" /out/main.js && \
+    for path in ${RUNTIME_PATHS}; do cp -a "$path" /out/; done
 
 # What the Node runtime keeps from Debian: `tini`. The `app` directory is owned by the runtime user, and `node` is reachable on PATH,
 # as the entrypoint and a Kubernetes `command` name it.
@@ -63,7 +58,7 @@ RUN apt-get update && \
 
 # A Node application: the build output and its production node_modules, no dev dependencies, on a distroless base
 # (glibc and Node only: no shell, so nothing runs at start but `node main.js`).
-FROM gcr.io/distroless/nodejs26-debian13:nonroot AS node
+FROM gcr.io/distroless/nodejs26-debian13:nonroot AS runtime
 ARG RUNTIME_NODE_OPTIONS=""
 ENV NODE_ENV=production \
     NODE_OPTIONS=${RUNTIME_NODE_OPTIONS}
@@ -78,11 +73,3 @@ EXPOSE 8080 9000
 HEALTHCHECK NONE
 ENTRYPOINT ["tini", "--", "node"]
 CMD ["main.js"]
-
-# A static site: unprivileged nginx serves the build output as UID 101, the image's own user, on 8080.
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24 AS static
-COPY --from=build /out /usr/share/nginx/html
-COPY infrastructure/docker/nginx/default.conf /etc/nginx/conf.d/default.conf
-EXPOSE 8080
-USER 101
-HEALTHCHECK CMD wget -q -O /dev/null "http://127.0.0.1:8080/" || exit 1

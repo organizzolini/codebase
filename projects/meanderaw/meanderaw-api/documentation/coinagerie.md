@@ -19,6 +19,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ne**: The not-equal filter operator; a missing value reads as 0, so it keeps the meanders with no bridge row.
 - **nine**:
 - **nudge**: Test step that raises one stored count by hand to show a request is answered from the tables.
+- **provenance**:
 - **rare**: Held by few meanders, so a rule on it is selective and worth starting a filter from.
 - **unaggregated**:
 

@@ -102,6 +102,13 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
         },
       },
       {
+        patterns: ["projects/common/interface"],
+        substitutions: {
+          type: "projects/common/",
+          workspaceRelativePrefix: "../../../",
+        },
+      },
+      {
         patterns: ["compliance"],
         substitutions: {
           type: "",

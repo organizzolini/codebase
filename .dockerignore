@@ -1,4 +1,4 @@
-# Build context of the workspace-root images, built from infrastructure/docker/application.Dockerfile
+# Build context of the workspace-root images, built from the Dockerfiles in infrastructure/docker/application
 .git
 .fallow
 .nx
