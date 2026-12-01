@@ -316,13 +316,39 @@ jobs:
           pnpm exec nx run-many --target=coinagerie-check \
             --configuration=write
 
+      # Pushes each image whose version the registry lacks, tagged with its own project's
+      # version, then writes each project's version into its Helm values, uncommitted. It
+      # comes before 🔖 Tag Codebase, so no release commit names an image that does not exist,
+      # and images no longer wait on a codebase release, since their versions are their own.
+      - name: 🐳 Push Images
+        id: push-images
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.target.id == 'push-releases' &&
+          env.RELEASE_SUPERSEDED != 'true'
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts push-images
+
+      # A GitHub build-provenance attestation for each image 🐳 Push Images pushed, kept in
+      # GitHub's attestation store, not as extra GHCR versions. It also runs after a failed
+      # push, for the images pushed before it failed.
+      # Check one with `gh attestation verify oci://ghcr.io/<image>:<tag> --owner <owner>`.
+      - name: 🔏 Attest Images
+        if: >-
+          !cancelled() &&
+          steps.push-images.outputs.attest-images == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/image-attestation-subjects.txt
+          create-storage-record: false
+
       # semantic-release versions and tags the codebase itself, and creates the
       # `v*` release the README badge shows, never an ic-suite package. Its one
       # `chore(release): 🔖 tag codebase` commit also carries the package
       # versions and changelogs the step above wrote, so it comes before
       # anything is published.
       - name: 🔖 Tag Codebase
-        id: tag-codebase
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.target.id == 'push-releases' &&
@@ -334,19 +360,6 @@ jobs:
         run: |
           NODE_OPTIONS='' node --import @swc-node/register/esm-register \
             deployment/src/deployment.main.ts tag-codebase
-
-      # A GitHub build-provenance attestation for each image `push-images` pushed in the
-      # step above, kept in GitHub's attestation store, not as extra GHCR versions. It also
-      # runs after a failed release, for the images that were pushed before it failed.
-      # Check one with `gh attestation verify oci://ghcr.io/<image>:<tag> --owner <owner>`.
-      - name: 🔏 Attest Images
-        if: >-
-          !cancelled() &&
-          steps.tag-codebase.outputs.attest-images == 'true'
-        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
-        with:
-          subject-checksums: ${{ runner.temp }}/image-attestation-subjects.txt
-          create-storage-record: false
 
       # Tags each newly versioned package on the release commit and pushes the
       # tags. The `tag-packages` command of the `deployment` project explains
