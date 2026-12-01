@@ -12,9 +12,9 @@ import {
 } from "./postgresql-dump.utilities";
 import { truncatePostgresTables } from "./postgresql-truncate.utilities";
 import {
+  POSTGRES_BOOKKEEPING_TABLES,
   POSTGRES_CLIENT_MAJOR_VERSION,
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
-  POSTGRES_MIGRATIONS_TABLE,
   POSTGRES_SCHEMA_TABLES_SCHEMA,
   POSTGRES_SCHEMA_TABLES_SQL,
   PostgresClientError,
@@ -201,7 +201,7 @@ export class PostgresqlUtilitiesService {
   }
 
   /**
-   * The base tables of `schema` but the migrations table, sorted, as
+   * The base tables of `schema` but TypeORM's bookkeeping tables, sorted, as
    * `schema.table`.
    * @throws PostgresListTablesError when it cannot connect or run.
    */
@@ -216,7 +216,7 @@ export class PostgresqlUtilitiesService {
       const rows = POSTGRES_SCHEMA_TABLES_SCHEMA.parse(
         await dataSource.query<unknown[]>(POSTGRES_SCHEMA_TABLES_SQL, [
           schema,
-          POSTGRES_MIGRATIONS_TABLE,
+          POSTGRES_BOOKKEEPING_TABLES,
         ]),
       );
       return rows.map(({ table }) => `${schema}.${table}`);

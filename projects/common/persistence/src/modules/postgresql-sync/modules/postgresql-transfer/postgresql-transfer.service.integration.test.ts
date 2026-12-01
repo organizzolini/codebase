@@ -220,10 +220,11 @@ describe(PostgresqlTransferService, () => {
   );
 
   it(
-    "moves every table of the schema but the migrations table when none is named",
+    "moves every table of the schema but the bookkeeping tables when none is named",
     async () => {
       expect.hasAssertions();
 
+      await local.query("CREATE TABLE fixture.typeorm_metadata (type text)");
       await local.query(
         "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'parent')",
         [WIDGET_ONE],
@@ -239,6 +240,7 @@ describe(PostgresqlTransferService, () => {
         cluster.query("SELECT id FROM fixture.parts"),
       ).resolves.toHaveLength(1);
       expect(logged().join("\n")).not.toContain("migrations");
+      expect(logged().join("\n")).not.toContain("typeorm_metadata");
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

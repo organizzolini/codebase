@@ -37,7 +37,7 @@ export interface PostgresqlTransferPlan {
 
   /**
    * The tables to sync, qualified or in the local schema; every table of the
-   * schema but the migrations table when not given.
+   * schema but TypeORM's bookkeeping tables when not given.
    */
   readonly tables?: readonly string[] | undefined;
 
