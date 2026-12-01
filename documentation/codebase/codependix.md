@@ -312,7 +312,10 @@ graph LR
   documentation --> configuration
   documentation --> observability
   documentation --> testing
+  infrastructure -.-> caelundas_api
+  infrastructure -.-> caelundas_db
   infrastructure --> configuration
+  infrastructure -.-> persistence
   installation --> configuration
   installation --> observability
   installation --> testing
@@ -392,6 +395,7 @@ graph LR
   module_caelundas_cli_AnnualSolarCycleModule["caelundas-cli/AnnualSolarCycleModule"]
   module_caelundas_cli_AspectsModule["caelundas-cli/AspectsModule"]
   module_caelundas_cli_AspectsUtilitiesModule["caelundas-cli/AspectsUtilitiesModule"]
+  module_caelundas_cli_BoundarySearchModule["caelundas-cli/BoundarySearchModule"]
   module_caelundas_cli_CaelundasModule["caelundas-cli/CaelundasModule"]
   module_caelundas_cli_CalendarEventsModule["caelundas-cli/CalendarEventsModule"]
   module_caelundas_cli_CalendarModule["caelundas-cli/CalendarModule"]
@@ -408,6 +412,7 @@ graph LR
   module_caelundas_cli_MainModule["caelundas-cli/MainModule"]
   module_caelundas_cli_MajorAspectsModule["caelundas-cli/MajorAspectsModule"]
   module_caelundas_cli_MathModule["caelundas-cli/MathModule"]
+  module_caelundas_cli_MetricExpressionsModule["caelundas-cli/MetricExpressionsModule"]
   module_caelundas_cli_MinorAspectsModule["caelundas-cli/MinorAspectsModule"]
   module_caelundas_cli_MonthlyLunarCycleModule["caelundas-cli/MonthlyLunarCycleModule"]
   module_caelundas_cli_NightSkyModule["caelundas-cli/NightSkyModule"]
@@ -418,6 +423,7 @@ graph LR
   module_caelundas_cli_ProgressiveUtilitiesModule["caelundas-cli/ProgressiveUtilitiesModule"]
   module_caelundas_cli_QuadrupleAspectsModule["caelundas-cli/QuadrupleAspectsModule"]
   module_caelundas_cli_QuintupleAspectsModule["caelundas-cli/QuintupleAspectsModule"]
+  module_caelundas_cli_RefreshMetricsModule["caelundas-cli/RefreshMetricsModule"]
   module_caelundas_cli_RetrogradesModule["caelundas-cli/RetrogradesModule"]
   module_caelundas_cli_SextupleAspectsModule["caelundas-cli/SextupleAspectsModule"]
   module_caelundas_cli_SpecialtyAspectsModule["caelundas-cli/SpecialtyAspectsModule"]
@@ -870,12 +876,17 @@ graph LR
   module_conformetry_validation_TypescriptModule["conformetry-validation/TypescriptModule"]
   module_conformetry_validation_ValidationModule["conformetry-validation/ValidationModule"]
   module_deployment_DiscoveryModule["deployment/DiscoveryModule"]
+  module_deployment_HelmLintModule["deployment/HelmLintModule"]
+  module_deployment_HelmReleasesModule["deployment/HelmReleasesModule"]
+  module_deployment_HelmRenderModule["deployment/HelmRenderModule"]
+  module_deployment_ImageBuildFilesModule["deployment/ImageBuildFilesModule"]
   module_deployment_LinkPackagesModule["deployment/LinkPackagesModule"]
   module_deployment_LoggerModule["deployment/LoggerModule"]
   module_deployment_MainModule["deployment/MainModule"]
   module_deployment_MainTipModule["deployment/MainTipModule"]
   module_deployment_ProcessRunnerModule["deployment/ProcessRunnerModule"]
   module_deployment_PublishPackagesModule["deployment/PublishPackagesModule"]
+  module_deployment_PushImagesModule["deployment/PushImagesModule"]
   module_deployment_ReleaseGroupModule["deployment/ReleaseGroupModule"]
   module_deployment_SemanticReleaseModule["deployment/SemanticReleaseModule"]
   module_deployment_TagCodebaseModule["deployment/TagCodebaseModule"]
@@ -889,6 +900,7 @@ graph LR
   module_installation_DiscoveryModule["installation/DiscoveryModule"]
   module_installation_EnvironmentFilesModule["installation/EnvironmentFilesModule"]
   module_installation_InstalledSkillsModule["installation/InstalledSkillsModule"]
+  module_installation_KubeconfigModule["installation/KubeconfigModule"]
   module_installation_LocalServicesModule["installation/LocalServicesModule"]
   module_installation_LoggerModule["installation/LoggerModule"]
   module_installation_MainModule["installation/MainModule"]
@@ -1056,7 +1068,11 @@ graph LR
   module_persistence_PostgresqlErdModule["persistence/PostgresqlErdModule"]
   module_persistence_PostgresqlExportModule["persistence/PostgresqlExportModule"]
   module_persistence_PostgresqlImportModule["persistence/PostgresqlImportModule"]
+  module_persistence_PostgresqlMergeModule["persistence/PostgresqlMergeModule"]
   module_persistence_PostgresqlModule["persistence/PostgresqlModule"]
+  module_persistence_PostgresqlPortForwardModule["persistence/PostgresqlPortForwardModule"]
+  module_persistence_PostgresqlSyncModule["persistence/PostgresqlSyncModule"]
+  module_persistence_PostgresqlTransferModule["persistence/PostgresqlTransferModule"]
   module_persistence_PostgresqlUtilitiesModule["persistence/PostgresqlUtilitiesModule"]
   module_persistence_RenderDirectedAcyclicGraphDataModule["persistence/RenderDirectedAcyclicGraphDataModule"]
   module_persistence_RenderEdgesModule["persistence/RenderEdgesModule"]
@@ -1079,8 +1095,12 @@ graph LR
   module_caelundas_api_DatabaseModule --> module_caelundas_api_TypeOrmModule
   module_caelundas_api_GraphQLModule --> module_caelundas_api_GraphQLSchemaBuilderModule
   module_caelundas_api_PostgresqlModule --> module_caelundas_api_TypeOrmModule
+  module_caelundas_cli_AnnualSolarCycleModule --> module_caelundas_cli_BoundarySearchModule
   module_caelundas_cli_AnnualSolarCycleModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_AnnualSolarCycleModule --> module_caelundas_cli_ProgressiveUtilitiesModule
+  module_caelundas_cli_AspectsModule --> module_caelundas_cli_AspectsUtilitiesModule
+  module_caelundas_cli_AspectsModule --> module_caelundas_cli_BoundarySearchModule
+  module_caelundas_cli_AspectsModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_AspectsModule --> module_caelundas_cli_MajorAspectsModule
   module_caelundas_cli_AspectsModule --> module_caelundas_cli_MinorAspectsModule
   module_caelundas_cli_AspectsModule --> module_caelundas_cli_QuadrupleAspectsModule
@@ -1094,7 +1114,6 @@ graph LR
   module_caelundas_cli_CaelundasModule --> module_caelundas_cli_AnnualSolarCycleModule
   module_caelundas_cli_CaelundasModule --> module_caelundas_cli_AspectsModule
   module_caelundas_cli_CaelundasModule --> module_caelundas_cli_CalendarEventsModule
-  module_caelundas_cli_CaelundasModule --> module_caelundas_cli_CalendarModule
   module_caelundas_cli_CaelundasModule --> module_caelundas_cli_DailyCyclesModule
   module_caelundas_cli_CaelundasModule --> module_caelundas_cli_DatabaseModule
   module_caelundas_cli_CaelundasModule --> module_caelundas_cli_EclipsesModule
@@ -1118,25 +1137,32 @@ graph LR
   module_caelundas_cli_CaelundasModule --> module_caelundas_cli_TwilightsModule
   module_caelundas_cli_CalendarEventsModule --> module_caelundas_cli_DatabaseModule
   module_caelundas_cli_CalendarEventsModule --> module_caelundas_cli_TagsModule
+  module_caelundas_cli_DailyCyclesModule --> module_caelundas_cli_BoundarySearchModule
   module_caelundas_cli_DailyCyclesModule --> module_caelundas_cli_CalendarModule
   module_caelundas_cli_DailyCyclesModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_DailyCyclesModule --> module_caelundas_cli_MathModule
   module_caelundas_cli_DatabaseModule --> module_caelundas_cli_PostgresqlModule
   module_caelundas_cli_DatabaseModule --> module_caelundas_cli_TypeOrmModule
+  module_caelundas_cli_EclipsesModule --> module_caelundas_cli_BoundarySearchModule
   module_caelundas_cli_EclipsesModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_EclipsesModule --> module_caelundas_cli_MathModule
   module_caelundas_cli_EclipsesModule --> module_caelundas_cli_ProgressiveUtilitiesModule
   module_caelundas_cli_EphemerisModule --> module_caelundas_cli_MathModule
+  module_caelundas_cli_IngressesModule --> module_caelundas_cli_BoundarySearchModule
   module_caelundas_cli_IngressesModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_MainModule --> module_caelundas_cli_CaelundasModule
   module_caelundas_cli_MainModule --> module_caelundas_cli_DiscoveryModule
+  module_caelundas_cli_MainModule --> module_caelundas_cli_MetricExpressionsModule
   module_caelundas_cli_MainModule --> module_caelundas_cli_NightSkyModule
+  module_caelundas_cli_MainModule --> module_caelundas_cli_RefreshMetricsModule
   module_caelundas_cli_MajorAspectsModule --> module_caelundas_cli_AspectsUtilitiesModule
   module_caelundas_cli_MajorAspectsModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_MajorAspectsModule --> module_caelundas_cli_ProgressiveUtilitiesModule
+  module_caelundas_cli_MetricExpressionsModule --> module_caelundas_cli_DatabaseModule
   module_caelundas_cli_MinorAspectsModule --> module_caelundas_cli_AspectsUtilitiesModule
   module_caelundas_cli_MinorAspectsModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_MinorAspectsModule --> module_caelundas_cli_ProgressiveUtilitiesModule
+  module_caelundas_cli_MonthlyLunarCycleModule --> module_caelundas_cli_BoundarySearchModule
   module_caelundas_cli_MonthlyLunarCycleModule --> module_caelundas_cli_CalendarModule
   module_caelundas_cli_MonthlyLunarCycleModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_NightSkyModule --> module_caelundas_cli_DatabaseModule
@@ -1151,12 +1177,14 @@ graph LR
   module_caelundas_cli_PerfectiveModule --> module_caelundas_cli_PhasesModule
   module_caelundas_cli_PerfectiveModule --> module_caelundas_cli_RetrogradesModule
   module_caelundas_cli_PerfectiveModule --> module_caelundas_cli_TwilightsModule
+  module_caelundas_cli_PhasesModule --> module_caelundas_cli_BoundarySearchModule
   module_caelundas_cli_PhasesModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_PhasesModule --> module_caelundas_cli_MathModule
   module_caelundas_cli_PhasesModule --> module_caelundas_cli_ProgressiveUtilitiesModule
   module_caelundas_cli_PostgresqlModule --> module_caelundas_cli_TypeOrmModule
   module_caelundas_cli_ProgressiveModule --> module_caelundas_cli_AnnualSolarCycleModule
   module_caelundas_cli_ProgressiveModule --> module_caelundas_cli_AspectsModule
+  module_caelundas_cli_ProgressiveModule --> module_caelundas_cli_DailyCyclesModule
   module_caelundas_cli_ProgressiveModule --> module_caelundas_cli_EclipsesModule
   module_caelundas_cli_ProgressiveModule --> module_caelundas_cli_IngressesModule
   module_caelundas_cli_ProgressiveModule --> module_caelundas_cli_MonthlyLunarCycleModule
@@ -1168,6 +1196,8 @@ graph LR
   module_caelundas_cli_QuintupleAspectsModule --> module_caelundas_cli_AspectsUtilitiesModule
   module_caelundas_cli_QuintupleAspectsModule --> module_caelundas_cli_MathModule
   module_caelundas_cli_QuintupleAspectsModule --> module_caelundas_cli_ProgressiveUtilitiesModule
+  module_caelundas_cli_RefreshMetricsModule --> module_caelundas_cli_DatabaseModule
+  module_caelundas_cli_RetrogradesModule --> module_caelundas_cli_BoundarySearchModule
   module_caelundas_cli_RetrogradesModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_RetrogradesModule --> module_caelundas_cli_MathModule
   module_caelundas_cli_RetrogradesModule --> module_caelundas_cli_ProgressiveUtilitiesModule
@@ -1181,6 +1211,7 @@ graph LR
   module_caelundas_cli_StelliumModule --> module_caelundas_cli_ProgressiveUtilitiesModule
   module_caelundas_cli_TripleAspectsModule --> module_caelundas_cli_AspectsUtilitiesModule
   module_caelundas_cli_TripleAspectsModule --> module_caelundas_cli_ProgressiveUtilitiesModule
+  module_caelundas_cli_TwilightsModule --> module_caelundas_cli_BoundarySearchModule
   module_caelundas_cli_TwilightsModule --> module_caelundas_cli_EphemerisModule
   module_caelundas_cli_TwilightsModule --> module_caelundas_cli_MathModule
   module_caelundas_cli_TwilightsModule --> module_caelundas_cli_ProgressiveUtilitiesModule
@@ -1804,23 +1835,34 @@ graph LR
   module_conformetry_validation_ValidationModule --> module_conformetry_validation_LanguagesModule
   module_conformetry_validation_ValidationModule --> module_conformetry_validation_RunnerModule
   module_conformetry_validation_ValidationModule --> module_conformetry_validation_ScoringModule
+  module_deployment_HelmLintModule --> module_deployment_HelmReleasesModule
+  module_deployment_HelmLintModule --> module_deployment_ProcessRunnerModule
+  module_deployment_HelmRenderModule --> module_deployment_HelmReleasesModule
+  module_deployment_HelmRenderModule --> module_deployment_ProcessRunnerModule
+  module_deployment_ImageBuildFilesModule --> module_deployment_ProcessRunnerModule
+  module_deployment_ImageBuildFilesModule --> module_deployment_ReleaseGroupModule
   module_deployment_LinkPackagesModule --> module_deployment_ProcessRunnerModule
   module_deployment_LinkPackagesModule --> module_deployment_ReleaseGroupModule
   module_deployment_MainModule --> module_deployment_DiscoveryModule
+  module_deployment_MainModule --> module_deployment_HelmLintModule
+  module_deployment_MainModule --> module_deployment_HelmRenderModule
   module_deployment_MainModule --> module_deployment_LinkPackagesModule
   module_deployment_MainModule --> module_deployment_PublishPackagesModule
+  module_deployment_MainModule --> module_deployment_PushImagesModule
   module_deployment_MainModule --> module_deployment_TagCodebaseModule
   module_deployment_MainModule --> module_deployment_TagPackagesModule
   module_deployment_MainModule --> module_deployment_VersionPackagesModule
   module_deployment_MainTipModule --> module_deployment_ProcessRunnerModule
   module_deployment_PublishPackagesModule --> module_deployment_ProcessRunnerModule
   module_deployment_PublishPackagesModule --> module_deployment_ReleaseGroupModule
+  module_deployment_PushImagesModule --> module_deployment_ProcessRunnerModule
   module_deployment_ReleaseGroupModule --> module_deployment_ProcessRunnerModule
   module_deployment_TagCodebaseModule --> module_deployment_MainTipModule
   module_deployment_TagCodebaseModule --> module_deployment_SemanticReleaseModule
   module_deployment_TagPackagesModule --> module_deployment_MainTipModule
   module_deployment_TagPackagesModule --> module_deployment_ProcessRunnerModule
   module_deployment_TagPackagesModule --> module_deployment_ReleaseGroupModule
+  module_deployment_VersionPackagesModule --> module_deployment_ImageBuildFilesModule
   module_deployment_VersionPackagesModule --> module_deployment_MainTipModule
   module_deployment_VersionPackagesModule --> module_deployment_ProcessRunnerModule
   module_deployment_VersionPackagesModule --> module_deployment_TagPackagesModule
@@ -1830,12 +1872,15 @@ graph LR
   module_installation_DependenciesModule --> module_installation_ReporterModule
   module_installation_EnvironmentFilesModule --> module_installation_ProcessRunnerModule
   module_installation_EnvironmentFilesModule --> module_installation_ReporterModule
+  module_installation_KubeconfigModule --> module_installation_ProcessRunnerModule
+  module_installation_KubeconfigModule --> module_installation_ReporterModule
   module_installation_LocalServicesModule --> module_installation_ProcessRunnerModule
   module_installation_LocalServicesModule --> module_installation_ReporterModule
   module_installation_MainModule --> module_installation_DependenciesModule
   module_installation_MainModule --> module_installation_DiscoveryModule
   module_installation_MainModule --> module_installation_EnvironmentFilesModule
   module_installation_MainModule --> module_installation_InstalledSkillsModule
+  module_installation_MainModule --> module_installation_KubeconfigModule
   module_installation_MainModule --> module_installation_LocalServicesModule
   module_installation_MainModule --> module_installation_RemoteCacheModule
   module_installation_MainModule --> module_installation_ReporterModule
@@ -1854,6 +1899,7 @@ graph LR
   module_installation_RemoteCacheModule --> module_installation_ReporterModule
   module_installation_SetupModule --> module_installation_DependenciesModule
   module_installation_SetupModule --> module_installation_EnvironmentFilesModule
+  module_installation_SetupModule --> module_installation_KubeconfigModule
   module_installation_SetupModule --> module_installation_LocalServicesModule
   module_installation_SetupModule --> module_installation_ProcessRunnerModule
   module_installation_SetupModule --> module_installation_RemoteCacheModule
@@ -2093,12 +2139,17 @@ graph LR
   module_persistence_MainModule --> module_persistence_PostgresqlErdModule
   module_persistence_MainModule --> module_persistence_PostgresqlExportModule
   module_persistence_MainModule --> module_persistence_PostgresqlImportModule
+  module_persistence_MainModule --> module_persistence_PostgresqlSyncModule
   module_persistence_MainModule --> module_persistence_RenderDirectedAcyclicGraphDataModule
   module_persistence_MainModule --> module_persistence_RenderGraphDataModule
   module_persistence_MainModule --> module_persistence_RenderTreeDataModule
   module_persistence_MainModule --> module_persistence_TypeormMigrationSqlModule
   module_persistence_PostgresqlExportModule --> module_persistence_PostgresqlUtilitiesModule
   module_persistence_PostgresqlImportModule --> module_persistence_PostgresqlUtilitiesModule
+  module_persistence_PostgresqlSyncModule --> module_persistence_PostgresqlTransferModule
+  module_persistence_PostgresqlTransferModule --> module_persistence_PostgresqlMergeModule
+  module_persistence_PostgresqlTransferModule --> module_persistence_PostgresqlPortForwardModule
+  module_persistence_PostgresqlTransferModule --> module_persistence_PostgresqlUtilitiesModule
   module_persistence_RenderDirectedAcyclicGraphDataModule --> module_persistence_RenderEdgesModule
   module_persistence_RenderDirectedAcyclicGraphDataModule --> module_persistence_RenderEntitiesModule
   module_persistence_RenderDirectedAcyclicGraphDataModule --> module_persistence_RenderModule
@@ -2143,6 +2194,7 @@ graph LR
   file_caelundas_api_configuration_codometer_config_ts["caelundas-api/configuration/codometer.config.ts"]
   file_caelundas_api_configuration_coinagerie_config_ts["caelundas-api/configuration/coinagerie.config.ts"]
   file_caelundas_api_configuration_eslint_config_ts["caelundas-api/configuration/eslint.config.ts"]
+  file_caelundas_api_configuration_rolldown_config_ts["caelundas-api/configuration/rolldown.config.ts"]
   file_caelundas_api_configuration_vitest_config_ts["caelundas-api/configuration/vitest.config.ts"]
   file_caelundas_api_src_caelundas_api_graphql_end_to_end_test_ts["caelundas-api/src/caelundas-api-graphql.end-to-end.test.ts"]
   file_caelundas_api_src_caelundas_api_night_sky_end_to_end_test_ts["caelundas-api/src/caelundas-api-night-sky.end-to-end.test.ts"]
@@ -2195,6 +2247,52 @@ graph LR
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_unit_test_ts["caelundas-api/src/modules/events/modules/grouping/event-grouping.service.unit.test.ts"]
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts["caelundas-api/src/modules/events/modules/grouping/event-grouping.types.ts"]
   file_caelundas_api_src_modules_events_modules_grouping_events_grouping_resolver_end_to_end_test_ts["caelundas-api/src/modules/events/modules/grouping/events-grouping.resolver.end-to-end.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_constants_ts["caelundas-api/src/modules/events/modules/metrics/event-metrics.constants.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts["caelundas-api/src/modules/events/modules/metrics/event-metrics.resolver.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/event-metrics.resolver.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts["caelundas-api/src/modules/events/modules/metrics/event-metrics.service.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/event-metrics.service.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts["caelundas-api/src/modules/events/modules/metrics/event-metrics.types.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_events_metrics_percent_resolver_end_to_end_test_ts["caelundas-api/src/modules/events/modules/metrics/events-metrics-percent.resolver.end-to-end.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_events_metrics_resolver_end_to_end_test_ts["caelundas-api/src/modules/events/modules/metrics/events-metrics.resolver.end-to-end.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_measure_entities_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-measure.entities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_unit_entities_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metric-unit.entities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_entities_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metric.entities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_constants_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.constants.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_entities_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.entities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_integration_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.integration.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.service.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.types.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_constants_ts["caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.constants.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.integration.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts["caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.service.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_types_ts["caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.types.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_ts["caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.utilities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/facts/event-metrics-facts.utilities.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts["caelundas-api/src/modules/events/modules/metrics/modules/inputs/event-metrics-input.entities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_constants_ts["caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.constants.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_types_ts["caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.types.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts["caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/measures/event-metrics-measures.utilities.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts["caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-query.service.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_sql_constants_ts["caelundas-api/src/modules/events/modules/metrics/modules/query-building/event-metrics-sql.constants.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_group_entities_ts["caelundas-api/src/modules/events/modules/metrics/modules/results/event-metric-group.entities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_value_entities_ts["caelundas-api/src/modules/events/modules/metrics/modules/results/event-metric-value.entities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metrics_result_entities_ts["caelundas-api/src/modules/events/modules/metrics/modules/results/event-metrics-result.entities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_constants_ts["caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.constants.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_service_integration_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.service.integration.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_types_ts["caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.types.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts["caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/rollups/event-metrics-rollup.utilities.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_constants_ts["caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.constants.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts["caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.ts"]
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_unit_test_ts["caelundas-api/src/modules/events/modules/metrics/modules/tree/event-metrics-tree.utilities.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_natural_order_natural_order_types_ts["caelundas-api/src/modules/events/modules/natural-order/natural-order.types.ts"]
   file_caelundas_api_src_modules_events_modules_natural_order_natural_order_utilities_ts["caelundas-api/src/modules/events/modules/natural-order/natural-order.utilities.ts"]
   file_caelundas_api_src_modules_events_modules_natural_order_natural_order_utilities_unit_test_ts["caelundas-api/src/modules/events/modules/natural-order/natural-order.utilities.unit.test.ts"]
   file_caelundas_api_src_modules_events_modules_presets_preset_entities_ts["caelundas-api/src/modules/events/modules/presets/preset.entities.ts"]
@@ -2202,6 +2300,12 @@ graph LR
   file_caelundas_api_src_modules_events_modules_presets_presets_service_ts["caelundas-api/src/modules/events/modules/presets/presets.service.ts"]
   file_caelundas_api_src_modules_events_modules_presets_presets_service_unit_test_ts["caelundas-api/src/modules/events/modules/presets/presets.service.unit.test.ts"]
   file_caelundas_api_src_modules_events_modules_presets_presets_types_ts["caelundas-api/src/modules/events/modules/presets/presets.types.ts"]
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_constants_ts["caelundas-api/src/modules/events/modules/tag-flags/tag-flags.constants.ts"]
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts["caelundas-api/src/modules/events/modules/tag-flags/tag-flags.service.ts"]
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_unit_test_ts["caelundas-api/src/modules/events/modules/tag-flags/tag-flags.service.unit.test.ts"]
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_types_ts["caelundas-api/src/modules/events/modules/tag-flags/tag-flags.types.ts"]
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_ts["caelundas-api/src/modules/events/modules/tag-flags/tag-flags.utilities.ts"]
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_unit_test_ts["caelundas-api/src/modules/events/modules/tag-flags/tag-flags.utilities.unit.test.ts"]
   file_caelundas_api_src_modules_events_modules_windows_calendar_window_entities_ts["caelundas-api/src/modules/events/modules/windows/calendar-window.entities.ts"]
   file_caelundas_api_src_modules_events_modules_windows_events_windows_resolver_end_to_end_test_ts["caelundas-api/src/modules/events/modules/windows/events-windows.resolver.end-to-end.test.ts"]
   file_caelundas_api_src_modules_events_modules_windows_period_input_entities_ts["caelundas-api/src/modules/events/modules/windows/period-input.entities.ts"]
@@ -2252,15 +2356,28 @@ graph LR
   file_caelundas_api_src_modules_night_sky_night_sky_service_ts["caelundas-api/src/modules/night-sky/night-sky.service.ts"]
   file_caelundas_api_src_modules_night_sky_night_sky_service_unit_test_ts["caelundas-api/src/modules/night-sky/night-sky.service.unit.test.ts"]
   file_caelundas_api_src_modules_night_sky_night_sky_types_ts["caelundas-api/src/modules/night-sky/night-sky.types.ts"]
+  file_caelundas_api_src_modules_schema_schema_command_ts["caelundas-api/src/modules/schema/schema.command.ts"]
+  file_caelundas_api_src_modules_schema_schema_command_unit_test_ts["caelundas-api/src/modules/schema/schema.command.unit.test.ts"]
+  file_caelundas_api_src_modules_schema_schema_constants_ts["caelundas-api/src/modules/schema/schema.constants.ts"]
+  file_caelundas_api_src_modules_schema_schema_module_ts["caelundas-api/src/modules/schema/schema.module.ts"]
+  file_caelundas_api_src_modules_schema_schema_service_ts["caelundas-api/src/modules/schema/schema.service.ts"]
+  file_caelundas_api_src_modules_schema_schema_service_unit_test_ts["caelundas-api/src/modules/schema/schema.service.unit.test.ts"]
+  file_caelundas_api_src_modules_schema_schema_types_ts["caelundas-api/src/modules/schema/schema.types.ts"]
+  file_caelundas_api_src_modules_schema_schema_utilities_ts["caelundas-api/src/modules/schema/schema.utilities.ts"]
+  file_caelundas_api_src_modules_schema_schema_utilities_unit_test_ts["caelundas-api/src/modules/schema/schema.utilities.unit.test.ts"]
   file_caelundas_api_testing_events_application_ts["caelundas-api/testing/events-application.ts"]
+  file_caelundas_api_testing_metric_catalog_ts["caelundas-api/testing/metric-catalog.ts"]
   file_caelundas_api_testing_mocks_ts["caelundas-api/testing/mocks.ts"]
   file_caelundas_api_testing_no_database_constants_ts["caelundas-api/testing/no-database.constants.ts"]
   file_caelundas_api_testing_no_database_module_ts["caelundas-api/testing/no-database.module.ts"]
+  file_caelundas_api_testing_rolldown_application_bundle_integration_test_ts["caelundas-api/testing/rolldown-application-bundle.integration.test.ts"]
+  file_caelundas_api_testing_tag_repository_ts["caelundas-api/testing/tag-repository.ts"]
   file_caelundas_cli_configuration_callidescope_config_ts["caelundas-cli/configuration/callidescope.config.ts"]
   file_caelundas_cli_configuration_codependix_config_ts["caelundas-cli/configuration/codependix.config.ts"]
   file_caelundas_cli_configuration_codometer_config_ts["caelundas-cli/configuration/codometer.config.ts"]
   file_caelundas_cli_configuration_coinagerie_config_ts["caelundas-cli/configuration/coinagerie.config.ts"]
   file_caelundas_cli_configuration_eslint_config_ts["caelundas-cli/configuration/eslint.config.ts"]
+  file_caelundas_cli_configuration_rolldown_config_ts["caelundas-cli/configuration/rolldown.config.ts"]
   file_caelundas_cli_configuration_vitest_config_ts["caelundas-cli/configuration/vitest.config.ts"]
   file_caelundas_cli_src_caelundas_cli_constants_ts["caelundas-cli/src/caelundas-cli.constants.ts"]
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts["caelundas-cli/src/caelundas-cli.main.end-to-end.test.ts"]
@@ -2277,6 +2394,9 @@ graph LR
   file_caelundas_cli_src_modules_aspects_aspects_types_ts["caelundas-cli/src/modules/aspects/aspects.types.ts"]
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_calculation_support_service_ts["caelundas-cli/src/modules/aspects/modules/calculation/aspect-calculation-support.service.ts"]
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_calculation_support_service_unit_test_ts["caelundas-cli/src/modules/aspects/modules/calculation/aspect-calculation-support.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts["caelundas-cli/src/modules/aspects/modules/calculation/aspect-edges.service.ts"]
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts["caelundas-cli/src/modules/aspects/modules/calculation/aspect-edges.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_types_ts["caelundas-cli/src/modules/aspects/modules/calculation/aspect-edges.types.ts"]
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts["caelundas-cli/src/modules/aspects/modules/calculation/aspect-ephemeris.service.ts"]
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_ephemeris_service_unit_test_ts["caelundas-cli/src/modules/aspects/modules/calculation/aspect-ephemeris.service.unit.test.ts"]
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_graph_service_ts["caelundas-cli/src/modules/aspects/modules/calculation/aspect-graph.service.ts"]
@@ -2399,6 +2519,13 @@ graph LR
   file_caelundas_cli_src_modules_ephemeris_internal_ephemeris_types_ts["caelundas-cli/src/modules/ephemeris/internal-ephemeris.types.ts"]
   file_caelundas_cli_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_ts["caelundas-cli/src/modules/ephemeris/modules/aggregation/ephemeris-aggregation.service.ts"]
   file_caelundas_cli_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_unit_test_ts["caelundas-cli/src/modules/ephemeris/modules/aggregation/ephemeris-aggregation.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_constants_ts["caelundas-cli/src/modules/ephemeris/modules/boundary-search/boundary-search.constants.ts"]
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts["caelundas-cli/src/modules/ephemeris/modules/boundary-search/boundary-search.module.ts"]
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts["caelundas-cli/src/modules/ephemeris/modules/boundary-search/boundary-search.service.ts"]
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_unit_test_ts["caelundas-cli/src/modules/ephemeris/modules/boundary-search/boundary-search.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts["caelundas-cli/src/modules/ephemeris/modules/boundary-search/boundary-search.types.ts"]
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_ts["caelundas-cli/src/modules/ephemeris/modules/boundary-search/boundary-search.utilities.ts"]
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_unit_test_ts["caelundas-cli/src/modules/ephemeris/modules/boundary-search/boundary-search.utilities.unit.test.ts"]
   file_caelundas_cli_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts["caelundas-cli/src/modules/ephemeris/modules/constants-lookup/ephemeris-constants.service.ts"]
   file_caelundas_cli_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_unit_test_ts["caelundas-cli/src/modules/ephemeris/modules/constants-lookup/ephemeris-constants.service.unit.test.ts"]
   file_caelundas_cli_src_modules_ephemeris_modules_coordinates_ephemeris_coordinate_service_ts["caelundas-cli/src/modules/ephemeris/modules/coordinates/ephemeris-coordinate.service.ts"]
@@ -2444,6 +2571,8 @@ graph LR
   file_caelundas_cli_src_modules_night_sky_night_sky_types_ts["caelundas-cli/src/modules/night-sky/night-sky.types.ts"]
   file_caelundas_cli_src_modules_night_sky_night_sky_utilities_ts["caelundas-cli/src/modules/night-sky/night-sky.utilities.ts"]
   file_caelundas_cli_src_modules_night_sky_night_sky_utilities_unit_test_ts["caelundas-cli/src/modules/night-sky/night-sky.utilities.unit.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle-edges.service.integration.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts["caelundas-cli/src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle-edges.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts["caelundas-cli/src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle-events.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle-events.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts["caelundas-cli/src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.constants.ts"]
@@ -2453,6 +2582,8 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_types_ts["caelundas-cli/src/modules/perfective/modules/annual-solar-cycle/annual-solar-cycle.types.ts"]
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts["caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles-builder.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles-builder.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles-edges.service.integration.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts["caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles-edges.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_constants_ts["caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.constants.ts"]
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts["caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.module.ts"]
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts["caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.service.ts"]
@@ -2460,6 +2591,9 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_types_ts["caelundas-cli/src/modules/perfective/modules/daily-cycles/daily-cycles.types.ts"]
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipse_event_service_ts["caelundas-cli/src/modules/perfective/modules/eclipses/eclipse-event.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipse_event_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/eclipses/eclipse-event.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/eclipses/eclipses-edges.service.integration.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts["caelundas-cli/src/modules/perfective/modules/eclipses/eclipses-edges.service.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/eclipses/eclipses-edges.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_constants_ts["caelundas-cli/src/modules/perfective/modules/eclipses/eclipses.constants.ts"]
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts["caelundas-cli/src/modules/perfective/modules/eclipses/eclipses.module.ts"]
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_service_ts["caelundas-cli/src/modules/perfective/modules/eclipses/eclipses.service.ts"]
@@ -2473,6 +2607,8 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_geometry_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/eclipses/modules/geometry/eclipse-geometry.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_ts["caelundas-cli/src/modules/perfective/modules/eclipses/modules/geometry/eclipse-topocentric.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/eclipses/modules/geometry/eclipse-topocentric.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts["caelundas-cli/src/modules/perfective/modules/ingresses/ingress-stays.service.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/ingresses/ingress-stays.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts["caelundas-cli/src/modules/perfective/modules/ingresses/ingresses-composer.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/ingresses/ingresses-composer.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_constants_ts["caelundas-cli/src/modules/perfective/modules/ingresses/ingresses.constants.ts"]
@@ -2481,8 +2617,12 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts["caelundas-cli/src/modules/perfective/modules/ingresses/ingresses.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/ingresses/ingresses.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_types_ts["caelundas-cli/src/modules/perfective/modules/ingresses/ingresses.types.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts["caelundas-cli/src/modules/perfective/modules/ingresses/sign-transits.service.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/ingresses/sign-transits.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts["caelundas-cli/src/modules/perfective/modules/monthly-lunar-cycle/lunar-apsides.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/monthly-lunar-cycle/lunar-apsides.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle-edges.service.integration.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts["caelundas-cli/src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle-edges.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_constants_ts["caelundas-cli/src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.constants.ts"]
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts["caelundas-cli/src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.module.ts"]
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/monthly-lunar-cycle/monthly-lunar-cycle.service.integration.test.ts"]
@@ -2492,12 +2632,16 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/calculation/phase-calculation.service.integration.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/calculation/phase-calculation.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/calculation/phase-calculation.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/elongation/elongation-spans.service.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/elongation/elongation-spans.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/martian/martian-phase.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/martian/martian-phase.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/mercurian/mercurian-phase.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/mercurian/mercurian-phase.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/venusian/venusian-phase.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/phases/modules/venusian/venusian-phase.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/phases/phases-edges.service.integration.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts["caelundas-cli/src/modules/perfective/modules/phases/phases-edges.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_constants_ts["caelundas-cli/src/modules/perfective/modules/phases/phases.constants.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts["caelundas-cli/src/modules/perfective/modules/phases/phases.module.ts"]
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/phases/phases.service.integration.test.ts"]
@@ -2510,6 +2654,8 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts["caelundas-cli/src/modules/perfective/modules/retrogrades/retrogrades.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/retrogrades/retrogrades.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_types_ts["caelundas-cli/src/modules/perfective/modules/retrogrades/retrogrades.types.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts["caelundas-cli/src/modules/perfective/modules/twilights/modules/edges/twilights-edges.service.integration.test.ts"]
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts["caelundas-cli/src/modules/perfective/modules/twilights/modules/edges/twilights-edges.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_builder_service_ts["caelundas-cli/src/modules/perfective/modules/twilights/twilights-builder.service.ts"]
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_builder_service_unit_test_ts["caelundas-cli/src/modules/perfective/modules/twilights/twilights-builder.service.unit.test.ts"]
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_composer_service_ts["caelundas-cli/src/modules/perfective/modules/twilights/twilights-composer.service.ts"]
@@ -2537,6 +2683,30 @@ graph LR
   file_caelundas_cli_src_modules_progressive_progressive_service_ts["caelundas-cli/src/modules/progressive/progressive.service.ts"]
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts["caelundas-cli/src/modules/progressive/progressive.service.unit.test.ts"]
   file_caelundas_cli_src_modules_progressive_progressive_types_ts["caelundas-cli/src/modules/progressive/progressive.types.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.command.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_unit_test_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.command.unit.test.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.constants.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.module.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.integration.test.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_unit_test_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.service.unit.test.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.types.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.utilities.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_unit_test_ts["caelundas-cli/src/modules/refresh-metrics/modules/metric-expressions/metric-expressions.utilities.unit.test.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_command_ts["caelundas-cli/src/modules/refresh-metrics/refresh-metrics.command.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_command_unit_test_ts["caelundas-cli/src/modules/refresh-metrics/refresh-metrics.command.unit.test.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_constants_ts["caelundas-cli/src/modules/refresh-metrics/refresh-metrics.constants.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_module_ts["caelundas-cli/src/modules/refresh-metrics/refresh-metrics.module.ts"]
+  file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_types_ts["caelundas-cli/src/modules/refresh-metrics/refresh-metrics.types.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_flags_constants_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata-flags.constants.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata-notes.constants.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_unit_test_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata-parents.constants.unit.test.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_rank_constants_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata-rank.constants.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_constants_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata.constants.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_types_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata.types.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata.utilities.ts"]
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts["caelundas-cli/src/modules/tags/modules/tag-metadata/tag-metadata.utilities.unit.test.ts"]
   file_caelundas_cli_src_modules_tags_tag_dimensions_constants_ts["caelundas-cli/src/modules/tags/tag-dimensions.constants.ts"]
   file_caelundas_cli_src_modules_tags_tag_map_constants_ts["caelundas-cli/src/modules/tags/tag-map.constants.ts"]
   file_caelundas_cli_src_modules_tags_tag_map_constants_unit_test_ts["caelundas-cli/src/modules/tags/tag-map.constants.unit.test.ts"]
@@ -2554,6 +2724,7 @@ graph LR
   file_caelundas_cli_testing_aspects_major_aspects_utilities_ts["caelundas-cli/testing/aspects/major-aspects.utilities.ts"]
   file_caelundas_cli_testing_aspects_stellium_cliques_unit_test_ts["caelundas-cli/testing/aspects/stellium-cliques.unit.test.ts"]
   file_caelundas_cli_testing_aspects_stellium_reference_unit_test_ts["caelundas-cli/testing/aspects/stellium-reference.unit.test.ts"]
+  file_caelundas_cli_testing_caelundas_cli_workflow_integration_test_ts["caelundas-cli/testing/caelundas-cli-workflow.integration.test.ts"]
   file_caelundas_cli_testing_mocks_ts["caelundas-cli/testing/mocks.ts"]
   file_caelundas_cli_testing_pipeline_moon_phases_reference_end_to_end_test_ts["caelundas-cli/testing/pipeline/moon-phases-reference.end-to-end.test.ts"]
   file_caelundas_cli_testing_pipeline_pipeline_reference_1_end_to_end_test_ts["caelundas-cli/testing/pipeline/pipeline-reference-1.end-to-end.test.ts"]
@@ -2575,11 +2746,15 @@ graph LR
   file_caelundas_cli_testing_reference_reference_fixtures_utilities_ts["caelundas-cli/testing/reference/reference-fixtures.utilities.ts"]
   file_caelundas_cli_testing_reference_reference_fixtures_utilities_unit_test_ts["caelundas-cli/testing/reference/reference-fixtures.utilities.unit.test.ts"]
   file_caelundas_cli_testing_reference_reference_longitudes_constants_ts["caelundas-cli/testing/reference/reference-longitudes.constants.ts"]
+  file_caelundas_cli_testing_rolldown_application_bundle_integration_test_ts["caelundas-cli/testing/rolldown-application-bundle.integration.test.ts"]
   file_caelundas_cli_testing_support_calendar_command_types_ts["caelundas-cli/testing/support/calendar-command.types.ts"]
   file_caelundas_cli_testing_support_calendar_command_utilities_ts["caelundas-cli/testing/support/calendar-command.utilities.ts"]
   file_caelundas_cli_testing_support_database_ts["caelundas-cli/testing/support/database.ts"]
   file_caelundas_cli_testing_support_eclipse_test_constants_ts["caelundas-cli/testing/support/eclipse-test.constants.ts"]
   file_caelundas_cli_testing_support_eclipse_test_utilities_ts["caelundas-cli/testing/support/eclipse-test.utilities.ts"]
+  file_caelundas_cli_testing_support_stored_events_types_ts["caelundas-cli/testing/support/stored-events.types.ts"]
+  file_caelundas_cli_testing_support_stored_events_utilities_ts["caelundas-cli/testing/support/stored-events.utilities.ts"]
+  file_caelundas_cli_testing_support_tag_repository_ts["caelundas-cli/testing/support/tag-repository.ts"]
   file_caelundas_db_configuration_callidescope_config_ts["caelundas-db/configuration/callidescope.config.ts"]
   file_caelundas_db_configuration_codependix_config_ts["caelundas-db/configuration/codependix.config.ts"]
   file_caelundas_db_configuration_codometer_config_ts["caelundas-db/configuration/codometer.config.ts"]
@@ -2587,8 +2762,7 @@ graph LR
   file_caelundas_db_configuration_eslint_config_ts["caelundas-db/configuration/eslint.config.ts"]
   file_caelundas_db_configuration_vite_config_ts["caelundas-db/configuration/vite.config.ts"]
   file_caelundas_db_configuration_vitest_config_ts["caelundas-db/configuration/vitest.config.ts"]
-  file_caelundas_db_migrations_1793990506900_migration_ts["caelundas-db/migrations/1793990506900-migration.ts"]
-  file_caelundas_db_migrations_1795466077000_migration_ts["caelundas-db/migrations/1795466077000-migration.ts"]
+  file_caelundas_db_migrations_1795725171000_migration_ts["caelundas-db/migrations/1795725171000-migration.ts"]
   file_caelundas_db_src_index_ts["caelundas-db/src/index.ts"]
   file_caelundas_db_src_modules_database_data_source_constants_ts["caelundas-db/src/modules/database/data-source.constants.ts"]
   file_caelundas_db_src_modules_database_database_constants_ts["caelundas-db/src/modules/database/database.constants.ts"]
@@ -2600,16 +2774,30 @@ graph LR
   file_caelundas_db_src_modules_database_database_types_ts["caelundas-db/src/modules/database/database.types.ts"]
   file_caelundas_db_src_modules_database_database_utilities_ts["caelundas-db/src/modules/database/database.utilities.ts"]
   file_caelundas_db_src_modules_database_database_utilities_unit_test_ts["caelundas-db/src/modules/database/database.utilities.unit.test.ts"]
-  file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_derived_time_entity_ts["caelundas-db/src/modules/database/modules/calendar-events/calendar-event-derived-time.entity.ts"]
-  file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_node_entity_ts["caelundas-db/src/modules/database/modules/calendar-events/calendar-event-tag-node.entity.ts"]
   file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_entity_ts["caelundas-db/src/modules/database/modules/calendar-events/calendar-event-tag.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_integration_test_ts["caelundas-db/src/modules/database/modules/calendar-events/calendar-event.entity.integration.test.ts"]
   file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_ts["caelundas-db/src/modules/database/modules/calendar-events/calendar-event.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metric_catalog_measure_entity_ts["caelundas-db/src/modules/database/modules/metric-catalog/measure.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_integration_test_ts["caelundas-db/src/modules/database/modules/metric-catalog/metric-expression.entity.integration.test.ts"]
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_ts["caelundas-db/src/modules/database/modules/metric-catalog/metric-expression.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_entity_ts["caelundas-db/src/modules/database/modules/metric-catalog/metric.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts["caelundas-db/src/modules/database/modules/metrics/calendar-event-fact.entity.integration.test.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_ts["caelundas-db/src/modules/database/modules/metrics/calendar-event-fact.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_facts_constants_ts["caelundas-db/src/modules/database/modules/metrics/calendar-event-facts.constants.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_tag_set_entity_ts["caelundas-db/src/modules/database/modules/metrics/calendar-event-tag-set.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_dimension_edge_entity_ts["caelundas-db/src/modules/database/modules/metrics/dimension-edge.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_dimension_entity_ts["caelundas-db/src/modules/database/modules/metrics/dimension.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_filter_entity_ts["caelundas-db/src/modules/database/modules/metrics/filter.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_group_dimension_entity_ts["caelundas-db/src/modules/database/modules/metrics/group-dimension.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_metrics_group_entity_ts["caelundas-db/src/modules/database/modules/metrics/group.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_ts["caelundas-db/src/modules/database/modules/night-sky/constellation-edge.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_unit_test_ts["caelundas-db/src/modules/database/modules/night-sky/constellation-edge.entity.unit.test.ts"]
   file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_ts["caelundas-db/src/modules/database/modules/night-sky/constellation.entity.ts"]
-  file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_unit_test_ts["caelundas-db/src/modules/database/modules/night-sky/constellation.entity.unit.test.ts"]
   file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts["caelundas-db/src/modules/database/modules/night-sky/star.entity.ts"]
-  file_caelundas_db_src_modules_database_modules_tags_tag_node_entity_ts["caelundas-db/src/modules/database/modules/tags/tag-node.entity.ts"]
+  file_caelundas_db_src_modules_database_modules_tags_tag_tree_entity_ts["caelundas-db/src/modules/database/modules/tags/tag-tree.entity.ts"]
   file_caelundas_db_src_modules_database_modules_tags_tag_entity_ts["caelundas-db/src/modules/database/modules/tags/tag.entity.ts"]
   file_caelundas_db_testing_mocks_ts["caelundas-db/testing/mocks.ts"]
+  file_caelundas_db_testing_tag_repository_ts["caelundas-db/testing/tag-repository.ts"]
   file_caelundas_web_configuration_callidescope_config_ts["caelundas-web/configuration/callidescope.config.ts"]
   file_caelundas_web_configuration_codegen_ts["caelundas-web/configuration/codegen.ts"]
   file_caelundas_web_configuration_codependix_config_ts["caelundas-web/configuration/codependix.config.ts"]
@@ -2628,6 +2816,38 @@ graph LR
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_types_ts["caelundas-web/src/components/calendar-appearance/night-sky-backdrop/night-sky-backdrop.types.ts"]
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_unit_test_tsx["caelundas-web/src/components/calendar-appearance/night-sky-backdrop/night-sky-backdrop.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_utilities_ts["caelundas-web/src/components/calendar-appearance/night-sky-backdrop/night-sky-backdrop.utilities.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_constants_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/calendar-date-picker.constants.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_integration_test_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/calendar-date-picker.integration.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/calendar-date-picker.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/calendar-date-picker.types.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/calendar-date-picker.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/calendar-date-picker.utilities.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_unit_test_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/calendar-date-picker.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_constants_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-footer/date-picker-footer.constants.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-footer/date-picker-footer.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_types_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-footer/date-picker-footer.types.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-footer/date-picker-footer.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-footer/date-picker-footer.utilities.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_constants_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-modes/date-picker-modes.constants.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-modes/date-picker-modes.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_types_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-modes/date-picker-modes.types.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-modes/date-picker-modes.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-modes/date-picker-modes.utilities.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_constants_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-panel/date-picker-panel.constants.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-panel/date-picker-panel.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_types_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-panel/date-picker-panel.types.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-panel/date-picker-panel.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-panel/date-picker-panel.utilities.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_constants_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-periods/date-picker-periods.constants.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-periods/date-picker-periods.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_types_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-periods/date-picker-periods.types.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-periods/date-picker-periods.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-periods/date-picker-periods.utilities.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_constants_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-weeks/date-picker-weeks.constants.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-weeks/date-picker-weeks.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_types_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-weeks/date-picker-weeks.types.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-weeks/date-picker-weeks.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-date-picker/components/date-picker-weeks/date-picker-weeks.utilities.ts"]
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_constants_ts["caelundas-web/src/components/calendar-controls/calendar-display-menu/calendar-display-menu.constants.ts"]
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_integration_test_tsx["caelundas-web/src/components/calendar-controls/calendar-display-menu/calendar-display-menu.integration.test.tsx"]
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx["caelundas-web/src/components/calendar-controls/calendar-display-menu/calendar-display-menu.tsx"]
@@ -2637,11 +2857,13 @@ graph LR
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_unit_test_ts["caelundas-web/src/components/calendar-controls/calendar-display-menu/calendar-display-menu.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_sky_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-display-menu/calendar-display-sky.utilities.ts"]
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_sky_utilities_unit_test_ts["caelundas-web/src/components/calendar-controls/calendar-display-menu/calendar-display-sky.utilities.unit.test.ts"]
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_constants_ts["caelundas-web/src/components/calendar-controls/calendar-display-menu/components/display-radios/display-radios.constants.ts"]
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_tsx["caelundas-web/src/components/calendar-controls/calendar-display-menu/components/display-radios/display-radios.tsx"]
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_types_ts["caelundas-web/src/components/calendar-controls/calendar-display-menu/components/display-radios/display-radios.types.ts"]
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-display-menu/components/display-radios/display-radios.unit.test.tsx"]
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-display-menu/components/display-radios/display-radios.utilities.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_constants_ts["caelundas-web/src/components/calendar-controls/calendar-layout-menu/calendar-layout-menu.constants.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_integration_test_tsx["caelundas-web/src/components/calendar-controls/calendar-layout-menu/calendar-layout-menu.integration.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx["caelundas-web/src/components/calendar-controls/calendar-layout-menu/calendar-layout-menu.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_types_ts["caelundas-web/src/components/calendar-controls/calendar-layout-menu/calendar-layout-menu.types.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-layout-menu/calendar-layout-menu.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-layout-menu/calendar-layout-menu.utilities.ts"]
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_unit_test_ts["caelundas-web/src/components/calendar-controls/calendar-layout-menu/calendar-layout-menu.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_constants_ts["caelundas-web/src/components/calendar-controls/calendar-navigation-group/calendar-navigation-group.constants.ts"]
   file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_tsx["caelundas-web/src/components/calendar-controls/calendar-navigation-group/calendar-navigation-group.tsx"]
   file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts["caelundas-web/src/components/calendar-controls/calendar-navigation-group/calendar-navigation-group.types.ts"]
@@ -2653,19 +2875,33 @@ graph LR
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_types_ts["caelundas-web/src/components/calendar-controls/calendar-toolbar/calendar-toolbar.types.ts"]
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_unit_test_tsx["caelundas-web/src/components/calendar-controls/calendar-toolbar/calendar-toolbar.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_utilities_ts["caelundas-web/src/components/calendar-controls/calendar-toolbar/calendar-toolbar.utilities.ts"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx["caelundas-web/src/components/calendar-display/calendar-agenda/agenda-row-content.tsx"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-agenda/agenda-row-content.unit.test.tsx"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_constants_ts["caelundas-web/src/components/calendar-display/calendar-agenda/calendar-agenda.constants.ts"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx["caelundas-web/src/components/calendar-display/calendar-agenda/calendar-agenda.tsx"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts["caelundas-web/src/components/calendar-display/calendar-agenda/calendar-agenda.types.ts"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-agenda/calendar-agenda.unit.test.tsx"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts["caelundas-web/src/components/calendar-display/calendar-agenda/calendar-agenda.utilities.ts"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-agenda/calendar-agenda.utilities.unit.test.ts"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_constants_ts["caelundas-web/src/components/calendar-display/calendar-agenda/components/agenda-cluster-row/agenda-cluster-row.constants.ts"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_tsx["caelundas-web/src/components/calendar-display/calendar-agenda/components/agenda-cluster-row/agenda-cluster-row.tsx"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_types_ts["caelundas-web/src/components/calendar-display/calendar-agenda/components/agenda-cluster-row/agenda-cluster-row.types.ts"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-agenda/components/agenda-cluster-row/agenda-cluster-row.unit.test.tsx"]
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_utilities_ts["caelundas-web/src/components/calendar-display/calendar-agenda/components/agenda-cluster-row/agenda-cluster-row.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_ts["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts-axis.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts-axis.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_segments_integration_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts-segments.integration.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_constants_ts["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_integration_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts.integration.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-charts/calendar-charts.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_row_chart_bar_row_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-bar-row/chart-bar-row.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_row_chart_bar_row_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-bar-row/chart-bar-row.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-bar-tooltip/chart-bar-tooltip.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-bar-tooltip/chart-bar-tooltip.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-plot/chart-plot.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-plot/chart-plot.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_constants_ts["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-sort-button/chart-sort-button.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-sort-button/chart-sort-button.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-sort-button/chart-sort-button.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_heading_chart_tooltip_heading_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-tooltip-heading/chart-tooltip-heading.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_heading_chart_tooltip_heading_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-tooltip-heading/chart-tooltip-heading.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_row_chart_tooltip_row_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-tooltip-row/chart-tooltip-row.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_row_chart_tooltip_row_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/chart-tooltip-row/chart-tooltip-row.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_charts_notice_charts_notice_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/charts-notice/charts-notice.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_charts_notice_charts_notice_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/charts-notice/charts-notice.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/metric-chart/metric-chart.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-charts/components/metric-chart/metric-chart.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_constants_ts["caelundas-web/src/components/calendar-display/calendar-empty/calendar-empty.constants.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_tsx["caelundas-web/src/components/calendar-display/calendar-empty/calendar-empty.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_types_ts["caelundas-web/src/components/calendar-display/calendar-empty/calendar-empty.types.ts"]
@@ -2678,19 +2914,156 @@ graph LR
   file_caelundas_web_src_components_calendar_display_calendar_error_calendar_error_types_ts["caelundas-web/src/components/calendar-display/calendar-error/calendar-error.types.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_error_calendar_error_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-error/calendar-error.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_error_calendar_error_utilities_ts["caelundas-web/src/components/calendar-display/calendar-error/calendar-error.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_layout_types_ts["caelundas-web/src/components/calendar-display/calendar-metrics/calendar-metrics-layout.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts["caelundas-web/src/components/calendar-display/calendar-metrics/calendar-metrics.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx["caelundas-web/src/components/calendar-display/calendar-metrics/calendar-metrics.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts["caelundas-web/src/components/calendar-display/calendar-metrics/calendar-metrics.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-metrics/calendar-metrics.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_integration_test_tsx["caelundas-web/src/components/calendar-display/calendar-metrics/calendar-metrics.utilities.integration.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts["caelundas-web/src/components/calendar-display/calendar-metrics/calendar-metrics.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-metrics/calendar-metrics.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-compact/calendar-metrics-compact.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-compact/calendar-metrics-compact.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_constants_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-span/calendar-metrics-span.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_types_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-span/calendar-metrics-span.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-span/calendar-metrics-span.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-span/calendar-metrics-span.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_constants_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx["caelundas-web/src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metrics_pending_metrics_pending_tsx["caelundas-web/src/components/calendar-display/calendar-metrics/components/metrics-pending/metrics-pending.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metrics_pending_metrics_pending_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-metrics/components/metrics-pending/metrics-pending.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx["caelundas-web/src/components/calendar-display/calendar-metrics/hide-empty-groups.integration.test.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/calendar-skeleton.constants.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/calendar-skeleton.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_types_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/calendar-skeleton.types.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/calendar-skeleton.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/calendar-skeleton.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_constants_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-chart-card/skeleton-chart-card.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-chart-card/skeleton-chart-card.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_types_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-chart-card/skeleton-chart-card.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-chart-card/skeleton-chart-card.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_utilities_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-chart-card/skeleton-chart-card.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_constants_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-columns/skeleton-columns.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-columns/skeleton-columns.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_types_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-columns/skeleton-columns.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-columns/skeleton-columns.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_utilities_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-columns/skeleton-columns.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_constants_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-month/skeleton-month.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-month/skeleton-month.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_types_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-month/skeleton-month.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-month/skeleton-month.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_utilities_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-month/skeleton-month.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_constants_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-table/skeleton-table.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-table/skeleton-table.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_types_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-table/skeleton-table.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-table/skeleton-table.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_utilities_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-table/skeleton-table.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_constants_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-timeline/skeleton-timeline.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-timeline/skeleton-timeline.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_types_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-timeline/skeleton-timeline.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-timeline/skeleton-timeline.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_utilities_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-timeline/skeleton-timeline.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_constants_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-toolbar/skeleton-toolbar.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-toolbar/skeleton-toolbar.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_types_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-toolbar/skeleton-toolbar.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-toolbar/skeleton-toolbar.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_utilities_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-toolbar/skeleton-toolbar.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_constants_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-total-card/skeleton-total-card.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-total-card/skeleton-total-card.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_types_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-total-card/skeleton-total-card.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-total-card/skeleton-total-card.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_utilities_ts["caelundas-web/src/components/calendar-display/calendar-skeleton/components/skeleton-total-card/skeleton-total-card.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/skeleton-bars.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/skeleton-bars.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/skeleton-body.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/skeleton-body.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/skeleton-cards.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-skeleton/skeleton-cards.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/calendar-table.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx["caelundas-web/src/components/calendar-display/calendar-table/calendar-table.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts["caelundas-web/src/components/calendar-display/calendar-table/calendar-table.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/calendar-table.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_integration_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/calendar-table.utilities.integration.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/calendar-table.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-table/calendar-table.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-body-rows/table-body-rows.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-body-rows/table-body-rows.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-body-rows/table-body-rows.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-body-rows/table-body-rows.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-body-rows/table-body-rows.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-column-heads/table-column-heads.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-column-heads/table-column-heads.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-column-heads/table-column-heads.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-column-heads/table-column-heads.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-column-heads/table-column-heads.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-column-heads/table-column-heads.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-event-row/table-event-row.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-event-row/table-event-row.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-event-row/table-event-row.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-event-row/table-event-row.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-event-row/table-event-row.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-event-row/table-event-row.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-group-row/table-group-row.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-group-row/table-group-row.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-group-row/table-group-row.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-group-row/table-group-row.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-group-row/table-group-row.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-group-row/table-group-row.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-head-strip/table-head-strip.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-head-strip/table-head-strip.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-head-strip/table-head-strip.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-head-strip/table-head-strip.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-head-strip/table-head-strip.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-header-cell/table-header-cell.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-header-cell/table-header-cell.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-header-cell/table-header-cell.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-header-cell/table-header-cell.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-header-cell/table-header-cell.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-more-row/table-more-row.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-more-row/table-more-row.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-more-row/table-more-row.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-more-row/table-more-row.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-more-row/table-more-row.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-sizer/table-sizer.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-sizer/table-sizer.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-sizer/table-sizer.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-sizer/table-sizer.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-sizer/table-sizer.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-tag-cell/table-tag-cell.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-tag-cell/table-tag-cell.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_types_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-tag-cell/table-tag-cell.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-table/components/table-tag-cell/table-tag-cell.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/components/table-tag-cell/table-tag-cell.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/table-groups.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_rows_constants_ts["caelundas-web/src/components/calendar-display/calendar-table/table-rows.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_sticky_utilities_ts["caelundas-web/src/components/calendar-display/calendar-table/table-sticky.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_sticky_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-table/table-sticky.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_constants_ts["caelundas-web/src/components/calendar-display/calendar-timeline/calendar-timeline.constants.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/calendar-timeline.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts["caelundas-web/src/components/calendar-display/calendar-timeline/calendar-timeline.types.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/calendar-timeline.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_integration_test_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/calendar-timeline.utilities.integration.test.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts["caelundas-web/src/components/calendar-display/calendar-timeline/calendar-timeline.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-timeline/calendar-timeline.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_bar_card_timeline_bar_card_constants_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-bar-card/timeline-bar-card.constants.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_bar_card_timeline_bar_card_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-bar-card/timeline-bar-card.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_bar_card_timeline_bar_card_types_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-bar-card/timeline-bar-card.types.ts"]
@@ -2707,10 +3080,46 @@ graph LR
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_lanes_calendar_timeline_lanes_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-lanes/calendar-timeline-lanes.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_navigation_timeline_navigation_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-navigation/timeline-navigation.tsx"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_navigation_timeline_navigation_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-navigation/timeline-navigation.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-row-label/timeline-row-label.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-row-label/timeline-row-label.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_utilities_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-row-label/timeline-row-label.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_utilities_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-row-label/timeline-row-label.utilities.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_constants_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_types_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_utilities_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_constants_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-window/calendar-timeline-window.constants.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_types_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-window/calendar-timeline-window.types.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-window/calendar-timeline-window.utilities.ts"]
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-timeline/components/timeline-window/calendar-timeline-window.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_constants_ts["caelundas-web/src/components/calendar-display/calendar-totals/calendar-totals.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx["caelundas-web/src/components/calendar-display/calendar-totals/calendar-totals.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_types_ts["caelundas-web/src/components/calendar-display/calendar-totals/calendar-totals.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-totals/calendar-totals.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_integration_test_tsx["caelundas-web/src/components/calendar-display/calendar-totals/calendar-totals.utilities.integration.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts["caelundas-web/src/components/calendar-display/calendar-totals/calendar-totals.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-totals/calendar-totals.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_constants_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-card/totals-card.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-card/totals-card.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_types_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-card/totals-card.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-card/totals-card.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_utilities_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-card/totals-card.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_constants_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-change/totals-change.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-change/totals-change.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_types_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-change/totals-change.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-change/totals-change.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_utilities_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-change/totals-change.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-group-list/totals-group-list.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-group-list/totals-group-list.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_share_bar_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-subtotal/totals-share-bar.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_constants_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-subtotal/totals-subtotal.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-subtotal/totals-subtotal.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_types_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-subtotal/totals-subtotal.types.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_unit_test_tsx["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-subtotal/totals-subtotal.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-subtotal/totals-subtotal.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/calendar-totals/components/totals-subtotal/totals-subtotal.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_derive_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-derive.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_derive_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-derive.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-schemes.utilities.ts"]
@@ -2719,13 +3128,52 @@ graph LR
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-colors/calendar-colors.types.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-colors/calendar-colors.utilities.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-colors/calendar-colors.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-day-link/calendar-day-link.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-day-link/calendar-day-link.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-day-link/calendar-day-link.types.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-day-link/calendar-day-link.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-day-link/calendar-day-link.utilities.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-format/calendar-format.constants.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-format/calendar-format.types.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_event_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/calendar-grid-event.tsx"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_navigation_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/calendar-grid-navigation.tsx"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_navigation_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/calendar-grid-navigation.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/calendar-grid.constants.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/calendar-grid.tsx"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/calendar-grid.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/calendar-grid.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_control_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day-control.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.types.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-edges/calendar-edges.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-edges/calendar-edges.types.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-edges/calendar-edges.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-grid/components/calendar-edges/calendar-edges.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_content_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/calendar-group-chip-content.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/calendar-group-chip.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/calendar-group-chip.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/calendar-group-chip.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_group_card_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-group-card.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.types.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-groups/calendar-groups-sort.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-groups/calendar-groups-sort.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-groups/calendar-groups-sort.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.types.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_events_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-loader/calendar-events.constants.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_events_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-loader/calendar-events.utilities.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-loader/calendar-loader.constants.ts"]
@@ -2734,11 +3182,21 @@ graph LR
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-loader/calendar-loader.utilities.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-loader/calendar-loader.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/calendar-month.constants.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/calendar-month.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/calendar-month.types.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/calendar-month.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/calendar-month.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/calendar-month.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_band_calendar_month_band_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/components/calendar-month-band/calendar-month-band.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/components/calendar-month-cell/calendar-month-cell.tsx"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-month/components/calendar-month-cell/calendar-month-cell.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_surfaces_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-views/calendar-surfaces.constants.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.types.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.utilities.integration.test.tsx"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_viewport_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-window/calendar-viewport.constants.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_viewport_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-window/calendar-viewport.utilities.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_constants_ts["caelundas-web/src/components/calendar-display/events-calendar/components/calendar-window/calendar-window.constants.ts"]
@@ -2755,6 +3213,7 @@ graph LR
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_types_ts["caelundas-web/src/components/calendar-display/events-calendar/events-calendar.types.ts"]
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_unit_test_tsx["caelundas-web/src/components/calendar-display/events-calendar/events-calendar.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts["caelundas-web/src/components/calendar-display/events-calendar/events-calendar.utilities.ts"]
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_unit_test_ts["caelundas-web/src/components/calendar-display/events-calendar/events-calendar.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_display_page_not_found_page_not_found_constants_ts["caelundas-web/src/components/calendar-display/page-not-found/page-not-found.constants.ts"]
   file_caelundas_web_src_components_calendar_display_page_not_found_page_not_found_tsx["caelundas-web/src/components/calendar-display/page-not-found/page-not-found.tsx"]
   file_caelundas_web_src_components_calendar_display_page_not_found_page_not_found_types_ts["caelundas-web/src/components/calendar-display/page-not-found/page-not-found.types.ts"]
@@ -2778,6 +3237,7 @@ graph LR
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_types_ts["caelundas-web/src/components/calendar-events/calendar-event-card/calendar-event-card.types.ts"]
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_unit_test_tsx["caelundas-web/src/components/calendar-events/calendar-event-card/calendar-event-card.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_utilities_ts["caelundas-web/src/components/calendar-events/calendar-event-card/calendar-event-card.utilities.ts"]
+  file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_utilities_unit_test_ts["caelundas-web/src/components/calendar-events/calendar-event-card/calendar-event-card.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_constants_ts["caelundas-web/src/components/calendar-events/calendar-event-chip/calendar-event-chip.constants.ts"]
   file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_tsx["caelundas-web/src/components/calendar-events/calendar-event-chip/calendar-event-chip.tsx"]
   file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_types_ts["caelundas-web/src/components/calendar-events/calendar-event-chip/calendar-event-chip.types.ts"]
@@ -2788,6 +3248,7 @@ graph LR
   file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_types_ts["caelundas-web/src/components/calendar-events/calendar-event-row/calendar-event-row.types.ts"]
   file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_unit_test_tsx["caelundas-web/src/components/calendar-events/calendar-event-row/calendar-event-row.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_ts["caelundas-web/src/components/calendar-events/calendar-event-row/calendar-event-row.utilities.ts"]
+  file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_unit_test_ts["caelundas-web/src/components/calendar-events/calendar-event-row/calendar-event-row.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_constants_ts["caelundas-web/src/components/calendar-events/calendar-event-tooltip/calendar-event-tooltip.constants.ts"]
   file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_tsx["caelundas-web/src/components/calendar-events/calendar-event-tooltip/calendar-event-tooltip.tsx"]
   file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_types_ts["caelundas-web/src/components/calendar-events/calendar-event-tooltip/calendar-event-tooltip.types.ts"]
@@ -2798,6 +3259,7 @@ graph LR
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_types_ts["caelundas-web/src/components/calendar-events/calendar-overflow-list/calendar-overflow-list.types.ts"]
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_unit_test_tsx["caelundas-web/src/components/calendar-events/calendar-overflow-list/calendar-overflow-list.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_ts["caelundas-web/src/components/calendar-events/calendar-overflow-list/calendar-overflow-list.utilities.ts"]
+  file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_unit_test_ts["caelundas-web/src/components/calendar-events/calendar-overflow-list/calendar-overflow-list.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts["caelundas-web/src/components/calendar-events/event-glyphs/calendar-symbols.constants.ts"]
   file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_types_ts["caelundas-web/src/components/calendar-events/event-glyphs/calendar-symbols.types.ts"]
   file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_utilities_ts["caelundas-web/src/components/calendar-events/event-glyphs/calendar-symbols.utilities.ts"]
@@ -2823,11 +3285,29 @@ graph LR
   file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_types_ts["caelundas-web/src/components/calendar-events/event-tag-pills/event-tag-pills.types.ts"]
   file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_unit_test_tsx["caelundas-web/src/components/calendar-events/event-tag-pills/event-tag-pills.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_utilities_ts["caelundas-web/src/components/calendar-events/event-tag-pills/event-tag-pills.utilities.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_constants_ts["caelundas-web/src/components/calendar-events/tag-icons-provider/tag-icons-provider.constants.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_tsx["caelundas-web/src/components/calendar-events/tag-icons-provider/tag-icons-provider.tsx"]
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_types_ts["caelundas-web/src/components/calendar-events/tag-icons-provider/tag-icons-provider.types.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_unit_test_tsx["caelundas-web/src/components/calendar-events/tag-icons-provider/tag-icons-provider.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_utilities_ts["caelundas-web/src/components/calendar-events/tag-icons-provider/tag-icons-provider.utilities.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_constants_ts["caelundas-web/src/components/calendar-events/tag-lead/tag-lead.constants.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx["caelundas-web/src/components/calendar-events/tag-lead/tag-lead.tsx"]
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_types_ts["caelundas-web/src/components/calendar-events/tag-lead/tag-lead.types.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_unit_test_tsx["caelundas-web/src/components/calendar-events/tag-lead/tag-lead.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_utilities_ts["caelundas-web/src/components/calendar-events/tag-lead/tag-lead.utilities.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_utilities_unit_test_ts["caelundas-web/src/components/calendar-events/tag-lead/tag-lead.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts["caelundas-web/src/components/calendar-events/tag-pill-label/tag-pill-label.constants.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_tsx["caelundas-web/src/components/calendar-events/tag-pill-label/tag-pill-label.tsx"]
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_types_ts["caelundas-web/src/components/calendar-events/tag-pill-label/tag-pill-label.types.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_unit_test_tsx["caelundas-web/src/components/calendar-events/tag-pill-label/tag-pill-label.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_ts["caelundas-web/src/components/calendar-events/tag-pill-label/tag-pill-label.utilities.ts"]
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_unit_test_ts["caelundas-web/src/components/calendar-events/tag-pill-label/tag-pill-label.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_constants_ts["caelundas-web/src/components/calendar-query/calendar-filters/calendar-filters.constants.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx["caelundas-web/src/components/calendar-query/calendar-filters/calendar-filters.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_types_ts["caelundas-web/src/components/calendar-query/calendar-filters/calendar-filters.types.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-filters/calendar-filters.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts["caelundas-web/src/components/calendar-query/calendar-filters/calendar-filters.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-filters/calendar-filters.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_constants_ts["caelundas-web/src/components/calendar-query/calendar-filters/components/event-filter-model/event-filter-fields.constants.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts["caelundas-web/src/components/calendar-query/calendar-filters/components/event-filter-model/event-filter-fields.utilities.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-filters/components/event-filter-model/event-filter-fields.utilities.unit.test.ts"]
@@ -2851,12 +3331,22 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_types_ts["caelundas-web/src/components/calendar-query/calendar-filters/components/presets/presets.types.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_utilities_ts["caelundas-web/src/components/calendar-query/calendar-filters/components/presets/presets.utilities.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-filters/components/presets/presets.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip-items.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip-items.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip-runs.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip-runs.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_constants_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip.constants.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_types_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip.types.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip.utilities.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/calendar-group-strip.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_constants_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/chip-menu/chip-menu.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/chip-menu/chip-menu.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_types_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/chip-menu/chip-menu.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/chip-menu/chip-menu.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/chip-menu/chip-menu.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/chip-menu/chip-menu.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities.unit.test.ts"]
@@ -2869,6 +3359,10 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-model/event-group-order.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_constants_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-prune.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-prune.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_constants_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.constants.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_integration_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities.integration.test.tsx"]
@@ -2879,11 +3373,59 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_types_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/group-level-chip/group-level-chip.types.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/group-level-chip/group-level-chip.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/group-level-chip/group-level-chip.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_constants_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/group-run-chips/group-run-chips.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/group-run-chips/group-run-chips.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_types_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/group-run-chips/group-run-chips.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/group-run-chips/group-run-chips.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/group-run-chips/group-run-chips.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_constants_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/picked-group-chips/picked-group-chips.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/picked-group-chips/picked-group-chips.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_types_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/picked-group-chips/picked-group-chips.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/picked-group-chips/picked-group-chips.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/picked-group-chips/picked-group-chips.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_constants_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-section.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-section.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_integration_test_tsx["caelundas-web/src/components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold.integration.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_constants_ts["caelundas-web/src/components/calendar-query/calendar-page-strip/calendar-page-strip.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx["caelundas-web/src/components/calendar-query/calendar-page-strip/calendar-page-strip.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_types_ts["caelundas-web/src/components/calendar-query/calendar-page-strip/calendar-page-strip.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-page-strip/calendar-page-strip.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_utilities_ts["caelundas-web/src/components/calendar-query/calendar-page-strip/calendar-page-strip.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-page-strip/calendar-page-strip.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_constants_ts["caelundas-web/src/components/calendar-query/calendar-page-strip/components/page-menu/page-menu.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_tsx["caelundas-web/src/components/calendar-query/calendar-page-strip/components/page-menu/page-menu.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_types_ts["caelundas-web/src/components/calendar-query/calendar-page-strip/components/page-menu/page-menu.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-page-strip/components/page-menu/page-menu.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_utilities_ts["caelundas-web/src/components/calendar-query/calendar-page-strip/components/page-menu/page-menu.utilities.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_constants_ts["caelundas-web/src/components/calendar-query/calendar-query-controls/calendar-query-controls.constants.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx["caelundas-web/src/components/calendar-query/calendar-query-controls/calendar-query-controls.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_types_ts["caelundas-web/src/components/calendar-query/calendar-query-controls/calendar-query-controls.types.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-query-controls/calendar-query-controls.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_utilities_ts["caelundas-web/src/components/calendar-query/calendar-query-controls/calendar-query-controls.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/calendar-select-strip-scope.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/calendar-select-strip-scope.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_constants_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/calendar-select-strip.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx["caelundas-web/src/components/calendar-query/calendar-select-strip/calendar-select-strip.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_types_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/calendar-select-strip.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-select-strip/calendar-select-strip.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/calendar-select-strip.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/calendar-select-strip.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_tsx["caelundas-web/src/components/calendar-query/calendar-select-strip/components/column-picker/column-picker.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-select-strip/components/column-picker/column-picker.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx["caelundas-web/src/components/calendar-query/calendar-select-strip/components/metric-select-strip/metric-select-strip.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-select-strip/components/metric-select-strip/metric-select-strip.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_utilities_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/components/metric-select-strip/metric-select-strip.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/components/metric-select-strip/metric-select-strip.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_constants_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/components/select-strip-flow/select-strip-flow.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx["caelundas-web/src/components/calendar-query/calendar-select-strip/components/select-strip-flow/select-strip-flow.tsx"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_types_ts["caelundas-web/src/components/calendar-query/calendar-select-strip/components/select-strip-flow/select-strip-flow.types.ts"]
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-select-strip/components/select-strip-flow/select-strip-flow.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_constants_ts["caelundas-web/src/components/calendar-query/calendar-sort-strip/calendar-sort-strip.constants.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx["caelundas-web/src/components/calendar-query/calendar-sort-strip/calendar-sort-strip.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_types_ts["caelundas-web/src/components/calendar-query/calendar-sort-strip/calendar-sort-strip.types.ts"]
@@ -2901,12 +3443,6 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_unit_test_tsx["caelundas-web/src/components/calendar-query/calendar-view-strip/calendar-view-strip.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts["caelundas-web/src/components/calendar-query/calendar-view-strip/calendar-view-strip.utilities.ts"]
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/calendar-view-strip/calendar-view-strip.utilities.unit.test.ts"]
-  file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_constants_ts["caelundas-web/src/components/calendar-query/chip-menu/chip-menu.constants.ts"]
-  file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_tsx["caelundas-web/src/components/calendar-query/chip-menu/chip-menu.tsx"]
-  file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_types_ts["caelundas-web/src/components/calendar-query/chip-menu/chip-menu.types.ts"]
-  file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_unit_test_tsx["caelundas-web/src/components/calendar-query/chip-menu/chip-menu.unit.test.tsx"]
-  file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_utilities_ts["caelundas-web/src/components/calendar-query/chip-menu/chip-menu.utilities.ts"]
-  file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/chip-menu/chip-menu.utilities.unit.test.ts"]
   file_caelundas_web_src_components_calendar_query_filter_date_range_editor_filter_date_range_editor_constants_ts["caelundas-web/src/components/calendar-query/filter-date-range-editor/filter-date-range-editor.constants.ts"]
   file_caelundas_web_src_components_calendar_query_filter_date_range_editor_filter_date_range_editor_tsx["caelundas-web/src/components/calendar-query/filter-date-range-editor/filter-date-range-editor.tsx"]
   file_caelundas_web_src_components_calendar_query_filter_date_range_editor_filter_date_range_editor_types_ts["caelundas-web/src/components/calendar-query/filter-date-range-editor/filter-date-range-editor.types.ts"]
@@ -2920,6 +3456,8 @@ graph LR
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_types_ts["caelundas-web/src/components/calendar-query/filter-tag-editor/filter-tag-editor.types.ts"]
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_unit_test_tsx["caelundas-web/src/components/calendar-query/filter-tag-editor/filter-tag-editor.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_utilities_ts["caelundas-web/src/components/calendar-query/filter-tag-editor/filter-tag-editor.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_detail_tsx["caelundas-web/src/components/calendar-query/filter-tag-editor/tag-row-detail.tsx"]
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_detail_unit_test_tsx["caelundas-web/src/components/calendar-query/filter-tag-editor/tag-row-detail.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_tsx["caelundas-web/src/components/calendar-query/filter-tag-editor/tag-row.tsx"]
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_unit_test_tsx["caelundas-web/src/components/calendar-query/filter-tag-editor/tag-row.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_query_cascader_components_query_cascader_panel_query_cascader_panel_constants_ts["caelundas-web/src/components/calendar-query/query-cascader/components/query-cascader-panel/query-cascader-panel.constants.ts"]
@@ -2933,6 +3471,12 @@ graph LR
   file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_unit_test_tsx["caelundas-web/src/components/calendar-query/query-cascader/query-cascader.unit.test.tsx"]
   file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_utilities_ts["caelundas-web/src/components/calendar-query/query-cascader/query-cascader.utilities.ts"]
   file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/query-cascader/query-cascader.utilities.unit.test.ts"]
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_constants_ts["caelundas-web/src/components/calendar-query/tag-icon/tag-icon.constants.ts"]
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx["caelundas-web/src/components/calendar-query/tag-icon/tag-icon.tsx"]
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_types_ts["caelundas-web/src/components/calendar-query/tag-icon/tag-icon.types.ts"]
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_unit_test_tsx["caelundas-web/src/components/calendar-query/tag-icon/tag-icon.unit.test.tsx"]
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_utilities_ts["caelundas-web/src/components/calendar-query/tag-icon/tag-icon.utilities.ts"]
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_utilities_unit_test_ts["caelundas-web/src/components/calendar-query/tag-icon/tag-icon.utilities.unit.test.ts"]
   file_caelundas_web_src_graphql_generated_mocks_ts["caelundas-web/src/graphql/generated/mocks.ts"]
   file_caelundas_web_src_graphql_generated_operations_ts["caelundas-web/src/graphql/generated/operations.ts"]
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_constants_ts["caelundas-web/src/hooks/use-bar-dialog/use-bar-dialog.constants.ts"]
@@ -2941,25 +3485,32 @@ graph LR
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_unit_test_ts["caelundas-web/src/hooks/use-bar-dialog/use-bar-dialog.unit.test.ts"]
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_utilities_ts["caelundas-web/src/hooks/use-bar-dialog/use-bar-dialog.utilities.ts"]
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_utilities_unit_test_ts["caelundas-web/src/hooks/use-bar-dialog/use-bar-dialog.utilities.unit.test.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_constants_ts["caelundas-web/src/hooks/use-calendar-clusters/calendar-clusters.constants.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_types_ts["caelundas-web/src/hooks/use-calendar-clusters/calendar-clusters.types.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_ts["caelundas-web/src/hooks/use-calendar-clusters/calendar-clusters.utilities.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_unit_test_ts["caelundas-web/src/hooks/use-calendar-clusters/calendar-clusters.utilities.unit.test.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_constants_ts["caelundas-web/src/hooks/use-calendar-clusters/use-calendar-clusters.constants.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts["caelundas-web/src/hooks/use-calendar-clusters/use-calendar-clusters.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_types_ts["caelundas-web/src/hooks/use-calendar-clusters/use-calendar-clusters.types.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_unit_test_ts["caelundas-web/src/hooks/use-calendar-clusters/use-calendar-clusters.unit.test.ts"]
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_utilities_ts["caelundas-web/src/hooks/use-calendar-clusters/use-calendar-clusters.utilities.ts"]
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_constants_ts["caelundas-web/src/hooks/use-calendar-display/use-calendar-display.constants.ts"]
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_ts["caelundas-web/src/hooks/use-calendar-display/use-calendar-display.ts"]
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_types_ts["caelundas-web/src/hooks/use-calendar-display/use-calendar-display.types.ts"]
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_unit_test_ts["caelundas-web/src/hooks/use-calendar-display/use-calendar-display.unit.test.ts"]
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_utilities_ts["caelundas-web/src/hooks/use-calendar-display/use-calendar-display.utilities.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_constants_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/calendar-clusters.constants.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_types_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/calendar-clusters.types.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/calendar-clusters.utilities.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_unit_test_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/calendar-clusters.utilities.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_constants_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.constants.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_types_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.types.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_unit_test_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_utilities_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters.utilities.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_constants_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.constants.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.types.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_unit_test_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_utilities_ts["caelundas-web/src/hooks/use-calendar-grid-renderers/use-calendar-grid-renderers.utilities.ts"]
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_constants_ts["caelundas-web/src/hooks/use-calendar-navigation/use-calendar-navigation.constants.ts"]
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_ts["caelundas-web/src/hooks/use-calendar-navigation/use-calendar-navigation.ts"]
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_types_ts["caelundas-web/src/hooks/use-calendar-navigation/use-calendar-navigation.types.ts"]
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_unit_test_ts["caelundas-web/src/hooks/use-calendar-navigation/use-calendar-navigation.unit.test.ts"]
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_utilities_ts["caelundas-web/src/hooks/use-calendar-navigation/use-calendar-navigation.utilities.ts"]
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_ts["caelundas-web/src/hooks/use-calendar-search/calendar-search-flags.utilities.ts"]
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_unit_test_ts["caelundas-web/src/hooks/use-calendar-search/calendar-search-flags.utilities.unit.test.ts"]
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_constants_ts["caelundas-web/src/hooks/use-calendar-search/calendar-search.constants.ts"]
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts["caelundas-web/src/hooks/use-calendar-search/calendar-search.types.ts"]
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts["caelundas-web/src/hooks/use-calendar-search/calendar-search.utilities.ts"]
@@ -2975,6 +3526,33 @@ graph LR
   file_caelundas_web_src_hooks_use_filter_query_use_filter_query_unit_test_ts["caelundas-web/src/hooks/use-filter-query/use-filter-query.unit.test.ts"]
   file_caelundas_web_src_hooks_use_filter_query_use_filter_query_utilities_ts["caelundas-web/src/hooks/use-filter-query/use-filter-query.utilities.ts"]
   file_caelundas_web_src_hooks_use_filter_query_use_filter_query_utilities_unit_test_ts["caelundas-web/src/hooks/use-filter-query/use-filter-query.utilities.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_constants_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.constants.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_types_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.types.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_unit_test_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.utilities.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_unit_test_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.utilities.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_constants_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.constants.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_types_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_unit_test_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_utilities_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.utilities.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_constants_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.constants.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_types_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.types.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_utilities_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-expansion/use-metric-expansion.utilities.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_constants_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-group-rows/use-metric-group-rows.constants.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-group-rows/use-metric-group-rows.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_types_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-group-rows/use-metric-group-rows.types.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-group-rows/use-metric-group-rows.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_utilities_ts["caelundas-web/src/hooks/use-metric-layout/hooks/use-metric-group-rows/use-metric-group-rows.utilities.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_constants_ts["caelundas-web/src/hooks/use-metric-layout/use-metric-layout.constants.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts["caelundas-web/src/hooks/use-metric-layout/use-metric-layout.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts["caelundas-web/src/hooks/use-metric-layout/use-metric-layout.types.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_unit_test_ts["caelundas-web/src/hooks/use-metric-layout/use-metric-layout.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts["caelundas-web/src/hooks/use-metric-layout/use-metric-layout.utilities.ts"]
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_unit_test_ts["caelundas-web/src/hooks/use-metric-layout/use-metric-layout.utilities.unit.test.ts"]
   file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_colors_utilities_ts["caelundas-web/src/hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-colors.utilities.ts"]
   file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_controls_constants_ts["caelundas-web/src/hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.constants.ts"]
   file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_controls_types_ts["caelundas-web/src/hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.types.ts"]
@@ -2997,23 +3575,56 @@ graph LR
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_unit_test_ts["caelundas-web/src/hooks/use-night-sky/use-night-sky.unit.test.ts"]
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts["caelundas-web/src/hooks/use-night-sky/use-night-sky.utilities.ts"]
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_unit_test_ts["caelundas-web/src/hooks/use-night-sky/use-night-sky.utilities.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_constants_ts["caelundas-web/src/hooks/use-strip-lines/use-strip-lines.constants.ts"]
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts["caelundas-web/src/hooks/use-strip-lines/use-strip-lines.ts"]
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_types_ts["caelundas-web/src/hooks/use-strip-lines/use-strip-lines.types.ts"]
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_unit_test_ts["caelundas-web/src/hooks/use-strip-lines/use-strip-lines.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_utilities_ts["caelundas-web/src/hooks/use-strip-lines/use-strip-lines.utilities.ts"]
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_utilities_unit_test_ts["caelundas-web/src/hooks/use-strip-lines/use-strip-lines.utilities.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_constants_ts["caelundas-web/src/hooks/use-table-rows/use-table-rows.constants.ts"]
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts["caelundas-web/src/hooks/use-table-rows/use-table-rows.ts"]
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_types_ts["caelundas-web/src/hooks/use-table-rows/use-table-rows.types.ts"]
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_unit_test_ts["caelundas-web/src/hooks/use-table-rows/use-table-rows.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_utilities_ts["caelundas-web/src/hooks/use-table-rows/use-table-rows.utilities.ts"]
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_constants_ts["caelundas-web/src/hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top.constants.ts"]
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_ts["caelundas-web/src/hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top.ts"]
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_types_ts["caelundas-web/src/hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top.types.ts"]
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_unit_test_ts["caelundas-web/src/hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_utilities_ts["caelundas-web/src/hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top.utilities.ts"]
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_constants_ts["caelundas-web/src/hooks/use-tag-picker/use-tag-picker.constants.ts"]
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_ts["caelundas-web/src/hooks/use-tag-picker/use-tag-picker.ts"]
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_types_ts["caelundas-web/src/hooks/use-tag-picker/use-tag-picker.types.ts"]
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_unit_test_ts["caelundas-web/src/hooks/use-tag-picker/use-tag-picker.unit.test.ts"]
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_utilities_ts["caelundas-web/src/hooks/use-tag-picker/use-tag-picker.utilities.ts"]
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_utilities_unit_test_ts["caelundas-web/src/hooks/use-tag-picker/use-tag-picker.utilities.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_constants_ts["caelundas-web/src/hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.constants.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts["caelundas-web/src/hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_types_ts["caelundas-web/src/hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.types.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_unit_test_ts["caelundas-web/src/hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_utilities_ts["caelundas-web/src/hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.utilities.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_utilities_unit_test_ts["caelundas-web/src/hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups.utilities.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_constants_ts["caelundas-web/src/hooks/use-timeline-tree/use-timeline-tree.constants.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_ts["caelundas-web/src/hooks/use-timeline-tree/use-timeline-tree.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_types_ts["caelundas-web/src/hooks/use-timeline-tree/use-timeline-tree.types.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_unit_test_ts["caelundas-web/src/hooks/use-timeline-tree/use-timeline-tree.unit.test.ts"]
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_utilities_ts["caelundas-web/src/hooks/use-timeline-tree/use-timeline-tree.utilities.ts"]
   file_caelundas_web_src_router_tsx["caelundas-web/src/router.tsx"]
   file_caelundas_web_src_routes___root_tsx["caelundas-web/src/routes/__root.tsx"]
   file_caelundas_web_src_routes_index_integration_test_tsx["caelundas-web/src/routes/index.integration.test.tsx"]
   file_caelundas_web_src_routes_index_tsx["caelundas-web/src/routes/index.tsx"]
   file_caelundas_web_src_routeTree_gen_ts["caelundas-web/src/routeTree.gen.ts"]
-  file_caelundas_web_testing_calendar_api_ts["caelundas-web/testing/calendar-api.ts"]
-  file_caelundas_web_testing_calendar_facets_ts["caelundas-web/testing/calendar-facets.ts"]
-  file_caelundas_web_testing_calendar_fixture_ts["caelundas-web/testing/calendar-fixture.ts"]
-  file_caelundas_web_testing_calendar_page_ts["caelundas-web/testing/calendar-page.ts"]
+  file_caelundas_web_testing_calendar_calendar_api_ts["caelundas-web/testing/calendar/calendar-api.ts"]
+  file_caelundas_web_testing_calendar_calendar_facets_ts["caelundas-web/testing/calendar/calendar-facets.ts"]
+  file_caelundas_web_testing_calendar_calendar_fixture_ts["caelundas-web/testing/calendar/calendar-fixture.ts"]
+  file_caelundas_web_testing_calendar_calendar_page_ts["caelundas-web/testing/calendar/calendar-page.ts"]
+  file_caelundas_web_testing_calendar_calendar_records_ts["caelundas-web/testing/calendar/calendar-records.ts"]
+  file_caelundas_web_testing_chart_bars_ts["caelundas-web/testing/chart-bars.ts"]
+  file_caelundas_web_testing_chart_size_ts["caelundas-web/testing/chart-size.ts"]
   file_caelundas_web_testing_event_filters_ts["caelundas-web/testing/event-filters.ts"]
   file_caelundas_web_testing_graphql_api_ts["caelundas-web/testing/graphql-api.ts"]
+  file_caelundas_web_testing_metrics_calendar_metrics_ts["caelundas-web/testing/metrics/calendar-metrics.ts"]
+  file_caelundas_web_testing_metrics_metric_catalog_fixture_ts["caelundas-web/testing/metrics/metric-catalog-fixture.ts"]
+  file_caelundas_web_testing_metrics_metric_catalog_tsx["caelundas-web/testing/metrics/metric-catalog.tsx"]
   file_caelundas_web_testing_render_route_tsx["caelundas-web/testing/render-route.tsx"]
   file_caelundas_web_testing_setup_ts["caelundas-web/testing/setup.ts"]
   file_caelundas_web_testing_viewport_ts["caelundas-web/testing/viewport.ts"]
@@ -4629,6 +5240,7 @@ graph LR
   file_configuration_repository_conventional_config_d_cts["configuration/repository/conventional.config.d.cts"]
   file_configuration_repository_lint_staged_config_ts["configuration/repository/lint-staged.config.ts"]
   file_configuration_typescript_knip_config_ts["configuration/typescript/knip.config.ts"]
+  file_configuration_typescript_rolldown_application_config_ts["configuration/typescript/rolldown.application.config.ts"]
   file_configuration_typescript_vite_library_config_ts["configuration/typescript/vite.library.config.ts"]
   file_configuration_typescript_vitest_config_ts["configuration/typescript/vitest.config.ts"]
   file_configuration_typescript_vitest_packed_config_mts["configuration/typescript/vitest.packed.config.mts"]
@@ -4997,6 +5609,25 @@ graph LR
   file_deployment_src_deployment_repl_ts["deployment/src/deployment.repl.ts"]
   file_deployment_src_deployment_repl_unit_test_ts["deployment/src/deployment.repl.unit.test.ts"]
   file_deployment_src_deployment_types_ts["deployment/src/deployment.types.ts"]
+  file_deployment_src_modules_helm_lint_helm_lint_command_ts["deployment/src/modules/helm-lint/helm-lint.command.ts"]
+  file_deployment_src_modules_helm_lint_helm_lint_command_unit_test_ts["deployment/src/modules/helm-lint/helm-lint.command.unit.test.ts"]
+  file_deployment_src_modules_helm_lint_helm_lint_constants_ts["deployment/src/modules/helm-lint/helm-lint.constants.ts"]
+  file_deployment_src_modules_helm_lint_helm_lint_module_ts["deployment/src/modules/helm-lint/helm-lint.module.ts"]
+  file_deployment_src_modules_helm_lint_helm_lint_service_ts["deployment/src/modules/helm-lint/helm-lint.service.ts"]
+  file_deployment_src_modules_helm_lint_helm_lint_service_unit_test_ts["deployment/src/modules/helm-lint/helm-lint.service.unit.test.ts"]
+  file_deployment_src_modules_helm_lint_helm_lint_types_ts["deployment/src/modules/helm-lint/helm-lint.types.ts"]
+  file_deployment_src_modules_helm_releases_helm_releases_constants_ts["deployment/src/modules/helm-releases/helm-releases.constants.ts"]
+  file_deployment_src_modules_helm_releases_helm_releases_module_ts["deployment/src/modules/helm-releases/helm-releases.module.ts"]
+  file_deployment_src_modules_helm_releases_helm_releases_service_ts["deployment/src/modules/helm-releases/helm-releases.service.ts"]
+  file_deployment_src_modules_helm_releases_helm_releases_service_unit_test_ts["deployment/src/modules/helm-releases/helm-releases.service.unit.test.ts"]
+  file_deployment_src_modules_helm_releases_helm_releases_types_ts["deployment/src/modules/helm-releases/helm-releases.types.ts"]
+  file_deployment_src_modules_helm_render_helm_render_command_ts["deployment/src/modules/helm-render/helm-render.command.ts"]
+  file_deployment_src_modules_helm_render_helm_render_command_unit_test_ts["deployment/src/modules/helm-render/helm-render.command.unit.test.ts"]
+  file_deployment_src_modules_helm_render_helm_render_constants_ts["deployment/src/modules/helm-render/helm-render.constants.ts"]
+  file_deployment_src_modules_helm_render_helm_render_module_ts["deployment/src/modules/helm-render/helm-render.module.ts"]
+  file_deployment_src_modules_helm_render_helm_render_service_ts["deployment/src/modules/helm-render/helm-render.service.ts"]
+  file_deployment_src_modules_helm_render_helm_render_service_unit_test_ts["deployment/src/modules/helm-render/helm-render.service.unit.test.ts"]
+  file_deployment_src_modules_helm_render_helm_render_types_ts["deployment/src/modules/helm-render/helm-render.types.ts"]
   file_deployment_src_modules_link_packages_link_packages_command_ts["deployment/src/modules/link-packages/link-packages.command.ts"]
   file_deployment_src_modules_link_packages_link_packages_command_unit_test_ts["deployment/src/modules/link-packages/link-packages.command.unit.test.ts"]
   file_deployment_src_modules_link_packages_link_packages_constants_ts["deployment/src/modules/link-packages/link-packages.constants.ts"]
@@ -5028,18 +5659,25 @@ graph LR
   file_deployment_src_modules_publish_packages_publish_packages_service_ts["deployment/src/modules/publish-packages/publish-packages.service.ts"]
   file_deployment_src_modules_publish_packages_publish_packages_service_unit_test_ts["deployment/src/modules/publish-packages/publish-packages.service.unit.test.ts"]
   file_deployment_src_modules_publish_packages_publish_packages_types_ts["deployment/src/modules/publish-packages/publish-packages.types.ts"]
+  file_deployment_src_modules_push_images_push_images_command_ts["deployment/src/modules/push-images/push-images.command.ts"]
+  file_deployment_src_modules_push_images_push_images_command_unit_test_ts["deployment/src/modules/push-images/push-images.command.unit.test.ts"]
+  file_deployment_src_modules_push_images_push_images_constants_ts["deployment/src/modules/push-images/push-images.constants.ts"]
+  file_deployment_src_modules_push_images_push_images_module_ts["deployment/src/modules/push-images/push-images.module.ts"]
+  file_deployment_src_modules_push_images_push_images_service_ts["deployment/src/modules/push-images/push-images.service.ts"]
+  file_deployment_src_modules_push_images_push_images_service_unit_test_ts["deployment/src/modules/push-images/push-images.service.unit.test.ts"]
+  file_deployment_src_modules_push_images_push_images_types_ts["deployment/src/modules/push-images/push-images.types.ts"]
   file_deployment_src_modules_release_group_release_group_constants_ts["deployment/src/modules/release-group/release-group.constants.ts"]
   file_deployment_src_modules_release_group_release_group_module_ts["deployment/src/modules/release-group/release-group.module.ts"]
   file_deployment_src_modules_release_group_release_group_module_unit_test_ts["deployment/src/modules/release-group/release-group.module.unit.test.ts"]
   file_deployment_src_modules_release_group_release_group_service_ts["deployment/src/modules/release-group/release-group.service.ts"]
   file_deployment_src_modules_release_group_release_group_service_unit_test_ts["deployment/src/modules/release-group/release-group.service.unit.test.ts"]
   file_deployment_src_modules_release_group_release_group_types_ts["deployment/src/modules/release-group/release-group.types.ts"]
-  file_deployment_src_modules_semantic_release_semantic_release_constants_ts["deployment/src/modules/semantic-release/semantic-release.constants.ts"]
-  file_deployment_src_modules_semantic_release_semantic_release_module_ts["deployment/src/modules/semantic-release/semantic-release.module.ts"]
-  file_deployment_src_modules_semantic_release_semantic_release_module_unit_test_ts["deployment/src/modules/semantic-release/semantic-release.module.unit.test.ts"]
-  file_deployment_src_modules_semantic_release_semantic_release_service_ts["deployment/src/modules/semantic-release/semantic-release.service.ts"]
-  file_deployment_src_modules_semantic_release_semantic_release_service_unit_test_ts["deployment/src/modules/semantic-release/semantic-release.service.unit.test.ts"]
-  file_deployment_src_modules_semantic_release_semantic_release_types_ts["deployment/src/modules/semantic-release/semantic-release.types.ts"]
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_constants_ts["deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.constants.ts"]
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_module_ts["deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.module.ts"]
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_module_unit_test_ts["deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.module.unit.test.ts"]
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts["deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.service.ts"]
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_unit_test_ts["deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.service.unit.test.ts"]
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_types_ts["deployment/src/modules/tag-codebase/modules/semantic-release/semantic-release.types.ts"]
   file_deployment_src_modules_tag_codebase_tag_codebase_command_ts["deployment/src/modules/tag-codebase/tag-codebase.command.ts"]
   file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts["deployment/src/modules/tag-codebase/tag-codebase.command.unit.test.ts"]
   file_deployment_src_modules_tag_codebase_tag_codebase_constants_ts["deployment/src/modules/tag-codebase/tag-codebase.constants.ts"]
@@ -5056,6 +5694,12 @@ graph LR
   file_deployment_src_modules_tag_packages_tag_packages_service_ts["deployment/src/modules/tag-packages/tag-packages.service.ts"]
   file_deployment_src_modules_tag_packages_tag_packages_service_unit_test_ts["deployment/src/modules/tag-packages/tag-packages.service.unit.test.ts"]
   file_deployment_src_modules_tag_packages_tag_packages_types_ts["deployment/src/modules/tag-packages/tag-packages.types.ts"]
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_constants_ts["deployment/src/modules/version-packages/modules/image-build-files/image-build-files.constants.ts"]
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_ts["deployment/src/modules/version-packages/modules/image-build-files/image-build-files.module.ts"]
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_unit_test_ts["deployment/src/modules/version-packages/modules/image-build-files/image-build-files.module.unit.test.ts"]
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts["deployment/src/modules/version-packages/modules/image-build-files/image-build-files.service.ts"]
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_unit_test_ts["deployment/src/modules/version-packages/modules/image-build-files/image-build-files.service.unit.test.ts"]
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_types_ts["deployment/src/modules/version-packages/modules/image-build-files/image-build-files.types.ts"]
   file_deployment_src_modules_version_packages_version_packages_command_ts["deployment/src/modules/version-packages/version-packages.command.ts"]
   file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts["deployment/src/modules/version-packages/version-packages.command.unit.test.ts"]
   file_deployment_src_modules_version_packages_version_packages_constants_ts["deployment/src/modules/version-packages/version-packages.constants.ts"]
@@ -5208,6 +5852,13 @@ graph LR
   file_installation_src_modules_session_worktree_name_session_worktree_name_service_ts["installation/src/modules/session-worktree-name/session-worktree-name.service.ts"]
   file_installation_src_modules_session_worktree_name_session_worktree_name_service_unit_test_ts["installation/src/modules/session-worktree-name/session-worktree-name.service.unit.test.ts"]
   file_installation_src_modules_session_worktree_name_session_worktree_name_types_ts["installation/src/modules/session-worktree-name/session-worktree-name.types.ts"]
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_command_ts["installation/src/modules/setup/modules/kubeconfig/kubeconfig.command.ts"]
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_command_unit_test_ts["installation/src/modules/setup/modules/kubeconfig/kubeconfig.command.unit.test.ts"]
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_constants_ts["installation/src/modules/setup/modules/kubeconfig/kubeconfig.constants.ts"]
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts["installation/src/modules/setup/modules/kubeconfig/kubeconfig.module.ts"]
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts["installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.ts"]
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts["installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.unit.test.ts"]
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_types_ts["installation/src/modules/setup/modules/kubeconfig/kubeconfig.types.ts"]
   file_installation_src_modules_setup_modules_remote_cache_remote_cache_command_ts["installation/src/modules/setup/modules/remote-cache/remote-cache.command.ts"]
   file_installation_src_modules_setup_modules_remote_cache_remote_cache_command_unit_test_ts["installation/src/modules/setup/modules/remote-cache/remote-cache.command.unit.test.ts"]
   file_installation_src_modules_setup_modules_remote_cache_remote_cache_constants_ts["installation/src/modules/setup/modules/remote-cache/remote-cache.constants.ts"]
@@ -5258,8 +5909,12 @@ graph LR
   file_installation_src_modules_software_modules_runtimes_software_python_service_unit_test_ts["installation/src/modules/software/modules/runtimes/software-python.service.unit.test.ts"]
   file_installation_src_modules_software_modules_tooling_software_database_service_ts["installation/src/modules/software/modules/tooling/software-database.service.ts"]
   file_installation_src_modules_software_modules_tooling_software_database_service_unit_test_ts["installation/src/modules/software/modules/tooling/software-database.service.unit.test.ts"]
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts["installation/src/modules/software/modules/tooling/software-go-tools.service.ts"]
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts["installation/src/modules/software/modules/tooling/software-go-tools.service.unit.test.ts"]
   file_installation_src_modules_software_modules_tooling_software_gpg_service_ts["installation/src/modules/software/modules/tooling/software-gpg.service.ts"]
   file_installation_src_modules_software_modules_tooling_software_gpg_service_unit_test_ts["installation/src/modules/software/modules/tooling/software-gpg.service.unit.test.ts"]
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts["installation/src/modules/software/modules/tooling/software-helm-plugins.service.ts"]
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts["installation/src/modules/software/modules/tooling/software-helm-plugins.service.unit.test.ts"]
   file_installation_src_modules_software_modules_tooling_software_infra_service_ts["installation/src/modules/software/modules/tooling/software-infra.service.ts"]
   file_installation_src_modules_software_modules_tooling_software_infra_service_unit_test_ts["installation/src/modules/software/modules/tooling/software-infra.service.unit.test.ts"]
   file_installation_src_modules_software_modules_tooling_software_named_service_ts["installation/src/modules/software/modules/tooling/software-named.service.ts"]
@@ -7043,6 +7698,8 @@ graph LR
   file_persistence_configuration_eslint_config_ts["persistence/configuration/eslint.config.ts"]
   file_persistence_configuration_vitest_config_ts["persistence/configuration/vitest.config.ts"]
   file_persistence_src_index_ts["persistence/src/index.ts"]
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts["persistence/src/modules/postgresql-erd/postgresql-erd-metadata.utilities.ts"]
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts["persistence/src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts"]
   file_persistence_src_modules_postgresql_erd_postgresql_erd_command_integration_test_ts["persistence/src/modules/postgresql-erd/postgresql-erd.command.integration.test.ts"]
   file_persistence_src_modules_postgresql_erd_postgresql_erd_command_ts["persistence/src/modules/postgresql-erd/postgresql-erd.command.ts"]
   file_persistence_src_modules_postgresql_erd_postgresql_erd_command_unit_test_ts["persistence/src/modules/postgresql-erd/postgresql-erd.command.unit.test.ts"]
@@ -7082,6 +7739,31 @@ graph LR
   file_persistence_src_modules_postgresql_import_postgresql_import_constants_ts["persistence/src/modules/postgresql-import/postgresql-import.constants.ts"]
   file_persistence_src_modules_postgresql_import_postgresql_import_module_ts["persistence/src/modules/postgresql-import/postgresql-import.module.ts"]
   file_persistence_src_modules_postgresql_import_postgresql_import_types_ts["persistence/src/modules/postgresql-import/postgresql-import.types.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_constants_ts["persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.constants.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_module_ts["persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.module.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts["persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.integration.test.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts["persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_unit_test_ts["persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.unit.test.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts["persistence/src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.types.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts["persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.constants.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_unit_test_ts["persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.constants.unit.test.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_module_ts["persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.module.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_integration_test_ts["persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.integration.test.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts["persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_unit_test_ts["persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.unit.test.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts["persistence/src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.types.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts["persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.constants.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_unit_test_ts["persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.constants.unit.test.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts["persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.module.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts["persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.integration.test.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts["persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts["persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.unit.test.ts"]
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts["persistence/src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.types.ts"]
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_ts["persistence/src/modules/postgresql-sync/postgresql-sync.command.ts"]
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_unit_test_ts["persistence/src/modules/postgresql-sync/postgresql-sync.command.unit.test.ts"]
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_constants_ts["persistence/src/modules/postgresql-sync/postgresql-sync.constants.ts"]
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_module_ts["persistence/src/modules/postgresql-sync/postgresql-sync.module.ts"]
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_types_ts["persistence/src/modules/postgresql-sync/postgresql-sync.types.ts"]
   file_persistence_src_modules_postgresql_utilities_postgresql_dump_utilities_ts["persistence/src/modules/postgresql-utilities/postgresql-dump.utilities.ts"]
   file_persistence_src_modules_postgresql_utilities_postgresql_dump_utilities_unit_test_ts["persistence/src/modules/postgresql-utilities/postgresql-dump.utilities.unit.test.ts"]
   file_persistence_src_modules_postgresql_utilities_postgresql_truncate_utilities_ts["persistence/src/modules/postgresql-utilities/postgresql-truncate.utilities.ts"]
@@ -7104,6 +7786,7 @@ graph LR
   file_persistence_src_modules_postgresql_postgresql_service_ts["persistence/src/modules/postgresql/postgresql.service.ts"]
   file_persistence_src_modules_postgresql_postgresql_service_unit_test_ts["persistence/src/modules/postgresql/postgresql.service.unit.test.ts"]
   file_persistence_src_modules_postgresql_postgresql_types_ts["persistence/src/modules/postgresql/postgresql.types.ts"]
+  file_persistence_src_modules_postgresql_postgresql_utilities_integration_test_ts["persistence/src/modules/postgresql/postgresql.utilities.integration.test.ts"]
   file_persistence_src_modules_postgresql_postgresql_utilities_ts["persistence/src/modules/postgresql/postgresql.utilities.ts"]
   file_persistence_src_modules_postgresql_postgresql_utilities_unit_test_ts["persistence/src/modules/postgresql/postgresql.utilities.unit.test.ts"]
   file_persistence_src_modules_render_modules_render_command_render_command_command_ts["persistence/src/modules/render/modules/render-command/render-command.command.ts"]
@@ -7143,6 +7826,7 @@ graph LR
   file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts["persistence/src/modules/render/modules/render-entities/render-entities.utilities.ts"]
   file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts["persistence/src/modules/render/modules/render-entities/render-entities.utilities.unit.test.ts"]
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_generated_command_integration_test_ts["persistence/src/modules/render/modules/render-graph-data/render-graph-data-generated.command.integration.test.ts"]
+  file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_owned_command_integration_test_ts["persistence/src/modules/render/modules/render-graph-data/render-graph-data-owned.command.integration.test.ts"]
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts["persistence/src/modules/render/modules/render-graph-data/render-graph-data.command.integration.test.ts"]
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_command_ts["persistence/src/modules/render/modules/render-graph-data/render-graph-data.command.ts"]
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_command_unit_test_ts["persistence/src/modules/render/modules/render-graph-data/render-graph-data.command.unit.test.ts"]
@@ -7150,6 +7834,8 @@ graph LR
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_module_ts["persistence/src/modules/render/modules/render-graph-data/render-graph-data.module.ts"]
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts["persistence/src/modules/render/modules/render-mermaid/render-mermaid-file-tree.utilities.ts"]
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_unit_test_ts["persistence/src/modules/render/modules/render-mermaid/render-mermaid-file-tree.utilities.unit.test.ts"]
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts["persistence/src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts"]
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts["persistence/src/modules/render/modules/render-mermaid/render-mermaid-sections.utilities.ts"]
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_truncations_utilities_ts["persistence/src/modules/render/modules/render-mermaid/render-mermaid-truncations.utilities.ts"]
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts["persistence/src/modules/render/modules/render-mermaid/render-mermaid.constants.ts"]
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_module_ts["persistence/src/modules/render/modules/render-mermaid/render-mermaid.module.ts"]
@@ -7179,6 +7865,7 @@ graph LR
   file_persistence_src_modules_render_modules_render_options_render_options_utilities_ts["persistence/src/modules/render/modules/render-options/render-options.utilities.ts"]
   file_persistence_src_modules_render_modules_render_options_render_options_utilities_unit_test_ts["persistence/src/modules/render/modules/render-options/render-options.utilities.unit.test.ts"]
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_filetree_command_integration_test_ts["persistence/src/modules/render/modules/render-tree-data/render-tree-data-filetree.command.integration.test.ts"]
+  file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_graph_command_integration_test_ts["persistence/src/modules/render/modules/render-tree-data/render-tree-data-graph.command.integration.test.ts"]
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts["persistence/src/modules/render/modules/render-tree-data/render-tree-data-output.command.integration.test.ts"]
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_command_integration_test_ts["persistence/src/modules/render/modules/render-tree-data/render-tree-data.command.integration.test.ts"]
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_command_ts["persistence/src/modules/render/modules/render-tree-data/render-tree-data.command.ts"]
@@ -7232,11 +7919,18 @@ graph LR
   file_persistence_testing_fixtures_graphs_generated_station_entity_ts["persistence/testing/fixtures/graphs/generated/station.entity.ts"]
   file_persistence_testing_fixtures_graphs_graph_link_entity_ts["persistence/testing/fixtures/graphs/graph-link.entity.ts"]
   file_persistence_testing_fixtures_graphs_invalid_broken_link_entity_ts["persistence/testing/fixtures/graphs/invalid/broken-link.entity.ts"]
+  file_persistence_testing_fixtures_graphs_owned_district_path_entity_ts["persistence/testing/fixtures/graphs/owned/district-path.entity.ts"]
+  file_persistence_testing_fixtures_graphs_owned_district_entity_ts["persistence/testing/fixtures/graphs/owned/district.entity.ts"]
+  file_persistence_testing_fixtures_graphs_owned_place_entity_ts["persistence/testing/fixtures/graphs/owned/place.entity.ts"]
   file_persistence_testing_fixtures_graphs_route_link_entity_ts["persistence/testing/fixtures/graphs/route-link.entity.ts"]
   file_persistence_testing_fixtures_graphs_step_link_entity_ts["persistence/testing/fixtures/graphs/step-link.entity.ts"]
   file_persistence_testing_fixtures_graphs_task_link_entity_ts["persistence/testing/fixtures/graphs/task-link.entity.ts"]
   file_persistence_testing_fixtures_migrations_1767225600000_create_widgets_ts["persistence/testing/fixtures/migrations/1767225600000-create-widgets.ts"]
   file_persistence_testing_fixtures_migrations_1767225600001_create_parts_ts["persistence/testing/fixtures/migrations/1767225600001-create-parts.ts"]
+  file_persistence_testing_fixtures_migrations_1767225700000_create_race_probe_ts["persistence/testing/fixtures/migrations/1767225700000-create-race-probe.ts"]
+  file_persistence_testing_fixtures_migrations_1767225800000_break_ts["persistence/testing/fixtures/migrations/1767225800000-break.ts"]
+  file_persistence_testing_fixtures_postgresql_erd_article_entity_ts["persistence/testing/fixtures/postgresql-erd/article.entity.ts"]
+  file_persistence_testing_fixtures_postgresql_erd_category_entity_ts["persistence/testing/fixtures/postgresql-erd/category.entity.ts"]
   file_persistence_testing_fixtures_postgresql_erd_department_entity_ts["persistence/testing/fixtures/postgresql-erd/department.entity.ts"]
   file_persistence_testing_fixtures_postgresql_erd_employee_entity_ts["persistence/testing/fixtures/postgresql-erd/employee.entity.ts"]
   file_persistence_testing_fixtures_postgresql_erd_external_organization_entity_ts["persistence/testing/fixtures/postgresql-erd/external-organization.entity.ts"]
@@ -7244,11 +7938,13 @@ graph LR
   file_persistence_testing_fixtures_postgresql_erd_external_region_entity_ts["persistence/testing/fixtures/postgresql-erd/external-region.entity.ts"]
   file_persistence_testing_fixtures_postgresql_erd_no_entity_fixture_ts["persistence/testing/fixtures/postgresql-erd/no-entity.fixture.ts"]
   file_persistence_testing_fixtures_postgresql_erd_reflected_view_entity_ts["persistence/testing/fixtures/postgresql-erd/reflected-view.entity.ts"]
+  file_persistence_testing_fixtures_ranked_ranked_tag_entity_ts["persistence/testing/fixtures/ranked/ranked-tag.entity.ts"]
   file_persistence_testing_fixtures_sample_greeting_constants_ts["persistence/testing/fixtures/sample-greeting.constants.ts"]
   file_persistence_testing_fixtures_sample_greeting_module_ts["persistence/testing/fixtures/sample-greeting.module.ts"]
   file_persistence_testing_fixtures_sample_widgets_module_ts["persistence/testing/fixtures/sample-widgets.module.ts"]
   file_persistence_testing_fixtures_sample_widgets_service_ts["persistence/testing/fixtures/sample-widgets.service.ts"]
   file_persistence_testing_fixtures_trees_closure_tag_entity_ts["persistence/testing/fixtures/trees/closure-tag.entity.ts"]
+  file_persistence_testing_fixtures_trees_graphed_shelf_tag_entity_ts["persistence/testing/fixtures/trees/graphed/shelf-tag.entity.ts"]
   file_persistence_testing_fixtures_trees_keyed_code_tag_entity_ts["persistence/testing/fixtures/trees/keyed/code-tag.entity.ts"]
   file_persistence_testing_fixtures_trees_list_tag_entity_ts["persistence/testing/fixtures/trees/list-tag.entity.ts"]
   file_persistence_testing_fixtures_trees_path_tag_entity_ts["persistence/testing/fixtures/trees/path-tag.entity.ts"]
@@ -7464,6 +8160,10 @@ graph LR
   file_testing_src_modules_mocks_mocks_types_ts["testing/src/modules/mocks/mocks.types.ts"]
   file_testing_src_modules_mocks_mocks_utilities_ts["testing/src/modules/mocks/mocks.utilities.ts"]
   file_testing_src_modules_mocks_mocks_utilities_unit_test_ts["testing/src/modules/mocks/mocks.utilities.unit.test.ts"]
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_constants_ts["testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.constants.ts"]
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_types_ts["testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.types.ts"]
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts["testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.ts"]
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts["testing/src/modules/nx-plugin-sandbox/modules/application-bundle/application-bundle.utilities.unit.test.ts"]
   file_testing_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_types_ts["testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.types.ts"]
   file_testing_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_utilities_ts["testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.ts"]
   file_testing_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_utilities_unit_test_ts["testing/src/modules/nx-plugin-sandbox/modules/packed-sandbox/packed-sandbox.utilities.unit.test.ts"]
@@ -7534,6 +8234,7 @@ graph LR
   file_caelundas_api_src_caelundas_api_unit_test_ts --> file_caelundas_api_src_modules_cors_cors_service_ts
   file_caelundas_api_src_modules_cors_cors_module_ts --> file_caelundas_api_src_modules_cors_cors_service_ts
   file_caelundas_api_src_modules_cors_cors_service_unit_test_ts --> file_caelundas_api_src_modules_cors_cors_service_ts
+  file_caelundas_api_src_modules_events_events_constants_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_sql_constants_ts
   file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_events_resolver_ts
   file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_events_service_ts
   file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_ts
@@ -7542,12 +8243,21 @@ graph LR
   file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_numbers_service_ts
   file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_service_ts
   file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
+  file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts
+  file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts
+  file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts
+  file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts
+  file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts
   file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_presets_presets_service_ts
+  file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts
   file_caelundas_api_src_modules_events_events_module_ts --> file_caelundas_api_src_modules_events_modules_windows_windows_service_ts
   file_caelundas_api_src_modules_events_events_module_unit_test_ts --> file_caelundas_api_src_modules_events_events_module_ts
   file_caelundas_api_src_modules_events_events_module_unit_test_ts --> file_caelundas_api_src_modules_events_events_resolver_ts
   file_caelundas_api_src_modules_events_events_module_unit_test_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_events_events_module_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts
+  file_caelundas_api_src_modules_events_events_module_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts
   file_caelundas_api_src_modules_events_events_resolver_end_to_end_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_events_events_resolver_end_to_end_test_ts --> file_caelundas_api_testing_tag_repository_ts
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_events_constants_ts
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_events_entities_ts
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_events_service_ts
@@ -7559,6 +8269,7 @@ graph LR
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_modules_presets_preset_entities_ts
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_modules_presets_presets_constants_ts
+  file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_modules_windows_period_input_entities_ts
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_modules_windows_windows_arguments_entities_ts
   file_caelundas_api_src_modules_events_events_resolver_ts --> file_caelundas_api_src_modules_events_modules_windows_windows_entities_ts
@@ -7573,17 +8284,21 @@ graph LR
   file_caelundas_api_src_modules_events_events_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_combinator_entities_ts
   file_caelundas_api_src_modules_events_events_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_numbers_service_ts
   file_caelundas_api_src_modules_events_events_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_service_ts
+  file_caelundas_api_src_modules_events_events_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_constants_ts
   file_caelundas_api_src_modules_events_events_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
   file_caelundas_api_src_modules_events_events_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_presets_presets_types_ts
+  file_caelundas_api_src_modules_events_events_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts
   file_caelundas_api_src_modules_events_events_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_windows_calendar_window_entities_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_events_constants_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_events_entities_ts
+  file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_events_types_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_facets_event_facet_value_entities_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_facets_event_facet_entities_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_types_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
-  file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
+  file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_natural_order_natural_order_types_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_natural_order_natural_order_utilities_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_presets_presets_service_ts
   file_caelundas_api_src_modules_events_events_service_ts --> file_caelundas_api_src_modules_events_modules_presets_presets_types_ts
@@ -7602,6 +8317,7 @@ graph LR
   file_caelundas_api_src_modules_events_events_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_windows_calendar_window_entities_ts
   file_caelundas_api_src_modules_events_events_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_windows_timeline_scale_entities_ts
   file_caelundas_api_src_modules_events_events_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_windows_windows_service_ts
+  file_caelundas_api_src_modules_events_events_types_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
   file_caelundas_api_src_modules_events_modules_calendar_event_calendar_event_entities_ts --> file_caelundas_api_src_modules_events_modules_calendar_event_calendar_event_tag_entities_ts
   file_caelundas_api_src_modules_events_modules_calendar_event_calendar_event_entities_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_group_key_entities_ts
   file_caelundas_api_src_modules_events_modules_facets_event_facet_entities_ts --> file_caelundas_api_src_modules_events_modules_facets_event_facet_value_entities_ts
@@ -7622,6 +8338,7 @@ graph LR
   file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_numbers_service_ts
   file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_service_ts
   file_caelundas_api_src_modules_events_modules_filtering_events_filter_resolver_end_to_end_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_events_modules_filtering_events_filter_resolver_end_to_end_test_ts --> file_caelundas_api_testing_tag_repository_ts
   file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_calendar_fields_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_types_ts
   file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_calendar_fields_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
   file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_calendar_fields_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_parameters_service_ts
@@ -7638,6 +8355,7 @@ graph LR
   file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_numbers_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_service_ts
   file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_constants_ts
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_constants_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
+  file_caelundas_api_src_modules_events_modules_grouping_event_grouping_constants_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_constants_ts
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_constants_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_entities_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_group_level_entities_ts
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_types_ts
@@ -7647,10 +8365,218 @@ graph LR
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_constants_ts
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_parameters_service_ts
+  file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_constants_ts
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
   file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
   file_caelundas_api_src_modules_events_modules_grouping_events_grouping_resolver_end_to_end_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metrics_result_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metrics_result_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_resolver_unit_test_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metrics_result_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts --> file_caelundas_api_src_modules_events_modules_windows_period_input_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_calendar_fields_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_parameters_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_numbers_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_unit_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_group_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_events_metrics_percent_resolver_end_to_end_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_events_modules_metrics_events_metrics_percent_resolver_end_to_end_test_ts --> file_caelundas_api_testing_tag_repository_ts
+  file_caelundas_api_src_modules_events_modules_metrics_events_metrics_resolver_end_to_end_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_events_modules_metrics_events_metrics_resolver_end_to_end_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_events_metrics_resolver_end_to_end_test_ts --> file_caelundas_api_testing_tag_repository_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_measure_entities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_unit_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_entities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_unit_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_entities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_measure_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_entities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_integration_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_integration_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_unit_test_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_unit_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_measure_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_unit_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metric_unit_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_unit_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_constants_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_sql_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_combinator_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_rule_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_group_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_integration_test_ts --> file_caelundas_api_testing_tag_repository_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_parameters_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_calendar_fields_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_parameters_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_numbers_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_unit_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_types_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_types_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_group_level_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts --> file_caelundas_api_src_modules_events_modules_windows_period_input_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_constants_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_constants_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_constants_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_types_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_unit_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_parameters_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_sql_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_event_filter_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_calendar_fields_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_parameters_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_numbers_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_query_service_unit_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_query_building_event_metrics_sql_constants_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_sql_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_group_entities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_value_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metrics_result_entities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_group_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metrics_result_entities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_value_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_constants_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_sql_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_constants_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_constants_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_service_integration_test_ts --> file_caelundas_api_src_modules_events_events_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_combinator_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_facts_event_metrics_facts_service_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_service_integration_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_inputs_event_metrics_input_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_service_integration_test_ts --> file_caelundas_api_testing_events_application_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_service_integration_test_ts --> file_caelundas_api_testing_tag_repository_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_values_event_filter_values_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_grouping_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_measures_event_metrics_measures_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_rollups_event_metrics_rollup_utilities_unit_test_ts --> file_caelundas_api_testing_metric_catalog_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_constants_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts --> file_caelundas_api_src_modules_events_events_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_group_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_results_event_metric_value_entities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_constants_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_ts
+  file_caelundas_api_src_modules_events_modules_metrics_modules_tree_event_metrics_tree_utilities_unit_test_ts --> file_caelundas_api_testing_metric_catalog_ts
   file_caelundas_api_src_modules_events_modules_natural_order_natural_order_utilities_ts --> file_caelundas_api_src_modules_events_events_constants_ts
+  file_caelundas_api_src_modules_events_modules_natural_order_natural_order_utilities_ts --> file_caelundas_api_src_modules_events_modules_natural_order_natural_order_types_ts
+  file_caelundas_api_src_modules_events_modules_natural_order_natural_order_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_natural_order_natural_order_types_ts
   file_caelundas_api_src_modules_events_modules_natural_order_natural_order_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_natural_order_natural_order_utilities_ts
   file_caelundas_api_src_modules_events_modules_presets_preset_entities_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_entities_ts
   file_caelundas_api_src_modules_events_modules_presets_presets_constants_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
@@ -7670,6 +8596,19 @@ graph LR
   file_caelundas_api_src_modules_events_modules_presets_presets_types_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
   file_caelundas_api_src_modules_events_modules_presets_presets_types_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_combinator_entities_ts
   file_caelundas_api_src_modules_events_modules_presets_presets_types_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_entities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_constants_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_types_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_unit_test_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_service_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_types_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_entities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_types_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_group_level_entities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_query_building_event_filter_fields_constants_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_rule_entities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_entities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_ts --> file_caelundas_api_src_modules_events_modules_grouping_event_group_level_entities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_combinator_entities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_filtering_modules_rules_event_filter_entities_ts
+  file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_unit_test_ts --> file_caelundas_api_src_modules_events_modules_tag_flags_tag_flags_utilities_ts
   file_caelundas_api_src_modules_events_modules_windows_events_windows_resolver_end_to_end_test_ts --> file_caelundas_api_testing_events_application_ts
   file_caelundas_api_src_modules_events_modules_windows_windows_arguments_entities_ts --> file_caelundas_api_src_modules_events_modules_windows_calendar_window_entities_ts
   file_caelundas_api_src_modules_events_modules_windows_windows_arguments_entities_ts --> file_caelundas_api_src_modules_events_modules_windows_timeline_scale_entities_ts
@@ -7808,19 +8747,32 @@ graph LR
   file_caelundas_api_src_modules_night_sky_night_sky_service_unit_test_ts --> file_caelundas_api_src_modules_night_sky_modules_options_night_sky_options_service_ts
   file_caelundas_api_src_modules_night_sky_night_sky_service_unit_test_ts --> file_caelundas_api_src_modules_night_sky_night_sky_constants_ts
   file_caelundas_api_src_modules_night_sky_night_sky_service_unit_test_ts --> file_caelundas_api_src_modules_night_sky_night_sky_service_ts
+  file_caelundas_api_src_modules_schema_schema_command_ts --> file_caelundas_api_src_caelundas_api_module_ts
+  file_caelundas_api_src_modules_schema_schema_command_ts --> file_caelundas_api_src_modules_schema_schema_service_ts
+  file_caelundas_api_src_modules_schema_schema_command_ts --> file_caelundas_api_src_modules_schema_schema_types_ts
+  file_caelundas_api_src_modules_schema_schema_command_unit_test_ts --> file_caelundas_api_src_modules_schema_schema_command_ts
+  file_caelundas_api_src_modules_schema_schema_command_unit_test_ts --> file_caelundas_api_src_modules_schema_schema_service_ts
+  file_caelundas_api_src_modules_schema_schema_module_ts --> file_caelundas_api_src_modules_schema_schema_command_ts
+  file_caelundas_api_src_modules_schema_schema_module_ts --> file_caelundas_api_src_modules_schema_schema_service_ts
+  file_caelundas_api_src_modules_schema_schema_service_ts --> file_caelundas_api_src_modules_schema_schema_constants_ts
+  file_caelundas_api_src_modules_schema_schema_service_ts --> file_caelundas_api_src_modules_schema_schema_types_ts
+  file_caelundas_api_src_modules_schema_schema_service_unit_test_ts --> file_caelundas_api_src_modules_schema_schema_service_ts
+  file_caelundas_api_src_modules_schema_schema_utilities_ts --> file_caelundas_api_src_modules_schema_schema_module_ts
   file_caelundas_api_testing_events_application_ts --> file_caelundas_api_src_caelundas_api_constants_ts
   file_caelundas_api_testing_events_application_ts --> file_caelundas_api_src_modules_events_events_module_ts
+  file_caelundas_api_testing_events_application_ts --> file_caelundas_api_testing_tag_repository_ts
+  file_caelundas_api_testing_metric_catalog_ts --> file_caelundas_api_src_modules_events_modules_metrics_event_metrics_types_ts
+  file_caelundas_api_testing_metric_catalog_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_types_ts
+  file_caelundas_api_testing_metric_catalog_ts --> file_caelundas_api_src_modules_events_modules_metrics_modules_catalog_event_metrics_catalog_utilities_ts
   file_caelundas_api_testing_no_database_module_ts --> file_caelundas_api_testing_no_database_constants_ts
+  file_caelundas_api_testing_rolldown_application_bundle_integration_test_ts --> file_caelundas_api_configuration_rolldown_config_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_caelundas_cli_constants_ts
-  file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_modules_input_input_constants_ts
-  file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_modules_input_input_types_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_testing_aspects_major_aspects_utilities_ts
-  file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_testing_support_calendar_command_types_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_testing_support_calendar_command_utilities_ts
   file_caelundas_cli_src_caelundas_cli_main_end_to_end_test_ts --> file_caelundas_cli_testing_support_database_ts
   file_caelundas_cli_src_caelundas_cli_main_ts --> file_caelundas_cli_src_caelundas_cli_module_ts
@@ -7828,12 +8780,16 @@ graph LR
   file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_caelundas_cli_constants_ts
   file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_module_ts
   file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_modules_night_sky_night_sky_module_ts
+  file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts
+  file_caelundas_cli_src_caelundas_cli_module_ts --> file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_module_ts
   file_caelundas_cli_src_caelundas_cli_repl_ts --> file_caelundas_cli_src_caelundas_cli_module_ts
   file_caelundas_cli_src_ephemeris_download_cli_main_ts --> file_caelundas_cli_src_ephemeris_download_cli_module_ts
   file_caelundas_cli_src_ephemeris_download_cli_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_ephemeris_download_ephemeris_download_module_ts
+  file_caelundas_cli_src_modules_aspects_aspects_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_aspects_constants_ts
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_aspects_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_aspects_types_ts
+  file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_modules_major_aspects_major_aspects_module_ts
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_modules_major_aspects_major_aspects_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_modules_minor_aspects_minor_aspects_module_ts
@@ -7850,15 +8806,21 @@ graph LR
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_modules_stellium_stellium_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_modules_triple_aspects_triple_aspects_module_ts
   file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_modules_triple_aspects_triple_aspects_service_ts
+  file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_aspects_modules_utilities_aspects_utilities_module_ts
+  file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_aspects_aspects_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_ts --> file_caelundas_cli_src_modules_aspects_aspects_constants_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_ts --> file_caelundas_cli_src_modules_aspects_aspects_types_ts
+  file_caelundas_cli_src_modules_aspects_aspects_service_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_aspects_aspects_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_aspects_constants_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_aspects_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_aspects_types_ts
+  file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_graph_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_modules_compound_phases_compound_phase_service_ts
@@ -7892,6 +8854,7 @@ graph LR
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_aspect_service_ts
   file_caelundas_cli_src_modules_aspects_aspects_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
@@ -7905,6 +8868,27 @@ graph LR
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_calculation_support_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_calculation_support_service_ts
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_calculation_support_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_calculation_support_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_aspects_aspects_constants_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_aspects_aspects_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_aspects_modules_utilities_aspects_utilities_service_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_aspects_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_modules_utilities_aspects_utilities_service_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
+  file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_edges_types_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_calculation_support_service_ts
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_ephemeris_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_modules_calculation_aspect_ephemeris_service_ts
@@ -8369,7 +9353,6 @@ graph LR
   file_caelundas_cli_src_modules_aspects_modules_utilities_aspects_utilities_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_aspects_modules_utilities_aspects_utilities_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_service_ts
-  file_caelundas_cli_src_modules_caelundas_caelundas_command_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_ts --> file_caelundas_cli_src_modules_input_input_service_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_ts --> file_caelundas_cli_src_modules_perfective_perfective_service_ts
@@ -8377,7 +9360,6 @@ graph LR
   file_caelundas_cli_src_modules_caelundas_caelundas_command_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_command_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_service_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
-  file_caelundas_cli_src_modules_caelundas_caelundas_command_unit_test_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_unit_test_ts --> file_caelundas_cli_src_modules_input_input_service_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_command_unit_test_ts --> file_caelundas_cli_src_modules_input_input_types_ts
@@ -8396,7 +9378,6 @@ graph LR
   file_caelundas_cli_src_modules_caelundas_caelundas_module_ts --> file_caelundas_cli_src_modules_aspects_modules_triple_aspects_triple_aspects_module_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_module_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_command_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_module_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_module_ts
-  file_caelundas_cli_src_modules_caelundas_caelundas_module_ts --> file_caelundas_cli_src_modules_calendar_calendar_module_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_module_ts
   file_caelundas_cli_src_modules_caelundas_caelundas_module_ts --> file_caelundas_cli_src_modules_input_input_module_ts
@@ -8423,8 +9404,11 @@ graph LR
   file_caelundas_cli_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_module_ts
   file_caelundas_cli_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_service_ts
   file_caelundas_cli_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_caelundas_cli_src_modules_tags_tags_service_ts
+  file_caelundas_cli_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_caelundas_cli_src_modules_tags_tags_utilities_ts
   file_caelundas_cli_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_caelundas_cli_testing_support_database_ts
-  file_caelundas_cli_src_modules_calendar_events_calendar_events_service_ts --> file_caelundas_cli_src_caelundas_cli_constants_ts
+  file_caelundas_cli_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_caelundas_cli_testing_support_stored_events_utilities_ts
+  file_caelundas_cli_src_modules_calendar_events_calendar_events_service_integration_test_ts --> file_caelundas_cli_testing_support_tag_repository_ts
   file_caelundas_cli_src_modules_calendar_events_calendar_events_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_constants_ts
   file_caelundas_cli_src_modules_calendar_events_calendar_events_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_calendar_events_calendar_events_service_ts --> file_caelundas_cli_src_modules_tags_tags_service_ts
@@ -8436,12 +9420,8 @@ graph LR
   file_caelundas_cli_src_modules_calendar_events_calendar_events_service_unit_test_ts --> file_caelundas_cli_src_modules_tags_tags_utilities_ts
   file_caelundas_cli_src_modules_calendar_calendar_module_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_modules_calendar_calendar_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
-  file_caelundas_cli_src_modules_calendar_calendar_service_ts --> file_caelundas_cli_src_modules_calendar_calendar_constants_ts
   file_caelundas_cli_src_modules_calendar_calendar_service_ts --> file_caelundas_cli_src_modules_calendar_calendar_types_ts
-  file_caelundas_cli_src_modules_calendar_calendar_service_ts --> file_caelundas_cli_src_modules_input_input_types_ts
-  file_caelundas_cli_src_modules_calendar_calendar_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_calendar_calendar_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
-  file_caelundas_cli_src_modules_calendar_calendar_types_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_ephemeris_ephemeris_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_ephemeris_ephemeris_constants_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
   file_caelundas_cli_src_modules_ephemeris_ephemeris_constants_ts --> file_caelundas_cli_src_modules_ephemeris_modules_ephemeris_download_ephemeris_download_constants_ts
@@ -8499,6 +9479,18 @@ graph LR
   file_caelundas_cli_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_horizon_ephemeris_horizon_service_ts
   file_caelundas_cli_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_phenomena_ephemeris_phenomena_service_ts
   file_caelundas_cli_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_time_ephemeris_time_service_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_constants_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts --> file_caelundas_cli_src_modules_input_input_constants_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_ts
   file_caelundas_cli_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_constants_ts
@@ -8593,11 +9585,22 @@ graph LR
   file_caelundas_cli_src_modules_night_sky_night_sky_utilities_unit_test_ts --> file_caelundas_cli_src_modules_night_sky_night_sky_constants_ts
   file_caelundas_cli_src_modules_night_sky_night_sky_utilities_unit_test_ts --> file_caelundas_cli_src_modules_night_sky_night_sky_types_ts
   file_caelundas_cli_src_modules_night_sky_night_sky_utilities_unit_test_ts --> file_caelundas_cli_src_modules_night_sky_night_sky_utilities_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_service_ts
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_types_ts
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_events_service_ts
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_service_ts
   file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_module_ts
@@ -8625,15 +9628,30 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_caelundas_cli_src_modules_calendar_calendar_module_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_module_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_builder_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
   file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
@@ -8648,10 +9666,32 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipse_event_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipse_event_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipse_event_service_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipse_event_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_calculation_eclipse_calculation_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_geometry_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_calculation_eclipse_calculation_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_geometry_service_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_constants_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_types_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_module_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipse_event_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_service_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_calculation_eclipse_calculation_service_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_calculation_eclipse_classification_service_ts
@@ -8722,6 +9762,20 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_geometry_service_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_ts
   file_caelundas_cli_src_modules_perfective_modules_eclipses_modules_geometry_eclipse_topocentric_service_unit_test_ts --> file_caelundas_cli_testing_support_eclipse_test_utilities_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_caelundas_cli_src_modules_caelundas_symbol_caelundas_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts --> file_caelundas_cli_src_modules_caelundas_symbol_caelundas_constants_ts
@@ -8733,34 +9787,56 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_module_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_aggregation_ephemeris_aggregation_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_constants_lookup_ephemeris_constants_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_coordinates_ephemeris_coordinate_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_horizon_ephemeris_horizon_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_phenomena_ephemeris_phenomena_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_time_ephemeris_time_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingress_stays_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_composer_service_ts
   file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_sign_transits_service_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
@@ -8769,10 +9845,21 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_caelundas_cli_src_modules_calendar_calendar_module_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_lunar_apsides_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_calendar_service_ts
   file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
@@ -8816,20 +9903,24 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_caelundas_cli_src_modules_caelundas_symbol_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_types_ts
-  file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_symbol_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
-  file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_types_ts
-  file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts --> file_caelundas_cli_src_modules_caelundas_symbol_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
@@ -8858,37 +9949,58 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_types_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_module_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_module_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_calculation_phase_calculation_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_integration_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_types_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_elongation_elongation_spans_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_martian_martian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_mercurian_mercurian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_modules_venusian_venusian_phase_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_types_ts
   file_caelundas_cli_src_modules_perfective_modules_phases_phases_types_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_phases_phases_types_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_module_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_module_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_module_ts
@@ -8896,6 +10008,7 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_integration_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
@@ -8905,16 +10018,33 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_service_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_caelundas_cli_src_modules_input_input_types_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_constants_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_service_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_builder_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_builder_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_builder_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_builder_service_ts
@@ -8935,7 +10065,9 @@ graph LR
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_detector_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_builder_service_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_detector_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_detector_service_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_module_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_math_math_module_ts
+  file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_builder_service_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_composer_service_ts
   file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_detector_service_ts
@@ -9015,33 +10147,54 @@ graph LR
   file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_progressive_progressive_utilities_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_src_modules_progressive_progressive_utilities_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
+  file_caelundas_cli_src_modules_progressive_progressive_constants_ts --> file_caelundas_cli_src_modules_progressive_progressive_types_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_aspects_aspects_module_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_edges_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_module_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_edges_service_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_module_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_edges_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_module_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_module_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_edges_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_module_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_edges_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_module_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_module_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_modules_edges_twilights_edges_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_module_ts
+  file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_progressive_progressive_constants_ts
   file_caelundas_cli_src_modules_progressive_progressive_module_ts --> file_caelundas_cli_src_modules_progressive_progressive_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_aspects_modules_major_aspects_major_aspect_event_service_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_input_input_constants_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_module_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_integration_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_aspects_aspects_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_utilities_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_input_input_types_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_service_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_perfective_modules_phases_phases_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_service_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_progressive_progressive_constants_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_ts --> file_caelundas_cli_src_modules_progressive_progressive_types_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_aspects_aspects_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_ephemeris_modules_boundary_search_boundary_search_types_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_service_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_daily_cycles_daily_cycles_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_monthly_lunar_cycle_monthly_lunar_cycle_service_ts
@@ -9049,12 +10202,62 @@ graph LR
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_retrogrades_retrogrades_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_twilights_twilights_service_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_utilities_service_ts
+  file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_constants_ts
   file_caelundas_cli_src_modules_progressive_progressive_service_unit_test_ts --> file_caelundas_cli_src_modules_progressive_progressive_service_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_command_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_module_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_integration_test_ts --> file_caelundas_cli_testing_support_database_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_service_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_constants_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_types_ts
+  file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_modules_metric_expressions_metric_expressions_utilities_ts
+  file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_command_unit_test_ts --> file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_command_ts
+  file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_module_ts --> file_caelundas_cli_src_modules_refresh_metrics_refresh_metrics_command_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_flags_constants_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_types_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts --> file_caelundas_cli_src_modules_tags_tag_dimensions_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_caelundas_cli_src_modules_tags_tag_dimensions_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_caelundas_cli_src_modules_tags_tag_map_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_caelundas_cli_src_modules_tags_tag_map_functions_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_caelundas_cli_src_modules_tags_tags_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts --> file_caelundas_cli_src_modules_tags_tags_types_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_unit_test_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_rank_constants_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_flags_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_notes_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_types_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_flags_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_caelundas_cli_src_modules_tags_tag_dimensions_constants_ts
+  file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_unit_test_ts --> file_caelundas_cli_src_modules_tags_tag_map_constants_ts
   file_caelundas_cli_src_modules_tags_tag_dimensions_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_tags_tag_dimensions_constants_ts --> file_caelundas_cli_src_modules_tags_tags_types_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_ts --> file_caelundas_cli_src_modules_aspects_modules_stellium_stellium_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_ts --> file_caelundas_cli_src_modules_caelundas_symbol_caelundas_constants_ts
+  file_caelundas_cli_src_modules_tags_tag_map_constants_ts --> file_caelundas_cli_src_modules_perfective_modules_annual_solar_cycle_annual_solar_cycle_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_ts --> file_caelundas_cli_src_modules_tags_tag_dimensions_constants_ts
@@ -9066,6 +10269,7 @@ graph LR
   file_caelundas_cli_src_modules_tags_tag_map_constants_unit_test_ts --> file_caelundas_cli_src_modules_caelundas_symbol_caelundas_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_unit_test_ts --> file_caelundas_cli_src_modules_perfective_modules_ingresses_ingresses_constants_ts
+  file_caelundas_cli_src_modules_tags_tag_map_constants_unit_test_ts --> file_caelundas_cli_src_modules_tags_tag_map_functions_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_unit_test_ts --> file_caelundas_cli_src_modules_tags_tags_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_unit_test_ts --> file_caelundas_cli_src_modules_tags_tags_types_ts
   file_caelundas_cli_src_modules_tags_tag_map_constants_unit_test_ts --> file_caelundas_cli_src_modules_tags_tags_utilities_ts
@@ -9074,11 +10278,15 @@ graph LR
   file_caelundas_cli_src_modules_tags_tag_map_functions_ts --> file_caelundas_cli_src_modules_tags_tags_constants_ts
   file_caelundas_cli_src_modules_tags_tag_map_functions_ts --> file_caelundas_cli_src_modules_tags_tags_types_ts
   file_caelundas_cli_src_modules_tags_tags_module_ts --> file_caelundas_cli_src_modules_tags_tags_service_ts
+  file_caelundas_cli_src_modules_tags_tags_service_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_utilities_ts
   file_caelundas_cli_src_modules_tags_tags_service_ts --> file_caelundas_cli_src_modules_tags_tags_types_ts
   file_caelundas_cli_src_modules_tags_tags_service_ts --> file_caelundas_cli_src_modules_tags_tags_utilities_ts
   file_caelundas_cli_src_modules_tags_tags_service_unit_test_ts --> file_caelundas_cli_src_modules_tags_tags_service_ts
   file_caelundas_cli_src_modules_tags_tags_types_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
+  file_caelundas_cli_src_modules_tags_tags_types_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_types_ts
   file_caelundas_cli_src_modules_tags_tags_utilities_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_src_modules_tags_tags_utilities_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_parents_constants_ts
+  file_caelundas_cli_src_modules_tags_tags_utilities_ts --> file_caelundas_cli_src_modules_tags_modules_tag_metadata_tag_metadata_rank_constants_ts
   file_caelundas_cli_src_modules_tags_tags_utilities_ts --> file_caelundas_cli_src_modules_tags_tag_dimensions_constants_ts
   file_caelundas_cli_src_modules_tags_tags_utilities_ts --> file_caelundas_cli_src_modules_tags_tag_map_constants_ts
   file_caelundas_cli_src_modules_tags_tags_utilities_ts --> file_caelundas_cli_src_modules_tags_tags_constants_ts
@@ -9141,8 +10349,12 @@ graph LR
   file_caelundas_cli_testing_pipeline_pipeline_reference_functions_ts --> file_caelundas_cli_testing_reference_reference_families_utilities_ts
   file_caelundas_cli_testing_pipeline_pipeline_reference_functions_ts --> file_caelundas_cli_testing_reference_reference_fixture_names_constants_ts
   file_caelundas_cli_testing_pipeline_pipeline_reference_functions_ts --> file_caelundas_cli_testing_reference_reference_fixtures_utilities_ts
+  file_caelundas_cli_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
+  file_caelundas_cli_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_types_ts
+  file_caelundas_cli_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_caelundas_cli_testing_pipeline_pipeline_window_constants_ts
   file_caelundas_cli_testing_pipeline_pipeline_window_end_to_end_test_ts --> file_caelundas_cli_testing_pipeline_pipeline_window_functions_ts
+  file_caelundas_cli_testing_pipeline_pipeline_window_functions_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
   file_caelundas_cli_testing_pipeline_pipeline_window_functions_ts --> file_caelundas_cli_src_modules_input_input_constants_ts
   file_caelundas_cli_testing_pipeline_pipeline_window_functions_ts --> file_caelundas_cli_src_modules_perfective_perfective_service_ts
   file_caelundas_cli_testing_pipeline_pipeline_window_functions_ts --> file_caelundas_cli_src_modules_progressive_progressive_service_ts
@@ -9169,11 +10381,11 @@ graph LR
   file_caelundas_cli_testing_reference_reference_fixtures_utilities_unit_test_ts --> file_caelundas_cli_testing_reference_reference_fixtures_utilities_ts
   file_caelundas_cli_testing_reference_reference_longitudes_constants_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_constants_ts
   file_caelundas_cli_testing_reference_reference_longitudes_constants_ts --> file_caelundas_cli_testing_reference_reference_fixtures_constants_ts
+  file_caelundas_cli_testing_rolldown_application_bundle_integration_test_ts --> file_caelundas_cli_configuration_rolldown_config_ts
   file_caelundas_cli_testing_support_calendar_command_utilities_ts --> file_caelundas_cli_src_caelundas_cli_constants_ts
   file_caelundas_cli_testing_support_calendar_command_utilities_ts --> file_caelundas_cli_src_modules_caelundas_caelundas_command_ts
   file_caelundas_cli_testing_support_calendar_command_utilities_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_module_ts
   file_caelundas_cli_testing_support_calendar_command_utilities_ts --> file_caelundas_cli_src_modules_calendar_events_calendar_events_types_ts
-  file_caelundas_cli_testing_support_calendar_command_utilities_ts --> file_caelundas_cli_src_modules_calendar_calendar_module_ts
   file_caelundas_cli_testing_support_calendar_command_utilities_ts --> file_caelundas_cli_src_modules_ephemeris_ephemeris_service_ts
   file_caelundas_cli_testing_support_calendar_command_utilities_ts --> file_caelundas_cli_src_modules_input_input_module_ts
   file_caelundas_cli_testing_support_calendar_command_utilities_ts --> file_caelundas_cli_src_modules_input_input_types_ts
@@ -9183,16 +10395,24 @@ graph LR
   file_caelundas_cli_testing_support_database_ts --> file_caelundas_cli_src_caelundas_cli_constants_ts
   file_caelundas_cli_testing_support_eclipse_test_utilities_ts --> file_caelundas_cli_src_modules_perfective_modules_eclipses_eclipses_types_ts
   file_caelundas_cli_testing_support_eclipse_test_utilities_ts --> file_caelundas_cli_testing_support_eclipse_test_constants_ts
-  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_migrations_1793990506900_migration_ts
-  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_migrations_1795466077000_migration_ts
+  file_caelundas_cli_testing_support_stored_events_utilities_ts --> file_caelundas_cli_testing_support_stored_events_types_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_database_constants_ts
-  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_derived_time_entity_ts
-  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_node_entity_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_entity_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_measure_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_metric_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metrics_calendar_event_tag_set_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metrics_dimension_edge_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metrics_dimension_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metrics_filter_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metrics_group_dimension_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_metrics_group_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts
-  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_node_entity_ts
+  file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_tree_entity_ts
   file_caelundas_db_src_modules_database_data_source_constants_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_entity_ts
   file_caelundas_db_src_modules_database_database_module_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
   file_caelundas_db_src_modules_database_database_module_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
@@ -9204,36 +10424,62 @@ graph LR
   file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
   file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
   file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_database_service_ts
-  file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_derived_time_entity_ts
-  file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_node_entity_ts
   file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_entity_ts
   file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_ts
-  file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_node_entity_ts
   file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_entity_ts
-  file_caelundas_db_src_modules_database_database_service_ts --> file_caelundas_db_src_modules_database_database_constants_ts
-  file_caelundas_db_src_modules_database_database_service_unit_test_ts --> file_caelundas_db_src_modules_database_database_constants_ts
+  file_caelundas_db_src_modules_database_database_service_integration_test_ts --> file_caelundas_db_testing_tag_repository_ts
+  file_caelundas_db_src_modules_database_database_service_ts --> file_caelundas_db_src_modules_database_modules_metrics_calendar_event_facts_constants_ts
   file_caelundas_db_src_modules_database_database_service_unit_test_ts --> file_caelundas_db_src_modules_database_database_service_ts
+  file_caelundas_db_src_modules_database_database_service_unit_test_ts --> file_caelundas_db_src_modules_database_modules_metrics_calendar_event_facts_constants_ts
   file_caelundas_db_src_modules_database_database_utilities_ts --> file_caelundas_db_src_modules_database_database_constants_ts
   file_caelundas_db_src_modules_database_database_utilities_unit_test_ts --> file_caelundas_db_src_modules_database_database_utilities_ts
-  file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_node_entity_ts --> file_caelundas_db_src_modules_database_database_utilities_ts
   file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_entity_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_ts
   file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_entity_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_entity_ts
+  file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
+  file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
+  file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_integration_test_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_ts
   file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_ts --> file_caelundas_db_src_modules_database_database_constants_ts
   file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_ts --> file_caelundas_db_src_modules_database_database_utilities_ts
-  file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_ts --> file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts
-  file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_unit_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
-  file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_unit_test_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_ts
-  file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_unit_test_ts --> file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_integration_test_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_ts
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_integration_test_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_metric_entity_ts
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_measure_entity_ts
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_metric_entity_ts
+  file_caelundas_db_src_modules_database_modules_metric_catalog_metric_entity_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_metric_expression_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts --> file_caelundas_db_src_modules_database_database_module_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts --> file_caelundas_db_src_modules_database_database_service_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_tag_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts --> file_caelundas_db_src_modules_database_modules_calendar_events_calendar_event_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts --> file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_integration_test_ts --> file_caelundas_db_testing_tag_repository_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_ts --> file_caelundas_db_src_modules_database_modules_metric_catalog_measure_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_calendar_event_fact_entity_ts --> file_caelundas_db_src_modules_database_modules_metrics_filter_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_dimension_edge_entity_ts --> file_caelundas_db_src_modules_database_modules_metrics_dimension_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_filter_entity_ts --> file_caelundas_db_src_modules_database_modules_metrics_group_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_filter_entity_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_group_dimension_entity_ts --> file_caelundas_db_src_modules_database_modules_metrics_dimension_entity_ts
+  file_caelundas_db_src_modules_database_modules_metrics_group_dimension_entity_ts --> file_caelundas_db_src_modules_database_modules_metrics_group_entity_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_ts --> file_caelundas_db_src_modules_database_database_utilities_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_ts --> file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_unit_test_ts --> file_caelundas_db_src_modules_database_data_source_constants_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_unit_test_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_unit_test_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_unit_test_ts --> file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_ts
   file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts --> file_caelundas_db_src_modules_database_database_utilities_ts
-  file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_entity_ts
-  file_caelundas_db_src_modules_database_modules_tags_tag_node_entity_ts --> file_caelundas_db_src_modules_database_database_utilities_ts
+  file_caelundas_db_src_modules_database_modules_night_sky_star_entity_ts --> file_caelundas_db_src_modules_database_modules_night_sky_constellation_edge_entity_ts
+  file_caelundas_db_testing_tag_repository_ts --> file_caelundas_db_src_modules_database_modules_tags_tag_entity_ts
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_failures_integration_test_tsx --> file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_tsx
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_failures_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_integration_test_tsx --> file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_tsx
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_integration_test_tsx --> file_caelundas_web_src_graphql_generated_operations_ts
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_integration_test_tsx --> file_caelundas_web_src_router_tsx
-  file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_integration_test_tsx --> file_caelundas_web_testing_calendar_api_ts
+  file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_integration_test_tsx --> file_caelundas_web_testing_viewport_ts
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_tsx --> file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_constants_ts
@@ -9242,45 +10488,79 @@ graph LR
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_tsx --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_ts
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_unit_test_tsx --> file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_tsx
   file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_unit_test_tsx --> file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_constants_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_integration_test_tsx --> file_caelundas_web_src_router_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_footer_date_picker_footer_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_modes_date_picker_modes_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_panel_date_picker_panel_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_periods_date_picker_periods_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_components_date_picker_weeks_date_picker_weeks_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_constants_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_integration_test_tsx --> file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_tsx
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_integration_test_tsx --> file_caelundas_web_src_router_tsx
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_integration_test_tsx --> file_caelundas_web_testing_calendar_api_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_integration_test_tsx --> file_caelundas_web_testing_calendar_page_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_constants_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_tsx
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx --> file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_types_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_types_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_types_ts --> file_caelundas_web_src_hooks_use_night_sky_night_sky_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_types_ts --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_sky_utilities_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_constants_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_controls_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_controls_utilities_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_night_sky_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_sky_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_constants_ts
@@ -9291,58 +10571,137 @@ graph LR
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_sky_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_sky_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_sky_utilities_ts
   file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_sky_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_types_ts
-  file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_components_display_radios_display_radios_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_integration_test_tsx --> file_caelundas_web_src_router_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx --> file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_types_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_tsx
   file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_surfaces_constants_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_tsx
   file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_tsx
+  file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_tsx
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_slot_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_utilities_ts
+  file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_slot_constants_ts
   file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_tsx
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_constants_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_tsx
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_surfaces_constants_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_tsx
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_agenda_row_content_tsx
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_constants_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx --> file_caelundas_web_src_components_calendar_display_virtual_list_virtual_list_tsx
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_constants_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_constants_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_types_ts
-  file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_components_agenda_cluster_row_agenda_cluster_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_unit_test_ts --> file_caelundas_web_testing_chart_bars_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_segments_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_segments_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_segments_integration_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_segments_integration_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_segments_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_segments_integration_test_tsx --> file_caelundas_web_testing_chart_size_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_segments_integration_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_layout_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_integration_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_charts_notice_charts_notice_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_layout_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_layout_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_derive_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_unit_test_ts --> file_caelundas_web_testing_chart_bars_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_row_chart_bar_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_row_chart_bar_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_row_chart_bar_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_row_chart_bar_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_row_chart_bar_row_unit_test_tsx --> file_caelundas_web_testing_chart_bars_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_heading_chart_tooltip_heading_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_row_chart_tooltip_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_unit_test_tsx --> file_caelundas_web_testing_chart_bars_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_unit_test_tsx --> file_caelundas_web_testing_chart_size_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_axis_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_tooltip_chart_bar_tooltip_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_unit_test_tsx --> file_caelundas_web_testing_chart_bars_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_unit_test_tsx --> file_caelundas_web_testing_chart_size_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_heading_chart_tooltip_heading_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_heading_chart_tooltip_heading_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_heading_chart_tooltip_heading_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_heading_chart_tooltip_heading_unit_test_tsx --> file_caelundas_web_testing_chart_bars_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_row_chart_tooltip_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_row_chart_tooltip_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_row_chart_tooltip_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_row_chart_tooltip_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_tooltip_row_chart_tooltip_row_unit_test_tsx --> file_caelundas_web_testing_chart_bars_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_charts_notice_charts_notice_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_charts_notice_charts_notice_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_charts_notice_charts_notice_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_charts_notice_charts_notice_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_bar_row_chart_bar_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_plot_chart_plot_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_chart_sort_button_chart_sort_button_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_unit_test_tsx --> file_caelundas_web_testing_chart_bars_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_unit_test_tsx --> file_caelundas_web_testing_chart_size_ts
+  file_caelundas_web_src_components_calendar_display_calendar_charts_components_metric_chart_metric_chart_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
   file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_tsx --> file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_constants_ts
   file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_tsx --> file_caelundas_web_src_components_calendar_display_calendar_empty_outside_dataset_tsx
@@ -9355,18 +10714,314 @@ graph LR
   file_caelundas_web_src_components_calendar_display_calendar_empty_outside_dataset_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_empty_outside_dataset_tsx
   file_caelundas_web_src_components_calendar_display_calendar_empty_outside_dataset_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_error_calendar_error_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_error_calendar_error_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_layout_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_layout_types_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_layout_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metrics_pending_metrics_pending_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_unit_test_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_integration_test_tsx --> file_caelundas_web_testing_event_filters_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_integration_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_fixture_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metrics_pending_metrics_pending_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metrics_pending_metrics_pending_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metrics_pending_metrics_pending_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metrics_pending_metrics_pending_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metrics_pending_metrics_pending_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_metrics_hide_empty_groups_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_tsx
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_viewport_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_unit_test_tsx --> file_caelundas_web_testing_viewport_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_toolbar_skeleton_toolbar_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_chart_card_skeleton_chart_card_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_tsx
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_columns_skeleton_columns_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_month_skeleton_month_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_table_skeleton_table_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_timeline_skeleton_timeline_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_bars_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_tsx
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_body_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_components_skeleton_total_card_skeleton_total_card_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_table_sticky_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx --> file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_span_calendar_metrics_span_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_table_rows_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_body_rows_table_body_rows_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_derive_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_column_heads_table_column_heads_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_head_strip_table_head_strip_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_header_cell_table_header_cell_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_event_glyphs_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_sizer_table_sizer_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_components_table_tag_cell_table_tag_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_rows_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_rows_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_event_row_table_event_row_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_rows_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_rows_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_more_row_table_more_row_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_sticky_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_sticky_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_sticky_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_table_table_sticky_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_table_sticky_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_bar_card_timeline_bar_card_tsx
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_bar_content_timeline_bar_content_tsx
@@ -9375,7 +11030,6 @@ graph LR
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_constants_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts
-  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_clusters_calendar_timeline_clusters_constants_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_lanes_calendar_timeline_lanes_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_lanes_calendar_timeline_lanes_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_navigation_timeline_navigation_tsx
@@ -9384,25 +11038,35 @@ graph LR
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_surfaces_constants_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_constants_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx --> file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx
-  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_api_ts
-  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_fixture_ts
-  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_page_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_fixture_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_constants_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_tsx
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_bar_card_timeline_bar_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_bar_card_timeline_bar_card_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_bar_card_timeline_bar_card_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
@@ -9426,18 +11090,97 @@ graph LR
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_navigation_timeline_navigation_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_navigation_timeline_navigation_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_navigation_timeline_navigation_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_navigation_timeline_navigation_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_utilities_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_row_label_timeline_row_label_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_constants_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_ts --> file_caelundas_web_src_components_calendar_display_virtual_list_calendar_virtual_window_utilities_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
   file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_window_calendar_timeline_window_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_layout_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_skeleton_cards_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_integration_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_card_totals_card_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_group_list_totals_group_list_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_compact_calendar_metrics_compact_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_change_totals_change_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_share_bar_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_constants_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_totals_calendar_totals_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_ts
+  file_caelundas_web_src_components_calendar_display_calendar_totals_components_totals_subtotal_totals_subtotal_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_derive_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_derive_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_derive_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_derive_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_labels_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_ts
@@ -9446,7 +11189,7 @@ graph LR
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_facets_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_facets_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_types_ts
@@ -9454,32 +11197,153 @@ graph LR
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_event_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_event_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_event_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_event_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_event_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_tsx
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_navigation_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_navigation_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_navigation_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_navigation_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_tsx
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_navigation_tsx
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_events_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_tsx
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_events_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_control_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_control_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_control_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_control_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_content_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_content_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_content_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_content_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx --> file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_group_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_group_card_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_name_cell_table_name_cell_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_group_card_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_calendar_group_chip_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_group_card_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_group_list_calendar_group_list_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_group_card_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_sort_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_records_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_events_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_events_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_events_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_events_utilities_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts
@@ -9490,11 +11354,13 @@ graph LR
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_integration_test_tsx --> file_caelundas_web_testing_event_filters_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_utilities_ts
@@ -9507,15 +11373,53 @@ graph LR
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_constants_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_band_calendar_month_band_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_records_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_band_calendar_month_band_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_band_calendar_month_band_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_band_calendar_month_band_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_band_calendar_month_band_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_band_calendar_month_band_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_group_chip_components_calendar_open_groups_calendar_open_groups_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_components_calendar_month_cell_calendar_month_cell_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_records_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_api_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_fixture_ts
-  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_page_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_fixture_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_integration_test_tsx --> file_caelundas_web_testing_viewport_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_viewport_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_viewport_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
@@ -9536,29 +11440,45 @@ graph LR
   file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_unit_test_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts --> file_caelundas_web_src_graphql_generated_operations_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_surfaces_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_group_row_table_group_row_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_tsx
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_color_schemes_calendar_color_schemes_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_surfaces_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx --> file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_unit_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts --> file_caelundas_web_src_components_calendar_controls_calendar_toolbar_calendar_toolbar_tsx
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_constants_ts
+  file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts
   file_caelundas_web_src_components_calendar_display_page_not_found_page_not_found_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_page_not_found_page_not_found_tsx
   file_caelundas_web_src_components_calendar_display_virtual_list_calendar_virtual_window_utilities_ts --> file_caelundas_web_src_components_calendar_display_virtual_list_calendar_virtual_window_types_ts
   file_caelundas_web_src_components_calendar_display_virtual_list_calendar_virtual_window_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_virtual_list_calendar_virtual_window_utilities_ts
@@ -9571,15 +11491,19 @@ graph LR
   file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_tsx
   file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_tsx
-  file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_utilities_ts --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_ts
+  file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_event_glyphs_tsx
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx --> file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_tsx
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx
+  file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_utilities_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_types_ts
+  file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_tsx
   file_caelundas_web_src_components_calendar_events_calendar_event_chip_calendar_event_chip_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
@@ -9596,25 +11520,33 @@ graph LR
   file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_tsx --> file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_tsx
   file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_tsx
   file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_ts --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_constants_ts
+  file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_constants_ts
+  file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_card_calendar_event_card_tsx
   file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_tooltip_calendar_event_tooltip_tsx
-  file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx --> file_caelundas_web_src_components_calendar_display_virtual_list_virtual_list_tsx
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_tsx
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx --> file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx
-  file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_agenda_calendar_agenda_utilities_ts
+  file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
   file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_ts --> file_caelundas_web_src_components_calendar_events_calendar_event_row_calendar_event_row_utilities_ts
+  file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_ts
+  file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_utilities_ts
   file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_types_ts
   file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_utilities_ts
   file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_constants_ts
   file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_types_ts
-  file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_constants_ts
+  file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_constants_ts
   file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_glyphs_calendar_glyphs_utilities_ts
   file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_icons_calendar_icons_utilities_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_components_calendar_icons_calendar_icons_constants_ts
@@ -9629,10 +11561,39 @@ graph LR
   file_caelundas_web_src_components_calendar_events_event_tag_pills_calendar_tag_colors_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_event_tag_pills_calendar_tag_colors_utilities_ts
   file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_tsx --> file_caelundas_web_src_components_calendar_events_event_tag_pills_calendar_tag_colors_utilities_ts
+  file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_tsx
   file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_tsx
+  file_caelundas_web_src_components_calendar_events_event_tag_pills_event_tag_pills_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_ts
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_tsx
+  file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_tsx
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_event_glyphs_tsx
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_utilities_ts
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_ts
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_utilities_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_types_ts
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_utilities_ts --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_types_ts
+  file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_utilities_ts
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_unit_test_tsx --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_tsx
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_ts --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_constants_ts
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_ts --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_types_ts
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_ts --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_utilities_ts
+  file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_events_tag_pill_label_tag_pill_label_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_constants_ts --> file_caelundas_web_src_components_calendar_query_filter_date_range_editor_filter_date_range_editor_tsx
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_constants_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_slot_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts
@@ -9641,20 +11602,36 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_tsx
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_chip_row_filter_chip_row_tsx
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_hooks_use_filter_query_use_filter_query_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_unit_test_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_slot_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_unit_test_tsx --> file_caelundas_web_testing_event_filters_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_constants_ts --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_api_ts
-  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_facets_ts
-  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_fixture_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_facets_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_fixture_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
@@ -9667,18 +11644,29 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_cascader_filter_cascader_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_chip_row_filter_chip_row_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_chip_row_filter_chip_row_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_chip_row_filter_chip_row_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_chip_row_filter_chip_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_filter_chip_row_filter_chip_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
@@ -9690,34 +11678,89 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_utilities_ts --> file_caelundas_web_src_graphql_generated_operations_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_tsx
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_tsx
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_api_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_input_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_input_utilities_ts --> file_caelundas_web_src_graphql_generated_operations_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_input_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_input_utilities_ts
@@ -9729,30 +11772,99 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_api_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_page_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_labels_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_order_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_labels_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_api_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_constants_ts
-  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_tsx --> file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_tsx
   file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_runs_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_run_chips_group_run_chips_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_group_level_chip_group_level_chip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_picked_group_chips_picked_group_chips_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_integration_test_tsx --> file_caelundas_web_src_router_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_integration_test_tsx --> file_caelundas_web_testing_event_filters_ts
+  file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_tsx --> file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_page_strip_components_page_menu_page_menu_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_calendar_filters_tsx
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_utilities_ts
@@ -9761,69 +11873,184 @@ graph LR
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_tsx
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_page_strip_calendar_page_strip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_hooks_use_filter_query_use_filter_query_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts
   file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_events_tag_lead_tag_lead_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_column_picker_column_picker_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_metric_select_strip_metric_select_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_components_select_strip_flow_select_strip_flow_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_section_tsx
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_components_sort_chip_sort_chip_tsx
-  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
-  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_unit_test_tsx --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_items_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_calendar_group_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_components_sort_chip_sort_chip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_calendar_sort_strip_utilities_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_components_sort_chip_sort_chip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_chip_menu_chip_menu_tsx
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_components_sort_chip_sort_chip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
-  file_caelundas_web_src_components_calendar_query_calendar_sort_strip_components_sort_chip_sort_chip_tsx --> file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_tsx
   file_caelundas_web_src_components_calendar_query_calendar_sort_strip_components_sort_chip_sort_chip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_sort_strip_components_sort_chip_sort_chip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
-  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts
-  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_tsx
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_utilities_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
-  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_constants_ts
+  file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_constants_ts
   file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_utilities_ts
-  file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_tsx
-  file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_chip_menu_chip_menu_utilities_ts
   file_caelundas_web_src_components_calendar_query_filter_date_range_editor_filter_date_range_editor_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_filter_date_range_editor_filter_date_range_editor_tsx
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_constants_ts
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_ts
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_tsx
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_tsx --> file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_ts
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_tsx --> file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_ts
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_tsx
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_types_ts
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_ts
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_detail_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_utilities_ts
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_detail_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_detail_tsx
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_types_ts
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_constants_ts
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_filter_tag_editor_utilities_ts
+  file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_detail_tsx
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_types_ts
   file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_tag_row_tsx
   file_caelundas_web_src_components_calendar_query_query_cascader_components_query_cascader_panel_query_cascader_panel_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_components_query_cascader_panel_query_cascader_panel_tsx
   file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_components_query_cascader_panel_query_cascader_panel_tsx
   file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_constants_ts
   file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_utilities_ts
+  file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx --> file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_ts
   file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_tsx
+  file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_utilities_ts --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_types_ts
   file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_query_cascader_query_cascader_utilities_ts
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_utilities_ts
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_unit_test_tsx --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_tsx
+  file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_tag_icon_tag_icon_utilities_ts
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_ts --> file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_tsx
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_ts --> file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_types_ts
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_ts --> file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_utilities_ts
@@ -9837,27 +12064,6 @@ graph LR
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_utilities_ts --> file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_types_ts
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_bar_dialog_use_bar_dialog_utilities_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_colors_calendar_colors_utilities_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_constants_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_constants_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_components_calendar_events_calendar_cluster_dialog_calendar_cluster_dialog_tsx
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_constants_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_calendar_clusters_utilities_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_constants_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
-  file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_clusters_use_calendar_clusters_ts
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_ts --> file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_types_ts
@@ -9871,6 +12077,48 @@ graph LR
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_types_ts --> file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_settings_use_night_sky_settings_types_ts
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_ts
   file_caelundas_web_src_hooks_use_calendar_display_use_calendar_display_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_constants_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_constants_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_edges_calendar_edges_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_constants_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_calendar_clusters_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_constants_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_groups_calendar_groups_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_day_link_calendar_day_link_tsx
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_format_calendar_format_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_calendar_grid_event_tsx
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_tsx
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_caelundas_web_src_components_calendar_events_calendar_overflow_list_calendar_overflow_list_tsx
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_types_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_hooks_use_calendar_clusters_use_calendar_clusters_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
+  file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_grid_renderers_use_calendar_grid_renderers_ts
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_ts --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_ts --> file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_types_ts
@@ -9878,32 +12126,51 @@ graph LR
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_unit_test_ts --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
   file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_navigation_use_calendar_navigation_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_constants_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_constants_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_constants_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_utilities_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_utilities_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_utilities_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_constants_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_strip_fold_button_strip_fold_button_utilities_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_constants_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts
-  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_components_calendar_query_calendar_select_strip_calendar_select_strip_scope_utilities_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts --> file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_controls_calendar_date_picker_calendar_date_picker_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_month_calendar_month_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_view_strip_calendar_view_strip_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_types_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts
-  file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts
   file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_unit_test_ts --> file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts
   file_caelundas_web_src_hooks_use_filter_query_use_filter_query_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_utilities_ts
@@ -9925,6 +12192,79 @@ graph LR
   file_caelundas_web_src_hooks_use_filter_query_use_filter_query_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_presets_presets_constants_ts
   file_caelundas_web_src_hooks_use_filter_query_use_filter_query_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_filter_query_use_filter_query_utilities_ts
   file_caelundas_web_src_hooks_use_filter_query_use_filter_query_utilities_unit_test_ts --> file_caelundas_web_testing_event_filters_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_constants_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_constants_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_input_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_input_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_catalog_use_metric_catalog_unit_test_ts --> file_caelundas_web_testing_metrics_metric_catalog_tsx
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_expansion_use_metric_expansion_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_metric_group_rows_use_metric_group_rows_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts --> file_caelundas_web_src_components_calendar_controls_calendar_navigation_group_calendar_navigation_group_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_calendar_metrics_tree_calendar_metrics_tree_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_constants_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_metric_layout_use_metric_layout_utilities_ts
   file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_colors_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_night_sky_constants_ts
   file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_controls_constants_ts --> file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_controls_types_ts
   file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_controls_constants_ts --> file_caelundas_web_src_hooks_use_night_sky_night_sky_constants_ts
@@ -9960,15 +12300,46 @@ graph LR
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_ts --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_unit_test_ts --> file_caelundas_web_src_graphql_generated_mocks_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_unit_test_ts --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_ts
-  file_caelundas_web_src_hooks_use_night_sky_use_night_sky_unit_test_ts --> file_caelundas_web_testing_calendar_api_ts
+  file_caelundas_web_src_hooks_use_night_sky_use_night_sky_unit_test_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_unit_test_ts --> file_caelundas_web_testing_graphql_api_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_types_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_hooks_use_night_sky_controls_night_sky_colors_utilities_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_hooks_use_window_size_use_window_size_types_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_night_sky_constants_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_night_sky_types_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_types_ts
   file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_night_sky_use_night_sky_utilities_ts
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_types_ts
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_utilities_ts
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_unit_test_ts --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_ts
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_utilities_ts --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_constants_ts
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_utilities_ts --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_types_ts
+  file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_strip_lines_use_strip_lines_utilities_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_utilities_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_prune_utilities_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_sort_utilities_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_hooks_use_table_rows_use_table_rows_constants_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts --> file_caelundas_web_src_hooks_use_table_rows_use_table_rows_types_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_calendar_table_types_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_types_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_types_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_types_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_types_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_unit_test_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_unit_test_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_tree_event_group_tree_utilities_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_unit_test_ts --> file_caelundas_web_src_hooks_use_table_rows_use_table_rows_ts
+  file_caelundas_web_src_hooks_use_table_rows_use_table_rows_unit_test_ts --> file_caelundas_web_src_hooks_use_table_rows_use_table_rows_types_ts
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_ts --> file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_types_ts
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_ts --> file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_utilities_ts
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_unit_test_ts --> file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_ts
+  file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_utilities_ts --> file_caelundas_web_src_hooks_use_tag_picker_hooks_use_scroll_expanded_to_top_use_scroll_expanded_to_top_constants_ts
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_types_ts
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_ts
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_ts --> file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_constants_ts
@@ -9977,21 +12348,47 @@ graph LR
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_types_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_types_ts
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_unit_test_ts --> file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_ts
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_unit_test_ts --> file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_types_ts
+  file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_utilities_ts --> file_caelundas_web_src_components_calendar_query_filter_tag_editor_event_filter_tag_tree_utilities_ts
   file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_tag_picker_use_tag_picker_utilities_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_constants_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_utilities_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_components_calendar_display_calendar_table_table_groups_utilities_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_utilities_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_groups_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_constants_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts --> file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_utilities_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_unit_test_ts --> file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_utilities_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_utilities_ts --> file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_utilities_unit_test_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_calendar_timeline_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_utilities_unit_test_ts --> file_caelundas_web_src_hooks_use_timeline_tree_hooks_use_timeline_groups_use_timeline_groups_utilities_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_utilities_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_ts --> file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_types_ts --> file_caelundas_web_src_components_calendar_display_calendar_timeline_components_timeline_tree_width_timeline_tree_width_types_ts
+  file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_unit_test_ts --> file_caelundas_web_src_hooks_use_timeline_tree_use_timeline_tree_ts
   file_caelundas_web_src_router_tsx --> file_caelundas_web_src_components_calendar_display_page_not_found_page_not_found_tsx
   file_caelundas_web_src_router_tsx --> file_caelundas_web_src_routeTree_gen_ts
   file_caelundas_web_src_routes___root_tsx --> file_caelundas_web_src_components_calendar_appearance_night_sky_backdrop_night_sky_backdrop_mount_tsx
   file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_src_router_tsx
   file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_src_routes_index_tsx
-  file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_testing_calendar_api_ts
-  file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_testing_calendar_page_ts
+  file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_fixture_ts
+  file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_testing_calendar_calendar_page_ts
   file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_testing_event_filters_ts
   file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_testing_render_route_tsx
   file_caelundas_web_src_routes_index_integration_test_tsx --> file_caelundas_web_testing_viewport_ts
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_display_menu_calendar_display_menu_tsx
+  file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_controls_calendar_layout_menu_calendar_layout_menu_tsx
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_calendar_empty_calendar_empty_tsx
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_calendar_error_calendar_error_tsx
+  file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_tsx
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_calendar_skeleton_calendar_skeleton_tsx
+  file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_calendar_table_components_table_groups_provider_table_groups_provider_tsx
+  file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_grid_components_calendar_all_day_calendar_all_day_utilities_ts
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_constants_ts
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
@@ -10001,27 +12398,41 @@ graph LR
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_tsx
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_display_events_calendar_events_calendar_utilities_ts
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_events_event_glyphs_calendar_symbols_constants_ts
+  file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_events_tag_icons_provider_tag_icons_provider_tsx
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filter_tree_constants_ts
+  file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_query_calendar_group_strip_components_event_group_model_event_group_fields_utilities_ts
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_components_calendar_query_calendar_query_controls_calendar_query_controls_tsx
+  file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_flags_utilities_ts
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_hooks_use_calendar_search_calendar_search_utilities_ts
   file_caelundas_web_src_routes_index_tsx --> file_caelundas_web_src_hooks_use_calendar_search_use_calendar_search_ts
   file_caelundas_web_src_routeTree_gen_ts --> file_caelundas_web_src_router_tsx
   file_caelundas_web_src_routeTree_gen_ts --> file_caelundas_web_src_routes___root_tsx
   file_caelundas_web_src_routeTree_gen_ts --> file_caelundas_web_src_routes_index_tsx
-  file_caelundas_web_testing_calendar_api_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
-  file_caelundas_web_testing_calendar_api_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
-  file_caelundas_web_testing_calendar_api_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_constants_ts
-  file_caelundas_web_testing_calendar_api_ts --> file_caelundas_web_src_graphql_generated_mocks_ts
-  file_caelundas_web_testing_calendar_api_ts --> file_caelundas_web_src_graphql_generated_operations_ts
-  file_caelundas_web_testing_calendar_api_ts --> file_caelundas_web_testing_calendar_fixture_ts
-  file_caelundas_web_testing_calendar_api_ts --> file_caelundas_web_testing_graphql_api_ts
-  file_caelundas_web_testing_calendar_facets_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
-  file_caelundas_web_testing_calendar_facets_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
-  file_caelundas_web_testing_calendar_facets_ts --> file_caelundas_web_testing_calendar_api_ts
+  file_caelundas_web_testing_calendar_calendar_api_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_views_calendar_views_constants_ts
+  file_caelundas_web_testing_calendar_calendar_api_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_window_calendar_window_utilities_ts
+  file_caelundas_web_testing_calendar_calendar_api_ts --> file_caelundas_web_src_graphql_generated_mocks_ts
+  file_caelundas_web_testing_calendar_calendar_api_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_testing_calendar_calendar_api_ts --> file_caelundas_web_testing_calendar_calendar_fixture_ts
+  file_caelundas_web_testing_calendar_calendar_api_ts --> file_caelundas_web_testing_graphql_api_ts
+  file_caelundas_web_testing_calendar_calendar_api_ts --> file_caelundas_web_testing_metrics_calendar_metrics_ts
+  file_caelundas_web_testing_calendar_calendar_api_ts --> file_caelundas_web_testing_metrics_metric_catalog_fixture_ts
+  file_caelundas_web_testing_calendar_calendar_facets_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_testing_calendar_calendar_facets_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_events_api_events_api_utilities_ts
+  file_caelundas_web_testing_calendar_calendar_facets_ts --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_testing_calendar_calendar_records_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_records_types_ts
+  file_caelundas_web_testing_chart_bars_ts --> file_caelundas_web_src_components_calendar_display_calendar_charts_calendar_charts_types_ts
   file_caelundas_web_testing_event_filters_ts --> file_caelundas_web_src_components_calendar_query_calendar_filters_components_event_filter_model_event_filters_types_ts
+  file_caelundas_web_testing_metrics_calendar_metrics_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_testing_metrics_metric_catalog_fixture_ts --> file_caelundas_web_src_graphql_generated_operations_ts
+  file_caelundas_web_testing_metrics_metric_catalog_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_calendar_metrics_types_ts
+  file_caelundas_web_testing_metrics_metric_catalog_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_testing_metrics_metric_catalog_tsx --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_utilities_ts
+  file_caelundas_web_testing_metrics_metric_catalog_tsx --> file_caelundas_web_testing_metrics_metric_catalog_fixture_ts
   file_caelundas_web_testing_render_route_tsx --> file_caelundas_web_src_router_tsx
-  file_caelundas_web_testing_render_route_tsx --> file_caelundas_web_testing_calendar_api_ts
-  file_caelundas_web_testing_setup_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_utilities_ts
+  file_caelundas_web_testing_render_route_tsx --> file_caelundas_web_testing_calendar_calendar_api_ts
+  file_caelundas_web_testing_setup_ts --> file_caelundas_web_src_components_calendar_display_calendar_metrics_components_metric_catalog_provider_metric_catalog_provider_constants_ts
+  file_caelundas_web_testing_setup_ts --> file_caelundas_web_src_components_calendar_display_events_calendar_components_calendar_loader_calendar_loader_constants_ts
+  file_caelundas_web_testing_setup_ts --> file_caelundas_web_src_hooks_use_metric_layout_hooks_use_event_metrics_use_event_metrics_constants_ts
   file_caelundas_web_testing_setup_ts --> file_caelundas_web_testing_viewport_ts
   file_callidescope_cli_src_callidescope_cli_main_end_to_end_test_ts --> file_callidescope_cli_src_callidescope_cli_constants_ts
   file_callidescope_cli_src_callidescope_cli_main_ts --> file_callidescope_cli_src_callidescope_cli_module_ts
@@ -12733,19 +15144,65 @@ graph LR
   file_conformetry_validation_src_modules_validation_validation_service_unit_test_ts --> file_conformetry_validation_src_modules_validation_validation_types_ts
   file_deployment_src_deployment_main_end_to_end_test_ts --> file_deployment_src_deployment_constants_ts
   file_deployment_src_deployment_main_ts --> file_deployment_src_deployment_module_ts
+  file_deployment_src_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_lint_helm_lint_module_ts
+  file_deployment_src_deployment_main_unit_test_ts --> file_deployment_src_modules_helm_render_helm_render_module_ts
   file_deployment_src_deployment_main_unit_test_ts --> file_deployment_src_modules_link_packages_link_packages_module_ts
   file_deployment_src_deployment_main_unit_test_ts --> file_deployment_src_modules_publish_packages_publish_packages_module_ts
+  file_deployment_src_deployment_main_unit_test_ts --> file_deployment_src_modules_push_images_push_images_module_ts
   file_deployment_src_deployment_main_unit_test_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_module_ts
   file_deployment_src_deployment_main_unit_test_ts --> file_deployment_src_modules_tag_packages_tag_packages_module_ts
   file_deployment_src_deployment_main_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_deployment_constants_ts
+  file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_lint_helm_lint_module_ts
+  file_deployment_src_deployment_module_ts --> file_deployment_src_modules_helm_render_helm_render_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_link_packages_link_packages_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_publish_packages_publish_packages_module_ts
+  file_deployment_src_deployment_module_ts --> file_deployment_src_modules_push_images_push_images_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_tag_packages_tag_packages_module_ts
   file_deployment_src_deployment_module_ts --> file_deployment_src_modules_version_packages_version_packages_module_ts
   file_deployment_src_deployment_repl_ts --> file_deployment_src_deployment_module_ts
   file_deployment_src_deployment_types_ts --> file_deployment_src_deployment_constants_ts
+  file_deployment_src_modules_helm_lint_helm_lint_command_ts --> file_deployment_src_modules_helm_lint_helm_lint_service_ts
+  file_deployment_src_modules_helm_lint_helm_lint_command_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
+  file_deployment_src_modules_helm_lint_helm_lint_command_unit_test_ts --> file_deployment_src_modules_helm_lint_helm_lint_command_ts
+  file_deployment_src_modules_helm_lint_helm_lint_command_unit_test_ts --> file_deployment_src_modules_helm_lint_helm_lint_service_ts
+  file_deployment_src_modules_helm_lint_helm_lint_module_ts --> file_deployment_src_modules_helm_lint_helm_lint_command_ts
+  file_deployment_src_modules_helm_lint_helm_lint_module_ts --> file_deployment_src_modules_helm_lint_helm_lint_service_ts
+  file_deployment_src_modules_helm_lint_helm_lint_module_ts --> file_deployment_src_modules_helm_releases_helm_releases_module_ts
+  file_deployment_src_modules_helm_lint_helm_lint_module_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
+  file_deployment_src_modules_helm_lint_helm_lint_service_ts --> file_deployment_src_modules_helm_lint_helm_lint_constants_ts
+  file_deployment_src_modules_helm_lint_helm_lint_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_constants_ts
+  file_deployment_src_modules_helm_lint_helm_lint_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
+  file_deployment_src_modules_helm_lint_helm_lint_service_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_helm_lint_helm_lint_service_unit_test_ts --> file_deployment_src_modules_helm_lint_helm_lint_service_ts
+  file_deployment_src_modules_helm_lint_helm_lint_service_unit_test_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
+  file_deployment_src_modules_helm_lint_helm_lint_service_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_helm_lint_helm_lint_service_unit_test_ts --> file_deployment_testing_mocks_ts
+  file_deployment_src_modules_helm_releases_helm_releases_module_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
+  file_deployment_src_modules_helm_releases_helm_releases_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_constants_ts
+  file_deployment_src_modules_helm_releases_helm_releases_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_types_ts
+  file_deployment_src_modules_helm_releases_helm_releases_service_unit_test_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
+  file_deployment_src_modules_helm_releases_helm_releases_service_unit_test_ts --> file_deployment_testing_mocks_ts
+  file_deployment_src_modules_helm_render_helm_render_command_ts --> file_deployment_src_modules_helm_render_helm_render_service_ts
+  file_deployment_src_modules_helm_render_helm_render_command_ts --> file_deployment_src_modules_helm_render_helm_render_types_ts
+  file_deployment_src_modules_helm_render_helm_render_command_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
+  file_deployment_src_modules_helm_render_helm_render_command_unit_test_ts --> file_deployment_src_modules_helm_render_helm_render_command_ts
+  file_deployment_src_modules_helm_render_helm_render_command_unit_test_ts --> file_deployment_src_modules_helm_render_helm_render_service_ts
+  file_deployment_src_modules_helm_render_helm_render_command_unit_test_ts --> file_deployment_src_modules_helm_render_helm_render_types_ts
+  file_deployment_src_modules_helm_render_helm_render_module_ts --> file_deployment_src_modules_helm_releases_helm_releases_module_ts
+  file_deployment_src_modules_helm_render_helm_render_module_ts --> file_deployment_src_modules_helm_render_helm_render_command_ts
+  file_deployment_src_modules_helm_render_helm_render_module_ts --> file_deployment_src_modules_helm_render_helm_render_service_ts
+  file_deployment_src_modules_helm_render_helm_render_module_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
+  file_deployment_src_modules_helm_render_helm_render_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_constants_ts
+  file_deployment_src_modules_helm_render_helm_render_service_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
+  file_deployment_src_modules_helm_render_helm_render_service_ts --> file_deployment_src_modules_helm_render_helm_render_constants_ts
+  file_deployment_src_modules_helm_render_helm_render_service_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_helm_render_helm_render_service_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
+  file_deployment_src_modules_helm_render_helm_render_service_unit_test_ts --> file_deployment_src_modules_helm_releases_helm_releases_service_ts
+  file_deployment_src_modules_helm_render_helm_render_service_unit_test_ts --> file_deployment_src_modules_helm_render_helm_render_service_ts
+  file_deployment_src_modules_helm_render_helm_render_service_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_helm_render_helm_render_service_unit_test_ts --> file_deployment_testing_mocks_ts
   file_deployment_src_modules_link_packages_link_packages_command_ts --> file_deployment_src_modules_link_packages_link_packages_service_ts
   file_deployment_src_modules_link_packages_link_packages_command_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
   file_deployment_src_modules_link_packages_link_packages_command_unit_test_ts --> file_deployment_src_modules_link_packages_link_packages_command_ts
@@ -12827,6 +15284,23 @@ graph LR
   file_deployment_src_modules_publish_packages_publish_packages_service_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
   file_deployment_src_modules_publish_packages_publish_packages_service_unit_test_ts --> file_deployment_src_modules_publish_packages_publish_packages_service_ts
   file_deployment_src_modules_publish_packages_publish_packages_service_unit_test_ts --> file_deployment_src_modules_release_group_release_group_service_ts
+  file_deployment_src_modules_push_images_push_images_command_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
+  file_deployment_src_modules_push_images_push_images_command_ts --> file_deployment_src_modules_push_images_push_images_service_ts
+  file_deployment_src_modules_push_images_push_images_command_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_push_images_push_images_command_unit_test_ts --> file_deployment_src_modules_push_images_push_images_command_ts
+  file_deployment_src_modules_push_images_push_images_command_unit_test_ts --> file_deployment_src_modules_push_images_push_images_service_ts
+  file_deployment_src_modules_push_images_push_images_command_unit_test_ts --> file_deployment_testing_mocks_ts
+  file_deployment_src_modules_push_images_push_images_module_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
+  file_deployment_src_modules_push_images_push_images_module_ts --> file_deployment_src_modules_push_images_push_images_command_ts
+  file_deployment_src_modules_push_images_push_images_module_ts --> file_deployment_src_modules_push_images_push_images_service_ts
+  file_deployment_src_modules_push_images_push_images_service_ts --> file_deployment_src_deployment_types_ts
+  file_deployment_src_modules_push_images_push_images_service_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_push_images_push_images_service_ts --> file_deployment_src_modules_push_images_push_images_constants_ts
+  file_deployment_src_modules_push_images_push_images_service_ts --> file_deployment_src_modules_push_images_push_images_types_ts
+  file_deployment_src_modules_push_images_push_images_service_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_push_images_push_images_service_unit_test_ts --> file_deployment_src_modules_push_images_push_images_constants_ts
+  file_deployment_src_modules_push_images_push_images_service_unit_test_ts --> file_deployment_src_modules_push_images_push_images_service_ts
+  file_deployment_src_modules_push_images_push_images_service_unit_test_ts --> file_deployment_testing_mocks_ts
   file_deployment_src_modules_release_group_release_group_module_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
   file_deployment_src_modules_release_group_release_group_module_ts --> file_deployment_src_modules_release_group_release_group_service_ts
   file_deployment_src_modules_release_group_release_group_module_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
@@ -12842,40 +15316,40 @@ graph LR
   file_deployment_src_modules_release_group_release_group_service_unit_test_ts --> file_deployment_src_modules_release_group_release_group_service_ts
   file_deployment_src_modules_release_group_release_group_service_unit_test_ts --> file_deployment_src_modules_release_group_release_group_types_ts
   file_deployment_src_modules_release_group_release_group_service_unit_test_ts --> file_deployment_testing_mocks_ts
-  file_deployment_src_modules_semantic_release_semantic_release_module_ts --> file_deployment_src_modules_semantic_release_semantic_release_service_ts
-  file_deployment_src_modules_semantic_release_semantic_release_module_unit_test_ts --> file_deployment_src_modules_semantic_release_semantic_release_module_ts
-  file_deployment_src_modules_semantic_release_semantic_release_module_unit_test_ts --> file_deployment_src_modules_semantic_release_semantic_release_service_ts
-  file_deployment_src_modules_semantic_release_semantic_release_service_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
-  file_deployment_src_modules_semantic_release_semantic_release_service_ts --> file_deployment_src_modules_semantic_release_semantic_release_constants_ts
-  file_deployment_src_modules_semantic_release_semantic_release_service_ts --> file_deployment_src_modules_semantic_release_semantic_release_types_ts
-  file_deployment_src_modules_semantic_release_semantic_release_service_unit_test_ts --> file_deployment_src_modules_semantic_release_semantic_release_constants_ts
-  file_deployment_src_modules_semantic_release_semantic_release_service_unit_test_ts --> file_deployment_src_modules_semantic_release_semantic_release_service_ts
-  file_deployment_src_modules_semantic_release_semantic_release_service_unit_test_ts --> file_deployment_testing_mocks_ts
-  file_deployment_src_modules_semantic_release_semantic_release_types_ts --> file_deployment_src_modules_semantic_release_semantic_release_constants_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_module_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_module_unit_test_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_module_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_module_unit_test_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_constants_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_types_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_unit_test_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_constants_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_unit_test_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_unit_test_ts --> file_deployment_testing_mocks_ts
+  file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_types_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_constants_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_types_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts --> file_deployment_src_modules_main_tip_main_tip_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_types_ts
-  file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts --> file_deployment_src_modules_semantic_release_semantic_release_service_ts
+  file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_command_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_command_unit_test_ts --> file_deployment_testing_mocks_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_module_ts --> file_deployment_src_modules_main_tip_main_tip_module_ts
-  file_deployment_src_modules_tag_codebase_tag_codebase_module_ts --> file_deployment_src_modules_semantic_release_semantic_release_module_ts
+  file_deployment_src_modules_tag_codebase_tag_codebase_module_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_module_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_module_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_command_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_module_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_module_unit_test_ts --> file_deployment_src_modules_main_tip_main_tip_module_ts
-  file_deployment_src_modules_tag_codebase_tag_codebase_module_unit_test_ts --> file_deployment_src_modules_semantic_release_semantic_release_module_ts
+  file_deployment_src_modules_tag_codebase_tag_codebase_module_unit_test_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_module_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_module_unit_test_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_command_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_module_unit_test_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_module_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_module_unit_test_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_service_ts --> file_deployment_src_modules_main_tip_main_tip_service_ts
-  file_deployment_src_modules_tag_codebase_tag_codebase_service_ts --> file_deployment_src_modules_semantic_release_semantic_release_service_ts
+  file_deployment_src_modules_tag_codebase_tag_codebase_service_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_service_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_types_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_service_unit_test_ts --> file_deployment_src_modules_main_tip_main_tip_service_ts
-  file_deployment_src_modules_tag_codebase_tag_codebase_service_unit_test_ts --> file_deployment_src_modules_semantic_release_semantic_release_service_ts
+  file_deployment_src_modules_tag_codebase_tag_codebase_service_unit_test_ts --> file_deployment_src_modules_tag_codebase_modules_semantic_release_semantic_release_service_ts
   file_deployment_src_modules_tag_codebase_tag_codebase_service_unit_test_ts --> file_deployment_src_modules_tag_codebase_tag_codebase_service_ts
   file_deployment_src_modules_tag_packages_tag_packages_command_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
   file_deployment_src_modules_tag_packages_tag_packages_command_ts --> file_deployment_src_modules_tag_packages_tag_packages_service_ts
@@ -12909,6 +15383,23 @@ graph LR
   file_deployment_src_modules_tag_packages_tag_packages_service_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
   file_deployment_src_modules_tag_packages_tag_packages_service_unit_test_ts --> file_deployment_src_modules_release_group_release_group_service_ts
   file_deployment_src_modules_tag_packages_tag_packages_service_unit_test_ts --> file_deployment_src_modules_tag_packages_tag_packages_service_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_ts --> file_deployment_src_modules_release_group_release_group_module_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_unit_test_ts --> file_deployment_src_modules_release_group_release_group_module_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_unit_test_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_unit_test_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts --> file_deployment_src_modules_release_group_release_group_service_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts --> file_deployment_src_modules_release_group_release_group_types_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_constants_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_types_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_unit_test_ts --> file_deployment_src_modules_release_group_release_group_service_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_unit_test_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
+  file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_unit_test_ts --> file_deployment_testing_mocks_ts
   file_deployment_src_modules_version_packages_version_packages_command_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
   file_deployment_src_modules_version_packages_version_packages_command_ts --> file_deployment_src_modules_version_packages_version_packages_service_ts
   file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts --> file_deployment_src_modules_main_tip_main_tip_service_ts
@@ -12916,17 +15407,20 @@ graph LR
   file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_types_ts
   file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts --> file_deployment_src_modules_release_group_release_group_service_ts
   file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts --> file_deployment_src_modules_tag_packages_tag_packages_service_ts
+  file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
   file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_command_ts
   file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_service_ts
   file_deployment_src_modules_version_packages_version_packages_command_unit_test_ts --> file_deployment_testing_mocks_ts
   file_deployment_src_modules_version_packages_version_packages_module_ts --> file_deployment_src_modules_main_tip_main_tip_module_ts
   file_deployment_src_modules_version_packages_version_packages_module_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
   file_deployment_src_modules_version_packages_version_packages_module_ts --> file_deployment_src_modules_tag_packages_tag_packages_module_ts
+  file_deployment_src_modules_version_packages_version_packages_module_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_ts
   file_deployment_src_modules_version_packages_version_packages_module_ts --> file_deployment_src_modules_version_packages_version_packages_command_ts
   file_deployment_src_modules_version_packages_version_packages_module_ts --> file_deployment_src_modules_version_packages_version_packages_service_ts
   file_deployment_src_modules_version_packages_version_packages_module_unit_test_ts --> file_deployment_src_modules_main_tip_main_tip_module_ts
   file_deployment_src_modules_version_packages_version_packages_module_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_module_ts
   file_deployment_src_modules_version_packages_version_packages_module_unit_test_ts --> file_deployment_src_modules_tag_packages_tag_packages_module_ts
+  file_deployment_src_modules_version_packages_version_packages_module_unit_test_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_module_ts
   file_deployment_src_modules_version_packages_version_packages_module_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_command_ts
   file_deployment_src_modules_version_packages_version_packages_module_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_module_ts
   file_deployment_src_modules_version_packages_version_packages_module_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_service_ts
@@ -12935,11 +15429,14 @@ graph LR
   file_deployment_src_modules_version_packages_version_packages_service_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_ts --> file_deployment_src_modules_process_runner_process_runner_utilities_ts
   file_deployment_src_modules_version_packages_version_packages_service_ts --> file_deployment_src_modules_tag_packages_tag_packages_service_ts
+  file_deployment_src_modules_version_packages_version_packages_service_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_ts --> file_deployment_src_modules_version_packages_version_packages_constants_ts
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_main_tip_main_tip_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_process_runner_process_runner_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_tag_packages_tag_packages_service_ts
+  file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_version_packages_modules_image_build_files_image_build_files_service_ts
   file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_src_modules_version_packages_version_packages_service_ts
+  file_deployment_src_modules_version_packages_version_packages_service_unit_test_ts --> file_deployment_testing_mocks_ts
   file_documentation_src_documentation_main_end_to_end_test_ts --> file_documentation_src_documentation_constants_ts
   file_documentation_src_documentation_main_ts --> file_documentation_src_documentation_module_ts
   file_documentation_src_documentation_main_unit_test_ts --> file_documentation_src_documentation_module_ts
@@ -12963,6 +15460,7 @@ graph LR
   file_documentation_src_modules_refresh_documentation_refresh_documentation_service_unit_test_ts --> file_documentation_src_modules_refresh_documentation_refresh_documentation_service_ts
   file_documentation_src_modules_refresh_documentation_refresh_documentation_utilities_ts --> file_documentation_src_modules_refresh_documentation_refresh_documentation_constants_ts
   file_documentation_src_modules_refresh_documentation_refresh_documentation_utilities_ts --> file_documentation_src_modules_refresh_documentation_refresh_documentation_types_ts
+  file_documentation_src_modules_refresh_documentation_refresh_documentation_utilities_unit_test_ts --> file_documentation_src_modules_refresh_documentation_refresh_documentation_types_ts
   file_documentation_src_modules_refresh_documentation_refresh_documentation_utilities_unit_test_ts --> file_documentation_src_modules_refresh_documentation_refresh_documentation_utilities_ts
   file_installation_src_installation_main_end_to_end_test_ts --> file_installation_src_installation_constants_ts
   file_installation_src_installation_main_ts --> file_installation_src_installation_module_ts
@@ -12976,6 +15474,7 @@ graph LR
   file_installation_src_installation_module_ts --> file_installation_src_modules_reporter_reporter_module_ts
   file_installation_src_installation_module_ts --> file_installation_src_modules_session_branch_name_session_branch_name_module_ts
   file_installation_src_installation_module_ts --> file_installation_src_modules_session_worktree_name_session_worktree_name_module_ts
+  file_installation_src_installation_module_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts
   file_installation_src_installation_module_ts --> file_installation_src_modules_setup_modules_remote_cache_remote_cache_module_ts
   file_installation_src_installation_module_ts --> file_installation_src_modules_setup_modules_shared_nx_cache_shared_nx_cache_module_ts
   file_installation_src_installation_module_ts --> file_installation_src_modules_setup_setup_module_ts
@@ -13205,6 +15704,24 @@ graph LR
   file_installation_src_modules_session_worktree_name_session_worktree_name_service_ts --> file_installation_src_modules_session_worktree_name_session_worktree_name_types_ts
   file_installation_src_modules_session_worktree_name_session_worktree_name_service_unit_test_ts --> file_installation_src_modules_session_worktree_name_session_worktree_name_git_service_ts
   file_installation_src_modules_session_worktree_name_session_worktree_name_service_unit_test_ts --> file_installation_src_modules_session_worktree_name_session_worktree_name_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_command_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_command_unit_test_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_command_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_command_unit_test_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts --> file_installation_src_modules_process_runner_process_runner_module_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts --> file_installation_src_modules_reporter_reporter_module_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_command_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_constants_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_installation_testing_environment_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_installation_testing_fake_process_runner_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_installation_testing_report_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_unit_test_ts --> file_installation_testing_temporary_workspace_ts
+  file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_types_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_constants_ts
   file_installation_src_modules_setup_modules_remote_cache_remote_cache_command_ts --> file_installation_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_installation_src_modules_setup_modules_remote_cache_remote_cache_command_unit_test_ts --> file_installation_src_modules_setup_modules_remote_cache_remote_cache_command_ts
   file_installation_src_modules_setup_modules_remote_cache_remote_cache_command_unit_test_ts --> file_installation_src_modules_setup_modules_remote_cache_remote_cache_service_ts
@@ -13267,6 +15784,7 @@ graph LR
   file_installation_src_modules_setup_setup_command_unit_test_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
   file_installation_src_modules_setup_setup_command_unit_test_ts --> file_installation_src_modules_release_archives_release_archives_service_ts
   file_installation_src_modules_setup_setup_command_unit_test_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_setup_setup_command_unit_test_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
   file_installation_src_modules_setup_setup_command_unit_test_ts --> file_installation_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_installation_src_modules_setup_setup_command_unit_test_ts --> file_installation_src_modules_setup_setup_command_ts
   file_installation_src_modules_setup_setup_command_unit_test_ts --> file_installation_src_modules_setup_setup_service_ts
@@ -13290,6 +15808,7 @@ graph LR
   file_installation_src_modules_setup_setup_module_ts --> file_installation_src_modules_local_services_local_services_module_ts
   file_installation_src_modules_setup_setup_module_ts --> file_installation_src_modules_process_runner_process_runner_module_ts
   file_installation_src_modules_setup_setup_module_ts --> file_installation_src_modules_reporter_reporter_module_ts
+  file_installation_src_modules_setup_setup_module_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_module_ts
   file_installation_src_modules_setup_setup_module_ts --> file_installation_src_modules_setup_modules_remote_cache_remote_cache_module_ts
   file_installation_src_modules_setup_setup_module_ts --> file_installation_src_modules_setup_setup_command_ts
   file_installation_src_modules_setup_setup_module_ts --> file_installation_src_modules_setup_setup_service_ts
@@ -13300,6 +15819,7 @@ graph LR
   file_installation_src_modules_setup_setup_service_ts --> file_installation_src_modules_local_services_local_services_service_ts
   file_installation_src_modules_setup_setup_service_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
   file_installation_src_modules_setup_setup_service_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_setup_setup_service_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
   file_installation_src_modules_setup_setup_service_ts --> file_installation_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_installation_src_modules_setup_setup_service_ts --> file_installation_src_modules_setup_setup_constants_ts
   file_installation_src_modules_setup_setup_service_ts --> file_installation_src_modules_shell_configuration_shell_configuration_service_ts
@@ -13309,6 +15829,7 @@ graph LR
   file_installation_src_modules_setup_setup_service_unit_test_ts --> file_installation_src_modules_local_services_local_services_service_ts
   file_installation_src_modules_setup_setup_service_unit_test_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
   file_installation_src_modules_setup_setup_service_unit_test_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_setup_setup_service_unit_test_ts --> file_installation_src_modules_setup_modules_kubeconfig_kubeconfig_service_ts
   file_installation_src_modules_setup_setup_service_unit_test_ts --> file_installation_src_modules_setup_modules_remote_cache_remote_cache_service_ts
   file_installation_src_modules_setup_setup_service_unit_test_ts --> file_installation_src_modules_setup_setup_service_ts
   file_installation_src_modules_setup_setup_service_unit_test_ts --> file_installation_src_modules_shell_configuration_shell_configuration_service_ts
@@ -13387,12 +15908,28 @@ graph LR
   file_installation_src_modules_software_modules_tooling_software_database_service_unit_test_ts --> file_installation_src_modules_reporter_reporter_service_ts
   file_installation_src_modules_software_modules_tooling_software_database_service_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_database_service_ts
   file_installation_src_modules_software_modules_tooling_software_database_service_unit_test_ts --> file_installation_testing_fake_process_runner_ts
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts --> file_installation_src_modules_software_software_types_ts
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_installation_src_modules_software_software_types_ts
+  file_installation_src_modules_software_modules_tooling_software_go_tools_service_unit_test_ts --> file_installation_testing_fake_process_runner_ts
   file_installation_src_modules_software_modules_tooling_software_gpg_service_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
   file_installation_src_modules_software_modules_tooling_software_gpg_service_ts --> file_installation_src_modules_reporter_reporter_service_ts
   file_installation_src_modules_software_modules_tooling_software_gpg_service_ts --> file_installation_src_modules_software_software_constants_ts
   file_installation_src_modules_software_modules_tooling_software_gpg_service_unit_test_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
   file_installation_src_modules_software_modules_tooling_software_gpg_service_unit_test_ts --> file_installation_src_modules_reporter_reporter_service_ts
   file_installation_src_modules_software_modules_tooling_software_gpg_service_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_gpg_service_ts
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts --> file_installation_src_modules_software_software_types_ts
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_installation_src_modules_reporter_reporter_service_ts
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_installation_src_modules_software_software_types_ts
+  file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_unit_test_ts --> file_installation_testing_fake_process_runner_ts
   file_installation_src_modules_software_modules_tooling_software_infra_service_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
   file_installation_src_modules_software_modules_tooling_software_infra_service_ts --> file_installation_src_modules_reporter_reporter_service_ts
   file_installation_src_modules_software_modules_tooling_software_infra_service_ts --> file_installation_src_modules_software_modules_platform_software_brew_service_ts
@@ -13405,12 +15942,16 @@ graph LR
   file_installation_src_modules_software_modules_tooling_software_named_service_ts --> file_installation_src_modules_release_archives_release_archives_constants_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_ts --> file_installation_src_modules_release_archives_release_archives_service_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_ts --> file_installation_src_modules_software_modules_tooling_software_database_service_ts
+  file_installation_src_modules_software_modules_tooling_software_named_service_ts --> file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts
+  file_installation_src_modules_software_modules_tooling_software_named_service_ts --> file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_ts --> file_installation_src_modules_software_software_constants_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_ts --> file_installation_src_modules_software_software_types_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_installation_src_modules_process_runner_process_runner_service_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_installation_src_modules_release_archives_release_archives_service_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_installation_src_modules_release_archives_release_archives_types_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_database_service_ts
+  file_installation_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts
+  file_installation_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_named_service_ts
   file_installation_src_modules_software_modules_tooling_software_named_service_unit_test_ts --> file_installation_testing_fake_process_runner_ts
   file_installation_src_modules_software_software_command_ts --> file_installation_src_modules_software_modules_tooling_software_named_service_ts
@@ -13424,7 +15965,9 @@ graph LR
   file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_modules_runtimes_software_ollama_service_ts
   file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_modules_runtimes_software_python_service_ts
   file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_database_service_ts
+  file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts
   file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_gpg_service_ts
+  file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts
   file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_infra_service_ts
   file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_modules_tooling_software_named_service_ts
   file_installation_src_modules_software_software_command_unit_test_ts --> file_installation_src_modules_software_software_command_ts
@@ -13445,7 +15988,9 @@ graph LR
   file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_modules_runtimes_software_ollama_service_ts
   file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_modules_runtimes_software_python_service_ts
   file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_modules_tooling_software_database_service_ts
+  file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_modules_tooling_software_go_tools_service_ts
   file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_modules_tooling_software_gpg_service_ts
+  file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_modules_tooling_software_helm_plugins_service_ts
   file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_modules_tooling_software_infra_service_ts
   file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_modules_tooling_software_named_service_ts
   file_installation_src_modules_software_software_module_ts --> file_installation_src_modules_software_software_command_ts
@@ -17711,6 +20256,12 @@ graph LR
   file_observability_src_modules_logger_logger_service_unit_test_ts --> file_observability_src_modules_logger_logger_service_ts
   file_observability_testing_testing_module_testing_module_utilities_unit_test_ts --> file_observability_src_modules_logger_logger_service_ts
   file_observability_testing_testing_module_testing_module_utilities_unit_test_ts --> file_observability_testing_testing_module_testing_module_utilities_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_constants_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_types_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_constants_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_types_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_command_integration_test_ts --> file_persistence_src_index_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_command_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_constants_ts
@@ -17724,11 +20275,14 @@ graph LR
   file_persistence_src_modules_postgresql_erd_postgresql_erd_service_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_service_unit_test_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_service_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_types_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_constants_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_constants_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_types_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_types_ts
   file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_unit_test_ts --> file_persistence_src_index_ts
+  file_persistence_src_modules_postgresql_erd_postgresql_erd_utilities_unit_test_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts
   file_persistence_src_modules_postgresql_export_modules_scenarios_postgresql_export_arguments_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
   file_persistence_src_modules_postgresql_export_modules_scenarios_postgresql_export_arguments_command_integration_test_ts --> file_persistence_testing_fixture_persistence_ts
   file_persistence_src_modules_postgresql_export_modules_scenarios_postgresql_export_dry_run_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
@@ -17813,6 +20367,73 @@ graph LR
   file_persistence_src_modules_postgresql_import_postgresql_import_module_ts --> file_persistence_src_modules_postgresql_import_postgresql_import_command_ts
   file_persistence_src_modules_postgresql_import_postgresql_import_module_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_module_ts
   file_persistence_src_modules_postgresql_import_postgresql_import_types_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_module_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_persistence_testing_fixture_persistence_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_truncate_utilities_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_utilities_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_unit_test_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_module_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_module_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_module_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_module_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_persistence_testing_fixture_persistence_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_utilities_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_service_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_persistence_src_modules_postgresql_sync_postgresql_sync_constants_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_persistence_src_modules_postgresql_sync_postgresql_sync_types_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_persistence_src_modules_postgresql_postgresql_utilities_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_unit_test_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_unit_test_ts --> file_persistence_src_modules_postgresql_sync_postgresql_sync_command_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_command_unit_test_ts --> file_persistence_testing_command_line_runner_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_constants_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_constants_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_module_ts --> file_persistence_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts
+  file_persistence_src_modules_postgresql_sync_postgresql_sync_module_ts --> file_persistence_src_modules_postgresql_sync_postgresql_sync_command_ts
   file_persistence_src_modules_postgresql_utilities_postgresql_dump_utilities_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_constants_ts
   file_persistence_src_modules_postgresql_utilities_postgresql_dump_utilities_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_utilities_types_ts
   file_persistence_src_modules_postgresql_utilities_postgresql_dump_utilities_unit_test_ts --> file_persistence_src_modules_postgresql_utilities_postgresql_dump_utilities_ts
@@ -17851,17 +20472,26 @@ graph LR
   file_persistence_src_modules_postgresql_postgresql_module_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
   file_persistence_src_modules_postgresql_postgresql_module_ts --> file_persistence_src_modules_postgresql_postgresql_service_ts
   file_persistence_src_modules_postgresql_postgresql_module_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
+  file_persistence_src_modules_postgresql_postgresql_module_ts --> file_persistence_src_modules_postgresql_postgresql_utilities_ts
   file_persistence_src_modules_postgresql_postgresql_service_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
   file_persistence_src_modules_postgresql_postgresql_service_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
   file_persistence_src_modules_postgresql_postgresql_service_ts --> file_persistence_src_modules_postgresql_postgresql_utilities_ts
   file_persistence_src_modules_postgresql_postgresql_service_unit_test_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
   file_persistence_src_modules_postgresql_postgresql_service_unit_test_ts --> file_persistence_src_modules_postgresql_postgresql_service_ts
   file_persistence_src_modules_postgresql_postgresql_types_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
+  file_persistence_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
+  file_persistence_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_persistence_src_modules_postgresql_postgresql_utilities_ts
+  file_persistence_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_persistence_testing_fixtures_migrations_1767225700000_create_race_probe_ts
+  file_persistence_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_persistence_testing_fixtures_migrations_1767225800000_break_ts
+  file_persistence_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_persistence_testing_index_ts
   file_persistence_src_modules_postgresql_postgresql_utilities_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
   file_persistence_src_modules_postgresql_postgresql_utilities_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
+  file_persistence_src_modules_postgresql_postgresql_utilities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
   file_persistence_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
   file_persistence_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
   file_persistence_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_persistence_src_modules_postgresql_postgresql_utilities_ts
+  file_persistence_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_persistence_testing_fixtures_graphs_generated_network_entity_ts
+  file_persistence_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_persistence_testing_fixtures_graphs_generated_station_entity_ts
   file_persistence_src_modules_render_modules_render_command_render_command_command_ts --> file_persistence_src_modules_render_modules_render_command_render_command_constants_ts
   file_persistence_src_modules_render_modules_render_command_render_command_command_ts --> file_persistence_src_modules_render_modules_render_command_render_command_types_ts
   file_persistence_src_modules_render_modules_render_command_render_command_command_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_service_ts
@@ -18007,6 +20637,8 @@ graph LR
   file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts --> file_persistence_testing_fixtures_widget_entity_ts
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_generated_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_generated_command_integration_test_ts --> file_persistence_testing_fixture_persistence_ts
+  file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_owned_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
+  file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_owned_command_integration_test_ts --> file_persistence_testing_fixture_persistence_ts
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
@@ -18032,19 +20664,27 @@ graph LR
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_persistence_src_modules_render_modules_render_nodes_render_nodes_module_ts
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_persistence_src_modules_render_modules_render_options_render_options_module_ts
   file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_persistence_src_modules_render_render_module_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
-  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_unit_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_unit_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_truncations_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_module_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_service_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_service_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_service_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_service_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_service_unit_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_service_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts
+  file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
   file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_module_ts --> file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_ts
@@ -18053,8 +20693,8 @@ graph LR
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts --> file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts --> file_persistence_src_modules_render_modules_render_options_render_options_service_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts --> file_persistence_testing_fixture_persistence_ts
-  file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_types_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_ts --> file_persistence_src_modules_render_modules_render_nodes_render_nodes_types_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_ts --> file_persistence_src_modules_render_modules_render_nodes_render_nodes_utilities_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_persistence_src_modules_postgresql_postgresql_constants_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
@@ -18063,6 +20703,7 @@ graph LR
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_persistence_testing_fixtures_graphs_generated_network_entity_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_persistence_testing_fixtures_graphs_generated_station_entity_ts
+  file_persistence_src_modules_render_modules_render_nodes_render_nodes_types_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_types_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_records_utilities_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_constants_ts
   file_persistence_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_types_ts
@@ -18103,6 +20744,8 @@ graph LR
   file_persistence_src_modules_render_modules_render_options_render_options_utilities_unit_test_ts --> file_persistence_src_modules_render_modules_render_options_render_options_utilities_ts
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_filetree_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_filetree_command_integration_test_ts --> file_persistence_testing_fixture_persistence_ts
+  file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_graph_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
+  file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_graph_command_integration_test_ts --> file_persistence_testing_fixture_persistence_ts
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts --> file_persistence_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
   file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts --> file_persistence_testing_command_line_runner_ts
@@ -18144,7 +20787,9 @@ graph LR
   file_persistence_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_constants_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_types_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_utilities_ts
+  file_persistence_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_persistence_src_modules_render_modules_render_options_render_options_reads_utilities_ts
+  file_persistence_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_persistence_src_modules_render_modules_render_options_render_options_types_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_constants_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_types_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_utilities_ts
@@ -18159,6 +20804,7 @@ graph LR
   file_persistence_src_modules_render_modules_render_trees_render_trees_service_ts --> file_persistence_src_modules_render_modules_render_options_render_options_columns_utilities_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_service_ts --> file_persistence_src_modules_render_modules_render_options_render_options_reads_utilities_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_service_ts --> file_persistence_src_modules_render_modules_render_options_render_options_constants_ts
+  file_persistence_src_modules_render_modules_render_trees_render_trees_service_ts --> file_persistence_src_modules_render_modules_render_options_render_options_types_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_service_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_service_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_types_ts
   file_persistence_src_modules_render_modules_render_trees_render_trees_service_ts --> file_persistence_src_modules_render_modules_render_trees_render_trees_utilities_ts
@@ -18206,6 +20852,7 @@ graph LR
   file_persistence_src_persistence_module_ts --> file_persistence_src_modules_postgresql_erd_postgresql_erd_module_ts
   file_persistence_src_persistence_module_ts --> file_persistence_src_modules_postgresql_export_postgresql_export_module_ts
   file_persistence_src_persistence_module_ts --> file_persistence_src_modules_postgresql_import_postgresql_import_module_ts
+  file_persistence_src_persistence_module_ts --> file_persistence_src_modules_postgresql_sync_postgresql_sync_module_ts
   file_persistence_src_persistence_module_ts --> file_persistence_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts
   file_persistence_src_persistence_module_ts --> file_persistence_src_modules_render_modules_render_graph_data_render_graph_data_module_ts
   file_persistence_src_persistence_module_ts --> file_persistence_src_modules_render_modules_render_tree_data_render_tree_data_module_ts
@@ -18237,8 +20884,6 @@ graph LR
   file_persistence_testing_fixtures_fixture_persistence_module_ts --> file_persistence_testing_fixtures_widget_entity_ts
   file_persistence_testing_fixtures_gadget_entity_ts --> file_persistence_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
   file_persistence_testing_fixtures_graphs_generated_job_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
-  file_persistence_testing_fixtures_graphs_generated_network_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
-  file_persistence_testing_fixtures_graphs_generated_network_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_types_ts
   file_persistence_testing_fixtures_graphs_generated_network_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
   file_persistence_testing_fixtures_graphs_generated_network_entity_ts --> file_persistence_testing_fixtures_graphs_generated_station_entity_ts
   file_persistence_testing_fixtures_graphs_generated_pipeline_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
@@ -18246,12 +20891,19 @@ graph LR
   file_persistence_testing_fixtures_graphs_generated_station_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
   file_persistence_testing_fixtures_graphs_generated_station_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_types_ts
   file_persistence_testing_fixtures_graphs_generated_station_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
-  file_persistence_testing_fixtures_graphs_generated_station_entity_ts --> file_persistence_testing_fixtures_graphs_generated_network_entity_ts
   file_persistence_testing_fixtures_graphs_graph_link_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
   file_persistence_testing_fixtures_graphs_invalid_broken_link_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_persistence_testing_fixtures_graphs_owned_district_path_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_persistence_testing_fixtures_graphs_owned_district_path_entity_ts --> file_persistence_testing_fixtures_graphs_owned_district_entity_ts
+  file_persistence_testing_fixtures_graphs_owned_district_path_entity_ts --> file_persistence_testing_fixtures_graphs_owned_place_entity_ts
+  file_persistence_testing_fixtures_graphs_owned_district_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_persistence_testing_fixtures_graphs_owned_place_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
   file_persistence_testing_fixtures_graphs_route_link_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
   file_persistence_testing_fixtures_graphs_step_link_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
   file_persistence_testing_fixtures_graphs_task_link_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_persistence_testing_fixtures_postgresql_erd_article_entity_ts --> file_persistence_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
+  file_persistence_testing_fixtures_postgresql_erd_article_entity_ts --> file_persistence_testing_fixtures_postgresql_erd_category_entity_ts
+  file_persistence_testing_fixtures_postgresql_erd_category_entity_ts --> file_persistence_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
   file_persistence_testing_fixtures_postgresql_erd_department_entity_ts --> file_persistence_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
   file_persistence_testing_fixtures_postgresql_erd_employee_entity_ts --> file_persistence_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
   file_persistence_testing_fixtures_postgresql_erd_employee_entity_ts --> file_persistence_testing_fixtures_postgresql_erd_department_entity_ts
@@ -18265,6 +20917,7 @@ graph LR
   file_persistence_testing_fixtures_sample_widgets_module_ts --> file_persistence_testing_fixtures_sample_widgets_service_ts
   file_persistence_testing_fixtures_sample_widgets_module_ts --> file_persistence_testing_fixtures_widget_entity_ts
   file_persistence_testing_fixtures_sample_widgets_service_ts --> file_persistence_testing_fixtures_widget_entity_ts
+  file_persistence_testing_fixtures_trees_graphed_shelf_tag_entity_ts --> file_persistence_src_modules_render_modules_render_entities_render_entities_utilities_ts
   file_persistence_testing_fixtures_widget_entity_ts --> file_persistence_src_modules_postgresql_modules_base_entities_deletable_entity_ts
   file_persistence_testing_postgres_container_postgres_container_types_ts --> file_persistence_src_modules_postgresql_postgresql_types_ts
   file_persistence_testing_postgres_container_postgres_container_utilities_integration_test_ts --> file_persistence_testing_fixtures_migrations_1767225600000_create_widgets_ts
@@ -18603,6 +21256,14 @@ graph LR
   file_testing_src_modules_mocks_mocks_utilities_unit_test_ts --> file_testing_src_modules_mocks_mocks_types_ts
   file_testing_src_modules_mocks_mocks_utilities_unit_test_ts --> file_testing_src_modules_mocks_mocks_utilities_ts
   file_testing_src_modules_mocks_mocks_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts --> file_testing_src_modules_file_tree_file_tree_utilities_ts
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts --> file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_constants_ts
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts --> file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_types_ts
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts --> file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_testing_src_modules_file_tree_file_tree_utilities_ts
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_constants_ts
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_ts
+  file_testing_src_modules_nx_plugin_sandbox_modules_application_bundle_application_bundle_utilities_unit_test_ts --> file_testing_src_modules_temporary_directory_temporary_directory_utilities_ts
   file_testing_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_types_ts --> file_testing_src_modules_command_command_types_ts
   file_testing_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_types_ts --> file_testing_src_modules_nx_plugin_sandbox_modules_tarball_sandbox_tarball_sandbox_types_ts
   file_testing_src_modules_nx_plugin_sandbox_modules_packed_sandbox_packed_sandbox_types_ts --> file_testing_src_modules_nx_plugin_sandbox_nx_plugin_sandbox_types_ts

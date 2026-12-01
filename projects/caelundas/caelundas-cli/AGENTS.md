@@ -127,12 +127,11 @@ See
 
 ```bash
 IMAGE_TAG=local nx run caelundas-cli:docker:build   # linux/amd64, from the workspace root
-IMAGE_TAG=1.2.3 nx run caelundas-cli:docker:push    # one docker compose build --push
+nx run caelundas-cli:docker:push                  # tags it with package.json version, skips a tag the registry has
 ```
 
-[infrastructure/docker/application/Dockerfile](../../../infrastructure/docker/application/Dockerfile)
-builds `ghcr.io/organizzolini/caelundas-cli`, shared with the other applications and
-built through this project's own [docker-compose.yml](infrastructure/docker-compose.yml). The image is
+[infrastructure/docker/application/cli.Dockerfile](../../../infrastructure/docker/application/cli.Dockerfile)
+builds `ghcr.io/organizzolini/caelundas-cli`, through this project's own [docker-compose.yml](infrastructure/docker-compose.yml). The image is
 the ingestion Job (the same command as `nx run caelundas-cli:start`: `node main.js caelundas`, the Job's `args`). It runs as UID
 10001, bakes the Swiss Ephemeris files in at build time, and compiles `sweph`
 natively. It runs plain JavaScript that `nx run caelundas-cli:bundle`

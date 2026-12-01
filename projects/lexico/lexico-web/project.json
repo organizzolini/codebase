@@ -41,7 +41,6 @@
     },
     "codegen-watch": {
       "continuous": true,
-      "dependsOn": ["lexico-api:await-health", "lexico-api:start"],
       "description": "Regenerate GraphQL artifacts when schema or operations change",
       "executor": "nx:run-commands",
       "options": {

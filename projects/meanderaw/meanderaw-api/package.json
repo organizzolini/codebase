@@ -34,6 +34,7 @@
     "vitest": "catalog:"
   },
   "name": "meanderaw-api",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,

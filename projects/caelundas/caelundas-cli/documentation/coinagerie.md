@@ -155,7 +155,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **novile**: Harmonic aspect at 40 degrees, a ninth-harmonic angle with a tight 1 degree orb in the specialty aspect table.
 - **observer**: Location from which positions and rises are computed, set by the LATITUDE and LONGITUDE environment variables.
 - **octuple**: Compound stellium of eight mutually conjunct bodies, named octuple stellium in the stellium constants.
-- **opencontainer**: The `org.opencontainers.image.source` label on the image, which links the package on the GitHub Container Registry back to this repository.
 - **opposition**: Event when a planet sits 180 degrees from the Sun, such as Mars's opposition in the planetary phase events.
 - **orb**: Tolerance in degrees around an exact aspect angle within which a body pair counts as in aspect.
 - **orbital**: Describes Earth's position and speed around the Sun, which drive annual solar cycle events such as apsis timing.
@@ -180,6 +179,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **prograde**: Direction of a body moving eastward against the stars, tagged with a prograde symbol in the caelundas constants.
 - **progressive**: Second detection pass that turns exact moments into the spans around them, such as days in orb or weeks retrograde.
 - **promethian**: Mercury's morning conjunction in the Hellenistic tradition, mapped to a new-moon symbol and a conjunction symbol.
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **quadruple**: Compound aspect of four bodies, forming shapes such as boomerang, cradle, butterfly, or grand cross.
 - **quarter**: Moon phase at 90 or 270 degrees of elongation from the Sun, the first and last quarter phases.
 - **quincunx**: Aspect of 150 degrees between two bodies, listed with the semi-sextile and semi-square in the caelundas constants.

@@ -7,7 +7,7 @@ import { GraphQLModule } from "@nestjs/graphql";
 import { LexicoDatabaseModule } from "@codebase/lexico-db";
 import { LoggerModule } from "@codebase/observability";
 
-import { environmentSchema, GRAPHQL_SCHEMA_FILE } from "./lexico-api.constants";
+import { environmentSchema } from "./lexico-api.constants";
 import { CorsModule } from "./modules/cors/cors.module";
 import { HealthModule } from "./modules/health/health.module";
 import { ORPHANED_GRAPHQL_TYPES } from "./modules/lexemes/lexemes.constants";
@@ -28,13 +28,14 @@ import { WordsModule } from "./modules/words/words.module";
         environmentSchema.parse(config),
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
-      autoSchemaFile: GRAPHQL_SCHEMA_FILE,
+      autoSchemaFile: true,
       buildSchemaOptions: {
         orphanedTypes: [...ORPHANED_GRAPHQL_TYPES],
       },
       driver: ApolloDriver,
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
+      sortSchema: true,
     }),
     CorsModule,
     LexicoDatabaseModule,

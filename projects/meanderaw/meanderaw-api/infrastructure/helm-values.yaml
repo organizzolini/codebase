@@ -1,0 +1,42 @@
+# Values for the meanderaw-api Deployment.
+# Layered over infrastructure/helm/kubernetes-deployment/values/base.yaml.
+# The helm-releases command reads `chart`; the chart ignores it.
+chart: kubernetes-deployment
+image:
+  repository: ghcr.io/organizzolini/meanderaw-api
+  tag: 6.18.1
+
+# Lightship serves probes on 9000, separate from the application port
+probes:
+  liveness:
+    path: /live
+    port: 9000
+  readiness:
+    path: /ready
+    port: 9000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 192Mi
+  limits:
+    cpu: 500m
+    memory: 384Mi
+
+# Every application listens on the chart's containerPort (8080) in production; the API reads it from here, while locally its port is derived from its name
+env:
+  - name: MEANDERAW_API_PORT
+    value: "8080"
+  - name: MEANDERAW_POSTGRES_HOST
+    value: postgres-pooler-rw.organizzolini.svc.cluster.local
+  - name: MEANDERAW_POSTGRES_DATABASE
+    value: meanderaw_production
+  - name: MEANDERAW_POSTGRES_SCHEMA
+    value: meanderaw
+  - name: MEANDERAW_POSTGRES_USERNAME
+    value: meanderaw_username
+  - name: MEANDERAW_POSTGRES_PASSWORD
+    valueFrom:
+      secretKeyRef:
+        name: meanderaw-postgres
+        key: password

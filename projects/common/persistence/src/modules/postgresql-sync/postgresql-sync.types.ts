@@ -1,0 +1,11 @@
+// 🏷️ Types
+
+/** Options `postgresql-sync` receives, before they are validated. */
+export interface PostgresqlSyncCommandOptions {
+  dryRun?: boolean;
+  mode?: string;
+  project?: string;
+  source?: string;
+  table?: string[];
+  target?: string;
+}

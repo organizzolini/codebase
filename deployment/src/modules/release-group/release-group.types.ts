@@ -8,6 +8,8 @@ export interface NxReleaseConfiguration {
 /** The fields of a package manifest the release steps read. */
 export interface PackageManifest {
   name: string;
+  /** Set on a package that is versioned and tagged but never published, such as an application. */
+  private?: boolean;
   publishConfig?: { registry?: string };
   version: string;
 }

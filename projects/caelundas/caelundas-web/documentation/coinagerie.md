@@ -136,7 +136,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **observer**: The viewer position on Earth, from which local times, horizons and eclipses are measured.
 - **octile**: An aspect at 45 degrees, the eighth harmonic, mapped to its own PNG icon.
 - **octuple**: Stellium label for a cluster of eight bodies, mapped to a symbol in the stellium constants.
-- **opencontainer**: The `org.opencontainers.image.source` label on the image, which links the package on the GitHub Container Registry back to this repository.
 - **ophicus**: Constellation name for a body or sign outside the twelve zodiac signs, unused by any code here.
 - **opposition**: The 180-degree aspect, harmonic 2, mapped to its own PNG icon in the glyph set.
 - **orcus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
@@ -157,6 +156,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **predicate**:
 - **prograde**: Direction of a planet moving forward through the zodiac, mapped to its own SVG icon.
 - **progressive**:
+- **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
 - **quadruple**: Stellium label for four bodies clustered together, mapped to a PNG icon in the glyph set.
 - **quaoar**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
 - **quarter**: Calendar quarter of the year, a group field keying events like 2026-Q1, and a Moon phase.

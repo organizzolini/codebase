@@ -5,7 +5,7 @@ import type { HelmLintModule } from "./modules/helm-lint/helm-lint.module";
 import type { HelmRenderModule } from "./modules/helm-render/helm-render.module";
 import type { LinkPackagesModule } from "./modules/link-packages/link-packages.module";
 import type { PublishPackagesModule } from "./modules/publish-packages/publish-packages.module";
-import type { ImageTagsModule } from "./modules/tag-codebase/modules/image-tags/image-tags.module";
+import type { PushImagesModule } from "./modules/push-images/push-images.module";
 import type { TagCodebaseModule } from "./modules/tag-codebase/tag-codebase.module";
 import type { TagPackagesModule } from "./modules/tag-packages/tag-packages.module";
 import type { VersionPackagesModule } from "./modules/version-packages/version-packages.module";
@@ -24,7 +24,7 @@ const run = vi.fn<CommandFactoryRun>().mockResolvedValue(undefined);
 const loggerServiceMock = createMock<LoggerService>();
 const tagCodebaseModuleMock = createMock<TagCodebaseModule>();
 const versionPackagesModuleMock = createMock<VersionPackagesModule>();
-const imageTagsModuleMock = createMock<ImageTagsModule>();
+const pushImagesModuleMock = createMock<PushImagesModule>();
 const tagPackagesModuleMock = createMock<TagPackagesModule>();
 const publishPackagesModuleMock = createMock<PublishPackagesModule>();
 const helmLintModuleMock = createMock<HelmLintModule>();
@@ -84,9 +84,9 @@ vi.mock("./modules/publish-packages/publish-packages.module", () => ({
   },
 }));
 
-vi.mock("./modules/tag-codebase/modules/image-tags/image-tags.module", () => ({
-  ImageTagsModule: function ImageTagsModule() {
-    return imageTagsModuleMock;
+vi.mock("./modules/push-images/push-images.module", () => ({
+  PushImagesModule: function PushImagesModule() {
+    return pushImagesModuleMock;
   },
 }));
 

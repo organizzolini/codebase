@@ -1,19 +1,30 @@
 {
   "dependencies": {
+    "@codebase/observability": "workspace:*",
     "@graphql-codegen/cli": "catalog:",
+    "@nestjs/common": "catalog:ic-suite",
+    "@nestjs/config": "catalog:",
+    "@nestjs/core": "catalog:ic-suite",
     "@nestjs/graphql": "catalog:",
+    "graphql": "catalog:",
     "msw": "catalog:",
-    "tslib": "catalog:"
+    "nest-commander": "catalog:",
+    "reflect-metadata": "catalog:",
+    "tslib": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
+    "@codebase/observability": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
+    "@swc-node/register": "catalog:",
+    "@swc/core": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",
     "@vitest/coverage-v8": "catalog:",
-    "graphql": "catalog:",
+    "typescript": "catalog:",
     "vitest": "catalog:"
   },
   "exports": {

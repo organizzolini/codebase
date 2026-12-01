@@ -22,7 +22,7 @@ Every filter holds a rows rule, `rows = 4` by default, which the user can change
 
 ## The Gallery
 
-- **Data**: GraphQL over `fetch` in `components/meander-gallery/meanders-api.utilities.ts`; typed documents come from `nx run meanderaw-web:codegen`, which reads the API's emitted `src/schema.gql` and the documents in `src/graphql/operations/`.
+- **Data**: GraphQL over `fetch` in `components/meander-gallery/meanders-api.utilities.ts`; typed documents come from `nx run meanderaw-web:codegen`, which reads the API's committed `src/schema.gql` (regenerate it with `nx run meanderaw-api:schema:write`) and the documents in `src/graphql/operations/`.
 - **Paging**: hand-rolled in `hooks/use-meanders/use-meanders.ts`, since the repository has no `@tanstack/react-query`. The view shows a window of consecutive pages (first to last), each read once by offset and kept; `useEndReached` appends the next page when the end of the list scrolls into view, and Next, Previous, "Go to page n" and a new size select one page alone (and scroll to the top). The Page menu in `GalleryPager` lists every page, virtualized, checking each in the window; the range reads "x to y of z".
 - **Virtualization**: `@tanstack/react-virtual`'s window virtualizer in `MeanderGallery`.
 - **State**: view, sort and repeats live in URL search params, validated with Zod in `use-gallery-search.constants.ts`; a sort the catalog does not know falls back to the default order, and repeats outside 1 to 24 (the API's `MAXIMUM_SVG_REPEATS`) or not a number fall back to 12, and an unknown view to the list. A change to the sort or repeats reloads from page 1.

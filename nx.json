@@ -161,6 +161,7 @@
     },
     "projects": [
       "projects/ic-suite/*/*",
+      "tag:container:image",
       "!callidescope-agents",
       "!callidescope-examples",
       "!codependix-agents",
@@ -337,11 +338,11 @@
             "command": "docker compose -f {projectRoot}/infrastructure/docker-compose.yml build"
           },
           "push": {
-            "command": "docker compose -f {projectRoot}/infrastructure/docker-compose.yml build --push"
+            "command": "IMAGE_TAG=$(node -p \"require('./{projectRoot}/package.json').version\") docker compose -f {projectRoot}/infrastructure/docker-compose.yml build --push"
           }
         },
         "defaultConfiguration": "build",
-        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local). Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
+        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local). `push` tags the image with the project's own package.json version; the deployment project's `push-images` command calls it only for an image whose version the registry lacks. Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:container:image"]
@@ -1275,6 +1276,15 @@
         }
       }
     ],
+    "sync": {
+      "cache": false,
+      "description": "Sync a database project's tables from a source database to a target one, each the local database or the project's production or staging database in the cluster, over a kubectl port-forward that closes afterwards. A project opts in with `\"sync\": { \"options\": { \"env\": { \"POSTGRESQL_SYNC_PROJECT\": \"caelundas\" } } }`, naming the project whose `<PROJECT>_POSTGRES_*` variables describe its local database; the target fails with a message when it is unset. Pass `--source` and `--target` after `--`, and optionally `--mode merge|replace`, `--table`, and `--dry-run`; the persistence README lists them. Never cached: it reads and changes live databases.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "test -n \"$POSTGRESQL_SYNC_PROJECT\" || { echo 'sync: set options.env.POSTGRESQL_SYNC_PROJECT to the project name, for example caelundas' >&2; exit 1; } && SWC_NODE_PROJECT=projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register projects/common/persistence/src/persistence.main.ts postgresql-sync --project \"$POSTGRESQL_SYNC_PROJECT\" {args}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "test-code": {
       "cache": false,
       "configurations": {

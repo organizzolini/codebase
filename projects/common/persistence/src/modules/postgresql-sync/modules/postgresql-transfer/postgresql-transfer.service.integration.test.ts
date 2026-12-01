@@ -1,0 +1,359 @@
+import {
+  afterAll,
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
+
+import { LoggerService } from "@codebase/observability";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import {
+  FIXTURE_DATABASE_TIMEOUT_MILLISECONDS,
+  INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  startFixtureDatabase,
+} from "../../../../../testing/fixture-persistence";
+import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
+import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
+import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
+
+import { PostgresqlTransferService } from "./postgresql-transfer.service";
+
+import type { FixtureDatabase } from "../../../../../testing/fixture-persistence";
+import type { PostgresqlTransferPlan } from "./postgresql-transfer.types";
+import type { DeepMocked } from "@golevelup/ts-vitest";
+
+const WIDGET_ONE = "019a0000-0000-7000-8000-000000000001";
+const WIDGET_TWO = "019a0000-0000-7000-8000-000000000002";
+const WIDGET_THREE = "019a0000-0000-7000-8000-000000000003";
+
+describe(PostgresqlTransferService, () => {
+  let local: FixtureDatabase;
+  let cluster: FixtureDatabase;
+  let service: PostgresqlTransferService;
+  let portForward: DeepMocked<PostgresqlPortForwardService>;
+  let logger: DeepMocked<LoggerService>;
+  const close = vi.fn<() => Promise<void>>();
+
+  beforeAll(async () => {
+    [local, cluster] = await Promise.all([
+      startFixtureDatabase(),
+      startFixtureDatabase(),
+    ]);
+    const built = await buildTestingModule(PostgresqlTransferService, {
+      mocks: [PostgresqlPortForwardService],
+      providers: [PostgresqlMergeService, PostgresqlUtilitiesService],
+    });
+    service = built.instance;
+    portForward = built.mock(PostgresqlPortForwardService);
+    logger = built.mock(LoggerService);
+  }, FIXTURE_DATABASE_TIMEOUT_MILLISECONDS);
+
+  beforeEach(async () => {
+    for (const database of [local, cluster]) {
+      await database.query("TRUNCATE TABLE fixture.parts, fixture.widgets");
+      await database.query(
+        "ALTER TABLE fixture.widgets DROP COLUMN IF EXISTS extra",
+      );
+    }
+    close.mockClear();
+    portForward.open.mockReset();
+    portForward.open.mockResolvedValue({
+      close,
+      connect: (environment) =>
+        environment === "production" ? cluster.connection : local.connection,
+    });
+    logger.log.mockClear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  afterAll(async () => {
+    await Promise.all([local.close(), cluster.close()]);
+  });
+
+  /** A plan for the fixture project, overridden by `overrides`. */
+  const plan = (
+    overrides: Partial<PostgresqlTransferPlan> = {},
+  ): PostgresqlTransferPlan => ({
+    dryRun: false,
+    local: local.connection,
+    mode: "merge",
+    project: "fixture",
+    source: "local",
+    target: "production",
+    ...overrides,
+  });
+
+  /** The widgets of `database` as `id: display_name`. */
+  async function widgetsOf(
+    database: FixtureDatabase,
+  ): Promise<Record<string, string>> {
+    const rows = await database.query<{ display_name: string; id: string }>(
+      "SELECT id, display_name FROM fixture.widgets",
+    );
+    return Object.fromEntries(rows.map((row) => [row.id, row.display_name]));
+  }
+
+  /** What the service logged, one line each. */
+  const logged = (): string[] =>
+    logger.log.mock.calls.map(([message]) => String(message));
+
+  it(
+    "opens one forward for the project, and closes it",
+    async () => {
+      expect.hasAssertions();
+
+      await service.run(plan());
+
+      expect(portForward.open).toHaveBeenCalledExactlyOnceWith({
+        project: "fixture",
+      });
+      expect(close).toHaveBeenCalledExactlyOnceWith();
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "syncs one cluster database to another over the same forward",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'staging')",
+        [WIDGET_ONE],
+      );
+
+      await service.run(plan({ source: "staging", target: "production" }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "staging",
+      });
+      expect(portForward.open).toHaveBeenCalledExactlyOnceWith({
+        project: "fixture",
+      });
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "closes the forward when the sync fails",
+    async () => {
+      expect.hasAssertions();
+
+      await expect(
+        service.run(plan({ tables: ["no_such_table"] })),
+      ).rejects.toThrow(/no_such_table/u);
+
+      expect(close).toHaveBeenCalledExactlyOnceWith();
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "refuses a sync with no tables, and closes the forward",
+    async () => {
+      expect.hasAssertions();
+
+      await expect(service.run(plan({ tables: [] }))).rejects.toThrow(
+        /has no tables in schema fixture/u,
+      );
+
+      expect(close).toHaveBeenCalledExactlyOnceWith();
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "merges from local into the cluster: the cluster gains the local rows and keeps its own",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'local'), ($2, 'shared, local value')",
+        [WIDGET_ONE, WIDGET_TWO],
+      );
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'shared, cluster value'), ($2, 'cluster only')",
+        [WIDGET_TWO, WIDGET_THREE],
+      );
+
+      await service.run(plan());
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "local",
+        [WIDGET_THREE]: "cluster only",
+        [WIDGET_TWO]: "shared, local value",
+      });
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "merges from the cluster into local: the local database gains the cluster rows and keeps its own",
+    async () => {
+      expect.hasAssertions();
+
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'cluster')",
+        [WIDGET_ONE],
+      );
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'local only')",
+        [WIDGET_TWO],
+      );
+
+      await service.run(plan({ source: "production", target: "local" }));
+
+      await expect(widgetsOf(local)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "cluster",
+        [WIDGET_TWO]: "local only",
+      });
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "moves every table of the schema but the migrations and typeorm_metadata tables when none is named",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query("CREATE TABLE fixture.typeorm_metadata (type text)");
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'parent')",
+        [WIDGET_ONE],
+      );
+      await local.query(
+        "INSERT INTO fixture.parts (label, widget_id) VALUES ('child', $1)",
+        [WIDGET_ONE],
+      );
+
+      await service.run(plan());
+
+      await expect(
+        cluster.query("SELECT id FROM fixture.parts"),
+      ).resolves.toHaveLength(1);
+      expect(logged().join("\n")).not.toContain("migrations");
+      expect(logged().join("\n")).not.toContain("typeorm_metadata");
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "moves only the tables it is named",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'parent')",
+        [WIDGET_ONE],
+      );
+      await local.query(
+        "INSERT INTO fixture.parts (label, widget_id) VALUES ('child', $1)",
+        [WIDGET_ONE],
+      );
+
+      await service.run(plan({ tables: ["widgets"] }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "parent",
+      });
+      await expect(
+        cluster.query("SELECT id FROM fixture.parts"),
+      ).resolves.toHaveLength(0);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "writes nothing on a dry run of a merge, and says what it would write",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'local')",
+        [WIDGET_ONE],
+      );
+
+      await service.run(plan({ dryRun: true, tables: ["widgets"] }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({});
+      expect(logged().join("\n")).toMatch(/fixture\.widgets.*1 to insert/su);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "replaces: the target ends with the source's rows and definitions, and nothing else",
+    async () => {
+      expect.hasAssertions();
+
+      await local.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'local')",
+        [WIDGET_ONE],
+      );
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'cluster only')",
+        [WIDGET_THREE],
+      );
+      await cluster.query("ALTER TABLE fixture.widgets ADD COLUMN extra text");
+
+      await service.run(plan({ mode: "replace" }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_ONE]: "local",
+      });
+      await expect(
+        cluster.query(
+          "SELECT 1 FROM information_schema.columns WHERE table_schema = 'fixture' AND table_name = 'widgets' AND column_name = 'extra'",
+        ),
+      ).resolves.toHaveLength(0);
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "fails the dry run of a replace when a client tool is missing, and closes the forward",
+    async () => {
+      expect.hasAssertions();
+
+      vi.spyOn(
+        PostgresqlUtilitiesService.prototype,
+        "ensureTool",
+      ).mockRejectedValue(new Error("pg_dump was not found on your PATH"));
+
+      await expect(
+        service.run(plan({ dryRun: true, mode: "replace" })),
+      ).rejects.toThrow(/pg_dump was not found/u);
+
+      expect(close).toHaveBeenCalledExactlyOnceWith();
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "changes nothing on a dry run of a replace, and names the tables it would replace",
+    async () => {
+      expect.hasAssertions();
+
+      await cluster.query(
+        "INSERT INTO fixture.widgets (id, display_name) VALUES ($1, 'cluster only')",
+        [WIDGET_THREE],
+      );
+
+      await service.run(plan({ dryRun: true, mode: "replace" }));
+
+      await expect(widgetsOf(cluster)).resolves.toStrictEqual({
+        [WIDGET_THREE]: "cluster only",
+      });
+      expect(logged().join("\n")).toContain("fixture.widgets");
+    },
+    INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
+  );
+});

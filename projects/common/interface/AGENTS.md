@@ -1,4 +1,4 @@
-# Interface: Shared GraphQL Package
+# interface
 
 ## Quick Start
 
@@ -9,10 +9,14 @@ and logic, as `@codebase/persistence` is for Postgres. Two modules: `graphql-ser
 holds the Relay connection, edge, and page info types, offset cursor and
 relation-mapping helpers, and the type contract that ties a GraphQL object to
 its TypeORM entity; `graphql-client` holds the code generation configuration web
-clients share. See the [README](README.md) for the exports.
+clients share. A third, `graphql-schema`, is a command line the APIs' `schema`
+targets run by path to write or check each API's committed `src/schema.gql`.
+See the [README](README.md) for the exports.
 
-This package imports no workspace package, so any API can depend on it without
-inheriting an edge. It never imports an application.
+The library entries (`.`, `./client`, `./testing`) import no workspace package,
+so any API can depend on it without inheriting an edge; only the command line
+(`src/interface.main.ts`, run by path) uses `@codebase/observability`. It never
+imports an application.
 
 ## Architecture Overview
 
@@ -31,10 +35,16 @@ src/
       graphql-server.entities.ts    # PageInfo
       graphql-server.types.ts       # Connection, Edge, GraphQLObjectOf, GraphQLFields
       graphql-server.utilities.ts   # Paginated, cursors, mapRelation* helpers
+      graphql-server.service.ts     # The cursor and connection helpers, injectable
     graphql-client/
       graphql-client.constants.ts   # Scalar map and generated paths
       graphql-client.types.ts       # GraphqlCodegenOptions
       graphql-client.utilities.ts   # createGraphqlCodegenConfig, the @codebase/interface/client entry
+      graphql-client.service.ts     # The codegen configuration, injectable
+    graphql-schema/
+      graphql-schema.command.ts     # Writes or checks an API's schema file
+      graphql-schema.service.ts     # Finds resolvers and options, prints the schema
+  interface.main.ts                 # Command line entry the APIs' schema targets run by path
 testing/
   index.ts                          # The @codebase/interface/testing entry
   setup.ts, mocks.ts                # Vitest setup and mocks
@@ -58,15 +68,16 @@ testing package to host owner-specific helpers.
 ### Code Generation
 
 A web client's `codegen.ts` calls `createGraphqlCodegenConfig` from
-`@codebase/interface/client` and passes its schema path. Keep `graphql-client` free
-of Nest decorators and server imports, since the code generator loads it
-directly and a client must not inherit `@nestjs/graphql`. The plugins the
+`@codebase/interface/client` and passes its schema path. Keep `graphql-client.utilities.ts` and
+what it imports free of Nest decorators and server imports, since the code
+generator loads it directly and a client must not inherit `@nestjs/graphql`; the
+module and service beside it are not part of that entry. The plugins the
 configuration names are installed by the client that runs `graphql-codegen`.
 The `validators` option defaults to on; a client whose nested input objects
 generate Zod schemas that fail typecheck under `exactOptionalPropertyTypes`
 passes `validators: false` and deletes the emitted `validation.ts`.
 
-### Key Commands
+## Commands
 
 ```bash
 nx run interface:typecheck-code,lint-code,format-code,deprecate-code,guard-code

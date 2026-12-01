@@ -1,0 +1,84 @@
+// ♟️ Constants
+
+import { z } from "zod";
+
+/** Rows read from the source and upserted per page. */
+export const POSTGRES_MERGE_BATCH_ROWS = 2000;
+
+/** A table's fillable columns, and which form its primary key. */
+export const POSTGRES_MERGE_COLUMNS_SQL = `SELECT a.attname AS name, (i.indrelid IS NOT NULL) AS primary_key
+FROM pg_attribute a
+LEFT JOIN pg_index i ON i.indrelid = a.attrelid AND i.indisprimary AND a.attnum = ANY (i.indkey)
+WHERE a.attrelid = $1::regclass AND a.attnum > 0 AND NOT a.attisdropped AND a.attgenerated = ''
+ORDER BY a.attnum`;
+
+/** Foreign keys among the selected tables; `$1` holds their quoted names. */
+export const POSTGRES_MERGE_REFERENCES_SQL = `SELECT cn.nspname || '.' || cc.relname AS child, pn.nspname || '.' || pc.relname AS parent
+FROM pg_constraint k
+JOIN pg_class cc ON cc.oid = k.conrelid
+JOIN pg_namespace cn ON cn.oid = cc.relnamespace
+JOIN pg_class pc ON pc.oid = k.confrelid
+JOIN pg_namespace pn ON pn.oid = pc.relnamespace
+WHERE k.contype = 'f' AND k.conrelid <> k.confrelid
+  AND k.conrelid = ANY ($1::regclass[]) AND k.confrelid = ANY ($1::regclass[])`;
+
+/** The rows a cursor fetch returns: each one row as JSON text. */
+export const POSTGRES_MERGE_FETCH_SCHEMA = z.array(
+  z.object({ row: z.string() }),
+);
+
+/** A table's columns that a sequence or identity feeds, with that sequence. */
+export const POSTGRES_MERGE_SEQUENCES_SQL = `SELECT a.attname AS name, pg_get_serial_sequence($1, a.attname) AS sequence
+FROM pg_attribute a
+WHERE a.attrelid = $1::regclass AND a.attnum > 0 AND NOT a.attisdropped
+  AND pg_get_serial_sequence($1, a.attname) IS NOT NULL`;
+
+/** The rows of {@link POSTGRES_MERGE_SEQUENCES_SQL}. */
+export const POSTGRES_MERGE_SEQUENCES_SCHEMA = z.array(
+  z.object({ name: z.string(), sequence: z.string() }),
+);
+
+/** Whatever rows a statement returns, which the caller then parses. */
+export const POSTGRES_MERGE_ROWS_SCHEMA = z.array(z.unknown());
+
+/** The result rows of {@link POSTGRES_MERGE_COLUMNS_SQL}. */
+export const POSTGRES_MERGE_COLUMNS_SCHEMA = z.array(
+  z.object({ name: z.string(), primary_key: z.boolean() }),
+);
+
+/** The result rows of {@link POSTGRES_MERGE_REFERENCES_SQL}. */
+export const POSTGRES_MERGE_REFERENCES_SCHEMA = z.array(
+  z.object({ child: z.string(), parent: z.string() }),
+);
+
+/** One row per upserted row: `true` when inserted. */
+export const POSTGRES_MERGE_UPSERT_SCHEMA = z.array(
+  z.object({ inserted: z.boolean() }),
+);
+
+/**
+ * A merge that did not happen: a table that cannot be merged, or a database
+ * that refused it. Nothing was written. Its message never carries a password.
+ */
+export class PostgresMergeError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = PostgresMergeError.name;
+  }
+}
+
+/** Message: the database refused the merge, and rolled it back. */
+export const mergeFailedMessage = (detail: string): string =>
+  `Merge failed, and nothing was changed: ${detail}`;
+
+/** Message: tables with no primary key, which cannot say which rows exist. */
+export const missingPrimaryKeyMessage = (tables: readonly string[]): string =>
+  `Cannot merge ${tables.join(", ")}: ${tables.length === 1 ? "it has" : "they have"} no primary key to match rows by. Replace ${tables.length === 1 ? "it" : "them"} instead.`;
+
+/** Message: a table whose columns differ between the source and the target. */
+export const columnMismatchMessage = (
+  table: string,
+  onlySource: readonly string[],
+  onlyTarget: readonly string[],
+): string =>
+  `Cannot merge ${table}: its columns differ. Only in the source: ${onlySource.join(", ") || "none"}. Only in the target: ${onlyTarget.join(", ") || "none"}. Run the migrations on the side that is behind.`;

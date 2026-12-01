@@ -4,7 +4,9 @@
   "projectType": "library",
   "sourceRoot": "projects/common/interface",
   "tags": [
-    "generator:nestjs-service-project",
+    "framework:nest-commander",
+    "framework:nestjs",
+    "generator:nestjs-command-project",
     "language:typescript",
     "name:interface",
     "type:package"

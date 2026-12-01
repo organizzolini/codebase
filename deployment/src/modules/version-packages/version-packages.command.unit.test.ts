@@ -20,6 +20,7 @@ import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
+import { ImageBuildFilesService } from "./modules/image-build-files/image-build-files.service";
 import { VersionPackagesCommand } from "./version-packages.command";
 import { VersionPackagesService } from "./version-packages.service";
 
@@ -72,6 +73,7 @@ describe(VersionPackagesCommand, () => {
     };
     const { module } = await buildTestingModule(VersionPackagesCommand, {
       providers: [
+        ImageBuildFilesService,
         MainTipService,
         ReleaseGroupService,
         TagPackagesService,

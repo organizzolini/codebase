@@ -1,3 +1,35 @@
+## 0.0.109 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.110
+- Updated conformetry-languages to 0.0.109
+- Updated conformetry-core to 0.0.108
+
+## 0.0.108 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.109
+- Updated conformetry-languages to 0.0.108
+- Updated conformetry-core to 0.0.107
+
+## 0.0.107 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.108
+- Updated conformetry-languages to 0.0.107
+- Updated conformetry-core to 0.0.106
+
+## 0.0.106 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.107
+- Updated conformetry-languages to 0.0.106
+- Updated conformetry-core to 0.0.105
+
 ## 0.0.105 (2026-11-29)
 
 ### 🧱 Updated Dependencies
