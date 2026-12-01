@@ -66,7 +66,7 @@ The Cloudflare token needs these permissions, and nothing else (the tunnel and i
 - Zone → Zone → Read, on `organizzolini.net` only
 - Zone → DNS → Edit, on `organizzolini.net` only
 
-**Reaching the cluster**: the root has one output, the sensitive `kubeconfig`. The `KUBECONFIG` Actions secret is write-only and serves the workflows, so an operator reads the output from state with the backend variables CI uses (`TF_STATE_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`):
+**Reaching the cluster**: on a Mac, `setup` (or `nx run installation:start:kubeconfig`) downloads the kubeconfig with `linode-cli` into the gitignored `.kube/config`, where the devcontainers and VS Code already look. Otherwise, the root has one output, the sensitive `kubeconfig`. The `KUBECONFIG` Actions secret is write-only and serves the workflows, so an operator reads the output from state with the backend variables CI uses (`TF_STATE_BUCKET`, `AWS_ENDPOINT_URL_S3`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY`):
 
 ```bash
 nx run infrastructure:terraform-init:organizzolini
