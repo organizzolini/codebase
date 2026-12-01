@@ -10,6 +10,8 @@
 # itself a worktree, and no target here walks into `.claude/` anyway.
 **/.terraform/**
 **/build
+# The API schema GraphQL prints, which a snapshot test compares byte for byte.
+**/schema.gql
 **/coverage
 **/dist
 **/helm/**/templates/**

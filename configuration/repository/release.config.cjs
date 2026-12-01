@@ -72,6 +72,15 @@ module.exports = {
       },
     ],
 
+    // Pushes every image with a `docker` target, then writes the tag into the Helm values the next step commits
+    [
+      "@semantic-release/exec",
+      {
+        prepareCmd:
+          "IMAGE_TAG='${nextRelease.version}' pnpm exec nx run-many --target=docker --configuration=push --parallel=1 --nxBail && NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts image-tags '${nextRelease.version}'",
+      },
+    ],
+
     // Commits version-bumped files back to the repository
     [
       "@semantic-release/git",
@@ -92,6 +101,7 @@ module.exports = {
           "projects/caelundas/*/AGENTS.md",
           "projects/caelundas/*/README.md",
           "projects/caelundas/*/documentation/entity-relationship-diagram.md",
+          "projects/caelundas/caelundas-api/src/schema.gql",
           "projects/lexico/*/AGENTS.md",
           "projects/lexico/*/README.md",
           "projects/lexico/*/documentation/entity-relationship-diagram.md",
@@ -100,6 +110,8 @@ module.exports = {
           "projects/meanderaw/*/documentation/entity-relationship-diagram.md",
           "projects/ic-suite/*/*/CHANGELOG.md",
           "projects/ic-suite/*/*/package.json",
+          // Image tags `@semantic-release/exec` wrote, so Argo CD syncs to images that exist. The same glob picks the files in image-tags.
+          "projects/*/*/infrastructure/helm-values.yaml",
         ],
         message: "chore(release): 🔖 tag codebase ${nextRelease.version}",
       },

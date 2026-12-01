@@ -16,6 +16,7 @@
     "compression": "catalog:",
     "graphql": "catalog:",
     "lightship": "catalog:",
+    "nest-commander": "catalog:",
     "reflect-metadata": "catalog:",
     "tslib": "catalog:",
     "typeorm": "catalog:",

@@ -1,21 +1,30 @@
-import { describe, expect, it } from "vitest";
+import { createMock } from "@golevelup/ts-vitest";
+import { DataSource, MigrationExecutor } from "typeorm";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
 import { Network } from "../../../testing/fixtures/graphs/generated/network.entity";
 import { Station } from "../../../testing/fixtures/graphs/generated/station.entity";
 
-import { PluralSnakeNamingStrategy } from "./postgresql.constants";
+import {
+  MigrationFailedError,
+  PluralSnakeNamingStrategy,
+} from "./postgresql.constants";
 import {
   assertPostgresEnvironmentKeys,
   createDataSource,
+  openDataSource,
   postgresConnection,
   postgresDataSourceOptions,
   postgresEnvironment,
   postgresEnvironmentSchema,
+  postgresSetLocalSearchPath,
+  runMigrationsLocked,
   withGeneratedEntities,
 } from "./postgresql.utilities";
 
 import type { PostgresConnection } from "./postgresql.types";
+import type { QueryRunner } from "typeorm";
 
 // 🧪 Tests
 
@@ -273,6 +282,231 @@ describe("database utilities", () => {
       expect(() =>
         postgresEnvironmentSchema({ project: "fixture-api" }),
       ).toThrow(/fixture-api/);
+    });
+  });
+
+  describe(postgresSetLocalSearchPath, () => {
+    it("sets the search path to the schema alone, for the transaction only", () => {
+      expect(postgresSetLocalSearchPath("fixture")).toBe(
+        "set local search_path to fixture",
+      );
+    });
+
+    it("refuses a schema it could not name unquoted", () => {
+      expect(() => postgresSetLocalSearchPath("fixture,public")).toThrow(
+        /fixture,public/,
+      );
+    });
+  });
+
+  describe(runMigrationsLocked, () => {
+    /** A runner recording, in `calls`, each step it is asked to take. */
+    const recordingRunner = (calls: string[]): QueryRunner => {
+      const runner = createMock<QueryRunner>();
+      const record = (step: string) => async (): Promise<void> => {
+        await Promise.resolve();
+        calls.push(step);
+      };
+      runner.connect.mockImplementation(async () => {
+        await record("connect")();
+      });
+      runner.startTransaction.mockImplementation(record("start"));
+      runner.commitTransaction.mockImplementation(record("commit"));
+      runner.rollbackTransaction.mockImplementation(record("rollback"));
+      runner.release.mockImplementation(record("release"));
+      runner.query.mockImplementation(async (sql: string) => {
+        await Promise.resolve();
+        calls.push(sql);
+
+        return [];
+      });
+
+      return runner;
+    };
+
+    /** A data source handing out `runner`; `failure` and `schema` are optional. */
+    const sourceOf = (
+      runner: QueryRunner,
+      calls: string[],
+      failure?: Error,
+      schema?: string,
+    ): DataSource => {
+      vi.spyOn(
+        MigrationExecutor.prototype,
+        "executePendingMigrations",
+      ).mockImplementation(async () => {
+        await Promise.resolve();
+        calls.push("migrate");
+        if (failure) {
+          throw failure;
+        }
+
+        return [];
+      });
+
+      return createMock<DataSource>({
+        createQueryRunner: () => runner,
+        options: {
+          type: "postgres",
+          ...(schema === undefined ? {} : { schema }),
+        },
+      });
+    };
+
+    it("migrates in one transaction that holds a transaction-scoped lock", async () => {
+      const calls: string[] = [];
+
+      await runMigrationsLocked(sourceOf(recordingRunner(calls), calls));
+
+      expect(calls).toStrictEqual([
+        "connect",
+        "start",
+        "select pg_advisory_xact_lock(7361040911)",
+        "migrate",
+        "commit",
+        "release",
+      ]);
+    });
+
+    it("sets the search path inside the transaction, after the lock and before the migrations", async () => {
+      const calls: string[] = [];
+
+      await runMigrationsLocked(
+        sourceOf(recordingRunner(calls), calls, undefined, "fixture"),
+      );
+
+      expect(calls).toStrictEqual([
+        "connect",
+        "start",
+        "select pg_advisory_xact_lock(7361040911)",
+        "set local search_path to fixture",
+        "migrate",
+        "commit",
+        "release",
+      ]);
+    });
+
+    it("sets no search path for a data source that names no schema", async () => {
+      const calls: string[] = [];
+
+      await runMigrationsLocked(sourceOf(recordingRunner(calls), calls));
+
+      expect(calls).not.toContain("set local search_path to fixture");
+      expect(calls.some((call) => call.includes("search_path"))).toBe(false);
+    });
+
+    it("refuses to migrate under a schema it could not name unquoted", async () => {
+      const calls: string[] = [];
+
+      await expect(
+        runMigrationsLocked(
+          sourceOf(recordingRunner(calls), calls, undefined, "fixture,public"),
+        ),
+      ).rejects.toThrow(/fixture,public/);
+
+      expect(calls).not.toContain("migrate");
+    });
+
+    it("runs the migrations on the runner that holds the lock", async () => {
+      const calls: string[] = [];
+      const runner = recordingRunner(calls);
+      const spy = vi.spyOn(
+        MigrationExecutor.prototype,
+        "executePendingMigrations",
+      );
+      const source = sourceOf(runner, calls);
+
+      await runMigrationsLocked(source);
+
+      expect(spy).toHaveBeenCalledTimes(1);
+      expect(spy.mock.contexts[0]).toMatchObject({ queryRunner: runner });
+    });
+
+    it("rolls back, releases, and rethrows when a migration fails", async () => {
+      const calls: string[] = [];
+      const failure = new Error("boom");
+
+      await expect(
+        runMigrationsLocked(sourceOf(recordingRunner(calls), calls, failure)),
+      ).rejects.toThrow(failure);
+
+      expect(calls.slice(-3)).toStrictEqual(["migrate", "rollback", "release"]);
+    });
+
+    it("rethrows the migration error when the rollback fails too", async () => {
+      const calls: string[] = [];
+      const failure = new Error("boom");
+      const runner = recordingRunner(calls);
+      vi.mocked(runner.rollbackTransaction).mockRejectedValue(
+        new Error("rollback failed"),
+      );
+
+      await expect(
+        runMigrationsLocked(sourceOf(runner, calls, failure)),
+      ).rejects.toThrow(failure);
+    });
+  });
+
+  describe(openDataSource, () => {
+    // Its connection is stubbed, and `failure` is raised by the migrations.
+    /** Opens a data source with `migrations`. */
+    const open = async (
+      migrations: string[],
+      failure?: Error,
+    ): Promise<{ destroyed: number; migrated: number }> => {
+      const executor = vi
+        .spyOn(MigrationExecutor.prototype, "executePendingMigrations")
+        .mockImplementation(async () => {
+          await Promise.resolve();
+          if (failure) {
+            throw failure;
+          }
+
+          return [];
+        });
+      vi.spyOn(DataSource.prototype, "initialize").mockResolvedValue(
+        createMock<DataSource>(),
+      );
+      const destroy = vi
+        .spyOn(DataSource.prototype, "destroy")
+        .mockResolvedValue(undefined);
+      vi.spyOn(DataSource.prototype, "createQueryRunner").mockReturnValue(
+        createMock<QueryRunner>(),
+      );
+
+      await openDataSource({ migrations, type: "postgres" });
+
+      return {
+        destroyed: destroy.mock.calls.length,
+        migrated: executor.mock.calls.length,
+      };
+    };
+
+    it("applies no migrations when the project gave none", async () => {
+      await expect(open([])).resolves.toStrictEqual({
+        destroyed: 0,
+        migrated: 0,
+      });
+    });
+
+    it("applies the pending migrations when the project gave some", async () => {
+      await expect(open(["migrations/*.ts"])).resolves.toStrictEqual({
+        destroyed: 0,
+        migrated: 1,
+      });
+    });
+
+    it("closes the connection and throws a MigrationFailedError that keeps the cause", async () => {
+      const failure = new Error("boom");
+
+      const rejection = open(["migrations/*.ts"], failure);
+
+      await expect(rejection).rejects.toBeInstanceOf(MigrationFailedError);
+      await expect(rejection).rejects.toMatchObject({
+        cause: failure,
+        message: expect.stringContaining("boom") as string,
+      });
+      expect(DataSource.prototype.destroy).toHaveBeenCalledTimes(1);
     });
   });
 

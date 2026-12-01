@@ -54,12 +54,10 @@ validators: those redeclare the enums and inputs these operations take.
 ```bash
 nx run caelundas-web:codegen          # Regenerate from the API's schema
 nx run caelundas-web:codegen:check    # Fail when a committed file is stale
-nx run caelundas-web:codegen-watch    # Start the API and regenerate on change
+nx run caelundas-web:codegen-watch    # Regenerate on change
 ```
 
-The API emits its schema to the gitignored `caelundas-api/src/schema.gql` each
-time it boots, so boot it first (`nx run caelundas-api:start`) when the file is
-missing.
+The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:schema:write`.
 
 `src/components/calendar-display/events-calendar/components/events-api/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the

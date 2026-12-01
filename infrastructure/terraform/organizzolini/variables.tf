@@ -68,6 +68,12 @@ variable "node_type" {
   default     = "g6-standard-2"
 }
 
+variable "hostname" {
+  description = "Public host the tunnel serves."
+  type        = string
+  default     = "caelundas.organizzolini.net"
+}
+
 variable "owner" {
   description = "Account or organization that owns the repository."
   type        = string
@@ -133,4 +139,16 @@ variable "preset_slug" {
   description = "Slug of the preset the workflow calls as @preset/<slug>."
   type        = string
   default     = "refresh-documentation"
+}
+
+variable "ghcr_pull_username" {
+  description = "GitHub login that owns ghcr_pull_token."
+  type        = string
+  default     = "JimmyPaolini"
+}
+
+variable "ghcr_pull_token" {
+  description = "Classic token with only the read:packages scope, which the cluster pulls the private ghcr.io images with."
+  type        = string
+  sensitive   = true
 }
