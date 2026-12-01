@@ -2,6 +2,25 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.19.4](https://github.com/organizzolini/codebase/compare/v6.19.3...v6.19.4) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 leave the app version out of the GraphQL API and TanStack templates ([#2726](https://github.com/organizzolini/codebase/issues/2726)) ([c6a12eb](https://github.com/organizzolini/codebase/commit/c6a12ebec68aeb40e8b32f355a59090f7aa69bda)), closes [#2725](https://github.com/organizzolini/codebase/issues/2725)
+
+## [6.19.3](https://github.com/organizzolini/codebase/compare/v6.19.2...v6.19.3) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 start every sync log message with a verb ([#2724](https://github.com/organizzolini/codebase/issues/2724)) ([9afe3cb](https://github.com/organizzolini/codebase/commit/9afe3cb7482a3eef11b2adeb3082b075deed0752)), closes [#2723](https://github.com/organizzolini/codebase/issues/2723) [#2718](https://github.com/organizzolini/codebase/issues/2718)
+
+## [6.19.2](https://github.com/organizzolini/codebase/compare/v6.19.1...v6.19.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas,deployment:** 🐛 push the images without provenance attestations ([#2716](https://github.com/organizzolini/codebase/issues/2716)) ([87246d0](https://github.com/organizzolini/codebase/commit/87246d0ca213ee982091bf848dba4df9b60d3f09)), closes [#2713](https://github.com/organizzolini/codebase/issues/2713)
+* **persistence:** 🐛 skip typeorm_metadata when syncing every table ([#2718](https://github.com/organizzolini/codebase/issues/2718)) ([21c9257](https://github.com/organizzolini/codebase/commit/21c9257913a11cb65a9d8a5263e6f65b8c991919)), closes [#2717](https://github.com/organizzolini/codebase/issues/2717) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
 ## [6.19.1](https://github.com/organizzolini/codebase/compare/v6.19.0...v6.19.1) (2026-12-01)
 
 ### 🐛 Bug Fixes

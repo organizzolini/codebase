@@ -284,7 +284,7 @@ describe(PostgresqlTransferService, () => {
       await service.run(plan({ dryRun: true, tables: ["widgets"] }));
 
       await expect(widgetsOf(cluster)).resolves.toStrictEqual({});
-      expect(logged().join("\n")).toMatch(/fixture\.widgets.*1 inserted/su);
+      expect(logged().join("\n")).toMatch(/fixture\.widgets.*1 to insert/su);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );
