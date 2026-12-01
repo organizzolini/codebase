@@ -32,7 +32,7 @@ RUN env ${BUILD_ENVIRONMENT} sh -c "${BUILD_COMMAND}"
 RUN mkdir /out && cp -a "${OUTPUT_PATH}/." /out/
 
 # Unprivileged nginx serves the build output as UID 101, the image's own user, on 8080.
-FROM nginxinc/nginx-unprivileged:1.30.6-alpine3.24 AS runtime
+FROM nginxinc/nginx-unprivileged:1.31.7-alpine3.24 AS runtime
 COPY --from=build /out /usr/share/nginx/html
 COPY infrastructure/docker/nginx/default.conf /etc/nginx/conf.d/default.conf
 EXPOSE 8080
