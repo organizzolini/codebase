@@ -127,7 +127,7 @@ export class PostgresqlSyncCommand extends CommandRunner {
   /** Collects each repeated `--table` into one list. */
   @Option({
     description:
-      "Table to sync, in the project's schema or as schema.table; repeat for several. Without it, every table but the migrations table",
+      "Table to sync, in the project's schema or as schema.table; repeat for several. Without it, every table but the migrations and typeorm_metadata tables",
     flags: "--table <name>",
   })
   parseTable(value: string, previous: string[] = []): string[] {

@@ -162,7 +162,7 @@ export class PostgresqlTransferService {
 
   /**
    * The tables to sync: those named, or every table of the source's schema
-   * but the migrations table.
+   * but `migrations` and `typeorm_metadata`.
    * @throws PostgresqlTransferError when there are none.
    */
   private async tablesOf(
