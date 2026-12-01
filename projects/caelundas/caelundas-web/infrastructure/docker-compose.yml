@@ -13,6 +13,8 @@ services:
       context: ../../../..
       dockerfile: infrastructure/docker/application/Dockerfile
       platforms: [linux/amd64]
+      # No provenance attestation: it adds two untagged versions to each tag in GHCR, and nothing reads it.
+      provenance: false
       labels:
         org.opencontainers.image.source: https://github.com/organizzolini/codebase
       secrets: [ca-bundle]
