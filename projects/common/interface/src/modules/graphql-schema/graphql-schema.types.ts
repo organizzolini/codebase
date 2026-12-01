@@ -3,6 +3,16 @@
 /** A class NestJS can construct, such as a module or a resolver. */
 export type Class = abstract new (...arguments_: never[]) => unknown;
 
+/** A dynamic module: a class plus its own providers and imports. */
+export interface DynamicModuleReference {
+  /** The imports it adds to its class's. */
+  imports?: unknown[];
+  /** The module class it configures. */
+  module: Class;
+  /** The providers it adds to its class's. */
+  providers?: unknown[];
+}
+
 /** The flags `graphql-schema` accepts. */
 export interface GraphqlSchemaOptions {
   /** Fails when the schema file is not current, instead of writing it. */
@@ -24,6 +34,4 @@ export interface GraphqlSchemaSettings {
 }
 
 /** A module in `imports`: a class or a dynamic module. */
-export type ModuleReference =
-  | Class
-  | { imports?: unknown[]; module: Class; providers?: unknown[] };
+export type ModuleReference = Class | DynamicModuleReference;
