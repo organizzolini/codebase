@@ -12,6 +12,7 @@ import {
 import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
 import {
   formatPeriodValue,
+  getTagDepth,
   listEventTags,
 } from "../../event-query-menu.utilities";
 
@@ -64,11 +65,12 @@ export function buildGroupSections(
     if (offered) {
       sections.tags.push({
         checked: ticked.includes(tag.id),
-        detail: tag.value === undefined ? undefined : tag.field.label,
+        depth: getTagDepth(tag),
         icon: tag.icon,
         id: tag.id,
         label: tag.name,
         onSelect: select(tag.id),
+        root: tag.field.label,
       });
     }
   }

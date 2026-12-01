@@ -96,7 +96,7 @@ export function CalendarBlockSpans(
           style={{
             ...getSpanStyle(placed, groupLayout.minutes),
             ...getNameTint(placed.item.group.color ?? null, NAME_TINT_PERCENT),
-            ...getEventOutline(placed.item.group.color ?? null),
+            ...getEventOutline(),
           }}
         >
           <CalendarGroupChip
@@ -128,7 +128,7 @@ export function CalendarBlockSpans(
             style={{
               ...getSpanStyle(placed, eventLayout.minutes),
               ...getNameTint(placed.item.color, NAME_TINT_PERCENT),
-              ...getEventOutline(placed.item.color),
+              ...getEventOutline(),
             }}
             title={`${formatEventRange(placed.item, timeZone)} ${placed.item.name}`}
           >

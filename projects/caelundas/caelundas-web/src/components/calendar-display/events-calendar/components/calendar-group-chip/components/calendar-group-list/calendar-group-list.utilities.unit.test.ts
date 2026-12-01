@@ -3,11 +3,8 @@ import { describe, expect, it } from "vitest";
 import { getEventOutline } from "./calendar-group-list.utilities";
 
 describe(getEventOutline, () => {
-  it("mixes the event color into the border", () => {
-    expect(getEventOutline("#ff0000")?.borderColor).toContain("#ff0000");
-  });
-
-  it("leaves the plain border without a color", () => {
-    expect(getEventOutline(null)).toBeUndefined();
+  it("is one translucent neutral from the foreground, whatever a card's color", () => {
+    expect(getEventOutline().borderColor).toContain("var(--foreground)");
+    expect(getEventOutline().borderColor).toContain("transparent");
   });
 });

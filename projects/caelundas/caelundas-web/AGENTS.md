@@ -241,7 +241,9 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
   staying Icon; chips that do not fit the column end in a "+N" button whose
   popover lists them the same way (`useFittingCount`, `getFittingCount`). Nested
-  subgroup cards flow inline and wrap, outlined in their group's color. Each
+  subgroup cards flow inline and wrap; every open card, group block card and pill
+  shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
+  starfield shows through it in light and dark, while its fill keeps its color. Each
   group is colored by its own tag in the scheme (`createColorScheme`; a level
   under a `parent` gives each child of that tag a palette color), nothing when
   `colors=false`.
@@ -266,7 +268,10 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   `EventQueryItems`). A box inside another's menu adds none
   (`EventQueryNestedContext`), so a right click on a chip in a box opens one
   menu. A group's own block or card, a count marker and a row title stand for
-  no single event, so they have none.
+  no single event, so they have none. Each submenu lists the event's tags as the facet tree: a tag
+  indented by its depth under its root, a root that is no row of its own headed
+  by its name, then the timings (`depth` and `root` on `EventQueryItem`,
+  `isRootHeading`); the submenu scrolls within `SUBMENU_CLASS_NAME`.
 - The hour grid groups the same way: events of one group that overlap, or start
   within a few minutes of the region's first (`clusterEvents`), are one block
   from the earliest start to the latest end, labeled with the group chip. Open

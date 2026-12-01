@@ -15,6 +15,10 @@ import type { ReactNode } from "react";
 export interface EventQueryItem {
   checked: boolean;
   /**
+   * How far beneath its tag root a tag sits, which indents it; 0 for the root itself or a timing.
+   */
+  depth?: number | undefined;
+  /**
    * The event's own value, shown beside the name.
    */
   detail?: string | undefined;
@@ -23,6 +27,10 @@ export interface EventQueryItem {
   id: string;
   label: string;
   onSelect: () => void;
+  /**
+   * The name of the tag root a tag belongs to, headed above its tags when the root is not a row itself.
+   */
+  root?: string | undefined;
 }
 
 /**

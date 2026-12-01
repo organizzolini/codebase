@@ -28,15 +28,12 @@ export function getCardClassName(isOpen: boolean, nested: boolean): string {
 }
 
 /**
- * The tint of an open card in its group's color; a card inside another is outlined in it too.
+ * The tint of an open card in its group's color, and the one neutral outline every card shares.
  */
-export function getCardStyle(
-  color: null | string,
-  nested: boolean,
-): CSSProperties {
+export function getCardStyle(color: null | string): CSSProperties {
   return {
     ...getNameTint(color, NAME_TINT_PERCENT),
-    ...(nested ? getEventOutline(color) : undefined),
+    ...getEventOutline(),
   };
 }
 

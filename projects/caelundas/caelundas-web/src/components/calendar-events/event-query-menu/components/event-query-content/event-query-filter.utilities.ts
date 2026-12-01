@@ -12,6 +12,7 @@ import {
 } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
 import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
 import {
+  getTagDepth,
   listEventTags,
   readLocalHour,
   readLocalWeekday,
@@ -55,13 +56,14 @@ export function buildFilterSections(
 
       sections.tags.push({
         checked: isPickOn(filter, pick),
-        detail: tag.field.label,
+        depth: getTagDepth(tag),
         icon: tag.icon,
         id: tag.id,
         label: tag.name,
         onSelect: () => {
           onFilterChange(togglePick(filter, pick));
         },
+        root: tag.field.label,
       });
     }
   }

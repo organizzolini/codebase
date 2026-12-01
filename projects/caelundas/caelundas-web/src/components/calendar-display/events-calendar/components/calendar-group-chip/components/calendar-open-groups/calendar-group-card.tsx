@@ -51,7 +51,7 @@ export function CalendarGroupCard(
       data-nested={nested}
       data-open={isOpen || undefined}
       data-testid="calendar-group-card"
-      style={isOpen ? getCardStyle(group.color ?? null, nested) : undefined}
+      style={isOpen ? getCardStyle(group.color ?? null) : undefined}
     >
       <CalendarGroupChip
         bare={isOpen}

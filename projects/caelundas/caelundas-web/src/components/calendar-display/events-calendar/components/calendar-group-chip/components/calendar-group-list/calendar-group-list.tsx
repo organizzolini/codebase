@@ -69,7 +69,7 @@ export function CalendarGroupList(
           className={`bg-background relative flex max-w-full min-h-6 min-w-0 items-center gap-x-1.5 rounded-md border px-1.5 text-xs ${showRange ? "flex-wrap" : ""}`}
           style={{
             ...getNameTint(event.color, NAME_TINT_PERCENT),
-            ...getEventOutline(event.color),
+            ...getEventOutline(),
           }}
         >
           {showTime ? (

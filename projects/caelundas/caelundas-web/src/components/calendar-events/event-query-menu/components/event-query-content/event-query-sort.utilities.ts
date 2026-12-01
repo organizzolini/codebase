@@ -15,7 +15,7 @@ import {
   toSortValue,
 } from "../../../../calendar-query/calendar-sort-strip/calendar-sort-strip.utilities";
 import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
-import { listEventTags } from "../../event-query-menu.utilities";
+import { getTagDepth, listEventTags } from "../../event-query-menu.utilities";
 
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
@@ -105,12 +105,13 @@ function listTagChoices(
     if (isTagSortable(tag)) {
       items.push({
         checked: choice.tokens.includes(token),
-        detail: tag.value === undefined ? undefined : tag.field.label,
+        depth: getTagDepth(tag),
         direction: choice.sorts[choice.tokens.indexOf(token)]?.direction,
         icon: tag.icon,
         id: token,
         label: tag.name,
         onSelect: choice.select(token),
+        root: tag.field.label,
       });
     }
   }

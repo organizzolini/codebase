@@ -34,6 +34,15 @@ export function formatPeriodValue(
 }
 
 /**
+ * How far beneath its tag root a tag sits; 0 for the root itself.
+ */
+export function getTagDepth(tag: Readonly<EventQueryTag>): number {
+  return tag.value?.depth ?? 0;
+}
+
+// 🌎 Public Functions
+
+/**
  * The tags an event carries and those above them, each tag root first and its tags in tree order.
  */
 export function listEventTags(
@@ -69,8 +78,6 @@ export function listEventTags(
 
   return tags;
 }
-
-// 🌎 Public Functions
 
 /**
  * The hour of day, 0 to 23, an instant falls in within a zone.
