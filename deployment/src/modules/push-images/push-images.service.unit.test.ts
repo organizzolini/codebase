@@ -31,7 +31,7 @@ const WEB_VALUES =
 const THIRD_PARTY_VALUES =
   "projects/example/third-party/infrastructure/helm-values.yaml";
 
-/** A project that names an image it never pushes, so it has no `container:image` tag. */
+/** A project that names an image it never pushes. */
 const NO_IMAGE_VALUES =
   "projects/example/no-image/infrastructure/helm-values.yaml";
 

@@ -41,9 +41,8 @@ export class GraphqlSchemaService {
   // 🔏 Private Methods
 
   /**
-   * Lists every provider a module declares, and those of the modules it
-   * imports, each module once. A dynamic module adds its own providers and
-   * imports to its class's.
+   * Lists the providers of a module and of every module it imports, each once,
+   * with a dynamic module's own.
    */
   private collectProviders(
     root: ModuleReference,

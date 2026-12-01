@@ -43,9 +43,8 @@ export class PushImagesService {
   // 🔏 Private Methods
 
   /**
-   * Whether the project that owns a values file pushes an image, which its
-   * `container:image` tag says. A project that names an image it never pushes
-   * is left untagged, so no values file names a missing one.
+   * Whether a values file's project pushes an image, per its `container:image`
+   * tag; one that names an image it never pushes is left untagged.
    */
   private pushesImage(file: string): boolean {
     const project = path.join(
