@@ -38,10 +38,10 @@ nx run <api>:schema:write                # Write src/schema.gql
 
 The `graphql-schema` command takes the file and class of the API's root module
 and the schema file to write (`--module`, `--export`, `--output`), reads the
-build options (such as orphaned types) from the `GraphQLModule.forRoot` options
+build options (such as orphaned types) and `sortSchema` from the `GraphQLModule.forRoot` options
 that module imports, and prints the schema from its resolvers without a database
 or a running API. An API builds its schema in memory at startup
-(`autoSchemaFile: true`), so this command is the only thing that writes the file.
+(`autoSchemaFile: true`) and sorts it (`sortSchema: true`), so this command is the only thing that writes the file and its field order never follows module load order.
 
 ## Start
 

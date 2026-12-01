@@ -231,6 +231,39 @@ describe(GraphqlSchemaService, () => {
     });
   });
 
+  describe("sorting", () => {
+    it("lists fields in name order when the settings sort the schema, however the resolvers load", async () => {
+      expect.hasAssertions();
+
+      @Resolver()
+      class SecondResolver {
+        @Query(() => Boolean)
+        public second(): boolean {
+          return true;
+        }
+      }
+
+      @Resolver()
+      class FirstResolver {
+        @Query(() => Boolean)
+        public first(): boolean {
+          return true;
+        }
+      }
+
+      @Module({ providers: [SecondResolver, FirstResolver] })
+      class RootModule {}
+
+      const sorted = await service.print(RootModule, { sortSchema: true });
+      const unsorted = await service.print(RootModule);
+
+      expect(sorted.indexOf("first:")).toBeLessThan(sorted.indexOf("second:"));
+      expect(unsorted.indexOf("second:")).toBeLessThan(
+        unsorted.indexOf("first:"),
+      );
+    });
+  });
+
   describe("files", () => {
     let directory: string;
     let file: string;

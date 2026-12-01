@@ -1,6 +1,6 @@
 import { createRequire } from "node:module";
 
-import type { printSchema } from "graphql";
+import type { lexicographicSortSchema, printSchema } from "graphql";
 
 // ♟️ Constants
 
@@ -17,3 +17,10 @@ export const PRINT_SCHEMA = (
     printSchema: typeof printSchema;
   }
 ).printSchema;
+
+/** The `lexicographicSortSchema` of the same `graphql` copy. */
+export const SORT_SCHEMA = (
+  createRequire(import.meta.url)("graphql") as {
+    lexicographicSortSchema: typeof lexicographicSortSchema;
+  }
+).lexicographicSortSchema;
