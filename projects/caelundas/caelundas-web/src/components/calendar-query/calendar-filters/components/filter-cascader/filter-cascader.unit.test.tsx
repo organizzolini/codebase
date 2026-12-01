@@ -20,7 +20,7 @@ const FIELDS = createEventFilterFields([
 ]);
 
 /**
- * Opens a field's row through its caret; pressing the row ticks every value beneath it.
+ * Opens a field's row through its caret; pressing its box ticks every value beneath it.
  */
 function openField(name: string): void {
   const caret = screen
@@ -145,7 +145,7 @@ describe(FilterCascader, () => {
     expect(screen.queryByText("Date")).toBeNull();
   });
 
-  it("ticks every value beneath a field from its own box, and clears them again", () => {
+  it("ticks every value beneath a field from its own box, never from its name, and clears them again", () => {
     const onQueryChange = vi.fn<(query: EventFilterQuery) => void>();
 
     const { rerender } = render(
@@ -157,6 +157,10 @@ describe(FilterCascader, () => {
     );
 
     fireEvent.click(screen.getByText("Type"));
+
+    expect(onQueryChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Pick Type" }));
 
     const [ticked] = onQueryChange.mock.lastCall ?? [];
 
@@ -174,7 +178,7 @@ describe(FilterCascader, () => {
         query={ticked ?? EMPTY_EVENT_FILTER}
       />,
     );
-    fireEvent.click(screen.getByText("Type"));
+    fireEvent.click(screen.getByRole("checkbox", { name: "Pick Type" }));
 
     expect(onQueryChange.mock.lastCall?.[0].rules).toStrictEqual([]);
   });

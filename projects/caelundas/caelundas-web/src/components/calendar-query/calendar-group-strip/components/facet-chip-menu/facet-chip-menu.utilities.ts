@@ -1,5 +1,4 @@
 import { findAncestorValues } from "../../../query-cascader/query-cascader.utilities";
-import { onOfferedBranch } from "../../calendar-group-strip-items.utilities";
 
 import type { FacetMenu } from "./facet-chip-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -43,13 +42,12 @@ export function createFacetMenu(
 }
 
 /**
- * The menu of a chip that stands for several tags: the whole list, its chip's tags ticked, a press on a box handed on as the tags then ticked, and a branch's name pressed as that tag alone.
+ * The menu of a chip that stands for several tags: the whole list, its chip's tags ticked and a press on a box handed on as the tags then ticked.
  */
 export function createTagsMenu(
   items: readonly CascaderNode[],
   context: Readonly<{
     defaultExpanded?: readonly string[] | undefined;
-    onOnly: (picked: string) => void;
     onPick: (ticked: string[]) => void;
     selectable?: ((node: CascaderNode) => boolean) | undefined;
     value: readonly string[];
@@ -64,7 +62,7 @@ export function createTagsMenu(
       ]),
     ],
     items,
-    onBranchName: onOfferedBranch(items, context.onOnly),
+    many: true,
     onValueChange: context.onPick,
     selectable: context.selectable,
     value: context.value,

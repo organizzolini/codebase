@@ -1,7 +1,4 @@
-import { findCascaderItem } from "../query-cascader/query-cascader.utilities";
-
 import {
-  isOfferedRow,
   toRowValues,
   toTaggedIds,
   toTagId,
@@ -27,7 +24,7 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🔏 Private Functions
 
 /**
- * What the list's changes do: a box press edits its levels, a branch's name picks it alone.
+ * What the list's changes do: a box press edits its levels.
  */
 export function createGroupHandlers(
   context: Readonly<{
@@ -39,7 +36,6 @@ export function createGroupHandlers(
   }>,
 ): {
   applyValues: (next: string[]) => void;
-  pickAlone: (value: string) => void;
   /**
    * The values the list ticks for the grouping.
    */
@@ -80,43 +76,8 @@ export function createGroupHandlers(
         }),
       );
     },
-    pickAlone: (value) => {
-      const node = findCascaderItem(context.items, value);
-
-      if (node !== undefined && isOfferedRow(node)) {
-        onGroupingChange(pickGroupAlone(value, context));
-      }
-    },
     rowValues,
   };
-}
-
-/**
- * The grouping after a tag or tag root is picked alone: it replaces every level of its tag root, or all of the default's.
- */
-export function pickGroupAlone(
-  picked: string,
-  context: Readonly<{
-    fields: readonly EventGroupField[];
-    grouping: readonly EventGroupLevel[];
-    isDefaultGrouping: boolean;
-  }>,
-): EventGroupLevel[] {
-  const { fields, grouping, isDefaultGrouping } = context;
-  const id = toTagId(picked);
-  const field = fields.find(
-    (candidate) =>
-      candidate.id === id || candidate.values.some((tag) => tag.id === id),
-  );
-  const levels: number[] = [];
-
-  for (const [index, level] of grouping.entries()) {
-    if (isDefaultGrouping || level.field === field?.id) {
-      levels.push(index);
-    }
-  }
-
-  return replaceGroupRun([id], { fields, grouping, levels });
 }
 
 /**

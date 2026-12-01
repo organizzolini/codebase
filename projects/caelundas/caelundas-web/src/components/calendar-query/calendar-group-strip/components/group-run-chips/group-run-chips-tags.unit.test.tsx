@@ -44,7 +44,7 @@ const BODY: EventGroupLevel = {
  */
 function findBox(name: string): Element {
   const row = screen.getByText(name).closest("[role]");
-  const box = row?.querySelector('[data-slot="cascader-item-checkbox"]');
+  const box = row?.querySelector('[data-slot="parent-box"]');
 
   if (box === null || box === undefined) {
     throw new Error(`No box for ${name}`);
@@ -238,15 +238,19 @@ describe("a chip of picked tags", () => {
     ).toBe("false");
   });
 
-  it("picks a branch alone when its name, not its box, is pressed", async () => {
+  it("only opens a branch when its name is pressed, and picks it from its box", async () => {
     const { onGroupingChange } = renderChips([BODY]);
 
     fireEvent.click(screen.getByRole("button", { name: "Planet, 2 Planets" }));
     await search("Inner");
     fireEvent.click(screen.getByText("Inner"));
 
+    expect(onGroupingChange).not.toHaveBeenCalled();
+
+    fireEvent.click(findBox("Inner"));
+
     expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
-      { field: "tag:body", tags: ["inner"] },
+      { field: "tag:body", tags: ["planet", "jupiter", "neptune"] },
     ]);
   });
 

@@ -351,7 +351,7 @@ describe("index", () => {
     await expect(screen.findByTestId("filter-cascader")).resolves.toBeDefined();
     expect(screen.getByPlaceholderText("Filter by...")).toBeDefined();
     await expect(
-      screen.findByRole("treeitem", { name: /^Body/u }),
+      screen.findByRole("treeitem", { name: /^Pick Body/u }),
     ).resolves.toBeDefined();
   });
 
@@ -365,10 +365,10 @@ describe("index", () => {
           name: /^Filter(,|$)/u,
         }),
       );
-      // Pressing the row ticks every value beneath it, so the caret opens it.
+      // A parent's row opens from any press but its box, which ticks every value beneath it.
       const body = await screen.findByRole(
         "treeitem",
-        { name: /^Body/u },
+        { name: /^Pick Body/u },
         BUILDER_WAIT,
       );
 

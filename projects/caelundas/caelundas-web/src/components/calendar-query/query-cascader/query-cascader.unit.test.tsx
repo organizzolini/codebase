@@ -17,6 +17,48 @@ const ITEMS: CascaderNode[] = [
   { label: "Default order", value: "default" },
 ];
 
+const LUNAR: CascaderNode[] = [
+  {
+    children: [
+      {
+        children: [
+          { label: "New", value: "new" },
+          { label: "Full", value: "full" },
+        ],
+        label: "Phase",
+        value: "phase",
+      },
+      { label: "Apogee", value: "apogee" },
+    ],
+    label: "Lunar",
+    value: "lunar",
+  },
+];
+
+/**
+ * Renders the tree with every parent boxed; Lunar is no pick of its own, Phase is.
+ */
+function renderTree(
+  value: string[],
+  onValueChange: (value: string[]) => void = () => {},
+): void {
+  render(
+    <QueryCascader
+      defaultExpanded={["lunar"]}
+      items={LUNAR}
+      mode="tree"
+      onValueChange={onValueChange}
+      placeholder="Group by"
+      selectable={(node) => node.value !== "lunar"}
+      value={value}
+      branchBoxes
+      branchSplit
+      multiple
+      parentBoxes
+    />,
+  );
+}
+
 describe(QueryCascader, () => {
   it("grays a row that cannot be ticked, with no box, and keeps a branch of ticks split", () => {
     render(
@@ -215,6 +257,211 @@ describe(QueryCascader, () => {
       await waitFor(() => {
         expect(screen.getAllByRole("treeitem")).toHaveLength(2);
       });
+    });
+  });
+
+  describe("a tree with parent boxes", () => {
+    it("opens and closes a parent from its name without changing the picks", async () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      renderTree([], onValueChange);
+
+      expect(screen.queryByText("Apogee")).not.toBeNull();
+
+      fireEvent.click(screen.getByText("Lunar"));
+
+      await waitFor(() => {
+        expect(screen.queryByText("Apogee")).toBeNull();
+      });
+
+      fireEvent.click(screen.getByText("Lunar"));
+
+      await waitFor(() => {
+        expect(screen.queryByText("Apogee")).not.toBeNull();
+      });
+
+      expect(onValueChange).not.toHaveBeenCalled();
+    });
+
+    it("opens a parent that is a pick from its name, and picks it from its box", () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      renderTree([], onValueChange);
+      fireEvent.click(screen.getByText("Phase"));
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(screen.queryByText("Full")).not.toBeNull();
+
+      fireEvent.click(screen.getByRole("checkbox", { name: "Pick Phase" }));
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["phase"]);
+    });
+
+    it("opens a parent from Enter on its highlighted row, and picks it from its box's Enter", async () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      renderTree([], onValueChange);
+
+      const input = screen.getByPlaceholderText("Group by");
+
+      fireEvent.focus(input);
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      fireEvent.keyDown(input, { key: "Enter" });
+
+      await waitFor(() => {
+        expect(screen.queryByText("Apogee")).toBeNull();
+      });
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(
+        screen
+          .getByRole("checkbox", { name: "Pick Lunar" })
+          .getAttribute("tabindex"),
+      ).toBe("-1");
+    });
+
+    it("makes the box of a parent that is a pick focusable, and its Enter and Space keys picks", () => {
+      renderTree([]);
+
+      const box = screen.getByRole("checkbox", { name: "Pick Phase" });
+
+      expect(box.getAttribute("tabindex")).toBe("0");
+      expect(box.getAttribute("aria-disabled")).toBeNull();
+    });
+
+    it("grays the box of a parent that is no pick, and ignores a press on it", () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      renderTree([], onValueChange);
+
+      const box = screen.getByRole("checkbox", { name: "Pick Lunar" });
+
+      expect(box.getAttribute("aria-disabled")).toBe("true");
+      expect(box.className).toContain("opacity-50");
+
+      fireEvent.click(box);
+
+      expect(onValueChange).not.toHaveBeenCalled();
+      expect(screen.queryByText("Apogee")).not.toBeNull();
+    });
+
+    it("shows the grayed box ticked when every leaf beneath is, a dash when some are, and empty when none", () => {
+      const { unmount } = render(
+        <QueryCascader
+          defaultExpanded={["lunar"]}
+          items={LUNAR}
+          mode="tree"
+          onValueChange={() => {}}
+          placeholder="Group by"
+          selectable={(node) => node.value !== "lunar"}
+          value={[]}
+          branchBoxes
+          branchSplit
+          multiple
+          parentBoxes
+        />,
+      );
+
+      expect(
+        screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
+      ).toBe("empty");
+
+      unmount();
+
+      renderTree(["new"]);
+
+      expect(
+        screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
+      ).toBe("mixed");
+      expect(
+        screen
+          .getByRole("checkbox", { name: "Pick Lunar" })
+          .getAttribute("aria-checked"),
+      ).toBe("mixed");
+      expect(
+        screen.getByRole("checkbox", { name: "Pick Phase" }).dataset["state"],
+      ).toBe("mixed");
+    });
+
+    it("ticks the grayed box once every leaf is picked, and a parent's box from its own pick alone", () => {
+      renderTree(["new", "full", "apogee"]);
+
+      expect(
+        screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
+      ).toBe("checked");
+      // Phase is a pick, so its leaves alone leave it dashed.
+      expect(
+        screen.getByRole("checkbox", { name: "Pick Phase" }).dataset["state"],
+      ).toBe("mixed");
+    });
+
+    it("shows a parent that is picked ticked", () => {
+      renderTree(["phase"]);
+
+      expect(
+        screen.getByRole("checkbox", { name: "Pick Phase" }).dataset["state"],
+      ).toBe("checked");
+      expect(
+        screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
+      ).toBe("empty");
+    });
+
+    it("keeps a parent's own pick when a leaf is picked, and the split button still picks every leaf", () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      renderTree(["phase"], onValueChange);
+      fireEvent.click(screen.getByText("Apogee"));
+
+      expect(onValueChange).toHaveBeenCalledWith(
+        expect.arrayContaining(["phase", "apogee"]),
+      );
+
+      onValueChange.mockClear();
+      fireEvent.click(
+        screen.getByRole("button", { name: "Select everything beneath Lunar" }),
+      );
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
+        "phase",
+        "new",
+        "full",
+        "apogee",
+      ]);
+    });
+
+    it("clears a picked parent from its box", () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      renderTree(["phase", "apogee"], onValueChange);
+      fireEvent.click(screen.getByRole("checkbox", { name: "Pick Phase" }));
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["apogee"]);
+    });
+
+    it("ticks every leaf beneath a parent from its box when the box is no pick, and presses its name only to open", () => {
+      const onValueChange = vi.fn<(value: string[]) => void>();
+
+      render(
+        <QueryCascader
+          defaultExpanded={["lunar"]}
+          items={LUNAR}
+          mode="tree"
+          onValueChange={onValueChange}
+          placeholder="Filter by"
+          selectable={(node) => node.value !== "lunar"}
+          value={[]}
+          branchBoxes
+          multiple
+          parentBoxes
+        />,
+      );
+      fireEvent.click(screen.getByRole("checkbox", { name: "Pick Lunar" }));
+
+      expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
+        "new",
+        "full",
+        "apogee",
+      ]);
     });
   });
 });

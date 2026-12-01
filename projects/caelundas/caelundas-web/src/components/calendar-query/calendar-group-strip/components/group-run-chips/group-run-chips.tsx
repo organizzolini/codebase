@@ -6,7 +6,6 @@ import {
   isPickedRow,
   toRowValues,
   toTaggedIds,
-  toTagId,
 } from "../../calendar-group-strip-items.utilities";
 import { replaceGroupRun } from "../../calendar-group-strip-replace.utilities";
 import {
@@ -95,15 +94,6 @@ export function GroupRunChips(
   ): FacetMenu =>
     createTagsMenu(items, {
       defaultExpanded: [ALL_TAGS_FIELD],
-      onOnly: (picked) => {
-        onGroupingChange(
-          replaceGroupRun([toTagId(picked)], {
-            fields,
-            grouping,
-            levels: indexes,
-          }),
-        );
-      },
       onPick: (next) => {
         const picks = toTaggedIds(next, value).filter(
           (id) => !defaultValue.includes(id),

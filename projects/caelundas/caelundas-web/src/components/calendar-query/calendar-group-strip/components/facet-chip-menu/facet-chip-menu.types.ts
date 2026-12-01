@@ -10,9 +10,9 @@ export interface FacetMenu {
   defaultExpanded?: readonly string[] | undefined;
   items: readonly CascaderNode[];
   /**
-   * Called with a branch whose name is pressed, to pick it alone; when present the list ticks several tags, with a box on every branch, and else it picks one row, with round radios.
+   * Whether the list ticks several tags, with a box on every branch, or else picks one row, with round radios.
    */
-  onBranchName?: ((value: string) => void) | undefined;
+  many?: boolean | undefined;
   onValueChange: (value: string[]) => void;
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   value: readonly string[];

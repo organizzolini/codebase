@@ -105,7 +105,7 @@ export function CalendarGroupStrip(
   });
 
   // 💪 Handlers
-  const { applyValues, pickAlone, rowValues } = createGroupHandlers({
+  const { applyValues, rowValues } = createGroupHandlers({
     fields,
     grouping,
     isDefaultGrouping,
@@ -155,7 +155,6 @@ export function CalendarGroupStrip(
               defaultExpanded={[ALL_TAGS_FIELD]}
               items={items}
               mode="tree"
-              onBranchName={pickAlone}
               onValueChange={applyValues}
               placeholder="Group by..."
               selectable={isPickedRow}
@@ -163,6 +162,7 @@ export function CalendarGroupStrip(
               branchBoxes
               branchSplit
               multiple
+              parentBoxes
             />
           </PopoverContent>
         </Popover>

@@ -1,12 +1,12 @@
 import { createElement } from "react";
 
+import { toParentItems } from "./query-cascader-parent.utilities";
 import {
   createTagPickModel,
   listBranchLeaves,
   toSplitItems,
 } from "./query-cascader-split.utilities";
 import {
-  BOX_SELECTOR,
   FACET_LIST_MAX_HEIGHT,
   LABELS,
   NOTHING,
@@ -22,73 +22,50 @@ import {
 
 import type { PickModel } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
-import type { MouseEvent, ReactNode } from "react";
+import type { ReactNode } from "react";
 
 // 🌎 Public Functions
 
 /**
- * What a press and a change of values do: a press records whether it landed on a row's name, and a change on a branch's name goes to the name's handler in place of ticking or clearing it.
+ * What a change of values does: the picks as the model settles them, with the picks of parents kept, which the list cannot change when a parent only opens.
  */
 export function createPressHandlers(
   context: Readonly<{
     items: readonly CascaderNode[];
     model: PickModel;
-    onBranchName: ((value: string) => void) | undefined;
     onValueChange: (value: string[]) => void;
-    pressed: { current: boolean };
+    parentBoxes: boolean | undefined;
+    value: readonly string[];
   }>,
-): {
-  handlePress: (event: MouseEvent<HTMLDivElement>) => void;
-  handleValueChange: (next: string[]) => void;
-} {
-  const { items, model, onBranchName, onValueChange, pressed } = context;
+): { handleValueChange: (next: string[]) => void } {
+  const { items, model, onValueChange, parentBoxes, value } = context;
 
   return {
-    handlePress: (event) => {
-      pressed.current = isNamePress(event);
-    },
     handleValueChange: (next) => {
-      const named =
-        pressed.current && onBranchName !== undefined
-          ? findNamedBranch(items, next, model.shown)
-          : undefined;
+      const settled = model.settle(next);
 
-      pressed.current = false;
-
-      if (named === undefined) {
-        onValueChange(model.settle(next));
-      } else {
-        onBranchName?.(named);
-      }
+      onValueChange(
+        parentBoxes === true ? keepParentPicks(settled, value, items) : settled,
+      );
     },
   };
 }
 
 /**
- * The branch a press changed, when it has rows beneath it, between the values the list gives back and those it was shown.
+ * The picks with each earlier pick of a parent put back: a parent's own box is the only way to change it.
  */
-export function findNamedBranch(
+export function keepParentPicks(
+  settled: readonly string[],
+  previous: readonly string[],
   items: readonly CascaderNode[],
-  next: readonly string[],
-  shown: readonly string[],
-): string | undefined {
-  const changed = [...next, ...shown].find(
-    (candidate) => next.includes(candidate) !== shown.includes(candidate),
+): string[] {
+  const kept = previous.filter(
+    (value) =>
+      !settled.includes(value) &&
+      (findCascaderItem(items, value)?.children ?? []).length > 0,
   );
-  const row =
-    changed === undefined ? undefined : findCascaderItem(items, changed);
 
-  return (row?.children ?? []).length > 0 ? row?.value : undefined;
-}
-
-/**
- * Whether a press landed on a row's name rather than its box.
- */
-export function isNamePress(event: MouseEvent<HTMLDivElement>): boolean {
-  return (
-    event.target instanceof Element &&
-    event.target.closest(BOX_SELECTOR) === null
-  );
+  return [...settled, ...kept];
 }
 
 /**
@@ -100,6 +77,7 @@ export function toPickModel(
     branchBoxes: boolean | undefined;
     branchSplit: boolean | undefined;
     cascade: boolean;
+    parentBoxes?: boolean | undefined;
     selectable: ((node: CascaderNode) => boolean) | undefined;
     value: readonly string[];
   }>,
@@ -109,35 +87,62 @@ export function toPickModel(
     typeof selection === "function"
       ? selection(node)
       : selection === "any" || (node.children ?? []).length === 0;
+  const model =
+    context.branchSplit === true
+      ? createTagPickModel({ canPick, value: context.value })
+      : createPickModel(items, {
+          branchBoxes: context.branchBoxes,
+          canPick,
+          selection,
+          value: context.value,
+        });
 
-  return context.branchSplit === true
-    ? createTagPickModel({ canPick, value: context.value })
-    : createPickModel(items, {
-        branchBoxes: context.branchBoxes,
-        canPick,
-        selection,
-        value: context.value,
-      });
+  // With a box of their own a parent is never a pick of the list's, so a press on it opens it.
+  return context.parentBoxes === true
+    ? {
+        ...model,
+        selectable: (node) =>
+          (node.children ?? []).length === 0 && model.isOffered(node),
+      }
+    : model;
 }
 
 /**
- * The rows a list of several picks draws: the items, as round radios when it picks one, and with a split button on each parent when a branch's box is its own tag.
+ * The rows a list of several picks draws: the items, as round radios when it picks one, with a box on each parent when parents have boxes, and a split button on each parent when a branch's box is its own tag.
  */
 export function toRowItems(
   items: readonly CascaderNode[],
   model: PickModel,
   context: Readonly<{
+    branchBoxes?: boolean | undefined;
     branchSplit?: boolean | undefined;
     onValueChange: (value: string[]) => void;
+    parentBoxes?: boolean | undefined;
     radio?: boolean | undefined;
     value: readonly string[];
   }>,
 ): CascaderNode[] {
   const rows = toRows(items, context.radio);
+  const split = context.branchSplit === true;
+  const leaves = listBranchLeaves(items, model.isOffered);
 
-  return context.branchSplit === true
+  if (context.parentBoxes === true) {
+    // A branch box with no split button is only the leaves' own, never a pick.
+    const derived = context.branchBoxes === true && !split;
+
+    return toParentItems(rows, {
+      boxPicksLeaves: derived,
+      canPick: derived ? () => false : model.isOffered,
+      leaves,
+      onValueChange: context.onValueChange,
+      split,
+      value: context.value,
+    });
+  }
+
+  return split
     ? toSplitItems(rows, {
-        leaves: listBranchLeaves(items, model.isOffered),
+        leaves,
         onValueChange: context.onValueChange,
         value: context.value,
       })

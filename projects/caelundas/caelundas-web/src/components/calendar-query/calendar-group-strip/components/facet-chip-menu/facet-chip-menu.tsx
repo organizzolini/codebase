@@ -29,7 +29,7 @@ export interface FacetChipMenuProperties {
 // 🧩 Component
 
 /**
- * Renders a facet's chip as a button opening the strip's whole searchable tree, its chip's tags ticked, which several can be, and a branch's box ticking that tag alone, a split button beside it ticking every leaf beneath it.
+ * Renders a facet's chip as a button opening the strip's whole searchable tree, its chip's tags ticked, which several can be, and a parent's press opening it, its box ticking that tag alone, a split button beside it ticking every leaf beneath it.
  */
 export function FacetChipMenu(
   properties: Readonly<FacetChipMenuProperties>,
@@ -39,7 +39,7 @@ export function FacetChipMenu(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const many = menu.onBranchName !== undefined;
+  const many = menu.many === true;
 
   // 💪 Handlers
 
@@ -63,13 +63,13 @@ export function FacetChipMenu(
           defaultExpanded={menu.defaultExpanded}
           items={menu.items}
           mode="tree"
-          onBranchName={menu.onBranchName}
           onValueChange={menu.onValueChange}
           placeholder={placeholder}
           radio={!many}
           selectable={menu.selectable}
           value={menu.value}
           multiple
+          parentBoxes
         />
       </PopoverContent>
     </Popover>

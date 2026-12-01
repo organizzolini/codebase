@@ -147,6 +147,7 @@ export function CalendarSortStrip(
               selectable={isSortChoice}
               value={toSortValue(sorts)}
               multiple
+              parentBoxes
             />
           </PopoverContent>
         </Popover>

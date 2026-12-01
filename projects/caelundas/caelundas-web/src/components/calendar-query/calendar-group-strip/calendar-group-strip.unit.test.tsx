@@ -138,7 +138,7 @@ describe(CalendarGroupStrip, () => {
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 
-  it("opens a chip on the whole tree, and a branch's name picks that tag alone", async () => {
+  it("opens a chip on the whole tree, and a branch's name only opens it", async () => {
     const { onGroupingChange } = renderStrip([TYPE]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type" }));
@@ -147,9 +147,12 @@ describe(CalendarGroupStrip, () => {
     });
     fireEvent.click(await screen.findByText("Aspect"));
 
-    expect(onGroupingChange).toHaveBeenCalledWith([
-      { field: "tag:type", tags: ["aspect"] },
-    ]);
+    expect(onGroupingChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("checkbox", { name: "Pick Aspect" }));
+
+    // The level with no tags holds the whole root, so its box clears the tag.
+    expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([]);
   });
 
   it("takes a level out from its ellipsis menu", async () => {

@@ -7,7 +7,6 @@ import {
 } from "../calendar-filters/components/event-filter-model/event-filter-fields.constants";
 import { TAG_FIELD_PREFIX } from "../calendar-filters/components/event-filter-model/event-filters.constants";
 import { TAG_FOLDER } from "../filter-tag-editor/filter-tag-editor.constants";
-import { findCascaderItem } from "../query-cascader/query-cascader.utilities";
 
 import { SHARED_SEPARATOR } from "./calendar-group-strip.constants";
 
@@ -111,22 +110,6 @@ export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
   }
 
   return roots;
-}
-
-/**
- * Hands a branch whose name is pressed on only when it is a row that can be picked, not a folder, which only opens.
- */
-export function onOfferedBranch(
-  items: readonly CascaderNode[],
-  handler: (value: string) => void,
-): (value: string) => void {
-  return (value) => {
-    const node = findCascaderItem(items, value);
-
-    if (node !== undefined && isOfferedRow(node)) {
-      handler(value);
-    }
-  };
 }
 
 /**

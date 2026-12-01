@@ -15,12 +15,6 @@ export const LABELS: Partial<CascaderLabels> = {
 export const NOTHING = (): void => {};
 
 /**
- * What a row's box is, so a press elsewhere on the row is its name's.
- */
-export const BOX_SELECTOR =
-  '[data-slot="cascader-item-checkbox"], [data-slot="cascader-item-radio"]';
-
-/**
  * The box a facet menu's tree opens in: wide enough for a split button, a box, an icon and a name on one line, and never wider than the screen.
  */
 export const FACET_POPOVER_CLASS_NAME =

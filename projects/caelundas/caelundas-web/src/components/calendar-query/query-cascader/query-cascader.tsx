@@ -1,4 +1,4 @@
-import { useRef as useReference, useState } from "react";
+import { useState } from "react";
 
 import { Cascader } from "@codebase/presentation";
 
@@ -59,10 +59,6 @@ export interface QueryCascaderProperties {
    */
   multiple?: boolean;
   /**
-   * Called with a branch's value when its name, not its box, is pressed, in place of ticking or clearing it.
-   */
-  onBranchName?: ((value: string) => void) | undefined;
-  /**
    * Called with the branches open after one opens or closes.
    */
   onExpandedChange?: (expanded: string[]) => void;
@@ -71,6 +67,10 @@ export interface QueryCascaderProperties {
    * Content drawn in place of the list when a branch is opened, by the branch's value; only when drilling.
    */
   panels?: Readonly<Record<string, ReactNode>>;
+  /**
+   * Whether every parent has a box at its head and a press anywhere else on it opens or closes it, never picks it: a parent that is a pick of its own has a box that picks it, any other a grayed box that only shows what is picked beneath it; only when several can be picked.
+   */
+  parentBoxes?: boolean;
   placeholder: string;
   /**
    * Whether rows draw round radios in place of boxes, for a list picking one row; only when several can be picked.
@@ -100,10 +100,10 @@ export function QueryCascader(
     expanded,
     items,
     mode = "tree",
-    onBranchName,
     onExpandedChange,
     onValueChange,
     panels,
+    parentBoxes,
     placeholder,
     selectable,
     value,
@@ -112,8 +112,6 @@ export function QueryCascader(
   // 🪝 Hooks
   const [query, setQuery] = useState("");
   const { reference } = useScrollExpandedToTop();
-  // Whether the last press landed on a row's name rather than its box; keys count as a box.
-  const pressedName = useReference(false);
   // A tree keeps its open branches here, so Left can close a parent.
   const [open, setOpen] = useState<readonly string[]>(() =>
     listOpenBranches(expanded, defaultExpanded),
@@ -124,6 +122,7 @@ export function QueryCascader(
     branchBoxes,
     branchSplit,
     cascade,
+    parentBoxes,
     selectable,
     value,
   });
@@ -153,16 +152,14 @@ export function QueryCascader(
   });
 
   // 💪 Handlers
-  const { handlePress, handleValueChange } = createPressHandlers({
+  const { handleValueChange } = createPressHandlers({
     items,
     model,
-    onBranchName,
     onValueChange,
-    pressed: pressedName,
+    parentBoxes,
+    value,
   });
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    pressedName.current = false;
-
     if (mode === "tree") {
       closeParentOnLeft(event, { current, items, update });
     }
@@ -178,9 +175,7 @@ export function QueryCascader(
       ref={reference}
       className={className}
       data-testid="query-cascader"
-      onClickCapture={handlePress}
       onKeyDownCapture={handleKeyDown}
-      onMouseDownCapture={handlePress}
     >
       {multiple ? (
         <Cascader

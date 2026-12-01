@@ -115,6 +115,7 @@ export function FilterCascader(
         value={toFilterValue(fields, query)}
         branchBoxes
         multiple
+        parentBoxes
       />
     </div>
   );
