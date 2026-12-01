@@ -1,7 +1,6 @@
 import { CalendarEventChip } from "../../../../calendar-events/calendar-event-chip/calendar-event-chip";
 import { EventQueryMenu } from "../../../../calendar-events/event-query-menu/event-query-menu";
 
-import { findOnlyMember } from "./calendar-grid.utilities";
 import { isEdgeId } from "./components/calendar-edges/calendar-edges.utilities";
 import { CalendarGroupBlock } from "./components/calendar-group-block/calendar-group-block";
 
@@ -50,7 +49,7 @@ export function CalendarGridEvent(
     group,
     groupColors,
     grouping,
-    members,
+    members = [],
     record,
     timeZone = "UTC",
   } = properties;
@@ -58,23 +57,19 @@ export function CalendarGridEvent(
   // 🪝 Hooks
 
   // 🏗 Setup
-  // A block holding one event is that event, drawn with no wrapper.
-  const shown = findOnlyMember(group, members);
-  const event = shown ?? record;
-
   // 💪 Handlers
 
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
-  if (group !== undefined && shown === undefined) {
+  if (group !== undefined) {
     return (
       <CalendarGroupBlock
         expanded={expanded}
         group={group}
         groupColors={groupColors}
         grouping={grouping}
-        members={members ?? []}
+        members={members}
         timeZone={timeZone}
       />
     );
@@ -84,7 +79,7 @@ export function CalendarGridEvent(
   // A block's clipped side is squared off by the surface classes, which read this marker.
   return (
     <EventQueryMenu
-      event={event}
+      event={record}
       triggerClassName="block h-full w-full min-w-0"
     >
       <span
@@ -99,7 +94,7 @@ export function CalendarGridEvent(
         >
           <CalendarEventChip
             description={description}
-            event={event}
+            event={record}
           />
         </span>
       </span>

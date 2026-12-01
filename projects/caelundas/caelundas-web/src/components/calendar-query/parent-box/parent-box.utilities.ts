@@ -1,7 +1,7 @@
 import {
   BOX_CLASS_NAME,
   BOX_DISABLED_CLASS_NAME,
-  BOX_ON_CLASS_NAME,
+  BOX_FILLS,
 } from "./parent-box.constants";
 
 import type { KeyboardEvent } from "react";
@@ -29,7 +29,7 @@ export function toBoxChecked(
 }
 
 /**
- * The box's classes: its shape, its fill when it shows anything ticked, and its gray when it cannot be pressed.
+ * The box's classes: its shape, its fill: solid only when fully ticked, an outline and dash when partly, and its gray when it cannot be pressed.
  */
 export function toBoxClassName(
   state: "checked" | "empty" | "mixed",
@@ -38,7 +38,7 @@ export function toBoxClassName(
   return [
     BOX_CLASS_NAME,
     context.radio ? "rounded-full" : "rounded-[4px]",
-    state === "empty" ? "" : BOX_ON_CLASS_NAME,
+    BOX_FILLS[state],
     context.disabled ? BOX_DISABLED_CLASS_NAME : "cursor-pointer",
   ].join(" ");
 }

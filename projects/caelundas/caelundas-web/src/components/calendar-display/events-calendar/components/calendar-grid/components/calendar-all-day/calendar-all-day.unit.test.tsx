@@ -13,27 +13,20 @@ const DAY = new Date("2026-03-03T00:00:00Z");
 const SEGMENTS = [
   createRecord("a", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z"),
   createRecord("b", "2026-03-02T06:00:00Z", "2026-03-05T00:00:00Z", ["Sign"]),
-  createRecord("c", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z"),
-  createRecord("d", "2026-03-02T06:00:00Z", "2026-03-05T00:00:00Z", ["Sign"]),
-].map(
-  (record): EventCalendarSegment<CalendarEventRecord> =>
-    ({ day: DAY, occurrence: { event: { data: record } } }) as never,
-);
-
-const SINGLE = [
-  createRecord("solo", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z"),
 ].map(
   (record): EventCalendarSegment<CalendarEventRecord> =>
     ({ day: DAY, occurrence: { event: { data: record } } }) as never,
 );
 
 const NESTED = [
-  createRecord("n1", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z"),
-  createRecord("n2", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z"),
-  createRecord("n3", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z"),
-  createRecord("n4", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z"),
+  createRecord("n1", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z", [
+    "Aspect",
+  ]),
+  createRecord("n2", "2026-03-02T00:00:00Z", "2026-03-05T00:00:00Z", [
+    "Aspect",
+  ]),
 ].map((record, index): EventCalendarSegment<CalendarEventRecord> => {
-  const key = index < 2 ? "Fire" : "Earth";
+  const key = index === 0 ? "Fire" : "Earth";
 
   return {
     day: DAY,
@@ -112,12 +105,12 @@ describe(CalendarAllDay, () => {
   it("opens a group in place and closes it again", () => {
     renderAllDay("grouped");
 
-    const chip = screen.getByRole("button", { name: "Aspect, 2 events" });
+    const chip = screen.getByRole("button", { name: "Aspect, 1 events" });
 
     fireEvent.click(chip);
 
     expect(chip.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
 
     fireEvent.click(chip);
 
@@ -127,7 +120,7 @@ describe(CalendarAllDay, () => {
   it("opens every group as a card of its events when expanded, each closing from its header", () => {
     renderAllDay("expanded");
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(4);
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
 
     const [header] = screen.getAllByRole("button", { name: /events$/u });
 
@@ -137,29 +130,8 @@ describe(CalendarAllDay, () => {
       fireEvent.click(header);
     }
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
   });
-
-  it.each(["contracted", "grouped", "expanded"] as const)(
-    "shows a group of one event as that event alone in the %s state",
-    (mode) => {
-      render(
-        <CalendarAllDay
-          days={[DAY]}
-          groupColors={undefined}
-          grouping={[{ field: "tag:*", tags: ["a"] }]}
-          mode={mode}
-          onModeChange={() => {}}
-          segments={SINGLE}
-          timeZone="UTC"
-        />,
-      );
-
-      expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
-      expect(screen.queryByTestId("calendar-group-chip")).toBeNull();
-      expect(screen.queryByTestId("calendar-group-card")).toBeNull();
-    },
-  );
 
   it("is one slim row of counts when contracted", () => {
     renderAllDay("contracted");
@@ -221,7 +193,7 @@ describe(CalendarAllDay, () => {
   it("opens one level of a chip's group, as the Name state does, its subgroups closed", () => {
     renderNested("contracted");
     fireEvent.click(
-      screen.getAllByRole("button", { name: "Aspect, 4 events" })[0] as Element,
+      screen.getAllByRole("button", { name: "Aspect, 2 events" })[0] as Element,
     );
 
     expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
@@ -232,24 +204,24 @@ describe(CalendarAllDay, () => {
     const onModeChange = vi.fn<(mode: AllDayMode) => void>();
 
     renderAllDay("contracted", onModeChange);
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
     expect(onModeChange).not.toHaveBeenCalled();
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
     expect(
-      screen.getByRole("button", { name: "Sign, 2 events" }),
+      screen.getByRole("button", { name: "Sign, 1 events" }),
     ).toBeDefined();
     expect(
       screen
-        .getAllByRole("button", { name: "Aspect, 2 events" })[0]
+        .getAllByRole("button", { name: "Aspect, 1 events" })[0]
         ?.getAttribute("aria-expanded"),
     ).toBe("true");
   });
 
   it("closes an opened group from its header, back to a chip in the row", () => {
     renderAllDay("contracted");
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
     expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
   });
@@ -272,10 +244,10 @@ describe(CalendarAllDay, () => {
       expect(more.textContent).toBe("+2");
 
       fireEvent.click(more);
-      fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
+      fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
       expect(onModeChange).not.toHaveBeenCalled();
-      expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+      expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
     } finally {
       offset.mockRestore();
       client.mockRestore();

@@ -47,7 +47,7 @@ export function CalendarAllDayIcons(
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
 
   // 🏗 Setup
-  const { closed, opened, singles } = partitionGroups(groups, open);
+  const { closed, opened } = partitionGroups(groups, open);
   const fitting = useFittingCount(row, closed.length);
   const hidden = closed.slice(fitting);
   const openGroup = (id: string): void => {
@@ -127,17 +127,6 @@ export function CalendarAllDayIcons(
             </Popover>
           ) : null}
         </div>
-      ) : null}
-      {singles.length > 0 ? (
-        // A group of one event is that event, shown directly.
-        <CalendarOpenGroups
-          day={day}
-          groupColors={groupColors}
-          grouping={grouping}
-          groups={singles}
-          showTime={false}
-          timeZone={timeZone}
-        />
       ) : null}
       {opened.map((group) => (
         <CalendarOpenGroups

@@ -55,14 +55,13 @@ describe(CalendarMonth, () => {
   it("lists the events that run through the whole month once, in a band, and in no day", () => {
     renderMonth([
       createRecord("whole", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
-      createRecord("whole2", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
     ]);
 
     const band = screen.getByTestId("calendar-all-month-bar");
 
     expect(within(band).getByText("All month")).toBeDefined();
     expect(within(band).getByTestId("calendar-group-count").textContent).toBe(
-      "2",
+      "1",
     );
     expect(
       screen
@@ -77,27 +76,15 @@ describe(CalendarMonth, () => {
   it("opens a band group to its events", () => {
     renderMonth([
       createRecord("whole", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
-      createRecord("whole2", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
     ]);
 
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aspect, 1 events" }));
 
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
-  });
-
-  it("shows a band group of one event as that event alone, with no group chip", () => {
-    renderMonth([
-      createRecord("whole", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
-    ]);
-
-    const band = screen.getByTestId("calendar-all-month-bar");
-
-    expect(within(band).getAllByTestId("calendar-event-chip")).toHaveLength(1);
-    expect(within(band).queryByTestId("calendar-group-chip")).toBeNull();
   });
 
   it("has no band when no event runs through the whole month", () => {
@@ -131,7 +118,6 @@ describe(CalendarMonth, () => {
   it("puts the All month bar above the weekday header and a week's bar above its days", () => {
     renderMonth([
       createRecord("whole", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
-      createRecord("whole2", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
       createRecord("week", "2026-03-08T00:00:00Z", "2026-03-15T00:00:00Z"),
     ]);
 
@@ -157,11 +143,6 @@ describe(CalendarMonth, () => {
         anchor={MARCH}
         events={[
           createRecord("whole", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
-          createRecord(
-            "whole2",
-            "2026-02-01T00:00:00Z",
-            "2026-05-01T00:00:00Z",
-          ),
           createRecord("week", "2026-03-08T00:00:00Z", "2026-03-15T00:00:00Z"),
         ]}
         groupColors={undefined}

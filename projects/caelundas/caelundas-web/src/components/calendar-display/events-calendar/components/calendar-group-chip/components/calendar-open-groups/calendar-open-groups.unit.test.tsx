@@ -35,12 +35,7 @@ function nest(id: string, sub?: string): CalendarEventRecord {
   };
 }
 
-const EVENTS = [
-  nest("a", "Fire"),
-  nest("b", "Fire"),
-  nest("c", "Earth"),
-  nest("d", "Earth"),
-];
+const EVENTS = [nest("a", "Fire"), nest("b", "Fire"), nest("c", "Earth")];
 
 function renderGroups(
   events: readonly CalendarEventRecord[],
@@ -81,7 +76,7 @@ describe(CalendarOpenGroups, () => {
   it("starts every group open when asked, each still closing from its header", () => {
     renderGroups(EVENTS, PICKED, true);
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(4);
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
 
     const [header] = screen.getAllByRole("button");
 
@@ -107,7 +102,7 @@ describe(CalendarOpenGroups, () => {
     renderGroups(EVENTS, DEFAULT, true);
 
     expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(1);
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(4);
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
     expect(screen.queryByText("Other")).toBeNull();
   });
 
@@ -123,27 +118,10 @@ describe(CalendarOpenGroups, () => {
   });
 
   it("keeps an Other group beside a real one", () => {
-    renderGroups(
-      [nest("a", "Fire"), nest("b", "Fire"), nest("c"), nest("d")],
-      PICKED,
-      true,
-    );
+    renderGroups([nest("a", "Fire"), nest("b")], PICKED, true);
 
     expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(3);
     expect(screen.getByText("Other")).toBeDefined();
-  });
-
-  it("shows a group of one event as that event, with no card or count, nested or not", () => {
-    renderGroups(
-      [nest("a", "Fire"), nest("b", "Fire"), nest("c", "Earth")],
-      PICKED,
-      true,
-    );
-
-    // The Aspect card and its Fire card hold two events; Earth's one is shown directly.
-    expect(screen.getAllByTestId("calendar-group-card")).toHaveLength(2);
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
-    expect(screen.queryByText("Earth")).toBeNull();
   });
 
   describe(getSubGroups, () => {

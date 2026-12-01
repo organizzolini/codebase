@@ -36,15 +36,31 @@ const LUNAR: CascaderNode[] = [
 ];
 
 /**
+ * Focuses the search box and moves down a number of rows; returns the box.
+ */
+function focusRow(downs: number): HTMLElement {
+  const input = screen.getByPlaceholderText("Group by");
+
+  fireEvent.focus(input);
+
+  for (let press = 0; press < downs; press += 1) {
+    fireEvent.keyDown(input, { key: "ArrowDown" });
+  }
+
+  return input;
+}
+
+/**
  * Renders the tree with every parent boxed; Lunar is no pick of its own, Phase is.
  */
 function renderTree(
   value: string[],
   onValueChange: (value: string[]) => void = () => {},
+  defaultExpanded: string[] = ["lunar"],
 ): void {
   render(
     <QueryCascader
-      defaultExpanded={["lunar"]}
+      defaultExpanded={defaultExpanded}
       items={LUNAR}
       mode="tree"
       onValueChange={onValueChange}
@@ -257,6 +273,40 @@ describe(QueryCascader, () => {
       await waitFor(() => {
         expect(screen.getAllByRole("treeitem")).toHaveLength(2);
       });
+    });
+  });
+
+  describe("left arrow on nested parents", () => {
+    it("closes an open parent itself and keeps the one above open", async () => {
+      renderTree([], () => {}, ["lunar", "phase"]);
+      fireEvent.keyDown(focusRow(2), { key: "ArrowLeft" });
+
+      await waitFor(() => {
+        expect(screen.queryByText("New")).toBeNull();
+      });
+
+      expect(screen.queryByText("Phase")).not.toBeNull();
+      expect(screen.queryByText("Apogee")).not.toBeNull();
+    });
+
+    it("closes the parent above a closed parent", async () => {
+      renderTree([], () => {}, ["lunar"]);
+      fireEvent.keyDown(focusRow(2), { key: "ArrowLeft" });
+
+      await waitFor(() => {
+        expect(screen.queryByText("Apogee")).toBeNull();
+      });
+    });
+
+    it("closes the parent above a leaf", async () => {
+      renderTree([], () => {}, ["lunar", "phase"]);
+      fireEvent.keyDown(focusRow(3), { key: "ArrowLeft" });
+
+      await waitFor(() => {
+        expect(screen.queryByText("New")).toBeNull();
+      });
+
+      expect(screen.queryByText("Apogee")).not.toBeNull();
     });
   });
 

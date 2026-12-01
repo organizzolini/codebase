@@ -224,8 +224,19 @@ describe("query-cascader utilities", () => {
       });
     });
 
-    it("names the parent of an open branch too", () => {
+    it("names an open branch itself, without moving up", () => {
       expect(findLeftTarget(nested, open, 1)).toStrictEqual({
+        parent: "inner",
+        steps: 0,
+      });
+      expect(findLeftTarget(nested, open, 0)).toStrictEqual({
+        parent: "outer",
+        steps: 0,
+      });
+    });
+
+    it("names the parent of a closed branch", () => {
+      expect(findLeftTarget(nested, ["outer"], 1)).toStrictEqual({
         parent: "outer",
         steps: 1,
       });
@@ -238,9 +249,9 @@ describe("query-cascader utilities", () => {
       });
     });
 
-    it("names none for a top-level row or an unknown position", () => {
-      expect(findLeftTarget(nested, open, 0)).toBeUndefined();
+    it("names none for a closed top-level row or an unknown position", () => {
       expect(findLeftTarget(nested, open, 4)).toBeUndefined();
+      expect(findLeftTarget(nested, [], 0)).toBeUndefined();
       expect(findLeftTarget(nested, open, -1)).toBeUndefined();
     });
   });

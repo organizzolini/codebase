@@ -8,16 +8,6 @@ import type { CalendarEvent } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
- * The event a group block holds when it holds only one, which is drawn as itself, with no block around it.
- */
-export function findOnlyMember(
-  group: unknown,
-  members: readonly CalendarEventRecord[] | undefined,
-): CalendarEventRecord | undefined {
-  return group !== undefined && members?.length === 1 ? members[0] : undefined;
-}
-
-/**
  * The events the event calendar draws: none for the month, and for a block its long event.
  */
 export function toCalendarEvents(

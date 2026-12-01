@@ -12,9 +12,15 @@ import { renderCalendarRoute } from "../../../../testing/render-route";
 vi.setConfig({ testTimeout: 30_000 });
 
 /**
- * The pills of a list of open events whose text holds a name.
+ * The pills of a list of open events whose text holds a name, opening every closed group chip first.
  */
 async function findPills(name: string): Promise<HTMLElement[]> {
+  for (const chip of await screen.findAllByTestId("calendar-group-chip")) {
+    if (chip.getAttribute("aria-expanded") === "false") {
+      fireEvent.click(chip);
+    }
+  }
+
   const lists = await screen.findAllByTestId("calendar-group-list");
 
   return lists
@@ -63,8 +69,9 @@ describe("the event menu on every surface", () => {
     expect(screen.getByText("Filter by")).toBeDefined();
   });
 
-  it.each(["c", "", "e"])(
-    "opens from the pill of a single event in the all-day row (state %j)",
+  // The contracted row shows counts only, so it has no pill to open.
+  it.each(["", "e"])(
+    "opens from the pill of an event in the all-day row (state %j)",
     async (state) => {
       await renderCalendarRoute(`/?view=week&date=2026-03-04&ad=${state}`);
 

@@ -96,7 +96,7 @@ export function parseAllDayMode(value: unknown): AllDayMode | undefined {
 }
 
 /**
- * A day's groups as chips in the slim row, as cards opened from it, and as the events of groups holding only one, which are shown as themselves.
+ * A day's groups as chips in the slim row, and as cards opened from it.
  */
 export function partitionGroups(
   groups: readonly CalendarEventGroup[],
@@ -104,22 +104,16 @@ export function partitionGroups(
 ): {
   closed: CalendarEventGroup[];
   opened: CalendarEventGroup[];
-  singles: CalendarEventGroup[];
 } {
   const closed: CalendarEventGroup[] = [];
   const opened: CalendarEventGroup[] = [];
-  const singles: CalendarEventGroup[] = [];
 
   // A loop rather than filter callbacks keeps the call stack shallow.
   for (const group of groups) {
-    if (group.events.length === 1) {
-      singles.push(group);
-    } else {
-      (open.has(group.id) ? opened : closed).push(group);
-    }
+    (open.has(group.id) ? opened : closed).push(group);
   }
 
-  return { closed, opened, singles };
+  return { closed, opened };
 }
 
 /**

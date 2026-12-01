@@ -5,7 +5,7 @@ import type { KeyboardEvent } from "react";
 // 🔏 Private Functions
 
 /**
- * Left on any row of a tree closes the row's parent and moves to it, whether or not the row itself opens; a top-level row is left to the list. Handled in the capture phase, so the list's own handler does not also run.
+ * Left on an open row of a tree closes that row; on any other row it closes the row's parent and moves to it; a closed top-level row is left to the list. Handled in the capture phase, so the list's own handler does not also run.
  */
 export function closeParentOnLeft(
   event: KeyboardEvent<HTMLDivElement>,
@@ -173,37 +173,27 @@ export function findFullBranches(
 }
 
 /**
- * What Left does on the row at a position of the tree as drawn: the parent to close, and how many rows up its row is; none for a top-level row.
+ * What Left does on the row at a position of the tree as drawn: the row itself to close when it is open, else its parent and how many rows up that is; none for a closed top-level row.
  */
 export function findLeftTarget(
   items: readonly CascaderNode[],
   expanded: readonly string[],
   position: number,
 ): undefined | { parent: string; steps: number } {
-  const rows: { parent: string | undefined; value: string }[] = [];
-  const pending: { node: CascaderNode; parent: string | undefined }[] = [
-    ...items,
-  ]
-    .toReversed()
-    .map((node) => ({ node, parent: undefined }));
+  const rows = listDrawnRows(items, expanded);
+  const focused = rows[position];
 
-  for (let entry = pending.pop(); entry !== undefined; entry = pending.pop()) {
-    rows.push({ parent: entry.parent, value: entry.node.value });
-
-    if (expanded.includes(entry.node.value)) {
-      for (const child of (entry.node.children ?? []).toReversed()) {
-        pending.push({ node: child, parent: entry.node.value });
-      }
-    }
+  if (focused?.branch === true && expanded.includes(focused.value)) {
+    return { parent: focused.value, steps: 0 };
   }
 
-  const parent = rows[position]?.parent;
+  const parent = focused?.parent;
 
   return parent === undefined
     ? undefined
     : {
         parent,
-        steps: position - rows.findIndex((row) => row.value === parent),
+        steps: position - rows.findIndex((entry) => entry.value === parent),
       };
 }
 
@@ -429,6 +419,38 @@ function listBranchTargets(
   }
 
   return branches;
+}
+
+/**
+ * The rows of the tree as drawn, each with its parent and whether it holds rows beneath it; only the rows of open branches are drawn.
+ */
+function listDrawnRows(
+  items: readonly CascaderNode[],
+  expanded: readonly string[],
+): { branch: boolean; parent: string | undefined; value: string }[] {
+  const rows: { branch: boolean; parent: string | undefined; value: string }[] =
+    [];
+  const pending: { node: CascaderNode; parent: string | undefined }[] = [
+    ...items,
+  ]
+    .toReversed()
+    .map((node) => ({ node, parent: undefined }));
+
+  for (let entry = pending.pop(); entry !== undefined; entry = pending.pop()) {
+    rows.push({
+      branch: (entry.node.children ?? []).length > 0,
+      parent: entry.parent,
+      value: entry.node.value,
+    });
+
+    if (expanded.includes(entry.node.value)) {
+      for (const child of (entry.node.children ?? []).toReversed()) {
+        pending.push({ node: child, parent: entry.node.value });
+      }
+    }
+  }
+
+  return rows;
 }
 
 /**

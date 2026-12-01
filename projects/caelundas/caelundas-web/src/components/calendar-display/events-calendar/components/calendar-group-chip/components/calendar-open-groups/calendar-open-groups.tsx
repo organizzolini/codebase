@@ -120,52 +120,40 @@ export function CalendarOpenGroups(
       className={`@container flex min-w-0 flex-wrap gap-1 ${className ?? ""}`}
       data-testid="calendar-open-groups"
     >
-      {cards.map(({ group, isOpen, nested }) =>
-        group.events.length === 1 ? (
-          // A group of one event is that event, with no card or count around it.
-          <CalendarGroupList
-            key={group.id}
-            className="mt-0 max-w-full"
-            events={group.events}
-            showRange={showRange}
-            showTime={showTime}
-            timeZone={timeZone}
-          />
-        ) : (
-          <CalendarGroupCard
-            key={group.id}
-            group={group}
-            isOpen={isOpen}
-            nested={level > 0}
-            onToggle={() => {
-              setToggled((previous) => toggleOpen(previous, group.id));
-              onGroupToggle?.(group.id);
-            }}
-          >
-            {nested.groups.length > 0 ? (
-              <CalendarOpenGroups
-                allOpen={allOpen}
-                day={day}
-                groupColors={groupColors}
-                grouping={grouping}
-                groups={nested.groups}
-                level={nested.level}
-                showRange={showRange}
-                showTime={showTime}
-                timeZone={timeZone}
-              />
-            ) : (
-              <CalendarGroupList
-                className="mt-0"
-                events={group.events}
-                showRange={showRange}
-                showTime={showTime}
-                timeZone={timeZone}
-              />
-            )}
-          </CalendarGroupCard>
-        ),
-      )}
+      {cards.map(({ group, isOpen, nested }) => (
+        <CalendarGroupCard
+          key={group.id}
+          group={group}
+          isOpen={isOpen}
+          nested={level > 0}
+          onToggle={() => {
+            setToggled((previous) => toggleOpen(previous, group.id));
+            onGroupToggle?.(group.id);
+          }}
+        >
+          {nested.groups.length > 0 ? (
+            <CalendarOpenGroups
+              allOpen={allOpen}
+              day={day}
+              groupColors={groupColors}
+              grouping={grouping}
+              groups={nested.groups}
+              level={nested.level}
+              showRange={showRange}
+              showTime={showTime}
+              timeZone={timeZone}
+            />
+          ) : (
+            <CalendarGroupList
+              className="mt-0"
+              events={group.events}
+              showRange={showRange}
+              showTime={showTime}
+              timeZone={timeZone}
+            />
+          )}
+        </CalendarGroupCard>
+      ))}
     </div>
   );
 }

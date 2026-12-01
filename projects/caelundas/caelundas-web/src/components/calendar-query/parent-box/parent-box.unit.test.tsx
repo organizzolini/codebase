@@ -101,4 +101,63 @@ describe(ParentBox, () => {
 
     expect(onToggle).not.toHaveBeenCalled();
   });
+
+  it("fills only a fully ticked box, and never changes a fill under the pointer", () => {
+    const { rerender } = render(
+      <ParentBox
+        name="Lunar"
+        onToggle={() => {}}
+        state="checked"
+      />,
+    );
+
+    const checked = screen.getByRole("checkbox").className.split(" ");
+
+    expect(checked).toContain("bg-primary");
+    expect(checked).toContain("hover:bg-primary");
+
+    rerender(
+      <ParentBox
+        name="Lunar"
+        onToggle={() => {}}
+        state="mixed"
+      />,
+    );
+
+    const mixed = screen.getByRole("checkbox").className.split(" ");
+
+    expect(mixed).toContain("bg-transparent");
+    expect(mixed).toContain("hover:bg-transparent");
+    expect(mixed).toContain("text-primary");
+    expect(mixed).not.toContain("bg-primary");
+
+    rerender(
+      <ParentBox
+        name="Lunar"
+        onToggle={() => {}}
+        state="empty"
+      />,
+    );
+
+    expect(screen.getByRole("checkbox").className).toContain(
+      "hover:bg-transparent",
+    );
+  });
+
+  it("keeps a disabled partly ticked box outlined and unfilled", () => {
+    render(
+      <ParentBox
+        name="Lunar"
+        onToggle={() => {}}
+        state="mixed"
+        disabled
+      />,
+    );
+
+    const { className } = screen.getByRole("checkbox");
+
+    expect(className).toContain("hover:bg-transparent");
+    expect(className).toContain("cursor-default");
+    expect(className).not.toContain("cursor-pointer");
+  });
 });

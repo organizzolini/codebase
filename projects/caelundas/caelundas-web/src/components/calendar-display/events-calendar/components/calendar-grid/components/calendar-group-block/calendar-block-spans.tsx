@@ -86,50 +86,35 @@ export function CalendarBlockSpans(
       className="relative h-full w-full min-w-0"
       data-testid="calendar-block-spans"
     >
-      {groupLayout.placed.map((placed, index) => {
-        const [only] = placed.item.group.events;
-
-        // A group of one event is that event, with no card around it.
-        return only !== undefined && placed.item.group.events.length === 1 ? (
-          <CalendarBlockEvent
-            key={placed.item.group.id}
-            event={only}
-            style={getSpanStyle(placed, groupLayout.minutes)}
-            timeZone={timeZone}
+      {groupLayout.placed.map((placed, index) => (
+        <div
+          key={placed.item.group.id}
+          className="absolute flex min-w-0 flex-col overflow-hidden rounded-md border"
+          data-testid="calendar-block-group"
+          style={{
+            ...getSpanStyle(placed, groupLayout.minutes),
+            ...getNameTint(placed.item.group.color ?? null, NAME_TINT_PERCENT),
+            ...getEventOutline(),
+          }}
+        >
+          <CalendarGroupChip
+            className="h-6! shrink-0"
+            count={placed.item.group.events.length}
+            group={placed.item.group}
+            bare
           />
-        ) : (
-          <div
-            key={placed.item.group.id}
-            className="absolute flex min-w-0 flex-col overflow-hidden rounded-md border"
-            data-testid="calendar-block-group"
-            style={{
-              ...getSpanStyle(placed, groupLayout.minutes),
-              ...getNameTint(
-                placed.item.group.color ?? null,
-                NAME_TINT_PERCENT,
-              ),
-              ...getEventOutline(),
-            }}
-          >
-            <CalendarGroupChip
-              className="h-6! shrink-0"
-              count={placed.item.group.events.length}
-              group={placed.item.group}
-              bare
+          <div className="relative min-h-0 flex-1">
+            <CalendarBlockSpans
+              groupColors={groupColors}
+              grouping={grouping}
+              groups={cards[index]?.nested ?? []}
+              level={cards[index]?.level ?? level}
+              members={placed.item.group.events}
+              timeZone={timeZone}
             />
-            <div className="relative min-h-0 flex-1">
-              <CalendarBlockSpans
-                groupColors={groupColors}
-                grouping={grouping}
-                groups={cards[index]?.nested ?? []}
-                level={cards[index]?.level ?? level}
-                members={placed.item.group.events}
-                timeZone={timeZone}
-              />
-            </div>
           </div>
-        );
-      })}
+        </div>
+      ))}
       {eventLayout.placed.map((placed) => (
         <CalendarBlockEvent
           key={placed.item.id}
