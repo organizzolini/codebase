@@ -933,6 +933,9 @@
   },
   "task.reconnection": true,
   "terminal.integrated.cursorStyle": "line",
+  "terminal.integrated.env.linux": {
+    "KUBECONFIG": "${workspaceFolder}/.kube/config"
+  },
   "terminal.integrated.env.osx": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
     "KUBECONFIG": "${workspaceFolder}/.kube/config",
