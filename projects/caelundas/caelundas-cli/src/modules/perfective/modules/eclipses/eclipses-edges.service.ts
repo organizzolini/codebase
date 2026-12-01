@@ -42,6 +42,8 @@ export class EclipsesEdgesService implements EdgeEventsFinder {
 
   // 🔑 Public Fields
 
+  readonly family = "eclipses" as const;
+
   // 🔏 Private Methods
 
   /** Detects every eclipse event over a run of minutes, in order. */

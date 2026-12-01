@@ -41,6 +41,8 @@ export class AnnualSolarCycleEdgesService implements EdgeEventsFinder {
 
   // 🔑 Public Fields
 
+  readonly family = "solarCycle" as const;
+
   // 🔏 Private Methods
 
   /** Detects the apsis at a minute, from the Sun's radial speed around it. */
