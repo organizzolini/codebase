@@ -52,6 +52,8 @@ export class PhasesEdgesService implements EdgeEventsFinder {
 
   // 🔑 Public Fields
 
+  readonly family = "phases" as const;
+
   // 🔏 Private Methods
 
   /**

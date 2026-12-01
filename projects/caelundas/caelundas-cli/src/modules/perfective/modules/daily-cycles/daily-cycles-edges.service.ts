@@ -40,6 +40,8 @@ export class DailyCyclesEdgesService implements EdgeEventsFinder {
 
   // 🔑 Public Fields
 
+  readonly family = "dailyCycles" as const;
+
   // 🔏 Private Methods
 
   /** The Moon's horizon positions at the observer, a minute either side. */
