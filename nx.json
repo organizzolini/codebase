@@ -1276,6 +1276,15 @@
         }
       }
     ],
+    "sync": {
+      "cache": false,
+      "description": "Sync a database project's tables from a source database to a target one, each the local database or the project's production or staging database in the cluster, over a kubectl port-forward that closes afterwards. A project opts in with `\"sync\": { \"options\": { \"env\": { \"POSTGRESQL_SYNC_PROJECT\": \"caelundas\" } } }`, naming the project whose `<PROJECT>_POSTGRES_*` variables describe its local database; the target fails with a message when it is unset. Pass `--source` and `--target` after `--`, and optionally `--mode merge|replace`, `--table`, and `--dry-run`; the persistence README lists them. Never cached: it reads and changes live databases.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "test -n \"$POSTGRESQL_SYNC_PROJECT\" || { echo 'sync: set options.env.POSTGRESQL_SYNC_PROJECT to the project name, for example caelundas' >&2; exit 1; } && SWC_NODE_PROJECT=projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register projects/common/persistence/src/persistence.main.ts postgresql-sync --project \"$POSTGRESQL_SYNC_PROJECT\" {args}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "test-code": {
       "cache": false,
       "configurations": {
