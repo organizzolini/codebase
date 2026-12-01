@@ -34,11 +34,9 @@ infrastructure/
 └── terraform/
     └── organizzolini/       # The one root, one state (organizzolini.tfstate)
         ├── main.tf          # Backend, providers, and the kubeconfig the cluster providers read
-        ├── cluster.tf       # LKE cluster and its readiness wait
+        ├── cluster.tf       # LKE cluster, its readiness wait, the platform namespace, and its secrets
         ├── cloudflare.tf    # Zone import and tunnel
         ├── argocd.tf        # Argo CD core and the root Application
-        ├── namespaces.tf    # The platform namespace
-        ├── secrets.tf       # Platform secrets
         ├── caelundas.tf     # The caelundas-api and caelundas-db module calls
         ├── github.tf        # Repository settings, ruleset, Actions variables and secrets, KUBECONFIG
         ├── linode.tf        # Object Storage buckets: the state, the shared Nx cache, and (through the persistence module) Postgres backups
@@ -292,9 +290,8 @@ kubectl logs -n caelundas -l job-name=<release-name> --prefix --tail=50
 - [helm/kubernetes-job/templates/job.yaml](helm/kubernetes-job/templates/job.yaml): Job template
 - [helm/kubernetes-job/templates/\_helpers.tpl](helm/kubernetes-job/templates/_helpers.tpl): Helpers
 - [terraform/organizzolini/main.tf](terraform/organizzolini/main.tf): Backend, providers, and the provider wiring from the cluster's kubeconfig
-- [terraform/organizzolini/cluster.tf](terraform/organizzolini/cluster.tf): LKE cluster and its readiness wait
+- [terraform/organizzolini/cluster.tf](terraform/organizzolini/cluster.tf): LKE cluster, its readiness wait, the platform namespace, and its secrets (`postgres-backups` from the persistence module, `cloudflared-token`)
 - [terraform/organizzolini/cloudflare.tf](terraform/organizzolini/cloudflare.tf): Zone import, tunnel, routing, and DNS record
 - [terraform/organizzolini/argocd.tf](terraform/organizzolini/argocd.tf): Argo CD core and the root Application
-- [terraform/organizzolini/secrets.tf](terraform/organizzolini/secrets.tf): Platform secrets, with `postgres-backups` from the persistence module
 - [terraform/organizzolini/caelundas.tf](terraform/organizzolini/caelundas.tf): The caelundas-api namespace and caelundas-db database module calls
 - [terraform/organizzolini/github.tf](terraform/organizzolini/github.tf), [linode.tf](terraform/organizzolini/linode.tf), [openrouter.tf](terraform/organizzolini/openrouter.tf): Repository settings and Actions secrets, Object Storage, and OpenRouter
