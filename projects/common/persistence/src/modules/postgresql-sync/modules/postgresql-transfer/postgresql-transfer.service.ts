@@ -72,7 +72,9 @@ export class PostgresqlTransferService {
     labels: PostgresqlTransferLabels,
     results: readonly PostgresMergeResult[],
   ): void {
-    for (const result of results) this.logger.log(mergedTableMessage(result));
+    for (const result of results) {
+      this.logger.log(mergedTableMessage(result, plan.dryRun));
+    }
     this.logger.log(transferDoneMessage(plan.dryRun, labels.target));
   }
 
