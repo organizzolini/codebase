@@ -143,7 +143,7 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
   tracks Node 26 by minor; Dependabot has no `docker` entry for these
   Dockerfiles, so a digest would freeze security fixes.
 - **No BuildKit provenance or SBOM.** Each Compose build sets
-  `provenance: false`, so a tag is one manifest and one GHCR version, not three,
+  `provenance: false`, and the push runs with `BUILDX_NO_DEFAULT_ATTESTATIONS=1`, so a tag is one manifest and one GHCR version, not three,
   and the flags fail on the classic image store. The release attests each pushed
   image with `actions/attest` instead: signed provenance tied to the workflow,
   kept in GitHub's attestation store, checked with `gh attestation verify`.
