@@ -35,7 +35,7 @@ describe(PushImagesCommand, () => {
   const moduleOptions = { mocks: [PushImagesService] };
   const originalExitCode = process.exitCode;
 
-  /** Runs the command over a registry that holds every image, or none, and a runner whose pushes exit with `pushStatus`. */
+  /** Runs the command over a full or empty registry, pushes exiting `pushStatus`. */
   const runCommand = async (
     pushStatus = 0,
     registryHolds = true,

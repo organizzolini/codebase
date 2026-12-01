@@ -3,7 +3,7 @@
 /** What a release version looks like. */
 export const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[\w.\-]+)?$/v;
 
-/** Where the digests of the images a run pushed are written, under `RUNNER_TEMP`, for the attestation step. */
+/** The pushed images' digests, written under `RUNNER_TEMP` for attestation. */
 export const IMAGE_SUBJECTS_FILE = "image-attestation-subjects.txt";
 
 /** The step output that tells the attestation step an image was pushed. */

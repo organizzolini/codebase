@@ -80,7 +80,7 @@ describe(PushImagesService, () => {
     withoutDigest?: boolean;
   }
 
-  /** Builds the service over a registry that holds `held`, and a runner that pushes as `pushes` says. */
+  /** Builds the service over a registry holding `held`, pushes as `pushes` says. */
   const buildService = async ({
     dryRun,
     held = Object.values(REFERENCES),

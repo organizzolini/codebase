@@ -25,11 +25,10 @@ import type { Environment } from "../../deployment.types";
 import type { ImageValues } from "./push-images.types";
 
 /**
- * Pushes each image whose version the registry lacks, records the digest of
- * each for the attestation step, then writes each project's own version, read
- * from its `package.json`, as the image tag of its Helm values file, for every
- * values file that names one of this repository's images. Nothing is tagged
- * unless every push succeeded.
+ * Pushes each image whose version the registry lacks and records its digest for
+ * the attestation step, then writes each project's own version, read from its
+ * `package.json`, as the image tag in its Helm values. Nothing is tagged unless
+ * every push succeeded.
  */
 @Injectable()
 export class PushImagesService {
