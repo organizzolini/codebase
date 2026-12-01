@@ -38,13 +38,6 @@
     "deprecate-code": {},
     "eslint": {},
     "format-code": {},
-    "guard-code": {},
-    "knip": {},
-    "lint-code": {},
-    "markdown-lint": {},
-    "oxfmt": {},
-    "oxlint": {},
-    "prettier": {},
     "graphql-schema": {
       "configurations": {
         "check": {
@@ -62,6 +55,13 @@
       },
       "outputs": ["{projectRoot}/src/schema.gql"]
     },
+    "guard-code": {},
+    "knip": {},
+    "lint-code": {},
+    "markdown-lint": {},
+    "oxfmt": {},
+    "oxlint": {},
+    "prettier": {},
     "spell-check": {},
     "start": {
       "continuous": true,
