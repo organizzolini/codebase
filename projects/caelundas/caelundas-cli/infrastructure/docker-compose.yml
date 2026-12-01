@@ -18,7 +18,7 @@ services:
       secrets: [ca-bundle]
       args:
         PROJECT: caelundas-cli
-        PROJECT_DIRECTORY: projects/caelundas/caelundas-cli
+        DIRECTORY: projects/caelundas/caelundas-cli
         ENTRY: caelundas-cli.main.js
         REBUILT_PACKAGES: sweph
         # The Swiss Ephemeris files are fetched at build time, so a run never downloads them.

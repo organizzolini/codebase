@@ -18,7 +18,7 @@ services:
       secrets: [ca-bundle]
       args:
         PROJECT: caelundas-web
-        PROJECT_DIRECTORY: projects/caelundas/caelundas-web
+        DIRECTORY: projects/caelundas/caelundas-web
         BUILD_COMMAND: pnpm exec vite build --config configuration/vite.config.mts
         OUTPUT_PATH: dist/client
         # Vite reads VITE_ variables when it builds, so the API address is baked into the JavaScript.

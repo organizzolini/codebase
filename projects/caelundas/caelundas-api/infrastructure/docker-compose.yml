@@ -18,5 +18,5 @@ services:
       secrets: [ca-bundle]
       args:
         PROJECT: caelundas-api
-        PROJECT_DIRECTORY: projects/caelundas/caelundas-api
+        DIRECTORY: projects/caelundas/caelundas-api
         ENTRY: caelundas-api.js

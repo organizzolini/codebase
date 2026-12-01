@@ -32,6 +32,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
       driver: ApolloDriver,
       playground: false,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
+      sortSchema: true,
     }),
     CaelundasDatabaseModule,
     CorsModule,
