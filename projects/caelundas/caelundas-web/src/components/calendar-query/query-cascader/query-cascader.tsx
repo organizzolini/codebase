@@ -9,6 +9,7 @@ import {
   createPressHandlers,
   toPickModel,
   toRowItems,
+  toRowLabel,
   toSharedProperties,
 } from "./query-cascader-press.utilities";
 import {
@@ -189,6 +190,7 @@ export function QueryCascader(
           items={rows}
           mode={mode}
           onValueChange={handleValueChange}
+          renderLabel={toRowLabel(model)}
           selectable={model.selectable}
           value={model.shown}
           multiple

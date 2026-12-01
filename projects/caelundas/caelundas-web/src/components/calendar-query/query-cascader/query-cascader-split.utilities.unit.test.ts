@@ -66,7 +66,7 @@ describe("a branch's split button", () => {
 
   describe(createTagPickModel, () => {
     const model = (value: string[]): ReturnType<typeof createTagPickModel> =>
-      createTagPickModel(TREE, { canPick, value });
+      createTagPickModel({ canPick, value });
 
     it("shows only the picks, a branch ticked just when it is picked itself", () => {
       expect(model(["jupiter", "neptune"]).shown).toStrictEqual([
@@ -80,8 +80,16 @@ describe("a branch's split button", () => {
       expect(model([]).settle(["planet"])).toStrictEqual(["planet"]);
     });
 
-    it("offers a box to every branch and leaf", () => {
+    it("offers a box to a row that can be picked, branch or leaf", () => {
       expect(model([]).isOffered(PLANET)).toBe(true);
+    });
+
+    it("offers none to a branch that cannot be picked", () => {
+      const only = (node: CascaderNode): boolean => node.value !== "planet";
+
+      expect(
+        createTagPickModel({ canPick: only, value: [] }).isOffered(PLANET),
+      ).toBe(false);
     });
   });
 });

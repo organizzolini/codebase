@@ -13,6 +13,7 @@ import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
 import { TableGroupsContext } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryCascader } from "../query-cascader/query-cascader";
+import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
 
 import { isPickedRow } from "./calendar-group-strip-items.utilities";
 import { createGroupHandlers } from "./calendar-group-strip-replace.utilities";
@@ -147,7 +148,7 @@ export function CalendarGroupStrip(
           <PopoverContent
             align="start"
             aria-label="Group by"
-            className="w-80 max-w-[90vw] p-0"
+            className={FACET_POPOVER_CLASS_NAME}
           >
             <QueryCascader
               cascade={false}

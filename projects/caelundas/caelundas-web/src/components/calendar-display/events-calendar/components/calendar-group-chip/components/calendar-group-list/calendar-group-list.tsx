@@ -1,4 +1,5 @@
 import { CalendarEventChip } from "../../../../../../calendar-events/calendar-event-chip/calendar-event-chip";
+import { EventQueryMenu } from "../../../../../../calendar-events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 import {
@@ -66,25 +67,31 @@ export function CalendarGroupList(
       {events.map((event) => (
         <li
           key={event.id}
-          className={`bg-background relative flex max-w-full min-h-6 min-w-0 items-center gap-x-1.5 rounded-md border px-1.5 text-xs ${showRange ? "flex-wrap" : ""}`}
+          className="bg-background relative max-w-full min-w-0 rounded-md border text-xs"
           style={{
             ...getNameTint(event.color, NAME_TINT_PERCENT),
             ...getEventOutline(),
           }}
         >
-          {showTime ? (
-            <span
-              className={`text-muted-foreground shrink-0 tabular-nums whitespace-nowrap ${showRange ? "" : "w-16"}`}
-            >
-              {showRange
-                ? formatEventRange(event, timeZone)
-                : formatEventTime(event.start, timeZone)}
-            </span>
-          ) : null}
-          <CalendarEventChip
-            description={describeEvent(event)}
+          {/* The menu's box fills the pill, padding included, so a right click anywhere on it opens the menu. */}
+          <EventQueryMenu
             event={event}
-          />
+            triggerClassName={`flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5 ${showRange ? "flex-wrap" : ""}`}
+          >
+            {showTime ? (
+              <span
+                className={`text-muted-foreground shrink-0 tabular-nums whitespace-nowrap ${showRange ? "" : "w-16"}`}
+              >
+                {showRange
+                  ? formatEventRange(event, timeZone)
+                  : formatEventTime(event.start, timeZone)}
+              </span>
+            ) : null}
+            <CalendarEventChip
+              description={describeEvent(event)}
+              event={event}
+            />
+          </EventQueryMenu>
         </li>
       ))}
     </ul>

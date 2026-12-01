@@ -77,18 +77,33 @@ describe("event grouping", () => {
     );
     const api = readServedApi();
 
-    fireEvent.click(within(await openGroupBy()).getByText("Element"));
+    // A root has no box of its own: its split button picks the tags beneath it.
+    fireEvent.click(
+      within(await openGroupBy()).getByRole("button", {
+        name: /^Select everything beneath Element/u,
+      }),
+    );
 
+    // The tags picked also own a filter rule, which reads the events once more.
     await waitFor(() => {
-      expect(api.requests.events.at(-1)?.grouping?.levels).toHaveLength(2);
+      expect(
+        api.requests.events.some(
+          (request) => request.grouping?.levels?.length === 2,
+        ),
+      ).toBe(true);
     });
 
-    expect(api.requests.events.at(-1)?.grouping?.levels?.[1]).toMatchObject({
+    const grouped = api.requests.events.find(
+      (request) => request.grouping?.levels?.length === 2,
+    );
+
+    expect(grouped?.grouping?.levels?.[1]).toMatchObject({
       field: "tag:tag-element",
+      tags: ["tag-fire"],
     });
 
     await waitFor(async () => {
-      await expect(readGrouping()).resolves.toBe("GroupAspectElement");
+      await expect(readGrouping()).resolves.toContain("Fire");
     }, BUILDER_WAIT);
   });
 

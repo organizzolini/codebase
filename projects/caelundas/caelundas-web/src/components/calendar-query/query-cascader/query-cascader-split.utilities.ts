@@ -1,4 +1,4 @@
-import { createElement, Fragment } from "react";
+import { createElement } from "react";
 
 import { BranchSplitButton } from "../branch-split-button/branch-split-button";
 
@@ -10,18 +10,15 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
- * How a list of several picks reads and settles them when a branch's box is the branch's own tag: every row offers a box, a press ticks or clears only that row, and a branch shows partly ticked from the picks beneath it, never ticked by them.
+ * How a list of several picks reads and settles them when a branch's box is the branch's own tag: only a row that can be picked offers a box, a press ticks or clears only that row, and a branch shows partly ticked from the picks beneath it, never ticked by them. A branch that cannot be picked has no box and only opens.
  */
 export function createTagPickModel(
-  items: readonly CascaderNode[],
   context: Readonly<{
     canPick: (node: CascaderNode) => boolean;
     value: readonly string[];
   }>,
 ): PickModel {
-  const branches = listBranchLeaves(items, context.canPick);
-  const isOffered = (node: CascaderNode): boolean =>
-    branches.has(node.value) || context.canPick(node);
+  const isOffered = context.canPick;
 
   return {
     isOffered,
@@ -110,9 +107,10 @@ export function toSplitItems(
       ...(leaves.length === 0 || node.disabled === true
         ? {}
         : {
+            // The button, then the icon, with a gap so nothing touches the box before them.
             icon: createElement(
-              Fragment,
-              null,
+              "span",
+              { className: "ms-1 flex items-center gap-2" },
               createElement(BranchSplitButton, {
                 active: isSplitFull(leaves, context.value),
                 name: node.label,

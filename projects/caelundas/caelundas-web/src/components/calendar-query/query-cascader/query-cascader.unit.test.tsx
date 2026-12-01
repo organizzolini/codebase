@@ -18,6 +18,41 @@ const ITEMS: CascaderNode[] = [
 ];
 
 describe(QueryCascader, () => {
+  it("grays a row that cannot be ticked, with no box, and keeps a branch of ticks split", () => {
+    render(
+      <QueryCascader
+        defaultExpanded={["name"]}
+        items={ITEMS}
+        onValueChange={() => {}}
+        placeholder="Sort by"
+        selectable={(node) => node.value !== "name"}
+        value={[]}
+        branchBoxes
+        branchSplit
+        multiple
+      />,
+    );
+
+    const [name] = screen.getAllByRole("treeitem");
+
+    expect(
+      name
+        ?.querySelector("[data-slot=unselectable-label]")
+        ?.getAttribute("aria-disabled"),
+    ).toBe("true");
+    expect(
+      name?.querySelector("[data-slot=cascader-item-checkbox]"),
+    ).toBeNull();
+    expect(
+      name?.querySelector("[data-slot=branch-split-button]"),
+    ).not.toBeNull();
+    expect(
+      screen
+        .getAllByRole("treeitem")[1]
+        ?.querySelector("[data-slot=cascader-item-checkbox]"),
+    ).not.toBeNull();
+  });
+
   it("applies its class name", () => {
     render(
       <QueryCascader

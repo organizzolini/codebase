@@ -20,6 +20,10 @@ export interface EventQueryMenuProperties {
   children?: ReactNode;
   className?: string;
   event: CalendarEventRecord;
+  /**
+   * The box a right click lands on; it must fill the event's whole surface, as a click outside it opens no menu.
+   */
+  triggerClassName?: string;
 }
 
 // 🧩 Component
@@ -30,7 +34,12 @@ export interface EventQueryMenuProperties {
 export function EventQueryMenu(
   properties: Readonly<EventQueryMenuProperties>,
 ): ReactNode {
-  const { children, className = "contents", event } = properties;
+  const {
+    children,
+    className = "contents",
+    event,
+    triggerClassName = "contents",
+  } = properties;
 
   // 🪝 Hooks
   const query = useContext(EventQueryContext);
@@ -57,7 +66,7 @@ export function EventQueryMenu(
           <ContextMenuTrigger
             render={
               <div
-                className="contents"
+                className={triggerClassName}
                 data-testid="event-query-trigger"
               />
             }

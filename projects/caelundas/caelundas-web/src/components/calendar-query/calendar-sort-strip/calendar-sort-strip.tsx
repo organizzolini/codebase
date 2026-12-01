@@ -16,6 +16,7 @@ import { createEventGroupFields } from "../calendar-group-strip/components/event
 import { createFacetMenu } from "../calendar-group-strip/components/facet-chip-menu/facet-chip-menu.utilities";
 import { StripFoldSection } from "../calendar-group-strip/components/strip-fold-button/strip-fold-section";
 import { QueryCascader } from "../query-cascader/query-cascader";
+import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
 import { keepHiddenValues } from "../query-cascader/query-cascader.utilities";
 
 import {
@@ -127,7 +128,7 @@ export function CalendarSortStrip(
           <PopoverContent
             align="start"
             aria-label="Sort by"
-            className="w-80 max-w-[90vw] p-0"
+            className={FACET_POPOVER_CLASS_NAME}
           >
             <QueryCascader
               cascade={false}

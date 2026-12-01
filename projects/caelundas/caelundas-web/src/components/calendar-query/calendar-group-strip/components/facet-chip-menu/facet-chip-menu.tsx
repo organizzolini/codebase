@@ -5,6 +5,7 @@ import {
 } from "@codebase/presentation";
 
 import { QueryCascader } from "../../../query-cascader/query-cascader";
+import { FACET_POPOVER_CLASS_NAME } from "../../../query-cascader/query-cascader.constants";
 
 import type { FacetMenu } from "./facet-chip-menu.types";
 import type { ReactElement, ReactNode } from "react";
@@ -53,7 +54,7 @@ export function FacetChipMenu(
       <PopoverContent
         align="start"
         aria-label={`${label} tags`}
-        className="w-80 max-w-[90vw] p-0"
+        className={FACET_POPOVER_CLASS_NAME}
       >
         <QueryCascader
           branchBoxes={many}

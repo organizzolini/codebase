@@ -7,6 +7,7 @@ import type { CSSProperties } from "react";
  */
 export function getEventOutline(): CSSProperties {
   return {
-    borderColor: "color-mix(in oklab, var(--foreground) 22%, transparent)",
+    // The theme tokens hold bare HSL components, so each is wrapped in hsl() or the whole value is invalid and the border falls back to the text color.
+    borderColor: "color-mix(in oklab, hsl(var(--foreground)) 22%, transparent)",
   };
 }

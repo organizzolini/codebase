@@ -1,9 +1,17 @@
+import { createElement } from "react";
+
 import {
   createTagPickModel,
   listBranchLeaves,
   toSplitItems,
 } from "./query-cascader-split.utilities";
-import { BOX_SELECTOR, LABELS, NOTHING } from "./query-cascader.constants";
+import {
+  BOX_SELECTOR,
+  FACET_LIST_MAX_HEIGHT,
+  LABELS,
+  NOTHING,
+  UNSELECTABLE_CLASS_NAME,
+} from "./query-cascader.constants";
 import {
   createPickModel,
   findCascaderItem,
@@ -14,7 +22,7 @@ import {
 
 import type { PickModel } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
-import type { MouseEvent } from "react";
+import type { MouseEvent, ReactNode } from "react";
 
 // 🌎 Public Functions
 
@@ -103,7 +111,7 @@ export function toPickModel(
       : selection === "any" || (node.children ?? []).length === 0;
 
   return context.branchSplit === true
-    ? createTagPickModel(items, { canPick, value: context.value })
+    ? createTagPickModel({ canPick, value: context.value })
     : createPickModel(items, {
         branchBoxes: context.branchBoxes,
         canPick,
@@ -137,6 +145,41 @@ export function toRowItems(
 }
 
 /**
+ * The label of each row that cannot be ticked, drawn grayed and `aria-disabled` as the event menu draws its disabled rows; a row that can be ticked keeps the list's own label.
+ */
+export function toRowLabel(
+  model: PickModel,
+): (node: CascaderNode) => ReactNode {
+  return (node) =>
+    model.isOffered(node)
+      ? undefined
+      : createElement(
+          "span",
+          {
+            "aria-disabled": true,
+            className: `${UNSELECTABLE_CLASS_NAME} flex w-full min-w-0 flex-col items-start gap-0.5`,
+            "data-slot": "unselectable-label",
+          },
+          createElement(
+            "span",
+            { className: "w-full truncate text-start" },
+            node.label,
+          ),
+          node.description === undefined
+            ? null
+            : createElement(
+                "span",
+                {
+                  className:
+                    "text-muted-foreground w-full truncate text-start text-xs",
+                  "data-slot": "cascader-item-description",
+                },
+                node.description,
+              ),
+        );
+}
+
+/**
  * The properties every cascader of the list shares: its expansion, its search and its fixed settings.
  */
 export function toSharedProperties(
@@ -156,7 +199,7 @@ export function toSharedProperties(
   inline: true;
   inputValue: string;
   labels: typeof LABELS;
-  maxHeight: 288;
+  maxHeight: string;
   onInputValueChange: (query: string) => void;
   onOpenChange: () => void;
   open: true;
@@ -168,7 +211,7 @@ export function toSharedProperties(
     inline: true,
     inputValue: context.query,
     labels: LABELS,
-    maxHeight: 288,
+    maxHeight: FACET_LIST_MAX_HEIGHT,
     onInputValueChange: context.setQuery,
     onOpenChange: NOTHING,
     open: true,

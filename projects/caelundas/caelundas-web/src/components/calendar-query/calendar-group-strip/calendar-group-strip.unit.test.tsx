@@ -183,23 +183,49 @@ describe(CalendarGroupStrip, () => {
     expect(onGroupingChange).toHaveBeenLastCalledWith([other, TYPE]);
   });
 
-  it("returns to the default when the list ticks every tag root, here the only one", async () => {
+  it("grays a tag root out with no box, and pressing its name only opens it", async () => {
     const { onGroupingChange } = renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByText("Type"));
 
-    expect(onGroupingChange).toHaveBeenCalledWith([]);
+    const name = await screen.findByText("Type");
+    const label = name.closest("[data-slot=unselectable-label]");
+    const row = label?.closest("[role=treeitem]");
+
+    expect(label?.getAttribute("aria-disabled")).toBe("true");
+    expect(row?.querySelector("[data-slot=cascader-item-checkbox]")).toBeNull();
+
+    fireEvent.click(screen.getByText("Type"));
+
+    expect(onGroupingChange).not.toHaveBeenCalled();
   });
 
-  it("holds the tag roots under a Tag row, open from the start, whose tick is the default", async () => {
-    const { onGroupingChange } = renderStrip([{ field: "day" }]);
+  it("gives a tag root a split button that ticks the tags beneath it", async () => {
+    const { onGroupingChange } = renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
-    fireEvent.click(await screen.findByText("Tag"));
+    fireEvent.click(
+      await screen.findByRole("button", {
+        name: /^Select everything beneath Type/u,
+      }),
+    );
+
+    expect(onGroupingChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("holds the tag roots under a Tag row, open from the start, with no box on it", async () => {
+    renderStrip([{ field: "day" }]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Group" }));
+
+    const tag = await screen.findByText("Tag");
 
     expect(screen.getByText("Type")).toBeDefined();
-    expect(onGroupingChange).toHaveBeenCalledWith([]);
+    expect(
+      tag
+        .closest("[role=treeitem]")
+        ?.querySelector("[data-slot=cascader-item-checkbox]"),
+    ).toBeNull();
   });
 
   it.each(["month", "week", "day"] as const)(

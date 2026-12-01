@@ -59,6 +59,17 @@ function getRenderedRouter(): ReturnType<typeof getRouter> {
 // times that.
 vi.setConfig({ testTimeout: 45_000 });
 
+/**
+ * The box of the month's Mars Conjunct Venus pill that its right-click menu hangs on, which holds the chip.
+ */
+async function findPillTrigger(): Promise<HTMLElement> {
+  const event = await findMonthEvent(/^Mars Conjunct Venus/u);
+
+  return within(event.closest("li") ?? document.body).getByTestId(
+    "event-query-trigger",
+  );
+}
+
 describe("index", () => {
   it("renders its page", async () => {
     serveCalendarApi();
@@ -615,11 +626,7 @@ describe("index", () => {
     await renderCalendarRoute("/?date=2026-03-01");
     const router = getRenderedRouter();
 
-    fireEvent.contextMenu(
-      within(await findMonthEvent(/^Mars Conjunct Venus/u)).getByTestId(
-        "event-query-trigger",
-      ),
-    );
+    fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Filter by" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Mars/u }),
@@ -631,11 +638,7 @@ describe("index", () => {
       );
     });
 
-    fireEvent.contextMenu(
-      within(await findMonthEvent(/^Mars Conjunct Venus/u)).getByTestId(
-        "event-query-trigger",
-      ),
-    );
+    fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Sort by" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Duration/u }),
@@ -648,11 +651,7 @@ describe("index", () => {
       ]);
     });
 
-    fireEvent.contextMenu(
-      within(await findMonthEvent(/^Mars Conjunct Venus/u)).getByTestId(
-        "event-query-trigger",
-      ),
-    );
+    fireEvent.contextMenu(await findPillTrigger());
     fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
     fireEvent.click(
       await screen.findByRole("menuitemcheckbox", { name: /^Start · Month/u }),

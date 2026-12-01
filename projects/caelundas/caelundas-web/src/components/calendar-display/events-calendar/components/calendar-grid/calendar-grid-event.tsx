@@ -83,9 +83,12 @@ export function CalendarGridEvent(
   // 🎨 Markup
   // A block's clipped side is squared off by the surface classes, which read this marker.
   return (
-    <EventQueryMenu event={event}>
+    <EventQueryMenu
+      event={event}
+      triggerClassName="block h-full w-full min-w-0"
+    >
       <span
-        className={className ?? "block h-full min-w-0"}
+        className={className ?? "block h-full w-full min-w-0"}
         data-edge={isEdgeId(eventId) ? eventId.split(":")[1] : undefined}
         data-testid="calendar-grid-event"
       >
