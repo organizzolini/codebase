@@ -1,3 +1,9 @@
+## 0.0.8 (2026-12-01)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ skip progressive work for families a sweep leaves out ([#2732](https://github.com/organizzolini/codebase/pull/2732), [#2731](https://github.com/organizzolini/codebase/issues/2731))
+
 ## 0.0.7 (2026-12-01)
 
 ### 🚀 Features
