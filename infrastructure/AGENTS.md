@@ -221,6 +221,7 @@ Run every Terraform command below with the version CI pins (`terraform_version` 
    printf 'terraform {\n  backend "local" {\n    path = "%s/organizzolini.tfstate"\n  }\n}\n' "$HOME/terraform-state-move" > backend_override.tf
    export TF_VAR_linode_token=... TF_VAR_github_token=... TF_VAR_openrouter_management_key=...
    export TF_VAR_cloudflare_api_token=... TF_VAR_cloudflare_account_id=... TF_VAR_cloudflare_zone_id=...
+   export TF_VAR_ghcr_pull_token=...   # the GHCR_PULL_TOKEN secret's value: a classic token with read:packages
    terraform init -reconfigure
    terraform plan
    terraform apply -target=linode_object_storage_bucket.terraform_state -target=linode_object_storage_key.terraform_state
