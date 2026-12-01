@@ -3,8 +3,8 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 
 import { MainTipModule } from "../main-tip/main-tip.module";
-import { SemanticReleaseModule } from "../semantic-release/semantic-release.module";
 
+import { SemanticReleaseModule } from "./modules/semantic-release/semantic-release.module";
 import { TagCodebaseCommand } from "./tag-codebase.command";
 import { TagCodebaseService } from "./tag-codebase.service";
 

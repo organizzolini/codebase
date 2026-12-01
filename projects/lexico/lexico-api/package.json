@@ -35,6 +35,7 @@
     "vitest": "catalog:"
   },
   "name": "lexico-api",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,
