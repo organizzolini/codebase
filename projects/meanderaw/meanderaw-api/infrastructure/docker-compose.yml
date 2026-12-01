@@ -18,5 +18,5 @@ services:
       secrets: [ca-bundle]
       args:
         PROJECT: meanderaw-api
-        PROJECT_DIRECTORY: projects/meanderaw/meanderaw-api
+        DIRECTORY: projects/meanderaw/meanderaw-api
         ENTRY: meanderaw-api.js
