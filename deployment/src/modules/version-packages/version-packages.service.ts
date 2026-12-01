@@ -12,6 +12,7 @@ import {
 } from "../process-runner/process-runner.utilities";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
+import { ImageBuildFilesService } from "./modules/image-build-files/image-build-files.service";
 import {
   authenticatedRemote,
   NX_RELEASE,
@@ -22,14 +23,12 @@ import {
 import type { Environment } from "../../deployment.types";
 
 /**
- * Versions ic-suite packages and their changelogs, uncommitted, for
+ * Versions ic-suite packages and images, and their changelogs, uncommitted, for
  * semantic-release.
  *
- * Nx's own commit and tags are off (`release.git`), so a release is one commit.
- * The `configuration` project is ignored, so a tooling-only change releases
- * nothing.
- *
- * Points `origin` at the release token, which later pushes keep.
+ * Nx's own commit and tags are off, so a release is one commit. The
+ * `configuration` project is ignored. Bumps images whose shared build files
+ * changed afterwards, then points `origin` at the release token.
  */
 @Injectable()
 export class VersionPackagesService {
@@ -37,6 +36,7 @@ export class VersionPackagesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
+    private readonly imageBuildFilesService: ImageBuildFilesService,
     private readonly mainTipService: MainTipService,
     private readonly processRunner: ProcessRunnerService,
     private readonly tagPackagesService: TagPackagesService,
@@ -110,6 +110,12 @@ export class VersionPackagesService {
       return tagged;
     }
 
-    return this.releaseWithoutConfiguration();
+    const released = this.releaseWithoutConfiguration();
+
+    if (released === 0) {
+      this.imageBuildFilesService.run();
+    }
+
+    return released;
   }
 }

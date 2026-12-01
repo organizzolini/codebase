@@ -3,12 +3,16 @@ AKIA
 alertmanager
 apikey
 aquasecurity
+attgenerated
+attisdropped
 bitnami
 borchero
 buildkit
 buildx
 bullmq
 burstable
+bytea
+configmap
 confrelid
 conrelid
 contype
@@ -84,6 +88,7 @@ projectcalico
 psql
 raspberrypi
 readyz
+recordset
 regclass
 regconfig
 resolv
@@ -92,6 +97,7 @@ rhysd
 SEARCHPATH
 seccomp
 sendgrid
+setval
 signups
 stackrox
 STDSTRINGS
@@ -102,6 +108,7 @@ tflint
 tfstate
 tfvars
 timestamptz
+tini
 tolerations
 trgm
 trivy
@@ -118,5 +125,6 @@ uuidv
 Virtio
 vonage
 workos
+xact
 yannh
 zizmor

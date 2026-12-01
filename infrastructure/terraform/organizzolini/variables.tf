@@ -23,13 +23,19 @@ variable "cloudflare_zone_id" {
 variable "region" {
   description = "Linode region of the cluster."
   type        = string
-  default     = "us-iad"
+  default     = "us-east"
 }
 
 variable "node_type" {
   description = "Linode plan of each node in the cluster pool."
   type        = string
   default     = "g6-standard-2"
+}
+
+variable "hostname" {
+  description = "Public host the tunnel serves."
+  type        = string
+  default     = "caelundas.organizzolini.net"
 }
 
 variable "github_token" {
@@ -53,4 +59,16 @@ variable "repository" {
 variable "state_bucket" {
   description = "Bucket that holds the linode root's state, read for its outputs."
   type        = string
+}
+
+variable "ghcr_pull_username" {
+  description = "GitHub login that owns ghcr_pull_token."
+  type        = string
+  default     = "JimmyPaolini"
+}
+
+variable "ghcr_pull_token" {
+  description = "Classic token with only the read:packages scope, which the cluster pulls the private ghcr.io images with."
+  type        = string
+  sensitive   = true
 }

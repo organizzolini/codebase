@@ -90,6 +90,31 @@ export const POSTGRES_REFERENCING_TABLES_SCHEMA = z.array(
   z.object({ table: z.string() }),
 );
 
+/** The `migrations` and `typeorm_metadata` tables, which a sync leaves out. */
+export const POSTGRES_SKIPPED_TABLES = ["migrations", "typeorm_metadata"];
+
+/** The base tables of schema `$1`, but the skipped tables `$2`, sorted. */
+export const POSTGRES_SCHEMA_TABLES_SQL = `SELECT table_name AS "table"
+FROM information_schema.tables
+WHERE table_schema = $1 AND table_type = 'BASE TABLE' AND table_name <> ALL ($2::text[])
+ORDER BY 1`;
+
+/** The rows `POSTGRES_SCHEMA_TABLES_SQL` resolves. */
+export const POSTGRES_SCHEMA_TABLES_SCHEMA = z.array(
+  z.object({ table: z.string() }),
+);
+
+/**
+ * A listing of a schema's tables that could not connect or run, carrying the
+ * driver's own error text with credentials masked.
+ */
+export class PostgresListTablesError extends Error {
+  constructor(detail: string) {
+    super(`Could not list the tables: ${detail}`);
+    this.name = PostgresListTablesError.name;
+  }
+}
+
 /**
  * A truncate Postgres refused because tables outside it reference the
  * tables inside it. The failed statement truncated nothing.

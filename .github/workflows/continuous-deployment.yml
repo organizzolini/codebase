@@ -52,13 +52,13 @@ jobs:
             name: Devcontainer
             emoji: 🧑‍🏭
             timeout: 12
-          # Sized for a release of many packages: a 28-package release once outran a
-          # 24-minute limit. A release now takes 15 to 21 minutes, and a timeout before
-          # the push leaves nothing behind.
+          # The last 30 successful runs took 3.8 minutes at the median and 23.5 at
+          # most. Three cold image builds with pushes add about 12 (one took
+          # 2.2 here, 4.5 on a runner), so 40 holds; a timeout before the push leaves nothing.
           - id: push-releases
             name: Releases
             emoji: 🦸
-            timeout: 32
+            timeout: 40
           # Applies the four Terraform roots in order on a push to main that
           # changes them: OpenRouter, Linode, Organizzolini, GitHub. State has no
           # lock, so the never-cancelling concurrency group prevents overlap.
@@ -147,6 +147,28 @@ jobs:
               - infrastructure/terraform/**
               - projects/*/*/infrastructure/terraform/**
 
+      # The one setup of every leg. The release needs Python, uv, Buildx and a
+      # ghcr.io login to push the Caelundas images; the infrastructure leg needs
+      # terraform; the devcontainer leg needs only Buildx and the login.
+      - name: 🕋 Setup Codebase
+        id: setup
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          (matrix.target.id != 'apply-terraform' ||
+          github.event_name == 'workflow_dispatch' ||
+          steps.terraform-changes.outputs.terraform == 'true')
+        uses: ./.github/actions/setup-codebase
+        with:
+          deployment: ${{ matrix.target.id != 'apply-terraform' && 'true' || 'false' }}
+          install: ${{ matrix.target.id != 'build-devcontainer' && 'true' || 'false' }}
+          nx-cache: ${{ matrix.target.id != 'build-devcontainer' && 'true' || 'false' }}
+          nx-graph-cache: ${{ matrix.target.id != 'build-devcontainer' && 'true' || 'false' }}
+          nx-shas: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
+          nx-base: push-before
+          python-dependencies: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
+          infrastructure: ${{ matrix.target.id == 'apply-terraform' && 'true' || 'false' }}
+          uv: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
+
       # Devcontainer Build & Publish Steps
       - name: 🗂️ Setup Environment File
         if: >-
@@ -155,22 +177,6 @@ jobs:
         run: |
           cp .env.default .env
           echo "LOCAL_WORKSPACE_FOLDER=$GITHUB_WORKSPACE" >> .env
-
-      - name: 🔧 Set up Docker Buildx
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'build-devcontainer'
-        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-
-      - name: 🔐 Login to GitHub Container Registry
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.target.id == 'build-devcontainer'
-        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
 
       - name: 🐳 Build Devcontainer Image
         if: >-
@@ -212,24 +218,6 @@ jobs:
             bash .devcontainer/scripts/test-devcontainer.sh
 
       # Release Steps
-      # The one setup of the release and infrastructure legs. The release needs
-      # Python and uv; the infrastructure leg needs terraform and neither.
-      - name: 🕋 Setup Codebase
-        id: setup
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          (matrix.target.id == 'push-releases' ||
-          (matrix.target.id == 'apply-terraform' &&
-          (github.event_name == 'workflow_dispatch' ||
-          steps.terraform-changes.outputs.terraform == 'true')))
-        uses: ./.github/actions/setup-codebase
-        with:
-          nx-shas: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
-          nx-base: push-before
-          python-dependencies: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
-          infrastructure: ${{ matrix.target.id == 'apply-terraform' && 'true' || 'false' }}
-          uv: ${{ matrix.target.id == 'push-releases' && 'true' || 'false' }}
-
       - name: 🔐 Import GPG Key
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
@@ -288,6 +276,13 @@ jobs:
           env.RELEASE_SUPERSEDED != 'true'
         run: pnpm exec nx affected --target=erd --configuration=write
 
+      - name: 🧬 Print GraphQL Schemas
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.target.id == 'push-releases' &&
+          env.RELEASE_SUPERSEDED != 'true'
+        run: pnpm exec nx affected --target=schema --configuration=write
+
       - name: 🔗 Synchronize
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
@@ -320,6 +315,32 @@ jobs:
         run: |
           pnpm exec nx run-many --target=coinagerie-check \
             --configuration=write
+
+      # Pushes each image whose version the registry lacks, then writes each project's
+      # version into its Helm values, uncommitted. It runs before 🔖 Tag Codebase so no
+      # release commit names a missing image, and images no longer wait for a codebase release.
+      - name: 🐳 Push Images
+        id: push-images
+        if: >-
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.target.id == 'push-releases' &&
+          env.RELEASE_SUPERSEDED != 'true'
+        run: |
+          NODE_OPTIONS='' node --import @swc-node/register/esm-register \
+            deployment/src/deployment.main.ts push-images
+
+      # A GitHub build-provenance attestation for each image 🐳 Push Images pushed, kept in
+      # GitHub's attestation store, not as extra GHCR versions. It also runs after a failed
+      # push, for the images pushed before it failed.
+      # Check one with `gh attestation verify oci://ghcr.io/<image>:<tag> --owner <owner>`.
+      - name: 🔏 Attest Images
+        if: >-
+          !cancelled() &&
+          steps.push-images.outputs.attest-images == 'true'
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-checksums: ${{ runner.temp }}/image-attestation-subjects.txt
+          create-storage-record: false
 
       # semantic-release versions and tags the codebase itself, and creates the
       # `v*` release the README badge shows, never an ic-suite package. Its one
@@ -416,6 +437,7 @@ jobs:
           TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
+          TF_VAR_ghcr_pull_token: ${{ secrets.GHCR_PULL_TOKEN }}
         # Each root reads the outputs of the roots before it, so this order is the
         # dependency order: OpenRouter, Linode, Organizzolini, then GitHub. The
         # organizzolini root's readiness wait runs kubectl, which the GitHub-hosted

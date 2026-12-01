@@ -29,6 +29,7 @@
     "@nx/vite": "catalog:",
     "@nx/vitest": "catalog:",
     "@nx/web": "catalog:",
+    "@oxc-project/runtime": "catalog:",
     "@semantic-release/changelog": "catalog:",
     "@semantic-release/commit-analyzer": "catalog:",
     "@semantic-release/git": "catalog:",
@@ -63,6 +64,7 @@
     "oxlint": "catalog:",
     "pino-pretty": "catalog:",
     "prettier": "catalog:",
+    "rolldown": "catalog:",
     "skills": "catalog:",
     "squawk-cli": "catalog:",
     "stylelint": "catalog:",
@@ -110,5 +112,5 @@
     ]
   },
   "type": "module",
-  "version": "6.16.0"
+  "version": "6.20.0"
 }

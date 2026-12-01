@@ -86,6 +86,8 @@
     "projects/lexico/lexico-web/src/client.tsx",
     "projects/lexico/lexico-web/src/routeTree.gen.ts",
     "projects/lexico/lexico-web/src/router.tsx",
+    // The API schema `caelundas-web` codegen reads by path, never by import.
+    "projects/caelundas/caelundas-api/src/schema.gql",
     "projects/caelundas/caelundas-db/src/modules/database/data-source.constants.ts",
     "projects/caelundas/caelundas-db/migrations/**/*.ts",
     "projects/lexico/lexico-db/migrations/**/*.ts",
@@ -173,6 +175,9 @@
     "@golevelup/ts-vitest",
     // Nx loads its plugins from nx.json by name rather than importing them.
     "@nx/vitest",
+    // The helpers rolldown injects when it compiles decorators; the bundles of
+    // `rolldown.application.config.ts` import them, and no source file does.
+    "@oxc-project/runtime",
     // Registered on Nx command lines as a string
     // (`node --import @swc-node/register/esm-register`) and by
     // conformetry-nx's `src/bootstrap.mjs`, which passes it to `register()`.

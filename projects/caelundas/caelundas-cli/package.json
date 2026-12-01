@@ -29,9 +29,11 @@
     "lucide-react": "catalog:",
     "moment": "catalog:",
     "typescript": "catalog:",
-    "vitest": "catalog:"
+    "vitest": "catalog:",
+    "yaml": "catalog:"
   },
   "name": "caelundas-cli",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,
@@ -40,5 +42,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.1"
+  "version": "0.0.5"
 }

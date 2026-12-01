@@ -9,6 +9,7 @@ import { HelmLintModule } from "./modules/helm-lint/helm-lint.module";
 import { HelmRenderModule } from "./modules/helm-render/helm-render.module";
 import { LinkPackagesModule } from "./modules/link-packages/link-packages.module";
 import { PublishPackagesModule } from "./modules/publish-packages/publish-packages.module";
+import { PushImagesModule } from "./modules/push-images/push-images.module";
 import { TagCodebaseModule } from "./modules/tag-codebase/tag-codebase.module";
 import { TagPackagesModule } from "./modules/tag-packages/tag-packages.module";
 import { VersionPackagesModule } from "./modules/version-packages/version-packages.module";
@@ -31,6 +32,7 @@ import { VersionPackagesModule } from "./modules/version-packages/version-packag
     LinkPackagesModule,
     PublishPackagesModule,
     TagCodebaseModule,
+    PushImagesModule,
     TagPackagesModule,
     VersionPackagesModule,
   ],

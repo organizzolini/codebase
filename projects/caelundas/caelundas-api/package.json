@@ -16,6 +16,7 @@
     "compression": "catalog:",
     "graphql": "catalog:",
     "lightship": "catalog:",
+    "nest-commander": "catalog:",
     "reflect-metadata": "catalog:",
     "tslib": "catalog:",
     "typeorm": "catalog:",
@@ -36,6 +37,7 @@
     "vitest": "catalog:"
   },
   "name": "caelundas-api",
+  "private": true,
   "type": "module",
   "typeCoverage": {
     "atLeast": 100,
@@ -46,5 +48,5 @@
     ],
     "strict": true
   },
-  "version": "0.0.1"
+  "version": "0.0.4"
 }

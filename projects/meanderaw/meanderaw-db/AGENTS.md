@@ -67,3 +67,13 @@ nx run meanderaw-db:migration:run        # Build or update the meanders table
 nx run meanderaw-db:migration:generate   # Write the next migration after an entity change
 nx run meanderaw-db:vitest:integration   # Integration tests against a Postgres container
 ```
+
+## Syncing with the cluster
+
+Run `nx run meanderaw-db:sync -- --source <endpoint> --target <endpoint>` to move
+this project's tables between `local` and its `production` or `staging`
+databases in the cluster, over a `kubectl port-forward` that closes afterwards.
+Merging is the default and deletes nothing; add `--mode replace` to drop and
+recreate the tables and `--dry-run` to preview. Run the dry run first, as
+nothing asks for confirmation. See the
+[persistence README](../../common/persistence/README.md#syncing-with-the-cluster).

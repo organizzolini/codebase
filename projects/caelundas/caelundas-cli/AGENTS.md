@@ -1,6 +1,6 @@
 # caelundas-cli
 
-Generate astronomical event calendars using NASA's JPL Horizons API (Output: rows in Postgres)
+Generate astronomical event calendars with Swiss Ephemeris (Output: rows in the Postgres `calendar_events` table)
 
 - **Database**: Postgres via TypeORM and `caelundas-db`'s `CaelundasDatabaseModule`, which wraps `@codebase/persistence`'s `DatabaseModule` (the `calendar_events`, `tags`, `tag_trees`, and `calendar_event_tags` tables, and the night sky's)
 
@@ -59,6 +59,7 @@ Astronomical concepts, event detection, and storage:
 - Swiss Ephemeris computes positions locally from JPL DE431 data files; there are no network calls or rate limits
 - Aspects, retrogrades, and phases are detected in two passes: perfective (the exact moment) and progressive (the span around it)
 - Detected events are stored in the `calendar_events` table, keyed by name, start, latitude, and longitude, so a re-run updates rows in place and a second location adds its own
+- The CLI's only output is the database: it writes no `.ics` or JSON files, and needs no writable directory
 
 1. **Implement the root command** — add logic to `caelundas.command.ts` `run()`, or delegate to injected services.
 2. **Add domain command modules** — create `src/modules/<domain>/` with a NestJS module, command, service, types, and constants.
@@ -113,70 +114,37 @@ Inspect: `psql` with the `CAELUNDAS_POSTGRES_*` values, then `set search_path to
 
 ## Kubernetes Deployment
 
-### Architecture
-
-Caelundas runs as a **Kubernetes Job** (not Deployment):
-
-- Single execution, terminates on completion
-- Writes to Postgres only, no volume
-- No network exposure needed
-
-### Workflow
-
-```bash
-# 1. Push the image (built for linux/amd64)
-docker push ghcr.io/organizzolini/caelundas:latest
-
-# 2. Deploy Job (base.yaml is a defaults template, so override the image)
-helm upgrade --install <release-name> infrastructure/helm/kubernetes-job/ \
-  --values infrastructure/helm/kubernetes-job/values/base.yaml \
-  --set image.repository=ghcr.io/organizzolini/caelundas --set image.tag=latest
-
-# 3. Monitor completion
-kubectl wait --for=condition=complete job/<job-name> --timeout=600s
-
-# 4. Clean up
-helm uninstall <release-name>
-```
-
-### Helm Chart
-
-Uses [infrastructure/helm/kubernetes-job](../../../infrastructure/helm/kubernetes-job) - reusable chart for batch jobs with PVC storage.
-
-**Values**: [base.yaml](../../../infrastructure/helm/kubernetes-job/values/base.yaml) holds chart defaults only (its image is the placeholder `my-application`); there is no caelundas-specific values file, so override the image and `env` at deploy time.
-
-See [infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) for the chart and the deployment pipeline.
-
-### Environment Variables in K8s
-
-The chart references no Secret by default; to inject them, create one and point `env` at it with `valueFrom.secretKeyRef` (see the commented example in `base.yaml`):
-
-```bash
-kubectl create secret generic caelundas-env-secret --from-env-file=.env
-```
+Ingestion runs as a **Kubernetes Job**, one range per run, writing events to Postgres and nothing else (no volume is mounted). The
+`.github/workflows/caelundas-cli.yml` workflow takes the dotenv text as its one input and mounts it as `configuration/.env`, the file this CLI's
+`ConfigModule` reads; the schema validates it. The Job's values are
+[infrastructure/helm-values.yaml](infrastructure/helm-values.yaml). Run
+`gh workflow run caelundas-cli.yml -f environment="$(cat my.env)"` for several lines, and split a long range into several runs.
+The ConfigMap is not for secrets: the database password is a Secret reference.
+See
+[infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) for the cluster.
 
 ## Docker Workflow
 
-### Build
+```bash
+IMAGE_TAG=local nx run caelundas-cli:docker:build   # linux/amd64, from the workspace root
+nx run caelundas-cli:docker:push                  # tags it with package.json version, skips a tag the registry has
+```
 
-**Platform targeting**: Always build with `--platform linux/amd64` for K8s deployment (Apple Silicon compatibility).
-
-See [infrastructure/AGENTS.md](../../../infrastructure/AGENTS.md) for troubleshooting a Job that will not start.
-
-### Dockerfile
-
-Single-stage build:
-
-- Base: Node.js 20 Alpine
-- Native deps: python3, make, g++ (for native modules)
-- Workspace: Full codebase copied (needed for path resolution)
-- Entry: `pnpm start` (runs TypeScript directly via tsx)
+[infrastructure/docker/application/Dockerfile](../../../infrastructure/docker/application/Dockerfile)
+builds `ghcr.io/organizzolini/caelundas-cli`, shared with the other applications and
+built through this project's own [docker-compose.yml](infrastructure/docker-compose.yml). The image is
+the ingestion Job (the same command as `nx run caelundas-cli:start`: `node main.js caelundas`, the Job's `args`). It runs as UID
+10001, bakes the Swiss Ephemeris files in at build time, and compiles `sweph`
+natively. It runs plain JavaScript that `nx run caelundas-cli:bundle`
+([configuration/rolldown.config.ts](configuration/rolldown.config.ts)) writes: one
+file per module at its source path, so the migrations stay files the database
+module's glob finds. Keep `--platform linux/amd64`.
 
 ## Performance
 
 **Execution times** (1-year range, all event types):
 
-- 1-2 minutes of local computation, plus a quick upsert
+- About 45 minutes on one CPU in the container image, peaking near 0.8 GiB (see the README's Image section), plus a quick upsert and read back
 
 **Optimization strategies**:
 
@@ -193,5 +161,6 @@ Single-stage build:
 - `caelundas.command.ts` includes pipeline orchestration
 - `input.constants.ts` includes Zod validation
 - `ephemeris.service.ts` includes NASA API client
-- `calendar.service.ts` includes the instant event builder
-- `Dockerfile` includes container build config
+- `calendar.service.ts` builds instant events
+- `infrastructure/helm-values.yaml` holds this project's Helm values over the shared `kubernetes-job` chart
+- `infrastructure/docker-compose.yml` configures the container build

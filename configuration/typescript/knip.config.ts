@@ -30,6 +30,7 @@ const config: KnipConfig = {
   ignoreBinaries: [
     "terraform", // Terraform CLI, used for infrastructure provisioning
     "helm", // Helm CLI, run by the deployment project's helm-test target
+    "kubectl", // Kubernetes CLI, run by the persistence project's postgresql-sync command
     "gitleaks", // Gitleaks CLI, used for detecting hardcoded secrets
     "trivy", // Trivy CLI, used for security scanning (container images & infrastructure)
     "uv", // uv Python package manager, used in lint-staged for nbstripout
@@ -67,6 +68,9 @@ const config: KnipConfig = {
     // full-workspace run, and the Nx target runs knip scoped to one workspace,
     // where nothing imports this.
     "@nx/js",
+    // The helpers rolldown injects when it compiles decorators; the bundles of
+    // `rolldown.application.config.ts` import them, and no source file does.
+    "@oxc-project/runtime",
     "@nx/web", // Nx web plugin (auto-detected by Nx)
     // Declared at the root only so pnpm resolves @nestjs/core's optional peer
     // the same way for every workspace package; without it lexico-api and
@@ -189,6 +193,8 @@ const config: KnipConfig = {
 
     // caelundas-api: NestJS GraphQL API
     "projects/caelundas/caelundas-api": {
+      // The `schema` target runs this by path from project.json, never by import.
+      entry: ["src/modules/schema/schema.utilities.ts"],
       ignoreDependencies: [
         // Apollo 5's Express integration, which @nestjs/apollo resolves by
         // name at startup; without it GraphQLModule refuses to boot.

@@ -1,0 +1,154 @@
+import { Injectable } from "@nestjs/common";
+import { Command, CommandRunner, Option } from "nest-commander";
+
+import { LoggerService } from "@codebase/observability";
+
+import { postgresConnection } from "../postgresql/postgresql.utilities";
+
+import { PostgresqlTransferService } from "./modules/postgresql-transfer/postgresql-transfer.service";
+import {
+  POSTGRESQL_SYNC_DESCRIPTION,
+  POSTGRESQL_SYNC_OPTIONS_SCHEMA,
+  PostgresqlSyncOptionsError,
+} from "./postgresql-sync.constants";
+
+import type { PostgresqlTransferPlan } from "./modules/postgresql-transfer/postgresql-transfer.types";
+import type { PostgresqlSyncCommandOptions } from "./postgresql-sync.types";
+
+/**
+ * Moves a project's tables from a source database to a target database, each
+ * the local one or one of the project's in the cluster, over a
+ * `kubectl port-forward` that closes afterwards. Every option is validated
+ * before any connection opens.
+ */
+@Command({
+  description: POSTGRESQL_SYNC_DESCRIPTION,
+  name: "postgresql-sync",
+})
+@Injectable()
+export class PostgresqlSyncCommand extends CommandRunner {
+  // 🏗 Dependency Injection
+
+  constructor(
+    private readonly logger: LoggerService,
+    private readonly transfer: PostgresqlTransferService,
+  ) {
+    super();
+    this.logger.setContext(PostgresqlSyncCommand.name);
+  }
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /**
+   * The project's local connection, from its `<PROJECT>_POSTGRES_*` variables.
+   * @throws PostgresqlSyncOptionsError when they cannot be used.
+   */
+  private localOf(project: string): PostgresqlTransferPlan["local"] {
+    try {
+      return postgresConnection({ environment: process.env, project });
+    } catch (error) {
+      throw new PostgresqlSyncOptionsError(
+        `The ${project.toUpperCase()}_POSTGRES_* variables cannot be used: ${String(error)}`,
+      );
+    }
+  }
+
+  /**
+   * Validates every option and reads the local connection, before any
+   * connection opens.
+   * @throws PostgresqlSyncOptionsError.
+   */
+  private plan(options: PostgresqlSyncCommandOptions): PostgresqlTransferPlan {
+    const parsed = POSTGRESQL_SYNC_OPTIONS_SCHEMA.safeParse(options);
+    if (!parsed.success) {
+      throw new PostgresqlSyncOptionsError(
+        parsed.error.issues.map(({ message }) => message).join("; "),
+      );
+    }
+
+    const { dryRun, mode, project, source, table, target } = parsed.data;
+    return {
+      dryRun: dryRun === true,
+      local: this.localOf(project),
+      mode,
+      project,
+      source,
+      tables: table,
+      target,
+    };
+  }
+
+  // 🌎 Public Methods
+
+  /** Parses `--dry-run`, which does everything but the writes. */
+  @Option({
+    description:
+      "Do everything but the writes: connect, read, and say what would change",
+    flags: "--dry-run",
+  })
+  parseDryRun(): boolean {
+    return true;
+  }
+
+  /** Parses `--mode`. */
+  @Option({
+    description:
+      "merge (default) inserts new rows and updates changed ones, deleting nothing; replace drops the tables and creates them again from the source",
+    flags: "--mode <mode>",
+  })
+  parseMode(value: string): string {
+    return value;
+  }
+
+  /** Parses `--project`, whose `<PROJECT>_POSTGRES_*` variables name the local database. */
+  @Option({
+    description:
+      "The project whose database to sync, e.g. caelundas; its local database comes from its <PROJECT>_POSTGRES_* variables",
+    flags: "--project <name>",
+  })
+  parseProject(value: string): string {
+    return value;
+  }
+
+  /** Parses `--source`, where the tables are read from. */
+  @Option({
+    description:
+      "Where to read from: local, or the project's production or staging database in the cluster",
+    flags: "--source <endpoint>",
+  })
+  parseSource(value: string): string {
+    return value;
+  }
+
+  /** Collects each repeated `--table` into one list. */
+  @Option({
+    description:
+      "Table to sync, in the project's schema or as schema.table; repeat for several. Without it, every table but the migrations and typeorm_metadata tables",
+    flags: "--table <name>",
+  })
+  parseTable(value: string, previous: string[] = []): string[] {
+    return [...previous, value];
+  }
+
+  /** Parses `--target`, where the tables are written to. */
+  @Option({
+    description:
+      "Where to write to: local, production, or staging; never the same as --source",
+    flags: "--target <endpoint>",
+  })
+  parseTarget(value: string): string {
+    return value;
+  }
+
+  /** Syncs the project's tables from the source to the target. */
+  async run(
+    _passedParameters: string[],
+    options: PostgresqlSyncCommandOptions,
+  ): Promise<void> {
+    await this.transfer.run(this.plan(options));
+  }
+}

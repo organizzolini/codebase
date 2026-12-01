@@ -1,3 +1,45 @@
+## 0.0.44 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.44
+- Updated coinagerie-languages to 0.0.44
+
+## 0.0.43 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.43
+- Updated coinagerie-languages to 0.0.43
+
+## 0.0.42 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.42
+- Updated coinagerie-languages to 0.0.42
+
+## 0.0.41 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.41
+- Updated coinagerie-languages to 0.0.41
+
+## 0.0.40 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.40
+- Updated coinagerie-languages to 0.0.40
+
+## 0.0.39 (2026-11-29)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.39
+- Updated coinagerie-languages to 0.0.39
+
 ## 0.0.38 (2026-11-28)
 
 ### 🧱 Updated Dependencies

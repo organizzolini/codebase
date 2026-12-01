@@ -161,6 +161,7 @@
     },
     "projects": [
       "projects/ic-suite/*/*",
+      "tag:container:image",
       "!callidescope-agents",
       "!callidescope-examples",
       "!codependix-agents",
@@ -329,6 +330,28 @@
       "executor": "nx:noop",
       "inputs": ["default"]
     },
+    "docker": [
+      {
+        "cache": false,
+        "configurations": {
+          "build": {
+            "command": "docker compose -f {projectRoot}/infrastructure/docker-compose.yml build"
+          },
+          "push": {
+            "command": "IMAGE_TAG=$(node -p \"require('./{projectRoot}/package.json').version\") docker compose -f {projectRoot}/infrastructure/docker-compose.yml build --push"
+          }
+        },
+        "defaultConfiguration": "build",
+        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local). `push` tags the image with the project's own package.json version; the deployment project's `push-images` command calls it only for an image whose version the registry lacks. Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
+        "executor": "nx:run-commands",
+        "filter": {
+          "projects": ["tag:container:image"]
+        },
+        "options": {
+          "cwd": "{workspaceRoot}"
+        }
+      }
+    ],
     "end-to-end": {
       "cache": true,
       "dependsOn": ["^pack", "pack"],
@@ -537,6 +560,27 @@
       "executor": "nx:noop",
       "inputs": ["default"]
     },
+    "hadolint": [
+      {
+        "cache": true,
+        "description": "Lint every Dockerfile in the repository (found with git ls-files) with hadolint and the shared configuration/lint/hadolint.yaml, which ignores no rule. Part of lint-code. Defined in nx.json for the configuration project, which holds the repository-wide lint tools and their configuration. Requires hadolint on PATH.",
+        "executor": "nx:run-commands",
+        "filter": {
+          "projects": ["tag:name:configuration"]
+        },
+        "inputs": [
+          "{workspaceRoot}/**/*Dockerfile*",
+          "{workspaceRoot}/configuration/lint/hadolint.yaml",
+          {
+            "externalDependencies": []
+          }
+        ],
+        "options": {
+          "command": "hadolint --config configuration/lint/hadolint.yaml $(git ls-files -- '*Dockerfile*')",
+          "cwd": "{workspaceRoot}"
+        }
+      }
+    ],
     "knip": [
       {
         "cache": true,
@@ -605,7 +649,7 @@
             "target": "helm-render"
           }
         ],
-        "description": "Validate the rendered manifests against the Kubernetes 1.35.0 schemas and, for the Argo CD, CloudNativePG, Barman Cloud, and cert-manager custom resources, the datreeio/CRDs-catalog schemas. Strict (unknown fields fail), and a kind with no schema fails too: nothing is skipped. Part of lint-code. Requires kubeconform on PATH and network access to raw.githubusercontent.com, where the schemas are fetched.",
+        "description": "Validate the rendered manifests against the Kubernetes 1.37.0 schemas and, for the Argo CD, CloudNativePG, Barman Cloud, and cert-manager custom resources, the datreeio/CRDs-catalog schemas. Strict (unknown fields fail), and a kind with no schema fails too: nothing is skipped. Part of lint-code. Requires kubeconform on PATH and network access to raw.githubusercontent.com, where the schemas are fetched.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:name:integration"]
@@ -620,7 +664,7 @@
           }
         ],
         "options": {
-          "command": "kubeconform -strict -summary -kubernetes-version 1.35.0 -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' dist/deployment/helm-render",
+          "command": "kubeconform -strict -summary -kubernetes-version 1.37.0 -schema-location default -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json' dist/deployment/helm-render",
           "cwd": "{workspaceRoot}"
         }
       }
@@ -636,6 +680,7 @@
         "actionlint",
         "compose-config",
         "eslint",
+        "hadolint",
         "helm-lint",
         "helm-test",
         "kube-linter",
@@ -651,7 +696,7 @@
         "tflint",
         "zizmor"
       ],
-      "description": "Aggregator for lint-code. `compose-config`, `terraform-format`, and `terraform-validate` are defined only by the infrastructure project, `helm-lint` and `helm-test` only by the deployment project, `kubeconform`, `kube-linter`, `pluto`, and `tflint` only by the integration project, and `actionlint` and `zizmor` only by the configuration project, so Nx skips them everywhere else. They shell out to helm, docker compose, and the tools the setup-codebase action installs (kubeconform, kube-linter, pluto, tflint, actionlint), which the devcontainer ships too; compose-config creates the gitignored root .env from .env.default when it is missing. The Kubernetes tools read the one rendering the deployment project's `helm-render` writes, and kubeconform fetches its CRD schemas over the network.",
+      "description": "Aggregator for lint-code. `compose-config`, `terraform-format`, and `terraform-validate` are defined only by the infrastructure project, `helm-lint` and `helm-test` only by the deployment project, `kubeconform`, `kube-linter`, `pluto`, and `tflint` only by the integration project, and `actionlint`, `hadolint`, and `zizmor` only by the configuration project, so Nx skips them everywhere else. They shell out to helm, docker compose, and the tools the setup-codebase action installs (kubeconform, kube-linter, pluto, tflint, hadolint, actionlint), which the devcontainer ships too; compose-config creates the gitignored root .env from .env.default when it is missing. The Kubernetes tools read the one rendering the deployment project's `helm-render` writes, and kubeconform fetches its CRD schemas over the network.",
       "executor": "nx:noop",
       "inputs": ["default"]
     },
@@ -839,7 +884,7 @@
             "target": "helm-render"
           }
         ],
-        "description": "Detect Kubernetes API versions the rendered manifests use that 1.35.0 deprecates or has removed. A removed API fails the target; a deprecated one is printed as a warning and exits 0. Part of lint-code. Requires pluto on PATH.",
+        "description": "Detect Kubernetes API versions the rendered manifests use that 1.37.0 deprecates or has removed. A removed API fails the target; a deprecated one is printed as a warning and exits 0. Part of lint-code. Requires pluto on PATH.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:name:integration"]
@@ -854,7 +899,7 @@
           }
         ],
         "options": {
-          "command": "pluto detect-files -d dist/deployment/helm-render --target-versions k8s=v1.35.0 --ignore-deprecations -o wide",
+          "command": "pluto detect-files -d dist/deployment/helm-render --target-versions k8s=v1.37.0 --ignore-deprecations -o wide",
           "cwd": "{workspaceRoot}"
         }
       }
@@ -1231,6 +1276,15 @@
         }
       }
     ],
+    "sync": {
+      "cache": false,
+      "description": "Sync a database project's tables from a source database to a target one, each the local database or the project's production or staging database in the cluster, over a kubectl port-forward that closes afterwards. A project opts in with `\"sync\": { \"options\": { \"env\": { \"POSTGRESQL_SYNC_PROJECT\": \"caelundas\" } } }`, naming the project whose `<PROJECT>_POSTGRES_*` variables describe its local database; the target fails with a message when it is unset. Pass `--source` and `--target` after `--`, and optionally `--mode merge|replace`, `--table`, and `--dry-run`; the persistence README lists them. Never cached: it reads and changes live databases.",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "test -n \"$POSTGRESQL_SYNC_PROJECT\" || { echo 'sync: set options.env.POSTGRESQL_SYNC_PROJECT to the project name, for example caelundas' >&2; exit 1; } && SWC_NODE_PROJECT=projects/common/persistence/configuration/tsconfig.json node --import @swc-node/register/esm-register projects/common/persistence/src/persistence.main.ts postgresql-sync --project \"$POSTGRESQL_SYNC_PROJECT\" {args}",
+        "cwd": "{workspaceRoot}"
+      }
+    },
     "test-code": {
       "cache": false,
       "configurations": {

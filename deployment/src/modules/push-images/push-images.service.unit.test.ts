@@ -1,0 +1,365 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import { ConfigService } from "@nestjs/config";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import {
+  createTemporaryDirectory,
+  failed,
+  FakeProcessRunner,
+  succeeded,
+  writeFileTree,
+} from "@codebase/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { ProcessRunnerService } from "../process-runner/process-runner.service";
+
+import { VALUES_GLOB } from "./push-images.constants";
+import { PushImagesService } from "./push-images.service";
+
+const API_VALUES =
+  "projects/caelundas/caelundas-api/infrastructure/helm-values.yaml";
+
+const BASE_VALUES = "projects/example/untagged/infrastructure/helm-values.yaml";
+
+const CLI_VALUES =
+  "projects/caelundas/caelundas-cli/infrastructure/helm-values.yaml";
+
+const WEB_VALUES =
+  "projects/caelundas/caelundas-web/infrastructure/helm-values.yaml";
+
+const THIRD_PARTY_VALUES =
+  "projects/example/third-party/infrastructure/helm-values.yaml";
+
+/** Values files as found, with comments and blank lines. */
+const VALUES = {
+  [API_VALUES]:
+    '# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: ""\n',
+  [BASE_VALUES]: "image:\n  tag: ignored\n",
+  [CLI_VALUES]:
+    'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: ""\n\njob: {}\n',
+  "projects/caelundas/caelundas-api/package.json": '{"version":"0.0.4"}',
+  "projects/caelundas/caelundas-cli/package.json": '{"version":"1.2.3"}',
+  "projects/caelundas/caelundas-web/package.json": '{"version":"0.1.0"}',
+  "projects/example/untagged/package.json": '{"version":"9.9.9"}',
+  [THIRD_PARTY_VALUES]: "image:\n  repository: cloudflare/cloudflared\n",
+  [WEB_VALUES]: "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
+};
+
+describe(PushImagesService, () => {
+  const REFERENCES = {
+    api: "ghcr.io/organizzolini/caelundas-api:0.0.4",
+    cli: "ghcr.io/organizzolini/caelundas-cli:1.2.3",
+    other: "ghcr.io/organizzolini/other:3.0.0",
+    web: "ghcr.io/organizzolini/caelundas-web:0.1.0",
+  };
+
+  /** The command line that asks the registry about an image. */
+  const inspect = (reference: string): string =>
+    `docker buildx imagetools inspect ${reference}`;
+
+  /** The digest the registry gives an image, 64 characters of its own. */
+  const digestOf = (reference: string): string =>
+    String(Object.values(REFERENCES).indexOf(reference)).repeat(64);
+
+  /** The nx call that pushes one image. */
+  const push = (name: string): string => `pnpm exec nx run ${name}:docker:push`;
+
+  interface BuildOptions {
+    /** `DRY_RUN`, as the environment sets it. */
+    dryRun?: string;
+    /** Image references the registry already holds. */
+    held?: string[];
+    /** Whether the workflow's output and scratch variables are set. */
+    inWorkflow?: boolean;
+    /** Exit codes of the streamed pushes, by command line. */
+    pushes?: Record<string, number>;
+    /** Whether the registry reports no digest for an image. */
+    withoutDigest?: boolean;
+  }
+
+  /** Builds the service over a registry holding `held`, pushes as `pushes` says. */
+  const buildService = async ({
+    dryRun,
+    held = Object.values(REFERENCES),
+    inWorkflow = false,
+    pushes = {},
+    withoutDigest = false,
+  }: BuildOptions = {}): Promise<PushImagesService> => {
+    vi.stubEnv("DRY_RUN", dryRun);
+    vi.stubEnv("RUNNER_TEMP", inWorkflow ? workspace : undefined);
+    vi.stubEnv(
+      "GITHUB_OUTPUT",
+      inWorkflow ? path.join(workspace, "github-output") : undefined,
+    );
+
+    runner = new FakeProcessRunner(
+      Object.fromEntries(
+        Object.values(REFERENCES).flatMap((reference) => [
+          [
+            inspect(reference),
+            held.includes(reference) ? succeeded() : failed(),
+          ],
+          [
+            `${inspect(reference)} --format {{.Manifest.Digest}}`,
+            succeeded(withoutDigest ? "" : `sha256:${digestOf(reference)}\n`),
+          ],
+        ]),
+      ),
+      0,
+      pushes,
+    );
+
+    const { instance } = await buildTestingModule(PushImagesService, {
+      providers: [
+        { provide: ConfigService, useValue: new ConfigService() },
+        { provide: ProcessRunnerService, useValue: runner },
+      ],
+    });
+
+    return instance;
+  };
+
+  /** Reads a file from the temporary workspace. */
+  const read = (file: string): string =>
+    fs.readFileSync(path.join(workspace, file), "utf8");
+
+  let runner: FakeProcessRunner;
+  let workspace: string;
+
+  beforeEach(() => {
+    workspace = createTemporaryDirectory("workspace", TEMPORARY_ROOT);
+    vi.spyOn(process, "cwd").mockReturnValue(workspace);
+    writeFileTree(workspace, VALUES);
+    vi.spyOn(console, "info").mockReturnValue(undefined);
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(PushImagesService, {
+      mocks: [ConfigService, ProcessRunnerService],
+    });
+
+    expect(instance).toBeInstanceOf(PushImagesService);
+  });
+
+  it("writes each project's own version into its file, keeping comments", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService();
+
+    service.run();
+
+    expect(read(API_VALUES)).toBe(
+      '# api\nimage:\n  repository: ghcr.io/organizzolini/caelundas-api\n  # filled by the release\n  tag: "0.0.4"\n',
+    );
+    expect(read(CLI_VALUES)).toBe(
+      'image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n  # filled by the release\n  tag: "1.2.3"\n\njob: {}\n',
+    );
+    expect(read(WEB_VALUES)).toBe(
+      "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n  tag: 0.1.0\n",
+    );
+    expect(read(BASE_VALUES)).toBe(VALUES[BASE_VALUES]);
+    expect(read(THIRD_PARTY_VALUES)).toBe(VALUES[THIRD_PARTY_VALUES]);
+  });
+
+  it("writes a flow sequence the way the formatter does, without padding", async () => {
+    expect.hasAssertions();
+
+    writeFileTree(workspace, {
+      [API_VALUES]:
+        "image:\n  repository: ghcr.io/organizzolini/caelundas-api\nargs: [main.js, serve]\n",
+    });
+
+    const service = await buildService();
+
+    service.run();
+
+    expect(read(API_VALUES)).toContain("args: [main.js, serve]\n");
+  });
+
+  it("tags a fourth image from its values file alone", async () => {
+    expect.hasAssertions();
+
+    const fourth =
+      "projects/caelundas/caelundas-other/infrastructure/helm-values.yaml";
+
+    writeFileTree(workspace, {
+      [fourth]: "image:\n  repository: ghcr.io/organizzolini/other\n",
+      "projects/caelundas/caelundas-other/package.json": '{"version":"3.0.0"}',
+    });
+
+    const service = await buildService();
+
+    service.run();
+
+    expect(read(fourth)).toContain("tag: 3.0.0");
+  });
+
+  it("pushes only the images the registry lacks, then tags every image", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [REFERENCES.api, REFERENCES.web],
+    });
+
+    expect(service.run()).toBe(0);
+    expect(runner.streamed.map((call) => call.args.join(" "))).toStrictEqual([
+      "exec nx run caelundas-cli:docker:push",
+    ]);
+    expect(read(CLI_VALUES)).toContain('tag: "1.2.3"');
+    expect(read(API_VALUES)).toContain('tag: "0.0.4"');
+  });
+
+  it("pushes nothing when the registry holds every image, and says so", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService();
+
+    service.run();
+
+    expect(runner.streamed).toHaveLength(0);
+    expect(console.info).toHaveBeenCalledWith(
+      `⏭️ ${REFERENCES.cli} is already pushed`,
+    );
+  });
+
+  it("records the digest of each pushed image for the attestation step", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [REFERENCES.api],
+      inWorkflow: true,
+    });
+
+    service.run();
+
+    expect(read("image-attestation-subjects.txt")).toBe(
+      `${digestOf(REFERENCES.cli)}  ghcr.io/organizzolini/caelundas-cli\n${digestOf(REFERENCES.web)}  ghcr.io/organizzolini/caelundas-web\n`,
+    );
+    expect(read("github-output")).toBe("attest-images=true\n");
+  });
+
+  it("records nothing when no image was pushed", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({ inWorkflow: true });
+
+    service.run();
+
+    expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
+    expect(
+      fs.existsSync(path.join(workspace, "image-attestation-subjects.txt")),
+    ).toBe(false);
+  });
+
+  it("records nothing outside a workflow, and still pushes", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({ held: [REFERENCES.api] });
+
+    expect(service.run()).toBe(0);
+    expect(runner.streamed).toHaveLength(2);
+  });
+
+  it("prints what it would push and write on a dry run, changing nothing", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      dryRun: "1",
+      held: [REFERENCES.api],
+      inWorkflow: true,
+    });
+
+    service.run();
+
+    expect(runner.streamed).toHaveLength(0);
+    expect(console.info).toHaveBeenCalledWith(
+      `🌵 Dry run, would push ${REFERENCES.cli}`,
+    );
+    expect(console.info).toHaveBeenCalledWith(
+      `🌵 Dry run, would write image.tag 1.2.3 to ${CLI_VALUES}`,
+    );
+    expect(fs.existsSync(path.join(workspace, "github-output"))).toBe(false);
+    expect(read(CLI_VALUES)).toBe(VALUES[CLI_VALUES]);
+  });
+
+  it("stops at a failed push, tags nothing, and still records the images already pushed", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [],
+      inWorkflow: true,
+      pushes: { [push("caelundas-cli")]: 3 },
+    });
+
+    expect(service.run()).toBe(3);
+    expect(runner.streamed).toHaveLength(2);
+    expect(read("image-attestation-subjects.txt")).toBe(
+      `${digestOf(REFERENCES.api)}  ghcr.io/organizzolini/caelundas-api\n`,
+    );
+    expect(read(API_VALUES)).toBe(VALUES[API_VALUES]);
+  });
+
+  it("fails when the registry gives no digest for a pushed image", async () => {
+    expect.hasAssertions();
+
+    const service = await buildService({
+      held: [REFERENCES.api, REFERENCES.web],
+      withoutDigest: true,
+    });
+
+    expect(() => service.run()).toThrow(
+      `Cannot read the digest of ${REFERENCES.cli}`,
+    );
+  });
+
+  it("fails when no values file names an image", async () => {
+    expect.hasAssertions();
+
+    fs.rmSync(path.join(workspace, "projects/caelundas"), {
+      recursive: true,
+    });
+
+    const service = await buildService();
+
+    expect(() => {
+      service.run();
+    }).toThrow("No Helm values file sets image.repository");
+  });
+
+  it("refuses a project version that is not a release version", async () => {
+    expect.hasAssertions();
+
+    writeFileTree(workspace, {
+      "projects/caelundas/caelundas-web/package.json": '{"version":"latest"}',
+    });
+
+    const service = await buildService();
+
+    expect(() => {
+      service.run();
+    }).toThrow(`"${WEB_VALUES}: latest" is not a release version`);
+  });
+
+  it("commits the same glob semantic-release does", () => {
+    expect.hasAssertions();
+
+    const config = fs.readFileSync(
+      path.join(
+        import.meta.dirname,
+        "../../../../configuration/repository/release.config.cjs",
+      ),
+      "utf8",
+    );
+
+    expect(config).toContain(`"${VALUES_GLOB}"`);
+  });
+});

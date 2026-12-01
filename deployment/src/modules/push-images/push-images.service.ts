@@ -1,0 +1,238 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import { Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+import { parseDocument } from "yaml";
+
+import { ProcessRunnerService } from "../process-runner/process-runner.service";
+
+import {
+  ATTEST_IMAGES_OUTPUT_LINE,
+  dryRunPushMessage,
+  IMAGE_REPOSITORY_PREFIX,
+  IMAGE_SUBJECTS_FILE,
+  invalidVersionMessage,
+  NO_IMAGES_MESSAGE,
+  noDigestMessage,
+  pushArguments,
+  skippedMessage,
+  VALUES_GLOB,
+  VERSION_PATTERN,
+} from "./push-images.constants";
+
+import type { Environment } from "../../deployment.types";
+import type { ImageValues } from "./push-images.types";
+
+/**
+ * Pushes each image whose version the registry lacks and records its digest for
+ * the attestation step, then writes each project's own version, read from its
+ * `package.json`, as the image tag in its Helm values. Nothing is tagged unless
+ * every push succeeded.
+ */
+@Injectable()
+export class PushImagesService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    private readonly configService: ConfigService<Environment>,
+    private readonly processRunner: ProcessRunnerService,
+  ) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** The `sha256:` digest the registry holds for a pushed image. */
+  private digestOf(reference: string): string {
+    const inspected = this.processRunner.capture("docker", [
+      "buildx",
+      "imagetools",
+      "inspect",
+      reference,
+      "--format",
+      "{{.Manifest.Digest}}",
+    ]);
+    const digest = inspected.stdout.trim();
+
+    if (inspected.status !== 0 || !digest.startsWith("sha256:")) {
+      throw new Error(noDigestMessage(reference));
+    }
+
+    return digest;
+  }
+
+  /** Pushes one image unless the registry holds it, and on success adds its digest to `subjects`. Returns the push's exit code. */
+  private pushImage(
+    { document, file }: ImageValues,
+    dryRun: boolean,
+    subjects: string[],
+  ): number {
+    const repository = String(document.getIn(["image", "repository"]));
+    const reference = `${repository}:${this.readVersion(file)}`;
+
+    if (this.registryHas(reference)) {
+      console.info(skippedMessage(reference));
+
+      return 0;
+    }
+
+    if (dryRun) {
+      console.info(dryRunPushMessage(reference));
+
+      return 0;
+    }
+
+    const status = this.processRunner.stream(
+      "pnpm",
+      pushArguments(path.basename(repository)),
+    );
+
+    if (status === 0) {
+      subjects.push(
+        `${this.digestOf(reference).replace("sha256:", "")}  ${repository}`,
+      );
+    }
+
+    return status;
+  }
+
+  /**
+   * Pushes each image the registry lacks, or with `DRY_RUN=1` only says which.
+   * Returns the first failed push's exit code, after recording what was pushed.
+   */
+  private pushImages(images: readonly ImageValues[]): number {
+    const dryRun = this.configService.get("DRY_RUN") === "1";
+    const subjects: string[] = [];
+
+    try {
+      for (const image of images) {
+        const status = this.pushImage(image, dryRun, subjects);
+
+        if (status !== 0) {
+          return status;
+        }
+      }
+    } finally {
+      this.recordSubjects(subjects);
+    }
+
+    return 0;
+  }
+
+  /** Reads the values files that set an image repository. */
+  private readImages(): ImageValues[] {
+    const images: ImageValues[] = [];
+
+    for (const file of fs
+      .globSync(VALUES_GLOB, { cwd: process.cwd() })
+      .toSorted()) {
+      const document = parseDocument(
+        fs.readFileSync(path.join(process.cwd(), file), "utf8"),
+      );
+      const repository: unknown = document.getIn(["image", "repository"]);
+
+      if (
+        typeof repository === "string" &&
+        repository.startsWith(IMAGE_REPOSITORY_PREFIX)
+      ) {
+        images.push({ document, file });
+      }
+    }
+
+    return images;
+  }
+
+  /** Reads the version of the project a values file belongs to: the `package.json` beside its `infrastructure` folder. */
+  private readVersion(file: string): string {
+    const manifest = path.join(
+      process.cwd(),
+      path.dirname(path.dirname(file)),
+      "package.json",
+    );
+    const { version } = JSON.parse(fs.readFileSync(manifest, "utf8")) as {
+      version?: unknown;
+    };
+
+    if (typeof version !== "string" || !VERSION_PATTERN.test(version)) {
+      throw new Error(invalidVersionMessage(`${file}: ${String(version)}`));
+    }
+
+    return version;
+  }
+
+  /** Writes the pushed images' digests as a checksums file, and tells the workflow to attest them. Does nothing outside a workflow. */
+  private recordSubjects(subjects: readonly string[]): void {
+    const scratch = this.configService.get("RUNNER_TEMP", { infer: true });
+    const output = this.configService.get("GITHUB_OUTPUT", { infer: true });
+
+    if (
+      subjects.length === 0 ||
+      scratch === undefined ||
+      output === undefined
+    ) {
+      return;
+    }
+
+    fs.writeFileSync(
+      path.join(scratch, IMAGE_SUBJECTS_FILE),
+      `${subjects.join("\n")}\n`,
+    );
+    fs.appendFileSync(output, ATTEST_IMAGES_OUTPUT_LINE);
+  }
+
+  /** Whether the registry already holds an image reference. */
+  private registryHas(reference: string): boolean {
+    return (
+      this.processRunner.capture("docker", [
+        "buildx",
+        "imagetools",
+        "inspect",
+        reference,
+      ]).status === 0
+    );
+  }
+
+  /** Writes each project's version as the tag, or with `DRY_RUN=1` only prints the files it would write. */
+  private writeTags(images: readonly ImageValues[]): void {
+    const dryRun = this.configService.get("DRY_RUN") === "1";
+
+    for (const { document, file } of images) {
+      const version = this.readVersion(file);
+
+      if (dryRun) {
+        console.info(`🌵 Dry run, would write image.tag ${version} to ${file}`);
+        continue;
+      }
+
+      document.setIn(["image", "tag"], version);
+      fs.writeFileSync(
+        path.join(process.cwd(), file),
+        document.toString({ flowCollectionPadding: false, lineWidth: 0 }),
+      );
+    }
+  }
+
+  // 🌎 Public Methods
+
+  /** Pushes, then tags. Returns the push's exit code, so a failed push tags nothing. */
+  public run(): number {
+    const images = this.readImages();
+
+    if (images.length === 0) {
+      throw new Error(NO_IMAGES_MESSAGE);
+    }
+
+    const pushed = this.pushImages(images);
+
+    if (pushed !== 0) {
+      return pushed;
+    }
+
+    this.writeTags(images);
+
+    return 0;
+  }
+}

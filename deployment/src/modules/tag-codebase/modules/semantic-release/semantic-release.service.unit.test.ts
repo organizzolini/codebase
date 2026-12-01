@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
 
 import { RELEASE_CONFIGURATION_PATH } from "./semantic-release.constants";
 import { SemanticReleaseService } from "./semantic-release.service";

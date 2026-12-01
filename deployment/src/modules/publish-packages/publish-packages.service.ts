@@ -295,7 +295,7 @@ export class PublishPackagesService {
   public async run(): Promise<number> {
     const inputs = this.readInputs();
     const roots = this.releaseGroupService
-      .readGroup()
+      .readPublished()
       .map((member) => member.root);
 
     this.refuseUnsealedRehearsal(roots, inputs);

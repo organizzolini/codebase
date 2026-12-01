@@ -113,6 +113,13 @@
     "sqlfluff-format": {},
     "sqlfluff-lint": {},
     "squawk": {},
+    "sync": {
+      "options": {
+        "env": {
+          "POSTGRESQL_SYNC_PROJECT": "caelundas"
+        }
+      }
+    },
     "test-code": {},
     "type-coverage": {},
     "typecheck": {},

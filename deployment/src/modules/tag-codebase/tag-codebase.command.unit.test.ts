@@ -16,8 +16,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
 import { MainTipService } from "../main-tip/main-tip.service";
 import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { SemanticReleaseService } from "../semantic-release/semantic-release.service";
 
+import { SemanticReleaseService } from "./modules/semantic-release/semantic-release.service";
 import { TagCodebaseCommand } from "./tag-codebase.command";
 import { TagCodebaseService } from "./tag-codebase.service";
 

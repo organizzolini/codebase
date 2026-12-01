@@ -2,6 +2,108 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.20.0](https://github.com/organizzolini/codebase/compare/v6.19.4...v6.20.0) (2026-12-01)
+
+### ✨ Features
+
+* **installation:** ✨ download the cluster kubeconfig into .kube/config ([#2728](https://github.com/organizzolini/codebase/issues/2728)) ([7714bcb](https://github.com/organizzolini/codebase/commit/7714bcb881d9ae440ffbb2fcf1035afa02d9806f)), closes [#2727](https://github.com/organizzolini/codebase/issues/2727)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override glob and cross-spawn to their patched versions ([#2722](https://github.com/organizzolini/codebase/issues/2722)) ([c4309ac](https://github.com/organizzolini/codebase/commit/c4309accb8378376ba25dc6d7d483d3fece008bf)), closes [#2721](https://github.com/organizzolini/codebase/issues/2721)
+
+## [6.19.4](https://github.com/organizzolini/codebase/compare/v6.19.3...v6.19.4) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 leave the app version out of the GraphQL API and TanStack templates ([#2726](https://github.com/organizzolini/codebase/issues/2726)) ([c6a12eb](https://github.com/organizzolini/codebase/commit/c6a12ebec68aeb40e8b32f355a59090f7aa69bda)), closes [#2725](https://github.com/organizzolini/codebase/issues/2725)
+
+## [6.19.3](https://github.com/organizzolini/codebase/compare/v6.19.2...v6.19.3) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 start every sync log message with a verb ([#2724](https://github.com/organizzolini/codebase/issues/2724)) ([9afe3cb](https://github.com/organizzolini/codebase/commit/9afe3cb7482a3eef11b2adeb3082b075deed0752)), closes [#2723](https://github.com/organizzolini/codebase/issues/2723) [#2718](https://github.com/organizzolini/codebase/issues/2718)
+
+## [6.19.2](https://github.com/organizzolini/codebase/compare/v6.19.1...v6.19.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas,deployment:** 🐛 push the images without provenance attestations ([#2716](https://github.com/organizzolini/codebase/issues/2716)) ([87246d0](https://github.com/organizzolini/codebase/commit/87246d0ca213ee982091bf848dba4df9b60d3f09)), closes [#2713](https://github.com/organizzolini/codebase/issues/2713)
+* **persistence:** 🐛 skip typeorm_metadata when syncing every table ([#2718](https://github.com/organizzolini/codebase/issues/2718)) ([21c9257](https://github.com/organizzolini/codebase/commit/21c9257913a11cb65a9d8a5263e6f65b8c991919)), closes [#2717](https://github.com/organizzolini/codebase/issues/2717) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
+## [6.19.1](https://github.com/organizzolini/codebase/compare/v6.19.0...v6.19.1) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 write the cli args as a block list ([#2712](https://github.com/organizzolini/codebase/issues/2712)) ([6be6140](https://github.com/organizzolini/codebase/commit/6be61409ef4d99889e204613b6b9990f5430dc6d)), closes [#2711](https://github.com/organizzolini/codebase/issues/2711) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
+## [6.19.0](https://github.com/organizzolini/codebase/compare/v6.18.2...v6.19.0) (2026-12-01)
+
+### ✨ Features
+
+* **deployment,configuration,caelundas:** ✨ version each container image independently ([#2707](https://github.com/organizzolini/codebase/issues/2707)) ([2c9aa19](https://github.com/organizzolini/codebase/commit/2c9aa19584e0d92b0cd2aa04786ca31696cc91e8)), closes [#2706](https://github.com/organizzolini/codebase/issues/2706)
+* **persistence,caelundas,lexico-db:** ✨ add a postgresql-sync command ([#2705](https://github.com/organizzolini/codebase/issues/2705)) ([634ce01](https://github.com/organizzolini/codebase/commit/634ce018811c7ebc1616d0e3c2e40b7edec68d8c)), closes [#2707](https://github.com/organizzolini/codebase/issues/2707) [#2704](https://github.com/organizzolini/codebase/issues/2704)
+
+## [6.18.2](https://github.com/organizzolini/codebase/compare/v6.18.1...v6.18.2) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **caelundas,configuration:** 🐛 read the API schema web codegen needs from a committed file ([#2697](https://github.com/organizzolini/codebase/issues/2697)) ([e5637fc](https://github.com/organizzolini/codebase/commit/e5637fcdc2e8d3abe8d79b041c2e64888b0ef1d3)), closes [#2696](https://github.com/organizzolini/codebase/issues/2696)
+
+## [6.18.1](https://github.com/organizzolini/codebase/compare/v6.18.0...v6.18.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 set the search path inside the migration transaction ([#2699](https://github.com/organizzolini/codebase/issues/2699)) ([74b6df0](https://github.com/organizzolini/codebase/commit/74b6df0964c9149aa5f5bbb16859e87b68f9d316)), closes [#2698](https://github.com/organizzolini/codebase/issues/2698) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+
+## [6.18.0](https://github.com/organizzolini/codebase/compare/v6.17.5...v6.18.0) (2026-11-29)
+
+### ✨ Features
+
+* **caelundas,infrastructure:** ✨ pull the private images with a registry token ([#2693](https://github.com/organizzolini/codebase/issues/2693)) ([3fe138d](https://github.com/organizzolini/codebase/commit/3fe138df5ef28e2aa7b15d784891ca9fd81a39cd)), closes [#2692](https://github.com/organizzolini/codebase/issues/2692) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+* **deployments,caelundas:** ✨ deploy caelundas to the organizzolini cluster ([#2609](https://github.com/organizzolini/codebase/issues/2609)) ([07e55a6](https://github.com/organizzolini/codebase/commit/07e55a6b67e7ef8336c9fdb13b95affa552e454b)), closes [#2611](https://github.com/organizzolini/codebase/issues/2611) [#2575](https://github.com/organizzolini/codebase/issues/2575) [#2572](https://github.com/organizzolini/codebase/issues/2572) [#2610](https://github.com/organizzolini/codebase/issues/2610) [#2611](https://github.com/organizzolini/codebase/issues/2611)
+
+### 🐛 Bug Fixes
+
+* **caelundas,infrastructure:** 🐛 stop the image build reading /dev/null ([#2690](https://github.com/organizzolini/codebase/issues/2690)) ([4371be5](https://github.com/organizzolini/codebase/commit/4371be5d307f4979561ba6e5d00cfe23c9a6062e)), closes [#2609](https://github.com/organizzolini/codebase/issues/2609) [#2689](https://github.com/organizzolini/codebase/issues/2689) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+* **caelundas:** 🐛 pin the web preview host so the image build can prerender ([#2695](https://github.com/organizzolini/codebase/issues/2695)) ([0a47039](https://github.com/organizzolini/codebase/commit/0a470397e599835f08b3096f368270c1dc6f1bf7)), closes [#2694](https://github.com/organizzolini/codebase/issues/2694)
+
+## [6.17.5](https://github.com/organizzolini/codebase/compare/v6.17.4...v6.17.5) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 give the Argo CD repo-server the memory to clone the repository ([#2686](https://github.com/organizzolini/codebase/issues/2686)) ([08cec7b](https://github.com/organizzolini/codebase/commit/08cec7b2c90edb4f45c731976109f80b38710ebb)), closes [#2685](https://github.com/organizzolini/codebase/issues/2685) [#2684](https://github.com/organizzolini/codebase/issues/2684)
+
+## [6.17.4](https://github.com/organizzolini/codebase/compare/v6.17.3...v6.17.4) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 create the Argo CD default project the core install lacks ([#2684](https://github.com/organizzolini/codebase/issues/2684)) ([ead269f](https://github.com/organizzolini/codebase/commit/ead269f6fceb95e4c34cccebf0937523da233175)), closes [#2683](https://github.com/organizzolini/codebase/issues/2683) [#2611](https://github.com/organizzolini/codebase/issues/2611)
+
+## [6.17.3](https://github.com/organizzolini/codebase/compare/v6.17.2...v6.17.3) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 restore the in-cluster resources on the Newark cluster ([#2682](https://github.com/organizzolini/codebase/issues/2682)) ([efc71e8](https://github.com/organizzolini/codebase/commit/efc71e8e75f01e521404573d7270d30f473eea2b)), closes [#2681](https://github.com/organizzolini/codebase/issues/2681) [#2680](https://github.com/organizzolini/codebase/issues/2680)
+
+## [6.17.2](https://github.com/organizzolini/codebase/compare/v6.17.1...v6.17.2) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 move the organizzolini cluster to Newark ([#2680](https://github.com/organizzolini/codebase/issues/2680)) ([4f5627a](https://github.com/organizzolini/codebase/commit/4f5627a01590491df5565edf3099b23593cac54b)), closes [#2679](https://github.com/organizzolini/codebase/issues/2679) [#2611](https://github.com/organizzolini/codebase/issues/2611) [#2678](https://github.com/organizzolini/codebase/issues/2678)
+
+## [6.17.1](https://github.com/organizzolini/codebase/compare/v6.17.0...v6.17.1) (2026-11-29)
+
+### 🐛 Bug Fixes
+
+* **infrastructure:** 🐛 drop the retired free fallback model from the OpenRouter preset ([#2678](https://github.com/organizzolini/codebase/issues/2678)) ([9c55e99](https://github.com/organizzolini/codebase/commit/9c55e995ce192261c0d35b52e4d84caf3cbfe2ac)), closes [#2677](https://github.com/organizzolini/codebase/issues/2677) [#2611](https://github.com/organizzolini/codebase/issues/2611)
+
+## [6.17.0](https://github.com/organizzolini/codebase/compare/v6.16.0...v6.17.0) (2026-11-29)
+
+### ✨ Features
+
+* **infrastructure:** ✨ deploy the organizzolini cluster ([#2611](https://github.com/organizzolini/codebase/issues/2611)) ([92e64e9](https://github.com/organizzolini/codebase/commit/92e64e992514d0295264c60829891824bb25afd6)), closes [#2609](https://github.com/organizzolini/codebase/issues/2609) [#2610](https://github.com/organizzolini/codebase/issues/2610) [#2572](https://github.com/organizzolini/codebase/issues/2572) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+
 ## [6.16.0](https://github.com/organizzolini/codebase/compare/v6.15.7...v6.16.0) (2026-11-28)
 
 ### ✨ Features

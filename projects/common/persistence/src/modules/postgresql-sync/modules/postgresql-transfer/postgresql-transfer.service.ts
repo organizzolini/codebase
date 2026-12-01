@@ -1,0 +1,216 @@
+import fs from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+
+import { Injectable } from "@nestjs/common";
+
+import { LoggerService } from "@codebase/observability";
+
+import { PostgresqlUtilitiesService } from "../../../postgresql-utilities/postgresql-utilities.service";
+import { qualifyTableNames } from "../../../postgresql-utilities/postgresql-utilities.utilities";
+import { PostgresqlMergeService } from "../postgresql-merge/postgresql-merge.service";
+import { PostgresqlPortForwardService } from "../postgresql-port-forward/postgresql-port-forward.service";
+
+import {
+  mergedTableMessage,
+  noTablesMessage,
+  POSTGRESQL_TRANSFER_REPLACE_CONTENT,
+  PostgresqlTransferError,
+  replaceDryRunMessage,
+  transferDoneMessage,
+  transferStartMessage,
+} from "./postgresql-transfer.constants";
+
+import type { PostgresUriConnection } from "../../../postgresql-utilities/postgresql-utilities.types";
+import type { PostgresMergeResult } from "../postgresql-merge/postgresql-merge.types";
+import type { PostgresqlPortForward } from "../postgresql-port-forward/postgresql-port-forward.types";
+import type {
+  PostgresqlTransferEndpoint,
+  PostgresqlTransferLabels,
+  PostgresqlTransferPlan,
+  PostgresqlTransferSession,
+  PostgresqlTransferWork,
+} from "./postgresql-transfer.types";
+
+/**
+ * Moves a project's tables between its local database and its database in the
+ * cluster, over a port forward that closes afterwards. `merge` inserts what
+ * the target lacks and updates what differs, deleting nothing; `replace` drops
+ * the tables and creates them again from the source.
+ */
+@Injectable()
+export class PostgresqlTransferService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    private readonly merge: PostgresqlMergeService,
+    private readonly portForward: PostgresqlPortForwardService,
+    private readonly postgresClient: PostgresqlUtilitiesService,
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.setContext(PostgresqlTransferService.name);
+  }
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** Logs what the sync is about to do. */
+  private announce(
+    plan: PostgresqlTransferPlan,
+    tables: readonly string[],
+    labels: PostgresqlTransferLabels,
+  ): void {
+    this.logger.log(transferStartMessage(plan, tables, labels));
+  }
+
+  /** Logs what a merge did to each table, then the end of the sync. */
+  private conclude(
+    plan: PostgresqlTransferPlan,
+    labels: PostgresqlTransferLabels,
+    results: readonly PostgresMergeResult[],
+  ): void {
+    for (const result of results) {
+      this.logger.log(mergedTableMessage(result, plan.dryRun));
+    }
+    this.logger.log(transferDoneMessage(plan.dryRun, labels.target));
+  }
+
+  /**
+   * Opens the forward, then reads the source and target as the plan names them.
+   * @throws PostgresPortForwardError.
+   */
+  private async connect(
+    plan: PostgresqlTransferPlan,
+  ): Promise<PostgresqlTransferSession> {
+    const forward = await this.portForward.open({ project: plan.project });
+    const source = this.endpoint(plan, forward, plan.source);
+    const target = this.endpoint(plan, forward, plan.target);
+
+    return {
+      forward,
+      labels: { source: source.label, target: target.label },
+      source: source.connection,
+      target: target.connection,
+    };
+  }
+
+  /** The connection to one end of the transfer, and how it reads in the log. */
+  private endpoint(
+    { local, project }: PostgresqlTransferPlan,
+    forward: PostgresqlPortForward,
+    endpoint: PostgresqlTransferEndpoint,
+  ): { connection: PostgresUriConnection; label: string } {
+    if (endpoint !== "local") {
+      return {
+        connection: forward.connect(endpoint),
+        label: `${project}_${endpoint} in the cluster`,
+      };
+    }
+
+    const { database, host, password, port, username } = local;
+    return {
+      connection: { database, host, password, port, username },
+      label: `local ${database}`,
+    };
+  }
+
+  /**
+   * Drops the tables in the target and recreates them from the source through a
+   * temporary dump; a dry run only names them.
+   */
+  private async replaceTables({
+    labels,
+    plan,
+    source,
+    tables,
+    target,
+  }: PostgresqlTransferWork): Promise<void> {
+    await this.postgresClient.ensureTool("pg_dump");
+    await this.postgresClient.ensureTool("pg_restore");
+    if (plan.dryRun) {
+      this.logger.log(
+        replaceDryRunMessage(tables, labels.source, labels.target),
+      );
+      return;
+    }
+
+    const directory = await fs.mkdtemp(
+      path.join(os.tmpdir(), "database-sync-"),
+    );
+    const file = path.join(directory, "sync.dump");
+
+    try {
+      await this.postgresClient.dump({
+        connection: source,
+        content: POSTGRESQL_TRANSFER_REPLACE_CONTENT,
+        file,
+        tables,
+      });
+      await this.postgresClient.restore({
+        clean: true,
+        connection: target,
+        content: POSTGRESQL_TRANSFER_REPLACE_CONTENT,
+        contents: await this.postgresClient.list(file),
+        file,
+        tables,
+      });
+    } finally {
+      await fs.rm(directory, { force: true, recursive: true });
+    }
+  }
+
+  /**
+   * The tables to sync: those named, or every table of the source's schema
+   * but `migrations` and `typeorm_metadata`.
+   * @throws PostgresqlTransferError when there are none.
+   */
+  private async tablesOf(
+    plan: PostgresqlTransferPlan,
+    source: PostgresUriConnection,
+    label: string,
+  ): Promise<string[]> {
+    const { schema } = plan.local;
+    const tables =
+      plan.tables === undefined
+        ? await this.postgresClient.listTables({ connection: source, schema })
+        : [...new Set(qualifyTableNames(plan.tables, schema))];
+
+    if (tables.length === 0) {
+      throw new PostgresqlTransferError(noTablesMessage(schema, label));
+    }
+    return tables;
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Syncs the plan's tables from source to target, closing the forward however
+   * it ends. @throws PostgresqlTransferError, PostgresMergeError, a tool's error.
+   */
+  async run(plan: PostgresqlTransferPlan): Promise<void> {
+    const session = await this.connect(plan);
+
+    try {
+      const { labels, source, target } = session;
+      const tables = await this.tablesOf(plan, source, labels.source);
+      this.announce(plan, tables, labels);
+      let results: readonly PostgresMergeResult[] = [];
+      if (plan.mode === "merge") {
+        results = await this.merge.merge({
+          dryRun: plan.dryRun,
+          source,
+          tables,
+          target,
+        });
+      } else {
+        await this.replaceTables({ labels, plan, source, tables, target });
+      }
+      this.conclude(plan, labels, results);
+    } finally {
+      await session.forward.close();
+    }
+  }
+}
