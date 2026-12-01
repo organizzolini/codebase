@@ -12,6 +12,7 @@ import { ReporterService } from "../reporter/reporter.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
 import { SoftwareService } from "../software/software.service";
 
+import { KubeconfigService } from "./modules/kubeconfig/kubeconfig.service";
 import { RemoteCacheService } from "./modules/remote-cache/remote-cache.service";
 import { STARTUP_FILES } from "./setup.constants";
 
@@ -31,6 +32,7 @@ export class SetupService {
     private readonly environmentFilesService: EnvironmentFilesService,
     private readonly dependenciesService: DependenciesService,
     private readonly localServicesService: LocalServicesService,
+    private readonly kubeconfigService: KubeconfigService,
     private readonly remoteCacheService: RemoteCacheService,
     private readonly processRunner: ProcessRunnerService,
     private readonly reporter: ReporterService,
@@ -84,6 +86,7 @@ export class SetupService {
     await this.softwareService.installSoftware();
     this.environmentFilesService.createEnvironmentFiles();
     this.remoteCacheService.setUpRemoteCache();
+    this.kubeconfigService.downloadKubeconfig();
     this.dependenciesService.installDependencies();
     this.printCompletion();
   }

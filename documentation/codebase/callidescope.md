@@ -6,13 +6,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 
 | Measure | Value |
 | --- | --- |
-| Callables | 10373 |
-| Files | 3316 |
-| Calls traced | 11120 |
-| Call stacks | 2920 |
+| Callables | 12094 |
+| Files | 3740 |
+| Calls traced | 13053 |
+| Call stacks | 3328 |
 | Deepest stack | 17 |
-| Stacks through recursion | 19 |
-| Unfollowable calls | 736 |
+| Stacks through recursion | 30 |
+| Unfollowable calls | 890 |
 
 ### Projects
 
@@ -20,8 +20,9 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | --- | --- | --- | --- | --- |
 | `compliance` | 8 | 8 | 0 | 9 |
 | `deployment` | 6 | 6 | 0 | 8 |
-| `documentation` | 6 | 6 | 0 | 4 |
+| `documentation` | 6 | 6 | 0 | 5 |
 | `integration` | 8 | 8 | 0 | 8 |
+| `projects/caelundas/caelundas-cli` | 16 | 16 | 0 | 12 |
 | `projects/caelundas/caelundas-web` | 6 | 6 | 0 | 8 |
 | `projects/common/observability` | 4 | 4 | 0 | 2 |
 | `projects/common/persistence` | 7 | 7 | 0 | 7 |
@@ -40,13 +41,12 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/lexico/lexico-cli` | 17 | 17 | 0 | 8 |
 | `projects/meanderaw/meanderaw-cli` | 16 | 16 | 0 | 12 |
 | `projects/meanderaw/meanderaw-web` | 6 | 6 | 0 | 8 |
-| `projects/caelundas/caelundas-cli` | 15 | 16 | 1 | 12 |
 | `projects/ic-suite/codependix/codependix-core` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/codometer/codometer-core` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-configuration` | 2 | 3 | 1 | 3 |
 | `projects/ic-suite/coinagerie/coinagerie-core` | 0 | 1 | 1 | 0 |
 | `projects/ic-suite/conformetry/conformetry-core` | 0 | 1 | 1 | 0 |
-| `projects/caelundas/caelundas-db` | 0 | 2 | 2 | 1 |
+| `projects/caelundas/caelundas-db` | 0 | 2 | 2 | 0 |
 | `projects/ic-suite/coinagerie/coinagerie-languages` | 4 | 6 | 2 | 3 |
 | `projects/lexico/lexico-web` | 7 | 9 | 2 | 9 |
 | `projects/common/presentation` | 0 | 3 | 3 | 0 |
@@ -56,6 +56,7 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/ic-suite/callidescope/callidescope-configuration` | 4 | 8 | 4 | 7 |
 | `projects/ic-suite/codependix/codependix-nx-projects` | 0 | 4 | 4 | 8 |
 | `projects/ic-suite/conformetry/conformetry-configuration` | 10 | 14 | 4 | 5 |
+| `projects/caelundas/caelundas-api` | 12 | 17 | 5 | 20 |
 | `projects/ic-suite/codependix/codependix-configuration` | 2 | 7 | 5 | 4 |
 | `projects/ic-suite/codependix/codependix-nestjs-modules` | 0 | 5 | 5 | 7 |
 | `projects/ic-suite/callidescope/callidescope-graph` | 5 | 11 | 6 | 8 |
@@ -66,14 +67,13 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | `projects/meanderaw/meanderaw-api` | 11 | 17 | 6 | 7 |
 | `projects/ic-suite/codometer/codometer-output` | 4 | 11 | 7 | 16 |
 | `projects/ic-suite/coinagerie/coinagerie-vocabulary` | 0 | 7 | 7 | 7 |
-| `projects/caelundas/caelundas-api` | 9 | 17 | 8 | 10 |
 | `projects/ic-suite/codependix/codependix-file-imports` | 0 | 8 | 8 | 8 |
 | `projects/lexico/lexico-api` | 9 | 17 | 8 | 11 |
 | `projects/meanderaw/meanderaw-core` | 9 | 17 | 8 | 5 |
 | `projects/ic-suite/callidescope/callidescope-output` | 4 | 13 | 9 | 7 |
 | `projects/ic-suite/codometer/codometer-nx` | 7 | 17 | 10 | 6 |
 | `projects/ic-suite/coinagerie/coinagerie-output` | 0 | 10 | 10 | 4 |
-| `configuration` | 5 | 17 | 12 | 2 |
+| `configuration` | 5 | 17 | 12 | 5 |
 | `projects/ic-suite/conformetry/conformetry-validation` | 0 | 13 | 13 | 10 |
 | `projects/ic-suite/codometer/codometer-measurement` | 0 | 14 | 14 | 9 |
 | `projects/ic-suite/callidescope/callidescope-core` | 0 | 17 | 17 | 0 |
@@ -85,8 +85,8 @@ The workspace's call graph, traced by [callidescope](../../projects/ic-suite/cal
 | Headroom | Projects |
 | --- | --- |
 | over limit | 0 |
-| 0 — at limit | 22 |
-| 1 | 2 |
+| 0 — at limit | 23 |
+| 1 | 1 |
 | 2–3 | 3 |
 | 4+ | 17 |
 | no stacks | 17 |

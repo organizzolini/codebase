@@ -12,6 +12,7 @@ import { ReporterService } from "../reporter/reporter.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
 import { SoftwareService } from "../software/software.service";
 
+import { KubeconfigService } from "./modules/kubeconfig/kubeconfig.service";
 import { RemoteCacheService } from "./modules/remote-cache/remote-cache.service";
 import { SetupService } from "./setup.service";
 
@@ -21,6 +22,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 interface Steps {
   dependencies: DeepMocked<DependenciesService>;
   environmentFiles: DeepMocked<EnvironmentFilesService>;
+  kubeconfig: DeepMocked<KubeconfigService>;
   localServices: DeepMocked<LocalServicesService>;
   remoteCache: DeepMocked<RemoteCacheService>;
   service: SetupService;
@@ -32,6 +34,7 @@ interface Steps {
 async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
   const dependencies = createMock<DependenciesService>();
   const environmentFiles = createMock<EnvironmentFilesService>();
+  const kubeconfig = createMock<KubeconfigService>();
   const localServices = createMock<LocalServicesService>();
   const remoteCache = createMock<RemoteCacheService>();
   const shell = createMock<ShellConfigurationService>();
@@ -41,6 +44,7 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
     providers: [
       { provide: DependenciesService, useValue: dependencies },
       { provide: EnvironmentFilesService, useValue: environmentFiles },
+      { provide: KubeconfigService, useValue: kubeconfig },
       { provide: LocalServicesService, useValue: localServices },
       {
         provide: ProcessRunnerService,
@@ -55,6 +59,7 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
   return {
     dependencies,
     environmentFiles,
+    kubeconfig,
     localServices,
     remoteCache,
     service: await module.resolve(SetupService),
@@ -69,6 +74,7 @@ describe(SetupService, () => {
       mocks: [
         DependenciesService,
         EnvironmentFilesService,
+        KubeconfigService,
         LocalServicesService,
         ProcessRunnerService,
         RemoteCacheService,
@@ -81,7 +87,7 @@ describe(SetupService, () => {
     expect(instance).toBeInstanceOf(SetupService);
   });
 
-  it("sets up a Mac with the shell, software, files, remote cache, and dependencies", async () => {
+  it("sets up a Mac with the shell, software, files, remote cache, kubeconfig, and dependencies", async () => {
     expect.hasAssertions();
 
     const steps = await createSteps("darwin");
@@ -94,6 +100,7 @@ describe(SetupService, () => {
       steps.environmentFiles.createEnvironmentFiles,
     ).toHaveBeenCalledWith();
     expect(steps.remoteCache.setUpRemoteCache).toHaveBeenCalledWith();
+    expect(steps.kubeconfig.downloadKubeconfig).toHaveBeenCalledWith();
     expect(steps.dependencies.installDependencies).toHaveBeenCalledWith();
     expect(steps.localServices.startLocalServices).not.toHaveBeenCalled();
   });
@@ -112,6 +119,7 @@ describe(SetupService, () => {
     expect(steps.localServices.startLocalServices).toHaveBeenCalledWith();
     expect(steps.shell.configureShell).not.toHaveBeenCalled();
     expect(steps.remoteCache.setUpRemoteCache).not.toHaveBeenCalled();
+    expect(steps.kubeconfig.downloadKubeconfig).not.toHaveBeenCalled();
     expect(steps.dependencies.installDependencies).not.toHaveBeenCalled();
   });
 

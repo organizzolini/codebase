@@ -935,12 +935,16 @@
   "terminal.integrated.cursorStyle": "line",
   "terminal.integrated.env.osx": {
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1",
+    "KUBECONFIG": "${workspaceFolder}/.kube/config",
     "PATH": "/Users/jimmypaolini/.nvm/versions/node/v24.16.0/bin:${env:PATH}"
   },
   "terminal.integrated.scrollback": 32768,
   "terraform.languageServer.args": ["serve"],
   "terraform.languageServer.enable": true,
   "vitest.maximumConfigs": 24,
+  "vs-kubernetes": {
+    "vs-kubernetes.kubeconfig": "${workspaceFolder}/.kube/config"
+  },
   "vscode-kubernetes.log-viewer.autorun": true,
   "vscode-kubernetes.log-viewer.destination": "Webview",
   "vscode-kubernetes.log-viewer.follow": true,

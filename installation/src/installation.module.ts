@@ -14,6 +14,7 @@ import { LocalServicesModule } from "./modules/local-services/local-services.mod
 import { ReporterModule } from "./modules/reporter/reporter.module";
 import { SessionBranchNameModule } from "./modules/session-branch-name/session-branch-name.module";
 import { SessionWorktreeNameModule } from "./modules/session-worktree-name/session-worktree-name.module";
+import { KubeconfigModule } from "./modules/setup/modules/kubeconfig/kubeconfig.module";
 import { RemoteCacheModule } from "./modules/setup/modules/remote-cache/remote-cache.module";
 import { SharedNxCacheModule } from "./modules/setup/modules/shared-nx-cache/shared-nx-cache.module";
 import { SetupModule } from "./modules/setup/setup.module";
@@ -36,6 +37,7 @@ import { SoftwareModule } from "./modules/software/software.module";
     DiscoveryModule,
     EnvironmentFilesModule,
     InstalledSkillsModule,
+    KubeconfigModule,
     LocalServicesModule,
     LoggerModule,
     RemoteCacheModule,
