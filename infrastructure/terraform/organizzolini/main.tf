@@ -1,12 +1,10 @@
 terraform {
   required_version = ">= 1.7"
 
-  # State lives in a Linode Object Storage bucket, which speaks the S3 API. The bucket,
-  # endpoint, and credentials come from `-backend-config` and AWS_* environment variables.
-  # Linode lacks the AWS account, region, and checksum calls.
-  # No state lock: CI serializes applies with a workflow concurrency group.
-  # This root manages the bucket it stores its state in, which is safe because
-  # the bucket is only imported or created and never destroyed.
+  # State lives in a Linode Object Storage bucket (S3 API). The bucket, endpoint, and
+  # credentials come from `-backend-config` and AWS_* variables, and Linode lacks the
+  # AWS account, region, and checksum calls. No state lock: CI serializes applies. This
+  # root manages that bucket, which it never destroys.
   backend "s3" {
     key    = "organizzolini.tfstate"
     region = "us-east-1"

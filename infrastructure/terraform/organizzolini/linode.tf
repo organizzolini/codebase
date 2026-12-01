@@ -16,10 +16,10 @@ resource "linode_object_storage_bucket" "state" {
   }
 }
 
-# The access key the backend authenticated with before the move, imported by its
-# numeric ID from `linode-cli object-storage keys-list`. Terraform cannot read
-# its secret key, so the key stays in the TERRAFORM_STATE_* secrets as it is.
-# Destroying it would lock the backend out of its state until it is retired by hand.
+# The access key the backend used before the move, imported by its numeric ID from
+# `linode-cli object-storage keys-list`. Terraform cannot read its secret, which stays
+# in the TERRAFORM_STATE_* secrets. Destroying it would lock the backend out of its
+# state until it is retired by hand.
 import {
   to = linode_object_storage_key.state
   id = "7042178"
