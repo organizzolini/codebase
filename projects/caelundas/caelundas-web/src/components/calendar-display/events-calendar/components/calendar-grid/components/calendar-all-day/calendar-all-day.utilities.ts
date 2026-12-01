@@ -1,5 +1,6 @@
 import { NEXT_ALL_DAY_MODE } from "./calendar-all-day.constants";
 
+import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
@@ -92,6 +93,33 @@ export function parseAllDayMode(value: unknown): AllDayMode | undefined {
   }
 
   return value === "e" ? "expanded" : undefined;
+}
+
+/**
+ * A day's groups as chips in the slim row, as cards opened from it, and as the events of groups holding only one, which are shown as themselves.
+ */
+export function partitionGroups(
+  groups: readonly CalendarEventGroup[],
+  open: ReadonlySet<string>,
+): {
+  closed: CalendarEventGroup[];
+  opened: CalendarEventGroup[];
+  singles: CalendarEventGroup[];
+} {
+  const closed: CalendarEventGroup[] = [];
+  const opened: CalendarEventGroup[] = [];
+  const singles: CalendarEventGroup[] = [];
+
+  // A loop rather than filter callbacks keeps the call stack shallow.
+  for (const group of groups) {
+    if (group.events.length === 1) {
+      singles.push(group);
+    } else {
+      (open.has(group.id) ? opened : closed).push(group);
+    }
+  }
+
+  return { closed, opened, singles };
 }
 
 /**

@@ -23,7 +23,7 @@ import {
 } from "./calendar-group-strip-runs.utilities";
 import { TITLE } from "./calendar-group-strip.constants";
 import {
-  createMarkedGroupItems,
+  createGroupItems,
   getGroupHint,
 } from "./calendar-group-strip.utilities";
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
@@ -88,19 +88,20 @@ export function CalendarGroupStrip(
   );
 
   // 🏗 Setup
-  const items = useMemo(
-    () => createMarkedGroupItems(fields, isDefaultGrouping ? [] : grouping),
-    [fields, grouping, isDefaultGrouping],
-  );
+  const items = useMemo(() => createGroupItems(fields), [fields]);
   const { runLevels, runs } = useMemo(() => {
     const grouped = toGroupRuns(grouping);
 
     return { runLevels: toRunLevels(grouped), runs: grouped };
   }, [grouping]);
-  const names = useMemo(
-    () => listGroupChipNames({ fields, isDefaultGrouping, runs, state, view }),
-    [fields, isDefaultGrouping, runs, state, view],
-  );
+  // Read here, not in a memo callback, which would add a frame to every stack beneath.
+  const names = listGroupChipNames({
+    fields,
+    isDefaultGrouping,
+    runs,
+    state,
+    view,
+  });
 
   // 💪 Handlers
   const { applyValues, pickAlone, rowValues } = createGroupHandlers({
@@ -158,8 +159,8 @@ export function CalendarGroupStrip(
               placeholder="Group by..."
               selectable={isPickedRow}
               value={rowValues}
-              branchAll
               branchBoxes
+              branchSplit
               multiple
             />
           </PopoverContent>

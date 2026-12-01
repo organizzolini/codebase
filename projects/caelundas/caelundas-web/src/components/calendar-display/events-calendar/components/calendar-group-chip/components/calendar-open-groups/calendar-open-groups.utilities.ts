@@ -38,6 +38,13 @@ export function getCardStyle(color: null | string): CSSProperties {
 }
 
 /**
+ * The ids open to start with: the one asked for, or none.
+ */
+export function getInitialOpen(id: string | undefined): Set<string> {
+  return new Set<string>(id === undefined ? [] : [id]);
+}
+
+/**
  * The groups nested in a group: the next level that splits its events by a key; none for the default grouping.
  */
 export function getSubGroups(

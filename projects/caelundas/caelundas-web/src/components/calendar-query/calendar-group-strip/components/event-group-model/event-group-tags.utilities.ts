@@ -33,6 +33,27 @@ export function listChildTags(
 }
 
 /**
+ * The ids of the tags with none beneath them, under the tag at a path or the root's own when none, each once.
+ */
+export function listLeafIds(
+  values: readonly EventFacetValue[],
+  above: string,
+): string[] {
+  const leaves = new Set<string>();
+
+  for (const [index, value] of values.entries()) {
+    if (
+      (values[index + 1]?.depth ?? 0) <= value.depth &&
+      (above === "" || value.path.startsWith(`${above} / `))
+    ) {
+      leaves.add(value.id);
+    }
+  }
+
+  return [...leaves];
+}
+
+/**
  * A word in the plural: a consonant and y become ies, any other word takes an s.
  */
 export function pluralize(word: string): string {
@@ -72,7 +93,7 @@ export function summarizeTags(
       parent === undefined
         ? field.icon
         : field.nodes.find((node) => node.id === parent.id)?.icon,
-    label: `${countTags(rows.length, countBeneath(field.values, above))} ${pluralize(parent?.name ?? field.label)}`,
+    label: labelRows(field, rows),
     names,
   };
 }
@@ -80,25 +101,7 @@ export function summarizeTags(
 // 🔏 Private Functions
 
 /**
- * The tags beneath the tag at a path, or the root's own when none, each counted once.
- */
-function countBeneath(
-  values: readonly EventFacetValue[],
-  above: string,
-): number {
-  const below = new Set<string>();
-
-  for (const value of values) {
-    if (above === "" || value.path.startsWith(`${above} / `)) {
-      below.add(value.id);
-    }
-  }
-
-  return below.size;
-}
-
-/**
- * Writes how many tags are picked: "N" when every tag beneath their parent is, else "N of M".
+ * Writes how many leaves are picked: "N" when every leaf beneath their nearest shared tag is, else "N of M".
  */
 function countTags(picked: number, beneath: number): string {
   return beneath > picked
@@ -129,6 +132,40 @@ function findCommonPath(rows: readonly EventFacetValue[]): string[] {
   }
 
   return common;
+}
+
+/**
+ * What a chip says of several tags: the parents picked by name, then the leaves picked, one by its name or several by their count and the plural of the nearest tag above them, counting leaves only.
+ */
+function labelRows(
+  field: Pick<EventGroupField, "label" | "values">,
+  rows: readonly EventFacetValue[],
+): string {
+  const { leaves, parents } = splitRows(
+    rows,
+    new Set(listLeafIds(field.values, "")),
+  );
+  const [only] = leaves;
+
+  if (only === undefined) {
+    return parents.join(", ");
+  }
+
+  if (leaves.length === 1) {
+    return [...parents, only.name].join(", ");
+  }
+
+  const above = findCommonPath(leaves).join(" / ");
+  const parent = field.values.find((value) => value.path === above);
+  const count = countTags(
+    leaves.length,
+    listLeafIds(field.values, above).length,
+  );
+
+  return [
+    ...parents,
+    `${count} ${pluralize(parent?.name ?? field.label)}`,
+  ].join(", ");
 }
 
 /**
@@ -174,4 +211,34 @@ function pickShortestRows(
   }
 
   return rows;
+}
+
+/**
+ * The rows split into leaves and the names of the parents picked; a parent beneath another picked is left to the tooltip.
+ */
+function splitRows(
+  rows: readonly EventFacetValue[],
+  leafIds: ReadonlySet<string>,
+): { leaves: EventFacetValue[]; parents: string[] } {
+  const leaves: EventFacetValue[] = [];
+  const parents: string[] = [];
+
+  for (const row of rows) {
+    if (leafIds.has(row.id)) {
+      leaves.push(row);
+      continue;
+    }
+
+    let covered = false;
+
+    for (const other of rows) {
+      covered ||= other !== row && row.path.startsWith(`${other.path} / `);
+    }
+
+    if (!covered) {
+      parents.push(row.name);
+    }
+  }
+
+  return { leaves, parents };
 }

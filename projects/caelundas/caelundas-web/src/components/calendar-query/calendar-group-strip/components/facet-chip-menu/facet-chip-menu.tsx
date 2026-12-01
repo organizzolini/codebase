@@ -28,7 +28,7 @@ export interface FacetChipMenuProperties {
 // 🧩 Component
 
 /**
- * Renders a facet's chip as a button opening the strip's whole searchable tree, its chip's tags ticked, which several can be, and a branch's box ticking every tag beneath it.
+ * Renders a facet's chip as a button opening the strip's whole searchable tree, its chip's tags ticked, which several can be, and a branch's box ticking that tag alone, a split button beside it ticking every leaf beneath it.
  */
 export function FacetChipMenu(
   properties: Readonly<FacetChipMenuProperties>,
@@ -56,8 +56,8 @@ export function FacetChipMenu(
         className="w-80 max-w-[90vw] p-0"
       >
         <QueryCascader
-          branchAll={many}
           branchBoxes={many}
+          branchSplit={many}
           cascade={false}
           defaultExpanded={menu.defaultExpanded}
           items={menu.items}

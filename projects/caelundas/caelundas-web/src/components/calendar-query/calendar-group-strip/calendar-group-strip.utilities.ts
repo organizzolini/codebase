@@ -8,7 +8,6 @@ import { TagIcon } from "../tag-icon/tag-icon";
 import {
   describeTagItems,
   dropListedRows,
-  markSelfPicks,
   nestTagItems,
   pickCandidates,
   toFieldItem,
@@ -121,24 +120,6 @@ export function createGroupItems(
   }
 
   return attachEdgeRows(roots, edges);
-}
-
-/**
- * The Group list's rows, each tag picked as itself while some beneath it are not noted as such.
- */
-export function createMarkedGroupItems(
-  fields: readonly EventGroupField[],
-  grouping: readonly EventGroupLevel[],
-): CascaderNode[] {
-  const picked = new Set<string>();
-
-  for (const level of grouping) {
-    for (const tag of level.tags ?? []) {
-      picked.add(tag);
-    }
-  }
-
-  return markSelfPicks(createGroupItems(fields), picked);
 }
 
 /**

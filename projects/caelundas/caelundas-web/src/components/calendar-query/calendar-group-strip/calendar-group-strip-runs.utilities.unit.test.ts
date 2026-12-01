@@ -161,23 +161,24 @@ describe("group runs", () => {
       levels: [{ field: ASPECT, tags }],
     });
 
-    it("counts every tag beneath the root as its plural, with the root's own icon", () => {
-      expect(labelGroupRun(run(every), FIELDS)).toBe("5 Aspects");
-      expect(iconGroupRun(run(every), FIELDS)).toBe(FIELDS[0]?.icon);
-    });
-
-    it("counts the tags beneath the nearest tag above them all, itself among them", () => {
-      expect(labelGroupRun(run(["simple", "major", "conjunct"]), FIELDS)).toBe(
-        "3 Simples",
-      );
-      expect(labelGroupRun(run(["major", "conjunct"]), FIELDS)).toBe(
-        "2 Majors",
-      );
-    });
-
-    it("falls back to the root when the tags share no tag above them", () => {
+    it("counts every leaf beneath the root as its plural, with the root's own icon", () => {
       expect(labelGroupRun(run(["conjunct", "stellium"]), FIELDS)).toBe(
-        "2 of 5 Aspects",
+        "2 Aspects",
+      );
+      expect(iconGroupRun(run(["conjunct", "stellium"]), FIELDS)).toBe(
+        FIELDS[0]?.icon,
+      );
+    });
+
+    it("names a parent picked itself beside the leaves, and counts no tag between", () => {
+      expect(labelGroupRun(run(every), FIELDS)).toBe(
+        "Simple, Compound, 2 Aspects",
+      );
+      expect(labelGroupRun(run(["simple", "major", "conjunct"]), FIELDS)).toBe(
+        "Simple, Conjunct",
+      );
+      expect(labelGroupRun(run(["compound", "stellium"]), FIELDS)).toBe(
+        "Compound, Stellium",
       );
     });
 

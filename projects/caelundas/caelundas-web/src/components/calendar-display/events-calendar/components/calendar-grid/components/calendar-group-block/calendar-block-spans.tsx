@@ -1,15 +1,13 @@
 import { use } from "react";
 
-import { CalendarEventChip } from "../../../../../../calendar-events/calendar-event-chip/calendar-event-chip";
-import { EventQueryMenu } from "../../../../../../calendar-events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
-import { formatEventRange } from "../../../calendar-format/calendar-format.utilities";
 import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
 import { getEventOutline } from "../../../calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
 import { getSubGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
 
+import { CalendarBlockEvent } from "./calendar-block-event";
 import {
   CARD_MINIMUM_MINUTES,
   GROUP_MINIMUM_MINUTES,
@@ -88,60 +86,57 @@ export function CalendarBlockSpans(
       className="relative h-full w-full min-w-0"
       data-testid="calendar-block-spans"
     >
-      {groupLayout.placed.map((placed, index) => (
-        <div
-          key={placed.item.group.id}
-          className="absolute flex min-w-0 flex-col overflow-hidden rounded-md border"
-          data-testid="calendar-block-group"
-          style={{
-            ...getSpanStyle(placed, groupLayout.minutes),
-            ...getNameTint(placed.item.group.color ?? null, NAME_TINT_PERCENT),
-            ...getEventOutline(),
-          }}
-        >
-          <CalendarGroupChip
-            className="h-6! shrink-0"
-            count={placed.item.group.events.length}
-            group={placed.item.group}
-            bare
+      {groupLayout.placed.map((placed, index) => {
+        const [only] = placed.item.group.events;
+
+        // A group of one event is that event, with no card around it.
+        return only !== undefined && placed.item.group.events.length === 1 ? (
+          <CalendarBlockEvent
+            key={placed.item.group.id}
+            event={only}
+            style={getSpanStyle(placed, groupLayout.minutes)}
+            timeZone={timeZone}
           />
-          <div className="relative min-h-0 flex-1">
-            <CalendarBlockSpans
-              groupColors={groupColors}
-              grouping={grouping}
-              groups={cards[index]?.nested ?? []}
-              level={cards[index]?.level ?? level}
-              members={placed.item.group.events}
-              timeZone={timeZone}
-            />
-          </div>
-        </div>
-      ))}
-      {eventLayout.placed.map((placed) => (
-        <EventQueryMenu
-          key={placed.item.id}
-          event={placed.item}
-        >
+        ) : (
           <div
-            className="bg-background @container absolute min-w-0 overflow-hidden rounded-md border text-xs"
-            data-testid="calendar-block-event"
+            key={placed.item.group.id}
+            className="absolute flex min-w-0 flex-col overflow-hidden rounded-md border"
+            data-testid="calendar-block-group"
             style={{
-              ...getSpanStyle(placed, eventLayout.minutes),
-              ...getNameTint(placed.item.color, NAME_TINT_PERCENT),
+              ...getSpanStyle(placed, groupLayout.minutes),
+              ...getNameTint(
+                placed.item.group.color ?? null,
+                NAME_TINT_PERCENT,
+              ),
               ...getEventOutline(),
             }}
-            title={`${formatEventRange(placed.item, timeZone)} ${placed.item.name}`}
           >
-            <div className="flex h-6 min-w-0 items-center gap-1 px-1">
-              <span className="text-muted-foreground shrink-0 whitespace-nowrap tabular-nums @max-[9rem]:hidden">
-                {formatEventRange(placed.item, timeZone)}
-              </span>
-              <span className="block min-w-0 overflow-hidden">
-                <CalendarEventChip event={placed.item} />
-              </span>
+            <CalendarGroupChip
+              className="h-6! shrink-0"
+              count={placed.item.group.events.length}
+              group={placed.item.group}
+              bare
+            />
+            <div className="relative min-h-0 flex-1">
+              <CalendarBlockSpans
+                groupColors={groupColors}
+                grouping={grouping}
+                groups={cards[index]?.nested ?? []}
+                level={cards[index]?.level ?? level}
+                members={placed.item.group.events}
+                timeZone={timeZone}
+              />
             </div>
           </div>
-        </EventQueryMenu>
+        );
+      })}
+      {eventLayout.placed.map((placed) => (
+        <CalendarBlockEvent
+          key={placed.item.id}
+          event={placed.item}
+          style={getSpanStyle(placed, eventLayout.minutes)}
+          timeZone={timeZone}
+        />
       ))}
     </div>
   );

@@ -31,6 +31,10 @@ export interface EventQueryItem {
   id: string;
   label: string;
   onSelect: () => void;
+  /**
+   * The row's split button, for a parent: whether every leaf beneath it is picked, and the press that picks or clears them all.
+   */
+  split?: undefined | { active: boolean; onToggle: () => void };
 }
 
 /**

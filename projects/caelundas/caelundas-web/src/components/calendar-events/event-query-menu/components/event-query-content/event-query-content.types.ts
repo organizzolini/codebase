@@ -9,6 +9,9 @@ import type {
 export interface EventQueryTagRule {
   describe: (
     tag: Readonly<EventQueryTag>,
-  ) => Pick<EventQueryItem, "checked" | "direction" | "id" | "onSelect">;
+  ) => Pick<
+    EventQueryItem,
+    "checked" | "direction" | "id" | "onSelect" | "split"
+  >;
   isEnabled: (tag: Readonly<EventQueryTag>) => boolean;
 }

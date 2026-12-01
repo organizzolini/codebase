@@ -90,36 +90,6 @@ export function isPickedRow(node: Readonly<CascaderNode>): boolean {
 }
 
 /**
- * The rows with a "● itself" note on each tag with tags beneath it that is picked while some of those are not: it is the group, not a stand-in for the tags below it, which its box would tick.
- */
-export function markSelfPicks(
-  items: readonly CascaderNode[],
-  picked: ReadonlySet<string>,
-): CascaderNode[] {
-  const marked: CascaderNode[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const node of items) {
-    const children = markSelfPicks(node.children ?? [], picked);
-    const isSelf =
-      picked.has(toTagId(node.value)) &&
-      children.some((child) => !picked.has(toTagId(child.value)));
-
-    marked.push({
-      ...node,
-      ...(children.length === 0 ? {} : { children }),
-      ...(isSelf
-        ? {
-            description: `● Grouped as this tag itself${node.description === undefined || node.description === "" ? "" : ` · ${node.description}`}`,
-          }
-        : {}),
-    });
-  }
-
-  return marked;
-}
-
-/**
  * Nests rows depth first under each parent.
  */
 export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {

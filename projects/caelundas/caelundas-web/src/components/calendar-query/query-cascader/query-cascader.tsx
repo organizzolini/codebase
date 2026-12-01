@@ -8,12 +8,12 @@ import { QueryCascaderPanel } from "./components/query-cascader-panel/query-casc
 import {
   createPressHandlers,
   toPickModel,
+  toRowItems,
   toSharedProperties,
 } from "./query-cascader-press.utilities";
 import {
   closeParentOnLeft,
   listOpenBranches,
-  toRows,
 } from "./query-cascader.utilities";
 
 import type { CascaderActionItem, CascaderNode } from "@codebase/presentation";
@@ -28,13 +28,13 @@ export interface QueryCascaderProperties {
    */
   actions?: readonly CascaderActionItem[];
   /**
-   * Whether a branch's box picks every row beneath it, branches among them though never itself, and a pick is a branch too; only with `branchBoxes`.
-   */
-  branchAll?: boolean;
-  /**
    * Whether every branch above rows that can be picked has a box that picks or clears them all, ticked, partly or empty, and is never a pick itself; only when several can be picked.
    */
   branchBoxes?: boolean;
+  /**
+   * Whether a branch's box is its own tag, with a split button left of it that picks or clears every leaf beneath it apart from the box; only with `branchBoxes`.
+   */
+  branchSplit?: boolean;
   /**
    * Whether ticking a branch ticks everything beneath it, as picking several does by default; only when several can be picked.
    */
@@ -90,8 +90,8 @@ export function QueryCascader(
 ): ReactNode {
   const {
     actions = [],
-    branchAll,
     branchBoxes,
+    branchSplit,
     multiple = false,
     cascade = multiple,
     className,
@@ -104,7 +104,6 @@ export function QueryCascader(
     onValueChange,
     panels,
     placeholder,
-    radio,
     selectable,
     value,
   } = properties;
@@ -121,12 +120,13 @@ export function QueryCascader(
 
   // 🏗 Setup
   const model = toPickModel(items, {
-    branchAll,
     branchBoxes,
+    branchSplit,
     cascade,
     selectable,
     value,
   });
+  const rows = toRowItems(items, model, properties);
   const panel = (
     <QueryCascaderPanel
       mode={mode}
@@ -186,7 +186,7 @@ export function QueryCascader(
           {...shared}
           actions={[...actions]}
           cascade={cascade}
-          items={toRows(items, radio)}
+          items={rows}
           mode={mode}
           onValueChange={handleValueChange}
           selectable={model.selectable}

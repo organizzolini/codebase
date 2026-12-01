@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   dropListedRows,
   isOfferedRow,
-  markSelfPicks,
   nestTagItems,
   toRowValues,
   toTaggedIds,
@@ -228,30 +227,5 @@ describe("tag items", () => {
       "Hours",
       "Days",
     ]);
-  });
-
-  describe(markSelfPicks, () => {
-    const tree: CascaderNode[] = [
-      {
-        children: [
-          { label: "First Half", value: "first" },
-          { label: "Second Half", value: "second" },
-        ],
-        label: "Half",
-        value: "half",
-      },
-    ];
-
-    it("marks a tag picked while some of the tags beneath it are not", () => {
-      const [half] = markSelfPicks(tree, new Set(["half"]));
-
-      expect(half?.description).toContain("●");
-    });
-
-    it("leaves a tag whose tags beneath it are all picked unmarked", () => {
-      const [half] = markSelfPicks(tree, new Set(["first", "second"]));
-
-      expect(half?.description).toBeUndefined();
-    });
   });
 });

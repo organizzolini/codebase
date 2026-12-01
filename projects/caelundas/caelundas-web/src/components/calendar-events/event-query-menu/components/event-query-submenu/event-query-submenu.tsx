@@ -8,6 +8,7 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
+import { BranchSplitButton } from "../../../../calendar-query/branch-split-button/branch-split-button";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
 import {
@@ -68,6 +69,14 @@ export function EventQuerySubmenu(
       }
       closeOnClick
     >
+      {item.split === undefined ? null : (
+        <BranchSplitButton
+          active={item.split.active}
+          disabled={item.disabled === true}
+          name={item.label}
+          onToggle={item.split.onToggle}
+        />
+      )}
       {item.icon}
       <span className="truncate">{item.label}</span>
       {item.detail === undefined ? null : (

@@ -1,0 +1,130 @@
+import { createElement, Fragment } from "react";
+
+import { BranchSplitButton } from "../branch-split-button/branch-split-button";
+
+import { listPostOrder } from "./query-cascader.utilities";
+
+import type { PickModel } from "./query-cascader.types";
+import type { CascaderNode } from "@codebase/presentation";
+
+// 🌎 Public Functions
+
+/**
+ * How a list of several picks reads and settles them when a branch's box is the branch's own tag: every row offers a box, a press ticks or clears only that row, and a branch shows partly ticked from the picks beneath it, never ticked by them.
+ */
+export function createTagPickModel(
+  items: readonly CascaderNode[],
+  context: Readonly<{
+    canPick: (node: CascaderNode) => boolean;
+    value: readonly string[];
+  }>,
+): PickModel {
+  const branches = listBranchLeaves(items, context.canPick);
+  const isOffered = (node: CascaderNode): boolean =>
+    branches.has(node.value) || context.canPick(node);
+
+  return {
+    isOffered,
+    selectable: isOffered,
+    settle: (next) => [...next],
+    shown: [...context.value],
+  };
+}
+
+/**
+ * Whether every leaf beneath a branch is picked; a branch with none is never.
+ */
+export function isSplitFull(
+  leaves: readonly string[],
+  value: readonly string[],
+): boolean {
+  return leaves.length > 0 && leaves.every((leaf) => value.includes(leaf));
+}
+
+/**
+ * Each branch with the rows that can be picked and hold none beneath them, its leaves.
+ */
+export function listBranchLeaves(
+  items: readonly CascaderNode[],
+  canPick: (node: CascaderNode) => boolean,
+): Map<string, string[]> {
+  const branches = new Map<string, string[]>();
+  const leaves = new Map<string, string[]>();
+
+  for (const node of listPostOrder(items)) {
+    const children = node.children ?? [];
+
+    if (children.length > 0) {
+      const below: string[] = [];
+
+      for (const child of children) {
+        below.push(...(leaves.get(child.value) ?? []));
+      }
+
+      branches.set(node.value, below);
+      leaves.set(node.value, below);
+    } else if (canPick(node)) {
+      leaves.set(node.value, [node.value]);
+    }
+  }
+
+  return branches;
+}
+
+/**
+ * The picks after a branch's split button: its leaves all picked, or all cleared when they already were; the branch's own pick is left as it is.
+ */
+export function toggleSplit(
+  leaves: readonly string[],
+  value: readonly string[],
+): string[] {
+  return isSplitFull(leaves, value)
+    ? value.filter((row) => !leaves.includes(row))
+    : [...new Set([...value, ...leaves])];
+}
+
+/**
+ * The rows with each parent's split button drawn right of its box, ahead of its icon.
+ */
+export function toSplitItems(
+  items: readonly CascaderNode[],
+  context: Readonly<{
+    leaves: ReadonlyMap<string, readonly string[]>;
+    onValueChange: (value: string[]) => void;
+    value: readonly string[];
+  }>,
+): CascaderNode[] {
+  const rows: CascaderNode[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const node of items) {
+    const leaves = context.leaves.get(node.value) ?? [];
+    const children =
+      node.children === undefined
+        ? undefined
+        : toSplitItems(node.children, context);
+
+    rows.push({
+      ...node,
+      ...(children === undefined ? {} : { children }),
+      ...(leaves.length === 0 || node.disabled === true
+        ? {}
+        : {
+            icon: createElement(
+              Fragment,
+              null,
+              createElement(BranchSplitButton, {
+                active: isSplitFull(leaves, context.value),
+                name: node.label,
+                onToggle: () => {
+                  context.onValueChange(toggleSplit(leaves, context.value));
+                },
+              }),
+              node.icon,
+            ),
+          }),
+    });
+  }
+
+  return rows;
+}

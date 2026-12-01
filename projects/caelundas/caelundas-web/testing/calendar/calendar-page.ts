@@ -20,7 +20,7 @@ export async function findDayCell(day: string): Promise<HTMLElement> {
   return waitFor(() => {
     const cell = document.querySelector<HTMLElement>(`[data-day="${day}"]`);
     const chip = document.querySelector(
-      `[data-day="${day}"] [data-testid=calendar-group-chip]`,
+      `[data-day="${day}"] :is([data-testid=calendar-group-chip], [data-testid=calendar-event-chip])`,
     );
 
     if (cell === null || chip === null) {

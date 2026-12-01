@@ -1,10 +1,15 @@
-import { createAllPickModel } from "./query-cascader-all.utilities";
+import {
+  createTagPickModel,
+  listBranchLeaves,
+  toSplitItems,
+} from "./query-cascader-split.utilities";
 import { BOX_SELECTOR, LABELS, NOTHING } from "./query-cascader.constants";
 import {
   createPickModel,
   findCascaderItem,
   resolveExpansion,
   resolveSelectable,
+  toRows,
 } from "./query-cascader.utilities";
 
 import type { PickModel } from "./query-cascader.types";
@@ -79,13 +84,13 @@ export function isNamePress(event: MouseEvent<HTMLDivElement>): boolean {
 }
 
 /**
- * How the list reads and settles its picks: every row beneath a branch counting, branch boxes over the rows that can be picked, or the picks as they are.
+ * How the list reads and settles its picks: a branch's box being its own tag with a split button for its leaves, branch boxes over the rows that can be picked, or the picks as they are.
  */
 export function toPickModel(
   items: readonly CascaderNode[],
   context: Readonly<{
-    branchAll: boolean | undefined;
     branchBoxes: boolean | undefined;
+    branchSplit: boolean | undefined;
     cascade: boolean;
     selectable: ((node: CascaderNode) => boolean) | undefined;
     value: readonly string[];
@@ -97,14 +102,38 @@ export function toPickModel(
       ? selection(node)
       : selection === "any" || (node.children ?? []).length === 0;
 
-  return context.branchAll === true
-    ? createAllPickModel(items, { canPick, value: context.value })
+  return context.branchSplit === true
+    ? createTagPickModel(items, { canPick, value: context.value })
     : createPickModel(items, {
         branchBoxes: context.branchBoxes,
         canPick,
         selection,
         value: context.value,
       });
+}
+
+/**
+ * The rows a list of several picks draws: the items, as round radios when it picks one, and with a split button on each parent when a branch's box is its own tag.
+ */
+export function toRowItems(
+  items: readonly CascaderNode[],
+  model: PickModel,
+  context: Readonly<{
+    branchSplit?: boolean | undefined;
+    onValueChange: (value: string[]) => void;
+    radio?: boolean | undefined;
+    value: readonly string[];
+  }>,
+): CascaderNode[] {
+  const rows = toRows(items, context.radio);
+
+  return context.branchSplit === true
+    ? toSplitItems(rows, {
+        leaves: listBranchLeaves(items, model.isOffered),
+        onValueChange: context.onValueChange,
+        value: context.value,
+      })
+    : rows;
 }
 
 /**

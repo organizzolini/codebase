@@ -10,6 +10,8 @@ import { useFittingCount } from "../../../../../../../hooks/use-calendar-grid-re
 import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
 import { CalendarOpenGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
 
+import { partitionGroups } from "./calendar-all-day.utilities";
+
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
 import type { ReactNode } from "react";
@@ -45,14 +47,7 @@ export function CalendarAllDayIcons(
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
 
   // 🏗 Setup
-  // Loops rather than filter callbacks keep the call stack shallow.
-  const closed: CalendarEventGroup[] = [];
-  const opened: CalendarEventGroup[] = [];
-
-  for (const group of groups) {
-    (open.has(group.id) ? opened : closed).push(group);
-  }
-
+  const { closed, opened, singles } = partitionGroups(groups, open);
   const fitting = useFittingCount(row, closed.length);
   const hidden = closed.slice(fitting);
   const openGroup = (id: string): void => {
@@ -132,6 +127,17 @@ export function CalendarAllDayIcons(
             </Popover>
           ) : null}
         </div>
+      ) : null}
+      {singles.length > 0 ? (
+        // A group of one event is that event, shown directly.
+        <CalendarOpenGroups
+          day={day}
+          groupColors={groupColors}
+          grouping={grouping}
+          groups={singles}
+          showTime={false}
+          timeZone={timeZone}
+        />
       ) : null}
       {opened.map((group) => (
         <CalendarOpenGroups

@@ -54,6 +54,24 @@ function findBox(name: string): Element {
 }
 
 /**
+ * The row of the open menu with a name.
+ */
+function findRow(name: string): HTMLElement {
+  // A chip of the same name sits outside the menu's rows.
+  for (const match of screen.getAllByText(name)) {
+    const row = match.closest<HTMLElement>(
+      '[role="option"], [role="treeitem"]',
+    );
+
+    if (row !== null) {
+      return row;
+    }
+  }
+
+  throw new Error(`No row for ${name}`);
+}
+
+/**
  * Renders the chips of a grouping of one level per run.
  */
 function renderChips(grouping: EventGroupLevel[]): {
@@ -94,13 +112,23 @@ async function search(text: string): Promise<void> {
 }
 
 describe("a chip of picked tags", () => {
-  it("says the count and the plural of the tag above them all", () => {
+  it("counts the leaves beneath the tag above them all, never the tags between", () => {
+    renderChips([{ field: "tag:body", tags: ["jupiter", "neptune"] }]);
+
+    expect(screen.getByText("2 Planets")).toBeDefined();
+    expect(screen.getByTitle("Body › Jupiter, Neptune")).toBeDefined();
+  });
+
+  it("says a parent picked itself by its own name", () => {
+    renderChips([{ field: "tag:body", tags: ["planet"] }]);
+
+    expect(screen.getByText("Planet")).toBeDefined();
+  });
+
+  it("says a parent picked beside its leaves as both", () => {
     renderChips([BODY]);
 
-    expect(screen.getByText("4 Planets")).toBeDefined();
-    expect(
-      screen.getByTitle("Body › Planet, Inner, Jupiter, Neptune"),
-    ).toBeDefined();
+    expect(screen.getByText("Planet, 2 Planets")).toBeDefined();
   });
 
   it("says one tag by its own name", () => {
@@ -109,7 +137,7 @@ describe("a chip of picked tags", () => {
     expect(screen.getByText("Neptune")).toBeDefined();
   });
 
-  it("ticks every tag beneath a parent but not the parent itself", async () => {
+  it("ticks a parent alone, never the tags beneath it", async () => {
     const { onGroupingChange } = renderChips([
       { field: "tag:sign", tags: ["aries"] },
     ]);
@@ -119,33 +147,101 @@ describe("a chip of picked tags", () => {
     fireEvent.click(findBox("Planet"));
 
     expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
-      {
-        field: "tag:body",
-        tags: ["inner", "jupiter", "neptune"],
-      },
+      { field: "tag:body", tags: ["planet"] },
       { field: "tag:sign", tags: ["aries"] },
     ]);
   });
 
-  it("clears them all when the parent's box is cleared", async () => {
+  it("ticks every leaf beneath a parent from its split button, not the parent itself", async () => {
     const { onGroupingChange } = renderChips([
-      { field: "tag:body", tags: ["inner", "jupiter", "neptune"] },
       { field: "tag:sign", tags: ["aries"] },
     ]);
 
-    fireEvent.click(screen.getByRole("button", { name: "3 Planets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Aries" }));
     await search("Planet");
-    fireEvent.click(findBox("Planet"));
+
+    const split = screen.getByRole("button", {
+      name: "Select everything beneath Planet",
+    });
+
+    expect(split.getAttribute("aria-pressed")).toBe("false");
+
+    fireEvent.click(split);
 
     expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
+      { field: "tag:body", tags: ["jupiter", "neptune"] },
       { field: "tag:sign", tags: ["aries"] },
     ]);
+  });
+
+  it("keeps the split button and the parent's box independent of each other", async () => {
+    const { onGroupingChange } = renderChips([
+      { field: "tag:body", tags: ["planet"] },
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Planet" }));
+    await search("Planet");
+
+    // The parent is picked and no leaf beneath it is, so the split button is off.
+    expect(Object.hasOwn(findRow("Planet").dataset, "selected")).toBe(true);
+    expect(
+      screen
+        .getByRole("button", { name: "Select everything beneath Planet" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
+
+    fireEvent.click(
+      screen.getByRole("button", { name: "Select everything beneath Planet" }),
+    );
+
+    expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
+      { field: "tag:body", tags: ["planet", "jupiter", "neptune"] },
+    ]);
+  });
+
+  it("clears every leaf from the pressed split button and leaves the parent's own pick", async () => {
+    const { onGroupingChange } = renderChips([
+      { field: "tag:body", tags: ["planet", "jupiter", "neptune"] },
+    ]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Planet, 2 Planets" }));
+    await search("Planet");
+
+    const split = screen.getByRole("button", {
+      name: "Deselect everything beneath Planet",
+    });
+
+    expect(split.getAttribute("aria-pressed")).toBe("true");
+    expect(Object.hasOwn(findRow("Planet").dataset, "selected")).toBe(true);
+
+    fireEvent.click(split);
+
+    expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
+      { field: "tag:body", tags: ["planet"] },
+    ]);
+  });
+
+  it("shows a parent partly ticked from the leaves beneath it, its own box clear and its split button off", async () => {
+    renderChips([{ field: "tag:body", tags: ["neptune"] }]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Neptune" }));
+    await search("Planet");
+
+    const row = findRow("Planet");
+
+    expect(Object.hasOwn(row.dataset, "selected")).toBe(false);
+    expect(Object.hasOwn(row.dataset, "indeterminate")).toBe(true);
+    expect(
+      screen
+        .getByRole("button", { name: "Select everything beneath Planet" })
+        .getAttribute("aria-pressed"),
+    ).toBe("false");
   });
 
   it("picks a branch alone when its name, not its box, is pressed", async () => {
     const { onGroupingChange } = renderChips([BODY]);
 
-    fireEvent.click(screen.getByRole("button", { name: "4 Planets" }));
+    fireEvent.click(screen.getByRole("button", { name: "Planet, 2 Planets" }));
     await search("Inner");
     fireEvent.click(screen.getByText("Inner"));
 
@@ -165,7 +261,7 @@ describe("a chip of picked tags", () => {
     fireEvent.click(findBox("Planet"));
 
     expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
-      { field: "tag:body", tags: ["inner", "jupiter", "neptune"] },
+      { field: "tag:body", tags: ["planet", "neptune"] },
       { field: "tag:sign", tags: ["aries"] },
     ]);
   });

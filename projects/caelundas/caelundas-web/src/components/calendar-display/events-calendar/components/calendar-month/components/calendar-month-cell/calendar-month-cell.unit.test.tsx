@@ -63,7 +63,9 @@ describe(CalendarMonthCell, () => {
       screen
         .getAllByTestId("calendar-group-count")
         .map((count) => count.textContent),
-    ).toStrictEqual(["2", "1"]);
+    ).toStrictEqual(["2"]);
+    // Sign holds one event, which shows directly instead of as a group.
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
   });
 
   it("opens a group in place, growing the cell", () => {
@@ -71,11 +73,12 @@ describe(CalendarMonthCell, () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+    // The two of Aspect, and Sign's one shown directly.
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(3);
 
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
 
-    expect(screen.queryByTestId("calendar-group-list")).toBeNull();
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(1);
   });
 
   it("opens the week from the number alone, not from the cell, a group or its events", () => {
@@ -85,7 +88,7 @@ describe(CalendarMonthCell, () => {
 
     fireEvent.click(screen.getByTestId("calendar-month-cell"));
     fireEvent.click(screen.getByRole("button", { name: "Aspect, 2 events" }));
-    fireEvent.click(screen.getByTestId("calendar-group-list"));
+    fireEvent.click(screen.getAllByTestId("calendar-group-list")[0] as Element);
 
     expect(onOpenDay).not.toHaveBeenCalled();
 
@@ -106,9 +109,9 @@ describe(CalendarMonthCell, () => {
   });
 
   it("puts the groups past its cap behind +N more groups", () => {
-    const many = Array.from({ length: 12 }, (_, index) =>
+    const many = Array.from({ length: 24 }, (_, index) =>
       createRecord(`e${String(index)}`, "2026-03-10T10:00:00Z", undefined, [
-        `Root${String(index).padStart(2, "0")}`,
+        `Root${String(index % 12).padStart(2, "0")}`,
       ]),
     );
 

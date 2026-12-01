@@ -97,6 +97,52 @@ describe(buildGroupSections, () => {
     ]);
   });
 
+  it("gives every parent row a split button and no leaf one", () => {
+    const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
+
+    expect(
+      tags.filter((item) => item.split !== undefined).map((item) => item.label),
+    ).toStrictEqual(["Body", "Aspect", "Simple", "Major"]);
+  });
+
+  it("picks every leaf beneath a parent from its split button, apart from the parent's own pick", () => {
+    const query = createQueryValue({
+      grouping: [{ field: "end-day" }],
+      isDefaultGrouping: false,
+    });
+    const body = buildGroupSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Body",
+    );
+
+    expect(body?.split?.active).toBe(false);
+    expect(body?.checked).toBe(false);
+
+    body?.split?.onToggle();
+
+    expect(query.onGroupingChange).toHaveBeenCalledWith([
+      { field: "end-day" },
+      { field: "tag:root-body", tags: ["tag-sun", "tag-mars"] },
+    ]);
+  });
+
+  it("presses the split button once every leaf is grouped by, and clears them on a second press", () => {
+    const query = createQueryValue({
+      grouping: [{ field: "tag:root-body", tags: ["tag-sun", "tag-mars"] }],
+      isDefaultGrouping: false,
+    });
+    const body = buildGroupSections(QUERY_EVENT, query).tags.find(
+      (item) => item.label === "Body",
+    );
+
+    expect(body?.split?.active).toBe(true);
+    // The root's own box is untouched by its leaves being picked.
+    expect(body?.checked).toBe(false);
+
+    body?.split?.onToggle();
+
+    expect(query.onGroupingChange).toHaveBeenCalledWith([]);
+  });
+
   it("grays a tag the Group menu does not offer", () => {
     const query = createQueryValue();
     const [body] = query.fields;

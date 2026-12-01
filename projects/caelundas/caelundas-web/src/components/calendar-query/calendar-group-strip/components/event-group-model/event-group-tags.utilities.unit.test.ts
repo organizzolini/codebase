@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createEventGroupFields } from "./event-group-fields.utilities";
 import {
   listChildTags,
+  listLeafIds,
   pluralize,
   summarizeTags,
 } from "./event-group-tags.utilities";
@@ -82,24 +83,69 @@ describe("tags of a group level", () => {
       });
     });
 
-    it("counts every tag as the plural of the root", () => {
-      const every = BODY.values.map((value) => value.id);
-
-      expect(summarizeTags(BODY, every).label).toBe("5 Bodies");
-      expect(summarizeTags(BODY, every).icon).toBe(BODY.icon);
+    it("counts leaves only as the plural of the root", () => {
+      expect(summarizeTags(BODY, ["jupiter", "neptune"]).label).toBe(
+        "2 Bodies",
+      );
     });
 
-    it("counts under the nearest tag above all of them, through each tag's shortest path", () => {
+    it("counts leaves out of the leaves beneath their nearest shared tag, never the tags between", () => {
+      const [lunar] = createEventGroupFields([
+        {
+          id: "lunar",
+          name: "Lunar",
+          values: [
+            { count: 1, depth: 1, id: "phase", name: "Phase", path: "Phase" },
+            { count: 1, depth: 2, id: "new", name: "New", path: "Phase / New" },
+            {
+              count: 1,
+              depth: 2,
+              id: "full",
+              name: "Full",
+              path: "Phase / Full",
+            },
+            { count: 1, depth: 1, id: "apsis", name: "Apsis", path: "Apsis" },
+            {
+              count: 1,
+              depth: 2,
+              id: "peri",
+              name: "Peri",
+              path: "Apsis / Peri",
+            },
+          ],
+        },
+      ]);
+
+      if (lunar === undefined) {
+        throw new Error("The fixture has a field.");
+      }
+
+      expect(summarizeTags(lunar, ["new", "full", "peri"]).label).toBe(
+        "3 Lunars",
+      );
+      expect(summarizeTags(lunar, ["new", "peri"]).label).toBe("2 of 3 Lunars");
+      expect(summarizeTags(lunar, ["new", "full"]).label).toBe("2 Phases");
+      expect(summarizeTags(lunar, ["phase"]).label).toBe("Phase");
+    });
+
+    it("names a parent picked itself beside the leaves picked", () => {
+      expect(summarizeTags(BODY, ["planet", "jupiter", "neptune"]).label).toBe(
+        "Planet, 2 Bodies",
+      );
       expect(summarizeTags(BODY, ["inner", "neptune"]).label).toBe(
-        "2 of 3 Planets",
+        "Inner, Neptune",
       );
-      // Jupiter's shortest path is the one under Social, so that is its ancestry.
-      expect(summarizeTags(BODY, ["jupiter", "social"]).label).toBe(
-        "2 Socials",
-      );
-      expect(summarizeTags(BODY, ["jupiter", "neptune"]).label).toBe(
-        "2 of 5 Bodies",
-      );
+    });
+
+    it("lists the leaves under each tag, once", () => {
+      expect(listLeafIds(BODY.values, "")).toStrictEqual([
+        "jupiter",
+        "neptune",
+      ]);
+      expect(listLeafIds(BODY.values, "Planet")).toStrictEqual([
+        "jupiter",
+        "neptune",
+      ]);
     });
   });
 });

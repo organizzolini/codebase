@@ -5,6 +5,7 @@ import {
   toGroupValue,
 } from "../../../../calendar-query/calendar-group-strip/calendar-group-strip.utilities";
 import { getRootGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { listLeafIds } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-tags.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
@@ -60,6 +61,9 @@ export function buildGroupSections(
       checked: ticked.includes(tag.id),
       id: tag.id,
       onSelect: select(tag.id),
+      split: splitTag(tag, ticked, (next) => {
+        onGroupingChange(toGroupingChange(next, { fields, grouping }));
+      }),
     }),
     isEnabled: isTagGroupable,
   });
@@ -88,4 +92,32 @@ export function isTagGroupable(tag: Readonly<EventQueryTag>): boolean {
   return tag.value === undefined
     ? tag.field.menus.isGroupable
     : tag.value.isGroupable !== false;
+}
+
+/**
+ * A parent tag's split button: every leaf beneath it picked, or cleared when they all are, apart from the tag's own pick; none for a tag with no tags beneath it.
+ */
+export function splitTag(
+  tag: Readonly<EventQueryTag>,
+  ticked: readonly string[],
+  apply: (next: string[]) => void,
+): EventQueryItem["split"] {
+  const leaves = listLeafIds(tag.field.values, tag.value?.path ?? "");
+
+  if (leaves.length === 0) {
+    return undefined;
+  }
+
+  const active = leaves.every((leaf) => ticked.includes(leaf));
+
+  return {
+    active,
+    onToggle: () => {
+      apply(
+        active
+          ? ticked.filter((id) => !leaves.includes(id))
+          : [...new Set([...ticked, ...leaves])],
+      );
+    },
+  };
 }
