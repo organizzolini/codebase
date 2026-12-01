@@ -16,6 +16,7 @@ import { PhasesService } from "./modules/phases/phases.service";
 import { RetrogradesService } from "./modules/retrogrades/retrogrades.service";
 import { TwilightsService } from "./modules/twilights/twilights.service";
 import { detectorFamilies } from "./perfective.constants";
+import { ephemerisNeedsFor } from "./perfective.utilities";
 
 import type { AspectBodies } from "../aspects/aspects.types";
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
@@ -76,6 +77,7 @@ export class PerfectiveService {
     const ephemerides = this.ephemerisService.getEphemerides({
       coordinates,
       end: endOfDay.clone().add(MARGIN_MINUTES, "minutes"),
+      needs: ephemerisNeedsFor(families),
       start: startOfDay.clone().subtract(MARGIN_MINUTES, "minutes"),
       timezone,
     });
