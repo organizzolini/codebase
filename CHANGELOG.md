@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.20.0](https://github.com/organizzolini/codebase/compare/v6.19.4...v6.20.0) (2026-12-01)
+
+### ✨ Features
+
+* **installation:** ✨ download the cluster kubeconfig into .kube/config ([#2728](https://github.com/organizzolini/codebase/issues/2728)) ([7714bcb](https://github.com/organizzolini/codebase/commit/7714bcb881d9ae440ffbb2fcf1035afa02d9806f)), closes [#2727](https://github.com/organizzolini/codebase/issues/2727)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override glob and cross-spawn to their patched versions ([#2722](https://github.com/organizzolini/codebase/issues/2722)) ([c4309ac](https://github.com/organizzolini/codebase/commit/c4309accb8378376ba25dc6d7d483d3fece008bf)), closes [#2721](https://github.com/organizzolini/codebase/issues/2721)
+
 ## [6.19.4](https://github.com/organizzolini/codebase/compare/v6.19.3...v6.19.4) (2026-12-01)
 
 ### 🐛 Bug Fixes

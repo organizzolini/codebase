@@ -10,6 +10,8 @@ Two commands are maintenance rather than setup. `update-reui-skill` refreshes th
 
 `remote-cache` is part of `setup` on a Mac, after `software`: it asks `linode-cli` for a key that can only read the Nx cache bucket and keeps it in `~/.config/codebase/nx-shared-cache-remote.env` (mode 600, or the file `NX_SHARED_CACHE_REMOTE_ENV_FILE` names), where the session hook reads it. A machine that already has the file is left alone, and without `linode-cli` or a configured token it prints why and skips, so setup never fails on it. Stop the running shared cache server once afterwards so it starts with the key. Linux, meaning a cloud session or the devcontainer, does not run it.
 
+`kubeconfig` is part of `setup` on a Mac, after `remote-cache`: it asks `linode-cli` for the `organizzolini` cluster's kubeconfig and keeps it in `.kube/config` under the workspace (mode 600; git ignores `.kube`). That is the path both devcontainers already export as `KUBECONFIG`, and `.vscode/settings.json` points the Kubernetes extension (`vs-kubernetes.kubeconfig`) and macOS terminals at it. A workspace that already has the file is left alone (delete it to download a fresh one), and without `linode-cli`, a configured token or a matching cluster it prints why and skips, so setup never fails on it. Linux does not run it.
+
 Another is a long-running service rather than setup: `shared-nx-cache` serves Nx's self-hosted remote cache so every git worktree on one machine shares task outputs. It is not part of `setup`.
 
 ```bash
@@ -24,6 +26,7 @@ nx run installation:vscode-settings:check    # Machine settings hold every works
 nx run installation:start:session-branch-name    # The checked-out branch against the naming convention (the session hook's check; prints only its context)
 nx run installation:start:session-worktree-name  # The linked worktree's directory name and gitignore status (the session hook's check; prints only its context)
 nx run installation:start:shared-nx-cache           # Serve the local Nx remote cache in the foreground on 127.0.0.1:19750 until Ctrl+C (flags: --port, --directory)
+nx run installation:start:kubeconfig             # Download the cluster's kubeconfig into .kube/config (also run by `setup` on a Mac)
 nx run installation:start:remote-cache           # Create this machine's read-only key to the Nx cache bucket (also run by `setup` on a Mac)
 nx run installation:start:software -- gitleaks trivy postgres-client   # Just these (the setup-codebase action runs it this way too)
 ```
@@ -48,6 +51,7 @@ Every command spawns processes only through `ProcessRunnerService` and prints on
 | `vscode-settings`       | `modules/shell-configuration/modules/vscode-settings`                     |
 | `session-branch-name`   | `modules/session-branch-name`                                             |
 | `session-worktree-name` | `modules/session-worktree-name`                                           |
+| `kubeconfig`            | `modules/setup/modules/kubeconfig`                                        |
 | `remote-cache`          | `modules/setup/modules/remote-cache`                                      |
 | `shared-nx-cache`       | `modules/setup/modules/shared-nx-cache`                                   |
 

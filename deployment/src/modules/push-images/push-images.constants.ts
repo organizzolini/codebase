@@ -3,16 +3,31 @@
 /** What a release version looks like. */
 export const VERSION_PATTERN = /^\d+\.\d+\.\d+(?:-[\w.\-]+)?$/v;
 
-/** The Nx call that pushes every image whose version the registry lacks. */
-export const PUSH_IMAGES_ARGUMENTS = [
+/** The pushed images' digests, written under `RUNNER_TEMP` for attestation. */
+export const IMAGE_SUBJECTS_FILE = "image-attestation-subjects.txt";
+
+/** The step output that tells the attestation step an image was pushed. */
+export const ATTEST_IMAGES_OUTPUT_LINE = "attest-images=true\n";
+
+/** The Nx call that builds and pushes one image. */
+export const pushArguments = (name: string): string[] => [
   "exec",
   "nx",
-  "run-many",
-  "--target=docker",
-  "--configuration=push",
-  "--parallel=1",
-  "--nxBail",
+  "run",
+  `${name}:docker:push`,
 ];
+
+/** Reports an image the registry already holds. */
+export const skippedMessage = (reference: string): string =>
+  `⏭️ ${reference} is already pushed`;
+
+/** Reports an image a dry run would push. */
+export const dryRunPushMessage = (reference: string): string =>
+  `🌵 Dry run, would push ${reference}`;
+
+/** Reports a digest the registry would not give for a pushed image. */
+export const noDigestMessage = (reference: string): string =>
+  `❌ Cannot read the digest of ${reference}`;
 
 /** Every project-owned Helm values file, which semantic-release also commits. */
 export const VALUES_GLOB = "projects/*/*/infrastructure/helm-values.yaml";

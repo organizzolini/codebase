@@ -142,9 +142,11 @@ it. Every claim names the page that owns it. Read on 2026-11-26.
   variable package list (`tini` is the one pinned package). The tag
   tracks Node 26 by minor; Dependabot has no `docker` entry for these
   Dockerfiles, so a digest would freeze security fixes.
-- **No provenance or SBOM.** Each Compose build sets `provenance: false`, so a
-  tag is one manifest and one GHCR version, not three. Nothing reads the image
-  attestations, and the flags fail on the classic image store.
+- **No BuildKit provenance or SBOM.** Each Compose build sets
+  `provenance: false`, so a tag is one manifest and one GHCR version, not three,
+  and the flags fail on the classic image store. The release attests each pushed
+  image with `actions/attest` instead: signed provenance tied to the workflow,
+  kept in GitHub's attestation store, checked with `gh attestation verify`.
 - **Web image.** Moved onto the shared Dockerfile with a shared nginx server
   block. nginx-unprivileged as UID 101, the shell at `index.html` with a
   `try_files` fallback, and hashed assets cached as immutable match the

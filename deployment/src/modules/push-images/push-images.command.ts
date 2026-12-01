@@ -9,8 +9,7 @@ import { PushImagesService } from "./push-images.service";
 
 /**
  * Pushes the images the registry lacks, then writes each project's version as
- * the image tag in its Helm values. Runs in semantic-release's `prepareCmd`, so
- * images are pushed only when the codebase releases.
+ * the image tag in its Helm values, before the codebase release commits them.
  *
  * `DRY_RUN=1` pushes and writes nothing. Exits with the push's code, or 1 on
  * any other failure.

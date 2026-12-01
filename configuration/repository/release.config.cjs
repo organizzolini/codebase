@@ -72,17 +72,6 @@ module.exports = {
       },
     ],
 
-    // Pushes each image whose version is not in the registry yet, tagged with its own project's version,
-    // then writes each version into that project's Helm values, which the next step commits.
-    // It runs only when the codebase releases, so no image is pushed without a release
-    [
-      "@semantic-release/exec",
-      {
-        prepareCmd:
-          "NODE_OPTIONS='' node --import @swc-node/register/esm-register deployment/src/deployment.main.ts push-images",
-      },
-    ],
-
     // Commits version-bumped files back to the repository
     [
       "@semantic-release/git",
@@ -114,7 +103,7 @@ module.exports = {
           "projects/meanderaw/*/documentation/entity-relationship-diagram.md",
           "projects/ic-suite/*/*/CHANGELOG.md",
           "projects/ic-suite/*/*/package.json",
-          // Image tags `push-images` wrote, so Argo CD syncs to images that exist. The same glob picks the files in push-images.
+          // Image tags 🐳 Push Images wrote, so Argo CD syncs to images that exist. The same glob picks the files in push-images.
           "projects/*/*/infrastructure/helm-values.yaml",
         ],
         message: "chore(release): 🔖 tag codebase ${nextRelease.version}",
