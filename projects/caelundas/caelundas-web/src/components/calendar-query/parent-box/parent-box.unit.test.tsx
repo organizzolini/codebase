@@ -17,7 +17,7 @@ describe(ParentBox, () => {
     expect(screen.getByTestId("parent-box").className).toBe("parent-box");
   });
 
-  it("draws a tick, a dash or nothing for its state", () => {
+  it("draws a tick or nothing for its state, never a dash", () => {
     const { rerender } = render(
       <ParentBox
         name="Lunar"
@@ -29,21 +29,9 @@ describe(ParentBox, () => {
     expect(
       screen.getByRole("checkbox").querySelector("[data-slot=parent-box-tick]"),
     ).not.toBeNull();
-
-    rerender(
-      <ParentBox
-        name="Lunar"
-        onToggle={() => {}}
-        state="mixed"
-      />,
-    );
-
     expect(screen.getByRole("checkbox").getAttribute("aria-checked")).toBe(
-      "mixed",
+      "true",
     );
-    expect(
-      screen.getByRole("checkbox").querySelector("[data-slot=parent-box-dash]"),
-    ).not.toBeNull();
 
     rerender(
       <ParentBox
@@ -86,7 +74,7 @@ describe(ParentBox, () => {
       <ParentBox
         name="Lunar"
         onToggle={onToggle}
-        state="mixed"
+        state="empty"
         disabled
       />,
     );
@@ -102,7 +90,7 @@ describe(ParentBox, () => {
     expect(onToggle).not.toHaveBeenCalled();
   });
 
-  it("fills only a fully ticked box, and never changes a fill under the pointer", () => {
+  it("fills only a ticked box, and never changes a fill under the pointer", () => {
     const { rerender } = render(
       <ParentBox
         name="Lunar"
@@ -120,36 +108,23 @@ describe(ParentBox, () => {
       <ParentBox
         name="Lunar"
         onToggle={() => {}}
-        state="mixed"
-      />,
-    );
-
-    const mixed = screen.getByRole("checkbox").className.split(" ");
-
-    expect(mixed).toContain("bg-transparent");
-    expect(mixed).toContain("hover:bg-transparent");
-    expect(mixed).toContain("text-primary");
-    expect(mixed).not.toContain("bg-primary");
-
-    rerender(
-      <ParentBox
-        name="Lunar"
-        onToggle={() => {}}
         state="empty"
       />,
     );
 
-    expect(screen.getByRole("checkbox").className).toContain(
-      "hover:bg-transparent",
-    );
+    const empty = screen.getByRole("checkbox").className.split(" ");
+
+    expect(empty).toContain("bg-transparent");
+    expect(empty).toContain("hover:bg-transparent");
+    expect(empty).not.toContain("bg-primary");
   });
 
-  it("keeps a disabled partly ticked box outlined and unfilled", () => {
+  it("keeps a disabled box empty, unfilled and not clickable-looking", () => {
     render(
       <ParentBox
         name="Lunar"
         onToggle={() => {}}
-        state="mixed"
+        state="empty"
         disabled
       />,
     );

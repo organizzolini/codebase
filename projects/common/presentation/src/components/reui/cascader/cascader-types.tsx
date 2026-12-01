@@ -19,6 +19,8 @@ export interface CascaderNode<T = unknown> {
   hasChildren?: boolean
   /** Trailing count. Defaults to known children; set it for async nodes. */
   count?: number
+  /** Replaces the trailing count in a tree; `null` draws none. */
+  trailing?: React.ReactNode
   /** Listed, never selected or opened; on a branch, its whole subtree too. */
   disabled?: boolean
   keywords?: string[]

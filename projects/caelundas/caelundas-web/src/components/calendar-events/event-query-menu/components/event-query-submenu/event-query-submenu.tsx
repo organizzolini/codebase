@@ -9,6 +9,8 @@ import {
 } from "@codebase/presentation";
 
 import { BranchSplitButton } from "../../../../calendar-query/branch-split-button/branch-split-button";
+import { COUNT_BADGE_CLASS_NAME } from "../../../../calendar-query/branch-split-button/branch-split-button.constants";
+import { toCountText } from "../../../../calendar-query/branch-split-button/branch-split-button.utilities";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
 import {
@@ -71,14 +73,24 @@ export function EventQuerySubmenu(
     >
       {item.split === undefined ? null : (
         <BranchSplitButton
-          active={item.split.active}
           disabled={item.disabled === true}
+          level={item.split.level}
           name={item.label}
           onToggle={item.split.onToggle}
+          total={item.split.total}
         />
       )}
       {item.icon}
       <span className="truncate">{item.label}</span>
+      {item.split === undefined ||
+      toCountText(item.split.picked, item.split.total) === undefined ? null : (
+        <span
+          className={COUNT_BADGE_CLASS_NAME}
+          data-slot="branch-count"
+        >
+          {toCountText(item.split.picked, item.split.total)}
+        </span>
+      )}
       {item.detail === undefined ? null : (
         <span className="text-muted-foreground ml-auto truncate pl-3 text-xs">
           {item.detail}

@@ -161,7 +161,7 @@ describe("a chip of picked tags", () => {
     await search("Planet");
 
     const split = screen.getByRole("button", {
-      name: "Select everything beneath Planet",
+      name: "Select all 2 beneath Planet",
     });
 
     expect(split.getAttribute("aria-pressed")).toBe("false");
@@ -186,12 +186,12 @@ describe("a chip of picked tags", () => {
     expect(Object.hasOwn(findRow("Planet").dataset, "selected")).toBe(true);
     expect(
       screen
-        .getByRole("button", { name: "Select everything beneath Planet" })
+        .getByRole("button", { name: "Select all 2 beneath Planet" })
         .getAttribute("aria-pressed"),
     ).toBe("false");
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Select everything beneath Planet" }),
+      screen.getByRole("button", { name: "Select all 2 beneath Planet" }),
     );
 
     expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
@@ -208,7 +208,7 @@ describe("a chip of picked tags", () => {
     await search("Planet");
 
     const split = screen.getByRole("button", {
-      name: "Deselect everything beneath Planet",
+      name: "Deselect all 2 beneath Planet",
     });
 
     expect(split.getAttribute("aria-pressed")).toBe("true");
@@ -221,7 +221,7 @@ describe("a chip of picked tags", () => {
     ]);
   });
 
-  it("shows a parent partly ticked from the leaves beneath it, its own box clear and its split button off", async () => {
+  it("shows a parent partly ticked from the leaves beneath it, its own box clear and its split button half on, with a count", async () => {
     renderChips([{ field: "tag:body", tags: ["neptune"] }]);
 
     fireEvent.click(screen.getByRole("button", { name: "Neptune" }));
@@ -233,9 +233,10 @@ describe("a chip of picked tags", () => {
     expect(Object.hasOwn(row.dataset, "indeterminate")).toBe(true);
     expect(
       screen
-        .getByRole("button", { name: "Select everything beneath Planet" })
+        .getByRole("button", { name: "Select all 2 beneath Planet" })
         .getAttribute("aria-pressed"),
-    ).toBe("false");
+    ).toBe("mixed");
+    expect(screen.getAllByText("1/2").length).toBeGreaterThan(0);
   });
 
   it("only opens a branch when its name is pressed, and picks it from its box", async () => {

@@ -8,10 +8,6 @@ export type BranchState = "full" | "none" | "open";
 /** What a parent's rows read from: the leaves beneath each, and the picks. */
 export interface ParentContext {
   /**
-   * Whether a parent that is no pick of its own has a box that picks or clears its leaves; else its box is grayed and only shows them.
-   */
-  boxPicksLeaves: boolean;
-  /**
    * Whether a parent is a pick of its own.
    */
   canPick: (node: CascaderNode) => boolean;

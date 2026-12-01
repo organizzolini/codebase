@@ -1,4 +1,4 @@
-import { Check, Minus } from "lucide-react";
+import { Check } from "lucide-react";
 
 import {
   keepPress,
@@ -7,7 +7,6 @@ import {
 
 import {
   keepKey,
-  toBoxChecked,
   toBoxClassName,
   toBoxDisabled,
   toBoxLabel,
@@ -21,7 +20,7 @@ import type { MouseEvent, ReactNode } from "react";
 export interface ParentBoxProperties {
   className?: string;
   /**
-   * Whether the box cannot be pressed, as a parent that is no pick of its own; it still shows what lies beneath.
+   * Whether the box cannot be pressed, as a parent that is no pick of its own; it stays empty.
    */
   disabled?: boolean | undefined;
   /**
@@ -34,15 +33,15 @@ export interface ParentBoxProperties {
    */
   radio?: boolean | undefined;
   /**
-   * Ticked, partly ticked (a dash) or empty.
+   * Ticked or empty: only whether the parent itself is picked.
    */
-  state: "checked" | "empty" | "mixed";
+  state: "checked" | "empty";
 }
 
 // 🧩 Component
 
 /**
- * Renders the box at the head of a parent row: its own pick, or only what lies beneath it when it is no pick; a press on it never opens or closes the row.
+ * Renders the box at the head of a parent row: its own pick alone, empty and grayed when it is no pick; a press on it never opens or closes the row.
  */
 export function ParentBox(
   properties: Readonly<ParentBoxProperties>,
@@ -82,7 +81,7 @@ export function ParentBox(
     >
       <button
         {...toBoxDisabled(off)}
-        aria-checked={toBoxChecked(state)}
+        aria-checked={state === "checked"}
         aria-label={toBoxLabel(name)}
         className={toBoxClassName(state, {
           disabled: off,
@@ -99,13 +98,6 @@ export function ParentBox(
         role="checkbox"
         type="button"
       >
-        {state === "mixed" ? (
-          <Minus
-            aria-hidden="true"
-            className="size-3"
-            data-slot="parent-box-dash"
-          />
-        ) : null}
         {state === "checked" ? (
           <Check
             aria-hidden="true"

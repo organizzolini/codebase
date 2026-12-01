@@ -1,5 +1,6 @@
 import { createElement } from "react";
 
+import { toSplitLevel } from "../../../../calendar-query/branch-split-button/branch-split-button.utilities";
 import {
   toGroupingChange,
   toGroupValue,
@@ -108,16 +109,19 @@ export function splitTag(
     return undefined;
   }
 
-  const active = leaves.every((leaf) => ticked.includes(leaf));
+  const picked = leaves.filter((leaf) => ticked.includes(leaf)).length;
+  const level = toSplitLevel(picked, leaves.length);
 
   return {
-    active,
+    level,
     onToggle: () => {
       apply(
-        active
+        level === "all"
           ? ticked.filter((id) => !leaves.includes(id))
           : [...new Set([...ticked, ...leaves])],
       );
     },
+    picked,
+    total: leaves.length,
   };
 }

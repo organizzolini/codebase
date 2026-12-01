@@ -113,7 +113,7 @@ export function FilterCascader(
         placeholder="Filter by..."
         selectable={isValue}
         value={toFilterValue(fields, query)}
-        branchBoxes
+        branchSplit
         multiple
         parentBoxes
       />

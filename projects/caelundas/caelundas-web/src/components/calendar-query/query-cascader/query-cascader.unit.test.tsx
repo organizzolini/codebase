@@ -395,54 +395,61 @@ describe(QueryCascader, () => {
       expect(screen.queryByText("Apogee")).not.toBeNull();
     });
 
-    it("shows the grayed box ticked when every leaf beneath is, a dash when some are, and empty when none", () => {
-      const { unmount } = render(
-        <QueryCascader
-          defaultExpanded={["lunar"]}
-          items={LUNAR}
-          mode="tree"
-          onValueChange={() => {}}
-          placeholder="Group by"
-          selectable={(node) => node.value !== "lunar"}
-          value={[]}
-          branchBoxes
-          branchSplit
-          multiple
-          parentBoxes
-        />,
-      );
-
-      expect(
-        screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
-      ).toBe("empty");
-
-      unmount();
-
+    it("keeps the grayed box empty whatever is picked beneath, and shows it on the split button and the count", () => {
       renderTree(["new"]);
 
       expect(
         screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
-      ).toBe("mixed");
+      ).toBe("empty");
       expect(
         screen
           .getByRole("checkbox", { name: "Pick Lunar" })
           .getAttribute("aria-checked"),
-      ).toBe("mixed");
+      ).toBe("false");
       expect(
         screen.getByRole("checkbox", { name: "Pick Phase" }).dataset["state"],
+      ).toBe("empty");
+      expect(
+        screen.getByRole("button", { name: /all 3 beneath Lunar/ }).dataset[
+          "state"
+        ],
+      ).toBe("some");
+      expect(
+        screen
+          .getByRole("button", { name: /all 2 beneath Phase/ })
+          .getAttribute("aria-pressed"),
       ).toBe("mixed");
+      expect(
+        screen.getAllByText("1/3").map((node) => node.dataset["slot"]),
+      ).toStrictEqual(["branch-count"]);
+      expect(screen.getByText("1/2")).not.toBeNull();
     });
 
-    it("ticks the grayed box once every leaf is picked, and a parent's box from its own pick alone", () => {
+    it("fills the split button and counts every leaf once all are picked, with the boxes still empty", () => {
       renderTree(["new", "full", "apogee"]);
 
       expect(
         screen.getByRole("checkbox", { name: "Pick Lunar" }).dataset["state"],
-      ).toBe("checked");
-      // Phase is a pick, so its leaves alone leave it dashed.
+      ).toBe("empty");
       expect(
         screen.getByRole("checkbox", { name: "Pick Phase" }).dataset["state"],
-      ).toBe("mixed");
+      ).toBe("empty");
+      expect(
+        screen.getByRole("button", { name: /Deselect all 3 beneath Lunar/ })
+          .dataset["state"],
+      ).toBe("all");
+      expect(screen.getByText("3/3")).not.toBeNull();
+      expect(screen.getByText("2/2")).not.toBeNull();
+    });
+
+    it("draws no count while nothing beneath a parent is picked", () => {
+      renderTree([]);
+
+      expect(
+        screen.getByRole("button", { name: /Select all 3 beneath Lunar/ })
+          .dataset["state"],
+      ).toBe("none");
+      expect(document.querySelector("[data-slot=branch-count]")).toBeNull();
     });
 
     it("shows a parent that is picked ticked", () => {
@@ -468,7 +475,7 @@ describe(QueryCascader, () => {
 
       onValueChange.mockClear();
       fireEvent.click(
-        screen.getByRole("button", { name: "Select everything beneath Lunar" }),
+        screen.getByRole("button", { name: "Select all 3 beneath Lunar" }),
       );
 
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
@@ -488,24 +495,17 @@ describe(QueryCascader, () => {
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith(["apogee"]);
     });
 
-    it("ticks every leaf beneath a parent from its box when the box is no pick, and presses its name only to open", () => {
+    it("leaves a box that is no pick without a press, and picks its leaves only from the split button", () => {
       const onValueChange = vi.fn<(value: string[]) => void>();
 
-      render(
-        <QueryCascader
-          defaultExpanded={["lunar"]}
-          items={LUNAR}
-          mode="tree"
-          onValueChange={onValueChange}
-          placeholder="Filter by"
-          selectable={(node) => node.value !== "lunar"}
-          value={[]}
-          branchBoxes
-          multiple
-          parentBoxes
-        />,
-      );
+      renderTree([], onValueChange);
       fireEvent.click(screen.getByRole("checkbox", { name: "Pick Lunar" }));
+
+      expect(onValueChange).not.toHaveBeenCalled();
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "Select all 3 beneath Lunar" }),
+      );
 
       expect(onValueChange).toHaveBeenCalledExactlyOnceWith([
         "new",

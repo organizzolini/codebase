@@ -1,6 +1,7 @@
 import { createElement } from "react";
 
 import { BranchSplitButton } from "../branch-split-button/branch-split-button";
+import { toSplitLevel } from "../branch-split-button/branch-split-button.utilities";
 
 import { listPostOrder } from "./query-cascader.utilities";
 
@@ -10,7 +11,25 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
- * How a list of several picks reads and settles them when a branch's box is the branch's own tag: only a row that can be picked offers a box, a press ticks or clears only that row, and a branch shows partly ticked from the picks beneath it, never ticked by them. A branch that cannot be picked has no box and only opens.
+ * How many of a branch's leaves are picked.
+ */
+export function countPicked(
+  leaves: readonly string[],
+  value: readonly string[],
+): number {
+  let picked = 0;
+
+  for (const leaf of leaves) {
+    if (value.includes(leaf)) {
+      picked += 1;
+    }
+  }
+
+  return picked;
+}
+
+/**
+ * How a list of several picks reads and settles them when a branch's box is the branch's own tag: only a row that can be picked offers a box, a press ticks or clears only that row, and a branch is never ticked by the picks beneath it. A branch that cannot be picked has no box and only opens.
  */
 export function createTagPickModel(
   context: Readonly<{
@@ -112,11 +131,15 @@ export function toSplitItems(
               "span",
               { className: "ms-1 flex items-center gap-2" },
               createElement(BranchSplitButton, {
-                active: isSplitFull(leaves, context.value),
+                level: toSplitLevel(
+                  countPicked(leaves, context.value),
+                  leaves.length,
+                ),
                 name: node.label,
                 onToggle: () => {
                   context.onValueChange(toggleSplit(leaves, context.value));
                 },
+                total: leaves.length,
               }),
               node.icon,
             ),

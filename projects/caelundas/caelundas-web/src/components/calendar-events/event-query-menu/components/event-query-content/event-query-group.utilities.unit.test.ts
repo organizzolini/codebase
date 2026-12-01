@@ -114,7 +114,7 @@ describe(buildGroupSections, () => {
       (item) => item.label === "Body",
     );
 
-    expect(body?.split?.active).toBe(false);
+    expect(body?.split).toMatchObject({ level: "none", picked: 0, total: 2 });
     expect(body?.checked).toBe(false);
 
     body?.split?.onToggle();
@@ -134,7 +134,7 @@ describe(buildGroupSections, () => {
       (item) => item.label === "Body",
     );
 
-    expect(body?.split?.active).toBe(true);
+    expect(body?.split).toMatchObject({ level: "all", picked: 2, total: 2 });
     // The root's own box is untouched by its leaves being picked.
     expect(body?.checked).toBe(false);
 

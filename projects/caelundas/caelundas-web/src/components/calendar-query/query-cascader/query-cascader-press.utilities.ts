@@ -127,11 +127,10 @@ export function toRowItems(
   const leaves = listBranchLeaves(items, model.isOffered);
 
   if (context.parentBoxes === true) {
-    // A branch box with no split button is only the leaves' own, never a pick.
+    // A branch box with no split button is no pick of its own.
     const derived = context.branchBoxes === true && !split;
 
     return toParentItems(rows, {
-      boxPicksLeaves: derived,
       canPick: derived ? () => false : model.isOffered,
       leaves,
       onValueChange: context.onValueChange,

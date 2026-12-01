@@ -1,4 +1,5 @@
 import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { SplitLevel } from "../../calendar-query/branch-split-button/branch-split-button.types";
 import type { EventFilterQuery } from "../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type {
   EventGroupField,
@@ -34,7 +35,14 @@ export interface EventQueryItem {
   /**
    * The row's split button, for a parent: whether every leaf beneath it is picked, and the press that picks or clears them all.
    */
-  split?: undefined | { active: boolean; onToggle: () => void };
+  split?:
+    | undefined
+    | {
+        level: SplitLevel;
+        onToggle: () => void;
+        picked: number;
+        total: number;
+      };
 }
 
 /**

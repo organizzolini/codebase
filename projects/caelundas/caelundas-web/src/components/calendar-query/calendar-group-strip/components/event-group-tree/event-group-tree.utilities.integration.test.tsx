@@ -80,7 +80,7 @@ describe("event grouping", () => {
     // A root has no box of its own: its split button picks the tags beneath it.
     fireEvent.click(
       within(await openGroupBy()).getByRole("button", {
-        name: /^Select everything beneath Element/u,
+        name: /^Select all \d+ beneath Element/u,
       }),
     );
 

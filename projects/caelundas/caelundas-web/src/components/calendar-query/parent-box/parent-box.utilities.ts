@@ -20,19 +20,10 @@ export function keepKey(event: KeyboardEvent): void {
 }
 
 /**
- * What the box announces: ticked, mixed for a dash, or not.
- */
-export function toBoxChecked(
-  state: "checked" | "empty" | "mixed",
-): "mixed" | boolean {
-  return state === "mixed" ? "mixed" : state === "checked";
-}
-
-/**
- * The box's classes: its shape, its fill: solid only when fully ticked, an outline and dash when partly, and its gray when it cannot be pressed.
+ * The box's classes: its shape, its fill: solid when ticked, none when empty, and its gray when it cannot be pressed.
  */
 export function toBoxClassName(
-  state: "checked" | "empty" | "mixed",
+  state: "checked" | "empty",
   context: Readonly<{ disabled: boolean; radio: boolean }>,
 ): string {
   return [

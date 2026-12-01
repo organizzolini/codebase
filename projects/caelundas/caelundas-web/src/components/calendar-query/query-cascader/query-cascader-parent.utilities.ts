@@ -1,49 +1,61 @@
 import { createElement } from "react";
 
 import { BranchSplitButton } from "../branch-split-button/branch-split-button";
+import { COUNT_BADGE_CLASS_NAME } from "../branch-split-button/branch-split-button.constants";
+import {
+  toCountText,
+  toSplitLevel,
+} from "../branch-split-button/branch-split-button.utilities";
 import { ParentBox } from "../parent-box/parent-box";
 
-import { isSplitFull, toggleSplit } from "./query-cascader-split.utilities";
+import { countPicked, toggleSplit } from "./query-cascader-split.utilities";
 
 import type { ParentContext } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
+import type { ReactNode } from "react";
 
 // 🌎 Public Functions
 
 /**
- * What a parent's box shows: ticked when it is picked itself, or when it is no pick and every leaf beneath is; partly ticked when some leaves are.
+ * What a parent's box shows: ticked when the parent is a pick and is picked itself, else empty; what lies beneath is the split button's and the count's to show.
  */
 export function toBoxState(
   node: CascaderNode,
   context: Readonly<ParentContext>,
-): "checked" | "empty" | "mixed" {
-  const leaves = context.leaves.get(node.value) ?? [];
-  const picked = leaves.filter((leaf) => context.value.includes(leaf)).length;
-
-  if (context.canPick(node)) {
-    if (context.value.includes(node.value)) {
-      return "checked";
-    }
-  } else if (leaves.length > 0 && picked === leaves.length) {
-    return "checked";
-  }
-
-  return picked > 0 ? "mixed" : "empty";
+): "checked" | "empty" {
+  return context.canPick(node) && context.value.includes(node.value)
+    ? "checked"
+    : "empty";
 }
 
 /**
- * The picks after a press on a parent's box: the parent itself ticked or cleared, or, for a parent that is no pick, its leaves.
+ * The chip at the right of a parent that counts the leaves picked beneath it over all of them; none while no leaf is picked.
+ */
+export function toCountBadge(picked: number, total: number): ReactNode {
+  const text = toCountText(picked, total);
+
+  return text === undefined
+    ? null
+    : createElement(
+        "span",
+        {
+          "aria-label": `${text} picked beneath`,
+          className: COUNT_BADGE_CLASS_NAME,
+          "data-slot": "branch-count",
+        },
+        text,
+      );
+}
+
+/**
+ * The picks after a press on a parent's box: the parent itself ticked or cleared; a parent that is no pick changes nothing.
  */
 export function toggleParentBox(
   node: CascaderNode,
   context: Readonly<ParentContext>,
 ): string[] {
-  const leaves = context.leaves.get(node.value) ?? [];
-
   if (!context.canPick(node)) {
-    return context.boxPicksLeaves
-      ? toggleSplit(leaves, context.value)
-      : [...context.value];
+    return [...context.value];
   }
 
   if (context.value.includes(node.value)) {
@@ -78,15 +90,14 @@ export function toParentItems(
 // 🔏 Private Functions
 
 /**
- * A parent's row: its children likewise, and its icon led by its box and split button.
+ * A parent's row: its children likewise, its icon led by its box and split button, and its count of leaves picked.
  */
 function toParentRow(
   node: CascaderNode,
   context: Readonly<ParentContext>,
 ): CascaderNode {
   const leaves = context.leaves.get(node.value) ?? [];
-  const live =
-    context.canPick(node) || (context.boxPicksLeaves && leaves.length > 0);
+  const picked = countPicked(leaves, context.value);
 
   return {
     ...node,
@@ -95,7 +106,7 @@ function toParentRow(
       "span",
       { className: "ms-1 flex items-center gap-2" },
       createElement(ParentBox, {
-        disabled: !live,
+        disabled: !context.canPick(node),
         name: node.label,
         onToggle: () => {
           context.onValueChange(toggleParentBox(node, context));
@@ -105,14 +116,19 @@ function toParentRow(
       }),
       context.split && leaves.length > 0
         ? createElement(BranchSplitButton, {
-            active: isSplitFull(leaves, context.value),
+            level: toSplitLevel(
+              countPicked(leaves, context.value),
+              leaves.length,
+            ),
             name: node.label,
             onToggle: () => {
               context.onValueChange(toggleSplit(leaves, context.value));
             },
+            total: leaves.length,
           })
         : null,
       node.icon,
     ),
+    trailing: toCountBadge(picked, leaves.length),
   };
 }

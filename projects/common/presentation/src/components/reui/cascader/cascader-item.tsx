@@ -684,7 +684,11 @@ const CascaderItem = React.memo(function CascaderItem({
         </span>
       ) : null}
 
-      {branch && mode === "tree" && showCount ? (
+      {branch && mode === "tree" && node.trailing !== undefined ? (
+        node.trailing
+      ) : null}
+
+      {branch && mode === "tree" && node.trailing === undefined && showCount ? (
         <span
           data-slot="cascader-item-count"
           {...(showsSelectedCount ? { "data-selected-count": "" } : null)}

@@ -209,7 +209,7 @@ describe(CalendarGroupStrip, () => {
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
     fireEvent.click(
       await screen.findByRole("button", {
-        name: /^Select everything beneath Type/u,
+        name: /^Select all \d+ beneath Type/u,
       }),
     );
 

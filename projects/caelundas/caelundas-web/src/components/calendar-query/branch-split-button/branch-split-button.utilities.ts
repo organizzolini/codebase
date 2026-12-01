@@ -1,3 +1,4 @@
+import type { SplitLevel } from "./branch-split-button.types";
 import type { MouseEvent, PointerEvent } from "react";
 
 // 🔏 Private Functions
@@ -20,8 +21,37 @@ export function swallowPress(event: MouseEvent): void {
 }
 
 /**
- * What the button says and its tooltip: it selects everything beneath the parent, or deselects it when all is.
+ * The count chip's text: the leaves picked beneath a parent over all of them, or nothing when none is.
  */
-export function toSplitLabel(name: string, active: boolean): string {
-  return `${active ? "Deselect" : "Select"} everything beneath ${name}`;
+export function toCountText(picked: number, total: number): string | undefined {
+  return picked === 0 ? undefined : `${String(picked)}/${String(total)}`;
+}
+
+/**
+ * What the button says and its tooltip: it selects all beneath the parent, or deselects it when all is.
+ */
+export function toSplitLabel(
+  name: string,
+  level: SplitLevel,
+  total: number,
+): string {
+  return `${level === "all" ? "Deselect" : "Select"} all ${String(total)} beneath ${name}`;
+}
+
+/**
+ * How much of a parent's leaves is picked: none, some or all; a parent with no leaves has none.
+ */
+export function toSplitLevel(picked: number, total: number): SplitLevel {
+  if (picked === 0) {
+    return "none";
+  }
+
+  return picked >= total ? "all" : "some";
+}
+
+/**
+ * What the button announces: pressed for all, mixed for some, else not.
+ */
+export function toSplitPressed(level: SplitLevel): "mixed" | boolean {
+  return level === "some" ? "mixed" : level === "all";
 }

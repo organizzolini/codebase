@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   toBoxState,
+  toCountBadge,
   toggleParentBox,
   toParentItems,
 } from "./query-cascader-parent.utilities";
@@ -32,7 +33,6 @@ const LEAVES = new Map([
  */
 function contextOf(value: string[]): ParentContext {
   return {
-    boxPicksLeaves: false,
     canPick: (node) => node.value !== "lunar",
     leaves: LEAVES,
     onValueChange: () => {},
@@ -43,17 +43,17 @@ function contextOf(value: string[]): ParentContext {
 
 describe("a parent's box", () => {
   describe(toBoxState, () => {
-    it("shows a parent that is no pick ticked only when every leaf is, and partly when some are", () => {
+    it("shows a parent that is no pick empty, whatever is picked beneath it", () => {
       expect(toBoxState(LUNAR, contextOf([]))).toBe("empty");
-      expect(toBoxState(LUNAR, contextOf(["new"]))).toBe("mixed");
+      expect(toBoxState(LUNAR, contextOf(["new"]))).toBe("empty");
       expect(toBoxState(LUNAR, contextOf(["new", "full", "apogee"]))).toBe(
-        "checked",
+        "empty",
       );
     });
 
     it("shows a parent that is a pick ticked only when it is itself picked", () => {
       expect(toBoxState(PHASE, contextOf(["phase"]))).toBe("checked");
-      expect(toBoxState(PHASE, contextOf(["new", "full"]))).toBe("mixed");
+      expect(toBoxState(PHASE, contextOf(["new", "full"]))).toBe("empty");
       expect(toBoxState(PHASE, contextOf([]))).toBe("empty");
     });
   });
@@ -69,11 +69,17 @@ describe("a parent's box", () => {
       ).toStrictEqual(["apogee"]);
     });
 
-    it("changes nothing for a parent that is no pick, unless its box picks its leaves", () => {
+    it("changes nothing for a parent that is no pick", () => {
       expect(toggleParentBox(LUNAR, contextOf(["new"]))).toStrictEqual(["new"]);
-      expect(
-        toggleParentBox(LUNAR, { ...contextOf(["new"]), boxPicksLeaves: true }),
-      ).toStrictEqual(["new", "full", "apogee"]);
+    });
+  });
+
+  describe(toCountBadge, () => {
+    it("counts the leaves picked over all of them, and draws nothing for none", () => {
+      expect(toCountBadge(0, 2)).toBeNull();
+      expect(toCountBadge(1, 3)).toMatchObject({
+        props: { children: "1/3" },
+      });
     });
   });
 
