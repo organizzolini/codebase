@@ -7,5 +7,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **deletable**:
 - **large**: Size word in test names for first and last counts beyond the array length, such as largeFirstResult.
 - **namespaced**: Codegen option name for importing schema types under one namespace alias instead of by name.
+- **sdl**: Schema definition language, the text format GraphQL prints a schema in, which the `graphql-schema` command writes to an API's `schema.gql`.
+- **watermark**:
 
 <!-- coinagerie:end -->

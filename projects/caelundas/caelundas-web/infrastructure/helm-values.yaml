@@ -4,7 +4,7 @@
 chart: kubernetes-deployment
 image:
   repository: ghcr.io/organizzolini/caelundas-web
-  tag: 0.0.3
+  tag: 0.0.5
 
 resources:
   requests:

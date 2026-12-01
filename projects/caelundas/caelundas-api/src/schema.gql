@@ -2,68 +2,6 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
-interface Form {
-  id: ID!
-}
-
-interface Inflection {
-  id: ID!
-}
-
-type EventsDataset {
-  """How many events the dataset holds."""
-  count: Int!
-
-  """The end of the latest event, as an instant."""
-  end: DateTime!
-
-  """The start of the earliest event, as an instant."""
-  start: DateTime!
-
-  """The IANA zone most events were computed in, for rendering local time."""
-  timezone: String!
-}
-
-"""
-A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
-"""
-scalar DateTime
-
-type EventGroupKey {
-  """
-  Identifies the group within its level: a tag's id, or the derived value as text, such as 2026, 2026-Q1, 2026-03, the Sunday a week starts on as YYYY-MM-DD, a day as YYYY-MM-DD, a weekday number from Sunday as 0, an hour as 00 to 23, or a duration bucket name.
-  """
-  key: String!
-
-  """A tag's own name; null for a derived value."""
-  label: String
-
-  """
-  A tag's names from its root down, joined by ' / '; null for a derived value.
-  """
-  path: String
-
-  """
-  What sorts the group among its siblings as its tag is meant to read: each ancestor tag's rank, zero-padded, then its name, from the root down, joined by ' / '; null for a derived value.
-  """
-  rank: String
-}
-
-type CalendarEventTag {
-  """How many ancestors the tag has, so a root is 0."""
-  depth: Int!
-  id: ID!
-
-  """The tag's own label."""
-  name: String!
-
-  """Every name from the root down to this tag, joined by ' / '."""
-  path: String!
-
-  """The tag's name as a slug, unique among its siblings."""
-  slug: String!
-}
-
 type CalendarEvent {
   """Whole minutes from start to end, 0 for an instant."""
   durationMinutes: Int!
@@ -97,6 +35,71 @@ type CalendarEvent {
 
   """The observer's IANA time zone."""
   timezone: String!
+}
+
+type CalendarEventTag {
+  """How many ancestors the tag has, so a root is 0."""
+  depth: Int!
+  id: ID!
+
+  """The tag's own label."""
+  name: String!
+
+  """Every name from the root down to this tag, joined by ' / '."""
+  path: String!
+
+  """The tag's name as a slug, unique among its siblings."""
+  slug: String!
+}
+
+"""A view the calendar offers."""
+enum CalendarWindow {
+  AGENDA
+  DAY
+  MONTH
+  THREE_DAY
+  TIMELINE
+  WEEK
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+type EventFacet {
+  """The slug of a lucide icon for the root, if it has one."""
+  icon: String
+  id: ID!
+
+  """
+  Whether the root is one of the defaults events group by when no level is picked.
+  """
+  isDefaultGroup: Boolean!
+
+  """Whether the Filter menu offers the root as a value."""
+  isFilterable: Boolean!
+
+  """Whether the Group menu offers the root as a level."""
+  isGroupable: Boolean!
+
+  """Whether the Select menu offers the root as a column."""
+  isSelectable: Boolean!
+
+  """Whether the Sort menu offers the root."""
+  isSortable: Boolean!
+
+  """The root tag's label."""
+  name: String!
+
+  """What the root means, if it says."""
+  note: String
+
+  """The root tag's name as a slug, unique among the roots."""
+  slug: String!
+
+  """The tags beneath the root, depth first."""
+  values: [EventFacetValue!]!
 }
 
 type EventFacetValue {
@@ -159,39 +162,30 @@ type EventFacetValue {
   slug: String!
 }
 
-type EventFacet {
-  """The slug of a lucide icon for the root, if it has one."""
-  icon: String
-  id: ID!
+"""How a filter group joins the conditions and groups in it."""
+enum EventFilterCombinator {
+  AND
+  OR
+}
 
-  """
-  Whether the root is one of the defaults events group by when no level is picked.
-  """
-  isDefaultGroup: Boolean!
+type EventFilterGroup {
+  combinator: EventFilterCombinator!
 
-  """Whether the Filter menu offers the root as a value."""
-  isFilterable: Boolean!
+  """The groups nested in this one."""
+  groups: [EventFilterGroup!]
 
-  """Whether the Group menu offers the root as a level."""
-  isGroupable: Boolean!
+  """The conditions of this group."""
+  rules: [EventFilterRule!]
+}
 
-  """Whether the Select menu offers the root as a column."""
-  isSelectable: Boolean!
+input EventFilterGroupInput {
+  combinator: EventFilterCombinator!
 
-  """Whether the Sort menu offers the root."""
-  isSortable: Boolean!
+  """The groups nested in this one."""
+  groups: [EventFilterGroupInput!]
 
-  """The root tag's label."""
-  name: String!
-
-  """What the root means, if it says."""
-  note: String
-
-  """The root tag's name as a slug, unique among the roots."""
-  slug: String!
-
-  """The tags beneath the root, depth first."""
-  values: [EventFacetValue!]!
+  """The conditions of this group."""
+  rules: [EventFilterRuleInput!]
 }
 
 type EventFilterRule {
@@ -214,59 +208,78 @@ type EventFilterRule {
   values: [String!]
 }
 
-type EventFilterGroup {
-  combinator: EventFilterCombinator!
+input EventFilterRuleInput {
+  """Keeps the events the condition does not hold for instead."""
+  negated: Boolean
 
-  """The groups nested in this one."""
-  groups: [EventFilterGroup!]
+  """
+  The operator, such as is_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.
+  """
+  operator: String!
 
-  """The conditions of this group."""
-  rules: [EventFilterRule!]
+  """
+  The field's id as its path: tag:<root tag id> for a tag root, or date, weekday, hour, duration, duration-minutes, temporality or text.
+  """
+  path: [String!]!
+
+  """
+  What the rule compares with: the tag ids or bucket names to pick from, the two ends of a range, or the one number or text, each written as text.
+  """
+  values: [String!]
 }
 
-"""How a filter group joins the conditions and groups in it."""
-enum EventFilterCombinator {
-  AND
-  OR
+type EventGroupKey {
+  """
+  Identifies the group within its level: a tag's id, or the derived value as text, such as 2026, 2026-Q1, 2026-03, the Sunday a week starts on as YYYY-MM-DD, a day as YYYY-MM-DD, a weekday number from Sunday as 0, an hour as 00 to 23, or a duration bucket name.
+  """
+  key: String!
+
+  """A tag's own name; null for a derived value."""
+  label: String
+
+  """
+  A tag's names from its root down, joined by ' / '; null for a derived value.
+  """
+  path: String
+
+  """
+  What sorts the group among its siblings as its tag is meant to read: each ancestor tag's rank, zero-padded, then its name, from the root down, joined by ' / '; null for a derived value.
+  """
+  rank: String
 }
 
-type Preset {
-  """What the preset keeps."""
-  description: String!
+input EventGroupLevelInput {
+  """
+  For a tag root with no tags picked, how many levels beneath the root to group by: 1 for the root's children. A tag that ends above the depth stands for itself. Defaults to 1.
+  """
+  depth: Int
 
   """
-  The preset's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or facets query.
+  What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday, hour or duration, derived from each event's start or duration in the zone it was observed in.
   """
-  filter: EventFilterGroup!
-  id: ID!
+  field: String!
 
-  """The preset's label."""
-  name: String!
+  """
+  For a tag root, the id of the tag whose children to make a group of each, the root's own when absent. A tag beneath no event is no group, and an event with none of the children is in no group.
+  """
+  parent: String
+
+  """
+  For a tag root, the ids of the tags to make a group of each, in place of the root's children or a depth.
+  """
+  tags: [String!]
 }
 
-type Period {
-  """The moment the period stops at, which it does not include."""
-  end: DateTime!
-
-  """The first moment the period includes."""
-  start: DateTime!
-}
-
-type Windows {
+input EventGroupingInput {
   """
-  How long one column of the timeline's axis lasts at its scale, in minutes: 15 for a day, a day for a week or a month, a week for a quarter, an average month for a year. Null for a view other than the timeline.
+  One more level, read like a grouping level and returned after them, for the field the events are colored by; it does not count toward the three levels.
   """
-  columnMinutes: Float
+  colorBy: EventGroupLevelInput
 
   """
-  The period to read events for: the visible days and a day either side, so every event the observer's zone shows is held.
+  Up to three levels, outermost first, by tag root or by year, quarter, month, week, day, weekday, hour or duration.
   """
-  read: Period!
-
-  """
-  The days the view shows, from UTC midnight to UTC midnight, the day a zone's midnight falls on being within a day of it.
-  """
-  visible: Period!
+  levels: [EventGroupLevelInput!]
 }
 
 type EventMeasure {
@@ -284,16 +297,6 @@ type EventMeasure {
 
   """What it is measured in."""
   unit: EventMetricUnit!
-}
-
-"""
-What a value is measured in: a COUNT of events, a DURATION in minutes, an INSTANT in epoch milliseconds, or NONE, a ratio such as a percent from 0 to 100.
-"""
-enum EventMetricUnit {
-  COUNT
-  DURATION
-  INSTANT
-  NONE
 }
 
 type EventMetric {
@@ -327,21 +330,6 @@ type EventMetricCatalog {
 
   """Every metric, in the picker's order."""
   metrics: [EventMetric!]!
-}
-
-type EventMetricValue {
-  """The slug of the metric this is."""
-  metric: String!
-
-  """
-  Its value over the previous period; null unless compareToPrevious is set.
-  """
-  previous: Float
-
-  """
-  Its value over the period; null when undefined, such as the median of nothing.
-  """
-  value: Float
 }
 
 type EventMetricGroup {
@@ -387,938 +375,29 @@ type EventMetricGroup {
   values: [EventMetricValue!]!
 }
 
-type EventMetricsResult {
-  """
-  The top-level groups with their subgroups nested through every level; a group present only in the previous period comes back with empty values and its previous set.
-  """
-  groups: [EventMetricGroup!]!
-
-  """The zone the dataset's events were computed in."""
-  timezone: String!
-
-  """The metrics over the whole filtered set."""
-  total: [EventMetricValue!]!
+"""
+What a value is measured in: a COUNT of events, a DURATION in minutes, an INSTANT in epoch milliseconds, or NONE, a ratio such as a percent from 0 to 100.
+"""
+enum EventMetricUnit {
+  COUNT
+  DURATION
+  INSTANT
+  NONE
 }
 
-type NightSkyMeasurements {
-  bottomAltitudeDegrees: Float!
-
-  """Whether the field of view was cut to keep the pole off screen."""
-  fieldOfViewClamped: Boolean!
-  fieldOfViewLimitDegrees: Float!
-
-  """Seconds for one full turn at the requested drift speed."""
-  periodSeconds: Float!
-
-  """Pixels from the top edge up to the pole, the rotation center."""
-  poleDistanceAboveScreen: Float!
-
-  """How many times faster than the real sky the backdrop turns."""
-  realTimeMultiple: Float!
-
-  """Figure segments with any part drawn."""
-  segmentsDrawn: Int!
-  starsDrawn: Int!
-  starsInCatalog: Int!
-  svgLength: Int!
-  topAltitudeDegrees: Float!
-  verticalFieldOfViewDegrees: Float!
-}
-
-type NightSky {
-  """
-  What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
-  """
-  measurements: NightSkyMeasurements!
-
-  """The star field as a standalone, animated SVG document."""
-  svg: String!
-}
-
-type AdjectivalForm implements Form {
-  id: ID!
-  case: String!
-  gender: String!
-  number: String!
-}
-
-type AdverbForm implements Form {
-  id: ID!
-  degree: String!
-}
-
-type FiniteVerbForm implements Form {
-  id: ID!
-  mood: String!
-  number: String!
-  person: String!
-  tense: String!
-  voice: String!
-}
-
-type GerundForm implements Form {
-  id: ID!
-  case: String!
-}
-
-type InfinitiveForm implements Form {
-  id: ID!
-  tense: String!
-  voice: String!
-}
-
-type NominalForm implements Form {
-  id: ID!
-  case: String!
-  number: String!
-}
-
-type ParticipleForm implements Form {
-  id: ID!
-  tense: String!
-  voice: String!
-}
-
-type SupineForm implements Form {
-  id: ID!
-  case: String!
-}
-
-type AdjectiveInflection implements Inflection {
-  id: ID!
-  declension: String!
-  degree: String!
-}
-
-type AdverbInflection implements Inflection {
-  id: ID!
-  adverbType: String!
-  degree: String!
-}
-
-type NounInflection implements Inflection {
-  id: ID!
-  declension: String!
-  gender: String!
-}
-
-type PrepositionInflection implements Inflection {
-  id: ID!
-  case: String!
-  other: String
-}
-
-type UninflectedInflection implements Inflection {
-  id: ID!
-}
-
-type VerbInflection implements Inflection {
-  id: ID!
-  conjugation: String!
-  other: String
-}
-
-"""Information about pagination in a connection."""
-type PageInfo {
-  """When paginating forwards, the cursor to continue."""
-  endCursor: String
-
-  """When paginating forwards, are there more items?"""
-  hasNextPage: Boolean!
-
-  """When paginating backwards, are there more items?"""
-  hasPreviousPage: Boolean!
-
-  """When paginating backwards, the cursor to continue."""
-  startCursor: String
-}
-
-type PrincipalPart {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  name: String!
-  text: [String!]!
-}
-
-type Pronunciation {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  phonemes: String
-  phonemic: String
-  phonetic: String
-  variant: String!
-}
-
-type Translation {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  data: String!
-}
-
-type FormEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Form!
-}
-
-type FormConnection {
-  """A list of edges."""
-  edges: [FormEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type PrincipalPartEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: PrincipalPart!
-}
-
-type PrincipalPartConnection {
-  """A list of edges."""
-  edges: [PrincipalPartEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type PronunciationEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Pronunciation!
-}
-
-type PronunciationConnection {
-  """A list of edges."""
-  edges: [PronunciationEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type TranslationEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Translation!
-}
-
-type TranslationConnection {
-  """A list of edges."""
-  edges: [TranslationEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type Lexeme {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  disambiguator: Float!
-  etymology: String
-  forms: FormConnection!
-  inflection: Inflection
-  lemma: String!
-  partOfSpeech: String!
-  principalParts: PrincipalPartConnection!
-  pronunciations: PronunciationConnection
-  translations: TranslationConnection
+type EventMetricValue {
+  """The slug of the metric this is."""
+  metric: String!
 
   """
-  Every written word that surfaces as one of this lexeme's forms, such as the genitive singular of rosa written rosae.
+  Its value over the previous period; null unless compareToPrevious is set.
   """
-  wordForms: LexemeWordFormConnection!
-}
-
-type LexemeWordForm {
-  form: Form!
-  id: ID!
-  word: String!
-}
-
-type WordForm {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  form: Form!
-  word: Word!
-}
-
-type WordLexeme {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  lexeme: Lexeme!
-  word: Word!
-}
-
-type WordFormEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: WordForm!
-}
-
-type WordFormConnection {
-  """A list of edges."""
-  edges: [WordFormEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type WordLexemeEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: WordLexeme!
-}
-
-type WordLexemeConnection {
-  """A list of edges."""
-  edges: [WordLexemeEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type LexemeWordFormEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: LexemeWordForm!
-}
-
-type LexemeWordFormConnection {
-  """A list of edges."""
-  edges: [LexemeWordFormEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type Word {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  data: String!
-  wordForms: WordFormConnection!
-  wordLexemes: WordLexemeConnection!
-}
-
-type Author {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-
-  """The year the author died, negative for BCE."""
-  endYear: Int
-
-  """The period the author belongs to."""
-  era: AuthorEra
-  fullName: String
-  name: String!
-  slug: String!
-
-  """The year the author was born, negative for BCE."""
-  startYear: Int
-  texts(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-  ): TextConnection!
-}
-
-"""The period an author belongs to."""
-enum AuthorEra {
-  ARCHAIC
-  CLASSICAL
-  IMPERIAL
-  LATE
-  MEDIEVAL
-  NEO_LATIN
-}
-
-type Text {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  author: Author!
-  collection: TextCollection
-  edition: String
-  editors: String
-
-  """The year an inscription is dated to, negative for BCE."""
-  endYear: Int
-
-  """The find-spot of an inscription."""
-  findSpot: String
-
-  """The EDCS type of an inscription."""
-  inscriptionType: String
-  lineCount: Int
-
-  """The material of an inscription."""
-  material: String
-  parentText: Text
-  printYear: Int
-
-  """The province an inscription was found in."""
-  province: String
-  publisher: String
-
-  """The number of Tokens linked to a dictionary Word."""
-  recognisedWordCount: Int
-  slug: String!
-
-  """The year an inscription is dated from, negative for BCE."""
-  startYear: Int
-  title: String!
-  type: String!
-
-  """The number of word Tokens in the text."""
-  wordCount: Int
-  workIdentifier: String
-  ancestors: [Text!]!
-  childTexts(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-  ): TextConnection!
-  lines(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-  ): LineConnection!
-  nextText: Text
-  previousText: Text
-}
-
-"""The source a text was ingested from."""
-enum TextCollection {
-  CSEL
-  EDCS
-  PERSEUS
-  THE_LATIN_LIBRARY
-}
-
-type Line {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  author: Author!
-  data: String!
-  index: Float!
-  label: String!
-  text: Text!
-  tokens(
-    """Returns edges after the given cursor."""
-    after: String
-
-    """Returns edges before the given cursor."""
-    before: String
-
-    """Number of edges to return from the start."""
-    first: Int
-
-    """Number of edges to return from the end."""
-    last: Int
-  ): TokenConnection!
-}
-
-type Token {
-  createdAt: DateTime!
-  createdBy: ID
-  deletedAt: DateTime
-  deletedBy: ID
-  id: ID!
-  updatedAt: DateTime!
-  updatedBy: ID
-  author: Author!
-  data: String!
-  index: Float!
-  isPunctuation: Boolean!
-  line: Line!
-  text: Text!
-  word: Word
-}
-
-type AuthorEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Author!
-}
-
-type AuthorConnection {
-  """A list of edges."""
-  edges: [AuthorEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type LineEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Line!
-}
-
-type LineConnection {
-  """A list of edges."""
-  edges: [LineEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type TextEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Text!
-}
-
-type TextConnection {
-  """A list of edges."""
-  edges: [TextEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type TokenEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: Token!
-}
-
-type TokenConnection {
-  """A list of edges."""
-  edges: [TokenEdge!]!
-
-  """Information to aid in pagination."""
-  pageInfo: PageInfo!
-
-  """Identifies the total count of items in the connection."""
-  totalCount: Int!
-}
-
-type LibraryMatch {
-  """Offset just past the match."""
-  end: Int!
-
-  """The field the match is in, such as `name`."""
-  field: String!
-
-  """Offset of the first character matched."""
-  start: Int!
-}
-
-type LibraryText {
-  """The Texts directly under this one, whatever the search."""
-  childCount: Int!
-  matches: [LibraryMatch!]!
-
-  """The Text. Its parentText is the book it belongs to, if any."""
-  text: Text!
-}
-
-type LibraryAuthor {
-  author: Author!
-  matches: [LibraryMatch!]!
-
-  """Every top-level work in scope, even when works omits some."""
-  workCount: Int!
+  previous: Float
 
   """
-  The card's top-level works in scope, at most 50. A work whose child matches is in scope.
+  Its value over the period; null when undefined, such as the median of nothing.
   """
-  works: [LibraryText!]!
-}
-
-type LibraryFacetValue {
-  """How many Texts carry this value."""
-  count: Int!
-
-  """The stored value."""
-  value: String!
-}
-
-type LexemeSearchResult {
-  """Edit distance of a fuzzy match from the search term"""
-  distance: Int
-
-  """Enclitic suffix separated from search token (e.g. que, ve, ne)"""
-  enclitic: String
-
-  """Morphological and grammatical tags identifying matched form"""
-  identifiers: [String!]!
-
-  """Matched dictionary lexeme entry"""
-  lexeme: Lexeme!
-
-  """Computed search relevance score"""
-  score: Float!
-
-  """Source and confidence tier of match"""
-  source: SearchMatchSource!
-}
-
-"""Classification of where and how a search match was found."""
-enum SearchMatchSource {
-  ENCLITIC
-  FUZZY
-  LEMMA_EXACT
-  PREFIX
-  TRANSLATION_EXACT
-  TRANSLATION_FULLTEXT
-  TRANSLATION_PREFIX
-  WORD_EXACT
-}
-
-type LexemeSearchResultEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: LexemeSearchResult!
-}
-
-"""How many meanders hold a characteristic at a value."""
-type CharacteristicValueCountEntity {
-  """How many meanders hold exactly this value."""
-  meanderCount: Float!
-
-  """The stored value; 1 stands for true."""
-  value: Float!
-}
-
-"""A meander, addressed by its Code."""
-type MeanderEntity {
-  """The meander's Code."""
-  code: String!
-
-  """How many columns one repeat spans."""
-  columns: Int!
-
-  """The meander's id."""
-  id: ID!
-
-  """Whether it came from the historical corpus."""
-  isHardcoded: Boolean!
-
-  """Which lattice it sits on."""
-  lattice: String!
-
-  """How many times its unit repeats."""
-  repeats: Int!
-
-  """How many rows deep it is."""
-  rows: Int!
-
-  """Sorted Codes of the symmetry class's other members."""
-  symmetricalCodes: [String!]!
-
-  """
-  The characteristics the meander holds, by key; a missing one reads as 0 or false.
-  """
-  characteristics: [MeanderCharacteristicValueEntity!]!
-
-  """
-  The meander's drawing as an SVG document, rendered on request from its Code, its tile repeated `repeats` times across (1 to 24).
-  """
-  svg(
-    """How many times the tile repeats across, from 1 to 24."""
-    repeats: Int! = 1
-  ): String!
-}
-
-"""Information about pagination in a connection."""
-type MeanderPageInfo {
-  """When paginating forwards, the cursor to continue."""
-  endCursor: String
-
-  """When paginating forwards, are there more items?"""
-  hasNextPage: Boolean!
-
-  """When paginating backwards, are there more items?"""
-  hasPreviousPage: Boolean!
-
-  """When paginating backwards, the cursor to continue."""
-  startCursor: String
-}
-
-type MeanderEntityEdge {
-  """A cursor for use in pagination."""
-  cursor: String!
-
-  """The item at the end of the edge."""
-  node: MeanderEntity!
-}
-
-"""A characteristic a meander holds at a non-zero value."""
-type MeanderCharacteristicValueEntity {
-  """Whether it names a kind of meander."""
-  isPattern: Boolean!
-
-  """The catalog key."""
-  key: String!
-
-  """Its display name."""
-  name: String!
-
-  """The stored value; 1 stands for true."""
-  value: Float!
-}
-
-"""A group of meanders and its exact count."""
-type MeanderGroupEntity {
-  """How many meanders the group holds."""
-  count: Int!
-
-  """The level this group is a key of."""
-  field: String!
-
-  """The groups of the next level, empty at the last."""
-  groups: [MeanderGroupEntity!]!
-
-  """
-  The key: a number, true or false, a lattice, or rows and columns as RxC.
-  """
-  value: String!
-}
-
-input EventFilterRuleInput {
-  """Keeps the events the condition does not hold for instead."""
-  negated: Boolean
-
-  """
-  The operator, such as is_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.
-  """
-  operator: String!
-
-  """
-  The field's id as its path: tag:<root tag id> for a tag root, or date, weekday, hour, duration, duration-minutes, temporality or text.
-  """
-  path: [String!]!
-
-  """
-  What the rule compares with: the tag ids or bucket names to pick from, the two ends of a range, or the one number or text, each written as text.
-  """
-  values: [String!]
-}
-
-input EventFilterGroupInput {
-  combinator: EventFilterCombinator!
-
-  """The groups nested in this one."""
-  groups: [EventFilterGroupInput!]
-
-  """The conditions of this group."""
-  rules: [EventFilterRuleInput!]
-}
-
-type Query {
-  """
-  The metrics an eventMetrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
-  """
-  eventMetricCatalog: EventMetricCatalog!
-
-  """
-  Metrics, named by slug, computed in SQL over the events that overlap a period and meet a filter, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in seconds, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.
-  """
-  eventMetrics(input: EventMetricsInput!): EventMetricsResult!
-
-  """
-  The span the whole dataset covers and the zone its events were computed in, or null when it is empty.
-  """
-  dataset: EventsDataset
-
-  """
-  The preset the calendar opens on, or null when the data has none of the tags it names.
-  """
-  defaultPreset: Preset
-
-  """
-  The events that overlap a period and meet the filter, earliest first, each with its tags and the group keys it falls in at each grouping level.
-  """
-  events(
-    period: PeriodInput!
-
-    """
-    Keeps only the events that meet this nested AND/OR filter; rules that are not finished are left out.
-    """
-    filter: EventFilterGroupInput
-
-    """
-    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
-    """
-    grouping: EventGroupingInput
-  ): [CalendarEvent!]!
-
-  """
-  Every tag root and the tags beneath it, each counting the events that overlap the period and meet the filter, or every event when none is given.
-  """
-  facets(
-    period: PeriodInput
-
-    """
-    Keeps only the events that meet this nested AND/OR filter; rules that are not finished are left out.
-    """
-    filter: EventFilterGroupInput
-  ): [EventFacet!]!
-
-  """
-  The named filters the calendar offers, resolved against the tags the data has: a preset naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.
-  """
-  presets: [Preset!]!
-
-  """
-  The days a calendar view or a timeline scale shows around a day, and the period of events to read for them, a day wider either side: pass it to events and facets so only the span the view draws is read.
-  """
-  windows(
-    """
-    How many days the agenda lists from the anchor's day, from 1 to 366; 30 by default. Read for the agenda, or for no view.
-    """
-    agendaDays: Int
-
-    """
-    An instant on the day the view opens on, read as its UTC day; noon UTC falls on that same day in every zone from UTC-11 to UTC+11.
-    """
-    anchor: DateTime!
-
-    """The span the timeline shows; month by default."""
-    scale: TimelineScale
-
-    """
-    The calendar window. With none, the windows hold the month and agenda views both, so a resize needs no reload.
-    """
-    window: CalendarWindow
-  ): Windows!
-
-  """Returns true if the GraphQL API service is running and healthy."""
-  health: Boolean!
-
-  """
-  The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
-  """
-  nightSky(input: NightSkyInput!): NightSky!
+  value: Float
 }
 
 input EventMetricsInput {
@@ -1349,67 +428,41 @@ input EventMetricsInput {
   tagRoot: ID
 }
 
-input EventGroupLevelInput {
+type EventMetricsResult {
   """
-  For a tag root with no tags picked, how many levels beneath the root to group by: 1 for the root's children. A tag that ends above the depth stands for itself. Defaults to 1.
+  The top-level groups with their subgroups nested through every level; a group present only in the previous period comes back with empty values and its previous set.
   """
-  depth: Int
+  groups: [EventMetricGroup!]!
 
-  """
-  What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday, hour or duration, derived from each event's start or duration in the zone it was observed in.
-  """
-  field: String!
+  """The zone the dataset's events were computed in."""
+  timezone: String!
 
-  """
-  For a tag root, the id of the tag whose children to make a group of each, the root's own when absent. A tag beneath no event is no group, and an event with none of the children is in no group.
-  """
-  parent: String
-
-  """
-  For a tag root, the ids of the tags to make a group of each, in place of the root's children or a depth.
-  """
-  tags: [String!]
+  """The metrics over the whole filtered set."""
+  total: [EventMetricValue!]!
 }
 
-input PeriodInput {
-  """The moment the period stops at, which it does not include."""
+type EventsDataset {
+  """How many events the dataset holds."""
+  count: Int!
+
+  """The end of the latest event, as an instant."""
   end: DateTime!
 
-  """The first moment the period includes."""
+  """The start of the earliest event, as an instant."""
   start: DateTime!
+
+  """The IANA zone most events were computed in, for rendering local time."""
+  timezone: String!
 }
 
-input EventGroupingInput {
+type NightSky {
   """
-  One more level, read like a grouping level and returned after them, for the field the events are colored by; it does not count toward the three levels.
+  What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
   """
-  colorBy: EventGroupLevelInput
+  measurements: NightSkyMeasurements!
 
-  """
-  Up to three levels, outermost first, by tag root or by year, quarter, month, week, day, weekday, hour or duration.
-  """
-  levels: [EventGroupLevelInput!]
-}
-
-"""
-The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a quarter in weeks, a year in months.
-"""
-enum TimelineScale {
-  DAY
-  MONTH
-  QUARTER
-  WEEK
-  YEAR
-}
-
-"""A view the calendar offers."""
-enum CalendarWindow {
-  AGENDA
-  DAY
-  MONTH
-  THREE_DAY
-  TIMELINE
-  WEEK
+  """The star field as a standalone, animated SVG document."""
+  svg: String!
 }
 
 input NightSkyInput {
@@ -1486,4 +539,172 @@ input NightSkyInput {
 
   """Pixel width of the area the SVG fills."""
   width: Int!
+}
+
+type NightSkyMeasurements {
+  bottomAltitudeDegrees: Float!
+
+  """Whether the field of view was cut to keep the pole off screen."""
+  fieldOfViewClamped: Boolean!
+  fieldOfViewLimitDegrees: Float!
+
+  """Seconds for one full turn at the requested drift speed."""
+  periodSeconds: Float!
+
+  """Pixels from the top edge up to the pole, the rotation center."""
+  poleDistanceAboveScreen: Float!
+
+  """How many times faster than the real sky the backdrop turns."""
+  realTimeMultiple: Float!
+
+  """Figure segments with any part drawn."""
+  segmentsDrawn: Int!
+  starsDrawn: Int!
+  starsInCatalog: Int!
+  svgLength: Int!
+  topAltitudeDegrees: Float!
+  verticalFieldOfViewDegrees: Float!
+}
+
+type Period {
+  """The moment the period stops at, which it does not include."""
+  end: DateTime!
+
+  """The first moment the period includes."""
+  start: DateTime!
+}
+
+input PeriodInput {
+  """The moment the period stops at, which it does not include."""
+  end: DateTime!
+
+  """The first moment the period includes."""
+  start: DateTime!
+}
+
+type Preset {
+  """What the preset keeps."""
+  description: String!
+
+  """
+  The preset's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or facets query.
+  """
+  filter: EventFilterGroup!
+  id: ID!
+
+  """The preset's label."""
+  name: String!
+}
+
+type Query {
+  """
+  The span the whole dataset covers and the zone its events were computed in, or null when it is empty.
+  """
+  dataset: EventsDataset
+
+  """
+  The preset the calendar opens on, or null when the data has none of the tags it names.
+  """
+  defaultPreset: Preset
+
+  """
+  The metrics an eventMetrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
+  """
+  eventMetricCatalog: EventMetricCatalog!
+
+  """
+  Metrics, named by slug, computed in SQL over the events that overlap a period and meet a filter, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in seconds, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.
+  """
+  eventMetrics(input: EventMetricsInput!): EventMetricsResult!
+
+  """
+  The events that overlap a period and meet the filter, earliest first, each with its tags and the group keys it falls in at each grouping level.
+  """
+  events(
+    """
+    Keeps only the events that meet this nested AND/OR filter; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+
+    """
+    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
+    """
+    grouping: EventGroupingInput
+    period: PeriodInput!
+  ): [CalendarEvent!]!
+
+  """
+  Every tag root and the tags beneath it, each counting the events that overlap the period and meet the filter, or every event when none is given.
+  """
+  facets(
+    """
+    Keeps only the events that meet this nested AND/OR filter; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+    period: PeriodInput
+  ): [EventFacet!]!
+
+  """Returns true if the GraphQL API service is running and healthy."""
+  health: Boolean!
+
+  """
+  The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
+  """
+  nightSky(input: NightSkyInput!): NightSky!
+
+  """
+  The named filters the calendar offers, resolved against the tags the data has: a preset naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.
+  """
+  presets: [Preset!]!
+
+  """
+  The days a calendar view or a timeline scale shows around a day, and the period of events to read for them, a day wider either side: pass it to events and facets so only the span the view draws is read.
+  """
+  windows(
+    """
+    How many days the agenda lists from the anchor's day, from 1 to 366; 30 by default. Read for the agenda, or for no view.
+    """
+    agendaDays: Int
+
+    """
+    An instant on the day the view opens on, read as its UTC day; noon UTC falls on that same day in every zone from UTC-11 to UTC+11.
+    """
+    anchor: DateTime!
+
+    """The span the timeline shows; month by default."""
+    scale: TimelineScale
+
+    """
+    The calendar window. With none, the windows hold the month and agenda views both, so a resize needs no reload.
+    """
+    window: CalendarWindow
+  ): Windows!
+}
+
+"""
+The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a quarter in weeks, a year in months.
+"""
+enum TimelineScale {
+  DAY
+  MONTH
+  QUARTER
+  WEEK
+  YEAR
+}
+
+type Windows {
+  """
+  How long one column of the timeline's axis lasts at its scale, in minutes: 15 for a day, a day for a week or a month, a week for a quarter, an average month for a year. Null for a view other than the timeline.
+  """
+  columnMinutes: Float
+
+  """
+  The period to read events for: the visible days and a day either side, so every event the observer's zone shows is held.
+  """
+  read: Period!
+
+  """
+  The days the view shows, from UTC midnight to UTC midnight, the day a zone's midnight falls on being within a day of it.
+  """
+  visible: Period!
 }

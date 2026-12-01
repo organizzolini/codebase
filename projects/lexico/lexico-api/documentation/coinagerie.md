@@ -26,6 +26,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **neo**: Part of the Neo-Latin era label, for Latin written after the Middle Ages.
 - **perseus**: Collection label for editions ingested from the Perseus Digital Library.
 - **pronunciation**: Lexeme field recording how a word is pronounced, with phonemes, phonetic spelling, and variant data mapped to GraphQL.
+- **provenance**:
 - **recognise**: Stem of recognisedWordCount, the count of a text's Tokens linked to a dictionary Word.
 - **spot**: Part of findSpot, the place where an inscription was found.
 - **translation**: English sense of a lexeme, a Translation entity joined to lexemes and returned in search results and lexeme types.

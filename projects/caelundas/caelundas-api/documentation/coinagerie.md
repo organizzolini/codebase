@@ -22,7 +22,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
 - **dimension**:
 - **divide**:
-- **dockerconfigjson**: Kubernetes Secret type that holds registry credentials in the format Docker clients read; the kubelet uses it to pull a private image. Built as `ghcr-pull` in `namespace/main.tf`.
 - **dubhe**: A bright star of Ursa Major, used as a fixture in the night-sky unit tests.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
@@ -39,7 +38,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ingress**:
 - **instant**: An event whose start and end are equal, the `Instant` value of the temporality field.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
-- **jsondecode**: Terraform function that parses a JSON string into a value, used in `namespace.tftest.hcl` to assert on the pull secret's contents.
 - **julian**: The Julian day, a continuous count of days that the sidereal-time calculation converts timestamps into.
 - **july**: A test name for the windows computed for July 2026.
 - **lack**:
@@ -56,7 +54,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **north**: The direction of positive declination, as in the ecliptic's northernmost point.
 - **obliquity**: The tilt of Earth's axis, about 23.4 degrees, used to convert ecliptic longitude into right ascension and declination.
 - **observer**: The viewer on Earth, whose time zone and position decide which events and which sky are shown.
-- **opencontainer**: The `org.opencontainers.image.source` label on the image, which links the package on the GitHub Container Registry back to this repository.
 - **percentile**:
 - **phase**: The tag root holding `Forming` and `Dissolving`, the stages of an aspect that event queries leave out.
 - **planet**: The tag root whose paths name a body, as in `Planet / Mars / Retrograde`.
@@ -71,7 +68,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.
 - **rotation**: The turning of the night sky around the pole, at Earth's rotation rate.
 - **scorpius**: A constellation used as a fixture in the night-sky input tests.
-- **sdl**:
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.
 - **slugify**:

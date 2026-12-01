@@ -75,8 +75,14 @@ describe(PushImagesCommand, () => {
       [CLI_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n",
       "projects/caelundas/caelundas-api/package.json": '{"version":"0.0.4"}',
+      "projects/caelundas/caelundas-api/project.json":
+        '{"tags": ["container:image"]}',
       "projects/caelundas/caelundas-cli/package.json": '{"version":"1.2.3"}',
+      "projects/caelundas/caelundas-cli/project.json":
+        '{"tags": ["container:image"]}',
       "projects/caelundas/caelundas-web/package.json": '{"version":"0.1.0"}',
+      "projects/caelundas/caelundas-web/project.json":
+        '{"tags": ["container:image"]}',
       [WEB_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
     });

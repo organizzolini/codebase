@@ -3,7 +3,7 @@
 Shared GraphQL package for the workspace's APIs and their clients, as
 [persistence](../persistence) is for Postgres. Two modules, one for each side
 of the wire, each behind its own entry so a client never imports the Nest
-decorators a server needs.
+decorators a server needs, and a command line that writes each API's schema.
 
 ## graphql-server
 
@@ -26,6 +26,29 @@ client shares. A client's `codegen.ts` passes only the schema its API emits and
 gets typed operations, Zod validators, and MSW handlers. Pass `validators: false`
 to skip the validators, as a client does whose nested inputs fail typecheck.
 
+## graphql-schema
+
+Not exported: each API's `schema` target runs `src/interface.main.ts` by path,
+like the `erd` target runs `persistence.main.ts`.
+
+```bash
+nx run <api>:schema                      # Fail when src/schema.gql is stale
+nx run <api>:schema:write                # Write src/schema.gql
+```
+
+The `graphql-schema` command takes the file and class of the API's root module
+and the schema file to write (`--module`, `--export`, `--output`), reads the
+build options (such as orphaned types) and `sortSchema` from the `GraphQLModule.forRoot` options
+that module imports, and prints the schema from its resolvers without a database
+or a running API. An API builds its schema in memory at startup
+(`autoSchemaFile: true`) and sorts it (`sortSchema: true`), so this command is the only thing that writes the file and its field order never follows module load order.
+
+## Start
+
+```bash
+nx run interface:start
+```
+
 ## Testing
 
 From `@codebase/interface/testing`:
@@ -44,4 +67,4 @@ nx run interface:vitest
 
 ## 👔 Conformetry
 
-This project was generated from the [nestjs-service-project](../../../configuration/ic-suite/conformetry-templates/nestjs-service-project) conformetry template.
+This project was generated from the [nestjs-command-project](../../../configuration/ic-suite/conformetry-templates/nestjs-command-project) conformetry template.

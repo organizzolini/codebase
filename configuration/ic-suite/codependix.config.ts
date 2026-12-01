@@ -842,9 +842,9 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["framework:react"] },
         kind: "forbid",
         message:
-          "A React project must not pull a NestJS container into a browser bundle.",
+          "A React project must not pull a NestJS container into a browser bundle. The interface package is the one exception: it is a NestJS command project, but its `./client` entry imports no Nest and its codegen configuration is all a client takes from it.",
         name: "react-does-not-depend-on-nestjs",
-        to: { tags: ["framework:nestjs"] },
+        to: { project: ["!(interface)"], tags: ["framework:nestjs"] },
       },
       {
         from: { tags: ["domain:caelundas"] },
