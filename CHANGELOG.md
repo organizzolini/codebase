@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.19.4](https://github.com/organizzolini/codebase/compare/v6.19.3...v6.19.4) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 leave the app version out of the GraphQL API and TanStack templates ([#2726](https://github.com/organizzolini/codebase/issues/2726)) ([c6a12eb](https://github.com/organizzolini/codebase/commit/c6a12ebec68aeb40e8b32f355a59090f7aa69bda)), closes [#2725](https://github.com/organizzolini/codebase/issues/2725)
+
 ## [6.19.3](https://github.com/organizzolini/codebase/compare/v6.19.2...v6.19.3) (2026-12-01)
 
 ### 🐛 Bug Fixes
