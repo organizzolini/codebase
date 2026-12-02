@@ -1,3 +1,9 @@
+## 0.0.12 (2026-12-02)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ cut the moment overhead from aspect detection ([#2746](https://github.com/organizzolini/codebase/pull/2746), [#2745](https://github.com/organizzolini/codebase/issues/2745))
+
 ## 0.0.11 (2026-12-02)
 
 ### 🚀 Features
