@@ -62,12 +62,12 @@ describe("calendar views", () => {
     ).toBeNull();
   });
 
-  it("opens a busy day's overflow as a windowed list", async () => {
+  it("lists every event of a busy day's open group, with no overflow button", async () => {
     await renderCalendarRoute("/?date=2026-03-01", {
       api: withBusyEvents("2026-03-12T14:00:00.000Z", 400),
     });
 
-    // Each group of the day opens in place, then the groups nested in it; the busy one's rows end in "+N more".
+    // Each group of the day opens in place, then the groups nested in it; the busy one lists all its rows.
     const cell = await findDayCell("2026-03-12");
 
     for (let pass = 0; pass < 8; pass += 1) {
@@ -78,17 +78,11 @@ describe("calendar views", () => {
       }
     }
 
-    fireEvent.click(
-      await within(cell).findByRole("button", { name: /more$/u }),
-    );
-
-    const list = await screen.findByRole("region", {
-      name: "Events on Thursday, March 12, 2026",
-    });
-    const shown = within(list).getAllByRole("article");
-
-    expect(shown[0]?.getAttribute("aria-label")).toMatch(/^Busy Event/u);
-    expect(shown.length).toBeLessThan(50);
+    // An open group lists every event, with no "+N more".
+    expect(within(cell).queryByRole("button", { name: /more$/u })).toBeNull();
+    expect(
+      within(cell).getAllByTestId("calendar-event-chip").length,
+    ).toBeGreaterThan(300);
   });
 
   it("opens on the table on a phone and on the month wider", async () => {

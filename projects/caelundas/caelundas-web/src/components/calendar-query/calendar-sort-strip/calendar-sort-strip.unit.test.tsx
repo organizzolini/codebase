@@ -90,11 +90,7 @@ describe(CalendarSortStrip, () => {
   it("shows a default Tags chip while nothing is sorted", () => {
     renderStrip(NO_SORT);
 
-    expect(
-      screen.getByRole("button", {
-        name: "Sorted by Tags, ascending; reverse",
-      }),
-    ).toBeDefined();
+    expect(screen.getByText("Tags")).toBeDefined();
   });
 
   it("offers the default chip every menu action but removing it", async () => {
@@ -105,14 +101,16 @@ describe(CalendarSortStrip, () => {
     const remove = await screen.findByRole("menuitem", { name: "Remove" });
 
     expect(remove.getAttribute("aria-disabled")).toBe("true");
-    expect(screen.getByRole("menuitem", { name: "Reverse" })).toBeDefined();
+    expect(screen.getByRole("menuitem", { name: "Descending" })).toBeDefined();
   });
 
   it("reverses a sort from its ellipsis menu", async () => {
     const { onSortChange } = renderStrip([NAME_ASC]);
 
     fireEvent.click(screen.getByRole("button", { name: "Name options" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Reverse" }));
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Descending" }),
+    );
 
     expect(onSortChange).toHaveBeenCalledWith([
       { direction: "desc", key: "name" },
@@ -122,20 +120,56 @@ describe(CalendarSortStrip, () => {
   it("names a tag sort after its root and tag", () => {
     renderStrip([{ direction: "asc", key: "tag", tag: "tag:type" }]);
 
-    expect(
-      screen.getByRole("button", {
-        name: "Sorted by Type, ascending; reverse",
-      }),
-    ).toBeDefined();
+    expect(screen.getByText("Type")).toBeDefined();
   });
 
-  it("sorts the default chip's groups the other way when it is pressed", () => {
+  it("opens a tag sort's chip on the whole tree, and replaces it with the pick", async () => {
+    const tag: GroupSort = { direction: "asc", key: "tag", tag: "tag:type" };
+    const onSortChange = vi.fn<(sort: GroupSort[] | undefined) => void>();
+
+    renderWithCatalog(
+      <CalendarSortStrip
+        facets={[
+          {
+            ...FACETS[0],
+            id: "type",
+            name: "Type",
+            values: [
+              ...(FACETS[0]?.values ?? []),
+              {
+                count: 1,
+                depth: 2,
+                id: "major",
+                name: "Major",
+                path: "Aspect / Major",
+              },
+            ],
+          },
+        ]}
+        onSortChange={onSortChange}
+        sort={[tag]}
+        view="timeline"
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Sorted by Type, ascending" }),
+    );
+    fireEvent.change(await screen.findByPlaceholderText("Sort by..."), {
+      target: { value: "Aspect" },
+    });
+    fireEvent.click(await screen.findByText("Aspect"));
+
+    expect(onSortChange).toHaveBeenCalledWith([
+      { direction: "asc", key: "tag", tag: "aspect" },
+    ]);
+  });
+
+  it("sorts the default chip's groups the other way from its ellipsis menu", async () => {
     const { onSortChange } = renderStrip(NO_SORT);
 
+    fireEvent.click(screen.getByRole("button", { name: "Tags options" }));
     fireEvent.click(
-      screen.getByRole("button", {
-        name: "Sorted by Tags, ascending; reverse",
-      }),
+      await screen.findByRole("menuitem", { name: "Descending" }),
     );
 
     expect(onSortChange).toHaveBeenCalledWith([
@@ -143,14 +177,17 @@ describe(CalendarSortStrip, () => {
     ]);
   });
 
-  it("names each sort on a chip that reverses it", () => {
+  it("offers Ascending for a descending sort, and does not reverse it when the chip is pressed", async () => {
     const { onSortChange } = renderStrip([COUNT_DESC]);
 
+    fireEvent.click(screen.getByText("Event count"));
+
+    expect(onSortChange).not.toHaveBeenCalled();
+
     fireEvent.click(
-      screen.getByRole("button", {
-        name: "Sorted by Event count, descending; reverse",
-      }),
+      screen.getByRole("button", { name: "Event count options" }),
     );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Ascending" }));
 
     expect(onSortChange).toHaveBeenCalledWith([
       { direction: "asc", key: "count" },
@@ -215,11 +252,7 @@ describe(CalendarSortStrip, () => {
         />,
       );
 
-      expect(
-        screen.getByRole("button", {
-          name: "Sorted by Tags, ascending; reverse",
-        }),
-      ).toBeDefined();
+      expect(screen.getByText("Tags")).toBeDefined();
 
       unmount();
     }
@@ -264,17 +297,18 @@ describe(CalendarSortStrip, () => {
     ]);
   });
 
-  it("names a metric sort after the metric, and reverses it", () => {
+  it("names a metric sort after the metric, and reverses it", async () => {
     const { onSortChange } = renderStrip(
       [{ direction: "desc", key: "metric", metric: "progressive-events" }],
       { metrics: ["progressive-events"], view: "charts" },
     );
 
+    expect(screen.getByText("Progressive events")).toBeDefined();
+
     fireEvent.click(
-      screen.getByRole("button", {
-        name: "Sorted by Progressive events, descending; reverse",
-      }),
+      screen.getByRole("button", { name: "Progressive events options" }),
     );
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Ascending" }));
 
     expect(onSortChange).toHaveBeenCalledWith([
       { direction: "asc", key: "metric", metric: "progressive-events" },

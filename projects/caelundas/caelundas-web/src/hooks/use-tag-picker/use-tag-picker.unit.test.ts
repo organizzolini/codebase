@@ -131,4 +131,23 @@ describe(useTagPicker, () => {
       close: false,
     });
   });
+
+  it("without cascading, adds a tag to the picks and removes it when picked", () => {
+    const added = createProperties(["aspect"]);
+    const { result } = renderHook(() =>
+      useTagPicker({ ...added, cascade: false }),
+    );
+
+    act(() => {
+      result.current.handleToggle("trine");
+    });
+
+    expect(added.onValueChange).toHaveBeenCalledWith(["aspect", "trine"]);
+
+    act(() => {
+      result.current.handleToggle("aspect");
+    });
+
+    expect(added.onValueChange).toHaveBeenLastCalledWith([]);
+  });
 });

@@ -1,4 +1,5 @@
 import { renderHook } from "@testing-library/react";
+import { isValidElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { useCalendarGridRenderers } from "./use-calendar-grid-renderers";
@@ -64,6 +65,25 @@ describe(useCalendarGridRenderers, () => {
     expect(renderDayHeader({ day, view: "day" })).toBeDefined();
     expect(renderDayHeader({ day, view: "month" })).toBeUndefined();
     expect(render().renderDayHeader({ day, view: "week" })).toBeUndefined();
+  });
+
+  it("opens a week's day heading as its day and the day's as its week", () => {
+    const onOpenDay = vi.fn<DayOpener>();
+    const { renderDayHeader } = render(onOpenDay);
+    const day = new Date("2026-03-04T00:00:00Z");
+
+    for (const view of ["week", "day"]) {
+      const heading = renderDayHeader({ day, view });
+
+      if (isValidElement<{ onOpen: () => void }>(heading)) {
+        heading.props.onOpen();
+      }
+    }
+
+    expect(onOpenDay.mock.calls).toStrictEqual([
+      ["day", "2026-03-04"],
+      ["week", "2026-03-04"],
+    ]);
   });
 
   it("draws an event with no data as its title", () => {

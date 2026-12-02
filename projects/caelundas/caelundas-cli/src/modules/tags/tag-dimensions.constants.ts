@@ -42,26 +42,32 @@ export const POLARITY_BY_ELEMENT: Readonly<Record<TagElement, string>> = {
   Water: "Negative",
 };
 
-/** Kind and season of each annual solar cycle point. */
+/** Where beneath Yearly, and in which season, each annual solar cycle point sits. */
 export const KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT: Readonly<
-  Record<string, readonly [string, string]>
+  Record<string, readonly [kind: readonly string[], season: string]>
 > = {
-  "Autumnal Equinox": ["Equinox", "Autumn"],
-  Beltane: ["Cross-Quarter Day", "Spring"],
-  "Eleventh Hexadecan": ["Hexadecan", "Autumn"],
-  "Fifteenth Hexadecan": ["Hexadecan", "Winter"],
-  "Fifth Hexadecan": ["Hexadecan", "Summer"],
-  "First Hexadecan": ["Hexadecan", "Spring"],
-  Imbolc: ["Cross-Quarter Day", "Winter"],
-  Lammas: ["Cross-Quarter Day", "Summer"],
-  "Ninth Hexadecan": ["Hexadecan", "Autumn"],
-  Samhain: ["Cross-Quarter Day", "Autumn"],
-  "Seventh Hexadecan": ["Hexadecan", "Summer"],
-  "Summer Solstice": ["Solstice", "Summer"],
-  "Third Hexadecan": ["Hexadecan", "Spring"],
-  "Thirteenth Hexadecan": ["Hexadecan", "Winter"],
-  "Vernal Equinox": ["Equinox", "Spring"],
-  "Winter Solstice": ["Solstice", "Winter"],
+  "Autumnal Equinox": [["Quarters", "Equinox"], "Autumn"],
+  Beltane: [["Eighths"], "Spring"],
+  "Eleventh Hexadecan": [["Hexadecan"], "Autumn"],
+  "Fifteenth Hexadecan": [["Hexadecan"], "Winter"],
+  "Fifth Hexadecan": [["Hexadecan"], "Summer"],
+  "First Hexadecan": [["Hexadecan"], "Spring"],
+  Imbolc: [["Eighths"], "Winter"],
+  Lammas: [["Eighths"], "Summer"],
+  "Ninth Hexadecan": [["Hexadecan"], "Autumn"],
+  Samhain: [["Eighths"], "Autumn"],
+  "Seventh Hexadecan": [["Hexadecan"], "Summer"],
+  "Summer Solstice": [["Quarters", "Solstice"], "Summer"],
+  "Third Hexadecan": [["Hexadecan"], "Spring"],
+  "Thirteenth Hexadecan": [["Hexadecan"], "Winter"],
+  "Vernal Equinox": [["Quarters", "Equinox"], "Spring"],
+  "Winter Solstice": [["Quarters", "Solstice"], "Winter"],
+};
+
+/** The half of a sign each raw peak tag names. */
+export const HALF_NAME_BY_RAW_TAG: Readonly<Record<string, string>> = {
+  "After Peak": "Second Half",
+  "Before Peak": "First Half",
 };
 
 /** Signs each planet is dignified or debilitated in, strongest first. */

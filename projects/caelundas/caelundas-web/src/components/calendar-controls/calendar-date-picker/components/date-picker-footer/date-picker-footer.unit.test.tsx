@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { DatePickerFooter } from "../date-picker-footer/date-picker-footer";
+import { DatePickerFooter } from "./date-picker-footer";
 
 const RANGE = { from: "2026-11-24", to: "2026-12-23" };
 

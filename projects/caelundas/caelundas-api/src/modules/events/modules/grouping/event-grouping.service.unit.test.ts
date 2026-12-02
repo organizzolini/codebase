@@ -131,6 +131,23 @@ describe(EventGroupingService, () => {
       expect(sql).toContain('e.start_local_day as "key"');
     });
 
+    it("reads an end level from the event's end, its hour from the instant", () => {
+      expect.hasAssertions();
+
+      const { parameters, sql } = service.compile(
+        [level("end-month"), level("end-hour"), level("end-quarter")],
+        0,
+      );
+
+      expect(parameters).toStrictEqual([]);
+      expect(sql).toContain("substr(e.end_local_day, 1, 7)");
+      expect(sql).toContain(
+        `right('0' || extract(hour from e."end" at time zone e.timezone)::integer::text, 2)`,
+      );
+      expect(sql).toContain("substr(e.end_local_day, 1, 4) || '-Q'");
+      expect(sql).not.toContain("e.start_local_day");
+    });
+
     it("numbers one column per level, group_0 onward", () => {
       expect.hasAssertions();
 

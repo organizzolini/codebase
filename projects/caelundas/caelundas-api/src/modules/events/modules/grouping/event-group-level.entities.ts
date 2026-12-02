@@ -17,7 +17,7 @@ export class EventGroupLevelEntity {
 
   @Field(() => String, {
     description:
-      "What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday, hour or duration, derived from each event's start or duration in the zone it was observed in.",
+      "What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in.",
   })
   field!: string;
 

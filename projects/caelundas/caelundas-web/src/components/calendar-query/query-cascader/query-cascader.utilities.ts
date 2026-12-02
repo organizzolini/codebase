@@ -1,9 +1,149 @@
-import type { BranchState } from "./query-cascader.types";
+import type { BranchState, PickModel } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
+import type { KeyboardEvent } from "react";
 
 // 🔏 Private Functions
 
+/**
+ * Left closes an open row, else moves to and closes its parent; a closed top-level row is left alone. Captured first.
+ */
+export function closeParentOnLeft(
+  event: KeyboardEvent<HTMLDivElement>,
+  context: Readonly<{
+    current: readonly string[];
+    items: readonly CascaderNode[];
+    update: (expanded: string[]) => void;
+  }>,
+): void {
+  const field = event.target;
+
+  if (
+    event.key !== "ArrowLeft" ||
+    !(field instanceof HTMLInputElement) ||
+    field.value !== "" ||
+    field.selectionStart !== 0
+  ) {
+    return;
+  }
+
+  const rows = [
+    ...event.currentTarget.querySelectorAll<HTMLElement>('[role="treeitem"]'),
+  ];
+  const target = findLeftTarget(
+    context.items,
+    context.current,
+    rows.findIndex((row) => Object.hasOwn(row.dataset, "highlighted")),
+  );
+
+  if (target === undefined) {
+    return;
+  }
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  // Up, row by row, while the rows between are still drawn.
+  for (let step = 0; step < target.steps; step += 1) {
+    field.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        bubbles: true,
+        cancelable: true,
+        key: "ArrowUp",
+      }),
+    );
+  }
+
+  context.update(context.current.filter((value) => value !== target.parent));
+}
+
+/**
+ * How a multi-pick list settles picks: branch boxes pick or clear their rows and show their state; a pick reads as all its rows.
+ */
+export function createPickModel(
+  items: readonly CascaderNode[],
+  context: Readonly<{
+    branchBoxes: boolean | undefined;
+    canPick: (node: CascaderNode) => boolean;
+    selection: PickModel["selectable"];
+    value: readonly string[];
+  }>,
+): PickModel {
+  const branches =
+    context.branchBoxes === true
+      ? listBranchTargets(items, context.canPick)
+      : new Map<string, string[]>();
+  const isOffered = (node: CascaderNode): boolean =>
+    branches.has(node.value) || context.canPick(node);
+  const picked = [
+    ...new Set([
+      ...context.value,
+      ...context.value.flatMap((value) => branches.get(value) ?? []),
+    ]),
+  ];
+  const full = findFullBranches(items, picked, isOffered);
+  const shown = [...picked, ...full];
+
+  return {
+    isOffered,
+    selectable: context.branchBoxes === true ? isOffered : context.selection,
+    settle: (next) =>
+      settleBranchPress(
+        settleFullBranches(next, full, { isOffered, items }),
+        next,
+        { branches, previous: shown },
+      ),
+    shown,
+  };
+}
+
 // 🌎 Public Functions
+
+/**
+ * The values of the branches above each picked row, outermost first, so a tree can open to what is picked.
+ */
+export function findAncestorValues(
+  items: readonly CascaderNode[],
+  picked: readonly string[],
+): string[] {
+  const ancestors: string[] = [];
+  const pending: { node: CascaderNode; path: readonly string[] }[] = [...items]
+    .toReversed()
+    .map((node) => ({ node, path: [] }));
+
+  for (let entry = pending.pop(); entry !== undefined; entry = pending.pop()) {
+    if (picked.includes(entry.node.value)) {
+      ancestors.push(...entry.path);
+    }
+
+    const path = [...entry.path, entry.node.value];
+
+    for (const child of (entry.node.children ?? []).toReversed()) {
+      pending.push({ node: child, path });
+    }
+  }
+
+  return [...new Set(ancestors)];
+}
+
+/**
+ * The row of a value, searched through every branch, or nothing.
+ */
+export function findCascaderItem(
+  items: readonly CascaderNode[],
+  value: string,
+): CascaderNode | undefined {
+  const pending = [...items].toReversed();
+
+  for (let item = pending.pop(); item !== undefined; item = pending.pop()) {
+    if (item.value === value) {
+      return item;
+    }
+
+    pending.push(...(item.children ?? []).toReversed());
+  }
+
+  return undefined;
+}
 
 /**
  * The branches shown ticked though their own value is not picked: those with every row beneath them that can be offered ticked.
@@ -33,6 +173,31 @@ export function findFullBranches(
 }
 
 /**
+ * What Left does on a row: close it when open, else its parent and the rows up; none at the top.
+ */
+export function findLeftTarget(
+  items: readonly CascaderNode[],
+  expanded: readonly string[],
+  position: number,
+): undefined | { parent: string; steps: number } {
+  const rows = listDrawnRows(items, expanded);
+  const focused = rows[position];
+
+  if (focused?.branch === true && expanded.includes(focused.value)) {
+    return { parent: focused.value, steps: 0 };
+  }
+
+  const parent = focused?.parent;
+
+  return parent === undefined
+    ? undefined
+    : {
+        parent,
+        steps: position - rows.findIndex((entry) => entry.value === parent),
+      };
+}
+
+/**
  * The values after a change, with the earlier ones the list does not offer kept.
  */
 export function keepHiddenValues(
@@ -49,6 +214,62 @@ export function keepHiddenValues(
   }
 
   return [...next, ...previous.filter((value) => !offered.has(value))];
+}
+
+/**
+ * The branches open before any press: those the owner holds, else those to open at first.
+ */
+export function listOpenBranches(
+  expanded: readonly string[] | undefined,
+  defaultExpanded: readonly string[] | undefined,
+): string[] {
+  return [...(expanded ?? defaultExpanded ?? [])];
+}
+
+/**
+ * Every node of the trees, each after the nodes beneath it.
+ */
+export function listPostOrder(items: readonly CascaderNode[]): CascaderNode[] {
+  const ordered: CascaderNode[] = [];
+  const stack = items.map((node) => ({ node, visited: false })).toReversed();
+
+  for (let entry = stack.pop(); entry !== undefined; entry = stack.pop()) {
+    const children = entry.node.children ?? [];
+
+    if (entry.visited || children.length === 0) {
+      ordered.push(entry.node);
+    } else {
+      stack.push({ node: entry.node, visited: true });
+
+      for (const child of children.toReversed()) {
+        stack.push({ node: child, visited: false });
+      }
+    }
+  }
+
+  return ordered;
+}
+
+/**
+ * The expansion props: always controlled by the owner's state so Left can close a branch.
+ */
+export function resolveExpansion(
+  mode: "columns" | "drill" | "tree",
+  context: Readonly<{
+    current: readonly string[];
+    defaultExpanded: readonly string[] | undefined;
+    expanded: readonly string[] | undefined;
+    onExpandedChange: ((expanded: string[]) => void) | undefined;
+    update: (expanded: string[]) => void;
+  }>,
+): ReturnType<typeof toExpansion> {
+  return mode === "tree"
+    ? { expanded: [...context.current], onExpandedChange: context.update }
+    : toExpansion(
+        context.defaultExpanded,
+        context.expanded,
+        context.onExpandedChange,
+      );
 }
 
 /**
@@ -117,6 +338,36 @@ export function toExpansion(
 }
 
 /**
+ * The rows marked to draw round radios, every branch beneath them too.
+ */
+export function toRadioItems(items: readonly CascaderNode[]): CascaderNode[] {
+  const marked: CascaderNode[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const item of items) {
+    marked.push({
+      ...item,
+      ...(item.children === undefined
+        ? {}
+        : { children: toRadioItems(item.children) }),
+      radio: true,
+    });
+  }
+
+  return marked;
+}
+
+/**
+ * The rows a list draws: the items, as round radios when it picks one.
+ */
+export function toRows(
+  items: readonly CascaderNode[],
+  radio: boolean | undefined,
+): CascaderNode[] {
+  return radio === true ? toRadioItems(items) : [...items];
+}
+
+/**
  * Whether the rows directly beneath a node that can be ticked are all ticked, some are not, or none can be.
  */
 function coverOf(
@@ -141,27 +392,88 @@ function coverOf(
 }
 
 /**
- * Every node of the trees, each after the nodes beneath it.
+ * Each branch above rows that can be picked, with those rows: those that can be picked and hold none that can be themselves.
  */
-function listPostOrder(items: readonly CascaderNode[]): CascaderNode[] {
-  const ordered: CascaderNode[] = [];
-  const stack = items.map((node) => ({ node, visited: false })).toReversed();
+function listBranchTargets(
+  items: readonly CascaderNode[],
+  canPick: (node: CascaderNode) => boolean,
+): Map<string, string[]> {
+  const branches = new Map<string, string[]>();
+  const targets = new Map<string, string[]>();
 
-  for (let entry = stack.pop(); entry !== undefined; entry = stack.pop()) {
-    const children = entry.node.children ?? [];
+  for (const node of listPostOrder(items)) {
+    const below: string[] = [];
 
-    if (entry.visited || children.length === 0) {
-      ordered.push(entry.node);
-    } else {
-      stack.push({ node: entry.node, visited: true });
+    for (const child of node.children ?? []) {
+      below.push(...(targets.get(child.value) ?? []));
+    }
 
-      for (const child of children.toReversed()) {
-        stack.push({ node: child, visited: false });
+    if (below.length > 0) {
+      branches.set(node.value, below);
+    }
+
+    targets.set(
+      node.value,
+      below.length === 0 && canPick(node) ? [node.value] : below,
+    );
+  }
+
+  return branches;
+}
+
+/**
+ * The tree's drawn rows, each with its parent and whether rows lie beneath; open branches only.
+ */
+function listDrawnRows(
+  items: readonly CascaderNode[],
+  expanded: readonly string[],
+): { branch: boolean; parent: string | undefined; value: string }[] {
+  const rows: { branch: boolean; parent: string | undefined; value: string }[] =
+    [];
+  const pending: { node: CascaderNode; parent: string | undefined }[] = [
+    ...items,
+  ]
+    .toReversed()
+    .map((node) => ({ node, parent: undefined }));
+
+  for (let entry = pending.pop(); entry !== undefined; entry = pending.pop()) {
+    rows.push({
+      branch: (entry.node.children ?? []).length > 0,
+      parent: entry.parent,
+      value: entry.node.value,
+    });
+
+    if (expanded.includes(entry.node.value)) {
+      for (const child of (entry.node.children ?? []).toReversed()) {
+        pending.push({ node: child, parent: entry.node.value });
       }
     }
   }
 
-  return ordered;
+  return rows;
+}
+
+/**
+ * The picks after a press on a branch's box: its rows picked or cleared, never its own value.
+ */
+function settleBranchPress(
+  settled: readonly string[],
+  next: readonly string[],
+  context: Readonly<{
+    branches: ReadonlyMap<string, readonly string[]>;
+    previous: readonly string[];
+  }>,
+): string[] {
+  const rows = next
+    .filter((value) => !context.previous.includes(value))
+    .flatMap((value) => context.branches.get(value) ?? []);
+
+  return [
+    ...new Set([
+      ...settled.filter((value) => !context.branches.has(value)),
+      ...rows,
+    ]),
+  ];
 }
 
 /**

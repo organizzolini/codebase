@@ -77,6 +77,10 @@ export interface ViewSelection {
  * The tags of one root a view keeps.
  */
 export interface ViewTagsReference {
+  /**
+   * Tags of the root, by path, left out of those kept.
+   */
+  except?: readonly string[];
   paths: readonly string[];
   root: string;
 }

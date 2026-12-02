@@ -27,7 +27,6 @@ export interface UseCalendarSearchResult {
   handleFilterChange: (filter: EventFilterQuery) => void;
   handleFoldChange: (fold: string | undefined) => void;
   handleGroupingChange: (grouping: EventGrouping) => void;
-  handleHideEmptyChange: (enabled: boolean) => void;
   handleMetricsChange: (metrics: readonly string[] | undefined) => void;
   handleRangeChange: (view: CalendarViewName, range: DateRangeValue) => void;
   handleScaleChange: (scale: TimelineScale) => void;

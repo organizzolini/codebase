@@ -9,7 +9,10 @@ import {
   isDefaultGrouping,
 } from "./calendar-groups.utilities";
 
-import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
+import type {
+  CalendarEventGroupKey,
+  CalendarEventRecord,
+} from "../calendar-loader/calendar-records.types";
 
 const DEFAULT_GROUPING = [{ field: "tag:*", tags: ["a"] }];
 const DAY = "2026-03-03T10:00:00Z";
@@ -81,6 +84,34 @@ describe("the calendar's groups", () => {
           createRecord("a", DAY, DAY, ["Body", "Sign"]),
         ).label,
       ).toBe("Body");
+    });
+
+    it("falls under the picked tag furthest down its root, not one above it", () => {
+      const key = (id: string, path: string): CalendarEventGroupKey => ({
+        key: id,
+        label: id,
+        path,
+        rank: path,
+      });
+      const record = {
+        ...createRecord("a", DAY),
+        groups: [
+          [
+            key("planet", "Body / Planet"),
+            key("inner", "Body / Planet / Inner"),
+            key("jupiter", "Body / Planet / Inner / Jupiter"),
+          ],
+        ],
+      };
+
+      expect(
+        createGroupOf([{ field: "tag:body", tags: ["planet", "jupiter"] }])(
+          record,
+        ).label,
+      ).toBe("jupiter");
+      expect(createGroupOf([{ field: "tag:body" }])(record).label).toBe(
+        "planet",
+      );
     });
 
     it("names the group of events with none", () => {

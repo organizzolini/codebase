@@ -17,6 +17,7 @@ import type {
   ViewLevelReference,
   ViewResolved,
   ViewSelection,
+  ViewTagsReference,
 } from "./calendar-view-strip.types";
 
 // 🔏 Private Functions
@@ -122,6 +123,25 @@ function findTag(
   return undefined;
 }
 
+/** The ids of the tags a root has at the paths, leaving out any it lacks. */
+function listTagIds(facet: EventFacet, paths: readonly string[]): string[] {
+  const ids: string[] = [];
+
+  // The lookup is inline, as one more call here would make the stack too deep.
+  for (const path of paths) {
+    for (const value of facet.values) {
+      if (value.path === path) {
+        ids.push(value.id);
+        break;
+      }
+    }
+  }
+
+  return ids;
+}
+
+// 🌎 Public Functions
+
 /** The group levels a definition resolves to; none for the default grouping. */
 function resolveGroup(
   definition: Readonly<ViewDefinition>,
@@ -150,8 +170,6 @@ function resolveGroup(
 
   return group.length === 0 ? undefined : group;
 }
-
-// 🌎 Public Functions
 
 /** The level of one group for each tag a reference lists by paths, when the data has any of them. */
 function resolvePickedTags(
@@ -196,37 +214,81 @@ function resolveReference(
   return tag === undefined ? undefined : { field, tag: tag.id };
 }
 
-/** The filter rules the definition's tags resolve to, one for each root that has some. */
+/**
+ * The node a root's tags resolve to: paths as "or" rules, exceptions in an "and"; none when no path is in the data.
+ */
+function resolveReferenceNode(
+  id: string,
+  facet: EventFacet,
+  reference: Readonly<ViewTagsReference>,
+): EventFilterNode | undefined {
+  const picks: EventFilterNode[] = [];
+
+  for (const path of reference.paths) {
+    const ids = listTagIds(facet, [path]);
+
+    if (ids.length > 0) {
+      picks.push(
+        toTagRule(`${id}-${String(picks.length)}`, facet, {
+          ids,
+          operator: "is_any_of",
+        }),
+      );
+    }
+  }
+
+  const [first] = picks;
+
+  if (first === undefined) {
+    return undefined;
+  }
+
+  const kept: EventFilterNode =
+    picks.length === 1
+      ? first
+      : { combinator: "or", id: `${id}-or`, rules: picks, type: "group" };
+  const excluded = listTagIds(facet, reference.except ?? []);
+
+  return excluded.length === 0
+    ? kept
+    : {
+        combinator: "and",
+        id: `${id}-and`,
+        rules: [
+          kept,
+          toTagRule(`${id}-except`, facet, {
+            ids: excluded,
+            operator: "is_none_of",
+          }),
+        ],
+        type: "group",
+      };
+}
+
+/** The filter nodes the definition's tags resolve to, one for each root that has some. */
 function resolveRules(
   definition: Readonly<ViewDefinition>,
   facets: readonly EventFacet[],
 ): EventFilterNode[] {
-  const rules: EventFilterNode[] = [];
+  const nodes: EventFilterNode[] = [];
 
   for (const reference of definition.filter) {
     const facet = findRoot(facets, reference.root);
-    const ids: string[] = [];
+    const node =
+      facet === undefined
+        ? undefined
+        : resolveReferenceNode(
+            `view-${definition.id}-${String(nodes.length)}`,
+            facet,
+            reference,
+          );
 
-    for (const path of reference.paths) {
-      const tag = facet === undefined ? undefined : findTag(facet, path);
-
-      if (tag !== undefined) {
-        ids.push(tag.id);
-      }
-    }
-
-    if (facet !== undefined && ids.length > 0) {
-      rules.push({
-        id: `view-${definition.id}-${String(rules.length)}`,
-        operator: "is_any_of",
-        path: [`${TAG_FIELD_PREFIX}${facet.id}`],
-        type: "rule",
-        value: ids,
-      });
+    if (node !== undefined) {
+      nodes.push(node);
     }
   }
 
-  return rules;
+  return nodes;
 }
 
 /** The tag sorts a definition resolves to; none for the default sort. */
@@ -265,4 +327,19 @@ function toSelectionKey(selection: Readonly<ViewSelection>): string {
   }
 
   return JSON.stringify([toEventFilterInput(selection.filter), group, sort]);
+}
+
+/** One rule of a view over a tag root's tags. */
+function toTagRule(
+  id: string,
+  facet: EventFacet,
+  pick: Readonly<{ ids: string[]; operator: "is_any_of" | "is_none_of" }>,
+): EventFilterNode {
+  return {
+    id,
+    operator: pick.operator,
+    path: [`${TAG_FIELD_PREFIX}${facet.id}`],
+    type: "rule",
+    value: pick.ids,
+  };
 }

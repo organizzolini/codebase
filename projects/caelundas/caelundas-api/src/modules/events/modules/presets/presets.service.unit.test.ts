@@ -43,7 +43,7 @@ const FACETS = [
   facet("aspect", "Aspect", ["Simple / Major"]),
   facet("body", "Body", ["Luminary / Moon", "Luminary / Sun"]),
   facet("planetary", "Planetary", ["Direction"]),
-  facet("ingress", "Ingress", ["Stay / Full Sign"]),
+  facet("sign", "Sign", ["Transit", "Transit / Full"]),
 ];
 
 describe(PresetsService, () => {
@@ -76,8 +76,8 @@ describe(PresetsService, () => {
             rules: [
               {
                 operator: "is_any_of",
-                path: ["tag:ingress"],
-                values: ["ingress:Stay / Full Sign"],
+                path: ["tag:sign"],
+                values: ["sign:Transit / Full"],
               },
               { path: ["tag:body"] },
             ],
@@ -104,6 +104,7 @@ describe(PresetsService, () => {
     expect(service.resolve(FACETS).map(({ id }) => id)).toStrictEqual([
       "highlights",
       "major-aspects",
+      "planet-sign-events",
       "planetary-cycles",
     ]);
   });

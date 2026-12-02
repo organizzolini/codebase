@@ -1,9 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
+
 import { GroupRunChips } from "./group-run-chips";
 
 import type { GroupRun } from "../../calendar-group-strip.types";
+import type { EventGroupLevel } from "../event-group-model/event-groups.types";
+import type { CascaderNode } from "@codebase/presentation";
 
 const RUNS: GroupRun[] = [
   { field: "month", levels: [{ field: "month" }] },
@@ -16,6 +20,7 @@ describe(GroupRunChips, () => {
       <GroupRunChips
         defaultLevels={[0, 1]}
         fields={[]}
+        items={[]}
         onGroupingChange={() => {}}
         runLevels={[]}
         runs={RUNS}
@@ -34,6 +39,7 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
         onGroupingChange={() => {}}
         runLevels={[[0], [1]]}
         runs={RUNS}
@@ -53,6 +59,7 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
         onGroupingChange={onGroupingChange}
         runLevels={[[0], [1]]}
         runs={RUNS}
@@ -75,6 +82,7 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
         onGroupingChange={onGroupingChange}
         runLevels={[[0], [1]]}
         runs={RUNS}
@@ -98,6 +106,7 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
         onGroupingChange={onGroupingChange}
         runLevels={[[0], [1]]}
         runs={RUNS}
@@ -120,6 +129,7 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
         onGroupingChange={onGroupingChange}
         runLevels={[[0], [1]]}
         runs={RUNS}
@@ -140,6 +150,7 @@ describe(GroupRunChips, () => {
         defaultLevels={[]}
         fields={[]}
         isDefaultGrouping={false}
+        items={[]}
         onGroupingChange={onGroupingChange}
         runLevels={[[0]]}
         runs={RUNS.slice(0, 1)}
@@ -151,5 +162,63 @@ describe(GroupRunChips, () => {
     const only = await screen.findByRole("menuitem", { name: "Only" });
 
     expect(only.getAttribute("aria-disabled")).toBe("true");
+  });
+
+  describe("a chip's menu", () => {
+    const FIELDS = createEventGroupFields([]);
+    const ITEMS: CascaderNode[] = [
+      { label: "Month", value: "month" },
+      { label: "Year", value: "year" },
+      { label: "Day", value: "day" },
+    ];
+
+    it("lists the whole tree on every chip, and adds the row ticked to the chip's rows", async () => {
+      const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+
+      render(
+        <GroupRunChips
+          defaultLevels={[]}
+          fields={FIELDS}
+          isDefaultGrouping={false}
+          items={ITEMS}
+          onGroupingChange={onGroupingChange}
+          runLevels={[[0], [1]]}
+          runs={RUNS}
+          view="table"
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Start / Month" }));
+      fireEvent.click(await screen.findByText("Day"));
+
+      expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
+        { field: "month" },
+        { field: "day" },
+        { field: "year" },
+      ]);
+    });
+
+    it("moves a facet another chip holds to the chip picked from", async () => {
+      const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
+
+      render(
+        <GroupRunChips
+          defaultLevels={[]}
+          fields={FIELDS}
+          isDefaultGrouping={false}
+          items={ITEMS}
+          onGroupingChange={onGroupingChange}
+          runLevels={[[0], [1]]}
+          runs={RUNS}
+          view="table"
+        />,
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Start / Month" }));
+      fireEvent.click(await screen.findByText("Year"));
+
+      expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
+        { field: "year" },
+        { field: "month" },
+      ]);
+    });
   });
 });

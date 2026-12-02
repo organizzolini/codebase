@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.23.0](https://github.com/organizzolini/codebase/compare/v6.22.4...v6.23.0) (2026-12-02)
+
+### ✨ Features
+
+* **caelundas:** ✨ refine tag names, menu flags, Start and End groups and facet chip menus ([#2709](https://github.com/organizzolini/codebase/issues/2709)) ([cea20c5](https://github.com/organizzolini/codebase/commit/cea20c5efa1eafbf8c0845f0629147e9be813224)), closes [#2708](https://github.com/organizzolini/codebase/issues/2708)
+
 ## [6.22.4](https://github.com/organizzolini/codebase/compare/v6.22.3...v6.22.4) (2026-12-02)
 
 ### ⚡ Performance Improvements

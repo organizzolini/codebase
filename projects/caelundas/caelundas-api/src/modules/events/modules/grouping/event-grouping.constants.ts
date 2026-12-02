@@ -3,6 +3,8 @@ import { z } from "zod";
 import { DURATION_BUCKETS } from "../filtering/modules/query-building/event-filter-fields.constants";
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
 
+import { createPeriodKeysSql } from "./event-grouping.utilities";
+
 import type { EventGroupLevel } from "./event-grouping.types";
 
 // ♟️ Constants
@@ -21,7 +23,7 @@ export const MAXIMUM_GROUP_TAGS = 256;
 /** Longest allowed field id, after its tag prefix. */
 export const MAXIMUM_GROUP_FIELD_LENGTH = 64;
 
-/** Ids of start or duration fields, longest period first. */
+/** Ids of start, end or duration fields; a bare period is the start's. */
 export const CALENDAR_GROUP_IDS = [
   "year",
   "quarter",
@@ -30,8 +32,26 @@ export const CALENDAR_GROUP_IDS = [
   "day",
   "weekday",
   "hour",
+  "end-year",
+  "end-quarter",
+  "end-month",
+  "end-week",
+  "end-day",
+  "end-weekday",
+  "end-hour",
   "duration",
 ] as const;
+
+const START_KEYS_SQL = createPeriodKeysSql(
+  "e.start_local_day",
+  "e.start_local_hour",
+);
+
+// Only the end's day is stored, so its hour is read from the instant.
+const END_KEYS_SQL = createPeriodKeysSql(
+  "e.end_local_day",
+  `extract(hour from e."end" at time zone e.timezone)::integer`,
+);
 
 /**
  * The duration bucket an event falls in, by the buckets' own values.
@@ -45,15 +65,21 @@ const DURATION_BUCKET_SQL = `case ${DURATION_BUCKETS.map(
 export const CALENDAR_GROUP_KEY_SQL: Readonly<
   Record<(typeof CALENDAR_GROUP_IDS)[number], string>
 > = {
-  day: "e.start_local_day",
+  day: START_KEYS_SQL.day,
   duration: DURATION_BUCKET_SQL,
-  hour: "right('0' || e.start_local_hour::text, 2)",
-  month: "substr(e.start_local_day, 1, 7)",
-  quarter: `substr(e.start_local_day, 1, 4) || '-Q' || ((substr(e.start_local_day, 6, 2)::integer + 2) / 3)::text`,
-  // The Sunday the week starts on, as the calendar draws weeks.
-  week: "(e.start_local_day::date - extract(dow from e.start_local_day::date)::integer)::text",
-  weekday: "extract(dow from e.start_local_day::date)::integer::text",
-  year: "substr(e.start_local_day, 1, 4)",
+  "end-day": END_KEYS_SQL.day,
+  "end-hour": END_KEYS_SQL.hour,
+  "end-month": END_KEYS_SQL.month,
+  "end-quarter": END_KEYS_SQL.quarter,
+  "end-week": END_KEYS_SQL.week,
+  "end-weekday": END_KEYS_SQL.weekday,
+  "end-year": END_KEYS_SQL.year,
+  hour: START_KEYS_SQL.hour,
+  month: START_KEYS_SQL.month,
+  quarter: START_KEYS_SQL.quarter,
+  week: START_KEYS_SQL.week,
+  weekday: START_KEYS_SQL.weekday,
+  year: START_KEYS_SQL.year,
 };
 
 /**

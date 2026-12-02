@@ -140,12 +140,9 @@ describe(CalendarDisplayMenu, () => {
   it("finds a choice by searching for it", async () => {
     render(<CalendarDisplayMenu {...PROPERTIES} />);
     fireEvent.click(screen.getByRole("button", { name: "Display" }));
-    fireEvent.change(
-      await screen.findByPlaceholderText("Search display options"),
-      {
-        target: { value: "emojis" },
-      },
-    );
+    fireEvent.change(await screen.findByPlaceholderText("Search displays..."), {
+      target: { value: "emojis" },
+    });
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Emojis/u }));
 
     expect(display.handlers.handleSymbolsChange).toHaveBeenCalledWith("emojis");

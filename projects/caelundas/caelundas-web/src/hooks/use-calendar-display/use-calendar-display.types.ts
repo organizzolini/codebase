@@ -10,7 +10,6 @@ import type { UseNightSkySettingsResult } from "../use-night-sky/hooks/use-night
 export interface CalendarDisplayState {
   colors: boolean;
   compare: boolean;
-  hideEmpty: boolean;
   scale: TimelineScale;
   symbols: CalendarSymbols;
 }
@@ -29,7 +28,6 @@ export interface UseCalendarDisplayResult {
     UseCalendarSearchResult,
     | "handleColorsChange"
     | "handleCompareChange"
-    | "handleHideEmptyChange"
     | "handleScaleChange"
     | "handleSymbolsChange"
     | "handleViewChange"

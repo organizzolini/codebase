@@ -4,6 +4,7 @@ import { CalendarEventTooltip } from "../calendar-event-tooltip/calendar-event-t
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
+import { EventQueryMenu } from "../event-query-menu/event-query-menu";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -77,12 +78,18 @@ export function CalendarEventChip(
       className={className}
       data-testid="calendar-event-chip"
     >
-      {plain ? (
-        symbolsNode
-      ) : (
-        <CalendarEventTooltip event={event}>{symbolsNode}</CalendarEventTooltip>
-      )}
-      {spoken === undefined ? null : <span className="sr-only">{spoken}</span>}
+      <EventQueryMenu event={event}>
+        {plain ? (
+          symbolsNode
+        ) : (
+          <CalendarEventTooltip event={event}>
+            {symbolsNode}
+          </CalendarEventTooltip>
+        )}
+        {spoken === undefined ? null : (
+          <span className="sr-only">{spoken}</span>
+        )}
+      </EventQueryMenu>
     </div>
   );
 }

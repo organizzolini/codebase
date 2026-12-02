@@ -1,10 +1,12 @@
 import { Fragment } from "react";
 
-import { ButtonGroupText } from "@codebase/presentation";
+import { Button, ButtonGroupText } from "@codebase/presentation";
 
 import { CHIP_CLASS_NAME } from "../../calendar-group-strip.constants";
 import { ChipMenu } from "../chip-menu/chip-menu";
+import { FacetChipMenu } from "../facet-chip-menu/facet-chip-menu";
 
+import type { FacetMenu } from "../facet-chip-menu/facet-chip-menu.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -16,6 +18,10 @@ export interface GroupLevelChipProperties {
    */
   icon?: ReactNode;
   label: string;
+  /**
+   * The tags beneath the level, which its name opens; its name is plain when absent.
+   */
+  menu?: FacetMenu | undefined;
   onCollapseAll?: (() => void) | undefined;
   onExpandAll?: (() => void) | undefined;
   onMoveLeft?: (() => void) | undefined;
@@ -39,6 +45,7 @@ export function GroupLevelChip(
   const {
     icon,
     label,
+    menu,
     onCollapseAll,
     onExpandAll,
     onMoveLeft,
@@ -61,13 +68,32 @@ export function GroupLevelChip(
   // 🎨 Markup
   return (
     <Fragment>
-      <ButtonGroupText
-        className={CHIP_CLASS_NAME}
-        title={title}
-      >
-        {icon}
-        {label}
-      </ButtonGroupText>
+      {menu === undefined ? (
+        <ButtonGroupText
+          className={CHIP_CLASS_NAME}
+          title={title}
+        >
+          {icon}
+          {label}
+        </ButtonGroupText>
+      ) : (
+        <FacetChipMenu
+          label={title ?? label}
+          menu={menu}
+          placeholder="Group by..."
+          trigger={
+            <Button
+              className={CHIP_CLASS_NAME}
+              size="sm"
+              title={title}
+              variant="outline"
+            >
+              {icon}
+              {label}
+            </Button>
+          }
+        />
+      )}
       <ChipMenu
         label={title ?? label}
         onCollapseAll={onCollapseAll}

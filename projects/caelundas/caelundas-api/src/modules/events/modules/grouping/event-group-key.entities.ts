@@ -4,7 +4,7 @@ import { Field, ObjectType } from "@nestjs/graphql";
 
 /**
  * One group an event falls in at one level of a grouping: a tag, with its
- * name and full path, or a value derived from the event's times.
+ * name and full path, or a value derived from the event's start or end.
  */
 @ObjectType("EventGroupKey")
 export class EventGroupKeyEntity {

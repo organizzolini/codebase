@@ -4,6 +4,7 @@ import { createRecord } from "../../../../../../../../testing/calendar/calendar-
 
 import {
   getAllDayRecords,
+  getFittingCount,
   getNextAllDayMode,
   parseAllDayMode,
   toAllDaySearch,
@@ -23,6 +24,31 @@ function segment(
 }
 
 describe("the all-day row's utilities", () => {
+  describe(getFittingCount, () => {
+    const gaps = { gap: 4, moreWidth: 40 };
+
+    it("shows every chip when they fit the width", () => {
+      expect(getFittingCount([30, 30, 30], 100, gaps)).toBe(3);
+    });
+
+    it("shows as many as fit with room left for the +N button", () => {
+      // 30 + 4 + 30 + 4 + 40 = 108 fits 110; a third chip would not.
+      expect(getFittingCount([30, 30, 30, 30], 110, gaps)).toBe(2);
+    });
+
+    it("shows none but the button when not even one fits", () => {
+      expect(getFittingCount([80, 80], 100, gaps)).toBe(0);
+    });
+
+    it("hides nothing in a row with no width yet", () => {
+      expect(getFittingCount([30, 30], 0, gaps)).toBe(2);
+    });
+
+    it("shows no chips of an empty row", () => {
+      expect(getFittingCount([], 100, gaps)).toBe(0);
+    });
+  });
+
   describe(getAllDayRecords, () => {
     it("lists the events of each day by start", () => {
       const early = createRecord("early", "2026-03-01T01:00:00Z");

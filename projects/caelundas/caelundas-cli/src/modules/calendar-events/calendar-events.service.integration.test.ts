@@ -658,7 +658,7 @@ describe("calendar events service integration", () => {
       expect(under).toStrictEqual(["Aries", "Fire", "Leo"]);
     });
 
-    it("files a planetary phase under Phase as Planetary, with its planet", async () => {
+    it("files a planetary phase under Synodic as Planetary, with its planet", async () => {
       expect.hasAssertions();
 
       const start = "2026-09-12T00:00:00Z";
@@ -690,8 +690,8 @@ describe("calendar events service integration", () => {
       expect(ancestors).toStrictEqual([
         "Martian",
         "Martian Opposition",
-        "Phase",
         "Planetary",
+        "Synodic",
       ]);
     });
 
@@ -732,6 +732,7 @@ describe("calendar events service integration", () => {
         "Inner",
         "Personal",
         "Planet",
+        "Polarity",
         "Venus",
       ]);
     });
