@@ -304,6 +304,40 @@ describe(SubjectService, () => {
       expect(planets.map(({ slug }) => slug)).toStrictEqual(["moon", "sun"]);
     });
 
+    it("lets a reseed shift a block of subjects to make room for a new one", async () => {
+      const seedBlock = async (
+        seeds: readonly SubjectSeed[],
+      ): Promise<void> => {
+        await inTransaction(async (entityManager) =>
+          subjectService.seedSubjects(entityManager, "sin", seeds),
+        );
+      };
+
+      await seedBlock([
+        { name: "Alpha", order: 0, slug: "alpha" },
+        { name: "Beta", order: 1, slug: "beta" },
+        { name: "Gamma", order: 2, slug: "gamma" },
+      ]);
+      await seedBlock([
+        { name: "Nova", order: 0, slug: "nova" },
+        { name: "Alpha", order: 1, slug: "alpha" },
+        { name: "Beta", order: 2, slug: "beta" },
+        { name: "Gamma", order: 3, slug: "gamma" },
+      ]);
+
+      const sins = await database.repository(Subject).find({
+        order: { order: "ASC" },
+        where: { category: { slug: "sin" } },
+      });
+
+      expect(sins.map(({ order, slug }) => [slug, order])).toStrictEqual([
+        ["nova", 0],
+        ["alpha", 1],
+        ["beta", 2],
+        ["gamma", 3],
+      ]);
+    });
+
     it("refuses two seeds that share a name before writing anything", async () => {
       const before = await snapshotTables();
 
