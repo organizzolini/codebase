@@ -1,0 +1,18 @@
+import { Entity, Index, JoinColumn, ManyToOne } from "typeorm";
+
+import { GrammaticalExample } from "./grammatical-example.entity";
+
+import type { GrammaticalDeixis } from "./grammatical-deixis.entity";
+import type { Relation } from "typeorm";
+
+/** One usage example of a grammatical deixis. */
+@Entity({
+  comment: "A usage example of a grammatical deixis",
+  name: "grammatical_deixis_examples",
+})
+@Index(["parent", "position"], { unique: true })
+export class GrammaticalDeixisExample extends GrammaticalExample {
+  @JoinColumn({ name: "deixis_id" })
+  @ManyToOne("GrammaticalDeixis", { nullable: false, onDelete: "CASCADE" })
+  parent!: Relation<GrammaticalDeixis>;
+}

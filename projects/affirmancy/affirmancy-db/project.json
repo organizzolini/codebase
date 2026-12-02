@@ -54,10 +54,25 @@
     "knip": {},
     "lint-code": {},
     "markdown-lint": {},
+    "migration": {
+      "options": {
+        "module": "src/modules/database"
+      }
+    },
     "oxfmt": {},
     "oxlint": {},
     "prettier": {},
     "spell-check": {},
+    "sqlfluff-format": {},
+    "sqlfluff-lint": {},
+    "squawk": {},
+    "sync": {
+      "options": {
+        "env": {
+          "POSTGRESQL_SYNC_PROJECT": "affirmancy"
+        }
+      }
+    },
     "test-code": {},
     "type-coverage": {},
     "typecheck": {},

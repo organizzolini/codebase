@@ -1,0 +1,10 @@
+import { Entity } from "typeorm";
+
+import { GrammaticalAxis } from "./grammatical-axis.entity";
+
+/** One value of the grammatical aspect axis. */
+@Entity({
+  comment: "A grammatical aspect: how an action unfolds over time",
+  name: "grammatical_aspects",
+})
+export class GrammaticalAspect extends GrammaticalAxis {}

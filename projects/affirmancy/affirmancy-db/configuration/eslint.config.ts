@@ -4,6 +4,9 @@ export default [
   // 🛠️ Base Config
   ...baseConfig,
 
+  // 🙈 Ignores
+  { ignores: ["migrations/**"] },
+
   // 📦 Dependency Checks
   {
     files: ["**/*.json"],
@@ -14,11 +17,9 @@ export default [
           ignoredDependencies: [
             "@codebase/testing",
             "@golevelup/ts-vitest",
-            // pg and typeorm: the Postgres driver and ORM the conformance
-            // template declares; the schema has no entity importing them yet.
+            // pg: the Postgres driver TypeORM loads; nothing imports it directly.
             "pg",
             "reflect-metadata",
-            "typeorm",
             "vitest",
           ],
           ignoredFiles: ["{projectRoot}/configuration/**"],
