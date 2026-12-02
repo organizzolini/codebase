@@ -402,6 +402,22 @@
       "extends": "ConsoleLogger",
       "members": ["debug", "error", "log", "setContext", "verbose", "warn"],
     },
+    {
+      // `SEED_STEPS` in affirmancy-cli holds each seeding service as a class
+      // and calls `service.seed(...)` on the instance Nest resolves, a dynamic
+      // reference no class-member analysis follows. Every service that
+      // `implements SeedingService` is seeded by the `seed` command.
+      "implements": "SeedingService",
+      "members": ["seed"],
+    },
+    {
+      // `GrammaticalExample.parent` is the one relation every example table
+      // declares for its own parent. Seeding reads it through the indexed type
+      // `GrammaticalExample["parent"]` and the `{ parent: { id } }` where and
+      // create objects, references no class-member analysis follows.
+      "extends": "PostgresqlUpdatableEntity",
+      "members": ["parent"],
+    },
     "ingest",
   ],
 }
