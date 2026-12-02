@@ -17,6 +17,11 @@ model id) in its root `ConfigModule`.
   backoff of one to ten seconds, as the Python `tenacity` loop did, but only
   transient failures: HTTP 429 and 5xx, network and timeout errors, an
   unparsable structured response, and blank generated text. Any other failure
-  (a rejected key, exhausted credit, a bad request) is thrown at once.
+  (a rejected key, exhausted credit, a bad request) is thrown at once. The
+  model is built with `maxRetries: 0` because LangChain's own caller retries
+  429 and 5xx six times by default, which would nest inside this loop. Each
+  attempt carries `AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS)` (two
+  minutes, in `inference.constants.ts`), so a stalled request throws a
+  `TimeoutError`, which the loop retries.
 
 Tests mock `ChatOpenRouter`; nothing touches the network.

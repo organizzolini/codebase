@@ -11,6 +11,7 @@ import {
   INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
   INFERENCE_MINIMUM_DELAY_MILLISECONDS,
   INFERENCE_TIER_TEMPERATURES,
+  INFERENCE_TIMEOUT_MILLISECONDS,
   InferenceMissError,
   usageMetadataSchema,
 } from "./inference.constants";
@@ -61,6 +62,9 @@ export class InferenceService {
 
     const created = new ChatOpenRouter({
       apiKey: this.configuration.getOrThrow("OPENROUTER_API_KEY"),
+      // The model's own caller retries 429 and 5xx six times by default, which
+      // would nest inside `withRetries`; this service is the only retry loop.
+      maxRetries: 0,
       model: this.configuration.getOrThrow("OPENROUTER_MODEL"),
       temperature: INFERENCE_TIER_TEMPERATURES[tier],
     });
@@ -137,7 +141,9 @@ export class InferenceService {
     input: BaseLanguageModelInput,
   ): Promise<InferenceResult<string>> {
     return this.withRetries(async () => {
-      const message = await this.model(tier).invoke(input);
+      const message = await this.model(tier).invoke(input, {
+        signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
+      });
       const usage = this.usageOf(message);
 
       if (message.text.trim() === "") {
@@ -164,7 +170,9 @@ export class InferenceService {
     });
 
     return this.withRetries(async () => {
-      const { parsed, raw } = await runnable.invoke(input);
+      const { parsed, raw } = await runnable.invoke(input, {
+        signal: AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS),
+      });
 
       if (parsed === null) {
         throw new InferenceMissError(

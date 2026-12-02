@@ -10,6 +10,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   INFERENCE_MAXIMUM_ATTEMPTS,
   INFERENCE_TIER_TEMPERATURES,
+  INFERENCE_TIMEOUT_MILLISECONDS,
   inferenceEnvironmentSchema,
 } from "./inference.constants";
 import { InferenceService } from "./inference.service";
@@ -39,8 +40,11 @@ vi.mock("@langchain/openrouter", () => ({
       stub.constructed.push(fields);
     }
 
-    async invoke(input: BaseLanguageModelInput): Promise<unknown> {
-      return stub.model?.invoke(input);
+    async invoke(
+      input: BaseLanguageModelInput,
+      options?: { signal?: AbortSignal },
+    ): Promise<unknown> {
+      return stub.model?.invoke(input, options);
     }
 
     withStructuredOutput(
@@ -113,7 +117,12 @@ describe(InferenceService, () => {
       await service.generate(tier, "prompt");
 
       expect(stub.constructed).toStrictEqual([
-        { apiKey: "test-key", model: "test/model", temperature },
+        {
+          apiKey: "test-key",
+          maxRetries: 0,
+          model: "test/model",
+          temperature,
+        },
       ]);
     });
 
@@ -240,6 +249,60 @@ describe(InferenceService, () => {
 
       await expect(failure).resolves.toBe(unavailable);
       expect(model.invoke).toHaveBeenCalledTimes(INFERENCE_MAXIMUM_ATTEMPTS);
+    });
+
+    it("aborts a stalled request after the timeout and retries it", async () => {
+      expect.hasAssertions();
+
+      const controller = new AbortController();
+      const timeout = vi
+        .spyOn(AbortSignal, "timeout")
+        .mockReturnValueOnce(controller.signal);
+
+      model.invoke
+        .mockImplementationOnce(
+          async (_input, options) =>
+            new Promise((_resolve, reject) => {
+              options?.signal?.addEventListener("abort", () => {
+                try {
+                  options.signal?.throwIfAborted();
+                } catch (error: unknown) {
+                  reject(
+                    error instanceof Error ? error : new Error(String(error)),
+                  );
+                }
+              });
+            }),
+        )
+        .mockResolvedValueOnce(messageWithUsage("recovered"));
+      const pending = service.generate("generative", "prompt");
+
+      controller.abort(
+        new DOMException("The operation timed out.", "TimeoutError"),
+      );
+      await vi.advanceTimersByTimeAsync(1000);
+
+      await expect(pending).resolves.toMatchObject({ output: "recovered" });
+      expect(timeout).toHaveBeenCalledWith(INFERENCE_TIMEOUT_MILLISECONDS);
+      expect(model.invoke).toHaveBeenCalledTimes(2);
+    });
+
+    it("gives every structured attempt its own timeout signal", async () => {
+      expect.hasAssertions();
+
+      structured.invoke.mockResolvedValue({
+        parsed: { value: 1 },
+        raw: messageWithUsage("raw"),
+      });
+      await service.generateStructured(
+        "validator",
+        z.object({ value: z.number() }),
+        "prompt",
+      );
+
+      expect(structured.invoke).toHaveBeenCalledWith("prompt", {
+        signal: expect.any(AbortSignal),
+      });
     });
 
     it("stops retrying after a success", async () => {
