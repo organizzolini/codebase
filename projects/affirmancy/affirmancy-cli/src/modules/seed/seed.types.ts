@@ -1,15 +1,7 @@
 // 🏷️ Types
 
+import type { SeedingService } from "@codebase/affirmancy-db";
 import type { Type } from "@nestjs/common";
-import type { EntityManager } from "typeorm";
-
-/**
- * A database seeding service that loads rows through the caller's transaction.
- */
-export interface SeedingService {
-  /** Loads the module's rows through `entityManager`, adding and updating but never deleting. */
-  seed(entityManager: EntityManager): Promise<void>;
-}
 
 /** One module's seeding, in the order the command runs it. */
 export interface SeedStep {

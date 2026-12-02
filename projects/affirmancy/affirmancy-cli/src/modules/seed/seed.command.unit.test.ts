@@ -7,7 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SeedCommand } from "./seed.command";
 import { SEED_STEPS } from "./seed.constants";
 
-import type { SeedingService } from "./seed.types";
+import type { SeedingService } from "@codebase/affirmancy-db";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
 import type { EntityManager } from "typeorm";
