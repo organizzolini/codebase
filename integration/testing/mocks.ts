@@ -2,6 +2,17 @@ import fs from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 
+import { vi } from "vitest";
+
+import { commandLine } from "@codebase/processes";
+
+import type {
+  ExecutionOptions,
+  ExecutionResult,
+  ExecutionService,
+} from "@codebase/processes";
+import type { createProcessesFake } from "@codebase/processes/testing";
+
 /** Workspaces go in this project, never the OS temp directory. */
 export const TEMPORARY_ROOT = path.resolve(import.meta.dirname, "../tmp");
 
@@ -97,6 +108,39 @@ export function readCachedHashes(file: string): string[] {
       .map((row) => String(row["hash"]));
   } finally {
     connection.close();
+  }
+}
+
+/**
+ * Records the options each command line was run with, keyed by the line with
+ * the last run winning. The fake still answers as it was scripted.
+ */
+export function recordOptions(
+  fake: ReturnType<typeof createProcessesFake>,
+): Map<string, ExecutionOptions> {
+  const execution: ExecutionService = fake.execution;
+  const execute = execution.execute.bind(execution);
+  const options = new Map<string, ExecutionOptions>();
+
+  vi.spyOn(execution, "execute").mockImplementation((command, runOptions) => {
+    options.set(commandLine(command), runOptions ?? {});
+
+    return execute(command, runOptions);
+  });
+
+  return options;
+}
+
+/**
+ * Scripts the processes fake from whole command lines. The fake keys its
+ * answers by line, so a line is passed as a command of one word.
+ */
+export function scriptLines(
+  fake: ReturnType<typeof createProcessesFake>,
+  script: Readonly<Record<string, Partial<ExecutionResult>>>,
+): void {
+  for (const [line, result] of Object.entries(script)) {
+    fake.script([line], result);
   }
 }
 

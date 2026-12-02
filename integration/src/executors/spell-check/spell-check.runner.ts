@@ -2,13 +2,15 @@
 
 import path from "node:path";
 
-import { ProcessRunnerService } from "../../modules/process-runner/process-runner.service";
+import { ExecutionService } from "@codebase/processes";
+
+import { stderrOf } from "../../integration.utilities";
 
 import { CSPELL_BINARY } from "./spell-check.constants";
 import { buildCspellArguments } from "./spell-check.utilities";
 
-import type { CapturedProcess } from "../../modules/process-runner/process-runner.types";
 import type { BuildCspellArguments } from "./spell-check.types";
+import type { ExecutionResult } from "@codebase/processes";
 
 /**
  * Runs cspell over the given roots and returns what it printed.
@@ -16,9 +18,12 @@ import type { BuildCspellArguments } from "./spell-check.types";
  */
 export async function runCspell(
   args: BuildCspellArguments & { workspaceRoot: string },
-): Promise<CapturedProcess> {
-  return await new ProcessRunnerService().captureAsync(
+): Promise<ExecutionResult> {
+  const result = await new ExecutionService().executeAsync([
     path.join(args.workspaceRoot, CSPELL_BINARY),
-    buildCspellArguments(args),
-  );
+    ...buildCspellArguments(args),
+  ]);
+
+  // A binary that never started printed nothing, so its reason is all there is to show.
+  return { ...result, stderr: stderrOf(result) };
 }

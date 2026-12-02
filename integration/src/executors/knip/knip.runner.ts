@@ -2,13 +2,15 @@
 
 import path from "node:path";
 
-import { ProcessRunnerService } from "../../modules/process-runner/process-runner.service";
+import { ExecutionService } from "@codebase/processes";
+
+import { stderrOf } from "../../integration.utilities";
 
 import { KNIP_BINARY } from "./knip.constants";
 import { buildKnipArguments } from "./knip.utilities";
 
-import type { CapturedProcess } from "../../modules/process-runner/process-runner.types";
 import type { BuildKnipArguments } from "./knip.types";
+import type { ExecutionResult } from "@codebase/processes";
 
 /**
  * Runs knip over the given workspaces and returns what it printed.
@@ -16,9 +18,12 @@ import type { BuildKnipArguments } from "./knip.types";
  */
 export async function runKnip(
   args: Omit<BuildKnipArguments, "directory"> & { workspaceRoot: string },
-): Promise<CapturedProcess> {
-  return await new ProcessRunnerService().captureAsync(
+): Promise<ExecutionResult> {
+  const result = await new ExecutionService().executeAsync([
     path.join(args.workspaceRoot, KNIP_BINARY),
-    buildKnipArguments({ ...args, directory: args.workspaceRoot }),
-  );
+    ...buildKnipArguments({ ...args, directory: args.workspaceRoot }),
+  ]);
+
+  // A binary that never started printed nothing, so its reason is all there is to show.
+  return { ...result, stderr: stderrOf(result) };
 }

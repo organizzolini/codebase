@@ -2,21 +2,24 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import spellCheckBatchExecutor from "./batch-executor";
 
-import type { CapturedProcess } from "../../modules/process-runner/process-runner.types";
 import type {
   SpellCheckBatchExecutorArguments,
   SpellCheckExecutorContext,
 } from "./spell-check.types";
+import type { Command, ExecutionResult } from "@codebase/processes";
 import type { MockInstance } from "vitest";
 
-const captureAsync =
-  vi.fn<
-    (executable: string, args: readonly string[]) => Promise<CapturedProcess>
-  >();
+/** What the tests have a process print: the rest of a result goes unread. */
+type Printed = Pick<
+  ExecutionResult,
+  "failure" | "status" | "stderr" | "stdout"
+>;
 
-vi.mock("../../modules/process-runner/process-runner.service", () => ({
-  ProcessRunnerService: class {
-    public captureAsync = captureAsync;
+const executeAsync = vi.fn<(command: Command) => Promise<Printed>>();
+
+vi.mock("@codebase/processes", () => ({
+  ExecutionService: class {
+    public executeAsync = executeAsync;
   },
 }));
 
@@ -61,7 +64,7 @@ function buildContext(names: string[]): SpellCheckExecutorContext {
 }
 
 /** What cspell prints for a misspelling in the given file. */
-function findingIn(file: string): CapturedProcess {
+function findingIn(file: string): Printed {
   return {
     status: 1,
     stderr: "",
@@ -74,21 +77,21 @@ describe(spellCheckBatchExecutor, () => {
 
   beforeEach(() => {
     vi.clearAllMocks();
-    captureAsync.mockReset();
+    executeAsync.mockReset();
     write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
   });
 
   it("judges every task from one cspell run over all of their roots", async () => {
     expect.hasAssertions();
 
-    captureAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
+    executeAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
 
     const results = await spellCheckBatchExecutor(
       ...buildArguments(["a", "b"]),
     );
 
-    expect(captureAsync).toHaveBeenCalledTimes(1);
-    expect(captureAsync.mock.lastCall?.[1]).toStrictEqual(
+    expect(executeAsync).toHaveBeenCalledTimes(1);
+    expect(executeAsync.mock.lastCall?.[0].slice(1)).toStrictEqual(
       expect.arrayContaining([
         expect.stringMatching(/^projects\/a\/\*\*/u),
         expect.stringMatching(/^projects\/b\/\*\*/u),
@@ -103,7 +106,7 @@ describe(spellCheckBatchExecutor, () => {
   it("fails only the task whose root holds a finding, with cspell's own report", async () => {
     expect.hasAssertions();
 
-    captureAsync
+    executeAsync
       .mockResolvedValueOnce(findingIn("projects/a/x.ts"))
       .mockResolvedValueOnce(findingIn("projects/a/x.ts"));
 
@@ -111,7 +114,7 @@ describe(spellCheckBatchExecutor, () => {
       ...buildArguments(["a", "b", "c"]),
     );
 
-    expect(captureAsync).toHaveBeenCalledTimes(2);
+    expect(executeAsync).toHaveBeenCalledTimes(2);
     expect(results["a:spell-check"]).toStrictEqual({
       success: false,
       terminalOutput: "projects/a/x.ts:1:1 - Unknown word (zzz)",
@@ -123,7 +126,7 @@ describe(spellCheckBatchExecutor, () => {
   it("says so when a failed task's own run does not reproduce the failure", async () => {
     expect.hasAssertions();
 
-    captureAsync
+    executeAsync
       .mockResolvedValueOnce(findingIn("projects/a/x.ts"))
       .mockResolvedValueOnce({ status: 0, stderr: "", stdout: "" });
 
@@ -138,7 +141,7 @@ describe(spellCheckBatchExecutor, () => {
   it("fails every task when cspell failed but charged none of them", async () => {
     expect.hasAssertions();
 
-    captureAsync.mockResolvedValue({
+    executeAsync.mockResolvedValue({
       status: 2,
       stderr: "configuration error",
       stdout: "",
@@ -159,7 +162,7 @@ describe(spellCheckBatchExecutor, () => {
   it("makes one run for each configuration file", async () => {
     expect.hasAssertions();
 
-    captureAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
+    executeAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
 
     const [taskGraph, , overrides, context] = buildArguments(["a", "b"]);
 
@@ -173,13 +176,13 @@ describe(spellCheckBatchExecutor, () => {
       context,
     );
 
-    expect(captureAsync).toHaveBeenCalledTimes(2);
+    expect(executeAsync).toHaveBeenCalledTimes(2);
   });
 
   it("falls back to the shared overrides for a task with no options of its own", async () => {
     expect.hasAssertions();
 
-    captureAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
+    executeAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
 
     const [taskGraph, , overrides, context] = buildArguments(["a"]);
     const results = await spellCheckBatchExecutor(
@@ -190,13 +193,13 @@ describe(spellCheckBatchExecutor, () => {
     );
 
     expect(results["a:spell-check"]?.success).toBe(true);
-    expect(captureAsync.mock.lastCall?.[1]).toContain(CONFIGURATION);
+    expect(executeAsync.mock.lastCall?.[0].slice(1)).toContain(CONFIGURATION);
   });
 
   it("fails a task whose project the graph does not know without losing its peers", async () => {
     expect.hasAssertions();
 
-    captureAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
+    executeAsync.mockResolvedValue({ status: 0, stderr: "", stdout: "" });
 
     const results = await spellCheckBatchExecutor(
       ...buildArguments(["a", "ghost"], buildContext(["a"])),
@@ -211,7 +214,7 @@ describe(spellCheckBatchExecutor, () => {
   it("prints a failed task's report under its id, and nothing for a passing one", async () => {
     expect.hasAssertions();
 
-    captureAsync
+    executeAsync
       .mockResolvedValueOnce(findingIn("projects/a/x.ts"))
       .mockResolvedValueOnce(findingIn("projects/a/x.ts"));
 

@@ -5,7 +5,9 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { ExecutionService } from "@codebase/processes";
+
+import { stderrOf } from "../../integration.utilities";
 import { TaskDatabaseService } from "../task-database/task-database.service";
 
 import {
@@ -41,7 +43,7 @@ export class ImportPrTaskCacheService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly taskDatabaseService: TaskDatabaseService,
   ) {}
 
@@ -53,10 +55,10 @@ export class ImportPrTaskCacheService {
 
   /** Runs `gh api` and returns its trimmed output, or fails the import. */
   private api(args: readonly string[]): string {
-    const result = this.processRunner.capture("gh", ["api", ...args]);
+    const result = this.execution.execute(["gh", "api", ...args]);
 
     if (result.status !== 0) {
-      throw new Error(result.stderr);
+      throw new Error(stderrOf(result));
     }
 
     return result.stdout.trim();
@@ -66,18 +68,18 @@ export class ImportPrTaskCacheService {
   private download(repository: string, artifact: string, work: string): string {
     const archive = path.join(work, "cache.zip");
     const unpacked = path.join(work, "cache");
-    const downloaded = this.processRunner.captureToFile(
-      "gh",
-      ["api", `repos/${repository}/actions/artifacts/${artifact}/zip`],
-      archive,
+    const downloaded = this.execution.execute(
+      ["gh", "api", `repos/${repository}/actions/artifacts/${artifact}/zip`],
+      { output: { file: archive } },
     );
 
     if (downloaded.status !== 0) {
-      throw new Error(downloaded.stderr);
+      throw new Error(stderrOf(downloaded));
     }
 
     fs.mkdirSync(unpacked);
-    const unzipped = this.processRunner.capture("unzip", [
+    const unzipped = this.execution.execute([
+      "unzip",
       "-q",
       archive,
       "-d",
@@ -85,7 +87,7 @@ export class ImportPrTaskCacheService {
     ]);
 
     if (unzipped.status !== 0) {
-      throw new Error(unzipped.stderr);
+      throw new Error(stderrOf(unzipped));
     }
 
     return unpacked;

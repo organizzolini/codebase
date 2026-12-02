@@ -5,46 +5,47 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import {
-  failed,
-  FakeProcessRunner,
-  succeeded,
-  writeFileTree,
-} from "@codebase/testing";
+import { commandLine } from "@codebase/processes";
+import { createProcessesFake } from "@codebase/processes/testing";
+import { failed, succeeded, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   createTaskDatabaseWorkspace,
   readCachedHashes,
+  scriptLines,
   writeTaskDatabase,
 } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { TaskDatabaseService } from "../task-database/task-database.service";
 
 import { ImportPrTaskCacheCommand } from "./import-pr-task-cache.command";
 import { ImportPrTaskCacheService } from "./import-pr-task-cache.service";
 
 import type { TaskDatabaseWorkspace } from "../../../testing/mocks";
-import type { CapturedProcess } from "../process-runner/process-runner.types";
+import type {
+  ExecutionOptions,
+  ExecutionResult,
+  ExecutionService,
+} from "@codebase/processes";
 
 const REPOSITORY = "owner/codebase";
 const MERGE_GROUP_REF =
   "refs/heads/gh-readonly-queue/main/pr-42-0123456789abcdef0123456789abcdef01234567";
-const PULL_REQUEST = `gh api repos/${REPOSITORY}/pulls/42 *`;
+const PULL_REQUEST = `gh api repos/${REPOSITORY}/pulls/42 --jq [.head.sha, (.head.repo.full_name // "none"), .base.repo.full_name] | join(" ")`;
 const REPOSITORY_ID = `gh api repos/${REPOSITORY} --jq .id`;
 const ARTIFACT_NAME = "nx-cache-lint-sha1";
-const ARTIFACTS = `gh api repos/${REPOSITORY}/actions/artifacts?name=${ARTIFACT_NAME}&per_page=10 *`;
+const ARTIFACTS = `gh api repos/${REPOSITORY}/actions/artifacts?name=${ARTIFACT_NAME}&per_page=10 --jq [.artifacts[] | select(.expired == false and .workflow_run.head_sha == "sha1" and .workflow_run.head_repository_id == 1234)] | .[0].id // empty`;
 const DOWNLOAD = `gh api repos/${REPOSITORY}/actions/artifacts/77/zip`;
-const UNZIP = "unzip *";
 
 /** The answers of a pull request from this repository whose artifact exists. */
-const sameRepository = (): Record<string, CapturedProcess> => ({
+const sameRepository = (): Record<string, Partial<ExecutionResult>> => ({
   [ARTIFACTS]: succeeded("77\n"),
   [DOWNLOAD]: succeeded(),
   [PULL_REQUEST]: succeeded(`sha1 ${REPOSITORY} ${REPOSITORY}\n`),
   [REPOSITORY_ID]: succeeded("1234\n"),
-  [UNZIP]: succeeded(),
 });
+
+type ProcessesFake = ReturnType<typeof createProcessesFake>;
 
 describe(ImportPrTaskCacheCommand, () => {
   const moduleOptions = { mocks: [ImportPrTaskCacheService] };
@@ -52,14 +53,14 @@ describe(ImportPrTaskCacheCommand, () => {
   let printed: string[];
   let runnerTemporary: string;
 
-  /** Runs the command over the real services and a scripted `gh`. */
-  const runCommand = async (runner: FakeProcessRunner): Promise<void> => {
+  /** Runs the command over the real services and the scripted processes fake. */
+  const runCommand = async (fake: ProcessesFake): Promise<void> => {
     const { module } = await buildTestingModule(ImportPrTaskCacheCommand, {
       providers: [
         ImportPrTaskCacheService,
         TaskDatabaseService,
         { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
+        ...fake.providers,
       ],
     });
 
@@ -68,19 +69,58 @@ describe(ImportPrTaskCacheCommand, () => {
     await subject.run();
   };
 
-  /** Makes the scripted `unzip` lay out the pull request's cache. */
-  const unzipping = (runner: FakeProcessRunner, hashes: string[]): void => {
-    runner.effects[UNZIP] = (args): void => {
-      const destination = args.at(-1) ?? "";
+  /**
+   * Makes `unzip`, whose work directory is made fresh each run, lay out the
+   * pull request's cache, or answer as given. Returns the options each
+   * command line ran with, and leaves every other command to its script.
+   */
+  const unzipping = (
+    fake: ProcessesFake,
+    hashes?: string[],
+    answer: Partial<ExecutionResult> = {},
+  ): Map<string, ExecutionOptions> => {
+    const execution: ExecutionService = fake.execution;
+    const execute = execution.execute.bind(execution);
+    const options = new Map<string, ExecutionOptions>();
 
-      writeTaskDatabase(
-        path.join(destination, "workspace-data", "theirs-v3.db"),
-        hashes,
-      );
-      for (const hash of hashes) {
-        writeFileTree(destination, { [`cache/${hash}`]: `output of ${hash}` });
+    vi.spyOn(execution, "execute").mockImplementation((command, runOptions) => {
+      options.set(commandLine(command), runOptions ?? {});
+
+      const answered = execute(command, runOptions);
+
+      if (command[0] !== "unzip") {
+        return answered;
       }
-    };
+
+      const destination = command.at(-1) ?? "";
+
+      if (hashes !== undefined) {
+        writeTaskDatabase(
+          path.join(destination, "workspace-data", "theirs-v3.db"),
+          hashes,
+        );
+        for (const hash of hashes) {
+          writeFileTree(destination, {
+            [`cache/${hash}`]: `output of ${hash}`,
+          });
+        }
+      }
+
+      return { ...answered, ...answer };
+    });
+
+    return options;
+  };
+
+  /** A processes fake scripted with this repository's answers, and the given ones over them. */
+  const scripted = (
+    script: Record<string, Partial<ExecutionResult>> = sameRepository(),
+  ): ProcessesFake => {
+    const fake = createProcessesFake();
+
+    scriptLines(fake, script);
+
+    return fake;
   };
 
   beforeEach(() => {
@@ -130,11 +170,11 @@ describe(ImportPrTaskCacheCommand, () => {
     writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), [
       "ours",
     ]);
-    const runner = new FakeProcessRunner(sameRepository());
+    const fake = scripted();
 
-    unzipping(runner, ["theirs"]);
+    unzipping(fake, ["theirs"]);
 
-    await runCommand(runner);
+    await runCommand(fake);
 
     expect(
       readCachedHashes(path.join(workspace.directory, "runner1-v3.db")),
@@ -148,32 +188,34 @@ describe(ImportPrTaskCacheCommand, () => {
   it("asks only for an unexpired artifact of this repository's run of the head commit", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(sameRepository());
+    const fake = scripted();
 
-    unzipping(runner, []);
+    unzipping(fake, []);
 
-    await runCommand(runner);
+    await runCommand(fake);
 
-    expect(runner.captured.map((call) => call.args)).toContainEqual([
-      "api",
-      `repos/${REPOSITORY}/actions/artifacts?name=${ARTIFACT_NAME}&per_page=10`,
-      "--jq",
-      '[.artifacts[] | select(.expired == false and .workflow_run.head_sha == "sha1" and .workflow_run.head_repository_id == 1234)] | .[0].id // empty',
-    ]);
+    expect(fake.commands).toContain(ARTIFACTS);
   });
 
   it("works in a directory under RUNNER_TEMP and removes it afterwards", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(sameRepository());
+    const fake = scripted();
+    const options = unzipping(fake, []);
 
-    unzipping(runner, []);
+    await runCommand(fake);
 
-    await runCommand(runner);
+    const unzip = fake.commands.find((line) => line.startsWith("unzip "));
+    const download = options.get(DOWNLOAD)?.output;
 
-    const unzip = runner.captured.find((call) => call.executable === "unzip");
-
-    expect(unzip?.args.at(-1)?.startsWith(runnerTemporary)).toBe(true);
+    expect(unzip?.split(" ").at(-1)?.startsWith(runnerTemporary)).toBe(true);
+    expect(download).toStrictEqual({
+      file: expect.stringMatching(/cache\.zip$/v) as string,
+    });
+    expect(
+      typeof download === "object" && download.file.startsWith(runnerTemporary),
+    ).toBe(true);
+    expect(options.get(ARTIFACTS)).toStrictEqual({});
     expect(fs.readdirSync(runnerTemporary)).toStrictEqual([]);
   });
 
@@ -181,25 +223,25 @@ describe(ImportPrTaskCacheCommand, () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_REF", "refs/heads/main");
-    const runner = new FakeProcessRunner({});
+    const fake = scripted({});
 
-    await runCommand(runner);
+    await runCommand(fake);
 
-    expect(runner.lines).toStrictEqual([]);
+    expect(fake.commands).toStrictEqual([]);
     expect(printed).toStrictEqual(["📥 Not a merge group; nothing to import"]);
   });
 
   it("does not import a fork's artifact", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    const fake = scripted({
       ...sameRepository(),
       [PULL_REQUEST]: succeeded(`sha1 stranger/codebase ${REPOSITORY}\n`),
     });
 
-    await runCommand(runner);
+    await runCommand(fake);
 
-    expect(runner.lines).toHaveLength(1);
+    expect(fake.commands).toStrictEqual([PULL_REQUEST]);
     expect(printed).toStrictEqual([
       `📥 Pull request #42 comes from stranger/codebase, not ${REPOSITORY}; not importing`,
     ]);
@@ -208,12 +250,12 @@ describe(ImportPrTaskCacheCommand, () => {
   it("does not import when the head repository was deleted", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    const fake = scripted({
       ...sameRepository(),
       [PULL_REQUEST]: succeeded(`sha1 none ${REPOSITORY}\n`),
     });
 
-    await runCommand(runner);
+    await runCommand(fake);
 
     expect(printed).toStrictEqual([
       `📥 Pull request #42 comes from none, not ${REPOSITORY}; not importing`,
@@ -223,14 +265,14 @@ describe(ImportPrTaskCacheCommand, () => {
   it("runs cold when no artifact matches", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    const fake = scripted({
       ...sameRepository(),
       [ARTIFACTS]: succeeded("\n"),
     });
 
-    await runCommand(runner);
+    await runCommand(fake);
 
-    expect(runner.lines.some((line) => line.endsWith("/zip"))).toBe(false);
+    expect(fake.commands.some((line) => line.endsWith("/zip"))).toBe(false);
     expect(printed).toStrictEqual([
       "📥 No nx-cache-lint-sha1 artifact from this repository; running cold",
     ]);
@@ -241,19 +283,21 @@ describe(ImportPrTaskCacheCommand, () => {
     ["reading the repository id", REPOSITORY_ID],
     ["listing the artifacts", ARTIFACTS],
     ["downloading the artifact", DOWNLOAD],
-    ["unzipping the artifact", UNZIP],
+    ["unzipping the artifact", "unzip"],
   ])("warns and runs cold when %s fails", async (_step, line) => {
     expect.hasAssertions();
 
     writeTaskDatabase(path.join(workspace.directory, "runner1-v3.db"), [
       "ours",
     ]);
-    const runner = new FakeProcessRunner({
+    const fake = scripted({
       ...sameRepository(),
-      [line]: failed("HTTP 500"),
+      ...(line === "unzip" ? {} : { [line]: failed("HTTP 500") }),
     });
 
-    await runCommand(runner);
+    unzipping(fake, undefined, line === "unzip" ? failed("HTTP 500") : {});
+
+    await runCommand(fake);
 
     expect(
       readCachedHashes(path.join(workspace.directory, "runner1-v3.db")),
@@ -270,9 +314,9 @@ describe(ImportPrTaskCacheCommand, () => {
       expect.hasAssertions();
 
       vi.stubEnv(name, "");
-      const runner = new FakeProcessRunner(sameRepository());
+      const fake = scripted();
 
-      await runCommand(runner);
+      await runCommand(fake);
 
       expect(printed.at(-1)).toBe(
         `::warning::Could not import the pull request's Nx cache (${name} is unset); running cold`,
@@ -283,12 +327,12 @@ describe(ImportPrTaskCacheCommand, () => {
   it("puts a multi-line reason on the warning's one line", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    const fake = scripted({
       ...sameRepository(),
       [PULL_REQUEST]: failed("gh: Not Found\n  (HTTP 404)\n"),
     });
 
-    await runCommand(runner);
+    await runCommand(fake);
 
     expect(printed).toStrictEqual([
       "::warning::Could not import the pull request's Nx cache (gh: Not Found (HTTP 404)); running cold",
@@ -298,9 +342,9 @@ describe(ImportPrTaskCacheCommand, () => {
   it("passes on the merge's own warning when the artifact holds no cache", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(sameRepository());
+    const fake = scripted();
 
-    await runCommand(runner);
+    await runCommand(fake);
 
     expect(printed).toHaveLength(2);
     expect(printed[1]).toMatch(

@@ -2,28 +2,36 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import { failed, FakeProcessRunner, succeeded } from "@codebase/testing";
+import { createProcessesFake } from "@codebase/processes/testing";
+import { failed, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { scriptLines } from "../../../testing/mocks";
 
 import { RunAffectedCommand } from "./run-affected.command";
 import { RunAffectedService } from "./run-affected.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
+import type { ExecutionResult } from "@codebase/processes";
 
-/** The arguments of every streamed call, one line each. */
-const streamedLines = (runner: FakeProcessRunner): string[] =>
-  runner.streamed.map((call) => call.args.join(" "));
+type ProcessesFake = ReturnType<typeof createProcessesFake>;
+
+/** The arguments of every pnpm call, one line each: what streams to the console. */
+const streamedLines = (fake: ProcessesFake): string[] =>
+  fake.commands
+    .filter((line) => line.startsWith("pnpm "))
+    .map((line) => line.slice("pnpm ".length));
 
 const MERGE_BASE = "git merge-base base head";
 const DIFF = "git diff --name-only --no-renames --relative abc1234 head";
 const AFFECTED = "exec nx affected --base=base --head=head --target=";
+const RUN = `pnpm ${AFFECTED}test-code`;
 const TEMPLATE =
   "configuration/ic-suite/conformetry-templates/service/src/main.ts";
 
 /** A script whose diff lists these files, one per line. */
-const changing = (...files: string[]): Record<string, CapturedProcess> => ({
+const changing = (
+  ...files: string[]
+): Record<string, Partial<ExecutionResult>> => ({
   [DIFF]: succeeded(files.map((file) => `${file}\n`).join("")),
   [MERGE_BASE]: succeeded("abc1234\n"),
 });
@@ -33,9 +41,9 @@ describe(RunAffectedCommand, () => {
   const originalExitCode = process.exitCode;
   let reportLines: string[];
 
-  /** Runs the command over the real service and a scripted process runner. */
+  /** Runs the command over the real service and the scripted processes fake. */
   const runCommand = async (
-    runner: FakeProcessRunner,
+    fake: ProcessesFake,
     environment: Record<string, string>,
   ): Promise<void> => {
     vi.unstubAllEnvs();
@@ -56,7 +64,7 @@ describe(RunAffectedCommand, () => {
       providers: [
         RunAffectedService,
         { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
+        ...fake.providers,
       ],
     });
 
@@ -109,13 +117,13 @@ describe(RunAffectedCommand, () => {
     ])("fails for %j", async (environment, message) => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner({});
+      const fake = createProcessesFake();
 
-      await runCommand(runner, environment);
+      await runCommand(fake, environment);
 
       expect(process.exitCode).toBe(1);
       expect(reportLines.join("\n")).toContain(message);
-      expect(runner.streamed).toHaveLength(0);
+      expect(fake.commands).toStrictEqual([]);
     });
   });
 
@@ -123,15 +131,15 @@ describe(RunAffectedCommand, () => {
     it("hands Nx the revisions and the extra flags, and lists no change set", async () => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner({});
+      const fake = createProcessesFake();
 
-      await runCommand(runner, {
+      await runCommand(fake, {
         ...base,
         ARGUMENTS: "--configuration=check  --parallel=4",
       });
 
-      expect(streamedLines(runner)).toStrictEqual([
-        `${AFFECTED}test-code --configuration=check --parallel=4`,
+      expect(fake.commands).toStrictEqual([
+        `pnpm ${AFFECTED}test-code --configuration=check --parallel=4`,
       ]);
       expect(process.exitCode).toBe(0);
     });
@@ -139,19 +147,69 @@ describe(RunAffectedCommand, () => {
     it("leaves a changed template alone without INCLUDE_TEMPLATES", async () => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner(changing(TEMPLATE));
+      const fake = createProcessesFake();
 
-      await runCommand(runner, base);
+      scriptLines(fake, changing(TEMPLATE));
+      await runCommand(fake, base);
 
-      expect(streamedLines(runner)).toStrictEqual([`${AFFECTED}test-code`]);
+      expect(fake.commands).toStrictEqual([RUN]);
+    });
+
+    it("streams Nx to the console and captures what git prints", async () => {
+      expect.hasAssertions();
+
+      const fake = createProcessesFake();
+      const execute = vi.spyOn(fake.execution, "execute");
+
+      scriptLines(fake, changing(TEMPLATE));
+      await runCommand(fake, { ...base, INCLUDE_TEMPLATES: "true" });
+
+      expect(execute.mock.calls).toStrictEqual([
+        [["git", "merge-base", "base", "head"]],
+        [
+          [
+            "git",
+            "diff",
+            "--name-only",
+            "--no-renames",
+            "--relative",
+            "abc1234",
+            "head",
+          ],
+        ],
+        [
+          [
+            "pnpm",
+            "exec",
+            "nx",
+            "affected",
+            "--base=base",
+            "--head=head",
+            "--target=test-code",
+          ],
+          { output: "inherit" },
+        ],
+        [
+          [
+            "pnpm",
+            "exec",
+            "nx",
+            "affected",
+            "--files=configuration/ic-suite/conformetry.config.ts",
+            "--target=test-code",
+          ],
+          { output: "inherit" },
+        ],
+      ]);
     });
 
     it("exits with the code Nx ends with", async () => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner({}, 3);
+      const fake = createProcessesFake();
 
-      await runCommand(runner, base);
+      scriptLines(fake, { [RUN]: { status: 3 } });
+      await runCommand(fake, base);
 
       expect(process.exitCode).toBe(3);
     });
@@ -163,13 +221,12 @@ describe(RunAffectedCommand, () => {
     it("runs once more over the conformetry config when a template changed", async () => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner(
-        changing("projects/a/a.ts", TEMPLATE),
-      );
+      const fake = createProcessesFake();
 
-      await runCommand(runner, withTemplates);
+      scriptLines(fake, changing("projects/a/a.ts", TEMPLATE));
+      await runCommand(fake, withTemplates);
 
-      expect(streamedLines(runner)).toStrictEqual([
+      expect(streamedLines(fake)).toStrictEqual([
         `${AFFECTED}test-code`,
         "exec nx affected --files=configuration/ic-suite/conformetry.config.ts --target=test-code",
       ]);
@@ -179,52 +236,57 @@ describe(RunAffectedCommand, () => {
     it("runs once when no template changed", async () => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner(changing("projects/a/a.ts"));
+      const fake = createProcessesFake();
 
-      await runCommand(runner, withTemplates);
+      scriptLines(fake, changing("projects/a/a.ts"));
+      await runCommand(fake, withTemplates);
 
-      expect(streamedLines(runner)).toStrictEqual([`${AFFECTED}test-code`]);
+      expect(streamedLines(fake)).toStrictEqual([`${AFFECTED}test-code`]);
       expect(reportLines).toStrictEqual([]);
     });
 
     it("uses the base itself when there is no merge base", async () => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner({
+      const fake = createProcessesFake();
+
+      scriptLines(fake, {
         "git diff --name-only --no-renames --relative base head":
           succeeded("projects/a/a.ts\n"),
         [MERGE_BASE]: failed("fatal: no merge base"),
       });
 
-      await runCommand(runner, withTemplates);
+      await runCommand(fake, withTemplates);
 
-      expect(streamedLines(runner)).toStrictEqual([`${AFFECTED}test-code`]);
+      expect(streamedLines(fake)).toStrictEqual([`${AFFECTED}test-code`]);
     });
 
     it("skips the second run when the first fails", async () => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner(changing(TEMPLATE), 2);
+      const fake = createProcessesFake();
 
-      await runCommand(runner, withTemplates);
+      scriptLines(fake, { ...changing(TEMPLATE), [RUN]: { status: 2 } });
+      await runCommand(fake, withTemplates);
 
-      expect(streamedLines(runner)).toStrictEqual([`${AFFECTED}test-code`]);
+      expect(streamedLines(fake)).toStrictEqual([`${AFFECTED}test-code`]);
       expect(process.exitCode).toBe(2);
     });
 
     it("fails with git's exit code when the diff cannot be listed", async () => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner({
+      const fake = createProcessesFake();
+
+      scriptLines(fake, {
         [DIFF]: failed("fatal: bad revision", 128),
         [MERGE_BASE]: succeeded("abc1234\n"),
       });
-
-      await runCommand(runner, withTemplates);
+      await runCommand(fake, withTemplates);
 
       expect(process.exitCode).toBe(128);
       expect(reportLines.join("\n")).toContain("fatal: bad revision");
-      expect(runner.streamed).toHaveLength(0);
+      expect(streamedLines(fake)).toStrictEqual([]);
     });
   });
 });

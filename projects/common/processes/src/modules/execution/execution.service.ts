@@ -79,61 +79,6 @@ export class ExecutionService {
       : undefined;
   }
 
-  /** Reports a run that could not be set up, as a result rather than a throw. */
-  private setupFailure(error: unknown): ExecutionResult {
-    return buildResult({
-      failure: describeThrown(error),
-      status: null,
-      stderr: "",
-      stdout: "",
-      timedOut: false,
-    });
-  }
-
-  /** Starts a child with its streams, input, and timeout watched, and settles with what it did. */
-  private async watch(
-    command: Command,
-    options: ExecutionOptions,
-    descriptor: number | undefined,
-  ): Promise<ExecutionResult> {
-    const [executable, ...args] = command;
-    const progress: ExecutionProgress = {
-      cap: options.maxBuffer ?? MAXIMUM_CAPTURED_BYTES,
-      stderr: "",
-      stdout: "",
-      timedOut: false,
-    };
-
-    return new Promise<ExecutionResult>((resolve) => {
-      const child = spawn(executable, args, {
-        cwd: options.cwd,
-        env: resolveEnvironment(options),
-        stdio: resolveStdio(options, descriptor),
-      });
-      const timer =
-        options.timeout === undefined
-          ? undefined
-          : setTimeout(() => {
-              progress.timedOut = true;
-              progress.failure = { code: "ETIMEDOUT", message: "timed out" };
-              child.kill("SIGKILL");
-            }, options.timeout);
-
-      this.collect(child, "stderr", progress);
-      this.collect(child, "stdout", progress);
-      child.stdin?.on("error", () => {});
-      child.stdin?.end(options.input);
-      child.on("error", (error: NodeJS.ErrnoException) => {
-        progress.failure ??= describeFailure(error);
-      });
-      child.on("close", (status, signal) => {
-        clearTimeout(timer);
-        progress.failure ??= describeSignal(signal);
-        resolve(buildResult({ ...progress, status }));
-      });
-    });
-  }
-
   // 🌎 Public Methods
 
   /** Runs a command to completion and returns both output streams and the exit code. Never throws. */
@@ -170,7 +115,13 @@ export class ExecutionService {
         timedOut: error?.code === "ETIMEDOUT",
       });
     } catch (error: unknown) {
-      return this.setupFailure(error);
+      return buildResult({
+        failure: describeThrown(error),
+        status: null,
+        stderr: "",
+        stdout: "",
+        timedOut: false,
+      });
     } finally {
       this.closeOutput(descriptor);
     }
@@ -181,14 +132,56 @@ export class ExecutionService {
     command: Command,
     options: ExecutionOptions = {},
   ): Promise<ExecutionResult> {
+    const [executable, ...args] = command;
+    const progress: ExecutionProgress = {
+      cap: options.maxBuffer ?? MAXIMUM_CAPTURED_BYTES,
+      stderr: "",
+      stdout: "",
+      timedOut: false,
+    };
     let descriptor: number | undefined;
 
     try {
       descriptor = this.openOutput(options);
 
-      return await this.watch(command, options, descriptor);
+      const stdio = resolveStdio(options, descriptor);
+
+      return await new Promise<ExecutionResult>((resolve) => {
+        const child = spawn(executable, args, {
+          cwd: options.cwd,
+          env: resolveEnvironment(options),
+          stdio,
+        });
+        const timer =
+          options.timeout === undefined
+            ? undefined
+            : setTimeout(() => {
+                progress.timedOut = true;
+                progress.failure = { code: "ETIMEDOUT", message: "timed out" };
+                child.kill("SIGKILL");
+              }, options.timeout);
+
+        this.collect(child, "stderr", progress);
+        this.collect(child, "stdout", progress);
+        child.stdin?.on("error", () => {});
+        child.stdin?.end(options.input);
+        child.on("error", (error: NodeJS.ErrnoException) => {
+          progress.failure ??= describeFailure(error);
+        });
+        child.on("close", (status, signal) => {
+          clearTimeout(timer);
+          progress.failure ??= describeSignal(signal);
+          resolve(buildResult({ ...progress, status }));
+        });
+      });
     } catch (error: unknown) {
-      return this.setupFailure(error);
+      return buildResult({
+        failure: describeThrown(error),
+        status: null,
+        stderr: "",
+        stdout: "",
+        timedOut: false,
+      });
     } finally {
       this.closeOutput(descriptor);
     }
