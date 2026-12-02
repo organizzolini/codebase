@@ -1,9 +1,19 @@
 # uv workspace root and shared Python tool configuration.
 #
-# No `[project]` table, on purpose: a virtual root makes `uv sync` install every member
-# into the shared `.venv`. Members are listed explicitly, since a glob would match
-# TypeScript projects, which have no `pyproject.toml`. No project is a member today (the
-# affirmancy application, the last one, moved to TypeScript); add a new Python project here.
+# The root is a package-less project so the lock keeps its `requires-python` pin: with no
+# members, a virtual root would record only `>=` the interpreter that happened to lock it,
+# and a runner on an older Python would refuse the lock. No project is a member today (the
+# affirmancy application, the last one, moved to TypeScript). Members are listed explicitly,
+# since a glob would match TypeScript projects, which have no `pyproject.toml`; add a new
+# Python project here.
+
+[project]
+name = "python-tooling"
+version = "0.0.0"
+requires-python = "==3.15.*"
+
+[tool.uv]
+package = false
 
 [tool.uv.workspace]
 members = []
