@@ -81,7 +81,9 @@ catalog:
   "@graphql-typed-document-node/core": ^3.2.0
   "@nestjs/apollo": ^14.0.2
   "@nestjs/common": ^11.1.21 || ^12.0.1
-  "@nestjs/config": ^12.0.0
+  # Held at 12.0.1: 12.1 registers a global `ConfigLoadedModule` that appears
+  # in every NestJS module graph codependix draws.
+  "@nestjs/config": 12.0.1
   "@nestjs/core": ^11.1.21 || ^12.0.1
   "@nestjs/graphql": ^14.0.0
   "@nestjs/platform-express": ^12.0.1
@@ -164,7 +166,9 @@ catalog:
   json5: ^2.2.3
   jscpd: ^5.0.12
   jsonc-parser: ^3.3.1
-  knip: ^6.14.2
+  # Held at 6.38.0: 6.48 reports `@swc-node/register` and `@swc/core` unused in
+  # the CLI projects that only run them through `node --import` in a target.
+  knip: 6.38.0
   license-checker: ^25.0.1
   lightship: ^9.0.4
   lint-staged: ^17.0.5
