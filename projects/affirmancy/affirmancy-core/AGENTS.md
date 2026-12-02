@@ -177,8 +177,7 @@ search_sources -> generate_semantic_document
   asks for one `semantic` run document, so this is the first, the direct one,
   and the Task 16 note ("swap `generate_document` for
   `semanticGenerateDocumentFromSources`"). The analysis variant
-  (`semanticAnalyzeSources`, `semanticGenerateDocument`) is not wired; the
-  prompts for it stay in `PromptService` for a later change.
+  was not ported: nothing calls it, so it would be dead code.
 - Tier: the Python pipeline has one model at temperature 0.24, the same as the
   reference document, so the call is `generative`. The stage is
   `generate_semantic_document` (the Python pipeline's node name, already in the stage

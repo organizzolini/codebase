@@ -151,22 +151,6 @@ export class PromptService {
     );
   }
 
-  /** Analyzes search results into a brief of semantic facets. */
-  semanticAnalyzeSources(input: PromptSourcesInput): PromptMessage[] {
-    return this.messages(PROMPT_TEMPLATES.semanticAnalyzeSources, {
-      ...this.subjectValues(input.subject),
-      sources: input.sources,
-    });
-  }
-
-  /** Writes the semantic document from a research brief. */
-  semanticGenerateDocument(input: PromptSourceAnalysisInput): PromptMessage[] {
-    return this.messages(PROMPT_TEMPLATES.semanticGenerateDocument, {
-      ...this.subjectValues(input.subject),
-      sourceAnalysis: input.sourceAnalysis,
-    });
-  }
-
   /** Writes the semantic document straight from search results. */
   semanticGenerateDocumentFromSources(
     input: PromptSourcesInput,

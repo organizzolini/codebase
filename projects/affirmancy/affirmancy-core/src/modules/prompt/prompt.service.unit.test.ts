@@ -66,17 +66,6 @@ describe(PromptService, () => {
     ).toStrictEqual(EXPECTED_MESSAGES.affirmationsAnalyzeSources);
   });
 
-  it("renders the semantic source analysis prompt", async () => {
-    const service = await buildService();
-
-    expect(
-      service.semanticAnalyzeSources({
-        sources: "SOURCES TEXT",
-        subject: SUBJECT,
-      }),
-    ).toStrictEqual(EXPECTED_MESSAGES.semanticAnalyzeSources);
-  });
-
   it("renders the affirmations document prompt over a research brief", async () => {
     const service = await buildService();
 
@@ -86,17 +75,6 @@ describe(PromptService, () => {
         subject: SUBJECT,
       }),
     ).toStrictEqual(EXPECTED_MESSAGES.affirmationsGenerateDocument);
-  });
-
-  it("renders the semantic document prompt over a research brief", async () => {
-    const service = await buildService();
-
-    expect(
-      service.semanticGenerateDocument({
-        sourceAnalysis: "ANALYSIS TEXT",
-        subject: SUBJECT,
-      }),
-    ).toStrictEqual(EXPECTED_MESSAGES.semanticGenerateDocument);
   });
 
   it("renders the document analysis prompt", async () => {
