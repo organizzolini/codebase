@@ -150,6 +150,13 @@
   // was suppressing is simply used. `configuration/typescript/knip.config.ts` carries the
   // same reasons, split across the workspaces knip scopes each run to.
   "ignoreDependencies": [
+    // Command-line tools the Nx targets in `configuration/project.json` run by
+    // name, so no file imports them. Fallow reports them unused because it
+    // skips the hidden `.agents` directory and counts its import graph incomplete.
+    "fallow",
+    "jscpd",
+    "markdownlint-cli2",
+    "syncpack",
     // Registered by name in nx.json's `plugins` array and loaded by Nx, so no
     // static import proves it is used. It has to be a root dependency for Nx
     // to resolve that name at all. `@conformetry/nx` needs no entry here only
@@ -330,6 +337,16 @@
   // is exactly where several of this repository's modules do their importing,
   // so the files it reaches then read as unreachable themselves.
   "overrides": [
+    {
+      // The root `configuration` project and the `common` packages are what
+      // every other project imports, and their own configs and tests import
+      // back, so workspace package cycles through them are by design.
+      // dependency-cruiser and codependix gate real cycles.
+      "files": ["configuration/**", "projects/common/**"],
+      "rules": {
+        "package-cycle": "off",
+      },
+    },
     {
       "files": [
         "**/src/**/*.constants.ts",
