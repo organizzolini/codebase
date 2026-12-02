@@ -13,11 +13,7 @@ export const INFERENCE_TIER_TEMPERATURES = {
 /** Attempts per call, counting the first. */
 export const INFERENCE_MAXIMUM_ATTEMPTS = 6;
 
-/**
- * How long one request may take before it is aborted with a `TimeoutError`,
- * which counts as transient and is retried. A reasoning model can think for a
- * while, so the limit is generous; its only job is to end a stalled connection.
- */
+/** Milliseconds a request may take before a retried `TimeoutError`. */
 export const INFERENCE_TIMEOUT_MILLISECONDS = 120_000;
 
 /** Backoff floor in milliseconds: the wait after the first failure. */

@@ -22,9 +22,8 @@ export function addUsage(first: TokenUsage, second: TokenUsage): TokenUsage {
 }
 
 /**
- * Whether trying again can help: rate limits, server errors, network or
- * timeout failures, and a response that missed the schema. A rejected key,
- * exhausted credit, or a bad request fails at once.
+ * Whether a retry can help: rate limits, server, network, timeout and schema
+ * failures.
  */
 export function isTransientFailure(error: unknown): boolean {
   if (error instanceof InferenceMissError) {
