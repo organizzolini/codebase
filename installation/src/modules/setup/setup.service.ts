@@ -3,11 +3,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService } from "@codebase/processes";
 
 import { DependenciesService } from "../dependencies/dependencies.service";
 import { EnvironmentFilesService } from "../environment-files/environment-files.service";
 import { LocalServicesService } from "../local-services/local-services.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
 import { SoftwareService } from "../software/software.service";
@@ -34,7 +34,7 @@ export class SetupService {
     private readonly localServicesService: LocalServicesService,
     private readonly kubeconfigService: KubeconfigService,
     private readonly remoteCacheService: RemoteCacheService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly locator: CommandLocatorService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -100,7 +100,7 @@ export class SetupService {
    * @throws Error - When this is neither macOS nor Linux.
    */
   public async setUp(): Promise<void> {
-    const platform = this.processRunner.platform();
+    const platform = this.locator.platform();
 
     if (platform === "darwin") {
       await this.setUpMac();

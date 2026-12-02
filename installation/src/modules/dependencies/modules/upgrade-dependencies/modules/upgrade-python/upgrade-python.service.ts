@@ -2,7 +2,12 @@ import fs from "node:fs";
 
 import { Injectable } from "@nestjs/common";
 
-import { ProcessRunnerService } from "../../../../../process-runner/process-runner.service";
+import {
+  ExecutionService,
+  ProcessSupervisorService,
+} from "@codebase/processes";
+
+import { stderrOf } from "../../upgrade-dependencies.utilities";
 
 import {
   APPLICATION_PYPROJECT,
@@ -30,7 +35,10 @@ import {
 export class UpgradePythonService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly processRunner: ProcessRunnerService) {}
+  constructor(
+    private readonly execution: ExecutionService,
+    private readonly supervisor: ProcessSupervisorService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -43,9 +51,9 @@ export class UpgradePythonService {
 
   /** The `major.minor` of the newest stable Python, once uv has installed it. */
   private newest(): string {
-    const [executable, ...args] = INSTALL_COMMAND;
-    const install = this.processRunner.capture(executable, args);
-    const probe = this.processRunner.capture("uv", [
+    const install = this.execution.execute(INSTALL_COMMAND);
+    const probe = this.execution.execute([
+      "uv",
       "run",
       "--no-project",
       "--python",
@@ -58,7 +66,7 @@ export class UpgradePythonService {
 
     if (install.status !== 0 || !VERSION_PATTERN.test(version)) {
       throw new Error(
-        `uv did not report a Python version: ${install.stderr}${probe.stderr}${version}`.trim(),
+        `uv did not report a Python version: ${stderrOf(install)}${stderrOf(probe)}${version}`.trim(),
       );
     }
 
@@ -91,11 +99,11 @@ export class UpgradePythonService {
 
     fs.writeFileSync(TOOLS_PYPROJECT, withToolVersions(tools, latest));
 
-    const locked = this.processRunner.captureSequence(LOCK_COMMANDS);
+    const locked = this.supervisor.sequence(LOCK_COMMANDS);
 
     if (locked.status !== 0) {
       throw new Error(
-        `Python ${latest} does not lock and sync: ${locked.stderr}`,
+        `Python ${latest} does not lock and sync: ${stderrOf(locked)}`,
       );
     }
 

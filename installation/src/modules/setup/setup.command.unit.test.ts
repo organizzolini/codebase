@@ -7,13 +7,12 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
 import { DependenciesService } from "../dependencies/dependencies.service";
 import { EnvironmentFilesService } from "../environment-files/environment-files.service";
 import { LocalServicesService } from "../local-services/local-services.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseArchivesService } from "../release-archives/release-archives.service";
 import { ReporterService } from "../reporter/reporter.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
@@ -33,7 +32,7 @@ import { RemoteCacheService } from "./modules/remote-cache/remote-cache.service"
 import { SetupCommand } from "./setup.command";
 import { SetupService } from "./setup.service";
 
-import type { FakeMachine } from "../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../testing/temporary-workspace";
 
 describe(SetupCommand, () => {
@@ -44,7 +43,7 @@ describe(SetupCommand, () => {
   const createCommand = async (
     machine: FakeMachine = {},
   ): Promise<{ command: SetupCommand; commands: string[] }> => {
-    const { commands, runner } = createFakeProcessRunner(machine);
+    const { commands, providers } = createFakeMachine(machine);
     const { module } = await buildTestingModule(DependenciesService, {
       providers: [
         EnvironmentFilesService,
@@ -66,7 +65,7 @@ describe(SetupCommand, () => {
         SoftwareService,
         SshSigningService,
         ReporterService,
-        { provide: ProcessRunnerService, useValue: runner },
+        ...providers,
       ],
     });
 
@@ -181,7 +180,7 @@ describe(SetupCommand, () => {
       responses: { "pnpm install": { status: 1 } },
     });
 
-    await expect(subject.run()).rejects.toThrow("`pnpm install` failed");
+    await expect(subject.run()).rejects.toThrow("❌ pnpm install exited 1");
 
     expect(report).not.toContain(
       "🎉 Setup complete! All tools and shell configuration are ready.",

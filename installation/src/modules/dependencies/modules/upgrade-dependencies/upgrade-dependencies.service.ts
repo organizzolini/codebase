@@ -5,7 +5,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
+import {
+  ExecutionService,
+  ProcessSupervisorService,
+} from "@codebase/processes";
+
 import { UpdateReuiSkillService } from "../installed-skills/modules/update-reui-skill/update-reui-skill.service";
 
 import { UpgradeNodeService } from "./modules/upgrade-node/upgrade-node.service";
@@ -23,13 +27,10 @@ import {
 } from "./upgrade-dependencies.constants";
 import {
   renderPullRequestBody,
+  stderrOf,
   warningsOf,
 } from "./upgrade-dependencies.utilities";
 
-import type {
-  CapturedProcess,
-  Command,
-} from "../../../process-runner/process-runner.types";
 import type {
   Environment,
   StepReport,
@@ -39,6 +40,7 @@ import type {
   UpgradeTaskRunner,
   UpgradeWork,
 } from "./upgrade-dependencies.types";
+import type { Command, ExecutionResult } from "@codebase/processes";
 
 /**
  * Runs the weekly dependency upgrades step by step, so none leaves a
@@ -54,7 +56,8 @@ export class UpgradeDependenciesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly supervisor: ProcessSupervisorService,
     upgradeNode: UpgradeNodeService,
     upgradePnpm: UpgradePnpmService,
     upgradePython: UpgradePythonService,
@@ -84,8 +87,8 @@ export class UpgradeDependenciesService {
   // 🔏 Private Methods
 
   /** Runs one git command in the working directory. */
-  private git(args: readonly string[]): CapturedProcess {
-    return this.processRunner.capture("git", args);
+  private git(args: readonly string[]): ExecutionResult {
+    return this.execution.execute(["git", ...args]);
   }
 
   /** Records the working tree, untracked files included, as a git tree. */
@@ -95,7 +98,7 @@ export class UpgradeDependenciesService {
 
     if (added.status !== 0 || written.status !== 0) {
       throw new Error(
-        `Could not record the working tree: ${added.stderr}${written.stderr}`.trim(),
+        `Could not record the working tree: ${stderrOf(added)}${stderrOf(written)}`.trim(),
       );
     }
 
@@ -103,8 +106,11 @@ export class UpgradeDependenciesService {
   }
 
   /** The end of what a failed step printed, which names why it failed. */
-  private tail(result: CapturedProcess): string {
-    const text = result.stderr.trim() === "" ? result.stdout : result.stderr;
+  private tail(
+    result: Pick<ExecutionResult, "failure" | "stderr" | "stdout">,
+  ): string {
+    const stderr = stderrOf(result);
+    const text = stderr.trim() === "" ? result.stdout : stderr;
 
     return text
       .trim()
@@ -126,10 +132,10 @@ export class UpgradeDependenciesService {
       ["read-tree", "--reset", "-u", tree],
       ["clean", "-fdq"],
     ]) {
-      const result = this.processRunner.capture("git", args);
+      const result = this.git(args);
 
       if (result.status !== 0) {
-        return `git ${args.join(" ")} exited ${String(result.status)}: ${result.stderr.trim()}`;
+        return `git ${args.join(" ")} exited ${String(result.status)}: ${stderrOf(result).trim()}`;
       }
     }
 
@@ -137,7 +143,7 @@ export class UpgradeDependenciesService {
       return undefined;
     }
 
-    const recovery = this.processRunner.captureSequence(recover);
+    const recovery = this.supervisor.sequence(recover);
 
     return recovery.status === 0
       ? undefined
@@ -147,7 +153,13 @@ export class UpgradeDependenciesService {
   /** Carries a step out: its commands in order, or its task, which throws on failure. */
   private async work(step: UpgradeStep): Promise<UpgradeWork> {
     if (!("task" in step)) {
-      return this.processRunner.captureSequence(step.commands);
+      const sequence = this.supervisor.sequence(step.commands);
+
+      return {
+        status: sequence.status,
+        stderr: stderrOf(sequence),
+        stdout: sequence.stdout,
+      };
     }
 
     try {

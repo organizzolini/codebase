@@ -4,18 +4,18 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../../../testing/environment";
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { ReporterService } from "../../../reporter/reporter.service";
 
 import { RemoteCacheService } from "./remote-cache.service";
 
-import type { FakeMachine } from "../../../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../../../testing/temporary-workspace";
 
 const KEY_LINE =
@@ -28,7 +28,7 @@ const KEY_RESPONSE = JSON.stringify([
 describe(RemoteCacheService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RemoteCacheService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [CommandLocatorService, ExecutionService, ReporterService],
     });
 
     expect(instance).toBeInstanceOf(RemoteCacheService);
@@ -43,12 +43,9 @@ describe(RemoteCacheService, () => {
     const build = async (
       machine: FakeMachine,
     ): Promise<{ commands: string[]; subject: RemoteCacheService }> => {
-      const { commands, runner } = createFakeProcessRunner(machine);
+      const { commands, providers } = createFakeMachine(machine);
       const { module } = await buildTestingModule(RemoteCacheService, {
-        providers: [
-          { provide: ProcessRunnerService, useValue: runner },
-          ReporterService,
-        ],
+        providers: [...providers, ReporterService],
       });
 
       return {
@@ -141,7 +138,7 @@ describe(RemoteCacheService, () => {
     it("skips when linode-cli cannot create the key", async () => {
       const { subject } = await build({
         installed: ["linode-cli"],
-        responses: { [KEY_LINE]: { output: "Not authorized", status: 1 } },
+        responses: { [KEY_LINE]: { status: 1, stderr: "Not authorized" } },
       });
 
       subject.setUpRemoteCache();

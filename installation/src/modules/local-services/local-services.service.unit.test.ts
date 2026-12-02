@@ -3,21 +3,25 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  CommandLocatorService,
+  ExecutionService,
+  ProcessSupervisorService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 
 import { LocalServicesService } from "./local-services.service";
 
 import type {
   FakeMachine,
-  FakeProcessRunner,
-} from "../../../testing/fake-process-runner";
+  FakeMachineRecord,
+} from "../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../testing/temporary-workspace";
 
 const DOCKER_INFO = "docker info";
@@ -30,13 +34,10 @@ describe(LocalServicesService, () => {
   /** Builds the service over a fake machine. */
   const createService = async (
     machine: FakeMachine = {},
-  ): Promise<{ fake: FakeProcessRunner; subject: LocalServicesService }> => {
-    const fake = createFakeProcessRunner(machine);
+  ): Promise<{ fake: FakeMachineRecord; subject: LocalServicesService }> => {
+    const fake = createFakeMachine(machine);
     const { module } = await buildTestingModule(LocalServicesService, {
-      providers: [
-        ReporterService,
-        { provide: ProcessRunnerService, useValue: fake.runner },
-      ],
+      providers: [ReporterService, ...fake.providers],
     });
 
     return { fake, subject: await module.resolve(LocalServicesService) };
@@ -57,7 +58,12 @@ describe(LocalServicesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LocalServicesService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [
+        CommandLocatorService,
+        ExecutionService,
+        ProcessSupervisorService,
+        ReporterService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(LocalServicesService);

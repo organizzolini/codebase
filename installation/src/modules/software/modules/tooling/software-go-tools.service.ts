@@ -5,8 +5,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { ReporterService } from "../../../reporter/reporter.service";
 
 import type { GoTool } from "../../software.types";
@@ -22,7 +22,8 @@ export class SoftwareGoToolsService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly locator: CommandLocatorService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -44,7 +45,7 @@ export class SoftwareGoToolsService {
     const directory = path.join(os.homedir(), ".local", "bin");
 
     if (
-      this.processRunner.locate(tool.name) !== undefined ||
+      this.locator.locate(tool.name) !== undefined ||
       fs.existsSync(path.join(directory, tool.name))
     ) {
       this.reporter.print(`👍 ${tool.name} is already installed`);
@@ -55,11 +56,15 @@ export class SoftwareGoToolsService {
     this.reporter.print(
       `📦 ${tool.name} not found. Building ${tool.version}...`,
     );
-    this.processRunner.runOrThrow("mkdir", ["-p", directory]);
-    this.processRunner.runOrThrow(
-      "go",
-      ["install", `${tool.module}@v${tool.version}`],
-      { environment: { GOBIN: directory, GOTOOLCHAIN: "auto" } },
+    this.execution.executeOrThrow(["mkdir", "-p", directory], {
+      output: "inherit",
+    });
+    this.execution.executeOrThrow(
+      ["go", "install", `${tool.module}@v${tool.version}`],
+      {
+        env: { GOBIN: directory, GOTOOLCHAIN: "auto" },
+        output: "inherit",
+      },
     );
     this.reporter.print(`✅ ${tool.name} ${tool.version} installed`);
   }

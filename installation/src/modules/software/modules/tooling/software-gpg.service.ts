@@ -5,8 +5,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { ReporterService } from "../../../reporter/reporter.service";
 import { NO_KEY_INSTRUCTIONS } from "../../software.constants";
 
@@ -22,7 +22,8 @@ export class SoftwareGpgService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly locator: CommandLocatorService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -41,8 +42,8 @@ export class SoftwareGpgService {
 
     const directory = path.join(os.homedir(), ".gnupg");
     const configuration = path.join(directory, "gpg-agent.conf");
-    const prefix = this.processRunner
-      .runOrThrow("brew", ["--prefix"], { capture: true })
+    const prefix = this.execution
+      .executeOrThrow(["brew", "--prefix"])
       .stdout.trim();
 
     fs.mkdirSync(directory, { recursive: true });
@@ -69,11 +70,12 @@ export class SoftwareGpgService {
     this.reporter.print("👍 GPG signing key found");
     this.reporter.print(`   Key ID: ${keyId}`);
 
-    const configured = this.processRunner.run(
+    const configured = this.execution.execute([
       "git",
-      ["config", "--global", "user.signingkey"],
-      { capture: true },
-    );
+      "config",
+      "--global",
+      "user.signingkey",
+    ]);
 
     if (configured.status === 0) {
       this.reporter.print("👍 git signing already configured globally");
@@ -81,34 +83,28 @@ export class SoftwareGpgService {
       return;
     }
 
-    this.processRunner.runOrThrow("git", [
-      "config",
-      "--global",
-      "user.signingkey",
-      keyId,
-    ]);
-    this.processRunner.runOrThrow("git", [
-      "config",
-      "--global",
-      "commit.gpgsign",
-      "true",
-    ]);
-    this.processRunner.runOrThrow("git", [
-      "config",
-      "--global",
-      "gpg.program",
-      "gpg",
-    ]);
+    this.execution.executeOrThrow(
+      ["git", "config", "--global", "user.signingkey", keyId],
+      { output: "inherit" },
+    );
+    this.execution.executeOrThrow(
+      ["git", "config", "--global", "commit.gpgsign", "true"],
+      { output: "inherit" },
+    );
+    this.execution.executeOrThrow(
+      ["git", "config", "--global", "gpg.program", "gpg"],
+      { output: "inherit" },
+    );
     this.reporter.print(`✅ git global signing configured with key ${keyId}`);
   }
 
   /** Finds the id of the first secret key, such as `ABCDEF1234567890`. */
   private findSigningKeyId(): string | undefined {
-    const listing = this.processRunner.run(
+    const listing = this.execution.execute([
       "gpg",
-      ["--list-secret-keys", "--keyid-format=long"],
-      { capture: true },
-    );
+      "--list-secret-keys",
+      "--keyid-format=long",
+    ]);
     const line = listing.stdout
       .split("\n")
       .find((entry) => entry.startsWith("sec"));
@@ -123,21 +119,18 @@ export class SoftwareGpgService {
   private installGpg(): void {
     this.reporter.print("🔍 Checking for GPG installation...");
 
-    if (this.processRunner.locate("gpg") === undefined) {
+    if (this.locator.locate("gpg") === undefined) {
       this.reporter.print("📦 GPG not found. Installing via Homebrew...");
-      this.processRunner.runOrThrow("brew", [
-        "install",
-        "gnupg",
-        "pinentry-mac",
-      ]);
+      this.execution.executeOrThrow(
+        ["brew", "install", "gnupg", "pinentry-mac"],
+        { output: "inherit" },
+      );
       this.reporter.print("✅ gnupg and pinentry-mac installed");
 
       return;
     }
 
-    const version = this.processRunner.run("gpg", ["--version"], {
-      capture: true,
-    });
+    const version = this.execution.execute(["gpg", "--version"]);
 
     this.reporter.print(
       `👍 GPG is already installed: ${version.stdout.split("\n", 1).join("")}`,

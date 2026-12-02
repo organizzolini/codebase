@@ -3,15 +3,15 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { ReporterService } from "../reporter/reporter.service";
 
 import { ReleaseArchivesService } from "./release-archives.service";
 
-import type { FakeMachine } from "../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../testing/fake-machine";
 import type { ReleaseArchiveTool } from "./release-archives.types";
 
 const TEMPORARY = "/tmp/archive-fixture";
@@ -56,7 +56,7 @@ async function build(
   options: Map<string, { cwd?: string }>;
   service: ReleaseArchivesService;
 }> {
-  const { commands, options, runner } = createFakeProcessRunner({
+  const { commands, options, providers } = createFakeMachine({
     platform: "linux",
     ...machine,
     responses: {
@@ -75,7 +75,7 @@ async function build(
   });
   const { module } = await buildTestingModule(ReleaseArchivesService, {
     mocks: [ReporterService],
-    providers: [{ provide: ProcessRunnerService, useValue: runner }],
+    providers: [...providers],
   });
 
   return {
@@ -92,7 +92,7 @@ describe(ReleaseArchivesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ReleaseArchivesService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [CommandLocatorService, ExecutionService, ReporterService],
     });
 
     expect(instance).toBeInstanceOf(ReleaseArchivesService);

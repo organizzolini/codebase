@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
 import { SoftwareLinuxService } from "./modules/platform/software-linux.service";
@@ -33,7 +33,7 @@ export class SoftwareService {
     private readonly softwareDatabaseService: SoftwareDatabaseService,
     private readonly softwareLinuxService: SoftwareLinuxService,
     private readonly sshSigningService: SshSigningService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly locator: CommandLocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareService.name);
@@ -59,7 +59,7 @@ export class SoftwareService {
 
   /** Installs what this operating system gets, then makes SSH signatures verifiable. */
   public async installSoftware(): Promise<void> {
-    if (this.processRunner.platform() === "darwin") {
+    if (this.locator.platform() === "darwin") {
       await this.installWithHomebrew();
     } else {
       this.softwareLinuxService.installLinuxTools();

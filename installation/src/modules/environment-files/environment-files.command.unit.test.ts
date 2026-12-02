@@ -7,10 +7,9 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 
 import { EnvironmentFilesCommand } from "./environment-files.command";
@@ -29,15 +28,11 @@ describe(EnvironmentFilesCommand, () => {
   const createCommand = async (
     listedFiles: string[],
   ): Promise<EnvironmentFilesCommand> => {
-    const { runner } = createFakeProcessRunner({
+    const { providers } = createFakeMachine({
       responses: { [LISTING_LINE]: { stdout: `${listedFiles.join("\n")}\n` } },
     });
     const { module } = await buildTestingModule(EnvironmentFilesCommand, {
-      providers: [
-        EnvironmentFilesService,
-        ReporterService,
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+      providers: [EnvironmentFilesService, ReporterService, ...providers],
     });
 
     return module.resolve(EnvironmentFilesCommand);

@@ -5,8 +5,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 
 import {
@@ -32,7 +32,8 @@ export class ShellConfigurationService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly locator: CommandLocatorService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -62,7 +63,7 @@ export class ShellConfigurationService {
 
     const shell = path.basename(file) === ZSH_RC_NAME ? "zsh" : "bash";
     const lines = COMPLETION_COMMANDS.filter(
-      ({ command }) => this.processRunner.locate(command) !== undefined,
+      ({ command }) => this.locator.locate(command) !== undefined,
     ).map(({ line }) => line(shell));
 
     fs.appendFileSync(
@@ -73,7 +74,7 @@ export class ShellConfigurationService {
 
   /** Wires Terraform's completion, which it installs for itself. */
   private appendTerraformCompletion(file: string): void {
-    const terraform = this.processRunner.locate("terraform");
+    const terraform = this.locator.locate("terraform");
 
     if (terraform === undefined) {
       return;
@@ -116,8 +117,8 @@ export class ShellConfigurationService {
 
   /** Where Homebrew put nvm, which its startup script is sourced from. */
   private findNvmPrefix(): string {
-    return this.processRunner
-      .runOrThrow("brew", ["--prefix", "nvm"], { capture: true })
+    return this.execution
+      .executeOrThrow(["brew", "--prefix", "nvm"])
       .stdout.trim();
   }
 

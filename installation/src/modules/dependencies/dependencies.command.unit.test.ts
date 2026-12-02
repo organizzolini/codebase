@@ -7,18 +7,17 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 
 import { DependenciesCommand } from "./dependencies.command";
 import { DependenciesService } from "./dependencies.service";
 
-import type { FakeMachine } from "../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../testing/temporary-workspace";
-import type { ProcessOptions } from "../process-runner/process-runner.types";
+import type { ExecutionOptions } from "@codebase/processes";
 
 const INSTALL_STEPS = [
   "pnpm install",
@@ -42,15 +41,11 @@ describe(DependenciesCommand, () => {
   ): Promise<{
     command: DependenciesCommand;
     commands: string[];
-    options: Map<string, ProcessOptions>;
+    options: Map<string, ExecutionOptions>;
   }> => {
-    const { commands, options, runner } = createFakeProcessRunner(machine);
+    const { commands, options, providers } = createFakeMachine(machine);
     const { module } = await buildTestingModule(DependenciesCommand, {
-      providers: [
-        DependenciesService,
-        ReporterService,
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+      providers: [DependenciesService, ReporterService, ...providers],
     });
 
     return {
@@ -213,8 +208,7 @@ describe(DependenciesCommand, () => {
       path.join(workspace.root, "infrastructure/terraform"),
     );
     expect(
-      options.get("terraform import linode_lke_cluster.cluster 99")
-        ?.environment,
+      options.get("terraform import linode_lke_cluster.cluster 99")?.env,
     ).toStrictEqual(
       expect.objectContaining({ TF_VAR_linode_token: "single-quoted" }),
     );
@@ -256,7 +250,7 @@ describe(DependenciesCommand, () => {
       responses: { "nx reset": { status: 1 } },
     });
 
-    await expect(subject.run()).rejects.toThrow("`nx reset` failed");
+    await expect(subject.run()).rejects.toThrow("❌ nx reset exited 1");
 
     expect(commands).toStrictEqual(["pnpm install", "nx reset"]);
   });

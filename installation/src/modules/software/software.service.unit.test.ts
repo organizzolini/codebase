@@ -1,10 +1,10 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
+import { CommandLocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
 import { SoftwareLinuxService } from "./modules/platform/software-linux.service";
@@ -51,10 +51,7 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
       { provide: SoftwareDatabaseService, useValue: database },
       { provide: SoftwareLinuxService, useValue: linux },
       { provide: SshSigningService, useValue: sshSigning },
-      {
-        provide: ProcessRunnerService,
-        useValue: createFakeProcessRunner({ platform }).runner,
-      },
+      ...createFakeMachine({ platform }).providers,
     ],
   });
 
@@ -83,7 +80,7 @@ describe(SoftwareService, () => {
         SoftwareDatabaseService,
         SoftwareLinuxService,
         SshSigningService,
-        ProcessRunnerService,
+        CommandLocatorService,
       ],
     });
 

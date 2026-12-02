@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
-import { ProcessRunnerService } from "../../../../../process-runner/process-runner.service";
+import { ExecutionService } from "@codebase/processes";
+
+import { stderrOf } from "../../upgrade-dependencies.utilities";
 import { PackageManifestService } from "../package-manifest/package-manifest.service";
 
 import { VERSION_PATTERN } from "./upgrade-pnpm.constants";
@@ -17,7 +19,7 @@ export class UpgradePnpmService {
 
   constructor(
     private readonly packageManifest: PackageManifestService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
   ) {}
 
   // 🔐 Private Fields
@@ -33,25 +35,21 @@ export class UpgradePnpmService {
    * @throws When the newest release is not found, or pnpm cannot switch.
    */
   public upgrade(): string {
-    const view = this.processRunner.capture("pnpm", [
-      "view",
-      "pnpm",
-      "version",
-    ]);
+    const view = this.execution.execute(["pnpm", "view", "pnpm", "version"]);
     const version = view.stdout.trim();
 
     if (view.status !== 0 || !VERSION_PATTERN.test(version)) {
       throw new Error(
-        `pnpm view did not print a version: ${view.stderr || version}`.trim(),
+        `pnpm view did not print a version: ${stderrOf(view) || version}`.trim(),
       );
     }
 
     this.packageManifest.replace("packageManager", `pnpm@${version}`);
 
-    const check = this.processRunner.capture("pnpm", ["--version"]);
+    const check = this.execution.execute(["pnpm", "--version"]);
 
     if (check.status !== 0) {
-      throw new Error(`pnpm will not switch to ${version}: ${check.stderr}`);
+      throw new Error(`pnpm will not switch to ${version}: ${stderrOf(check)}`);
     }
 
     return `pnpm ${version}`;

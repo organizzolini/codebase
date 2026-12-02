@@ -5,8 +5,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { ReporterService } from "../../../reporter/reporter.service";
 
 import {
@@ -36,7 +36,8 @@ export class RemoteCacheService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly locator: CommandLocatorService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -51,26 +52,23 @@ export class RemoteCacheService {
 
   /** Asks `linode-cli` for a key that can only read the bucket; says why when it cannot. */
   private createKey(): undefined | { access_key: string; secret_key: string } {
-    const result = this.processRunner.run(
+    const result = this.execution.execute([
       LINODE_CLI,
-      [
-        "object-storage",
-        "keys-create",
-        "--label",
-        this.keyLabel(),
-        "--bucket_access.bucket_name",
-        REMOTE_CACHE_BUCKET,
-        "--bucket_access.region",
-        REMOTE_CACHE_BUCKET_REGION,
-        "--bucket_access.permissions",
-        "read_only",
-        "--json",
-      ],
-      { capture: true },
-    );
+      "object-storage",
+      "keys-create",
+      "--label",
+      this.keyLabel(),
+      "--bucket_access.bucket_name",
+      REMOTE_CACHE_BUCKET,
+      "--bucket_access.region",
+      REMOTE_CACHE_BUCKET_REGION,
+      "--bucket_access.permissions",
+      "read_only",
+      "--json",
+    ]);
 
     if (result.status !== 0) {
-      this.reporter.print(keyFailedMessage(result.output));
+      this.reporter.print(keyFailedMessage(`${result.stdout}${result.stderr}`));
 
       return undefined;
     }
@@ -148,7 +146,7 @@ export class RemoteCacheService {
       return;
     }
 
-    if (this.processRunner.locate(LINODE_CLI) === undefined) {
+    if (this.locator.locate(LINODE_CLI) === undefined) {
       this.reporter.print(LINODE_CLI_MISSING_MESSAGE);
 
       return;

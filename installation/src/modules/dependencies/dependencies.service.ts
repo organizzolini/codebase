@@ -5,8 +5,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 
 import {
@@ -38,7 +38,7 @@ export class DependenciesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -54,12 +54,12 @@ export class DependenciesService {
   /** Imports the cluster into Terraform's state when it does not track it yet. */
   private importCluster(
     clusterId: string,
-    options: { cwd: string; environment: NodeJS.ProcessEnv },
+    options: { cwd: string; env: NodeJS.ProcessEnv },
   ): void {
-    const tracked = this.processRunner.run("terraform", ["state", "list"], {
-      ...options,
-      capture: true,
-    });
+    const tracked = this.execution.execute(
+      ["terraform", "state", "list"],
+      options,
+    );
 
     if (tracked.stdout.includes(CLUSTER_RESOURCE_ADDRESS)) {
       return;
@@ -68,10 +68,9 @@ export class DependenciesService {
     // The cluster id comes from the `.env` file, so it is passed to Terraform
     // and never printed.
     this.reporter.print("📥 Importing the cluster into Terraform state...");
-    this.processRunner.runOrThrow(
-      "terraform",
-      ["import", CLUSTER_RESOURCE_ADDRESS, clusterId],
-      options,
+    this.execution.executeOrThrow(
+      ["terraform", "import", CLUSTER_RESOURCE_ADDRESS, clusterId],
+      { ...options, output: "inherit" },
     );
   }
 
@@ -107,12 +106,11 @@ export class DependenciesService {
   /** Reads the kubeconfig Terraform outputs, which is base64, and decodes it. */
   private readKubeconfig(options: {
     cwd: string;
-    environment: NodeJS.ProcessEnv;
+    env: NodeJS.ProcessEnv;
   }): Buffer {
-    const output = this.processRunner.runOrThrow(
-      "terraform",
-      ["output", "-raw", "kubeconfig"],
-      { ...options, capture: true },
+    const output = this.execution.executeOrThrow(
+      ["terraform", "output", "-raw", "kubeconfig"],
+      options,
     );
     const decoded = Buffer.from(output.stdout, "base64");
 
@@ -141,7 +139,7 @@ export class DependenciesService {
     }
 
     this.reporter.print("🔄 Resetting Nx cache...");
-    this.processRunner.runOrThrow("nx", ["reset"]);
+    this.execution.executeOrThrow(["nx", "reset"], { output: "inherit" });
     this.reporter.print("✅ Nx cache reset");
   }
 
@@ -172,7 +170,7 @@ export class DependenciesService {
     } else if (fs.existsSync(kubeconfig)) {
       this.reporter.print("👍 kubeconfig already exists at ~/.kube/config");
     } else {
-      const options = { cwd: terraformDirectory, environment };
+      const options = { cwd: terraformDirectory, env: environment };
 
       this.importCluster(this.toClusterId(clusterValue), options);
       const decoded = this.readKubeconfig(options);
@@ -190,7 +188,9 @@ export class DependenciesService {
     const workspaceRoot = process.cwd();
 
     this.reporter.print("📦 Installing Node dependencies...");
-    this.processRunner.runOrThrow("pnpm", ["install"]);
+    this.execution.executeOrThrow(["pnpm", "install"], {
+      output: "inherit",
+    });
     this.reporter.print("✅ Node dependencies installed");
 
     // Nx caches task outputs keyed by input hashes. Resetting on first setup
@@ -198,16 +198,16 @@ export class DependenciesService {
     this.resetNxCache();
 
     this.reporter.print("🐍 Setting up Python virtual environment...");
-    this.processRunner.runOrThrow("uv", [
-      "sync",
-      "--project",
-      UV_WORKSPACE_PROJECT_PATH,
-    ]);
+    this.execution.executeOrThrow(
+      ["uv", "sync", "--project", UV_WORKSPACE_PROJECT_PATH],
+      { output: "inherit" },
+    );
     this.reporter.print("✅ Python dependencies installed (.venv)");
 
     this.reporter.print("🏗  Initializing Terraform...");
-    this.processRunner.runOrThrow("terraform", ["init"], {
+    this.execution.executeOrThrow(["terraform", "init"], {
       cwd: path.join(workspaceRoot, TERRAFORM_DIRECTORY),
+      output: "inherit",
     });
     this.reporter.print("✅ Terraform initialized");
 

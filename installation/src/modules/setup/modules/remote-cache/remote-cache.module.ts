@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
-import { ProcessRunnerModule } from "../../../process-runner/process-runner.module";
 import { ReporterModule } from "../../../reporter/reporter.module";
 
 import { RemoteCacheCommand } from "./remote-cache.command";
@@ -12,7 +12,7 @@ import { RemoteCacheService } from "./remote-cache.service";
 @Module({
   controllers: [],
   exports: [RemoteCacheCommand, RemoteCacheService],
-  imports: [LoggerModule, ProcessRunnerModule, ReporterModule],
+  imports: [LoggerModule, ProcessesModule, ReporterModule],
   providers: [RemoteCacheCommand, RemoteCacheService],
 })
 export class RemoteCacheModule {}

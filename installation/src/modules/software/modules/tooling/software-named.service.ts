@@ -6,8 +6,8 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
 import {
@@ -45,7 +45,8 @@ export class SoftwareNamedService {
     private readonly softwareDatabaseService: SoftwareDatabaseService,
     private readonly softwareGoToolsService: SoftwareGoToolsService,
     private readonly softwareHelmPluginsService: SoftwareHelmPluginsService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly locator: CommandLocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareNamedService.name);
@@ -68,9 +69,7 @@ export class SoftwareNamedService {
   private installPostgresClient(): void {
     this.softwareDatabaseService.installPostgres();
 
-    const version = this.processRunner.run("pg_dump", ["--version"], {
-      capture: true,
-    }).stdout;
+    const version = this.execution.execute(["pg_dump", "--version"]).stdout;
 
     if (!version.includes(POSTGRES_VERSION_MARKER)) {
       throw new Error(POSTGRES_NOT_18_MESSAGE);
@@ -104,7 +103,7 @@ export class SoftwareNamedService {
       throw new Error(unknownNamesMessage(unknown));
     }
 
-    const mac = this.processRunner.platform() === "darwin";
+    const mac = this.locator.platform() === "darwin";
     const archive = this.expand(names).find((name) =>
       ARCHIVE_TOOL_NAMES.has(name),
     );

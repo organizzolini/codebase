@@ -5,8 +5,12 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import {
+  CommandLocatorService,
+  ExecutionService,
+  ProcessSupervisorService,
+} from "@codebase/processes";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 
 import {
@@ -26,7 +30,9 @@ export class LocalServicesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly locator: CommandLocatorService,
+    private readonly supervisor: ProcessSupervisorService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -49,7 +55,7 @@ export class LocalServicesService {
 
     if (
       process.getuid?.() !== 0 ||
-      this.processRunner.locate("dockerd") === undefined
+      this.locator.locate("dockerd") === undefined
     ) {
       this.reporter.print(
         "⚠️  No Docker daemon is reachable, so Postgres was not started.",
@@ -73,9 +79,7 @@ export class LocalServicesService {
 
   /** Whether a Docker daemon answers `docker info`. */
   private isDaemonRunning(): boolean {
-    return (
-      this.processRunner.run("docker", ["info"], { capture: true }).status === 0
-    );
+    return this.execution.execute(["docker", "info"]).status === 0;
   }
 
   /** Starts a daemon of its own, detached, and waits for it to answer. */
@@ -84,10 +88,7 @@ export class LocalServicesService {
 
     this.reporter.print("🐳 Starting the Docker daemon...");
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
-    this.processRunner.startDetached("sh", [
-      "-c",
-      `exec dockerd > "${logPath}" 2>&1`,
-    ]);
+    this.supervisor.detach(["sh", "-c", `exec dockerd > "${logPath}" 2>&1`]);
 
     for (
       let attempt = 0;
@@ -98,7 +99,7 @@ export class LocalServicesService {
         return true;
       }
 
-      await this.processRunner.sleep(1);
+      await this.supervisor.wait(1);
     }
 
     return this.isDaemonRunning();
@@ -114,12 +115,10 @@ export class LocalServicesService {
 
     this.reporter.print("🐘 Starting Postgres...");
 
-    const result = this.processRunner.run("pnpm", [
-      "exec",
-      "nx",
-      "run",
-      POSTGRES_UP_TARGET,
-    ]);
+    const result = this.execution.execute(
+      ["pnpm", "exec", "nx", "run", POSTGRES_UP_TARGET],
+      { output: "inherit" },
+    );
 
     if (result.status !== 0) {
       this.reporter.print(

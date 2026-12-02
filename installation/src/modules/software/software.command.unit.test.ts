@@ -8,10 +8,9 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseArchivesService } from "../release-archives/release-archives.service";
 import { ReporterService } from "../reporter/reporter.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
@@ -30,7 +29,7 @@ import { SoftwareNamedService } from "./modules/tooling/software-named.service";
 import { SoftwareCommand } from "./software.command";
 import { SoftwareService } from "./software.service";
 
-import type { FakeMachine } from "../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../testing/temporary-workspace";
 
 const EVERY_COMMAND = [
@@ -81,7 +80,7 @@ describe(SoftwareCommand, () => {
     commands: string[];
     detached: string[];
   }> => {
-    const { commands, detached, runner } = createFakeProcessRunner(machine);
+    const { commands, detached, providers } = createFakeMachine(machine);
     const { module } = await buildTestingModule(ReleaseArchivesService, {
       providers: [
         SoftwareBrewService,
@@ -100,7 +99,7 @@ describe(SoftwareCommand, () => {
         SshSigningService,
         ReporterService,
         { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
+        ...providers,
       ],
     });
 
@@ -391,7 +390,7 @@ describe(SoftwareCommand, () => {
 
       const summary = await summarize({
         "kubectl version --client --short": {
-          output: "Client Version: v1.27.0\nFlag --short has been deprecated\n",
+          stderr: "Flag --short has been deprecated\n",
           stdout: "Client Version: v1.27.0\n",
         },
       });
@@ -458,7 +457,7 @@ describe(SoftwareCommand, () => {
         },
       });
 
-      await expect(subject.run()).rejects.toThrow("`brew --prefix` failed");
+      await expect(subject.run()).rejects.toThrow("❌ brew --prefix exited 1");
 
       expect(
         fs.existsSync(path.join(workspace.home, ".gnupg", "gpg-agent.conf")),
@@ -533,7 +532,7 @@ describe(SoftwareCommand, () => {
       responses: { "brew install uv": { status: 1 } },
     });
 
-    await expect(subject.run()).rejects.toThrow("`brew install uv` failed");
+    await expect(subject.run()).rejects.toThrow("❌ brew install uv exited 1");
 
     expect(commands).not.toContain(PYTHON_CHECK);
   });

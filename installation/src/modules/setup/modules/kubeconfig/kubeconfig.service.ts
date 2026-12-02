@@ -4,8 +4,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { ReporterService } from "../../../reporter/reporter.service";
 
 import {
@@ -33,7 +33,8 @@ export class KubeconfigService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly locator: CommandLocatorService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -48,12 +49,12 @@ export class KubeconfigService {
 
   /** Runs `linode-cli` and returns its parsed JSON, or says why it cannot. */
   private ask(args: string[]): unknown {
-    const result = this.processRunner.run(LINODE_CLI, [...args, "--json"], {
-      capture: true,
-    });
+    const result = this.execution.execute([LINODE_CLI, ...args, "--json"]);
 
     if (result.status !== 0) {
-      this.reporter.print(linodeFailedMessage(result.output));
+      this.reporter.print(
+        linodeFailedMessage(`${result.stdout}${result.stderr}`),
+      );
 
       return undefined;
     }
@@ -109,7 +110,7 @@ export class KubeconfigService {
       return;
     }
 
-    if (this.processRunner.locate(LINODE_CLI) === undefined) {
+    if (this.locator.locate(LINODE_CLI) === undefined) {
       this.reporter.print(LINODE_CLI_MISSING_MESSAGE);
 
       return;

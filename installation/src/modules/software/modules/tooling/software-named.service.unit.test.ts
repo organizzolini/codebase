@@ -5,10 +5,10 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
 
 import { SoftwareDatabaseService } from "./software-database.service";
@@ -16,7 +16,7 @@ import { SoftwareGoToolsService } from "./software-go-tools.service";
 import { SoftwareHelmPluginsService } from "./software-helm-plugins.service";
 import { SoftwareNamedService } from "./software-named.service";
 
-import type { FakeMachine } from "../../../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../../../testing/fake-machine";
 import type { ReleaseArchiveTool } from "../../../release-archives/release-archives.types";
 
 const BINARY_DIRECTORY = path.join(os.homedir(), ".local", "bin");
@@ -38,7 +38,7 @@ describe(SoftwareNamedService, () => {
       vi.stubEnv(name, value);
     }
 
-    const { runner } = createFakeProcessRunner({
+    const { providers } = createFakeMachine({
       platform: "linux",
       ...machine,
     });
@@ -55,7 +55,7 @@ describe(SoftwareNamedService, () => {
           provide: SoftwareHelmPluginsService,
           useValue: { install: installHelmPlugin },
         },
-        { provide: ProcessRunnerService, useValue: runner },
+        ...providers,
       ],
     });
 
@@ -86,7 +86,8 @@ describe(SoftwareNamedService, () => {
         SoftwareDatabaseService,
         SoftwareGoToolsService,
         SoftwareHelmPluginsService,
-        ProcessRunnerService,
+        CommandLocatorService,
+        ExecutionService,
       ],
     });
 

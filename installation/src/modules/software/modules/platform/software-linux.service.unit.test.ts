@@ -1,10 +1,10 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
 import { ReporterService } from "../../../reporter/reporter.service";
@@ -31,7 +31,7 @@ async function createSteps(failing: string[] = []): Promise<Steps> {
   const python = createMock<SoftwarePythonService>();
   const releases = createMock<ReleaseArchivesService>();
   const reporter = createMock<ReporterService>();
-  const { commands, runner } = createFakeProcessRunner({
+  const { commands, providers } = createFakeMachine({
     platform: "linux",
     responses: Object.fromEntries(failing.map((line) => [line, { status: 1 }])),
   });
@@ -40,7 +40,7 @@ async function createSteps(failing: string[] = []): Promise<Steps> {
       { provide: ReleaseArchivesService, useValue: releases },
       { provide: SoftwarePythonService, useValue: python },
       { provide: SoftwareDatabaseService, useValue: database },
-      { provide: ProcessRunnerService, useValue: runner },
+      ...providers,
       { provide: ReporterService, useValue: reporter },
     ],
   });
@@ -62,7 +62,7 @@ describe(SoftwareLinuxService, () => {
         ReleaseArchivesService,
         SoftwarePythonService,
         SoftwareDatabaseService,
-        ProcessRunnerService,
+        ExecutionService,
         ReporterService,
       ],
     });

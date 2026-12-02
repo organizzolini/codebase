@@ -1,8 +1,8 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { CommandLocatorService, ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { ReporterService } from "../../../reporter/reporter.service";
 
 /**
@@ -14,7 +14,8 @@ export class SoftwareBrewService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly locator: CommandLocatorService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -35,9 +36,11 @@ export class SoftwareBrewService {
   public installOrCheck(name: string, formula: string = name): void {
     this.reporter.print(`🔍 Checking for ${name} installation...`);
 
-    if (this.processRunner.locate(name) === undefined) {
+    if (this.locator.locate(name) === undefined) {
       this.reporter.print(`📦 ${name} not found. Installing via Homebrew...`);
-      this.processRunner.runOrThrow("brew", ["install", formula]);
+      this.execution.executeOrThrow(["brew", "install", formula], {
+        output: "inherit",
+      });
       this.reporter.print(`✅ ${name} installed via Homebrew`);
 
       return;
@@ -54,7 +57,6 @@ export class SoftwareBrewService {
 
   /** Lists the Homebrew formulae with an upgrade available. */
   public listOutdated(): string {
-    return this.processRunner.run("brew", ["outdated"], { capture: true })
-      .stdout;
+    return this.execution.execute(["brew", "outdated"]).stdout;
   }
 }

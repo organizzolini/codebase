@@ -4,8 +4,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService } from "@codebase/processes";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 
 import {
@@ -32,7 +32,7 @@ export class EnvironmentFilesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -86,18 +86,15 @@ export class EnvironmentFilesService {
 
   /** Lists every directory Git knows holds a `.env.default`, sorted and unique. */
   private findTargets(): EnvironmentFileTarget[] {
-    const listing = this.processRunner.run(
+    const listing = this.execution.execute([
       "git",
-      [
-        "ls-files",
-        "--cached",
-        "--others",
-        "--exclude-standard",
-        "--",
-        ...DEFAULT_FILE_PATTERNS,
-      ],
-      { capture: true },
-    );
+      "ls-files",
+      "--cached",
+      "--others",
+      "--exclude-standard",
+      "--",
+      ...DEFAULT_FILE_PATTERNS,
+    ]);
     const files = new Set(listing.stdout.split("\n").filter(Boolean));
 
     return [...files].toSorted().map((file) => {

@@ -1,9 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService } from "@codebase/processes";
 
 import { UV_WORKSPACE_PROJECT_PATH } from "../../../dependencies/dependencies.constants";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
 import { ReporterService } from "../../../reporter/reporter.service";
@@ -24,7 +24,7 @@ export class SoftwareLinuxService {
     private readonly releaseArchivesService: ReleaseArchivesService,
     private readonly softwarePythonService: SoftwarePythonService,
     private readonly softwareDatabaseService: SoftwareDatabaseService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
@@ -62,14 +62,15 @@ export class SoftwareLinuxService {
       this.softwarePythonService.installPythonThroughUv();
     });
     this.attempt("The Python environment", () => {
-      this.processRunner.runOrThrow("uv", [
-        "sync",
-        "--project",
-        UV_WORKSPACE_PROJECT_PATH,
-      ]);
+      this.execution.executeOrThrow(
+        ["uv", "sync", "--project", UV_WORKSPACE_PROJECT_PATH],
+        { output: "inherit" },
+      );
     });
     this.attempt("linode-cli", () => {
-      this.processRunner.runOrThrow("uv", ["tool", "install", "linode-cli"]);
+      this.execution.executeOrThrow(["uv", "tool", "install", "linode-cli"], {
+        output: "inherit",
+      });
     });
     this.attempt("squawk", () => {
       this.softwareDatabaseService.installSquawk();

@@ -7,10 +7,9 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReporterService } from "../reporter/reporter.service";
 
 import { ShellConfigurationCommand } from "./shell-configuration.command";
@@ -28,16 +27,12 @@ describe(ShellConfigurationCommand, () => {
   const createCommand = async (
     installed: string[],
   ): Promise<ShellConfigurationCommand> => {
-    const { runner } = createFakeProcessRunner({
+    const { providers } = createFakeMachine({
       installed,
       responses: { "brew --prefix nvm": { stdout: `${NVM_PREFIX}\n` } },
     });
     const { module } = await buildTestingModule(ShellConfigurationCommand, {
-      providers: [
-        ShellConfigurationService,
-        ReporterService,
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+      providers: [ShellConfigurationService, ReporterService, ...providers],
     });
 
     return module.resolve(ShellConfigurationCommand);
@@ -249,19 +244,17 @@ describe(ShellConfigurationCommand, () => {
     expect.hasAssertions();
 
     enterWorkspace(workspace, "/bin/zsh");
-    const { runner } = createFakeProcessRunner({
+    const { providers } = createFakeMachine({
       responses: { "brew --prefix nvm": { status: 1 } },
     });
     const { module } = await buildTestingModule(ShellConfigurationCommand, {
-      providers: [
-        ShellConfigurationService,
-        ReporterService,
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+      providers: [ShellConfigurationService, ReporterService, ...providers],
     });
     const subject = await module.resolve(ShellConfigurationCommand);
 
-    await expect(subject.run()).rejects.toThrow("`brew --prefix nvm` failed");
+    await expect(subject.run()).rejects.toThrow(
+      "❌ brew --prefix nvm exited 1",
+    );
 
     expect(fs.existsSync(path.join(workspace.home, ".zshrc"))).toBe(false);
   });

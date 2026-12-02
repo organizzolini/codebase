@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { ReporterModule } from "../reporter/reporter.module";
 
 import { SshSigningService } from "./ssh-signing.service";
@@ -11,7 +11,7 @@ import { SshSigningService } from "./ssh-signing.service";
 @Module({
   controllers: [],
   exports: [SshSigningService],
-  imports: [LoggerModule, ProcessRunnerModule, ReporterModule],
+  imports: [LoggerModule, ProcessesModule, ReporterModule],
   providers: [SshSigningService],
 })
 export class SshSigningModule {}

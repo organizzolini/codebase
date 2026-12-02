@@ -1,11 +1,11 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
 import { DependenciesModule } from "../dependencies/dependencies.module";
 import { EnvironmentFilesModule } from "../environment-files/environment-files.module";
 import { LocalServicesModule } from "../local-services/local-services.module";
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { ReporterModule } from "../reporter/reporter.module";
 import { ShellConfigurationModule } from "../shell-configuration/shell-configuration.module";
 import { SoftwareModule } from "../software/software.module";
@@ -25,7 +25,7 @@ import { SetupService } from "./setup.service";
     LocalServicesModule,
     KubeconfigModule,
     LoggerModule,
-    ProcessRunnerModule,
+    ProcessesModule,
     RemoteCacheModule,
     ReporterModule,
     ShellConfigurationModule,

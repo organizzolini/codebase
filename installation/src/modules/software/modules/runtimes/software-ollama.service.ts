@@ -1,8 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import {
+  ExecutionService,
+  ProcessSupervisorService,
+} from "@codebase/processes";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { ReporterService } from "../../../reporter/reporter.service";
 import {
   OLLAMA_DEFAULT_MODEL,
@@ -23,7 +26,8 @@ export class SoftwareOllamaService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly supervisor: ProcessSupervisorService,
     private readonly reporter: ReporterService,
     private readonly softwareBrewService: SoftwareBrewService,
     private readonly logger: LoggerService,
@@ -40,9 +44,8 @@ export class SoftwareOllamaService {
   /** Whether the daemon answers on its port. */
   private isRunning(): boolean {
     return (
-      this.processRunner.run("curl", ["-sf", OLLAMA_VERSION_ENDPOINT], {
-        capture: true,
-      }).status === 0
+      this.execution.execute(["curl", "-sf", OLLAMA_VERSION_ENDPOINT])
+        .status === 0
     );
   }
 
@@ -50,14 +53,14 @@ export class SoftwareOllamaService {
   private start(): void {
     this.reporter.print("🚀 Starting Ollama...");
 
-    const services = this.processRunner.run("brew", ["services", "list"], {
-      capture: true,
-    });
+    const services = this.execution.execute(["brew", "services", "list"]);
 
     if (services.stdout.includes("ollama")) {
-      this.processRunner.runOrThrow("brew", ["services", "start", "ollama"]);
+      this.execution.executeOrThrow(["brew", "services", "start", "ollama"], {
+        output: "inherit",
+      });
     } else {
-      this.processRunner.startDetached("ollama", ["serve"]);
+      this.supervisor.detach(["ollama", "serve"]);
     }
   }
 
@@ -70,7 +73,7 @@ export class SoftwareOllamaService {
         return;
       }
 
-      await this.processRunner.sleep(1);
+      await this.supervisor.wait(1);
     }
   }
 
@@ -91,6 +94,8 @@ export class SoftwareOllamaService {
     this.reporter.print(
       `🦙 Pulling default model (${OLLAMA_DEFAULT_MODEL})...`,
     );
-    this.processRunner.runOrThrow("ollama", ["pull", OLLAMA_DEFAULT_MODEL]);
+    this.execution.executeOrThrow(["ollama", "pull", OLLAMA_DEFAULT_MODEL], {
+      output: "inherit",
+    });
   }
 }
