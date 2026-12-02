@@ -1,6 +1,9 @@
-import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
-import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 import { CalendarGroupChip } from "../../calendar-group-chip";
+
+import {
+  getCardClassName,
+  getCardStyle,
+} from "./calendar-open-groups.utilities";
 
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
 import type { ReactNode } from "react";
@@ -14,6 +17,10 @@ export interface CalendarGroupCardProperties {
   children?: ReactNode;
   group: CalendarEventGroup;
   isOpen: boolean;
+  /**
+   * Whether the card sits inside another group's, which outlines it in its color.
+   */
+  nested: boolean;
   onToggle: () => void;
 }
 
@@ -25,7 +32,7 @@ export interface CalendarGroupCardProperties {
 export function CalendarGroupCard(
   properties: Readonly<CalendarGroupCardProperties>,
 ): ReactNode {
-  const { children, group, isOpen, onToggle } = properties;
+  const { children, group, isOpen, nested, onToggle } = properties;
 
   // 🪝 Hooks
 
@@ -40,16 +47,11 @@ export function CalendarGroupCard(
   // 🎨 Markup
   return (
     <div
-      className={
-        isOpen
-          ? "flex w-full min-w-0 flex-col gap-1 rounded-md border p-1"
-          : "max-w-full min-w-0"
-      }
+      className={getCardClassName(isOpen, nested)}
+      data-nested={nested}
       data-open={isOpen || undefined}
       data-testid="calendar-group-card"
-      style={
-        isOpen ? getNameTint(group.color ?? null, NAME_TINT_PERCENT) : undefined
-      }
+      style={isOpen ? getCardStyle(group.color ?? null) : undefined}
     >
       <CalendarGroupChip
         bare={isOpen}

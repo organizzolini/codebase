@@ -5,6 +5,7 @@ import { PIPELINE_TEST_TIMEOUT_MILLISECONDS } from "../pipeline/pipeline-window.
 import { runPipelineWindow } from "../pipeline/pipeline-window.functions";
 
 import type { DetectedCalendarEvent } from "../../src/modules/calendar-events/calendar-events.types";
+import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 
 /**
  * Philadelphia, 8–10 October 2026, where a T-square repeats; checks shape.
@@ -15,6 +16,9 @@ const octoberWindow = {
   longitude: -75.171_69,
   startDate: "2026-10-08",
 };
+
+/** Only the aspect detectors: no other family's events are asserted on. */
+const aspectsOnly = { families: new Set<DetectorFamily>(["aspects"]) };
 
 const tSquareTitle = "Ceres, Lunar Apogee, Moon t-square";
 
@@ -48,7 +52,7 @@ describe(
     it("emits each compound boundary once", async () => {
       expect.hasAssertions();
 
-      const { events } = await runPipelineWindow(octoberWindow);
+      const { events } = await runPipelineWindow(octoberWindow, aspectsOnly);
       const keys = compoundBoundaries(events).map((event) =>
         boundaryKey(event),
       );
@@ -62,7 +66,7 @@ describe(
     it("emits one T-square occurrence as one boundary pair and one span", async () => {
       expect.hasAssertions();
 
-      const { events } = await runPipelineWindow(octoberWindow);
+      const { events } = await runPipelineWindow(octoberWindow, aspectsOnly);
       const tSquareEvents = events.filter((event) =>
         event.description.startsWith(tSquareTitle),
       );
@@ -75,7 +79,7 @@ describe(
     it("dissolves each compound on the minute one of its legs dissolves", async () => {
       expect.hasAssertions();
 
-      const { events } = await runPipelineWindow(octoberWindow);
+      const { events } = await runPipelineWindow(octoberWindow, aspectsOnly);
       const legEndings = events.filter(
         (event) =>
           event.tags.includes("Simple Aspect") &&
@@ -107,7 +111,7 @@ describe(
     it("titles compound spans without a phase or a missing symbol", async () => {
       expect.hasAssertions();
 
-      const { events } = await runPipelineWindow(octoberWindow);
+      const { events } = await runPipelineWindow(octoberWindow, aspectsOnly);
       const compoundTitles = events
         .filter((event) => event.tags.includes("Compound Aspect"))
         .map((event) => ({

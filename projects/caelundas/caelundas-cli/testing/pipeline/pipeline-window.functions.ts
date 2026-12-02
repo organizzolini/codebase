@@ -60,7 +60,7 @@ async function sweep(
       .detect(input, families ? { families } : {});
     const progressive = context
       .get(ProgressiveService)
-      .detect(perfective, input);
+      .detect(perfective, input, families ? { families } : {});
 
     const byStart = (
       first: DetectedCalendarEvent,

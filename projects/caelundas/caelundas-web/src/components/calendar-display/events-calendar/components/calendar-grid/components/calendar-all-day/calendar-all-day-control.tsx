@@ -1,13 +1,18 @@
-import { Layers } from "lucide-react";
-
 import {
   Button,
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
+  ContextMenu,
+  ContextMenuContent,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuTrigger,
 } from "@codebase/presentation";
 
-import { ALL_DAY_LABELS } from "./calendar-all-day.constants";
+import {
+  ALL_DAY_LABELS,
+  ALL_DAY_MODE_ICONS,
+  ALL_DAY_MODES,
+  ALL_DAY_NAME,
+} from "./calendar-all-day.constants";
 import { getNextAllDayMode } from "./calendar-all-day.utilities";
 
 import type { AllDayMode } from "./calendar-all-day.types";
@@ -16,10 +21,14 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The all-day row's state, and where to ask for the next.
+ * The all-day row's state, and where to ask for another.
  */
 export interface CalendarAllDayControlProperties {
   className?: string;
+  /**
+   * What the button says and its label names; "All day" when absent.
+   */
+  label?: string;
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
 }
@@ -27,18 +36,24 @@ export interface CalendarAllDayControlProperties {
 // 🧩 Component
 
 /**
- * An icon button that steps the all-day row from slim to grouped to every event, with a tooltip.
+ * An "All day" button: a click steps to the next state, a right click lists all three.
  */
 export function CalendarAllDayControl(
   properties: Readonly<CalendarAllDayControlProperties>,
 ): ReactNode {
-  const { className, mode, onModeChange } = properties;
+  const {
+    className,
+    label: name = ALL_DAY_NAME,
+    mode,
+    onModeChange,
+  } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
   const next = getNextAllDayMode(mode);
-  const label = `All day: ${ALL_DAY_LABELS[mode]}. Show ${ALL_DAY_LABELS[next]}.`;
+  const Icon = ALL_DAY_MODE_ICONS[mode];
+  const label = `${name}: ${ALL_DAY_LABELS[mode]}. Click for ${ALL_DAY_LABELS[next]}. Right-click to choose.`;
 
   // 💪 Handlers
 
@@ -52,29 +67,57 @@ export function CalendarAllDayControl(
       className={className}
       data-testid="calendar-all-day-control"
     >
-      <Tooltip>
-        <TooltipTrigger
-          render={
-            <Button
-              aria-expanded={mode !== "contracted"}
-              aria-label={label}
-              className="bg-background h-6 max-w-full min-w-0 cursor-pointer gap-1 px-1.5 text-xs whitespace-nowrap"
-              onClick={() => {
-                onModeChange(next);
-              }}
-              size="sm"
-              variant="outline"
+      <ContextMenu>
+        <ContextMenuTrigger render={<span className="block w-full" />}>
+          <Button
+            aria-label={label}
+            className="bg-background h-6 w-full min-w-0 cursor-pointer justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap"
+            onClick={() => {
+              onModeChange(next);
+            }}
+            size="sm"
+            title={label}
+            variant="outline"
+          >
+            <Icon
+              aria-hidden="true"
+              className="size-3 shrink-0"
             />
-          }
+            {name}
+          </Button>
+        </ContextMenuTrigger>
+        <ContextMenuContent
+          align="start"
+          side="bottom"
         >
-          <Layers
-            aria-hidden="true"
-            className="size-3 shrink-0"
-          />
-          All day
-        </TooltipTrigger>
-        <TooltipContent>{label}</TooltipContent>
-      </Tooltip>
+          <ContextMenuRadioGroup
+            onValueChange={(value: unknown) => {
+              const picked = ALL_DAY_MODES.find(
+                (candidate) => candidate === value,
+              );
+
+              if (picked !== undefined) {
+                onModeChange(picked);
+              }
+            }}
+            value={mode}
+          >
+            {ALL_DAY_MODES.map((state) => {
+              const StateIcon = ALL_DAY_MODE_ICONS[state];
+
+              return (
+                <ContextMenuRadioItem
+                  key={state}
+                  value={state}
+                >
+                  <StateIcon aria-hidden="true" />
+                  {ALL_DAY_LABELS[state]}
+                </ContextMenuRadioItem>
+              );
+            })}
+          </ContextMenuRadioGroup>
+        </ContextMenuContent>
+      </ContextMenu>
     </div>
   );
 }

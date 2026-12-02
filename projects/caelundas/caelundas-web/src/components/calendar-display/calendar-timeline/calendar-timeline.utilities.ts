@@ -1,7 +1,6 @@
 import { createElement } from "react";
 
 import { getEventLabel } from "../../calendar-events/event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
-import { pruneEmptyEventGroups } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-prune.utilities";
 import {
   buildEventGroups,
   sortEventGroups,
@@ -106,10 +105,6 @@ export function toTimelineRows(
   grouping: EventGrouping,
   options: Readonly<{
     fields: readonly EventGroupField[];
-    /**
-     * Leaves out groups with no events; shown when absent.
-     */
-    hideEmpty?: boolean | undefined;
     ranks?: TagRanks | undefined;
     sort?: readonly GroupSort[] | undefined;
     /**
@@ -118,7 +113,7 @@ export function toTimelineRows(
     tagColors?: ReadonlyMap<string, string> | undefined;
   }>,
 ): TimelineRows {
-  const { fields, hideEmpty = false, ranks, sort, tagColors } = options;
+  const { fields, ranks, sort, tagColors } = options;
 
   if (grouping.length === 0) {
     return toUngroupedRows(events);
@@ -129,8 +124,6 @@ export function toTimelineRows(
     sort,
     ranks,
   );
-  // Colored before any group is left out, so the ones that stay keep theirs.
-  const roots = hideEmpty ? pruneEmptyEventGroups(sorted) : sorted;
   const layout: RowLayout = {
     children: new Map(),
     colors:
@@ -142,7 +135,7 @@ export function toTimelineRows(
   const resources: GanttResource[] = [];
   const bars: GanttEvent<TimelineBar>[] = [];
   // Depth first without recursion, so the stack stays flat.
-  const pending = toPending(roots, { children: resources, id: "" });
+  const pending = toPending(sorted, { children: resources, id: "" });
 
   for (let group = pending.pop(); group !== undefined; group = pending.pop()) {
     const row = placeGroupRows(group, layout);

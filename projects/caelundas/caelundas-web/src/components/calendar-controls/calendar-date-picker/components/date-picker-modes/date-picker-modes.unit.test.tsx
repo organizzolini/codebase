@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { DatePickerModes } from "../date-picker-modes/date-picker-modes";
+import { DatePickerModes } from "./date-picker-modes";
 
 import type { DatePickerMode } from "../../calendar-date-picker.types";
 

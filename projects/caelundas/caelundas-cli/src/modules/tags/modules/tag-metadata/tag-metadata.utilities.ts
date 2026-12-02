@@ -1,27 +1,27 @@
-import { TAG_MENU_EXCLUSIONS } from "./tag-metadata-flags.constants";
+import {
+  GROUPABLE_TAGS,
+  TAG_MENU_EXCLUSIONS,
+} from "./tag-metadata-flags.constants";
 import { TAG_NOTES } from "./tag-metadata-notes.constants";
 import { TAG_ICON_BY_NAME, TAG_METADATA } from "./tag-metadata.constants";
 
-import type {
-  TagMenuFlag,
-  TagMenuFlags,
-  TagMetadata,
-} from "./tag-metadata.types";
+import type { TagMenuFlags, TagMetadata } from "./tag-metadata.types";
 
 /**
- * Whether each menu offers the node at `path`: all do unless the path is among the exclusions.
+ * Whether each menu offers the node at `path`: every tag is grouped by, leaves included; structural tags are only grouped and sorted, applied ones filtered and grouped.
  */
 export function tagMenuFlags(path: readonly string[]): TagMenuFlags {
   const key = path.join(" / ");
-  const offers = (flag: TagMenuFlag): boolean =>
+  const offers = (flag: keyof typeof TAG_MENU_EXCLUSIONS): boolean =>
     !TAG_MENU_EXCLUSIONS[flag].includes(key);
+  const isStructural = GROUPABLE_TAGS.has(key);
 
   return {
     isDefaultGroup: offers("isDefaultGroup"),
     isFilterable: offers("isFilterable"),
-    isGroupable: offers("isGroupable"),
+    isGroupable: true,
     isSelectable: offers("isSelectable"),
-    isSortable: offers("isSortable"),
+    isSortable: isStructural && offers("isSortable"),
   };
 }
 
@@ -37,7 +37,7 @@ export function tagMetadata(path: readonly string[]): TagMetadata {
     note:
       note ??
       TAG_NOTES[key] ??
-      (key.startsWith("Planetary / Phase / ") && path.length === 4
+      (key.startsWith("Planetary / Synodic / ") && path.length === 4
         ? "A phase of the planet's cycle with the Sun."
         : null),
   };

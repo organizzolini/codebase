@@ -9,6 +9,10 @@ import { createEventFilterFields } from "../calendar-filters/components/event-fi
 import { toLinkedEventFilter } from "../calendar-filters/components/event-filter-model/event-filter-tree.utilities";
 import { CalendarGroupStrip } from "../calendar-group-strip/calendar-group-strip";
 import {
+  createEventGroupFields,
+  resolveEventGrouping,
+} from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import {
   createStripFolds,
   parseFoldedStrips,
 } from "../calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities";
@@ -45,6 +49,9 @@ export interface CalendarQueryControlsProperties {
   filter: EventFilterQuery | undefined;
   /** The strips the link folds, comma-separated; none when absent. */
   fold?: string | undefined;
+  /**
+   * The levels the link names, which the strips resolve against the facets themselves, so they follow the link while a reload runs.
+   */
   grouping: readonly EventGroupLevel[];
   /** Whether the link names no grouping. */
   isDefaultGrouping?: boolean | undefined;
@@ -85,7 +92,7 @@ export function CalendarQueryControls(
     facets,
     filter,
     fold,
-    grouping,
+    grouping: linked,
     isDefaultGrouping,
     layout,
     metrics,
@@ -115,6 +122,10 @@ export function CalendarQueryControls(
     };
   }, [columns, facets, view]);
 
+  const grouping = useMemo(
+    () => resolveEventGrouping(linked, createEventGroupFields(facets)),
+    [facets, linked],
+  );
   const folds = useMemo(
     () => createStripFolds(parseFoldedStrips(fold), onFoldChange),
     [fold, onFoldChange],

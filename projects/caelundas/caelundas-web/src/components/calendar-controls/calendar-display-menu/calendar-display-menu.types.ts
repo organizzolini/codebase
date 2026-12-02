@@ -15,10 +15,6 @@ export interface DisplayChoices {
    */
   compare: boolean;
   /**
-   * Whether groups with no events are left out.
-   */
-  hideEmpty: boolean;
-  /**
    * The constellations the sky can draw.
    */
   listing: readonly ConstellationListing[];

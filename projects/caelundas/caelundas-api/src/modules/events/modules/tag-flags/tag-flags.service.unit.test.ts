@@ -22,6 +22,31 @@ describe(TagFlagsService, () => {
     expect(query).not.toHaveBeenCalled();
   });
 
+  it("splits an any-of rule by branch after reading the tag graph", async () => {
+    query.mockResolvedValueOnce([]).mockResolvedValueOnce([
+      { branch_id: "transit", root_id: "root", tag_id: "transit" },
+      { branch_id: "zodiac", root_id: "root", tag_id: "aries" },
+    ]);
+
+    const { filter } = await service.sanitize({
+      filter: {
+        combinator: "and",
+        rules: [
+          {
+            operator: "is_any_of",
+            path: ["tag:root"],
+            values: ["transit", "aries"],
+          },
+        ],
+      } as never,
+    });
+
+    expect(filter?.groups?.[0]?.rules).toStrictEqual([
+      { operator: "is_any_of", path: ["tag:root"], values: ["transit"] },
+      { operator: "is_any_of", path: ["tag:root"], values: ["aries"] },
+    ]);
+  });
+
   it("drops silently what the flags keep out of the filter, the levels and the color", async () => {
     query.mockResolvedValue([
       { id: "no-filter", is_filterable: false, is_groupable: true },

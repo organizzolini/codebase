@@ -5,8 +5,8 @@ import {
   resolveMetrics,
 } from "../../calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
-import { isOfferedRow } from "../calendar-group-strip/calendar-group-strip-items.utilities";
 import { createGroupItems } from "../calendar-group-strip/calendar-group-strip.utilities";
+import { isOfferedRow } from "../calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
 import { moveListItem } from "../calendar-group-strip/components/chip-menu/chip-menu.utilities";
 import {
   getSelectedColumnIds,
@@ -354,6 +354,34 @@ export function pathSort(
   }
 
   return undefined;
+}
+
+/**
+ * The sorts after the one at an index is replaced by a picked value, keeping its place and direction.
+ */
+export function replaceSortAt(
+  sorts: readonly GroupSort[],
+  index: number,
+  picked: string,
+): GroupSort[] {
+  const replacement = parseSortToken(picked);
+
+  if (replacement === undefined) {
+    return [...sorts];
+  }
+
+  const next: GroupSort[] = [];
+
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const [position, sort] of sorts.entries()) {
+    if (position === index) {
+      next.push({ ...replacement, direction: sort.direction });
+    } else if (toSortToken(sort) !== picked) {
+      next.push(sort);
+    }
+  }
+
+  return next;
 }
 
 /** The sorts after a list click: sorts still ticked keep their place and direction, newly ticked ones follow, ascending; none means the default. */

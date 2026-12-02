@@ -10,6 +10,7 @@ import { MonthlyLunarCycleService } from "../perfective/modules/monthly-lunar-cy
 import { PhasesService } from "../perfective/modules/phases/phases.service";
 import { RetrogradesService } from "../perfective/modules/retrogrades/retrogrades.service";
 import { TwilightsService } from "../perfective/modules/twilights/twilights.service";
+import { detectorFamilies } from "../perfective/perfective.constants";
 
 import {
   EDGE_EVENTS_FINDERS_TOKEN,
@@ -23,6 +24,10 @@ import type {
   SweepWindow,
 } from "../ephemeris/modules/boundary-search/boundary-search.types";
 import type { Input } from "../input/input.types";
+import type {
+  DetectorFamily,
+  PerfectiveOptions,
+} from "../perfective/perfective.types";
 import type { SpanBoundaryRule } from "./progressive.types";
 
 /**
@@ -79,14 +84,20 @@ export class ProgressiveService {
    */
   private getEventsWithEdges(
     perfectiveEvents: DetectedCalendarEvent[],
-    window?: SweepWindow,
-    input?: Input,
+    sweep: {
+      families: ReadonlySet<DetectorFamily>;
+      input: Input | undefined;
+      window: SweepWindow | undefined;
+    },
   ): DetectedCalendarEvent[] {
+    const { families, input, window } = sweep;
     const edgeEvents: DetectedCalendarEvent[] = [];
 
     if (window !== undefined && input !== undefined) {
       for (const finder of this.edgeEventsFinders) {
-        edgeEvents.push(...finder.findEdgeEvents(window, input));
+        if (families.has(finder.family)) {
+          edgeEvents.push(...finder.findEdgeEvents(window, input));
+        }
       }
     }
 
@@ -137,28 +148,53 @@ export class ProgressiveService {
   // 🌎 Public Methods
 
   /**
-   * Runs every domain's progressive detection; given the sweep's input,
-   * completes the spans its window cuts off, leaving out any clipped to
-   * nothing.
+   * Runs every domain's progressive detection, or only the families in
+   * `options.families`; given the sweep's input, completes the spans its
+   * window cuts off, leaving out any clipped to nothing.
    */
   detect(
     perfectiveEvents: DetectedCalendarEvent[],
     input?: Input,
+    options: PerfectiveOptions = {},
   ): DetectedCalendarEvent[] {
+    const { families = new Set(detectorFamilies) } = options;
     const window = input === undefined ? undefined : this.getSweepWindow(input);
-    const events = this.getEventsWithEdges(perfectiveEvents, window, input);
+    const events = this.getEventsWithEdges(perfectiveEvents, {
+      families,
+      input,
+      window,
+    });
 
-    const spans = [
-      ...this.aspectsService.detectProgressive(perfectiveEvents, window),
-      ...this.retrogradesService.detectProgressive(perfectiveEvents, window),
-      ...this.dailyCyclesService.detectProgressive(events),
-      ...this.eclipsesService.detectProgressive(events),
-      ...this.ingressesService.detectProgressive(perfectiveEvents, window),
-      ...this.monthlyLunarCycleService.detectProgressive(events),
-      ...this.twilightsService.detectProgressive(events),
-      ...this.phasesService.detectProgressive(events),
-      ...this.annualSolarCycleService.detectProgressive(events),
+    const builders: [DetectorFamily, () => DetectedCalendarEvent[]][] = [
+      [
+        "aspects",
+        () => this.aspectsService.detectProgressive(perfectiveEvents, window),
+      ],
+      [
+        "retrogrades",
+        () =>
+          this.retrogradesService.detectProgressive(perfectiveEvents, window),
+      ],
+      ["dailyCycles", () => this.dailyCyclesService.detectProgressive(events)],
+      ["eclipses", () => this.eclipsesService.detectProgressive(events)],
+      [
+        "ingresses",
+        () => this.ingressesService.detectProgressive(perfectiveEvents, window),
+      ],
+      [
+        "lunarCycle",
+        () => this.monthlyLunarCycleService.detectProgressive(events),
+      ],
+      ["twilights", () => this.twilightsService.detectProgressive(events)],
+      ["phases", () => this.phasesService.detectProgressive(events)],
+      [
+        "solarCycle",
+        () => this.annualSolarCycleService.detectProgressive(events),
+      ],
     ];
+    const spans = builders.flatMap(([family, build]) =>
+      families.has(family) ? build() : [],
+    );
 
     return window === undefined
       ? spans

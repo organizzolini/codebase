@@ -1,4 +1,5 @@
 import { CalendarEventChip } from "../../../../calendar-events/calendar-event-chip/calendar-event-chip";
+import { EventQueryNestedContext } from "../../../../calendar-events/event-query-menu/event-query-menu.constants";
 
 import type { TimelineBar } from "../../calendar-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
@@ -81,7 +82,7 @@ export function TimelineBarContent(
       data-testid="timeline-bar-content"
       style={{ display: "contents" }}
     >
-      {content}
+      <EventQueryNestedContext value>{content}</EventQueryNestedContext>
     </div>
   );
 }

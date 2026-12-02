@@ -36,6 +36,8 @@ export class TwilightsEdgesService implements EdgeEventsFinder {
 
   // 🔑 Public Fields
 
+  readonly family = "twilights" as const;
+
   // 🔏 Private Methods
 
   /** The Sun's horizon positions at the observer, a minute either side. */

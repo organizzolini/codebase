@@ -103,7 +103,7 @@ describe(clusterEvents, () => {
     expect(keyless.events).toHaveLength(1);
   });
 
-  it("draws a cluster as a short chip at the time its first event starts", () => {
+  it("draws a cluster as one block from the earliest start to the latest end", () => {
     const [standIn] = clusterEvents(
       [
         event("a", "2026-03-03T10:00:00Z", "2026-03-03T22:00:00Z"),
@@ -112,8 +112,31 @@ describe(clusterEvents, () => {
       OPTIONS,
     ).events;
 
-    expect(standIn?.durationMinutes).toBe(30);
+    expect(standIn?.durationMinutes).toBe(720);
     expect(standIn?.start).toStrictEqual(new Date("2026-03-03T10:00:00Z"));
+    expect(standIn?.end).toStrictEqual(new Date("2026-03-03T22:00:00Z"));
+  });
+
+  it("draws a cluster of instants at least half an hour long", () => {
+    const [standIn] = clusterEvents(
+      [at("a", "10:00"), at("b", "10:05")],
+      OPTIONS,
+    ).events;
+
+    expect(standIn?.durationMinutes).toBe(30);
+  });
+
+  it("gathers events that overlap though they start further apart than the gap", () => {
+    const clustered = clusterEvents(
+      [
+        event("a", "2026-03-03T08:00:00Z", "2026-03-03T12:00:00Z"),
+        event("b", "2026-03-03T11:00:00Z", "2026-03-03T11:30:00Z"),
+      ],
+      OPTIONS,
+    );
+
+    expect(clustered.events).toHaveLength(1);
+    expect([...clustered.members.values()][0]).toHaveLength(2);
   });
 
   it("keeps events apart that start further apart than the gap", () => {

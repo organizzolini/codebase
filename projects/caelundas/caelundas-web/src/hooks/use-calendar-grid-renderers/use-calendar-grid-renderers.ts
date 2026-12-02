@@ -48,17 +48,20 @@ export function useCalendarGridRenderers(
       return event.data === undefined
         ? event.title
         : createElement(CalendarGridEvent, {
-            count: clustered.members.get(eventId)?.length ?? 0,
             description: describeEvent(
               clustered.origins.get(eventId) ?? event.data,
             ),
             eventId,
             expanded: clustered.expanded.has(eventId),
             group: clustered.groups.get(eventId),
+            groupColors,
+            grouping,
+            members: clustered.members.get(eventId),
             record: event.data,
+            timeZone,
           });
     },
-    [clustered],
+    [clustered, groupColors, grouping, timeZone],
   );
   // A busy day's "+N more" lists the whole day, as a windowed list, out of
   // every event loaded rather than only the ones its cell left out.
@@ -95,19 +98,19 @@ export function useCalendarGridRenderers(
 
       const isWeek = heading.view === "week";
 
-      // The week's heading opens its day; the day's only offers the menu. No other heading is the app's.
+      // The week's heading opens its day and the day's its week. No other heading is the app's.
       return onOpenDay !== undefined && (isWeek || heading.view === "day")
         ? createElement(
             CalendarDayLink,
             {
+              // Fills the heading's own box, so the hover is as round as the box and no ellipse.
+              className: "-mx-2 -my-0.5 block px-2 py-0.5",
               day,
               label: `Open ${day}`,
               level: isWeek ? "week" : "day",
-              onOpen: isWeek
-                ? () => {
-                    onOpenDay("day", day);
-                  }
-                : undefined,
+              onOpen: () => {
+                onOpenDay(isWeek ? "day" : "week", day);
+              },
               onOpenDay,
             },
             formatDayHeading(heading.day, timeZone),

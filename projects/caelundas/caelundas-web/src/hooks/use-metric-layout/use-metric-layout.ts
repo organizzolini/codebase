@@ -7,11 +7,7 @@ import { AGENDA_DAY_COUNT } from "../../components/calendar-display/events-calen
 import { useEventMetrics } from "./hooks/use-event-metrics/use-event-metrics";
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
 import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-group-rows";
-import {
-  hideEmptyMetricGroups,
-  keepShownTotals,
-  listReadMetrics,
-} from "./use-metric-layout.utilities";
+import { addSortMetrics, keepShownTotals } from "./use-metric-layout.utilities";
 
 import type {
   UseMetricLayoutOptions,
@@ -27,7 +23,6 @@ export function useMetricLayout(
   options: Readonly<UseMetricLayoutOptions>,
 ): UseMetricLayoutResult {
   const {
-    hideEmpty = false,
     onDateChange,
     onNavigationChange,
     rootsUntilTouched = false,
@@ -37,13 +32,13 @@ export function useMetricLayout(
   const { agendaDays = AGENDA_DAY_COUNT, anchor, timeZone } = query;
 
   // 🪝 Hooks
-  // A sort by a metric not shown still needs its numbers, so they are read too, and so does telling which groups are empty.
+  // A sort by a metric not shown still needs its numbers, so they are read too.
   const read = useMemo(
-    () => listReadMetrics(query.metrics, { hideEmpty, sort }),
-    [hideEmpty, query.metrics, sort],
+    () => addSortMetrics(query.metrics, sort),
+    [query.metrics, sort],
   );
   const metrics = useEventMetrics({ ...query, metrics: read });
-  // Every group, empty ones too: colors are shaped from these, so hiding some changes none.
+  // Every group the API returns, empty ones too: none is ever left out.
   const colorGroups = useMemo(
     () => sortMetricGroups(metrics.data?.groups ?? [], sort),
     [metrics.data, sort],
@@ -54,11 +49,9 @@ export function useMetricLayout(
         ? undefined
         : {
             ...keepShownTotals(metrics.data, query.metrics),
-            groups: hideEmpty
-              ? hideEmptyMetricGroups(colorGroups)
-              : colorGroups,
+            groups: colorGroups,
           },
-    [colorGroups, hideEmpty, metrics.data, query.metrics],
+    [colorGroups, metrics.data, query.metrics],
   );
 
   const { expanded, open, toggle } = useMetricExpansion(

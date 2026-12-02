@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { DatePickerPanel } from "../date-picker-panel/date-picker-panel";
+import { DatePickerPanel } from "./date-picker-panel";
 
 import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { DateRangeValue } from "../../calendar-date-picker.types";

@@ -1,5 +1,5 @@
+import { compareNatural } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
 import { ALL_TAGS_FIELD } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants";
-import { compareNatural } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-order.utilities";
 
 import { sortCalendarGroups } from "./calendar-groups-sort.utilities";
 import {
@@ -33,9 +33,10 @@ export function createGroupOf(
   // Read here rather than by isDefaultGrouping, which would add a frame to every stack beneath.
   const isDefault =
     first?.field === ALL_TAGS_FIELD && first.depth === undefined;
+  const picksTags = !isDefault && first?.tags !== undefined;
 
   return (event) => {
-    const key = getPrimaryKey(event, { isDefault, level, roots });
+    const key = getPrimaryKey(event, { isDefault, level, picksTags, roots });
 
     return key === undefined
       ? { id: NO_GROUP_ID, key: null, label: NO_GROUP_LABEL }
@@ -124,7 +125,12 @@ function collectBuckets(
 
   for (const event of events) {
     const reference = groupOf(event);
-    const key = getPrimaryKey(event, { isDefault, level, roots });
+    const key = getPrimaryKey(event, {
+      isDefault,
+      level,
+      picksTags: !isDefault && grouping[level]?.tags !== undefined,
+      roots,
+    });
     const bucket =
       buckets.get(reference.id) ?? createBucket(reference, key, ordering);
 
@@ -168,6 +174,27 @@ function createBucket(
 }
 
 /**
+ * The key of the deepest picked tag, first by path, so an event files under its own tag.
+ */
+function findDeepestKey(
+  keys: readonly CalendarEventGroupKey[],
+): CalendarEventGroupKey | undefined {
+  let deepest: CalendarEventGroupKey | undefined;
+  let most = -1;
+
+  for (const key of keys) {
+    const names = (key.path ?? "").split(TAG_PATH_SEPARATOR).length;
+
+    if (names > most) {
+      deepest = key;
+      most = names;
+    }
+  }
+
+  return deepest;
+}
+
+/**
  * The color most of the events share, the first met winning a tie; none when none has one.
  */
 function getDominantColor(
@@ -201,10 +228,11 @@ function getPrimaryKey(
   options: Readonly<{
     isDefault: boolean;
     level: number;
+    picksTags?: boolean;
     roots: ReadonlyMap<string, number> | undefined;
   }>,
 ): CalendarEventGroupKey | undefined {
-  const { isDefault, level, roots } = options;
+  const { isDefault, level, picksTags, roots } = options;
   const keys = event.groups[level] ?? [];
   let best: CalendarEventGroupKey | undefined;
   let bestOrder = Number.POSITIVE_INFINITY;
@@ -216,6 +244,10 @@ function getPrimaryKey(
       best = key;
       bestOrder = order;
     }
+  }
+
+  if (picksTags === true) {
+    return findDeepestKey(keys);
   }
 
   return best ?? keys[0];

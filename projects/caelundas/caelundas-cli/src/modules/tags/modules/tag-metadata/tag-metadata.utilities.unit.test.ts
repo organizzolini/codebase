@@ -26,9 +26,8 @@ function generatedPaths(): string[][] {
     }
   }
 
-  for (const kind of ["Decan Stay", "Full Sign", "Half Stay"]) {
-    add(["Ingress", "Stay", kind]);
-  }
+  add(["Sign", "Transit", "Full"]);
+  add(["Body", "Planet", "Polarity"]);
 
   for (const dignity of [
     "Detriment",
@@ -60,17 +59,17 @@ function generatedPaths(): string[][] {
 
 describe("tag metadata", () => {
   describe(tagMenuFlags, () => {
-    it("offers a tag in every menu unless it is excluded", () => {
+    it("offers a tag an event carries in Filter and Group, not Sort", () => {
       expect(tagMenuFlags(["Sign", "Zodiac", "Aries"])).toStrictEqual({
         isDefaultGroup: true,
         isFilterable: true,
         isGroupable: true,
         isSelectable: true,
-        isSortable: true,
+        isSortable: false,
       });
     });
 
-    it("keeps a header over one dimension's values out of the Filter menu only", () => {
+    it("offers a header no event carries in Group and Sort alone", () => {
       expect(tagMenuFlags(["Sign", "Element"])).toStrictEqual({
         isDefaultGroup: true,
         isFilterable: false,
@@ -80,20 +79,22 @@ describe("tag metadata", () => {
       });
     });
 
-    it("keeps a label over one dimension's spans or sides out of the Filter menu", () => {
+    it("keeps a header out of Filter, and its values in, unless a preset names it", () => {
       for (const path of [
-        ["Yearly", "Interval"],
-        ["Ingress", "Peak"],
+        ["Sign", "Transit", "Half"],
+        ["Yearly", "Season"],
+        ["Aspect", "Simple", "Minor"],
       ]) {
         expect(tagMenuFlags(path).isFilterable).toBe(false);
       }
 
       expect(
-        tagMenuFlags(["Yearly", "Interval", "Beltane Pre"]).isFilterable,
+        tagMenuFlags(["Yearly", "Interval", "Post-Beltane"]).isFilterable,
       ).toBe(true);
+      expect(tagMenuFlags(["Yearly", "Interval"]).isFilterable).toBe(true);
     });
 
-    it("keeps Dignity and its values out of the Filter menu, as a dignity belongs to a planet and a sign together", () => {
+    it("keeps Dignity and its values out of the Filter menu, as a dignity belongs to a planet and a sign together, and offers them to Group and Sort", () => {
       const offered = [
         "",
         "Detriment",
@@ -106,6 +107,7 @@ describe("tag metadata", () => {
         .filter((path) => tagMenuFlags(path).isFilterable);
 
       expect(offered).toStrictEqual([]);
+      expect(tagMenuFlags(["Sign", "Dignity", "Fall"]).isGroupable).toBe(true);
     });
 
     it("leaves the attribute roots out of the default grouping, and nothing else", () => {
@@ -117,10 +119,12 @@ describe("tag metadata", () => {
       expect(tagMenuFlags(["Body", "Planet"]).isDefaultGroup).toBe(true);
     });
 
-    it("keeps Benefic out of the Sort and Select menus but in the Filter and Group menus", () => {
-      expect(tagMenuFlags(["Body", "Planet", "Benefic"])).toStrictEqual({
+    it("keeps Benefic out of the Sort and Select menus but in the Group menu", () => {
+      expect(
+        tagMenuFlags(["Body", "Planet", "Polarity", "Benefic"]),
+      ).toStrictEqual({
         isDefaultGroup: true,
-        isFilterable: true,
+        isFilterable: false,
         isGroupable: true,
         isSelectable: false,
         isSortable: false,
@@ -137,13 +141,18 @@ describe("tag metadata", () => {
         ["Eclipse", "Lunar"],
         ["Eclipse", "Solar"],
         ["Lunar", "Apsides"],
-        ["Lunar", "Monthly Cycle"],
+        ["Lunar", "Phase"],
         ["Planetary", "Direction"],
-        ["Planetary", "Phase"],
+        ["Planetary", "Synodic"],
         ["Planetary", "Synodic Stage"],
-        ["Ingress", "Stay", "Decan Stay"],
-        ["Ingress", "Stay", "Full Sign"],
-        ["Ingress", "Stay", "Half Stay"],
+        ["Temporality", "Progressive"],
+        ["Sign", "Transit"],
+        ["Sign", "Transit", "Full"],
+        ["Yearly", "Quarters"],
+        ["Yearly", "Eighths"],
+        ["Yearly", "Hexadecan"],
+        ["Yearly", "Interval"],
+        ["Yearly", "Helios"],
         ["Sign", "Zodiac", "Aries"],
       ].filter((path) => !tagMenuFlags(path).isFilterable);
 
@@ -186,7 +195,7 @@ describe("tag metadata", () => {
       expect(tagMetadata(["Body", "Luminary", "Sun"]).icon).toBe("sun");
       expect(tagMetadata(["Sign", "Dignity", "Domicile"]).icon).toBe("house");
       expect(
-        tagMetadata(["Planetary", "Phase", "Venusian", "Morning Rise"]).icon,
+        tagMetadata(["Planetary", "Synodic", "Venusian", "Morning Rise"]).icon,
       ).toBe("sunrise");
     });
 

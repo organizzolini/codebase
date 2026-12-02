@@ -34,7 +34,7 @@ const SIGNS: readonly string[] = [
 export const VIEWS: readonly ViewDefinition[] = [
   {
     description: "Which sign each body is in: its whole stay there.",
-    filter: [{ paths: ["Stay / Full Sign"], root: "Ingress" }],
+    filter: [{ paths: ["Transit / Full"], root: "Sign" }],
     group: [{ paths: SIGNS, root: "Sign" }, { root: "Body" }],
     icon: "stars",
     id: "body-signs",
@@ -72,17 +72,17 @@ export const VIEWS: readonly ViewDefinition[] = [
   },
   {
     description: "The eight phases of the Moon, new to waning crescent.",
-    filter: [{ paths: ["Monthly Cycle"], root: "Lunar" }],
-    group: [{ path: "Monthly Cycle", root: "Lunar" }],
+    filter: [{ paths: ["Phase"], root: "Lunar" }],
+    group: [{ path: "Phase", root: "Lunar" }],
     icon: "moon",
     id: "lunar-phases",
     name: "Lunar Phases",
-    sort: [{ path: "Monthly Cycle", root: "Lunar" }],
+    sort: [{ path: "Phase", root: "Lunar" }],
   },
   {
     description:
-      "The planets' phases and synodic stages: elongations, brightest, visibility.",
-    filter: [{ paths: ["Phase", "Synodic Stage"], root: "Planetary" }],
+      "The planets' synodic cycles and stages: elongations, brightest, visibility.",
+    filter: [{ paths: ["Synodic", "Synodic Stage"], root: "Planetary" }],
     group: [{ root: "Planetary" }],
     icon: "refresh-cw",
     id: "planetary-cycles",

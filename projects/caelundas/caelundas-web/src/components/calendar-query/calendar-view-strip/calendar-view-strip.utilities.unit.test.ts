@@ -33,8 +33,8 @@ const FACETS = [
         count: 4,
         depth: 1,
         id: "monthly",
-        name: "Monthly Cycle",
-        path: "Monthly Cycle",
+        name: "Phase",
+        path: "Phase",
       },
     ],
   },
@@ -121,19 +121,12 @@ describe("calendar-view-strip utilities", () => {
               path: "Zodiac / Aries",
             },
             { count: 1, depth: 1, id: "fire", name: "Fire", path: "Fire" },
-          ],
-        },
-        {
-          id: "ingress",
-          name: "Ingress",
-          values: [
-            { count: 1, depth: 1, id: "stay", name: "Stay", path: "Stay" },
             {
               count: 1,
-              depth: 2,
-              id: "whole",
-              name: "Full Sign",
-              path: "Stay / Full Sign",
+              depth: 1,
+              id: "full",
+              name: "Full",
+              path: "Transit / Full",
             },
           ],
         },
@@ -147,12 +140,41 @@ describe("calendar-view-strip utilities", () => {
 
       expect(signs?.id).toBe("body-signs");
       expect(signs?.filter).toMatchObject({
-        rules: [{ path: ["tag:ingress"], value: ["whole"] }],
+        rules: [
+          { operator: "is_any_of", path: ["tag:zodiac"], value: ["full"] },
+        ],
       });
       expect(signs?.group).toStrictEqual([
         { field: "tag:zodiac", tags: ["aries"] },
         { field: "tag:body" },
       ]);
+    });
+
+    it("joins the paths of a root as alternatives, one rule each, never in one rule", () => {
+      const resolved = resolveViews([
+        {
+          id: "daily",
+          name: "Daily",
+          values: [
+            { count: 1, depth: 1, id: "solar", name: "Solar", path: "Solar" },
+            { count: 1, depth: 1, id: "lunar", name: "Lunar", path: "Lunar" },
+          ],
+        },
+      ]);
+      const daily = resolved.find((view) => view.id === "daily-cycles");
+
+      expect(daily?.filter).toMatchObject({
+        combinator: "and",
+        rules: [
+          {
+            combinator: "or",
+            rules: [
+              { operator: "is_any_of", value: ["solar"] },
+              { operator: "is_any_of", value: ["lunar"] },
+            ],
+          },
+        ],
+      });
     });
 
     it("gives every definition an icon, a description and a name", () => {

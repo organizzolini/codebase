@@ -31,7 +31,7 @@ import type { GroupSort } from "../../components/calendar-query/calendar-group-s
 import type { CalendarSearch, SkySearchValue } from "./calendar-search.types";
 
 /**
- * The route reloads for a calendar's search change, not a sky, metrics, hidden-groups or folded-strips one, which the layouts and strips read themselves.
+ * The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, which the layouts and strips read themselves.
  */
 export function getCalendarReloadKey(
   search: Readonly<Record<string, unknown>>,
@@ -41,7 +41,6 @@ export function getCalendarReloadKey(
     ad: undefined,
     compare: undefined,
     fold: undefined,
-    hideEmpty: undefined,
     metrics: undefined,
   });
 }
@@ -65,10 +64,6 @@ export function readCalendarSearch(
     days: agendaDaysSchema.safeParse(search["days"]).data,
     filter: filter === undefined ? undefined : normalizeEventFilter(filter),
     group: parseGrouping(search["group"]),
-    hideEmpty:
-      search["hideEmpty"] === true || search["hideEmpty"] === "true"
-        ? true
-        : undefined,
     metrics: parseMetrics(search["metrics"]),
     sort: parseSorts(search["sort"]),
   };

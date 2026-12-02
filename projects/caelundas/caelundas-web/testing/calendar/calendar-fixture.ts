@@ -55,7 +55,7 @@ export const FIXTURE_TAGS: readonly FixtureTag[] = [
   { id: "tag-mars", name: "Mars", parentId: "tag-body" },
   { id: "tag-saturn", name: "Saturn", parentId: "tag-body" },
   { id: "tag-zodiac", name: "Sign", parentId: null },
-  { id: "tag-ingress", name: "Ingress", parentId: "tag-zodiac" },
+  { id: "tag-transit", name: "Transit", parentId: "tag-zodiac" },
   { id: "tag-aries", name: "Aries", parentId: "tag-zodiac" },
   { id: "tag-element", name: "Element", parentId: null },
   { id: "tag-fire", name: "Fire", parentId: "tag-element" },
@@ -86,7 +86,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Sun Ingress Aries",
     note: "The Sun enters Aries at the vernal equinox",
     start: "2026-03-20T14:46:00.000Z",
-    tagIds: ["tag-ingress", "tag-sun", "tag-aries", "tag-fire"],
+    tagIds: ["tag-transit", "tag-sun", "tag-aries", "tag-fire"],
     ...NEW_YORK,
   },
   {
@@ -95,7 +95,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Venus Ingress Aries",
     note: "Venus enters Aries",
     start: "2026-03-26T03:12:00.000Z",
-    tagIds: ["tag-ingress", "tag-venus", "tag-aries", "tag-fire"],
+    tagIds: ["tag-transit", "tag-venus", "tag-aries", "tag-fire"],
     ...NEW_YORK,
   },
   {
@@ -113,7 +113,7 @@ export const FIXTURE_EVENTS: readonly FixtureEvent[] = [
     name: "Sun Ingress Cancer",
     note: "The Sun enters Cancer at the summer solstice",
     start: "2026-06-21T08:24:00.000Z",
-    tagIds: ["tag-ingress", "tag-sun"],
+    tagIds: ["tag-transit", "tag-sun"],
     ...NEW_YORK,
   },
 ];
