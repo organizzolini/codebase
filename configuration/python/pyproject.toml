@@ -1,11 +1,7 @@
-# uv workspace root and shared Python tool configuration.
-#
-# The root is a package-less project so the lock keeps its `requires-python` pin: with no
-# members, a virtual root would record only `>=` the interpreter that happened to lock it,
-# and a runner on an older Python would refuse the lock. No project is a member today (the
-# affirmancy application, the last one, moved to TypeScript). Members are listed explicitly,
-# since a glob would match TypeScript projects, which have no `pyproject.toml`; add a new
-# Python project here.
+# uv workspace root and shared Python tool configuration. A package-less root keeps the
+# lock's `requires-python` pin; a virtual root would record only `>=` the locking
+# interpreter. No project is a member today. List members explicitly, since a glob
+# would match TypeScript projects.
 
 [project]
 name = "python-tooling"
