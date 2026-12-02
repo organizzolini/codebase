@@ -4,6 +4,17 @@ import { createDataSource } from "@codebase/persistence";
 
 import { Migration1796187042525 } from "../../../migrations/1796187042525-migration";
 import { Migration1796187965183 } from "../../../migrations/1796187965183-migration";
+import { Migration1796188608617 } from "../../../migrations/1796188608617-migration";
+import { AspectClass } from "../astrology/aspect-class.entity";
+import { AstrologyAspect } from "../astrology/astrology-aspect.entity";
+import { AstrologyAsteroid } from "../astrology/astrology-asteroid.entity";
+import { AstrologyHouse } from "../astrology/astrology-house.entity";
+import { AstrologyNode } from "../astrology/astrology-node.entity";
+import { AstrologyPlanet } from "../astrology/astrology-planet.entity";
+import { AstrologySign } from "../astrology/astrology-sign.entity";
+import { Modality } from "../astrology/modality.entity";
+import { Polarity } from "../astrology/polarity.entity";
+import { Weekday } from "../astrology/weekday.entity";
 import { GrammaticalAspectExample } from "../grammar/grammatical-aspect-example.entity";
 import { GrammaticalAspect } from "../grammar/grammatical-aspect.entity";
 import { GrammaticalCombinationExample } from "../grammar/grammatical-combination-example.entity";
@@ -52,12 +63,23 @@ export const DATABASE_ENTITIES = [
   GrammaticalCombinationExample,
   SubjectCategory,
   Subject,
+  AspectClass,
+  AstrologyPlanet,
+  AstrologyNode,
+  AstrologyAsteroid,
+  AstrologyHouse,
+  AstrologyAspect,
+  Modality,
+  Polarity,
+  AstrologySign,
+  Weekday,
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
 export const AFFIRMANCY_DATABASE_MIGRATIONS = [
   Migration1796187042525,
   Migration1796187965183,
+  Migration1796188608617,
 ] as const;
 
 export const databaseDataSource = createDataSource({

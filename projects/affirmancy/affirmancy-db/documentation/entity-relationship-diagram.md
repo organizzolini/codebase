@@ -2,7 +2,134 @@
 
 <!-- postgresql-erd:start -->
 
-[grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables) · [subjects (2 tables)](#subjects-2-tables)
+[subjects (12 tables)](#subjects-12-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
+
+## subjects (12 tables)
+
+```mermaid
+erDiagram
+  direction LR
+  astrology_aspects }o--|| aspect_classes : aspectClass
+  astrology_aspects ||--|| subjects : subject
+  astrology_asteroids ||--|| subjects : subject
+  astrology_houses ||--|| subjects : subject
+  astrology_nodes ||--|| subjects : subject
+  astrology_planets ||--|| subjects : subject
+  astrology_signs }o--|| astrology_planets : detrimentPlanet
+  astrology_signs }o--|| astrology_planets : domicilePlanet
+  astrology_signs }o--|| astrology_planets : exaltationPlanet
+  astrology_signs }o--|| astrology_planets : fallPlanet
+  astrology_signs }o--|| modalities : modality
+  astrology_signs }o--|| polarities : polarity
+  astrology_signs ||--|| subjects : subject
+  modalities ||--|| subjects : subject
+  polarities ||--|| subjects : subject
+  subjects }o--|| subject_categories : category
+  weekdays }o--|| astrology_planets : planet
+  weekdays ||--|| subjects : subject
+  aspect_classes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  astrology_aspects {
+    string id PK "not nullable"
+    float angle "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    int fraction_denominator "not nullable"
+    int fraction_numerator "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  astrology_asteroids {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  astrology_houses {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  astrology_nodes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  astrology_planets {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  astrology_signs {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  modalities {
+    string id PK "not nullable"
+    string chemical "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  polarities {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  subjects {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    int order "not nullable"
+    string slug "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  subject_categories {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string name "not nullable"
+    string slug "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  weekdays {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+```
 
 ## grammatical\_combinations (20 tables)
 
@@ -205,37 +332,6 @@ erDiagram
     string createdBy "nullable"
     int position "not nullable"
     string text "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
-```
-
-## subjects (2 tables)
-
-```mermaid
-erDiagram
-  direction LR
-  subjects }o--|| subject_categories : category
-  subjects {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string emoji "nullable"
-    string link "nullable"
-    string meaning "nullable"
-    string name "not nullable"
-    int order "not nullable"
-    string slug "not nullable"
-    string symbol "nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
-  subject_categories {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string name "not nullable"
-    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }

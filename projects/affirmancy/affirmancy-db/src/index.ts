@@ -1,3 +1,15 @@
+export { AspectClass } from "./modules/astrology/aspect-class.entity";
+export { AstrologyAspect } from "./modules/astrology/astrology-aspect.entity";
+export { AstrologyAsteroid } from "./modules/astrology/astrology-asteroid.entity";
+export { AstrologyHouse } from "./modules/astrology/astrology-house.entity";
+export { AstrologyNode } from "./modules/astrology/astrology-node.entity";
+export { AstrologyPlanet } from "./modules/astrology/astrology-planet.entity";
+export { AstrologySign } from "./modules/astrology/astrology-sign.entity";
+export { AstrologyModule } from "./modules/astrology/astrology.module";
+export { AstrologyService } from "./modules/astrology/astrology.service";
+export { Modality } from "./modules/astrology/modality.entity";
+export { Polarity } from "./modules/astrology/polarity.entity";
+export { Weekday } from "./modules/astrology/weekday.entity";
 export {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -20,6 +32,7 @@ export { GrammaticalVoice } from "./modules/grammar/grammatical-voice.entity";
 export { LookupBase } from "./modules/subject/lookup-base.entity";
 export { SubjectBase } from "./modules/subject/subject-base.entity";
 export { SubjectCategory } from "./modules/subject/subject-category.entity";
+export { SubjectDetail } from "./modules/subject/subject-detail.entity";
 export { Subject } from "./modules/subject/subject.entity";
 export { SubjectModule } from "./modules/subject/subject.module";
 export { SubjectService } from "./modules/subject/subject.service";

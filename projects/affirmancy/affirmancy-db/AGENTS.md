@@ -37,8 +37,9 @@ them.
 `src/modules/subject` holds `subject_categories` and the `subjects` supertype: one
 row per subject of any category, so a generation run needs a single subject id.
 The slug and the order are unique within a category. Each category later gets its
-own 1:1 table (a `subject` foreign key, unique, `ON DELETE CASCADE`) with the
-typed columns of its subjects.
+own 1:1 table with the typed columns of its subjects: extend `SubjectDetail`,
+which declares the unique `subject` foreign key (`ON DELETE CASCADE`) once, and
+add only the category's own columns and links. Never extend `SubjectBase` there.
 
 - `SymbolicEntity` declares the four nullable columns `emoji`, `symbol`,
   `meaning` and `link`, once. `SubjectBase` (extended by `Subject` only) and
@@ -64,3 +65,35 @@ typed columns of its subjects.
   migrated `DatabaseTestingModule` with `SubjectService` resolvable. Mirror
   `subject.service.integration.test.ts`: seed twice and compare every row, drift
   repair, and the uniqueness constraints.
+
+## Astrology
+
+`src/modules/astrology` holds the 1:1 tables of the astrology sign, planet, node,
+asteroid, aspect and house categories, and of the modality, polarity and weekday
+categories, plus the `aspect_classes` lookup (Major, Minor).
+`AstrologyService.seed(entityManager)` runs after `SubjectService.seed`, in the
+caller's transaction, and goes through `SubjectService.seedSubjects` and
+`seedLookups`. Each `*.constants.ts` seed module was generated from the
+specification's workbook data, so keep emoji and symbols byte-exact (variation
+selectors included).
+
+- A sign links to a modality, a polarity and four planets (domicile, exaltation,
+  detriment, fall); all six are nullable because Ophiuchus has none. The
+  exaltation and detriment columns are the corrected ones (the workbook labels
+  were swapped); Gemini's exaltation, the outer-planet cells and Sagittarius are
+  imported as given, not from a traditional table. The sign to element link
+  belongs to the elements commit, which adds the column.
+- Design call: the workbook's polarity names are Active and Passive, while
+  `subjects.py` names Positive (order 1) and Negative (order 0). The Python rows
+  stay, and Active maps to Positive, Passive to Negative: the seeds carry the
+  workbook's emoji and meaning on those two rows.
+- An aspect holds `angle` (numeric, two places) and the fraction of a circle as
+  numerator and denominator (checked positive; the angle is checked below 360).
+  `subjects.py` lists a second Tredecile (order 17, a duplicate slug, with the angle of a
+  3/7 aspect); it is dropped, and Decile and Undecile take orders 17 and 18.
+- Nodes come from `ASTROLOGY_NODES`, which `subjects.py` leaves out of its
+  `SUBJECTS` list. The workbook's Rising and Falling points are not imported.
+- Each house keeps the name `subjects.py` gives it (such as "First House
+  (Ascendant)"); the workbook rows were matched by order.
+- `seedDetail` reads an existing typed row with its links as ids and compares
+  them to the seed, so a typed row's every link must be stated in its `values`.
