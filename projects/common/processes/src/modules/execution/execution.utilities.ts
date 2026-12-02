@@ -109,7 +109,11 @@ export function resolveStdio(
 ): StdioOptions {
   const inherited = options.output === "inherit";
   const input =
-    options.input === undefined ? (inherited ? "inherit" : "ignore") : "pipe";
+    options.input === undefined
+      ? inherited || options.output === "tee"
+        ? "inherit"
+        : "ignore"
+      : "pipe";
 
   return [
     input,

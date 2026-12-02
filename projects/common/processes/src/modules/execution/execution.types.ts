@@ -28,14 +28,24 @@ export interface ExecutionOptions {
   readonly timeout?: number;
 }
 
-/** Where a child process's standard output goes: back to the caller, to this process's own streams, or to a file. */
-export type ExecutionOutput = "capture" | "inherit" | { readonly file: string };
+/**
+ * Where a child process's standard output goes: back to the caller, to this
+ * process's own streams, to a file, or both to the caller and, as it prints, to
+ * this process's streams (`tee`, which `executeAsync` alone relays).
+ */
+export type ExecutionOutput =
+  | "capture"
+  | "inherit"
+  | "tee"
+  | { readonly file: string };
 
 /** What an asynchronous run has seen so far. */
 export interface ExecutionProgress {
   /** Bytes each captured stream may hold. */
   readonly cap: number;
   failure?: ExecutionFailure | undefined;
+  /** Whether each chunk is also written to this process's own stream. */
+  readonly relay: boolean;
   stderr: string;
   stdout: string;
   timedOut: boolean;

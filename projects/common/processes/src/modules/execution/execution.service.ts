@@ -70,6 +70,11 @@ export class ExecutionService {
 
     for await (const chunk of stream as AsyncIterable<string>) {
       progress[name] += chunk;
+
+      if (progress.relay) {
+        process[name].write(chunk);
+      }
+
       bytes += Buffer.byteLength(chunk);
 
       if (bytes > progress.cap && progress.failure === undefined) {
@@ -197,6 +202,7 @@ export class ExecutionService {
     const [executable, ...args] = command;
     const progress: ExecutionProgress = {
       cap: options.maxBuffer ?? MAXIMUM_CAPTURED_BYTES,
+      relay: options.output === "tee",
       stderr: "",
       stdout: "",
       timedOut: false,

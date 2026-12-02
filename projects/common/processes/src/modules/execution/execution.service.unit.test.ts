@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -196,6 +196,48 @@ describe(ExecutionService, () => {
 
       expect(result.status).toBe(1);
       expect(result.failure?.code).toBe("ENOBUFS");
+    });
+  });
+
+  describe("executeAsync tee", () => {
+    afterEach(() => {
+      vi.restoreAllMocks();
+    });
+
+    it("captures the output and relays it to this process as it prints", async () => {
+      expect.hasAssertions();
+
+      const standardOutput = vi
+        .spyOn(process.stdout, "write")
+        .mockReturnValue(true);
+      const standardError = vi
+        .spyOn(process.stderr, "write")
+        .mockReturnValue(true);
+      const result = await service.executeAsync(
+        node("console.log('out');console.error('err');process.exit(2)"),
+        { output: "tee" },
+      );
+
+      expect(result).toStrictEqual({
+        status: 2,
+        stderr: "err\n",
+        stdout: "out\n",
+        timedOut: false,
+      });
+      expect(standardOutput).toHaveBeenCalledExactlyOnceWith("out\n");
+      expect(standardError).toHaveBeenCalledExactlyOnceWith("err\n");
+    });
+
+    it("relays nothing when it only captures", async () => {
+      expect.hasAssertions();
+
+      const standardOutput = vi
+        .spyOn(process.stdout, "write")
+        .mockReturnValue(true);
+
+      await service.executeAsync(node("console.log('out')"));
+
+      expect(standardOutput).not.toHaveBeenCalled();
     });
   });
 

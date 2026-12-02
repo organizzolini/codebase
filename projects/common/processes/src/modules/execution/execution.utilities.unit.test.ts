@@ -7,6 +7,7 @@ import {
   describeThrown,
   requireSuccess,
   requireVariable,
+  resolveStdio,
 } from "./execution.utilities";
 
 describe("utilities", () => {
@@ -91,6 +92,24 @@ describe("utilities", () => {
       expect(() => requireVariable("A", value)).toThrow(
         new Error("❌ A is unset"),
       );
+    });
+  });
+
+  describe(resolveStdio, () => {
+    it("pipes both outputs and inherits input when it tees", () => {
+      expect(resolveStdio({ output: "tee" }, undefined)).toStrictEqual([
+        "inherit",
+        "pipe",
+        "pipe",
+      ]);
+    });
+
+    it("ignores input when it only captures", () => {
+      expect(resolveStdio({}, undefined)).toStrictEqual([
+        "ignore",
+        "pipe",
+        "pipe",
+      ]);
     });
   });
 });

@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
 import { RefreshDocumentationCommand } from "./refresh-documentation.command";
 import { RefreshDocumentationService } from "./refresh-documentation.service";
@@ -12,7 +13,7 @@ import { RefreshDocumentationService } from "./refresh-documentation.service";
 @Module({
   controllers: [],
   exports: [RefreshDocumentationCommand, RefreshDocumentationService],
-  imports: [LoggerModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [RefreshDocumentationCommand, RefreshDocumentationService],
 })
 export class RefreshDocumentationModule {}
