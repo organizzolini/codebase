@@ -1,0 +1,247 @@
+import fs from "node:fs";
+import path from "node:path";
+
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { createTemporaryDirectory } from "@codebase/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { TEMPORARY_ROOT } from "../../../testing/mocks";
+
+import { ExecutionService } from "./execution.service";
+
+import type { Command, ExecutionResult } from "./execution.types";
+
+const node = (script: string): Command => [process.execPath, "-e", script];
+
+describe(ExecutionService, () => {
+  let service: ExecutionService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(ExecutionService));
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(ExecutionService);
+
+    expect(instance).toBeInstanceOf(ExecutionService);
+  });
+
+  // Every behavior holds for the blocking and the non-blocking form alike.
+  const forms: [
+    string,
+    (c: Command, o?: object) => ExecutionResult | Promise<ExecutionResult>,
+  ][] = [
+    ["execute", (c, o) => service.execute(c, o)],
+    ["executeAsync", async (c, o) => service.executeAsync(c, o)],
+  ];
+
+  describe.each(forms)("%s", (_name, run) => {
+    it("captures output and the exit status without throwing", async () => {
+      expect.hasAssertions();
+
+      const result = await run(
+        node("console.log('out');console.error('err');process.exit(3)"),
+      );
+
+      expect(result).toStrictEqual({
+        status: 3,
+        stderr: "err\n",
+        stdout: "out\n",
+        timedOut: false,
+      });
+    });
+
+    it("reports a command that never started as status 1 with its code", async () => {
+      expect.hasAssertions();
+
+      const result = await run(["processes-missing-executable"]);
+
+      expect(result.status).toBe(1);
+      expect(result.failure?.code).toBe("ENOENT");
+      expect(result.failure?.message).toMatch(/ENOENT/v);
+    });
+
+    it("reports a process killed by a signal as status 1", async () => {
+      expect.hasAssertions();
+
+      const result = await run(node("process.kill(process.pid,'SIGKILL')"));
+
+      expect(result.status).toBe(1);
+      expect(result.failure?.message).toMatch(/SIGKILL/v);
+    });
+
+    it("kills a process past its timeout and says so", async () => {
+      expect.hasAssertions();
+
+      const result = await run(node("setTimeout(()=>{},60000)"), {
+        timeout: 200,
+      });
+
+      expect(result.timedOut).toBe(true);
+      expect(result.status).toBe(1);
+      expect(result.failure).toBeDefined();
+    });
+
+    it("pipes input to standard input", async () => {
+      expect.hasAssertions();
+
+      const result = await run(node("process.stdin.pipe(process.stdout)"), {
+        input: "hello",
+      });
+
+      expect(result.stdout).toBe("hello");
+    });
+
+    it("extends the environment by default", async () => {
+      expect.hasAssertions();
+
+      const result = await run(
+        node("console.log(process.env.PROCESSES_ADDED+process.env.PATH)"),
+        { env: { PROCESSES_ADDED: "yes" } },
+      );
+
+      expect(result.stdout).toMatch(/^yes.+/v);
+    });
+
+    it("replaces the environment when asked", async () => {
+      expect.hasAssertions();
+
+      const result = await run(
+        node("console.log(process.env.PROCESSES_ADDED+'|'+process.env.PATH)"),
+        { env: { PROCESSES_ADDED: "yes" }, replaceEnvironment: true },
+      );
+
+      expect(result.stdout).toBe("yes|undefined\n");
+    });
+
+    it("runs in the given working directory", async () => {
+      expect.hasAssertions();
+
+      const cwd = createTemporaryDirectory("cwd", TEMPORARY_ROOT);
+      const result = await run(node("console.log(process.cwd())"), { cwd });
+
+      expect(result.stdout.trim()).toBe(fs.realpathSync(cwd));
+    });
+
+    it("writes standard output to a file and keeps standard error", async () => {
+      expect.hasAssertions();
+
+      const file = path.join(
+        createTemporaryDirectory("file", TEMPORARY_ROOT),
+        "out.txt",
+      );
+      const result = await run(node("console.log('data');console.error('e')"), {
+        output: { file },
+      });
+
+      expect(fs.readFileSync(file, "utf8")).toBe("data\n");
+      expect(result.stdout).toBe("");
+      expect(result.stderr).toBe("e\n");
+    });
+
+    it("leaves the output to this process when it inherits", async () => {
+      expect.hasAssertions();
+
+      const result = await run(node("console.log('x')"), {
+        output: "inherit",
+      });
+
+      expect(result).toStrictEqual({
+        status: 0,
+        stderr: "",
+        stdout: "",
+        timedOut: false,
+      });
+    });
+
+    it("reports an output file in a missing directory without throwing", async () => {
+      expect.hasAssertions();
+
+      const file = path.join(
+        createTemporaryDirectory("missing", TEMPORARY_ROOT),
+        "absent",
+        "out.txt",
+      );
+      const result = await run(node("console.log('x')"), { output: { file } });
+
+      expect(result.status).toBe(1);
+      expect(result.failure?.code).toBe("ENOENT");
+    });
+
+    it("reports a command spawn rejects outright without throwing", async () => {
+      expect.hasAssertions();
+
+      const result = await run([""]);
+
+      expect(result.status).toBe(1);
+      expect(result.failure?.message).toMatch(/\S/v);
+    });
+
+    it("reports an invalid working directory without throwing", async () => {
+      expect.hasAssertions();
+
+      const result = await run(node("1"), { cwd: "bad\0cwd" });
+
+      expect(result.status).toBe(1);
+      expect(result.failure).toBeDefined();
+    });
+
+    it("stops a process that prints past the cap", async () => {
+      expect.hasAssertions();
+
+      const result = await run(node("console.log('x'.repeat(10000))"), {
+        maxBuffer: 100,
+      });
+
+      expect(result.status).toBe(1);
+      expect(result.failure?.code).toBe("ENOBUFS");
+    });
+  });
+
+  describe("executeAsync input", () => {
+    it("ignores a process that exits without reading its input", async () => {
+      expect.hasAssertions();
+
+      const result = await service.executeAsync(node("process.exit(0)"), {
+        input: "x".repeat(20_000_000),
+      });
+
+      expect(result.status).toBe(0);
+    });
+  });
+
+  describe("executeOrThrow", () => {
+    it("returns the result of a command that succeeds", () => {
+      expect.hasAssertions();
+
+      expect(service.executeOrThrow(node("console.log('ok')")).stdout).toBe(
+        "ok\n",
+      );
+    });
+
+    it("throws the command line, status, and standard error", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.executeOrThrow([
+          "node",
+          "-e",
+          "console.error('bad');process.exit(2)",
+        ]),
+      ).toThrow(
+        new Error(
+          "❌ node -e console.error('bad');process.exit(2) exited 2: bad",
+        ),
+      );
+    });
+
+    it("names why a command never started", () => {
+      expect.hasAssertions();
+
+      expect(() =>
+        service.executeOrThrow(["processes-missing-executable"]),
+      ).toThrow(/^❌ processes-missing-executable exited 1: .*ENOENT/v);
+    });
+  });
+});
