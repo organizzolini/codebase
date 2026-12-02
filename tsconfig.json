@@ -20,6 +20,9 @@
       "path": "./integration/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/affirmancy/affirmancy-db/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/caelundas/caelundas-api/configuration/tsconfig.json"
     },
     {

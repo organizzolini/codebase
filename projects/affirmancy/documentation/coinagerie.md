@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **angle**: Metadata key on astrology aspects giving the degree separation between two bodies, such as zero for a conjunction.
 - **aspect**: Grammatical axis in grammars.py for how an event unfolds over time, distinct from the astrology aspect category.
 - **asteroid**: Subject category in subjects.py for small bodies such as Ceres and Pallas, which a Greek mythology search source covers.
+- **db**: Part of the `@codebase/affirmancy-db` package name, the TypeORM database project nested in `projects/affirmancy/affirmancy-db`, not a word the Python code uses.
 - **grammar**: Pydantic model in grammars.py combining one value from each grammatical axis into the combination the model writes in.
 - **hebrew**: Subject category in subjects.py grouping Hebrew Letter subjects, with alef as the first in order.
 - **large**: Number member in grammars.py for a large, abundant number of subjects, which English expresses only with large-quantity quantifiers.

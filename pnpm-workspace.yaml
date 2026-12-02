@@ -8,6 +8,7 @@ packages:
   - integration
   - projects/*
   - projects/common/*
+  - projects/affirmancy/*
   - projects/caelundas/*
   - "!projects/caelundas"
   - projects/ic-suite/callidescope/*
