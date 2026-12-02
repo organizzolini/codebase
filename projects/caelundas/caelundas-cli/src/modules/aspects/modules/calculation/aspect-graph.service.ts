@@ -23,7 +23,11 @@ export class AspectGraphService {
 
   /** Order-insensitive identity of one edge: its aspect and its two bodies. */
   private edgeKey(edge: AspectBodies): string {
-    return [edge.aspect, ...edge.bodies.toSorted()].join("\u001F");
+    const [first, second] = edge.bodies;
+
+    return first <= second
+      ? `${edge.aspect}\u001F${first}\u001F${second}`
+      : `${edge.aspect}\u001F${second}\u001F${first}`;
   }
 
   // 🌎 Public Methods
