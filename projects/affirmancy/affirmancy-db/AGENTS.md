@@ -36,7 +36,12 @@ them.
 
 `src/modules/subject` holds `subject_categories` and the `subjects` supertype: one
 row per subject of any category, so a generation run needs a single subject id.
-The slug and the order are unique within a category. Each category later gets its
+The slug and the name are unique within a category, and so is the order,
+though the order is checked at commit (a deferrable constraint), so a seed in
+a transaction may shift or swap orders. `seedSubjects` throws on two seeds that
+share a name or a slug, and `seedDetail` throws when the subject belongs to
+another category than the one `SUBJECT_DETAIL_CATEGORY_SLUGS` gives the entity.
+Each category later gets its
 own 1:1 table with the typed columns of its subjects: extend `SubjectDetail`,
 which declares the unique `subject` foreign key (`ON DELETE CASCADE`) once, and
 add only the category's own columns and links. Never extend `SubjectBase` there.

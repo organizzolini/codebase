@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { SUBJECT_CATEGORY_SEEDS } from "./subject.constants";
+import {
+  SUBJECT_CATEGORY_SEEDS,
+  SUBJECT_DETAIL_CATEGORY_SLUGS,
+} from "./subject.constants";
 
 const KEBAB_CASE_PATTERN = /^[a-z]+(?:-[a-z]+)*$/u;
 
@@ -43,5 +46,18 @@ describe("subject category seeds", () => {
       name: "Sephiroth",
       slug: "sephiroth",
     });
+  });
+
+  it("registers every typed table to its own seeded category", () => {
+    const categorySlugs = new Set(
+      SUBJECT_CATEGORY_SEEDS.map(({ slug }) => slug),
+    );
+    const registeredSlugs = [...SUBJECT_DETAIL_CATEGORY_SLUGS.values()];
+
+    expect(new Set(registeredSlugs).size).toBe(registeredSlugs.length);
+
+    for (const slug of registeredSlugs) {
+      expect(categorySlugs.has(slug)).toBe(true);
+    }
   });
 });

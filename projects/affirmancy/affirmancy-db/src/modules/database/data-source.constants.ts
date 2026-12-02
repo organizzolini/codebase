@@ -10,6 +10,7 @@ import { Migration1796189949773 } from "../../../migrations/1796189949773-migrat
 import { Migration1796190916445 } from "../../../migrations/1796190916445-migration";
 import { Migration1796191752973 } from "../../../migrations/1796191752973-migration";
 import { Migration1796193216719 } from "../../../migrations/1796193216719-migration";
+import { Migration1796203118967 } from "../../../migrations/1796203118967-migration";
 import { AspectClass } from "../astrology/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/astrology-asteroid.entity";
@@ -172,6 +173,7 @@ export const AFFIRMANCY_DATABASE_MIGRATIONS = [
   Migration1796190916445,
   Migration1796191752973,
   Migration1796193216719,
+  Migration1796203118967,
 ] as const;
 
 export const databaseDataSource = createDataSource({

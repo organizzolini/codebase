@@ -1,7 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
 import { SubjectCategory } from "./subject-category.entity";
-import { SUBJECT_CATEGORY_SEEDS } from "./subject.constants";
+import {
+  SUBJECT_CATEGORY_SEEDS,
+  SUBJECT_DETAIL_CATEGORY_SLUGS,
+} from "./subject.constants";
 import { Subject } from "./subject.entity";
 import { differsFrom } from "./subject.utilities";
 
@@ -35,6 +38,53 @@ export class SubjectService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /** Throws unless the entity's table holds the subjects of the category the subject belongs to. */
+  private async assertDetailCategory(
+    entityManager: EntityManager,
+    entity: new () => SubjectDetail,
+    subject: Subject,
+  ): Promise<void> {
+    const expectedSlug = SUBJECT_DETAIL_CATEGORY_SLUGS.get(entity);
+
+    if (expectedSlug === undefined) {
+      throw new Error(
+        `The entity ${entity.name} is not registered to a subject category.`,
+      );
+    }
+
+    const { category } = await entityManager
+      .getRepository(Subject)
+      .findOneOrFail({
+        relations: { category: true },
+        where: { id: subject.id },
+      });
+
+    if (category.slug !== expectedSlug) {
+      throw new Error(
+        `The subject ${subject.name} belongs to the category ${category.slug}, but ${entity.name} holds ${expectedSlug} subjects.`,
+      );
+    }
+  }
+
+  /** Throws, naming the repeats, when two seeds of one category share a name or a slug. */
+  private assertDistinct(
+    categorySlug: string,
+    seeds: readonly SubjectSeed[],
+  ): void {
+    for (const field of ["name", "slug"] as const) {
+      const values = seeds.map((seed) => seed[field]);
+      const repeated = [
+        ...new Set(values.filter((value, at) => values.indexOf(value) !== at)),
+      ];
+
+      if (repeated.length > 0) {
+        throw new Error(
+          `The ${categorySlug} seeds repeat the ${field}: ${repeated.join(", ")}.`,
+        );
+      }
+    }
+  }
 
   /** Copies the seed's four symbolic fields onto `row`, reporting whether any changed. */
   private copySymbolicFields(row: SymbolicEntity, seed: SymbolicSeed): boolean {
@@ -121,7 +171,8 @@ export class SubjectService {
 
   /**
    * Makes `subject` have one `entity` row holding `values`, writing only what
-   * differs. Every link of the entity must be in `values`: the existing row is
+   * differs. Throws when the subject belongs to another category than the one
+   * the entity's table represents. Every link of the entity must be in `values`: the existing row is
    * read with its links as ids, so a link left out would be saved as an id.
    */
   public async seedDetail<Detail extends SubjectDetail>(
@@ -129,6 +180,9 @@ export class SubjectService {
     detail: DetailSeed<Detail>,
   ): Promise<Detail> {
     const { entity, subject, values = {} } = detail;
+
+    await this.assertDetailCategory(entityManager, entity, subject);
+
     const repository = entityManager.getRepository<SubjectDetail>(entity);
     const existingRow = await repository.findOne({
       loadRelationIds: true,
@@ -220,13 +274,18 @@ export class SubjectService {
    * Makes `categorySlug` hold `seeds`, matching on slug and writing only what
    * differs. Idempotent; it never deletes. Returns the rows by name, so a
    * category's own table can link to them. The category must be seeded first,
-   * which `seed` does.
+   * which `seed` does. Throws when two seeds share a name or a slug, because
+   * both are unique within a category and every caller keys the result by name.
+   * The order is checked at commit, so run it inside a transaction: seeds may
+   * then shift or swap orders.
    */
   public async seedSubjects(
     entityManager: EntityManager,
     categorySlug: string,
     seeds: readonly SubjectSeed[],
   ): Promise<ReadonlyMap<string, Subject>> {
+    this.assertDistinct(categorySlug, seeds);
+
     const category = await this.findCategory(entityManager, categorySlug);
     const repository = entityManager.getRepository(Subject);
     const rows = new Map<string, Subject>();

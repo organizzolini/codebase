@@ -207,6 +207,23 @@ describe(GrammarService, () => {
       await expect(snapshotGrammaticalTables()).resolves.toStrictEqual(before);
     });
 
+    it("keeps an example past the last seeded text, because a seed never deletes", async () => {
+      await database.dataSource.query(
+        `INSERT INTO "${SCHEMA_NAME}"."grammatical_tense_examples" (tense_id, position, text) SELECT id, 99, 'a surplus example' FROM "${SCHEMA_NAME}"."grammatical_tenses" WHERE name = 'PAST'`,
+      );
+      await seedInTransaction();
+
+      const surplusRows = await database.dataSource.query<{ text: string }[]>(
+        `SELECT text FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE position = 99`,
+      );
+
+      expect(surplusRows).toStrictEqual([{ text: "a surplus example" }]);
+
+      await database.dataSource.query(
+        `DELETE FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE position = 99`,
+      );
+    });
+
     it("repairs a changed description, a missing example and a changed grammar", async () => {
       const before = await projectSeededContent();
 

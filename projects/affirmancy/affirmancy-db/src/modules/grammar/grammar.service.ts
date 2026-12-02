@@ -133,7 +133,11 @@ export class GrammarService {
     );
   }
 
-  /** Makes a parent's examples exactly `texts`, numbered from 1, writing only what differs. */
+  /**
+   * Makes a parent's examples start with `texts`, numbered from 1, writing only
+   * what differs. A surplus example, one past the last text, stays: a seed never
+   * deletes.
+   */
   private async seedExamples(
     repository: Repository<GrammaticalExample>,
     parent: GrammaticalExample["parent"],
@@ -160,9 +164,6 @@ export class GrammarService {
     }
 
     await repository.save(changedExamples);
-    await repository.remove(
-      existingExamples.filter((example) => example.position > texts.length),
-    );
   }
 
   // 🌎 Public Methods
