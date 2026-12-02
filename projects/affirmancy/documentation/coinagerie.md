@@ -55,12 +55,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ed**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **emperor**: The fourth major arcana, whose Hebrew letter is Heh (named He in `hebrew-letter.constants.ts`); through it the card derives the sign Aries.
 - **exaltation**: The sign where a planet is honored, a strength just below its domicile, held as the `exaltationPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. The workbook swapped this column with detriment; the seeds hold the corrected table.
+- **exhaust**: Part of the word "exhausted" in the `quota exhausted` failure message the graph integration tests throw to prove a non-error failure is stored; it carries no meaning of its own.
 - **fall**: The sign where a planet is weakest in honor because it opposes its exaltation, held as the `fallPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`; not the season or an act of falling.
 - **fd**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **fehu**: The first rune in `rune.constants.ts`, Wealth, in the first aett with the letter F.
 - **finger**: One of the five fingers of the hand, held in `HandFinger` in `hand-finger.entity.ts`; a mount links to one, and a phalanx belongs to one (the thumb has none, since it has two phalanges).
 - **fire**: The first primary element in `element.constants.ts` (order 3 in `subjects.py`), with the season Summer, the time Noon, the direction South and the world Atziluth.
 - **garnet**: The first gemstone in `gemstone.constants.ts`, born in January and colored Red.
+- **generative**: The middle-high sampling tier of `@codebase/inference` (temperature 0.24) that writes the reference document; `ReferenceDocumentService` asks for it in `generate_document`.
 - **gentleman**: A Lenormand card in `lenormand-second.constants.ts` that duplicates the Man with the opposite polarity, as the workbook has it; both carry the Ace of Hearts.
 - **gold**: The first metal in `metal.constants.ts`, the metal of the Sun; not the color.
 - **grammar**: Pydantic model in grammars.py combining one value from each grammatical axis into the combination the model writes in.
@@ -68,9 +70,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **he**: The fifth Hebrew letter as `subjects.py` spells it (the workbook says Heh), a Simple letter on path 15 that governs the sign Aries by the Golden Dawn assignment.
 - **hebrew**: Subject category in subjects.py grouping Hebrew Letter subjects, with alef as the first in order.
 - **hod**: The eighth Sefirah, Hod (Splendor), in `sefirah.constants.ts`; the Sefirah of every Eight in the tarot and of four Lenormand cards (Tower, Fox, Book and Letter).
+- **invoke**: LangGraph's call that runs a compiled graph over an initial state and resolves to the final state; `ReferenceDocumentService` invokes its graph with `{ runId, subject }`.
 - **just**: The first word of the "Just a moment..." title Cloudflare-style bot-protection pages carry. It appears in `CHALLENGE_TITLE_PATTERN` in `source-download.constants.ts`, which marks a page as a challenge by its title.
 - **kether**: The first Sefirah in `sefirah.constants.ts`, Crown, in the world Atziluth with the color White and the Crown chakra; the first end of the paths of Aleph, Beth and Gimel.
 - **lady**: A Lenormand card that duplicates the Woman with the opposite polarity; both carry the Ace of Spades.
+- **langgraph**: The `@langchain/langgraph` library whose `StateGraph` and `Annotation` the graphs in `research-graph` and `reference-document` are built on.
 - **large**: Number member in grammars.py for a large, abundant number of subjects, which English expresses only with large-quantity quantifiers.
 - **letter**: Lenormand card entry in subjects.py, separate from the Hebrew Letter category of alphabet characters.
 - **lily**: A Lenormand card carrying the King of Spades, ruled by the asteroid Chiron and the sign Virgo.

@@ -20,6 +20,9 @@
       "path": "./integration/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/affirmancy/affirmancy-cli/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/affirmancy/affirmancy-core/configuration/tsconfig.json"
     },
     {

@@ -1,0 +1,39 @@
+{
+  "dependencies": {
+    "@codebase/affirmancy-core": "workspace:*",
+    "@codebase/affirmancy-db": "workspace:*",
+    "@codebase/observability": "workspace:*",
+    "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
+    "@nestjs/core": "catalog:",
+    "nest-commander": "catalog:",
+    "pg": "catalog:",
+    "reflect-metadata": "catalog:",
+    "tslib": "catalog:",
+    "typeorm": "catalog:"
+  },
+  "devDependencies": {
+    "@codebase/persistence": "workspace:*",
+    "@codebase/testing": "workspace:*",
+    "@golevelup/ts-vitest": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "@nx/eslint-plugin": "catalog:",
+    "@swc-node/register": "catalog:",
+    "@swc/core": "catalog:",
+    "@swc/helpers": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  },
+  "name": "affirmancy-cli",
+  "type": "module",
+  "typeCoverage": {
+    "atLeast": 100,
+    "ignoreFiles": [
+      "**/*.test.ts"
+    ],
+    "strict": true
+  },
+  "version": "0.0.1"
+}
