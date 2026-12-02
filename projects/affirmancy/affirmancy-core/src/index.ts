@@ -86,6 +86,17 @@ export {
 export { SearxngModule } from "./modules/searxng/searxng.module";
 export { SearxngService } from "./modules/searxng/searxng.service";
 export type { SearxngResult } from "./modules/searxng/searxng.types";
+export {
+  GENERATE_SEMANTIC_DOCUMENT_NODE,
+  SEMANTIC_GRAPH_STATE,
+} from "./modules/semantic-graph/semantic-graph.constants";
+export { SemanticGraphModule } from "./modules/semantic-graph/semantic-graph.module";
+export { SemanticGraphService } from "./modules/semantic-graph/semantic-graph.service";
+export type {
+  SemanticGraphRun,
+  SemanticGraphState,
+  SemanticGraphUpdate,
+} from "./modules/semantic-graph/semantic-graph.types";
 export { SourceDownloadModule } from "./modules/source-download/source-download.module";
 export { SourceDownloadService } from "./modules/source-download/source-download.service";
 export { SOURCE_EXTRACTOR } from "./modules/source-extraction/source-extraction.constants";

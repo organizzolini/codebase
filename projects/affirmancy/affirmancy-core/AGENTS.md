@@ -41,6 +41,8 @@ It depends on `@codebase/inference` (the model) and `@codebase/affirmancy-db`
   `search_sources` then `generate_document` and stores the run.
 - `affirmation-graph`: `AffirmationGraphService.run(subjectId, options?)` runs the
   whole affirmation pipeline under one new run (see "Affirmation graph").
+- `semantic-graph`: `SemanticGraphService.run(subjectId)` researches a subject and
+  writes its semantic document under a new run (see "Semantic graph").
 
 ## Graphs
 
@@ -138,6 +140,34 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   number of combinations (`recursionLimitFor`).
 - `combinationIds` limits the run to some `grammatical_combinations`; absent, it
   writes for all of them, in id order.
+
+## Semantic graph
+
+`SemanticGraphService.run(subjectId)` ports `semantics.ipynb` and is what the
+`semantics` command (#2647) calls. It resolves `{ document, runId, tokenUsage }`.
+
+```text
+search_sources -> generate_semantic_document
+```
+
+- Which notebook graph: the notebook has three (sources straight to the
+  document, sources through an analysis, and the embeddings cells). The issue
+  asks for one `semantic` run document, so this is the first, the direct one,
+  and the Task 16 note ("swap `generate_document` for
+  `semanticGenerateDocumentFromSources`"). The analysis variant
+  (`semanticAnalyzeSources`, `semanticGenerateDocument`) is not wired; the
+  prompts for it stay in `PromptService` for a later change.
+- Tier: the notebook has one model at temperature 0.24, the same as the
+  reference document, so the call is `generative`. The stage is
+  `generate_semantic_document` (the notebook's node name, already in the stage
+  enum); the document is stored as kind `semantic`; the run is kind `semantic`.
+- Research is Task 16's `searchSources`, unchanged. Failure rules are those of
+  the reference document graph (no run for a missing SearxNG or unknown
+  subject; afterwards `failRun` with the message and rethrow).
+- Left out on purpose: the notebook's Ollama embedding model, the embeddings
+  matrix and the vector-math cells (they read Markdown files from disk and are
+  analysis, not generation), and `write_semantics_document_markdown` (the
+  document is stored in `run_documents`, not written to a file).
 
 ## Source extraction
 
