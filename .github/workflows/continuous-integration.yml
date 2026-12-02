@@ -106,6 +106,7 @@ jobs:
             emoji: 🧑‍🔬
             exclude: "*,!projects/affirmancy/**"
             shard: affirmancy
+            postgres-client: true
           - target: test-code
             name: Test Caelundas
             emoji: 🧑‍🔬
