@@ -64,7 +64,7 @@
 [![Mustache](https://img.shields.io/badge/Mustache-Templates-7B4A2B)](https://mustache.github.io/)
 [![OpenWiki](https://img.shields.io/badge/OpenWiki-Generated%20Wiki-2F6FEB)](https://github.com/langchain-ai/openwiki)
 [![API Extractor](https://img.shields.io/badge/API%20Extractor-API%20Reports-0078D4)](https://api-extractor.com/)
-[![LangChain](https://img.shields.io/badge/LangChain-AI-1C3C3C?logo=langchain)](https://python.langchain.com/)
+[![LangChain](https://img.shields.io/badge/LangChain-AI-1C3C3C?logo=langchain)](https://docs.langchain.com/oss/javascript/langchain/overview)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Agents-1C3C3C?logo=langchain)](https://langchain-ai.github.io/langgraph/)
 [![Ollama](https://img.shields.io/badge/Ollama-Local%20LLM-000000?logo=ollama)](https://ollama.com/)
 [![OpenRouter](https://img.shields.io/badge/OpenRouter-LLM%20Gateway-6467F2?logo=openrouter&logoColor=white)](https://openrouter.ai/)

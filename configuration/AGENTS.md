@@ -74,8 +74,10 @@ project's words sooner, run `nx run <project>:coinagerie-check:write`.
 No project is written in Python since affirmancy moved to TypeScript, but the
 Python tooling stays: `configuration/python/pyproject.toml` is a uv workspace
 root with an empty `members` list, and its `dev` dependency group still hosts
-`sqlfluff`, `yamllint`, `shellcheck-py`, `vulture`, and `zizmor`, which the
-`vulture`, `yaml-lint`, `shellcheck`, and `sqlfluff-lint` targets run. After
+`sqlfluff`, `yamllint`, `shellcheck-py`, `vulture`, and `zizmor`. This
+project's `vulture`, `yaml-lint`, `shellcheck`, and `zizmor` targets run four
+of them; the `sqlfluff-lint` and `sqlfluff-format` targets, defined for every
+project in `nx.json`, run the fifth. After
 changing it, regenerate the lockfile with `uv lock` from `configuration/python`;
 a stale `members` entry breaks every `uv run` target. The
 `jupyter-notebook-application` conformetry template stays with `instances: []`,
