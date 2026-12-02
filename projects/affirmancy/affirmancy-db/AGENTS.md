@@ -351,7 +351,7 @@ stored before; do not wrap a whole run in one transaction.
   `generation.constants.ts` and a test that reads them back from the database.
   The tier names repeat `@codebase/inference` (validator, analytical,
   generative, creative) because this project does not depend on it; the stages
-  are the notebook's node names. Adding a value takes a migration
+  are the Python pipeline's node names. Adding a value takes a migration
   (`ALTER TYPE ... ADD VALUE`).
 - Design call, one table per source and no shared page: a `run_sources` row
   holds the url, title, extracted text and extractor, and belongs to one run.
@@ -361,7 +361,7 @@ stored before; do not wrap a whole run in one transaction.
   the run.
 - Design call, documents: `run_documents.kind` is `affirmations` (the
   reference document of an affirmations run), `semantic`, and the two analyses
-  the notebook produces, `source_analysis` and `document_analysis`. A run has at
+  the Python pipeline produces, `source_analysis` and `document_analysis`. A run has at
   most one of each kind.
 - Design call, the state of a run: `status` is `running`, `succeeded` or
   `failed`; the creation time is the start. Two checks tie the columns
@@ -372,7 +372,7 @@ stored before; do not wrap a whole run in one transaction.
   generated text for a grammatical combination, with a `position` that counts
   the combination's affirmations across all attempts, so it never repeats in a
   run. An `affirmation_validations` row is one verdict: the generation
-  `attempt` (from 1), the `criterion` (`grammar` or `subject`, the notebook's two
+  `attempt` (from 1), the `criterion` (`grammar` or `subject`, the Python pipeline's two
   validators), `valid` and an optional `reason`. An affirmation is kept when it
   has verdicts and every one is valid; there is no stored flag, so nothing can
   disagree with the verdicts. Verdicts are never updated, so that table has no

@@ -362,7 +362,7 @@ describe(AffirmationGraphService, () => {
       ]);
     });
 
-    it("walks the pipeline in order with the prompts the notebook used", async () => {
+    it("walks the pipeline in order with the prompts the Python pipeline used", async () => {
       expect.hasAssertions();
 
       answer(written("I begin anew"), verdict(true), verdict(true));

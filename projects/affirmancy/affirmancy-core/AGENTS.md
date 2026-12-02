@@ -89,7 +89,7 @@ same pipeline under one run and completes it at its own end.
 
 ## Affirmation graph
 
-`AffirmationGraphService.run(subjectId, { combinationIds? })` ports the notebook's
+`AffirmationGraphService.run(subjectId, { combinationIds? })` ports the Python pipeline's
 last graph and is what `affirmancy-cli generate` calls. It does not call
 `ReferenceDocumentService`: that service writes a document straight from the
 sources and completes its own run, while this pipeline goes through the source
@@ -114,8 +114,8 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   `generatedAffirmationsSchema` and `validationResultSchema`. LangChain renders the
   schema's input side, so the trailing-period transform is no obstacle, and no
   lenient (`json5`) parsing is needed. `cleanAffirmationText` then applies the
-  notebook's trim (leading symbols, trailing punctuation except `!` and `?`).
-- Retry: the notebook never retried on a rejection (its `tenacity` loop wrapped
+  Python pipeline's trim (leading symbols, trailing punctuation except `!` and `?`).
+- Retry: the Python pipeline never retried on a rejection (its `tenacity` loop wrapped
   each model call, which `InferenceService` still does). Here a combination
   repeats `generate_affirmations` and `validate_affirmations` until an attempt
   writes at least one affirmation and every affirmation passes both validators,
@@ -150,21 +150,21 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
 search_sources -> generate_semantic_document
 ```
 
-- Which notebook graph: the notebook has three (sources straight to the
+- Which Python pipeline graph: the Python pipeline has three (sources straight to the
   document, sources through an analysis, and the embeddings cells). The issue
   asks for one `semantic` run document, so this is the first, the direct one,
   and the Task 16 note ("swap `generate_document` for
   `semanticGenerateDocumentFromSources`"). The analysis variant
   (`semanticAnalyzeSources`, `semanticGenerateDocument`) is not wired; the
   prompts for it stay in `PromptService` for a later change.
-- Tier: the notebook has one model at temperature 0.24, the same as the
+- Tier: the Python pipeline has one model at temperature 0.24, the same as the
   reference document, so the call is `generative`. The stage is
-  `generate_semantic_document` (the notebook's node name, already in the stage
+  `generate_semantic_document` (the Python pipeline's node name, already in the stage
   enum); the document is stored as kind `semantic`; the run is kind `semantic`.
 - Research is Task 16's `searchSources`, unchanged. Failure rules are those of
   the reference document graph (no run for a missing SearxNG or unknown
   subject; afterwards `failRun` with the message and rethrow).
-- Left out on purpose: the notebook's Ollama embedding model, the embeddings
+- Left out on purpose: the Python pipeline's local embedding model, the embeddings
   matrix and the vector-math cells (they read Markdown files from disk and are
   analysis, not generation), and `write_semantics_document_markdown` (the
   document is stored in `run_documents`, not written to a file).
@@ -227,9 +227,9 @@ were never fetched. Redo the measurement before changing the extractor.
 ## Research rules
 
 - Each source is cut to 32,000 characters, so a full set of 12 is at most
-  384,000 characters (about 96k tokens). The Python notebook's comment says
+  384,000 characters (about 96k tokens). The Python pipeline's comment says
   24,000; the code says 32,000, and 32,000 is kept.
-- Additions to the notebook's rules: sources are deduplicated by normalized URL
+- Additions to the Python pipeline's rules: sources are deduplicated by normalized URL
   (fragment, `utm_*`, `srsltid`, `fbclid`, `gclid` and the trailing slash are
   dropped) and by identical text, and text under 200 characters is skipped.
   `NoSourcesError` is thrown when nothing is left.

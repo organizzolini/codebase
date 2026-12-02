@@ -17,7 +17,7 @@ By participating, you agree to abide by the [Code of Conduct](CODE_OF_CONDUCT.md
     - [Workspace Structure](#workspace-structure)
   - [Development Workflow](#development-workflow)
     - [Basic Commands](#basic-commands)
-    - [Python Projects](#python-projects)
+    - [Python Tooling](#python-tooling)
     - [The Gates](#the-gates)
   - [Code Standards](#code-standards)
     - [Nx Boundaries](#nx-boundaries)
@@ -82,7 +82,6 @@ A step that fails stops setup, and every step is safe to run again. To re-run on
 
 - **Node.js** toolchain — `nvm`, the Node version pinned in `.nvmrc`, and `pnpm`
 - **Python** toolchain — `uv` plus the Python it manages
-- **Ollama**, and it pulls the `gemma4:e2b` model the affirmancy ReAct agent uses
 - **PostgreSQL** for local database work
 - **GnuPG** and `pinentry-mac`, because commits must be signed
 - **Infrastructure and quality tools** — `gitleaks`, `terraform`, `trivy`, `jq`, `gh`, `helm`, `kubectl`
@@ -216,7 +215,7 @@ pnpm exec nx run meanderaw-cli:repl           # Interactive REPL
 pnpm exec nx run <project>:vitest             # Coverage is the default configuration
 pnpm exec nx run <project>:vitest:watch       # Watch mode
 pnpm exec nx run caelundas-cli:vitest:unit        # One kind: unit, integration, end-to-end
-pnpm exec nx run <project>:test-code      # Aggregate — reaches pytest too
+pnpm exec nx run <project>:test-code      # Aggregate — reaches every project's test target
 ```
 
 ```bash
@@ -241,42 +240,32 @@ pnpm exec nx run-many --target=knip              # or --configuration=write (cau
 pnpm exec nx affected --target=lint-code --base=main
 ```
 
-Always run tasks through Nx rather than the underlying tool, so caching and the task graph apply. Note there is **no `test` target** in this workspace — it is `vitest` for TypeScript projects and `pytest` for Python ones, both reachable through `test-code`.
+Always run tasks through Nx rather than the underlying tool, so caching and the task graph apply. Note there is **no `test` target** in this workspace — the test target is `vitest`, reached through `test-code`.
 
-### Python Projects
+### Python Tooling
 
-`affirmancy` is a Python project and does not share the TypeScript tool names. It lives in the shared `uv` workspace declared in `configuration/python/pyproject.toml`, so its dependencies come from that workspace config and `configuration/python/uv.lock` rather than a manifest of its own.
-
-| Concern   | TypeScript                   | Python          |
-| --------- | ---------------------------- | --------------- |
-| Format    | `oxfmt`                      | `ruff-format`   |
-| Lint      | `eslint`, `oxlint`           | `ruff-lint`     |
-| Types     | `typecheck`, `type-coverage` | `pyright`, `ty` |
-| Tests     | `vitest`                     | `pytest`        |
-| Dead code | `knip`                       | `vulture`       |
-
-The composite targets pick whichever set a project's `language:*` tag selects, so `lint-code` and `test-code` work unchanged either way — which is the reason to reach for those rather than a tool by name. See [write-python](.agents/skills/write-python/SKILL.md) for the full setup.
+No project in this workspace is Python today. The `uv` workspace in `configuration/python/pyproject.toml` holds the dev tools that the root targets run over files outside any project: `shellcheck` for shell scripts, `yamllint` for YAML, `vulture` for dead code, plus `sqlfluff` and `zizmor`. Its `[tool.ruff]`, `[tool.pyright]` and `[tool.pytest.ini_options]` sections are the settings a future Python project inherits, and a new Python project joins the workspace by adding itself to its `members`.
 
 ### The Gates
 
 Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and 🦹 Continuous Compliance, and each check below is one job of one of them. GitHub shows each with its emoji prefix. All of them are required on `main`: the ruleset in [infrastructure/terraform/github/main.tf](../infrastructure/terraform/github/main.tf) (`local.required_checks`) is the list, and the merge queue runs them again on the merge result. Each maps to targets you can run locally before pushing.
 
-| Check                    | Runs                                                                                                                                                           | Local equivalent                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 🧑‍⚕️ Static                | Typecheck and type coverage, formatting, spelling, markdown and YAML, linting, dead code, and dependency checks                                                | `nx affected --target=typecheck-code,format-code,lint-code,deprecate-code --configuration=check` |
-| 💂 Guard                 | Catalog manifests, glossaries, the lockfile, project ports, the pull request template, the README project table, TypeORM migration SQL, and VS Code extensions | `nx affected --target=guard-code`                                                                |
-| 🔬 Callidescope Restrict | Call-stack depth and breadth limits                                                                                                                            | `nx affected --target=callidescope-restrict`                                                     |
-| 🕸️ Codependix Bound      | Dependency boundary rules                                                                                                                                      | `nx affected --target=codependix-bound`                                                          |
-| ⏲️ Codometer Limit       | The codometer limits that need no build: comment budgets and directory breadth and depth                                                                       | `nx affected --target=codometer-limit`                                                           |
-| 👔 Conformetry Validate  | Generated code against the templates it came from                                                                                                              | `nx affected --target=conformetry-validate`                                                      |
-| 🧑‍🔬 Test (seven checks)   | Unit, integration, and end-to-end tests with coverage thresholds, one check each for Codebase, Common, Affirmancy, Caelundas, IC Suite, Lexico, and Meanderaw  | `nx affected --target=test-code --configuration=coverage`                                        |
-| 🕵️ Secure                | Secrets, Python AST, dependency vulnerabilities, licenses, infrastructure misconfiguration                                                                     | `nx affected --target=secure-code`                                                               |
-| 👷 Build                 | Builds every buildable project and gates its declared compiled size                                                                                            | `nx affected --target=build-projects`                                                            |
-| 🤵 End to End IC Suite   | Packs the five ic-suite CLIs and four Nx plugins and runs `*.packed.test.ts` against the installed tarballs                                                    | `nx affected --target=end-to-end`                                                                |
-| 🧑‍🚀 Infrastructure        | The Terraform plan, posted as a pull request comment; only when `infrastructure/terraform` changes                                                             | `nx run infrastructure:terraform-plan:<root>`                                                    |
-| 🧑‍🏭 Devcontainer          | Builds and tests the dev container image; only when the dev container changes                                                                                  | `.devcontainer/scripts/test-devcontainer.sh`                                                     |
-| 🧑‍⚖️ Comply                | Branch name, pull request title, body, labels, assignees, linked issue, and release significance                                                               | See [Pull Request Process](#pull-request-process)                                                |
-| 👮 Enforce               | CODEOWNERS rules and workflow security                                                                                                                         | `compliance/src/compliance.main.ts audit-files`                                                  |
+| Check                    | Runs                                                                                                                                                                                                          | Local equivalent                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 🧑‍⚕️ Static                | Typecheck and type coverage, formatting, spelling, markdown and YAML, linting, dead code, and dependency checks                                                                                               | `nx affected --target=typecheck-code,format-code,lint-code,deprecate-code --configuration=check` |
+| 💂 Guard                 | Catalog manifests, glossaries, the lockfile, project ports, the pull request template, the README project table, TypeORM migration SQL, and VS Code extensions                                                | `nx affected --target=guard-code`                                                                |
+| 🔬 Callidescope Restrict | Call-stack depth and breadth limits                                                                                                                                                                           | `nx affected --target=callidescope-restrict`                                                     |
+| 🕸️ Codependix Bound      | Dependency boundary rules                                                                                                                                                                                     | `nx affected --target=codependix-bound`                                                          |
+| ⏲️ Codometer Limit       | The codometer limits that need no build: comment budgets and directory breadth and depth                                                                                                                      | `nx affected --target=codometer-limit`                                                           |
+| 👔 Conformetry Validate  | Generated code against the templates it came from                                                                                                                                                             | `nx affected --target=conformetry-validate`                                                      |
+| 🧑‍🔬 Test (seven checks)   | Unit, integration, and end-to-end tests with coverage thresholds, one check each for Codebase, Common, Affirmancy (with a Postgres client for its database tests), Caelundas, IC Suite, Lexico, and Meanderaw | `nx affected --target=test-code --configuration=coverage`                                        |
+| 🕵️ Secure                | Secrets, Python AST, dependency vulnerabilities, licenses, infrastructure misconfiguration                                                                                                                    | `nx affected --target=secure-code`                                                               |
+| 👷 Build                 | Builds every buildable project and gates its declared compiled size                                                                                                                                           | `nx affected --target=build-projects`                                                            |
+| 🤵 End to End IC Suite   | Packs the five ic-suite CLIs and four Nx plugins and runs `*.packed.test.ts` against the installed tarballs                                                                                                   | `nx affected --target=end-to-end`                                                                |
+| 🧑‍🚀 Infrastructure        | The Terraform plan, posted as a pull request comment; only when `infrastructure/terraform` changes                                                                                                            | `nx run infrastructure:terraform-plan:<root>`                                                    |
+| 🧑‍🏭 Devcontainer          | Builds and tests the dev container image; only when the dev container changes                                                                                                                                 | `.devcontainer/scripts/test-devcontainer.sh`                                                     |
+| 🧑‍⚖️ Comply                | Branch name, pull request title, body, labels, assignees, linked issue, and release significance                                                                                                              | See [Pull Request Process](#pull-request-process)                                                |
+| 👮 Enforce               | CODEOWNERS rules and workflow security                                                                                                                                                                        | `compliance/src/compliance.main.ts audit-files`                                                  |
 
 The End to End IC Suite check runs the CLIs through a tarball sandbox and the plugins through a local Verdaccio registry. A draft pull request skips Continuous Integration entirely, so it shows none of these until it is marked ready. CodeQL's `Analyze` jobs are not in the list; a code-scanning rule on the ruleset covers them.
 
@@ -455,7 +444,7 @@ Commits are validated by commitlint through Husky. See [commit-code](.agents/ski
 | Scope            | Description                                                                                                     |
 | ---------------- | --------------------------------------------------------------------------------------------------------------- |
 | `ic-suite`       | Code measurement and validation toolchains and their shared conventions                                         |
-| `affirmancy`     | Python Jupyter notebook application for LangGraph affirmation generation                                        |
+| `affirmancy`     | NestJS CLI and Postgres schema that generate affirmations through OpenRouter                                    |
 | `caelundas`      | Node.js CLI for astronomical calendar generation (NASA JPL ephemeris)                                           |
 | `configuration`  | Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.)                                           |
 | `compliance`     | GitHub issue and pull request metadata, repository governance, and external resource policies                   |

@@ -91,7 +91,7 @@ const scopes = [
   },
   {
     description:
-      "Python Jupyter notebook application for LangGraph affirmation generation",
+      "NestJS CLI and Postgres schema that generate affirmations through OpenRouter",
     name: "affirmancy",
   },
   {

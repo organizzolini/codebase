@@ -4,7 +4,7 @@ import type { PromptSubject } from "../prompt/prompt.types";
 
 // ♟️ Constants
 
-/** The node that researches the subject, as the notebook named it. */
+/** The node that researches the subject, as the Python pipeline named it. */
 export const SEARCH_SOURCES_NODE = "search_sources";
 
 /**

@@ -14,7 +14,7 @@ import type { TokenUsage } from "@codebase/inference";
 /** Injection token for the wait between a combination's attempts. */
 export const AFFIRMATION_RETRY_DELAY = Symbol("AFFIRMATION_RETRY_DELAY");
 
-/** Attempts per combination, counting the first: the notebook's `stop_after_attempt(6)`. */
+/** Attempts per combination, counting the first: the Python pipeline's `stop_after_attempt(6)`. */
 export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 
 /** The wait after the first failed attempt, in milliseconds. */
@@ -23,7 +23,7 @@ export const AFFIRMATION_MINIMUM_DELAY_MILLISECONDS = 1000;
 /** The longest wait between attempts, in milliseconds. */
 export const AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS = 10_000;
 
-/** The nodes the graph adds after research, named as the notebook named them. */
+/** The nodes the graph adds after research, named as the Python pipeline named them. */
 export const AFFIRMATION_GRAPH_NODES = {
   analyzeDocument: "analyze_document",
   analyzeSources: "analyze_sources",

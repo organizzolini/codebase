@@ -24,7 +24,7 @@ import type {
 
 /**
  * Researches a subject and writes its semantic document (controlled-vocabulary
- * prose for embeddings): the notebook's `search_sources` then
+ * prose for embeddings): the Python pipeline's `search_sources` then
  * `generate_semantic_document`, as a LangGraph graph. Everything
  * the graph makes is stored under a new run, a failed one included.
  */
@@ -50,7 +50,7 @@ export class SemanticGraphService {
 
   // 🔏 Private Methods
 
-  /** The notebook's `generate_semantic_document`: writes the semantic document from the sources and stores it. */
+  /** The Python pipeline's `generate_semantic_document`: writes the semantic document from the sources and stores it. */
   private async generateDocument(
     state: SemanticGraphState,
   ): Promise<SemanticGraphUpdate> {

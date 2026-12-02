@@ -5,7 +5,7 @@ import { z } from "zod";
 /** The command that starts the SearxNG container. */
 export const SEARXNG_START_COMMAND = "nx run infrastructure:searxng:up";
 
-/** How many results of a search are read, as the notebook asked for. */
+/** How many results of a search are read, as the Python pipeline asked for. */
 export const SEARXNG_RESULT_COUNT = 12;
 
 /** How long the reachability check waits for any answer. */

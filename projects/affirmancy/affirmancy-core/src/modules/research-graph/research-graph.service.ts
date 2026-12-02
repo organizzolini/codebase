@@ -62,7 +62,7 @@ export class ResearchGraphService {
   }
 
   /**
-   * The notebook's `search_sources`: searches for the subject, stores each
+   * The Python pipeline's `search_sources`: searches for the subject, stores each
    * readable page as a source of the run, and returns the query with the
    * pages rendered for the prompts. Fails with `NoSourcesError` when no page
    * could be read.

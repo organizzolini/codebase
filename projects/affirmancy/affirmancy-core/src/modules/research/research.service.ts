@@ -23,7 +23,7 @@ import type { ResearchSource } from "./research.types";
 
 /**
  * Researches a query: searches SearxNG, downloads each result, extracts its
- * text, and keeps what is worth giving a model. Replaces the notebook's
+ * text, and keeps what is worth giving a model. Replaces the Python pipeline's
  * `search_sources` step; persisting the sources is the graph's job.
  */
 @Injectable()
@@ -178,7 +178,7 @@ export class ResearchService {
     return sources;
   }
 
-  /** Writes the sources as the notebook did, for the prompts' `sources` input. */
+  /** Writes the sources as the Python pipeline did, for the prompts' `sources` input. */
   renderSources(sources: readonly ResearchSource[]): string {
     return sources
       .map(

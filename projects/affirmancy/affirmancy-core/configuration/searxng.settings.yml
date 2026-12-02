@@ -44,7 +44,7 @@ search:
   # Reduce suspend times so engines recover quickly in dev.
   # An engine that fails once (e.g. a brief CAPTCHA) will resume after 5s
   # instead of being locked for the full default ban window, which helps
-  # during iterative notebook runs.
+  # during iterative local runs.
   ban_time_on_fail: 5 # seconds before a failing engine is retried (default: 5)
   max_ban_time_on_fail: 30 # cap on exponential backoff (default: 120)
   suspended_times:

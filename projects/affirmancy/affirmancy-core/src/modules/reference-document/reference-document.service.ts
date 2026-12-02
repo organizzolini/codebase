@@ -23,7 +23,7 @@ import type {
 } from "./reference-document.types";
 
 /**
- * Researches a subject and writes its reference document: the notebook's
+ * Researches a subject and writes its reference document: the Python pipeline's
  * `search_sources` then `generate_document`, as a LangGraph graph. Everything
  * the graph makes is stored under a new run, a failed one included.
  */
@@ -49,7 +49,7 @@ export class ReferenceDocumentService {
 
   // 🔏 Private Methods
 
-  /** The notebook's `generate_document`: writes the document from the sources and stores it. */
+  /** The Python pipeline's `generate_document`: writes the document from the sources and stores it. */
   private async generateDocument(
     state: ReferenceDocumentState,
   ): Promise<ReferenceDocumentUpdate> {

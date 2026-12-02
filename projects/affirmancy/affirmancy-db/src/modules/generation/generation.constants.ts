@@ -21,7 +21,7 @@ export const RUN_DOCUMENT_KINDS = [
   "document_analysis",
 ] as const;
 
-/** The pipeline step that made a model call, named for the notebook's nodes. */
+/** The pipeline step that made a model call, named for the Python pipeline's nodes. */
 export const LANGUAGE_MODEL_CALL_STAGES = [
   "analyze_sources",
   "generate_document",

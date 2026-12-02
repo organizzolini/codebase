@@ -14,7 +14,7 @@ import type { GrammaticalCombination } from "@codebase/affirmancy-db";
 // 🌎 Utilities
 
 /**
- * Trims a written affirmation as the notebook did: leading symbols go, and so
+ * Trims a written affirmation as the Python pipeline did: leading symbols go, and so
  * does trailing punctuation except `!` and `?`.
  */
 export function cleanAffirmationText(text: string): string {

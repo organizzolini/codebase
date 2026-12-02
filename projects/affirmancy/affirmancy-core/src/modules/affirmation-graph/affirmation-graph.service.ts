@@ -52,7 +52,7 @@ import type {
 import type { InferenceResult } from "@codebase/inference";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph: the notebook's
+ * The whole affirmation pipeline as one LangGraph graph: the Python pipeline's
  * `search_sources`, `analyze_sources`, `generate_document`,
  * `analyze_document`, then for each grammatical combination `generate_affirmations`
  * and the grammar and subject validators, retried up to six attempts with
@@ -192,7 +192,7 @@ export class AffirmationGraphService {
 
   // 🌎 Public Methods
 
-  /** The notebook's `analyze_document`: the analysis the affirmation prompt reads. */
+  /** The Python pipeline's `analyze_document`: the analysis the affirmation prompt reads. */
   async analyzeDocument(
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
@@ -210,7 +210,7 @@ export class AffirmationGraphService {
     return { documentAnalysis: result.output, tokenUsage: result.usage };
   }
 
-  /** The notebook's `analyze_sources`: a research brief from the pages. */
+  /** The Python pipeline's `analyze_sources`: a research brief from the pages. */
   async analyzeSources(
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
@@ -255,7 +255,7 @@ export class AffirmationGraphService {
   }
 
   /**
-   * The notebook's `generate_affirmations` for one attempt at the current
+   * The Python pipeline's `generate_affirmations` for one attempt at the current
    * combination: waits out the backoff after a failed attempt, asks the
    * creative tier for affirmations, and stores each at the next position.
    */
@@ -306,7 +306,7 @@ export class AffirmationGraphService {
     };
   }
 
-  /** The notebook's `generate_document`: the reference document, from the source analysis. */
+  /** The Python pipeline's `generate_document`: the reference document, from the source analysis. */
   async generateDocument(
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {

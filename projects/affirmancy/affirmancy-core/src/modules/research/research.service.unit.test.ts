@@ -371,7 +371,7 @@ describe(ResearchService, () => {
   });
 
   describe("renderSources", () => {
-    it("writes each source as the notebook did and joins them with rules", async () => {
+    it("writes each source as the Python pipeline did and joins them with rules", async () => {
       const { service } = await build();
       const sources: ResearchSource[] = [
         {
