@@ -1,3 +1,9 @@
+## 0.0.10 (2026-12-02)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ compute only the ephemerides a sweep's families read ([#2742](https://github.com/organizzolini/codebase/pull/2742), [#2741](https://github.com/organizzolini/codebase/issues/2741))
+
 ## 0.0.9 (2026-12-01)
 
 This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.

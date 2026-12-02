@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.22.4](https://github.com/organizzolini/codebase/compare/v6.22.3...v6.22.4) (2026-12-02)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ compute only the ephemerides a sweep's families read ([#2742](https://github.com/organizzolini/codebase/issues/2742)) ([4e61d95](https://github.com/organizzolini/codebase/commit/4e61d955f225284c56d4664fb2a92daef5bda521)), closes [#2741](https://github.com/organizzolini/codebase/issues/2741)
+
 ## [6.22.3](https://github.com/organizzolini/codebase/compare/v6.22.2...v6.22.3) (2026-12-01)
 
 ## [6.22.2](https://github.com/organizzolini/codebase/compare/v6.22.1...v6.22.2) (2026-12-01)
