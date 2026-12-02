@@ -94,6 +94,10 @@ the modules, so the roots carry no `moved` blocks.
   container's admin login, loaded by Nx into every task.
 - **Never let `synchronize` be configured on.** The schema changes only
   through reviewed migrations, which Postgres runs as their own step.
+- **Add a unique constraint through an index.** `squawk` bans adding one
+  directly, so create the unique index first, then adopt it with
+  `ADD CONSTRAINT ... UNIQUE USING INDEX ... DEFERRABLE INITIALLY DEFERRED`
+  (drop `DEFERRABLE` when the check need not wait for commit).
 - **Never name a schema in code.** It comes from `<PROJECT>_POSTGRES_SCHEMA`.
 - **Never run migrations from `PostgresqlModule.forRoot`.** It takes none;
   `createDataSource` and `startPostgresContainer` do.
