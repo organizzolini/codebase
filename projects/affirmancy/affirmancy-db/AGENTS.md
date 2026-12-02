@@ -274,11 +274,68 @@ and Hebrew letters by name with `loadDetails` and never imports their modules.
   (`card-seeding-order.service.integration.test.ts` covers seeding it before
   the elements and before the kabbalah tables).
 
+## Body, hand and Christianity
+
+Three small modules hold the last seven subject categories, none of which is
+in `subjects.py`: the seed data (checked against the sources named below) is
+their whole source, and the seed modules were generated from it with a
+throwaway script (keep emoji and variation selectors byte-exact). Every
+subject row also has the four symbolic columns from `SymbolicEntity`; the
+workbook has no meanings or links for these sheets, so they are null, and so
+is any blank cell.
+
+- `src/modules/body`: `body_regions` (12 regions of the zodiac man). A region
+  links to the sign that rules it (not null, unique, RESTRICT): Aries head,
+  Taurus neck, Gemini arms, Cancer chest, Leo heart, Virgo stomach, Libra lower
+  back, Scorpio genitals, Sagittarius thighs, Capricorn knees, Aquarius ankles,
+  Pisces feet. Each is a primary or secondary association of its sign in the
+  [Zodiac Man](https://en.wikipedia.org/wiki/Zodiac_Man) table; the workbook's
+  regions 5 and 6 were swapped, and this is the corrected order. Regions have
+  no Latin name, so the table has no such column. `BodyService.seed` reads the
+  signs with `loadDetails` and never imports the astrology module.
+- `src/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
+  `hand_fingers` lookup (Thumb, Pointer, Middle, Ring, Pinky). A region has a
+  nullable finger and a nullable planet, each unique: the five mounts have both
+  (Thumb Venus, Pointer Jupiter, Middle Saturn, Ring the Sun, Pinky Mercury),
+  the Side (the outer edge opposite the thumb, the Mount of Luna) has the Moon
+  and no finger, and the Palm and the Back have neither. Standard palmistry
+  guides give these mount planets; one disagrees on where Apollo sits. A
+  phalanx is a finger plus a `position` of 1 to 3 (checked, unique with the
+  finger), named "First Pointer Phalanx". The thumb has two phalanges and is
+  omitted, so no phalanx row names it (a test asserts that), and the workbook
+  has no emoji for phalanges or palm lines. `HandService.seed` reads planets
+  with `loadDetails`.
+- `src/modules/christianity`: `sins`, `virtues`, `angelic_choirs` and the
+  `choir_spheres` lookup (First, Second, Third). A sin links to its virtue (not
+  null, unique), and the pairs are the usual ones: Pride and Humility, Envy and
+  Kindness, Wrath and Patience, Sloth and Diligence, Greed and Charity, Gluttony
+  and Temperance, Lust and Chastity. The workbook paired Envy with Patience and
+  Wrath with Kindness; each emoji stays with its own sin or virtue (Envy keeps
+  the eyes, Wrath the anger symbol) and the Latin names carry the three
+  corrected spellings. A choir has a Latin name and a sphere, in
+  Pseudo-Dionysius order: the subject `order` runs 9 (Seraphim) down to 1
+  (Angels), three to a sphere (First 9 to 7, Second 6 to 4, Third 3 to 1). The
+  workbook's Ophanim is the Thrones, so both names are kept ("Ophanim
+  (Thrones)"), as are Authorities (Powers) and Principals (Principalities).
+  Sins, choirs and virtues deliberately link to no planet, chakra or Sefirah:
+  traditions disagree. `ChristianityService.seed` links only within its own
+  tables and needs nothing but `SubjectService.seed`.
+- Design calls. The one-to-one links (sign, virtue, finger, planet) are
+  unique, so a plain update can never point two rows at one target. A seed
+  repairs drift row by row, so a seed correction that swaps two such links
+  (as Leo and Virgo, or Envy and Wrath, were swapped in the workbook) has to
+  go in a migration, not in a reseed. The Side's planet is the Moon, and
+  `hand_regions.planet_id` is unique, so Luna sits on exactly one region. Table
+  names: `hand_phalanxes` (the naming strategy pluralizes `phalanx` that way).
+
 ## Seeding order
 
 Foreign keys point backwards, but the astrology tables gained links to
-elements and metals later, so the seed order is not the module order. The CLI
-seed command runs every module's `seed` in one transaction, in this order:
+elements and metals later, so the seed order is not the module order. Every
+module's service has a public `seed(entityManager)`, and the CLI seed command
+runs all nine in one transaction, in this order (the full-database test
+`full-seeding.service.integration.test.ts` runs exactly this twice and
+compares every table):
 
 1. `SubjectService.seed` (the categories).
 2. `ElementService.seed` (lookups, worlds, colors, metals, numbers, gemstones,
@@ -290,7 +347,15 @@ seed command runs every module's `seed` in one transaction, in this order:
 5. `CardService.seed` (suits, ranks and decans, tarot and Lenormand cards; reads
    elements from step 2, signs, planets, asteroids, modalities and polarities
    from step 3, and chakras, Sefirot and Hebrew letters from step 4).
-6. `GrammarService.seed` (independent; any position).
+6. `BodyService.seed` (body regions; reads signs from step 3).
+7. `HandService.seed` (fingers, hand regions, phalanges, palm lines; reads
+   planets from step 3).
+8. `ChristianityService.seed` (spheres, sins, virtues, choirs; reads nothing
+   outside its own tables).
+9. `GrammarService.seed` (independent of every other module).
+
+Steps 6 to 9 need only steps 1 to 3 (8 and 9 need only step 1), so their
+relative order is free; steps 1 to 5 must stay as listed.
 
 `AstrologyService` reads elements and metals by name with
 `SubjectService.loadDetails` and never imports `ElementModule`, so there is no

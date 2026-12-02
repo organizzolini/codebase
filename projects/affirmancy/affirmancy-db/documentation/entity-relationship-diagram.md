@@ -2,13 +2,15 @@
 
 <!-- postgresql-erd:start -->
 
-[subjects (37 tables)](#subjects-37-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
+[subjects (46 tables)](#subjects-46-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
 
-## subjects (37 tables)
+## subjects (46 tables)
 
 ```mermaid
 erDiagram
   direction LR
+  angelic_choirs }o--|| choir_spheres : sphere
+  angelic_choirs ||--|| subjects : subject
   astrology_aspects }o--|| aspect_classes : aspectClass
   astrology_aspects ||--|| subjects : subject
   astrology_asteroids ||--|| subjects : subject
@@ -24,6 +26,8 @@ erDiagram
   astrology_signs }o--|| modalities : modality
   astrology_signs }o--|| polarities : polarity
   astrology_signs ||--|| subjects : subject
+  body_regions }o--|| astrology_signs : sign
+  body_regions ||--|| subjects : subject
   card_ranks }o--|| sefirahs : sefirah
   card_suits }o--|| elements : element
   chakras }o--|| colors : color
@@ -45,6 +49,11 @@ erDiagram
   element_compositions }o--|| elements : secondElement
   gemstones }o--|| colors : color
   gemstones ||--|| subjects : subject
+  hand_phalanxes }o--|| hand_fingers : finger
+  hand_phalanxes ||--|| subjects : subject
+  hand_regions }o--|| hand_fingers : finger
+  hand_regions }o--|| astrology_planets : planet
+  hand_regions ||--|| subjects : subject
   hebrew_letters }o--|| elements : element
   hebrew_letters }o--|| sefirahs : firstSefirah
   hebrew_letters }o--|| hebrew_letter_classes : letterClass
@@ -68,6 +77,7 @@ erDiagram
   metals ||--|| subjects : subject
   modalities ||--|| subjects : subject
   numbers ||--|| subjects : subject
+  palm_lines ||--|| subjects : subject
   playing_card_suits }o--|| card_suits : tarotSuit
   polarities ||--|| subjects : subject
   runes }o--|| rune_aetts : aett
@@ -76,6 +86,8 @@ erDiagram
   sefirahs }o--|| colors : color
   sefirahs ||--|| subjects : subject
   sefirahs }o--|| kabbalah_worlds : world
+  sins ||--|| subjects : subject
+  sins }o--|| virtues : virtue
   solfeggios ||--|| subjects : subject
   subjects }o--|| subject_categories : category
   tarot_cards }o--|| chakras : chakra
@@ -90,8 +102,17 @@ erDiagram
   tarot_cards }o--|| astrology_signs : sign
   tarot_cards ||--|| subjects : subject
   tarot_cards }o--|| card_suits : suit
+  virtues ||--|| subjects : subject
   weekdays }o--|| astrology_planets : planet
   weekdays ||--|| subjects : subject
+  angelic_choirs {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string latinName "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   aspect_classes {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -149,6 +170,13 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  body_regions {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   card_decks {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -195,6 +223,18 @@ erDiagram
     string createdBy "nullable"
     int petals "not nullable"
     string syllable "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  choir_spheres {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -264,6 +304,33 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  hand_fingers {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  hand_phalanxes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    int position "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  hand_regions {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   hebrew_letters {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -317,6 +384,13 @@ erDiagram
     string updatedBy "nullable"
   }
   numbers {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  palm_lines {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -384,6 +458,14 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  sins {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string latinName "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   solfeggios {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -438,6 +520,14 @@ erDiagram
     string meaning "nullable"
     string name "not nullable"
     string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  virtues {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string latinName "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }

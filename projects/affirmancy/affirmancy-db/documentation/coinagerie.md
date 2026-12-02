@@ -11,22 +11,28 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ajna**: The Sanskrit name of the Third Eye chakra, in the subject name "Third Eye Chakra (Ajna)" in `chakra.constants.ts`; the chakra of every tarot court card.
 - **aleph**: The first Hebrew letter in `hebrew-letter.constants.ts`, a Mother letter on path 11 from Kether to Chokmah that governs the element Air.
 - **anahata**: The Sanskrit name of the Heart chakra, in the subject name "Heart Chakra (Anahata)" in `chakra.constants.ts`.
+- **angel**: The lowest of the nine angelic choirs, named Angels in `angelic-choir.constants.ts` (Latin Angeli, order 1, Third sphere), held in `AngelicChoir` in `angelic-choir.entity.ts`.
+- **angelic**: Prefix of `AngelicChoir` in `angelic-choir.entity.ts`: one of the nine choirs of angels in Pseudo-Dionysius, ordered 9 (Seraphim) down to 1 (Angels), each in a sphere.
 - **angle**: The separation, in degrees, between the two points an astrology aspect joins, held in `angle` of `AstrologyAspect` in `astrology-aspect.entity.ts`; a numeric column with two decimal places, checked to be at least 0 and under 360.
 - **arcana**: A group of tarot cards: the Major Arcana is the suit-like row of the 22 trumps in `CardSuit` in `card-suit.entity.ts` (Latin Arcana Maior); it has no element and links no rank.
 - **aspect**: Two things share this word. The grammatical aspect axis is how an action unfolds over time (simple, perfective, habitual and so on), held in `GrammaticalAspect` in `grammatical-aspect.entity.ts`, and a grammar names at most one value. The astrology aspect is the angle between two points, held in `AstrologyAspect` in `astrology-aspect.entity.ts`.
 - **asteroid**: One of the six minor bodies the astrology subjects track (Chiron, Lilith, Ceres, Pallas, Juno, Vesta), held in `AstrologyAsteroid` in `astrology-asteroid.entity.ts`. Lilith and Chiron stay asteroids here, not planets.
 - **ba**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
+- **bc**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
 - **chemical**: The alchemical element (Sulfur, Salt, Mercury) paired with a modality, held in `chemical` of `Modality` in `modality.entity.ts`; unrelated to modern chemistry.
 - **chesed**: The fourth Sefirah in `sefirah.constants.ts`, Mercy, in the world Briah with the color Blue and the Throat chakra.
 - **chiron**: The first asteroid in `astrology-asteroid.constants.ts`; the ruler of the Mice and Lily Lenormand cards, held in `asteroid` of `LenormandCard`.
+- **choir**: One of the nine ranks of angels, held in `AngelicChoir` in `angelic-choir.entity.ts` with its Latin name and sphere; Ophanim is the workbook's name for the Thrones.
+- **christianity**: The module in `src/modules/christianity` that owns the sin, virtue and angelic choir tables and the choir sphere lookup, and the seeding that fills them.
 - **clover**: The second Lenormand card, in `lenormand-first.constants.ts`; it carries the Six of Diamonds.
 - **composition**: The two primary elements and the operator a compound element is made of, held in `ElementComposition` in `element-composition.entity.ts`; Steam is Fire - Water.
 - **court**: A tarot Page, Knight, Queen or King; with the ace it carries its own sign and planet, where a pip card takes them from its decan.
 - **crossroad**: The Lenormand card whose `subjects.py` name is Crossroads and whose workbook name is Way, in `lenormand-second.constants.ts`; it carries the Queen of Diamonds.
 - **crown**: The seventh chakra in `chakra.constants.ts` (Sahasrara): 1000 petals, no seed syllable, color White, element Time and the Solfeggio tone Ti. Also the English name of the Sefirah Kether.
 - **cup**: The Cups suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Poculi, Water); a playing-card Club maps to it.
+- **ddda**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **decan**: A third of a zodiac sign (ten degrees) ruled by a planet, held in `Decan` in `decan.entity.ts`; each pip card, two to ten, is one decan, and its sign and planet are the decan's.
 - **deck**: A deck of cards, Lenormand or Tarot, held in `CardDeck` in `card-deck.entity.ts`; each card links to its deck.
 - **degree**: A unit of angle, one 360th of a circle, in which an aspect's `angle` is stated.
@@ -39,11 +45,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ea**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **eac**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **earth**: The element of the Pentacles suit, held in `Element` in `element.entity.ts`; it links to Winter, North, Midnight and Assiah.
+- **ed**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **emperor**: The fourth major arcana, whose Hebrew letter is Heh (named He in `hebrew-letter.constants.ts`); through it the card derives the sign Aries.
 - **exaltation**: The sign where a planet is honored, a strength just below its domicile, held as the `exaltationPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. The workbook swapped this column with detriment; the seeds hold the corrected table.
 - **fall**: The sign where a planet is weakest in honor because it opposes its exaltation, held as the `fallPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`; not the season or an act of falling.
 - **fd**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **fehu**: The first rune in `rune.constants.ts`, Wealth, in the first aett with the letter F.
+- **finger**: One of the five fingers of the hand, held in `HandFinger` in `hand-finger.entity.ts`; a mount links to one, and a phalanx belongs to one (the thumb has none, since it has two phalanges).
 - **fire**: The first primary element in `element.constants.ts` (order 3 in `subjects.py`), with the season Summer, the time Noon, the direction South and the world Atziluth.
 - **garnet**: The first gemstone in `gemstone.constants.ts`, born in January and colored Red.
 - **gentleman**: A Lenormand card in `lenormand-second.constants.ts` that duplicates the Man with the opposite polarity, as the workbook has it; both carry the Ace of Hearts.
@@ -69,8 +77,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **north**: A compass direction, held in `Direction` in `direction.entity.ts` and linked from Earth; also the first word of the North Node subject in `astrology-node.constants.ts`.
 - **numerator**: The top of the fraction of a circle an aspect spans, held in `fractionNumerator` of `AstrologyAspect`; checked to be above zero.
 - **ophiuchus**: The thirteenth sign, order 13 in `astrology-sign.constants.ts`, which has an emoji and a symbol but no modality, polarity or dignity links.
+- **palm**: The hand region at the centre of the hand, in `hand-region.constants.ts`, with no finger and no planet; also the prefix of the palm lines (Life Line, Love Line) held in `PalmLine` in `palm-line.entity.ts`.
+- **patience**: The virtue paired with the sin Wrath, in `virtue.constants.ts` (Latin Patientia); the workbook paired it with Envy, and the seed swaps it back.
 - **pentacle**: The Pentacles suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Pentastertii, Earth); a playing-card Spade maps to it.
 - **petal**: One of the petals of a chakra's lotus, counted in `petals` of `Chakra` in `chakra.entity.ts` (4 for the Root, 1000 for the Crown); checked to be above zero.
+- **phalange**: The English plural of phalanx, as in the 12 finger bones of the four fingers seeded in `hand-phalanx.constants.ts`; the thumb's two are omitted.
+- **phalanx**: One bone of a finger, held in `HandPhalanx` in `hand-phalanx.entity.ts` as a finger plus a position of 1 to 3; stored in the table `hand_phalanxes`. The thumb has two and is not seeded.
 - **pitch**: The pitch class, in the key of C, of a Solfeggio tone, held in `pitch` of `Solfeggio` in `solfeggio.entity.ts` (Do is C, Sol is G).
 - **planet**: A classical astrology body, from the Sun to Pluto, held as a subject in `AstrologyPlanet` in `astrology-planet.entity.ts`; the Sun and Moon count, and Lilith and Chiron do not. Signs link to planets for their dignities and weekdays link to the planet that rules them.
 - **play**: The first word of a playing card: a Lenormand card carries a playing card (a suit and a rank), held in `playingCardSuit` and `rank` of `LenormandCard`; playing-card suits map to tarot suits in `PlayingCardSuit`.
@@ -90,6 +102,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **semisextile**: The aspect of 30 degrees, one twelfth of a circle, in `astrology-aspect.constants.ts`; the workbook files it as a major aspect.
 - **septile**: The aspect of about 51.43 degrees, one seventh of a circle, in `astrology-aspect.constants.ts`; a minor aspect, with its angle held to two decimals.
 - **solar**: The first word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
+- **sphere**: One of the three triads of angelic choirs (First, Second, Third), held in `ChoirSphere` in `choir-sphere.entity.ts`; each choir links to one.
 - **steam**: A compound element in `element.constants.ts`, Fire - Water, with the emoji ♨️.
 - **strengthen**: The element operator whose sign is `*`, held as a row of `ElementOperator` in `element-operator.entity.ts`; Fire has it as its operator and Energy is Fire * Fire.
 - **suit**: A tarot suit or the Major Arcana, held in `CardSuit` in `card-suit.entity.ts` with its Latin name and element; a playing-card suit is separate, in `PlayingCardSuit`, and maps to one.
@@ -102,6 +115,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **trine**: The aspect of 120 degrees, one third of a circle, in `astrology-aspect.constants.ts`.
 - **updatable**: Name of the `PostgresqlUpdatableEntity` base class from @codebase/persistence, which gives a row its id, created and updated columns but no soft delete; the grammar tables extend it.
 - **vesta**: The sixth asteroid in `astrology-asteroid.constants.ts`, whose emoji joins a bird and fire with a zero-width joiner.
+- **virtue**: One of the seven virtues, held in `Virtue` in `virtue.entity.ts` with its Latin name; each is opposed to one sin, and the sin links to it. Also the fifth angelic choir, Virtues (Virtutes).
 - **vishuddha**: The Sanskrit name of the Throat chakra, in the subject name "Throat Chakra (Vishuddha)" in `chakra.constants.ts`.
 - **wand**: The Wands suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Eques, Fire); a playing-card Heart maps to it.
 - **water**: The element of the Cups suit, held in `Element` in `element.entity.ts`; it links to Autumn, West, Dusk and Briah, and is what the Hebrew letter Mem governs.

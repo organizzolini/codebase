@@ -3,9 +3,12 @@ import { Module } from "@nestjs/common";
 import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persistence";
 
 import { AstrologyModule } from "../astrology/astrology.module";
+import { BodyModule } from "../body/body.module";
 import { CardModule } from "../card/card.module";
+import { ChristianityModule } from "../christianity/christianity.module";
 import { ElementModule } from "../element/element.module";
 import { GrammarModule } from "../grammar/grammar.module";
+import { HandModule } from "../hand/hand.module";
 import { KabbalahModule } from "../kabbalah/kabbalah.module";
 import { SubjectModule } from "../subject/subject.module";
 
@@ -20,18 +23,24 @@ import { DatabaseService } from "./database.service";
   controllers: [],
   exports: [
     AstrologyModule,
+    BodyModule,
     CardModule,
+    ChristianityModule,
     DatabaseService,
     ElementModule,
     GrammarModule,
+    HandModule,
     KabbalahModule,
     SubjectModule,
   ],
   imports: [
     AstrologyModule,
+    BodyModule,
     CardModule,
+    ChristianityModule,
     ElementModule,
     GrammarModule,
+    HandModule,
     KabbalahModule,
     SubjectModule,
     PersistenceDatabaseModule.forRoot({

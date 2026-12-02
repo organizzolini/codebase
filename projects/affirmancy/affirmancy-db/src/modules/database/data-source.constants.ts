@@ -8,6 +8,7 @@ import { Migration1796188608617 } from "../../../migrations/1796188608617-migrat
 import { Migration1796189319779 } from "../../../migrations/1796189319779-migration";
 import { Migration1796189949773 } from "../../../migrations/1796189949773-migration";
 import { Migration1796190916445 } from "../../../migrations/1796190916445-migration";
+import { Migration1796191752973 } from "../../../migrations/1796191752973-migration";
 import { AspectClass } from "../astrology/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/astrology-asteroid.entity";
@@ -18,6 +19,7 @@ import { AstrologySign } from "../astrology/astrology-sign.entity";
 import { Modality } from "../astrology/modality.entity";
 import { Polarity } from "../astrology/polarity.entity";
 import { Weekday } from "../astrology/weekday.entity";
+import { BodyRegion } from "../body/body-region.entity";
 import { CardDeck } from "../card/card-deck.entity";
 import { CardRank } from "../card/card-rank.entity";
 import { CardSuit } from "../card/card-suit.entity";
@@ -25,6 +27,10 @@ import { Decan } from "../card/decan.entity";
 import { LenormandCard } from "../card/lenormand-card.entity";
 import { PlayingCardSuit } from "../card/playing-card-suit.entity";
 import { TarotCard } from "../card/tarot-card.entity";
+import { AngelicChoir } from "../christianity/angelic-choir.entity";
+import { ChoirSphere } from "../christianity/choir-sphere.entity";
+import { Sin } from "../christianity/sin.entity";
+import { Virtue } from "../christianity/virtue.entity";
 import { Color } from "../element/color.entity";
 import { Direction } from "../element/direction.entity";
 import { ElementComposition } from "../element/element-composition.entity";
@@ -56,6 +62,10 @@ import { GrammaticalTenseExample } from "../grammar/grammatical-tense-example.en
 import { GrammaticalTense } from "../grammar/grammatical-tense.entity";
 import { GrammaticalVoiceExample } from "../grammar/grammatical-voice-example.entity";
 import { GrammaticalVoice } from "../grammar/grammatical-voice.entity";
+import { HandFinger } from "../hand/hand-finger.entity";
+import { HandPhalanx } from "../hand/hand-phalanx.entity";
+import { HandRegion } from "../hand/hand-region.entity";
+import { PalmLine } from "../hand/palm-line.entity";
 import { Chakra } from "../kabbalah/chakra.entity";
 import { HebrewLetterClass } from "../kabbalah/hebrew-letter-class.entity";
 import { HebrewLetter } from "../kabbalah/hebrew-letter.entity";
@@ -126,6 +136,15 @@ export const DATABASE_ENTITIES = [
   Decan,
   TarotCard,
   LenormandCard,
+  BodyRegion,
+  HandFinger,
+  HandRegion,
+  HandPhalanx,
+  PalmLine,
+  Virtue,
+  Sin,
+  ChoirSphere,
+  AngelicChoir,
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
@@ -136,6 +155,7 @@ export const AFFIRMANCY_DATABASE_MIGRATIONS = [
   Migration1796189319779,
   Migration1796189949773,
   Migration1796190916445,
+  Migration1796191752973,
 ] as const;
 
 export const databaseDataSource = createDataSource({

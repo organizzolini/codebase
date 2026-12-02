@@ -10,6 +10,9 @@ export { AstrologyService } from "./modules/astrology/astrology.service";
 export { Modality } from "./modules/astrology/modality.entity";
 export { Polarity } from "./modules/astrology/polarity.entity";
 export { Weekday } from "./modules/astrology/weekday.entity";
+export { BodyRegion } from "./modules/body/body-region.entity";
+export { BodyModule } from "./modules/body/body.module";
+export { BodyService } from "./modules/body/body.service";
 export { CardDeck } from "./modules/card/card-deck.entity";
 export { CardRank } from "./modules/card/card-rank.entity";
 export { CardSuit } from "./modules/card/card-suit.entity";
@@ -19,6 +22,12 @@ export { Decan } from "./modules/card/decan.entity";
 export { LenormandCard } from "./modules/card/lenormand-card.entity";
 export { PlayingCardSuit } from "./modules/card/playing-card-suit.entity";
 export { TarotCard } from "./modules/card/tarot-card.entity";
+export { AngelicChoir } from "./modules/christianity/angelic-choir.entity";
+export { ChoirSphere } from "./modules/christianity/choir-sphere.entity";
+export { ChristianityModule } from "./modules/christianity/christianity.module";
+export { ChristianityService } from "./modules/christianity/christianity.service";
+export { Sin } from "./modules/christianity/sin.entity";
+export { Virtue } from "./modules/christianity/virtue.entity";
 export {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,
@@ -51,6 +60,12 @@ export { GrammaticalPerson } from "./modules/grammar/grammatical-person.entity";
 export { GrammaticalPolarity } from "./modules/grammar/grammatical-polarity.entity";
 export { GrammaticalTense } from "./modules/grammar/grammatical-tense.entity";
 export { GrammaticalVoice } from "./modules/grammar/grammatical-voice.entity";
+export { HandFinger } from "./modules/hand/hand-finger.entity";
+export { HandPhalanx } from "./modules/hand/hand-phalanx.entity";
+export { HandRegion } from "./modules/hand/hand-region.entity";
+export { HandModule } from "./modules/hand/hand.module";
+export { HandService } from "./modules/hand/hand.service";
+export { PalmLine } from "./modules/hand/palm-line.entity";
 export { Chakra } from "./modules/kabbalah/chakra.entity";
 export { HebrewLetterClass } from "./modules/kabbalah/hebrew-letter-class.entity";
 export { HebrewLetter } from "./modules/kabbalah/hebrew-letter.entity";
