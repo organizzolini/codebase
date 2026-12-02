@@ -26,7 +26,6 @@ import type {
   GraphqlSchemaSettings,
   ModuleReference,
 } from "./graphql-schema.types";
-import type { NestApplicationContextOptions } from "@nestjs/common/interfaces/nest-application-context-options.interface";
 
 /**
  * Prints the GraphQL schema the API's resolvers define, and keeps a file in
@@ -109,9 +108,8 @@ export class GraphqlSchemaService {
   }
 
   /**
-   * Whether a provider is a resolver. `@Resolver()` marks a class with a type
-   * through `RESOLVER_METADATA`; one that names no type carries only the entry
-   * provider watermark, the only mark `@nestjs/graphql` 14.2 leaves on it.
+   * Whether a provider is a resolver: `@Resolver()` leaves a type mark, or only
+   * the entry provider watermark when it names no type.
    */
   private isResolver(provider: unknown): provider is Class {
     return (
@@ -188,12 +186,9 @@ export class GraphqlSchemaService {
     root: ModuleReference,
     settings: GraphqlSchemaSettings = {},
   ): Promise<string> {
-    const options: Pick<NestApplicationContextOptions, "logger"> = {
-      logger: false,
-    };
     const application = await NestFactory.createApplicationContext(
       GraphQLSchemaBuilderModule,
-      options,
+      { logger: false },
     );
 
     try {

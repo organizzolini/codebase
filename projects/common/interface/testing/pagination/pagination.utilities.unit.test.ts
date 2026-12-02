@@ -9,8 +9,6 @@ import {
   summarize,
 } from "./pagination.utilities";
 
-import type { PageInfo } from "../../src/modules/graphql-server/graphql-server.entities";
-
 // 🧪 Tests
 
 /** The ids of the members a matrix test pages over. */
@@ -245,20 +243,15 @@ describe("pagination, the oracle SQL paging agrees with", () => {
 
   describe(summarize, () => {
     it("reduces a connection to what a client can observe of it", () => {
-      const pageInfo: Pick<
-        PageInfo,
-        "endCursor" | "hasNextPage" | "hasPreviousPage" | "startCursor"
-      > = {
-        endCursor: "cursor-a",
-        hasNextPage: false,
-        hasPreviousPage: true,
-        startCursor: "cursor-a",
-      };
-
       expect(
         summarize({
           edges: [{ cursor: "cursor-a", node: { id: "a" } }],
-          pageInfo,
+          pageInfo: {
+            endCursor: "cursor-a",
+            hasNextPage: false,
+            hasPreviousPage: true,
+            startCursor: "cursor-a",
+          },
           totalCount: 4,
         }),
       ).toStrictEqual({
