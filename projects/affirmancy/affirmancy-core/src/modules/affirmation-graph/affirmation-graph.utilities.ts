@@ -63,8 +63,8 @@ export function describeValidationFailure(
 }
 
 /**
- * Steps a run can take: research, two analyses and the document, then per
- * combination a write and a check on each attempt and one to finish.
+ * Steps a run can take: research, analyses, document, then write, check and
+ * finish per combination.
  */
 export function recursionLimitFor(combinationCount: number): number {
   const stepsPerCombination = 2 * AFFIRMATION_MAXIMUM_ATTEMPTS + 1;

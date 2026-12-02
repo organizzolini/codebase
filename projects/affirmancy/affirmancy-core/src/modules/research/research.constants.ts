@@ -20,20 +20,10 @@ export const affirmancyEnvironmentSchema = z.object({
   ...searxngEnvironmentSchema.shape,
 });
 
-/**
- * The most characters of one source that go to the model. The Python pipeline sized
- * it for a 128k-token window at about four characters a token: twelve sources
- * of 32,000 characters are about 96,000 tokens, so the whole research stays
- * under the window with room for the prompt and the answer.
- */
+/** Characters of one source sent to the model. */
 export const RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE = 32_000;
 
-/**
- * A page with less text than this is a stub, a redirect or a bot-challenge page,
- * not a source: skipped, not passed to the model. The Python pipeline skipped only
- * empty text; the extractor re-test found 244-character stub pages that it
- * would have kept.
- */
+/** Pages with less text are stubs, not sources. */
 export const RESEARCH_MINIMUM_CHARACTERS_PER_SOURCE = 200;
 
 /** Between two sources in the rendered document. */

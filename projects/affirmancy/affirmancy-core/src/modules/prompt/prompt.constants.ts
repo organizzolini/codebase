@@ -4,10 +4,10 @@ import type { PromptGrammarAxis } from "./prompt.types";
 
 // ♟️ Constants
 
-/** A `{name}` slot in a prompt template; the JSON answer shapes do not match. */
+/** A `{name}` slot in a prompt template. */
 export const PLACEHOLDER = /\{(?<name>[A-Za-z]+)\}/gu;
 
-/** The order a grammar lists its axis values in, as the Python `specifiers` did. */
+/** The order a grammar lists its axis values in. */
 export const GRAMMAR_SPECIFIER_ORDER: readonly PromptGrammarAxis[] = [
   "form",
   "mood",

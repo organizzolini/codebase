@@ -27,11 +27,7 @@ export interface PromptGenerateAffirmationsInput {
   readonly subject: PromptSubject;
 }
 
-/**
- * A grammar combination with its axis values and examples loaded. An axis left
- * unset (null or absent) is left to the model. A `GrammaticalCombination` with
- * its relations and its examples' text satisfies this.
- */
+/** A grammar combination with axis values and examples loaded. */
 export interface PromptGrammar {
   readonly aspect?: null | PromptGrammarValue | undefined;
   readonly deixis?: null | PromptGrammarValue | undefined;
@@ -60,17 +56,13 @@ export type PromptGrammarAxis =
   | "tense"
   | "voice";
 
-/** One chosen axis value, such as `INDICATIVE` and the rule it asks for. */
+/** One chosen axis value and the rule it asks for. */
 export interface PromptGrammarValue {
   readonly description: string;
   readonly name: string;
 }
 
-/**
- * One chat message, in the shape LangChain accepts. A type alias, not an
- * interface: an interface has no index signature, which LangChain's message
- * type requires.
- */
+/** A LangChain chat message; an alias because it needs an index signature. */
 export type PromptMessage = Readonly<{
   content: string;
   role: "system" | "user";

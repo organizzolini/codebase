@@ -7,11 +7,7 @@ import type { PromptSubject } from "../prompt/prompt.types";
 /** The node that researches the subject, as the Python pipeline named it. */
 export const SEARCH_SOURCES_NODE = "search_sources";
 
-/**
- * What every graph that starts with research holds. A graph spreads `.spec`
- * into its own `Annotation.Root` and adds what it produces, so its nodes and
- * these share one state.
- */
+/** State every graph that starts with research shares. */
 export const RESEARCH_STATE = Annotation.Root({
   /** The search the research ran, from the subject's prompt. */
   query: Annotation<string>(),

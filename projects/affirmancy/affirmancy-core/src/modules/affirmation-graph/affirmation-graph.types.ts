@@ -33,7 +33,7 @@ export interface CombinationOutcome {
   readonly rejectedCount: number;
 }
 
-/** An affirmation the creative model wrote and the run stored, awaiting its verdicts. */
+/** A written, stored affirmation awaiting its verdicts. */
 export interface GeneratedAffirmation {
   readonly id: string;
   readonly text: string;
@@ -44,7 +44,7 @@ export interface GrammarCombination extends PromptGrammar {
   readonly id: string;
 }
 
-/** Waits the given time; the graph's backoff, injected so tests do not sleep. */
+/** Waits the given time; injected so tests do not sleep. */
 export type RetryDelay = (milliseconds: number) => Promise<void>;
 
 /** A validator's answer and what the call cost. */

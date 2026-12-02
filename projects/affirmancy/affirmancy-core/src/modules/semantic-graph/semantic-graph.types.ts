@@ -3,7 +3,7 @@ import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
 
-/** What a run of the graph produced: the stored run, its document and the tokens it used. */
+/** The stored run, its document and the tokens used. */
 export interface SemanticGraphRun {
   readonly document: string;
   readonly runId: string;

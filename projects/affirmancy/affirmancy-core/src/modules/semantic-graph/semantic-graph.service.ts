@@ -98,10 +98,8 @@ export class SemanticGraphService {
   // 🌎 Public Methods
 
   /**
-   * Researches the subject and writes its semantic document under a new run
-   * of kind `semantic`. Fails before a run exists when SearxNG is down or
-   * the subject is unknown. Once the run exists, a failure marks it failed
-   * with the error's message, keeps what it had stored, and is rethrown.
+   * Researches and writes the semantic document under a new run. A failure
+   * after the run exists marks it failed and rethrows.
    */
   async run(subjectId: string): Promise<SemanticGraphRun> {
     await this.research.requireSearxng();

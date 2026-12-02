@@ -158,11 +158,8 @@ export class ResearchService {
   // 🌎 Public Methods
 
   /**
-   * Returns the readable pages among the query's first twelve results, in
-   * result order, each cut to 32,000 characters: at most 384,000 characters.
-   * A page that cannot be downloaded or read, has under 200 characters, or
-   * repeats an earlier result is skipped with a warning. Fails when nothing is
-   * left.
+   * Returns the readable pages among the first twelve results, each cut to
+   * 32,000 characters; fails when none are left.
    */
   async gatherSources(query: string): Promise<ResearchSource[]> {
     const results = this.firstOfEachAddress(await this.searxng.search(query));

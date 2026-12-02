@@ -22,13 +22,10 @@ import {
 } from "./source-download.utilities";
 
 /**
- * Downloads a page on Node's `fetch` with a timeout, a user agent and a size
- * cap. The addresses come from arbitrary search results, so every address,
- * redirects included, must be a web address whose host resolves only to public
- * IP addresses; up to five redirects are followed, each checked on its own.
- * A page it cannot use is skipped with a logged warning instead of being
- * passed on: a refusal, a page that is not HTML, one too large or empty, a
- * bot-challenge page, or an address that reaches a private network.
+ * Downloads a page with a timeout, user agent and size cap. Every address,
+ * redirects included, must be http or https and resolve only to public IP
+ * addresses; up to five redirects are followed, each checked. A page it cannot
+ * use is skipped with a logged warning.
  */
 @Injectable()
 export class SourceDownloadService {
@@ -143,8 +140,8 @@ export class SourceDownloadService {
   }
 
   /**
-   * Requests the address and follows redirects by hand, so each hop is checked
-   * before it is requested. One timeout covers every hop and the body.
+   * Requests the address and follows redirects by hand, checking each hop
+   * before requesting it; one timeout covers all.
    */
   private async fetchPage(url: string, signal: AbortSignal): Promise<Response> {
     let address = url;

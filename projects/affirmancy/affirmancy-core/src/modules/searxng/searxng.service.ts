@@ -29,9 +29,8 @@ export class SearxngService {
   // 🔏 Private Methods
 
   /**
-   * Requests a path of the server. A connection failure names the fix; a
-   * timeout says so with the address, because a slow server is not a stopped
-   * one.
+   * Requests a path of the server; a connection failure names the fix, a
+   * timeout names the address.
    */
   private async reach(path: string, timeout: number): Promise<Response> {
     const url = `${this.host}${path}`;
@@ -53,9 +52,8 @@ export class SearxngService {
   // 🌎 Public Methods
 
   /**
-   * Fails with an error that names `nx run infrastructure:searxng:up` unless
-   * the server answers. Any HTTP answer, an error status included, proves it
-   * is up; only a failure to connect counts as down.
+   * Fails naming `nx run infrastructure:searxng:up` unless the server answers;
+   * any HTTP answer proves it is up.
    */
   async requireReachable(): Promise<void> {
     const response = await this.reach("/", SEARXNG_PROBE_TIMEOUT_MILLISECONDS);

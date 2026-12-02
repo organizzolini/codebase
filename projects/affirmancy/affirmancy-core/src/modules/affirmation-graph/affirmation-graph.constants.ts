@@ -26,7 +26,7 @@ export const AFFIRMATION_MINIMUM_DELAY_MILLISECONDS = 1000;
 /** The longest wait between attempts, in milliseconds. */
 export const AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS = 10_000;
 
-/** The nodes the graph adds after research, named as the Python pipeline named them. */
+/** The nodes added after research, named as in the Python pipeline. */
 export const AFFIRMATION_GRAPH_NODES = {
   analyzeDocument: "analyze_document",
   analyzeSources: "analyze_sources",
@@ -44,10 +44,8 @@ export const NO_TOKEN_USAGE: TokenUsage = {
 };
 
 /**
- * The research state plus everything the affirmation pipeline produces. The
- * per-combination fields (`attempt`, `candidates`, `keptCount`,
- * `rejectedCount`, `attemptPassed`) belong to the combination at
- * `combinationIndex` and reset when `finish_combination` moves to the next.
+ * Research state plus the pipeline's fields; per-combination ones reset on
+ * `finish_combination`.
  */
 export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   ...RESEARCH_STATE.spec,

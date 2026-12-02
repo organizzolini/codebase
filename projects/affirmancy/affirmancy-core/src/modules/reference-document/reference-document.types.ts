@@ -2,7 +2,7 @@ import type { REFERENCE_DOCUMENT_STATE } from "./reference-document.constants";
 
 // 🏷️ Types
 
-/** What a run of the graph produced: the stored run and its document. */
+/** The stored run and its document. */
 export interface ReferenceDocumentRun {
   readonly document: string;
   readonly runId: string;

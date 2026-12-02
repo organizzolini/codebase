@@ -1,9 +1,8 @@
 import { TRACKING_PARAMETER_PATTERN } from "./research.constants";
 
 /**
- * An address in the form two results for one page share: no fragment, no
- * tracking parameters, no trailing slash. One that cannot be parsed stays as
- * written.
+ * An address without fragment, tracking parameters or trailing slash;
+ * unparsable ones stay as written.
  */
 export function normalizeAddress(address: string): string {
   try {

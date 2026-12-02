@@ -272,9 +272,8 @@ export class AffirmationGraphService {
   }
 
   /**
-   * The Python pipeline's `generate_affirmations` for one attempt at the current
-   * combination: waits out the backoff after a failed attempt, asks the
-   * creative tier for affirmations, and stores each at the next position.
+   * One attempt at the current combination: waits out any backoff, asks the
+   * creative tier, stores each affirmation.
    */
   async generateAffirmations(
     state: AffirmationGraphState,
@@ -347,12 +346,8 @@ export class AffirmationGraphService {
   }
 
   /**
-   * Researches the subject and writes affirmations for every grammatical
-   * combination (or the chosen ones) under a new run of kind `affirmations`.
-   * Fails before a run exists when SearxNG is down, the subject is unknown or
-   * a chosen combination is. Afterwards a failure marks the run failed, keeps
-   * what it stored, and is rethrown. A combination that uses all six
-   * attempts is reported as exhausted; the run still completes.
+   * Researches and writes affirmations for each combination under a new run. A
+   * failure after the run exists marks it failed and rethrows.
    */
   async run(
     subjectId: string,
@@ -444,9 +439,8 @@ export class AffirmationGraphService {
   }
 
   /**
-   * Checks the latest attempt's affirmations against the grammar and the
-   * subject, one affirmation after another, and stores every verdict. The
-   * combination is complete once its kept affirmations reach the target.
+   * Checks the latest attempt's affirmations against grammar and subject,
+   * storing every verdict; complete once enough are kept.
    */
   async validateAffirmations(
     state: AffirmationGraphState,

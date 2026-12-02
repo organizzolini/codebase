@@ -12,10 +12,8 @@ import {
 } from "./source-extraction.constants";
 
 /**
- * Renders a node as plain text, one line per block, so that what the page
- * shows apart stays apart: table cells become `| a | b |` rows, a list item
- * starts with `- `, a heading with `#`. `textContent` would glue `<td>`s and
- * paragraphs into one word.
+ * Renders a node as plain text, one line per block, so table cells, list items
+ * and headings stay apart.
  */
 export function renderNodeAsText(node: Node): string {
   return writeNode(node, "\n")

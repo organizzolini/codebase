@@ -19,7 +19,7 @@ export type AffirmationGraphState = typeof AFFIRMATION_GRAPH_STATE.State;
 /** What a node returns to merge into the state. */
 export type AffirmationGraphUpdate = typeof AFFIRMATION_GRAPH_STATE.Update;
 
-/** One model call that writes text, and the document kind to store its answer as. */
+/** A text-writing model call and the document kind it is stored as. */
 export interface DocumentStep {
   readonly kind: RunDocumentKind;
   readonly messages: PromptMessage[];

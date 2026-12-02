@@ -29,12 +29,8 @@ export function decodeBody(
 }
 
 /**
- * Whether the page is a bot-protection page ("One moment, please...",
- * "Just a moment...") rather than the page that was asked for. A known title
- * decides it; the phrases such pages show only count on a page with little
- * text, so an article that discusses them is kept. Only the first 64 KiB is
- * read: a challenge page is small, and the scan must stay fast on a hostile
- * page of any size.
+ * Whether the page is a bot-protection page: a known title decides it,
+ * challenge phrases only on short text.
  */
 export function isBotChallenge(page: string): boolean {
   const html = page.slice(0, CHALLENGE_INSPECTED_CHARACTERS);
@@ -58,8 +54,8 @@ export function isBotChallenge(page: string): boolean {
 }
 
 /**
- * Whether an IP address reaches the local machine or a private network
- * rather than the public web. Anything that is not an IP address is refused.
+ * Whether an IP address reaches the machine or a private network; non-addresses
+ * are refused.
  */
 export function isForbiddenAddress(address: string): boolean {
   const family = isIP(address);
@@ -78,8 +74,7 @@ export function isForbiddenAddress(address: string): boolean {
 }
 
 /**
- * Settles like `pending`, or rejects with the signal's reason as soon as the
- * signal aborts, so a step that has no signal of its own still honors it.
+ * Settles like `pending`, or rejects with the signal's reason once it aborts.
  */
 export async function raceAgainstSignal<Value>(
   pending: Promise<Value>,
@@ -120,9 +115,8 @@ function endsTagName(character: string | undefined): boolean {
 }
 
 /**
- * Where the hidden element that opens at `open` ends, or `undefined` when the
- * tag is not a `script` or `style` or the element never closes. A name that
- * never closes once is added to `unclosed`, so it is not searched for again.
+ * Where the hidden element opened at `open` ends, or `undefined`; names that
+ * never close go in `unclosed`.
  */
 function hiddenElementEnd(
   lowerCaseHtml: string,
@@ -170,9 +164,8 @@ function titleOf(lowerCaseHtml: string, html: string): string {
 }
 
 /**
- * The text of the markup outside tags, `script` and `style`, found in one
- * pass: every search moves forward from the last, so a page built to make a
- * regular expression backtrack costs no more than an ordinary one.
+ * The text outside tags, `script` and `style`, in one forward pass so hostile
+ * pages cannot make it backtrack.
  */
 function visibleTextOf(lowerCaseHtml: string, html: string): string {
   const unclosed = new Set<string>();

@@ -4,11 +4,7 @@
 export const SEARCH_SOURCES_QUERY_TEMPLATE =
   '"{subjectName}" {categoryName} meaning interpretation significance symbolism themes';
 
-/**
- * The system and user message of each prompt, ported word for word from the
- * Python `prompts.py`. Placeholders are `{camelCase}`; a literal brace pair
- * (the JSON answer shape) is written as is.
- */
+/** Each prompt's system and user message, ported from Python. */
 export const PROMPT_TEMPLATES = {
   affirmationsAnalyzeDocument: {
     system: `You are a spiritual subject analyst. Distill a reference document into a concise thematic brief for affirmation generation.

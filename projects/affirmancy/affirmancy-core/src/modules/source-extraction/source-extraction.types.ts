@@ -8,10 +8,7 @@ export interface ExtractedSource {
   readonly title: string;
 }
 
-/**
- * Turns a downloaded page into the text a model reads. A seam: an extractor
- * that runs elsewhere (a Python sidecar over HTTP) implements the same contract.
- */
+/** Turns a downloaded page into model-readable text. */
 export interface SourceExtractor {
   /**
    * Returns the page's main text, or `undefined` when it has none. Never throws

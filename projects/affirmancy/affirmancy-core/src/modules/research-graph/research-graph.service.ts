@@ -44,9 +44,8 @@ export class ResearchGraphService {
   // 🌎 Public Methods
 
   /**
-   * Marks the run failed with the error's message and logs it. A failure of
-   * its own (the database is down) is logged and swallowed, so the caller can
-   * rethrow the original error.
+   * Marks the run failed and logs it; its own failure is swallowed so the
+   * original is rethrown.
    */
   async failRun(runId: string, error: unknown): Promise<void> {
     const failureMessage =
@@ -82,10 +81,8 @@ export class ResearchGraphService {
   }
 
   /**
-   * The Python pipeline's `search_sources`: searches for the subject, stores each
-   * readable page as a source of the run, and returns the query with the
-   * pages rendered for the prompts. Fails with `NoSourcesError` when no page
-   * could be read.
+   * Searches for the subject, stores each readable page as a source, returns
+   * the query and rendered pages; fails with `NoSourcesError` if none.
    */
   async searchSources(state: ResearchState): Promise<ResearchUpdate> {
     const query = this.prompts.searchSourcesQuery(state.subject);
