@@ -1,11 +1,12 @@
-import type { SubjectSeed } from "../subject/subject.types";
+import type { AstrologyPlanetSeed } from "./astrology.types";
 
 /** The 10 planets, Sun to Pluto. */
-export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
+export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
   {
     emoji: "☀️",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/sun-astrology-symbol-characteristics-planet-energy",
     meaning: "Ego, Basic Personality, Consciousness, Vitality, Stamina",
+    metal: "Gold",
     name: "Sun",
     order: 1,
     slug: "sun",
@@ -15,6 +16,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     emoji: "🌑",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/moon-astrology-symbol-characteristics-planet-energy",
     meaning: "Unconsciousness, Emotions, Instincts, Habits, Moods, Creativity",
+    metal: "Silver",
     name: "Moon",
     order: 2,
     slug: "moon",
@@ -24,6 +26,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     emoji: "✉️",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/mercury-astrology-symbol-characteristics-planet-energy",
     meaning: "Mind, Communication, Intellect, Reason, Language, Intelligence",
+    metal: "Mercury",
     name: "Mercury",
     order: 3,
     slug: "mercury",
@@ -33,6 +36,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     emoji: "💗",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/venus-astrology-symbol-characteristics-planet-energy",
     meaning: "Attraction, Love, Relationships, Art, Beauty, Harmony",
+    metal: "Copper",
     name: "Venus",
     order: 4,
     slug: "venus",
@@ -42,6 +46,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     emoji: "🛸",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/mars-astrology-symbol-characteristics-planet-energy",
     meaning: "Aggression, Sex, Action, Desire, Competition, Courage, Passion",
+    metal: "Iron",
     name: "Mars",
     order: 5,
     slug: "mars",
@@ -51,6 +56,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     emoji: "⚡️",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/jupiter-astrology-symbol-characteristics-planet-energy",
     meaning: "Luck, Growth, Expansion, Optimism, Abundance, Understanding",
+    metal: "Tin",
     name: "Jupiter",
     order: 6,
     slug: "jupiter",
@@ -61,6 +67,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/saturn-astrology-symbol-characteristics-planet-energy",
     meaning:
       "Structure, Law, Restriction, Discipline, Responsibility, Obligation, Ambition",
+    metal: "Lead",
     name: "Saturn",
     order: 7,
     slug: "saturn",
@@ -70,6 +77,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     emoji: "☁️",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/uranus-astrology-symbol-characteristics-planet-energy",
     meaning: "Eccentricity, Unpredictable Changes, Rebellion, Reformation",
+    metal: null,
     name: "Uranus",
     order: 8,
     slug: "uranus",
@@ -79,6 +87,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     emoji: "🔱",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/neptune-astrology-symbol-characteristics-planet-energy",
     meaning: "Dreams, Intuition, Mysticism, Imagination, Delusions",
+    metal: null,
     name: "Neptune",
     order: 9,
     slug: "neptune",
@@ -88,6 +97,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly SubjectSeed[] = [
     emoji: "👟",
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/pluto-astrology-symbol-characteristics-planet-energy",
     meaning: "Transformation, Power, Death, Rebirth, Evolution",
+    metal: null,
     name: "Pluto",
     order: 10,
     slug: "pluto",

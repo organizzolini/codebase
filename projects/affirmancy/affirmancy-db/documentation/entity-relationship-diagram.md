@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[subjects (12 tables)](#subjects-12-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
+[subjects (23 tables)](#subjects-23-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
 
-## subjects (12 tables)
+## subjects (23 tables)
 
 ```mermaid
 erDiagram
@@ -14,15 +14,33 @@ erDiagram
   astrology_asteroids ||--|| subjects : subject
   astrology_houses ||--|| subjects : subject
   astrology_nodes ||--|| subjects : subject
+  astrology_planets }o--|| metals : metal
   astrology_planets ||--|| subjects : subject
   astrology_signs }o--|| astrology_planets : detrimentPlanet
   astrology_signs }o--|| astrology_planets : domicilePlanet
+  astrology_signs }o--|| elements : element
   astrology_signs }o--|| astrology_planets : exaltationPlanet
   astrology_signs }o--|| astrology_planets : fallPlanet
   astrology_signs }o--|| modalities : modality
   astrology_signs }o--|| polarities : polarity
   astrology_signs ||--|| subjects : subject
+  colors ||--|| subjects : subject
+  elements }o--|| directions : direction
+  elements }o--|| element_operators : operator
+  elements }o--|| seasons : season
+  elements ||--|| subjects : subject
+  elements }o--|| time_of_day : timeOfDay
+  elements }o--|| kabbalah_worlds : world
+  element_compositions ||--|| elements : element
+  element_compositions }o--|| elements : firstElement
+  element_compositions }o--|| element_operators : operator
+  element_compositions }o--|| elements : secondElement
+  gemstones }o--|| colors : color
+  gemstones ||--|| subjects : subject
+  kabbalah_worlds ||--|| subjects : subject
+  metals ||--|| subjects : subject
   modalities ||--|| subjects : subject
+  numbers ||--|| subjects : subject
   polarities ||--|| subjects : subject
   subjects }o--|| subject_categories : category
   weekdays }o--|| astrology_planets : planet
@@ -84,9 +102,83 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  colors {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  directions {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  elements {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  element_compositions {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  element_operators {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  gemstones {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    int month "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  kabbalah_worlds {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  metals {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   modalities {
     string id PK "not nullable"
     string chemical "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  numbers {
+    string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
     date updatedAt "not nullable"
@@ -96,6 +188,18 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  seasons {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -119,6 +223,18 @@ erDiagram
     string createdBy "nullable"
     string name "not nullable"
     string slug "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  time_of_day {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }

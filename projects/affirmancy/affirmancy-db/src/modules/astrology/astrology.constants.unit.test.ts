@@ -95,7 +95,11 @@ describe("astrology seeds", () => {
       ({ name }) => name === "Ophiuchus",
     );
 
-    expect(ophiuchus).toMatchObject({ modality: null, polarity: null });
+    expect(ophiuchus).toMatchObject({
+      element: null,
+      modality: null,
+      polarity: null,
+    });
     expect(
       ASTROLOGY_SIGN_SEEDS.find(({ name }) => name === "Aries")?.polarity,
     ).toBe("Positive");

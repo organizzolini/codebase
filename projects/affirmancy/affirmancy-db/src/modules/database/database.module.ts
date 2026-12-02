@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persistence";
 
 import { AstrologyModule } from "../astrology/astrology.module";
+import { ElementModule } from "../element/element.module";
 import { GrammarModule } from "../grammar/grammar.module";
 import { SubjectModule } from "../subject/subject.module";
 
@@ -15,9 +16,16 @@ import { DatabaseService } from "./database.service";
  */
 @Module({
   controllers: [],
-  exports: [AstrologyModule, DatabaseService, GrammarModule, SubjectModule],
+  exports: [
+    AstrologyModule,
+    DatabaseService,
+    ElementModule,
+    GrammarModule,
+    SubjectModule,
+  ],
   imports: [
     AstrologyModule,
+    ElementModule,
     GrammarModule,
     SubjectModule,
     PersistenceDatabaseModule.forRoot({

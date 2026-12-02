@@ -3,10 +3,14 @@ import { Injectable } from "@nestjs/common";
 import { SubjectCategory } from "./subject-category.entity";
 import { SUBJECT_CATEGORY_SEEDS } from "./subject.constants";
 import { Subject } from "./subject.entity";
+import { differsFrom } from "./subject.utilities";
 
 import type { LookupBase } from "./lookup-base.entity";
+import type { SubjectDetail } from "./subject-detail.entity";
 import type {
+  DetailSeed,
   LookupSeed,
+  PlainCategory,
   SubjectCategorySeed,
   SubjectSeed,
   SymbolicSeed,
@@ -17,7 +21,8 @@ import type { EntityManager } from "typeorm";
 /**
  * Seeds the subject categories, and is the one idempotent seeding helper every
  * later subject and lookup seed goes through: `seedSubjects` for a category's
- * subjects and `seedLookups` for a lookup table.
+ * subjects, `seedDetail` and `seedPlainCategory` for their typed rows, and
+ * `seedLookups` for a lookup table.
  */
 @Injectable()
 export class SubjectService {
@@ -86,6 +91,25 @@ export class SubjectService {
   // 🌎 Public Methods
 
   /**
+   * Reads every typed row of `entity` by the name of its subject, so a seed can
+   * link to rows an earlier module seeded.
+   */
+  public async loadDetails<Detail extends SubjectDetail>(
+    entityManager: EntityManager,
+    entity: new () => Detail,
+  ): Promise<ReadonlyMap<string, Detail>> {
+    const rows = await entityManager
+      .getRepository<SubjectDetail>(entity)
+      .find({ relations: { subject: true } });
+
+    return new Map(
+      rows
+        .filter((row): row is Detail => row instanceof entity)
+        .map((row) => [row.subject.name, row]),
+    );
+  }
+
+  /**
    * Loads every subject category through `entityManager`, which the caller
    * runs in a transaction. Idempotent: it adds and updates, and never deletes.
    */
@@ -93,6 +117,34 @@ export class SubjectService {
     for (const seed of SUBJECT_CATEGORY_SEEDS) {
       await this.seedCategory(entityManager, seed);
     }
+  }
+
+  /**
+   * Makes `subject` have one `entity` row holding `values`, writing only what
+   * differs. Every link of the entity must be in `values`: the existing row is
+   * read with its links as ids, so a link left out would be saved as an id.
+   */
+  public async seedDetail<Detail extends SubjectDetail>(
+    entityManager: EntityManager,
+    detail: DetailSeed<Detail>,
+  ): Promise<Detail> {
+    const { entity, subject, values = {} } = detail;
+    const repository = entityManager.getRepository<SubjectDetail>(entity);
+    const existingRow = await repository.findOne({
+      loadRelationIds: true,
+      where: { subject: { id: subject.id } },
+    });
+
+    if (existingRow instanceof entity && !differsFrom(existingRow, values)) {
+      return existingRow;
+    }
+
+    const row = existingRow instanceof entity ? existingRow : new entity();
+
+    Object.assign(row, { subject, ...values });
+    await repository.save(row);
+
+    return row;
   }
 
   /**
@@ -124,6 +176,34 @@ export class SubjectService {
     }
 
     return rows;
+  }
+
+  /**
+   * Seeds a category's subjects, then one typed row for each that adds no
+   * column of its own. Returns the typed rows by subject name.
+   */
+  public async seedPlainCategory<Detail extends SubjectDetail>(
+    entityManager: EntityManager,
+    category: PlainCategory<Detail>,
+  ): Promise<ReadonlyMap<string, Detail>> {
+    const subjects = await this.seedSubjects(
+      entityManager,
+      category.slug,
+      category.seeds,
+    );
+    const details = new Map<string, Detail>();
+
+    for (const [name, subject] of subjects) {
+      details.set(
+        name,
+        await this.seedDetail(entityManager, {
+          entity: category.entity,
+          subject,
+        }),
+      );
+    }
+
+    return details;
   }
 
   /**

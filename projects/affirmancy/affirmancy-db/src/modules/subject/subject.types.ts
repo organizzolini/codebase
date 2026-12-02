@@ -1,11 +1,28 @@
 // 🏷️ Types
 
+import type { SubjectDetail } from "./subject-detail.entity";
+import type { Subject } from "./subject.entity";
+
+/** One typed row to seed for a subject; `values` states every link and column the entity adds. */
+export interface DetailSeed<Detail extends SubjectDetail> {
+  readonly entity: new () => Detail;
+  readonly subject: Subject;
+  readonly values?: Partial<Detail>;
+}
+
 /**
  * A lookup row, as seeded. It matches an existing row by `name`. Omitted
  * symbolic fields seed as null, so the seed always states the whole row.
  */
 export interface LookupSeed extends SymbolicSeed {
   readonly name: string;
+}
+
+/** A category whose typed row adds no column: its subjects, and the entity holding them. */
+export interface PlainCategory<Detail extends SubjectDetail> {
+  readonly entity: new () => Detail;
+  readonly seeds: readonly SubjectSeed[];
+  readonly slug: string;
 }
 
 /** A kind of subject, as seeded. */

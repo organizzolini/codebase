@@ -5,6 +5,7 @@ import { createDataSource } from "@codebase/persistence";
 import { Migration1796187042525 } from "../../../migrations/1796187042525-migration";
 import { Migration1796187965183 } from "../../../migrations/1796187965183-migration";
 import { Migration1796188608617 } from "../../../migrations/1796188608617-migration";
+import { Migration1796189319779 } from "../../../migrations/1796189319779-migration";
 import { AspectClass } from "../astrology/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/astrology-asteroid.entity";
@@ -15,6 +16,17 @@ import { AstrologySign } from "../astrology/astrology-sign.entity";
 import { Modality } from "../astrology/modality.entity";
 import { Polarity } from "../astrology/polarity.entity";
 import { Weekday } from "../astrology/weekday.entity";
+import { Color } from "../element/color.entity";
+import { Direction } from "../element/direction.entity";
+import { ElementComposition } from "../element/element-composition.entity";
+import { ElementOperator } from "../element/element-operator.entity";
+import { Element } from "../element/element.entity";
+import { Gemstone } from "../element/gemstone.entity";
+import { KabbalahWorld } from "../element/kabbalah-world.entity";
+import { Metal } from "../element/metal.entity";
+import { NumberSubject } from "../element/number-subject.entity";
+import { Season } from "../element/season.entity";
+import { TimeOfDay } from "../element/time-of-day.entity";
 import { GrammaticalAspectExample } from "../grammar/grammatical-aspect-example.entity";
 import { GrammaticalAspect } from "../grammar/grammatical-aspect.entity";
 import { GrammaticalCombinationExample } from "../grammar/grammatical-combination-example.entity";
@@ -64,6 +76,17 @@ export const DATABASE_ENTITIES = [
   SubjectCategory,
   Subject,
   AspectClass,
+  Season,
+  TimeOfDay,
+  Direction,
+  ElementOperator,
+  KabbalahWorld,
+  Color,
+  Metal,
+  NumberSubject,
+  Gemstone,
+  Element,
+  ElementComposition,
   AstrologyPlanet,
   AstrologyNode,
   AstrologyAsteroid,
@@ -80,6 +103,7 @@ export const AFFIRMANCY_DATABASE_MIGRATIONS = [
   Migration1796187042525,
   Migration1796187965183,
   Migration1796188608617,
+  Migration1796189319779,
 ] as const;
 
 export const databaseDataSource = createDataSource({

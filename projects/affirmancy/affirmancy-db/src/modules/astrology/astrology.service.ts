@@ -1,6 +1,9 @@
 import { Injectable } from "@nestjs/common";
 
+import { Element } from "../element/element.entity";
+import { Metal } from "../element/metal.entity";
 import { SubjectService } from "../subject/subject.service";
+import { linkedRow, requireRow } from "../subject/subject.utilities";
 
 import { AspectClass } from "./aspect-class.entity";
 import { ASTROLOGY_ASPECT_SEEDS } from "./astrology-aspect.constants";
@@ -16,7 +19,6 @@ import { AstrologyPlanet } from "./astrology-planet.entity";
 import { ASTROLOGY_SIGN_SEEDS } from "./astrology-sign.constants";
 import { AstrologySign } from "./astrology-sign.entity";
 import { ASPECT_CLASS_SEEDS } from "./astrology.constants";
-import { differsFrom } from "./astrology.utilities";
 import { MODALITY_SEEDS } from "./modality.constants";
 import { Modality } from "./modality.entity";
 import { POLARITY_SEEDS } from "./polarity.constants";
@@ -24,13 +26,14 @@ import { Polarity } from "./polarity.entity";
 import { WEEKDAY_SEEDS } from "./weekday.constants";
 import { Weekday } from "./weekday.entity";
 
-import type { SubjectDetail } from "../subject/subject-detail.entity";
-import type { DetailSeed, PlainCategory } from "./astrology.types";
 import type { EntityManager } from "typeorm";
 
 /**
  * Seeds the astrology subjects (signs, planets, nodes, asteroids, aspects,
  * houses), modalities, polarities and weekdays, each with its own typed row.
+ * Signs and planets link to elements and metals, so `ElementService.seed` runs
+ * first (see "Seeding order" in AGENTS.md); this service reads those rows by
+ * name and never imports the element module.
  */
 @Injectable()
 export class AstrologyService {
@@ -44,25 +47,6 @@ export class AstrologyService {
 
   // 🔏 Private Methods
 
-  /** Reads the row a nullable link names, or null when the seed has none. */
-  private linkedRow<Row>(
-    rows: ReadonlyMap<string, Row>,
-    name: null | string,
-  ): null | Row {
-    return name === null ? null : this.requireRow(rows, name);
-  }
-
-  /** Reads the row a seed names, throwing when it is missing. */
-  private requireRow<Row>(rows: ReadonlyMap<string, Row>, name: string): Row {
-    const row = rows.get(name);
-
-    if (row === undefined) {
-      throw new Error(`There is no seeded row named ${name}.`);
-    }
-
-    return row;
-  }
-
   /** Seeds the aspect subjects with their angle, fraction and class. */
   private async seedAspects(
     entityManager: EntityManager,
@@ -75,45 +59,17 @@ export class AstrologyService {
     );
 
     for (const seed of ASTROLOGY_ASPECT_SEEDS) {
-      await this.seedDetail(entityManager, {
+      await this.subjectService.seedDetail(entityManager, {
         entity: AstrologyAspect,
-        subject: this.requireRow(subjects, seed.name),
+        subject: requireRow(subjects, seed.name),
         values: {
           angle: seed.angle,
-          aspectClass: this.requireRow(aspectClasses, seed.aspectClass),
+          aspectClass: requireRow(aspectClasses, seed.aspectClass),
           fractionDenominator: seed.fractionDenominator,
           fractionNumerator: seed.fractionNumerator,
         },
       });
     }
-  }
-
-  /**
-   * Makes `subject` have one `entity` row holding `values`, writing only what
-   * differs. Every link of the entity must be in `values`: the existing row is
-   * read with its links as ids, so a link left out would be saved as an id.
-   */
-  private async seedDetail<Detail extends SubjectDetail>(
-    entityManager: EntityManager,
-    detail: DetailSeed<Detail>,
-  ): Promise<Detail> {
-    const { entity, subject, values = {} } = detail;
-    const repository = entityManager.getRepository<SubjectDetail>(entity);
-    const existingRow = await repository.findOne({
-      loadRelationIds: true,
-      where: { subject: { id: subject.id } },
-    });
-
-    if (existingRow instanceof entity && !differsFrom(existingRow, values)) {
-      return existingRow;
-    }
-
-    const row = existingRow instanceof entity ? existingRow : new entity();
-
-    Object.assign(row, { subject, ...values });
-    await repository.save(row);
-
-    return row;
   }
 
   /** Seeds the modality subjects with their alchemical element. */
@@ -130,9 +86,9 @@ export class AstrologyService {
     for (const seed of MODALITY_SEEDS) {
       modalities.set(
         seed.name,
-        await this.seedDetail(entityManager, {
+        await this.subjectService.seedDetail(entityManager, {
           entity: Modality,
-          subject: this.requireRow(subjects, seed.name),
+          subject: requireRow(subjects, seed.name),
           values: { chemical: seed.chemical },
         }),
       );
@@ -141,35 +97,37 @@ export class AstrologyService {
     return modalities;
   }
 
-  /** Seeds a category's subjects, then one plain typed row for each. */
-  private async seedPlainCategory<Detail extends SubjectDetail>(
+  /** Seeds the planet subjects with their metal, where they have one. */
+  private async seedPlanets(
     entityManager: EntityManager,
-    category: PlainCategory<Detail>,
-  ): Promise<ReadonlyMap<string, Detail>> {
+    metals: ReadonlyMap<string, Metal>,
+  ): Promise<ReadonlyMap<string, AstrologyPlanet>> {
     const subjects = await this.subjectService.seedSubjects(
       entityManager,
-      category.slug,
-      category.seeds,
+      "astrology-planet",
+      ASTROLOGY_PLANET_SEEDS,
     );
-    const details = new Map<string, Detail>();
+    const planets = new Map<string, AstrologyPlanet>();
 
-    for (const [name, subject] of subjects) {
-      details.set(
-        name,
-        await this.seedDetail(entityManager, {
-          entity: category.entity,
-          subject,
+    for (const seed of ASTROLOGY_PLANET_SEEDS) {
+      planets.set(
+        seed.name,
+        await this.subjectService.seedDetail(entityManager, {
+          entity: AstrologyPlanet,
+          subject: requireRow(subjects, seed.name),
+          values: { metal: linkedRow(metals, seed.metal) },
         }),
       );
     }
 
-    return details;
+    return planets;
   }
 
-  /** Seeds the sign subjects with their modality, polarity and four dignities. */
+  /** Seeds the sign subjects with their element, modality, polarity and four dignities. */
   private async seedSigns(
     entityManager: EntityManager,
     links: {
+      readonly elements: ReadonlyMap<string, Element>;
       readonly modalities: ReadonlyMap<string, Modality>;
       readonly planets: ReadonlyMap<string, AstrologyPlanet>;
       readonly polarities: ReadonlyMap<string, Polarity>;
@@ -182,19 +140,17 @@ export class AstrologyService {
     );
 
     for (const seed of ASTROLOGY_SIGN_SEEDS) {
-      await this.seedDetail(entityManager, {
+      await this.subjectService.seedDetail(entityManager, {
         entity: AstrologySign,
-        subject: this.requireRow(subjects, seed.name),
+        subject: requireRow(subjects, seed.name),
         values: {
-          detrimentPlanet: this.linkedRow(links.planets, seed.detrimentPlanet),
-          domicilePlanet: this.linkedRow(links.planets, seed.domicilePlanet),
-          exaltationPlanet: this.linkedRow(
-            links.planets,
-            seed.exaltationPlanet,
-          ),
-          fallPlanet: this.linkedRow(links.planets, seed.fallPlanet),
-          modality: this.linkedRow(links.modalities, seed.modality),
-          polarity: this.linkedRow(links.polarities, seed.polarity),
+          detrimentPlanet: linkedRow(links.planets, seed.detrimentPlanet),
+          domicilePlanet: linkedRow(links.planets, seed.domicilePlanet),
+          element: linkedRow(links.elements, seed.element),
+          exaltationPlanet: linkedRow(links.planets, seed.exaltationPlanet),
+          fallPlanet: linkedRow(links.planets, seed.fallPlanet),
+          modality: linkedRow(links.modalities, seed.modality),
+          polarity: linkedRow(links.polarities, seed.polarity),
         },
       });
     }
@@ -212,10 +168,10 @@ export class AstrologyService {
     );
 
     for (const seed of WEEKDAY_SEEDS) {
-      await this.seedDetail(entityManager, {
+      await this.subjectService.seedDetail(entityManager, {
         entity: Weekday,
-        subject: this.requireRow(subjects, seed.name),
-        values: { planet: this.requireRow(planets, seed.planet) },
+        subject: requireRow(subjects, seed.name),
+        values: { planet: requireRow(planets, seed.planet) },
       });
     }
   }
@@ -225,7 +181,9 @@ export class AstrologyService {
   /**
    * Loads the astrology, modality, polarity and weekday subjects and their
    * typed rows through `entityManager`, which the caller runs in a
-   * transaction, after `SubjectService.seed` has loaded the categories.
+   * transaction, after `SubjectService.seed` has loaded the categories and
+   * `ElementService.seed` has loaded the elements and metals the signs and
+   * planets link to.
    * Idempotent: it adds and updates, and never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
@@ -234,30 +192,39 @@ export class AstrologyService {
       AspectClass,
       ASPECT_CLASS_SEEDS,
     );
-    const planets = await this.seedPlainCategory(entityManager, {
-      entity: AstrologyPlanet,
-      seeds: ASTROLOGY_PLANET_SEEDS,
-      slug: "astrology-planet",
-    });
+    const elements = await this.subjectService.loadDetails(
+      entityManager,
+      Element,
+    );
+    const metals = await this.subjectService.loadDetails(entityManager, Metal);
+    const planets = await this.seedPlanets(entityManager, metals);
     const modalities = await this.seedModalities(entityManager);
-    const polarities = await this.seedPlainCategory(entityManager, {
-      entity: Polarity,
-      seeds: POLARITY_SEEDS,
-      slug: "polarity",
-    });
+    const polarities = await this.subjectService.seedPlainCategory(
+      entityManager,
+      {
+        entity: Polarity,
+        seeds: POLARITY_SEEDS,
+        slug: "polarity",
+      },
+    );
 
-    await this.seedSigns(entityManager, { modalities, planets, polarities });
-    await this.seedPlainCategory(entityManager, {
+    await this.seedSigns(entityManager, {
+      elements,
+      modalities,
+      planets,
+      polarities,
+    });
+    await this.subjectService.seedPlainCategory(entityManager, {
       entity: AstrologyNode,
       seeds: ASTROLOGY_NODE_SEEDS,
       slug: "astrology-node",
     });
-    await this.seedPlainCategory(entityManager, {
+    await this.subjectService.seedPlainCategory(entityManager, {
       entity: AstrologyAsteroid,
       seeds: ASTROLOGY_ASTEROID_SEEDS,
       slug: "astrology-asteroid",
     });
-    await this.seedPlainCategory(entityManager, {
+    await this.subjectService.seedPlainCategory(entityManager, {
       entity: AstrologyHouse,
       seeds: ASTROLOGY_HOUSE_SEEDS,
       slug: "astrology-house",

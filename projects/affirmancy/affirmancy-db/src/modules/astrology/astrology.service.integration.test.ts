@@ -4,6 +4,7 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
+import { ElementService } from "../element/element.service";
 import { Subject } from "../subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
@@ -108,6 +109,7 @@ const WEEKDAY_PLANETS = [
 
 let database: DatabaseTestingModule;
 let astrologyService: AstrologyService;
+let elementService: ElementService;
 let subjectService: SubjectService;
 
 /** The sign rows with the names of everything they link to. */
@@ -116,6 +118,7 @@ async function loadSigns(): Promise<AstrologySign[]> {
     relations: {
       detrimentPlanet: { subject: true },
       domicilePlanet: { subject: true },
+      element: { subject: true },
       exaltationPlanet: { subject: true },
       fallPlanet: { subject: true },
       modality: { subject: true },
@@ -125,11 +128,12 @@ async function loadSigns(): Promise<AstrologySign[]> {
   });
 }
 
-/** Runs the category and astrology seeds as the CLI does, in one transaction. */
+/** Runs the category, element and astrology seeds as the CLI does, in dependency order, in one transaction. */
 async function seedAstrology(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
       await subjectService.seed(entityManager);
+      await elementService.seed(entityManager);
       await astrologyService.seed(entityManager);
     },
   );
@@ -176,9 +180,10 @@ async function subjectNamed(
 describe(AstrologyService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
-      extraProviders: [AstrologyService],
+      extraProviders: [AstrologyService, ElementService],
     });
     astrologyService = database.module.get(AstrologyService);
+    elementService = database.module.get(ElementService);
     subjectService = database.module.get(SubjectService);
     await seedAstrology();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
@@ -377,6 +382,7 @@ describe(AstrologyService, () => {
       expect(sign).toMatchObject({
         detrimentPlanet: null,
         domicilePlanet: null,
+        element: null,
         exaltationPlanet: null,
         fallPlanet: null,
         modality: null,

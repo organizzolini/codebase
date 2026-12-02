@@ -5,6 +5,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Venus",
     domicilePlanet: "Mars",
+    element: "Fire",
     emoji: "♈️",
     exaltationPlanet: "Sun",
     fallPlanet: "Saturn",
@@ -21,6 +22,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Pluto",
     domicilePlanet: "Venus",
+    element: "Earth",
     emoji: "♉️",
     exaltationPlanet: "Moon",
     fallPlanet: "Uranus",
@@ -37,6 +39,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Jupiter",
     domicilePlanet: "Mercury",
+    element: "Air",
     emoji: "♊️",
     exaltationPlanet: "Mercury",
     fallPlanet: "Venus",
@@ -53,6 +56,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Saturn",
     domicilePlanet: "Moon",
+    element: "Water",
     emoji: "♋️",
     exaltationPlanet: "Jupiter",
     fallPlanet: "Mars",
@@ -69,6 +73,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Uranus",
     domicilePlanet: "Sun",
+    element: "Fire",
     emoji: "♌️",
     exaltationPlanet: "Neptune",
     fallPlanet: "Pluto",
@@ -85,6 +90,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Neptune",
     domicilePlanet: "Mercury",
+    element: "Earth",
     emoji: "♍️",
     exaltationPlanet: "Mercury",
     fallPlanet: "Venus",
@@ -101,6 +107,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Mars",
     domicilePlanet: "Venus",
+    element: "Air",
     emoji: "♎️",
     exaltationPlanet: "Saturn",
     fallPlanet: "Sun",
@@ -116,6 +123,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Venus",
     domicilePlanet: "Pluto",
+    element: "Water",
     emoji: "♏️",
     exaltationPlanet: "Uranus",
     fallPlanet: "Moon",
@@ -132,6 +140,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Mercury",
     domicilePlanet: "Jupiter",
+    element: "Fire",
     emoji: "♐️",
     exaltationPlanet: "Venus",
     fallPlanet: "Mercury",
@@ -148,6 +157,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Moon",
     domicilePlanet: "Saturn",
+    element: "Earth",
     emoji: "♑️",
     exaltationPlanet: "Mars",
     fallPlanet: "Jupiter",
@@ -163,6 +173,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Sun",
     domicilePlanet: "Uranus",
+    element: "Air",
     emoji: "♒️",
     exaltationPlanet: "Pluto",
     fallPlanet: "Neptune",
@@ -179,6 +190,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: "Mercury",
     domicilePlanet: "Neptune",
+    element: "Water",
     emoji: "♓️",
     exaltationPlanet: "Venus",
     fallPlanet: "Mercury",
@@ -195,6 +207,7 @@ export const ASTROLOGY_SIGN_SEEDS: readonly AstrologySignSeed[] = [
   {
     detrimentPlanet: null,
     domicilePlanet: null,
+    element: null,
     emoji: "⛎",
     exaltationPlanet: null,
     fallPlanet: null,

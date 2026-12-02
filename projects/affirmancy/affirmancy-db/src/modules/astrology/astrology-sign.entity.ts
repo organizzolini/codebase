@@ -2,15 +2,15 @@ import { Entity, JoinColumn, ManyToOne } from "typeorm";
 
 import { SubjectDetail } from "../subject/subject-detail.entity";
 
+import type { Element } from "../element/element.entity";
 import type { AstrologyPlanet } from "./astrology-planet.entity";
 import type { Modality } from "./modality.entity";
 import type { Polarity } from "./polarity.entity";
 import type { Relation } from "typeorm";
 
 /**
- * The sign subjects, each with its modality, polarity and four dignities. A
- * link is null where the sign has none (Ophiuchus has no links). The element
- * link arrives with the elements.
+ * The sign subjects, each with its element, modality, polarity and four dignities. A
+ * link is null where the sign has none (Ophiuchus has no links).
  */
 @Entity({
   comment: "The typed row of an astrology sign subject",
@@ -24,6 +24,10 @@ export class AstrologySign extends SubjectDetail {
   @JoinColumn({ name: "domicile_planet_id" })
   @ManyToOne("AstrologyPlanet", { nullable: true, onDelete: "RESTRICT" })
   domicilePlanet!: null | Relation<AstrologyPlanet>;
+
+  @JoinColumn({ name: "element_id" })
+  @ManyToOne("Element", { nullable: true, onDelete: "RESTRICT" })
+  element!: null | Relation<Element>;
 
   @JoinColumn({ name: "exaltation_planet_id" })
   @ManyToOne("AstrologyPlanet", { nullable: true, onDelete: "RESTRICT" })
