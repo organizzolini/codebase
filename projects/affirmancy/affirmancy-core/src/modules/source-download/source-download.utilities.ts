@@ -77,6 +77,38 @@ export function isForbiddenAddress(address: string): boolean {
   return forbidden.check(address, family === 4 ? "ipv4" : "ipv6");
 }
 
+/**
+ * Settles like `pending`, or rejects with the signal's reason as soon as the
+ * signal aborts, so a step that has no signal of its own still honors it.
+ */
+export async function raceAgainstSignal<Value>(
+  pending: Promise<Value>,
+  signal: AbortSignal,
+): Promise<Value> {
+  signal.throwIfAborted();
+
+  const listening = new AbortController();
+  const aborted = new Promise<never>((_resolve, reject) => {
+    signal.addEventListener(
+      "abort",
+      () => {
+        try {
+          signal.throwIfAborted();
+        } catch (error: unknown) {
+          reject(error instanceof Error ? error : new Error(String(error)));
+        }
+      },
+      { once: true, signal: listening.signal },
+    );
+  });
+
+  try {
+    return await Promise.race([pending, aborted]);
+  } finally {
+    listening.abort();
+  }
+}
+
 /** Whether the character after a tag name ends the name (`<title>`, not `<titles>`). */
 function endsTagName(character: string | undefined): boolean {
   return (

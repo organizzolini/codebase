@@ -5,6 +5,7 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **affirmation**: A generated sentence the prompts ask for and `generatedAffirmationsSchema` and `affirmationSchema` check, with its trailing periods stripped; stored later as an `Affirmation` in `@codebase/affirmancy-db`. `PromptService.affirmationsGenerateAffirmations` in `prompt.service.ts` asks for three per grammar.
+- **against**: Part of `raceAgainstSignal` in `source-download.utilities.ts`, which settles a pending step against an abort signal; it names the signal the step is raced against.
 - **aspect**: The grammatical aspect axis: how an action unfolds over time. It is one of the nine axes of a `PromptGrammar` in `prompt.types.ts`, and its rule is listed after the polarity rule in `GRAMMAR_RULE_ORDER` in `prompt.constants.ts`. It is not the astrology aspect.
 - **byline**: The author line Readability reads from a page. The extractor ignores it; it appears only in the test helper that stands in for a Readability article in `source-extraction.service.unit.test.ts`.
 - **challenge**: A bot-protection page a site serves in place of the page asked for, such as "One moment, please..." or a Cloudflare "Just a moment..." page. `isBotChallenge` in `source-download.utilities.ts` recognizes one, and `SourceDownloadService` skips it with a logged warning instead of passing it on as a source.
@@ -26,6 +27,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mozilla**: The organization behind the Readability library the extractor builds on, named in the `@mozilla/readability` package that `SourceExtractionService` in `source-extraction.service.ts` imports.
 - **piece**: A fragment of visible text that `visibleTextOf` in `source-download.utilities.ts` collects between tags before joining them.
 - **polarity**: The grammatical polarity axis: whether a sentence affirms or negates. It is the last of the specifiers in `GRAMMAR_SPECIFIER_ORDER` in `prompt.constants.ts` and its rule is listed before aspect's. It is not the astrology polarity.
+- **race**: To let a pending step and an abort signal compete, so whichever finishes first decides the outcome, as `raceAgainstSignal` does for the address lookup in `source-download.service.ts`.
 - **readability**: The Mozilla library, behind Firefox Reader View, that picks a page's main article out of the markup around it. `SourceExtractionService` runs it on jsdom and stores the name `readability` (`READABILITY_EXTRACTOR_NAME` in `source-extraction.constants.ts`) with each source it produces.
 - **serializer**: The function Readability calls to turn its finished article into a string, normally `innerHTML`. `SourceExtractionService` passes `renderNodeAsText` in `source-extraction.utilities.ts`, so the article's content comes out as text with table cells and list items kept apart.
 - **strand**: To leave a run in the `running` status because marking it failed did not work; `ResearchGraphService.failRun` logs that and rethrows the original error instead.

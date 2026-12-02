@@ -88,6 +88,8 @@ export const FORBIDDEN_ADDRESS_RANGES = [
   ["::", 128, "ipv6"],
   ["::1", 128, "ipv6"],
   ["fc00::", 7, "ipv6"],
+  ["64:ff9b::", 96, "ipv6"],
+  ["2002::", 16, "ipv6"],
   ["fe80::", 10, "ipv6"],
   ["ff00::", 8, "ipv6"],
 ] as const;

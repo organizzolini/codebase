@@ -6,7 +6,15 @@ import {
   decodeBody,
   isBotChallenge,
   isForbiddenAddress,
+  raceAgainstSignal,
 } from "./source-download.utilities";
+
+/** A promise that never settles, standing in for a call that hangs. */
+async function neverSettles(): Promise<never> {
+  return new Promise<never>((_resolve) => {
+    // Intentionally left pending.
+  });
+}
 
 describe("source download utilities", () => {
   describe(isBotChallenge, () => {
@@ -153,6 +161,8 @@ describe("source download utilities", () => {
       "fe80::1",
       "ff02::1",
       "::ffff:10.0.0.1",
+      "64:ff9b::a00:1",
+      "2002:a00:1::1",
       "not an address",
     ])("refuses %s", (address) => {
       expect(isForbiddenAddress(address)).toBe(true);
@@ -165,8 +175,38 @@ describe("source download utilities", () => {
       "169.253.0.1",
       "2606:4700::1111",
       "::ffff:8.8.8.8",
+      "2003::1",
     ])("allows %s", (address) => {
       expect(isForbiddenAddress(address)).toBe(false);
+    });
+  });
+
+  describe(raceAgainstSignal, () => {
+    it("settles like the promise while the signal stays quiet", async () => {
+      await expect(
+        raceAgainstSignal(
+          Promise.resolve("done"),
+          new AbortController().signal,
+        ),
+      ).resolves.toBe("done");
+    });
+
+    it("rejects with the signal's reason when it aborts first", async () => {
+      const controller = new AbortController();
+      const raced = raceAgainstSignal(neverSettles(), controller.signal);
+
+      controller.abort(new Error("out of time"));
+
+      await expect(raced).rejects.toThrow("out of time");
+    });
+
+    it("rejects at once on a signal that has already aborted", async () => {
+      await expect(
+        raceAgainstSignal(
+          Promise.resolve("late"),
+          AbortSignal.abort(new Error("gone")),
+        ),
+      ).rejects.toThrow("gone");
     });
   });
 });

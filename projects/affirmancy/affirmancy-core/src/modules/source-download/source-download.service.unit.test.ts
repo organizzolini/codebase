@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { stubFetch } from "@codebase/testing";
@@ -39,6 +39,13 @@ function htmlResponse(
   });
 }
 
+/** A promise that never settles, standing in for a call that hangs. */
+async function neverSettles(): Promise<never> {
+  return new Promise<never>((_resolve) => {
+    // Intentionally left pending.
+  });
+}
+
 function redirectResponse(location: null | string, status = 302): Response {
   return new Response(null, {
     headers: location === null ? {} : { location },
@@ -59,6 +66,10 @@ describe(SourceDownloadService, () => {
   beforeEach(() => {
     lookupMock.mockReset();
     lookupMock.mockResolvedValue([PUBLIC_ADDRESS]);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   it("resolves with its dependencies", async () => {
@@ -257,6 +268,8 @@ describe(SourceDownloadService, () => {
       ["shared carrier-grade NAT", "100.64.0.1"],
       ["multicast", "224.0.0.1"],
       ["IPv4-mapped loopback", "::ffff:127.0.0.1"],
+      ["NAT64 form of a private address", "64:ff9b::a00:1"],
+      ["6to4 form of a private address", "2002:a00:1::1"],
     ])("skips a host that resolves to %s (%s)", async (_label, address) => {
       const { logger, service } = await build();
       const fetchMock = stubFetch(htmlResponse("<p>secret</p>"));
@@ -268,6 +281,27 @@ describe(SourceDownloadService, () => {
       expect(fetchMock).not.toHaveBeenCalled();
       expect(logger.warn).toHaveBeenCalledWith(
         `⚠️ Skipped ${PAGE_URL}: the address resolves to ${address}, which is not on the public web`,
+      );
+    });
+
+    it("gives up on a lookup that outlasts the timeout", async () => {
+      const { logger, service } = await build();
+      const controller = new AbortController();
+      const fetchMock = stubFetch(htmlResponse("<p>Text</p>"));
+
+      vi.spyOn(AbortSignal, "timeout").mockReturnValue(controller.signal);
+      lookupMock.mockReturnValue(neverSettles());
+
+      const pending = service.download(PAGE_URL);
+
+      controller.abort(
+        new DOMException("The operation timed out.", "TimeoutError"),
+      );
+
+      await expect(pending).resolves.toBeUndefined();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(logger.warn).toHaveBeenCalledWith(
+        `⚠️ Skipped ${PAGE_URL}: no answer within 15 seconds`,
       );
     });
 

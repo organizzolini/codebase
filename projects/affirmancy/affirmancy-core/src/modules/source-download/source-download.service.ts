@@ -18,6 +18,7 @@ import {
   decodeBody,
   isBotChallenge,
   isForbiddenAddress,
+  raceAgainstSignal,
 } from "./source-download.utilities";
 
 /**
@@ -43,8 +44,11 @@ export class SourceDownloadService {
 
   // 🔏 Private Methods
 
-  /** Throws unless the address is a web address that resolves only to public IP addresses. */
-  private async assertPublicAddress(address: string): Promise<void> {
+  /** Throws unless the address is a web address that resolves only to public IP addresses; the lookup honors the signal. */
+  private async assertPublicAddress(
+    address: string,
+    signal: AbortSignal,
+  ): Promise<void> {
     if (!WEB_URL_PATTERN.test(address)) {
       throw new SourceDownloadSkip(
         "the address is not an http or https URL with a host",
@@ -53,9 +57,12 @@ export class SourceDownloadService {
 
     // A literal IPv6 host keeps its brackets in `hostname`.
     const host = new URL(address).hostname.replaceAll(/^\[|\]$/gu, "");
-    const resolved = await lookup(host, { all: true });
-    const forbidden = resolved.find(({ address: ip }) =>
-      isForbiddenAddress(ip),
+    const resolved = await raceAgainstSignal(
+      lookup(host, { all: true }),
+      signal,
+    );
+    const forbidden = resolved.find(({ address: resolvedAddress }) =>
+      isForbiddenAddress(resolvedAddress),
     );
 
     if (resolved.length === 0 || forbidden) {
@@ -143,7 +150,7 @@ export class SourceDownloadService {
     let address = url;
 
     for (let hop = 0; hop <= SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS; hop += 1) {
-      await this.assertPublicAddress(address);
+      await this.assertPublicAddress(address, signal);
 
       const response = await fetch(address, {
         headers: {
