@@ -4,7 +4,7 @@ The shared package every database-backed project connects through, to Postgres, 
 
 ## Purpose
 
-Lexico, meanderaw, and caelundas each keep their tables in Postgres. This
+Affirmancy, Lexico, meanderaw, and caelundas each keep their tables in Postgres. This
 package holds the one way they connect, so the environment variables, the
 connection options, and the naming of each Postgres project's database,
 schema, and role are written once:
@@ -16,6 +16,17 @@ schema, and role are written once:
 
 The schema carries no environment, so a migration generated locally applies
 anywhere unchanged.
+
+The Compose init script creates each project's role, database, and schema, and
+it runs only when the `postgres_data` volume is first created. For a volume that
+already exists, add a new project by hand, naming only that project:
+
+```bash
+docker exec -e POSTGRES_PROJECTS=affirmancy postgres sh /docker-entrypoint-initdb.d/databases.sh
+```
+
+The script fails if the project's role already exists, so run it once per
+project.
 
 Key exports and responsibilities:
 
