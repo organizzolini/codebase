@@ -70,6 +70,8 @@ const moduleOptions = {
   ],
 };
 
+const unavailable = Object.assign(new Error("down"), { status: 503 });
+
 function messageWithUsage(content: string): AIMessageChunk {
   return Object.assign(new AIMessageChunk(content), {
     usage_metadata: { input_tokens: 11, output_tokens: 7, total_tokens: 18 },
@@ -224,7 +226,7 @@ describe(InferenceService, () => {
     it("waits one, two, four, eight, then ten seconds across six attempts", async () => {
       expect.hasAssertions();
 
-      model.invoke.mockRejectedValue(new Error("down"));
+      model.invoke.mockRejectedValue(unavailable);
       const pending = service.generate("generative", "prompt");
       const failure = pending.catch((error: unknown) => error);
 
@@ -236,7 +238,7 @@ describe(InferenceService, () => {
         await vi.advanceTimersByTimeAsync(1);
       }
 
-      await expect(failure).resolves.toStrictEqual(new Error("down"));
+      await expect(failure).resolves.toBe(unavailable);
       expect(model.invoke).toHaveBeenCalledTimes(INFERENCE_MAXIMUM_ATTEMPTS);
     });
 
@@ -244,7 +246,7 @@ describe(InferenceService, () => {
       expect.hasAssertions();
 
       model.invoke
-        .mockRejectedValueOnce(new Error("blip"))
+        .mockRejectedValueOnce(unavailable)
         .mockResolvedValueOnce(messageWithUsage("fine"));
       const pending = service.generate("generative", "prompt");
       await vi.advanceTimersByTimeAsync(1000);
@@ -257,11 +259,94 @@ describe(InferenceService, () => {
       expect.hasAssertions();
 
       model.invoke.mockRejectedValue("plain string");
-      const pending = service.generate("generative", "prompt");
-      const failure = pending.catch((error: unknown) => error);
-      await vi.advanceTimersByTimeAsync(25_000);
 
-      await expect(failure).resolves.toStrictEqual(new Error("plain string"));
+      await expect(service.generate("generative", "prompt")).rejects.toThrow(
+        "plain string",
+      );
+      expect(model.invoke).toHaveBeenCalledTimes(1);
+    });
+
+    it.each([
+      ["a 429", Object.assign(new Error("rate"), { status: 429 })],
+      ["a 503", Object.assign(new Error("busy"), { statusCode: 503 })],
+      [
+        "a nested response 500",
+        Object.assign(new Error("oops"), { response: { status: 500 } }),
+      ],
+      [
+        "a connection reset",
+        Object.assign(new Error("x"), { code: "ECONNRESET" }),
+      ],
+      [
+        "a timeout name",
+        Object.assign(new Error("x"), { name: "TimeoutError" }),
+      ],
+      ["a fetch failure", new TypeError("fetch failed")],
+      ["a wrapped cause", new Error("x", { cause: { status: 502 } })],
+    ])("retries %s", async (_label, failure) => {
+      expect.hasAssertions();
+
+      model.invoke
+        .mockRejectedValueOnce(failure)
+        .mockResolvedValueOnce(messageWithUsage("fine"));
+      const pending = service.generate("generative", "prompt");
+      await vi.advanceTimersByTimeAsync(1000);
+
+      await expect(pending).resolves.toMatchObject({ output: "fine" });
+      expect(model.invoke).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([
+      ["a 400", Object.assign(new Error("bad"), { status: 400 })],
+      ["a 401", Object.assign(new Error("key"), { status: 401 })],
+      ["a 402", Object.assign(new Error("credit"), { statusCode: 402 })],
+      ["a 403", Object.assign(new Error("no"), { response: { status: 403 } })],
+      ["a 404", Object.assign(new Error("gone"), { status: 404 })],
+      ["a plain error", new Error("boom")],
+    ])("fails at once on %s", async (_label, failure) => {
+      expect.hasAssertions();
+
+      model.invoke.mockRejectedValue(failure);
+
+      await expect(service.generate("generative", "prompt")).rejects.toBe(
+        failure,
+      );
+      expect(model.invoke).toHaveBeenCalledTimes(1);
+    });
+
+    it("retries blank text as a miss", async () => {
+      expect.hasAssertions();
+
+      model.invoke
+        .mockResolvedValueOnce(messageWithUsage("  \n "))
+        .mockResolvedValueOnce(messageWithUsage("real"));
+      const pending = service.generate("generative", "prompt");
+      await vi.advanceTimersByTimeAsync(1000);
+
+      await expect(pending).resolves.toStrictEqual({
+        output: "real",
+        usage: { inputTokens: 22, outputTokens: 14, totalTokens: 36 },
+      });
+    });
+
+    it("totals the usage of schema misses with the successful attempt", async () => {
+      expect.hasAssertions();
+
+      const schema = z.object({ valid: z.boolean() });
+      structured.invoke
+        .mockResolvedValueOnce({ parsed: null, raw: messageWithUsage("a") })
+        .mockResolvedValueOnce({ parsed: null, raw: messageWithUsage("b") })
+        .mockResolvedValueOnce({
+          parsed: { valid: true },
+          raw: messageWithUsage("{}"),
+        });
+      const pending = service.generateStructured("validator", schema, "prompt");
+      await vi.advanceTimersByTimeAsync(3000);
+
+      await expect(pending).resolves.toStrictEqual({
+        output: { valid: true },
+        usage: { inputTokens: 33, outputTokens: 21, totalTokens: 54 },
+      });
     });
   });
 

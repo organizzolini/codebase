@@ -6,12 +6,15 @@ import { ConfigService } from "@nestjs/config";
 import { LoggerService } from "@codebase/observability";
 
 import {
+  EMPTY_USAGE,
   INFERENCE_MAXIMUM_ATTEMPTS,
   INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
   INFERENCE_MINIMUM_DELAY_MILLISECONDS,
   INFERENCE_TIER_TEMPERATURES,
+  InferenceMissError,
   usageMetadataSchema,
 } from "./inference.constants";
+import { addUsage, isTransientFailure } from "./inference.utilities";
 
 import type {
   InferenceConfiguration,
@@ -83,15 +86,30 @@ export class InferenceService {
       : { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
   }
 
-  /** Mirrors tenacity's `wait_exponential(multiplier=1, min=1, max=10)`. */
-  private async withRetries<Result>(
-    attempt: () => Promise<Result>,
-  ): Promise<Result> {
+  /**
+   * Mirrors tenacity's `wait_exponential(multiplier=1, min=1, max=10)`, but
+   * retries only transient failures and totals the usage of every attempt,
+   * because a retried attempt is still billed.
+   */
+  private async withRetries<Output>(
+    attempt: () => Promise<InferenceResult<Output>>,
+  ): Promise<InferenceResult<Output>> {
+    let usage = EMPTY_USAGE;
+
     for (let attemptNumber = 1; ; attemptNumber += 1) {
       try {
-        return await attempt();
+        const result = await attempt();
+
+        return { output: result.output, usage: addUsage(usage, result.usage) };
       } catch (error) {
-        if (attemptNumber >= INFERENCE_MAXIMUM_ATTEMPTS) {
+        if (error instanceof InferenceMissError) {
+          usage = addUsage(usage, error.usage);
+        }
+
+        if (
+          attemptNumber >= INFERENCE_MAXIMUM_ATTEMPTS ||
+          !isTransientFailure(error)
+        ) {
           throw error instanceof Error ? error : new Error(String(error));
         }
 
@@ -120,8 +138,13 @@ export class InferenceService {
   ): Promise<InferenceResult<string>> {
     return this.withRetries(async () => {
       const message = await this.model(tier).invoke(input);
+      const usage = this.usageOf(message);
 
-      return { output: message.text, usage: this.usageOf(message) };
+      if (message.text.trim() === "") {
+        throw new InferenceMissError("The model returned blank text", usage);
+      }
+
+      return { output: message.text, usage };
     });
   }
 
@@ -144,7 +167,10 @@ export class InferenceService {
       const { parsed, raw } = await runnable.invoke(input);
 
       if (parsed === null) {
-        throw new Error("The model response did not match the schema");
+        throw new InferenceMissError(
+          "The model response did not match the schema",
+          this.usageOf(raw),
+        );
       }
 
       return { output: parsed, usage: this.usageOf(raw) };

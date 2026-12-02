@@ -6,6 +6,16 @@ import type { z } from "zod";
 
 // 🏷️ Types
 
+/** Where an error keeps the HTTP status or the system error code. */
+export interface FailureShape {
+  readonly cause?: unknown;
+  readonly code?: unknown;
+  readonly name?: unknown;
+  readonly response?: { readonly status?: unknown };
+  readonly status?: unknown;
+  readonly statusCode?: unknown;
+}
+
 /** The slice of `ConfigService` this module reads. */
 export interface InferenceConfiguration {
   getOrThrow: (key: keyof z.infer<typeof inferenceEnvironmentSchema>) => string;
