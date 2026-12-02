@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   commandLine,
   describeError,
-  describeFailure,
+  describeSignal,
   describeThrown,
   requireSuccess,
   requireVariable,
@@ -20,25 +20,6 @@ describe("utilities", () => {
     });
   });
 
-  describe(describeFailure, () => {
-    it("names a system error by its code and message", () => {
-      const error = Object.assign(new Error("spawn x ENOENT"), {
-        code: "ENOENT",
-      });
-
-      expect(describeFailure(error)).toStrictEqual({
-        code: "ENOENT",
-        message: "spawn x ENOENT",
-      });
-    });
-
-    it("leaves the code out when the error has none", () => {
-      expect(describeFailure(new Error("boom"))).toStrictEqual({
-        message: "boom",
-      });
-    });
-  });
-
   describe(describeThrown, () => {
     it("describes an error by its system code and message", () => {
       const error = Object.assign(new Error("bad"), { code: "EINVAL" });
@@ -49,8 +30,26 @@ describe("utilities", () => {
       });
     });
 
+    it("leaves the code out when the error has none", () => {
+      expect(describeThrown(new Error("boom"))).toStrictEqual({
+        message: "boom",
+      });
+    });
+
     it("describes a value that is not an error as text", () => {
       expect(describeThrown("refused")).toStrictEqual({ message: "refused" });
+    });
+  });
+
+  describe(describeSignal, () => {
+    it("describes death by a signal", () => {
+      expect(describeSignal("SIGKILL")).toStrictEqual({
+        message: "terminated by signal SIGKILL",
+      });
+    });
+
+    it("describes nothing when there was no signal", () => {
+      expect(describeSignal(null)).toBeUndefined();
     });
   });
 

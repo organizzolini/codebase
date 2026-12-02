@@ -5,24 +5,30 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
-  FakeProcessRunner,
   succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import {
+  scriptCommands,
+  streamedLines,
+  TEMPORARY_ROOT,
+} from "../../../testing/mocks";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
 import { PublishPackagesCommand } from "./publish-packages.command";
 import { PublishPackagesService } from "./publish-packages.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
-import type { ScriptedAnswer } from "@codebase/testing";
+import type {
+  CommandCall,
+  CommandEffect,
+  ScriptedCommand,
+} from "../../../testing/mocks";
 
 const PUBLISH =
   "pnpm -r --filter ./projects/ic-suite/tool/cli --filter ./projects/ic-suite/tool/core publish --provenance --no-git-checks --tag latest --registry https://registry.npmjs.org --report-summary";
@@ -44,7 +50,7 @@ describe(PublishPackagesCommand, () => {
   let workspace: string;
 
   /** Answers the release group and every mirror lookup as not yet mirrored. */
-  const script = (): Record<string, ScriptedAnswer<CapturedProcess>> => ({
+  const script = (): Record<string, ScriptedCommand> => ({
     "npm publish *": succeeded("+ published\n"),
     "npm view *": failed("E404"),
     "pnpm --dir *": succeeded(),
@@ -66,45 +72,55 @@ describe(PublishPackagesCommand, () => {
     });
   };
 
-  /** Runs the command over the real services and a scripted process runner. */
-  const runCommand = async (runner: FakeProcessRunner): Promise<void> => {
-    runner.effects["pnpm exec nx graph *"] = (args): void => {
-      fs.writeFileSync(
-        String(args.at(-1)).replace("--file=", ""),
-        JSON.stringify({
-          graph: {
-            nodes: Object.fromEntries(
-              Object.keys(PACKAGES).map((project) => [
-                project,
-                { data: { root: `projects/ic-suite/tool/${project}` } },
-              ]),
-            ),
-          },
-        }),
-      );
-    };
-    runner.effects["tar -xzf *"] = (args): void => {
-      const unpacked = String(args[3]);
-      const project = path.basename(unpacked);
-      writeFileTree(unpacked, {
-        "package.json": JSON.stringify({
-          name: `@tool/${project}`,
-          publishConfig: { registry: "https://registry.npmjs.org/" },
-          version: PACKAGES[project],
-        }),
-      });
-    };
-    const { module } = await buildTestingModule(PublishPackagesCommand, {
-      providers: [
-        PublishPackagesService,
-        ReleaseGroupService,
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+  /** Runs the command over the real services and the processes fake, answering from the script. */
+  const runCommand = async (
+    answers: Record<string, ScriptedCommand>,
+    effects: Readonly<Record<string, CommandEffect>> = {},
+  ): Promise<CommandCall[]> => {
+    const { fake, module } = await buildProcessesTestingModule(
+      PublishPackagesCommand,
+      {
+        providers: [
+          PublishPackagesService,
+          ReleaseGroupService,
+          { provide: ConfigService, useValue: new ConfigService() },
+        ],
+      },
+    );
+    const calls = scriptCommands(fake, answers, {
+      "pnpm exec nx graph *": (command): void => {
+        fs.writeFileSync(
+          String(command.at(-1)).replace("--file=", ""),
+          JSON.stringify({
+            graph: {
+              nodes: Object.fromEntries(
+                Object.keys(PACKAGES).map((project) => [
+                  project,
+                  { data: { root: `projects/ic-suite/tool/${project}` } },
+                ]),
+              ),
+            },
+          }),
+        );
+      },
+      "tar -xzf *": (command): void => {
+        const unpacked = String(command[4]);
+        const project = path.basename(unpacked);
+        writeFileTree(unpacked, {
+          "package.json": JSON.stringify({
+            name: `@tool/${project}`,
+            publishConfig: { registry: "https://registry.npmjs.org/" },
+            version: PACKAGES[project],
+          }),
+        });
+      },
+      ...effects,
     });
     const subject = await module.resolve(PublishPackagesCommand);
 
     await subject.run();
+
+    return calls;
   };
 
   beforeEach(() => {
@@ -168,13 +184,11 @@ describe(PublishPackagesCommand, () => {
   it("publishes to npm, records what pnpm published, then mirrors", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(script());
-    runner.effects[PUBLISH] = summarizing({ "@tool/cli": "1.0.0" });
-    await runCommand(runner);
+    const calls = await runCommand(script(), {
+      [PUBLISH]: summarizing({ "@tool/cli": "1.0.0" }),
+    });
 
-    expect(
-      runner.streamed.map(({ args }) => `pnpm ${args.join(" ")}`),
-    ).toStrictEqual([PUBLISH]);
+    expect(streamedLines(calls)).toStrictEqual([PUBLISH]);
     expect(fs.readFileSync(path.join(home, ".npmrc"), "utf8")).toBe(
       `//registry.npmjs.org/:_authToken=npm-token\n//${MIRROR_REGISTRY.replace("https://", "")}/:_authToken=packages-token\n`,
     );
@@ -192,10 +206,10 @@ describe(PublishPackagesCommand, () => {
         ),
       ),
     ).toStrictEqual({ name: "@owner/core", version: "2.0.0" });
-    expect(runner.lines).toContain(
+    expect(calls.map(({ line }) => line)).toContain(
       `pnpm --dir projects/ic-suite/tool/cli pack --out ${path.join(runnerTemp, "github-packages/cli.tgz")}`,
     );
-    expect(runner.lines).toContain(
+    expect(calls.map(({ line }) => line)).toContain(
       `npm publish ${path.join(runnerTemp, "github-packages/cli")} --ignore-scripts --registry ${MIRROR_REGISTRY}`,
     );
     expect(reportLines).toStrictEqual([
@@ -211,18 +225,19 @@ describe(PublishPackagesCommand, () => {
   it("skips a mirror GitHub Packages already has", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    const calls = await runCommand({
       ...script(),
       [`npm view @owner/cli@1.0.0 version --registry ${MIRROR_REGISTRY}`]:
         succeeded("1.0.0\n"),
     });
-    await runCommand(runner);
 
     expect(reportLines).toContain(
       "🐙 @owner/cli@1.0.0 is already on GitHub Packages",
     );
     expect(
-      runner.lines.filter((line) => line.startsWith("npm publish")),
+      calls
+        .map(({ line }) => line)
+        .filter((line) => line.startsWith("npm publish")),
     ).toHaveLength(1);
     expect(
       fs.readFileSync(path.join(runnerTemp, "newly-published.txt"), "utf8"),
@@ -233,16 +248,15 @@ describe(PublishPackagesCommand, () => {
   it("records a partial publish and mirrors nothing when npm fails", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(script(), 0, { [PUBLISH]: 1 });
-    runner.effects[PUBLISH] = summarizing({ "@tool/core": "2.0.0" });
-    await runCommand(runner);
+    const calls = await runCommand(
+      { ...script(), [PUBLISH]: { status: 1 } },
+      { [PUBLISH]: summarizing({ "@tool/core": "2.0.0" }) },
+    );
 
     expect(
       fs.readFileSync(path.join(runnerTemp, "newly-published.txt"), "utf8"),
     ).toBe("@tool/core@2.0.0\n");
-    expect(runner.lines.some((line) => line.startsWith("npm view"))).toBe(
-      false,
-    );
+    expect(calls.some(({ line }) => line.startsWith("npm view"))).toBe(false);
     expect(process.exitCode).toBe(1);
   });
 
@@ -251,10 +265,9 @@ describe(PublishPackagesCommand, () => {
 
     vi.stubEnv("NPM_REGISTRY", "http://localhost:4873/");
     vi.stubEnv("GITHUB_PACKAGES_REGISTRY", "http://localhost:4873");
-    const runner = new FakeProcessRunner(script());
-    await runCommand(runner);
+    const calls = await runCommand(script());
 
-    expect(runner.lines).toContain(
+    expect(calls.map(({ line }) => line)).toContain(
       PUBLISH.replace(
         "https://registry.npmjs.org",
         "http://localhost:4873",
@@ -277,13 +290,12 @@ describe(PublishPackagesCommand, () => {
         version: "2.0.0",
       }),
     });
-    const runner = new FakeProcessRunner(script());
-    await runCommand(runner);
+    const calls = await runCommand(script());
 
     expect(reportLines).toStrictEqual([
       "❌ @tool/core publishes to https://registry.npmjs.org whatever NPM_REGISTRY says; strip its publishConfig.registry to rehearse",
     ]);
-    expect(runner.streamed).toHaveLength(0);
+    expect(streamedLines(calls)).toHaveLength(0);
     expect(fs.existsSync(path.join(home, ".npmrc"))).toBe(false);
     expect(process.exitCode).toBe(1);
   });
@@ -292,13 +304,12 @@ describe(PublishPackagesCommand, () => {
     expect.hasAssertions();
 
     vi.stubEnv("NPM_REGISTRY", "http://localhost:4873");
-    const runner = new FakeProcessRunner(script());
-    await runCommand(runner);
+    const calls = await runCommand(script());
 
     expect(reportLines).toStrictEqual([
       "❌ Rehearsing against NPM_REGISTRY needs GITHUB_PACKAGES_REGISTRY pointed off GitHub too",
     ]);
-    expect(runner.streamed).toHaveLength(0);
+    expect(streamedLines(calls)).toHaveLength(0);
     expect(process.exitCode).toBe(1);
   });
 
@@ -306,10 +317,9 @@ describe(PublishPackagesCommand, () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_PACKAGES_REGISTRY", `${MIRROR_REGISTRY}/`);
-    const runner = new FakeProcessRunner(script());
-    await runCommand(runner);
+    const calls = await runCommand(script());
 
-    expect(runner.lines).toContain(
+    expect(calls.map(({ line }) => line)).toContain(
       `npm view @owner/cli@1.0.0 version --registry ${MIRROR_REGISTRY}`,
     );
   });
@@ -317,11 +327,11 @@ describe(PublishPackagesCommand, () => {
   it("records nothing when pnpm's summary lists no packages", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(script());
-    runner.effects[PUBLISH] = (): void => {
-      writeFileTree(workspace, { "pnpm-publish-summary.json": "{}" });
-    };
-    await runCommand(runner);
+    await runCommand(script(), {
+      [PUBLISH]: (): void => {
+        writeFileTree(workspace, { "pnpm-publish-summary.json": "{}" });
+      },
+    });
 
     expect(
       fs.readFileSync(path.join(runnerTemp, "newly-published.txt"), "utf8"),
@@ -332,12 +342,11 @@ describe(PublishPackagesCommand, () => {
   it("mirrors every package and fails when any mirror failed", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    await runCommand({
       ...script(),
       "pnpm --dir projects/ic-suite/tool/cli *": failed("pack failed\n"),
       "tar -xzf *": [failed("tar failed\n")],
     });
-    await runCommand(runner);
 
     expect(reportLines).toStrictEqual([
       "📦 Publishing the release group to npm",
@@ -350,11 +359,10 @@ describe(PublishPackagesCommand, () => {
   it("fails when a mirror cannot be published", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    await runCommand({
       ...script(),
       "npm publish *": failed("E403 forbidden\n"),
     });
-    await runCommand(runner);
 
     expect(reportLines).toContain("E403 forbidden");
     expect(process.exitCode).toBe(1);
@@ -364,11 +372,10 @@ describe(PublishPackagesCommand, () => {
     expect.hasAssertions();
 
     vi.stubEnv("NPM_TOKEN", "");
-    const runner = new FakeProcessRunner({});
-    await runCommand(runner);
+    const calls = await runCommand({});
 
     expect(reportLines).toStrictEqual(["❌ NPM_TOKEN is unset"]);
-    expect(runner.lines).toHaveLength(0);
+    expect(calls).toHaveLength(0);
     expect(fs.existsSync(path.join(home, ".npmrc"))).toBe(false);
     expect(process.exitCode).toBe(1);
   });

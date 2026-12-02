@@ -5,8 +5,9 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { requireVariable } from "../process-runner/process-runner.utilities";
+import { ExecutionService, requireVariable } from "@codebase/processes";
+
+import { stderrOf } from "../../deployment.utilities";
 import { NEWLY_PUBLISHED_FILE } from "../release-group/release-group.constants";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
@@ -23,13 +24,13 @@ import {
 } from "./publish-packages.constants";
 
 import type { Environment } from "../../deployment.types";
-import type { CapturedProcess } from "../process-runner/process-runner.types";
 import type { ParallelOutcome } from "../release-group/release-group.types";
 import type {
   MirrorContext,
   PublishInputs,
   PublishSummary,
 } from "./publish-packages.types";
+import type { ExecutionResult } from "@codebase/processes";
 
 /**
  * Publishes each released ic-suite package to npm and to GitHub Packages.
@@ -44,7 +45,7 @@ export class PublishPackagesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly releaseGroupService: ReleaseGroupService,
   ) {}
 
@@ -55,57 +56,6 @@ export class PublishPackagesService {
   // 🔏 Private Methods
 
   /**
-   * Mirrors a package to GitHub Packages unless that version is there.
-   * Packs each in its own directory, so several can run at once.
-   */
-  private async mirrorPackage(
-    root: string,
-    context: MirrorContext,
-  ): Promise<ParallelOutcome> {
-    const { name, version } = this.releaseGroupService.readManifest(root);
-    const mirror = `@${context.scope}/${path.basename(root)}`;
-    const viewed = await this.processRunner.captureAsync("npm", [
-      "view",
-      `${mirror}@${version}`,
-      "version",
-      "--registry",
-      context.registry,
-    ]);
-
-    if (viewed.status === 0) {
-      return {
-        lines: [alreadyMirroredMessage(`${mirror}@${version}`)],
-        succeeded: true,
-      };
-    }
-
-    const unpacked = await this.packRenamed(root, mirror, context);
-
-    if (unpacked.status !== 0) {
-      return {
-        lines: [`❌ ${mirror}: ${unpacked.stderr.trim()}`],
-        succeeded: false,
-      };
-    }
-
-    const published = await this.processRunner.captureAsync("npm", [
-      "publish",
-      unpacked.stdout,
-      "--ignore-scripts",
-      "--registry",
-      context.registry,
-    ]);
-
-    return {
-      lines: [
-        mirroringMessage(`${name}@${version}`, mirror),
-        ...[published.stdout.trim(), published.stderr.trim()].filter(Boolean),
-      ],
-      succeeded: published.status === 0,
-    };
-  }
-
-  /**
    * Packs, unpacks, and renames a package into the mirror's scope, dropping
    * `publishConfig`, whose `registry` would send it to npm.
    */
@@ -113,10 +63,11 @@ export class PublishPackagesService {
     root: string,
     mirror: string,
     context: MirrorContext,
-  ): Promise<CapturedProcess> {
+  ): Promise<ExecutionResult> {
     const tarball = path.join(context.mirrors, `${path.basename(root)}.tgz`);
     const unpacked = path.join(context.mirrors, path.basename(root));
-    const packed = await this.processRunner.captureAsync("pnpm", [
+    const packed = await this.execution.executeAsync([
+      "pnpm",
       "--dir",
       root,
       "pack",
@@ -129,7 +80,8 @@ export class PublishPackagesService {
     }
 
     fs.mkdirSync(unpacked, { recursive: true });
-    const extracted = await this.processRunner.captureAsync("tar", [
+    const extracted = await this.execution.executeAsync([
+      "tar",
       "-xzf",
       tarball,
       "-C",
@@ -152,7 +104,7 @@ export class PublishPackagesService {
     delete manifest["publishConfig"];
     fs.writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
 
-    return { status: 0, stderr: "", stdout: unpacked };
+    return { status: 0, stderr: "", stdout: unpacked, timedOut: false };
   }
 
   /**
@@ -195,18 +147,22 @@ export class PublishPackagesService {
     console.info(PUBLISHING_MESSAGE);
     fs.rmSync(summary, { force: true });
     fs.writeFileSync(published, "");
-    const status = this.processRunner.stream("pnpm", [
-      "-r",
-      ...roots.flatMap((root) => ["--filter", `./${root}`]),
-      "publish",
-      ...(this.releaseGroupService.isRehearsal() ? [] : ["--provenance"]),
-      "--no-git-checks",
-      "--tag",
-      "latest",
-      "--registry",
-      registry,
-      "--report-summary",
-    ]);
+    const { status } = this.execution.execute(
+      [
+        "pnpm",
+        "-r",
+        ...roots.flatMap((root) => ["--filter", `./${root}`]),
+        "publish",
+        ...(this.releaseGroupService.isRehearsal() ? [] : ["--provenance"]),
+        "--no-git-checks",
+        "--tag",
+        "latest",
+        "--registry",
+        registry,
+        "--report-summary",
+      ],
+      { output: "inherit" },
+    );
 
     if (fs.existsSync(summary)) {
       const { publishedPackages } = JSON.parse(
@@ -306,9 +262,56 @@ export class PublishPackagesService {
     }
 
     const context = this.prepareMirrors(inputs);
+    // Mirrors each package unless that version is there, packing each in its own directory so several can run at once.
     const mirrored = await this.releaseGroupService.runInParallel(
       roots,
-      async (root) => this.mirrorPackage(root, context),
+      async (root): Promise<ParallelOutcome> => {
+        const { name, version } = this.releaseGroupService.readManifest(root);
+        const mirror = `@${context.scope}/${path.basename(root)}`;
+        const viewed = await this.execution.executeAsync([
+          "npm",
+          "view",
+          `${mirror}@${version}`,
+          "version",
+          "--registry",
+          context.registry,
+        ]);
+
+        if (viewed.status === 0) {
+          return {
+            lines: [alreadyMirroredMessage(`${mirror}@${version}`)],
+            succeeded: true,
+          };
+        }
+
+        const unpacked = await this.packRenamed(root, mirror, context);
+
+        if (unpacked.status !== 0) {
+          return {
+            lines: [`❌ ${mirror}: ${stderrOf(unpacked).trim()}`],
+            succeeded: false,
+          };
+        }
+
+        const published = await this.execution.executeAsync([
+          "npm",
+          "publish",
+          unpacked.stdout,
+          "--ignore-scripts",
+          "--registry",
+          context.registry,
+        ]);
+
+        return {
+          lines: [
+            mirroringMessage(`${name}@${version}`, mirror),
+            ...[published.stdout.trim(), stderrOf(published).trim()].filter(
+              Boolean,
+            ),
+          ],
+          succeeded: published.status === 0,
+        };
+      },
     );
 
     return mirrored ? 0 : 1;

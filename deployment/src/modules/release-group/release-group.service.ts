@@ -5,11 +5,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import {
   describeError,
+  ExecutionService,
   requireSuccess,
-} from "../process-runner/process-runner.utilities";
+} from "@codebase/processes";
 
 import {
   DEFAULT_NPM_REGISTRY,
@@ -36,7 +36,7 @@ export class ReleaseGroupService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
   ) {}
 
   // 🔐 Private Fields
@@ -71,7 +71,8 @@ export class ReleaseGroupService {
       ) as NxReleaseConfiguration
     ).release.projects.join(",");
     requireSuccess(
-      this.processRunner.capture("pnpm", [
+      this.execution.execute([
+        "pnpm",
         "exec",
         "nx",
         "graph",
@@ -80,7 +81,8 @@ export class ReleaseGroupService {
       "pnpm exec nx graph",
     );
     const shown = requireSuccess(
-      this.processRunner.capture("pnpm", [
+      this.execution.execute([
+        "pnpm",
         "exec",
         "nx",
         "show",
@@ -114,7 +116,8 @@ export class ReleaseGroupService {
    * Reports whether npm already has the given `<name>@<version>`.
    */
   public async isOnNpm(specifier: string): Promise<boolean> {
-    const viewed = await this.processRunner.captureAsync("npm", [
+    const viewed = await this.execution.executeAsync([
+      "npm",
       "view",
       specifier,
       "version",

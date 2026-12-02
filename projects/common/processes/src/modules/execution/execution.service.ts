@@ -1,16 +1,20 @@
 import { spawn, spawnSync } from "node:child_process";
+import { once } from "node:events";
 import fs from "node:fs";
+import { Readable } from "node:stream";
+import { pipeline } from "node:stream/promises";
 
 import { Injectable } from "@nestjs/common";
 
-import { MAXIMUM_CAPTURED_BYTES } from "./execution.constants";
+import {
+  ABNORMAL_EXIT_STATUS,
+  MAXIMUM_CAPTURED_BYTES,
+} from "./execution.constants";
 import {
   buildResult,
   commandLine,
-  describeFailure,
   describeSignal,
   describeThrown,
-  readText,
   requireSuccess,
   resolveEnvironment,
   resolveStdio,
@@ -22,7 +26,7 @@ import type {
   ExecutionProgress,
   ExecutionResult,
 } from "./execution.types";
-import type { ChildProcess } from "node:child_process";
+import type { ChildProcess, SpawnSyncReturns } from "node:child_process";
 
 /**
  * Runs child processes: blocking, non-blocking, or throwing on failure.
@@ -50,16 +54,21 @@ export class ExecutionService {
   }
 
   /** Collects one stream, stopping the process when it passes the cap. */
-  private collect(
+  private async drain(
     child: ChildProcess,
     name: "stderr" | "stdout",
     progress: ExecutionProgress,
-  ): void {
+  ): Promise<void> {
     const stream = child[name];
     let bytes = 0;
 
-    stream?.setEncoding("utf8");
-    stream?.on("data", (chunk: string) => {
+    if (stream === null) {
+      return;
+    }
+
+    stream.setEncoding("utf8");
+
+    for await (const chunk of stream as AsyncIterable<string>) {
       progress[name] += chunk;
       bytes += Buffer.byteLength(chunk);
 
@@ -67,7 +76,20 @@ export class ExecutionService {
         progress.failure = { code: "ENOBUFS", message: "maxBuffer exceeded" };
         child.kill("SIGKILL");
       }
-    });
+    }
+  }
+
+  /** Writes the input to standard input and closes it, ignoring a process that stops reading. */
+  private async feed(child: ChildProcess, input?: string): Promise<void> {
+    if (child.stdin === null || input === undefined) {
+      return;
+    }
+
+    try {
+      await pipeline(Readable.from([input]), child.stdin);
+    } catch {
+      // A process that exits before reading its input is reported by its exit, not by this write.
+    }
   }
 
   /** Opens the file a `{ file }` output writes to, or returns nothing for the other modes. */
@@ -81,50 +103,90 @@ export class ExecutionService {
 
   // 🌎 Public Methods
 
-  /** Runs a command to completion and returns both output streams and the exit code. Never throws. */
+  /**
+   * Runs a command to completion and returns both output streams and the exit code. Never throws.
+   * Calls no helper: its callers sit deep in the call graph, so every frame here counts.
+   */
   public execute(
     command: Command,
     options: ExecutionOptions = {},
   ): ExecutionResult {
     const [executable, ...args] = command;
+    const inherited = options.output === "inherit";
+    // Typed as strings, but null when not piped or never started.
+    let completion: Pick<
+      SpawnSyncReturns<string>,
+      "error" | "signal" | "status"
+    > & {
+      stderr: null | string;
+      stdout: null | string;
+    };
     let descriptor: number | undefined;
 
     try {
-      descriptor = this.openOutput(options);
-
-      const completion = spawnSync(executable, args, {
+      descriptor =
+        typeof options.output === "object"
+          ? fs.openSync(options.output.file, "w")
+          : undefined;
+      completion = spawnSync(executable, args, {
         cwd: options.cwd,
         encoding: "utf8",
-        env: resolveEnvironment(options),
+        env:
+          options.replaceEnvironment === true
+            ? { ...options.env }
+            : { ...process.env, ...options.env },
         input: options.input,
         maxBuffer: options.maxBuffer ?? MAXIMUM_CAPTURED_BYTES,
-        stdio: resolveStdio(options, descriptor),
+        stdio: [
+          options.input === undefined
+            ? inherited
+              ? "inherit"
+              : "ignore"
+            : "pipe",
+          inherited ? "inherit" : (descriptor ?? "pipe"),
+          inherited ? "inherit" : "pipe",
+        ],
         timeout: options.timeout,
       });
-      const error = completion.error as NodeJS.ErrnoException | undefined;
-
-      return buildResult({
-        failure:
-          error === undefined
-            ? describeSignal(completion.signal)
-            : describeFailure(error),
-        status: completion.status,
-        // Typed as strings, but null when not piped or never started.
-        stderr: readText(completion.stderr),
-        stdout: readText(completion.stdout),
-        timedOut: error?.code === "ETIMEDOUT",
-      });
-    } catch (error: unknown) {
-      return buildResult({
-        failure: describeThrown(error),
+    } catch (error_: unknown) {
+      // Anything thrown while setting the run up, such as a refused argument or a file that cannot be written.
+      completion = {
+        error: error_ instanceof Error ? error_ : new Error(String(error_)),
+        signal: null,
         status: null,
         stderr: "",
         stdout: "",
-        timedOut: false,
-      });
+      };
     } finally {
-      this.closeOutput(descriptor);
+      if (descriptor !== undefined) {
+        fs.closeSync(descriptor);
+      }
     }
+
+    const error = completion.error as NodeJS.ErrnoException | undefined;
+
+    return {
+      ...(error === undefined
+        ? completion.signal === null
+          ? {}
+          : {
+              failure: { message: `terminated by signal ${completion.signal}` },
+            }
+        : {
+            failure: {
+              ...(error.code === undefined ? {} : { code: error.code }),
+              message: error.message,
+            },
+          }),
+      stderr: completion.stderr ?? "",
+      stdout: completion.stdout ?? "",
+      timedOut: error?.code === "ETIMEDOUT",
+      // A negative status is libuv's code for a process that never started.
+      status:
+        completion.status !== null && completion.status >= 0
+          ? completion.status
+          : ABNORMAL_EXIT_STATUS,
+    };
   }
 
   /** Runs a command to completion without blocking. Never rejects. */
@@ -140,49 +202,47 @@ export class ExecutionService {
       timedOut: false,
     };
     let descriptor: number | undefined;
+    let timer: NodeJS.Timeout | undefined;
 
     try {
       descriptor = this.openOutput(options);
 
-      const stdio = resolveStdio(options, descriptor);
+      const child = spawn(executable, args, {
+        cwd: options.cwd,
+        env: resolveEnvironment(options),
+        stdio: resolveStdio(options, descriptor),
+      });
 
-      return await new Promise<ExecutionResult>((resolve) => {
-        const child = spawn(executable, args, {
-          cwd: options.cwd,
-          env: resolveEnvironment(options),
-          stdio,
-        });
-        const timer =
-          options.timeout === undefined
-            ? undefined
-            : setTimeout(() => {
-                progress.timedOut = true;
-                progress.failure = { code: "ETIMEDOUT", message: "timed out" };
-                child.kill("SIGKILL");
-              }, options.timeout);
+      timer =
+        options.timeout === undefined
+          ? undefined
+          : setTimeout(() => {
+              progress.timedOut = true;
+              progress.failure = { code: "ETIMEDOUT", message: "timed out" };
+              child.kill("SIGKILL");
+            }, options.timeout);
 
-        this.collect(child, "stderr", progress);
-        this.collect(child, "stdout", progress);
-        child.stdin?.on("error", () => {});
-        child.stdin?.end(options.input);
-        child.on("error", (error: NodeJS.ErrnoException) => {
-          progress.failure ??= describeFailure(error);
-        });
-        child.on("close", (status, signal) => {
-          clearTimeout(timer);
-          progress.failure ??= describeSignal(signal);
-          resolve(buildResult({ ...progress, status }));
-        });
+      // A process that never starts rejects `once` with its spawn error.
+      await Promise.all([
+        once(child, "close"),
+        this.drain(child, "stderr", progress),
+        this.drain(child, "stdout", progress),
+        this.feed(child, options.input),
+      ]);
+
+      return buildResult({
+        ...progress,
+        failure: progress.failure ?? describeSignal(child.signalCode),
+        status: child.exitCode,
       });
     } catch (error: unknown) {
       return buildResult({
+        ...progress,
         failure: describeThrown(error),
         status: null,
-        stderr: "",
-        stdout: "",
-        timedOut: false,
       });
     } finally {
+      clearTimeout(timer);
       this.closeOutput(descriptor);
     }
   }

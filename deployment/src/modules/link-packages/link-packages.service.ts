@@ -5,8 +5,9 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { requireVariable } from "../process-runner/process-runner.utilities";
+import { ExecutionService, requireVariable } from "@codebase/processes";
+
+import { stderrOf } from "../../deployment.utilities";
 import { NEWLY_PUBLISHED_FILE } from "../release-group/release-group.constants";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
@@ -20,13 +21,13 @@ import {
 } from "./link-packages.constants";
 
 import type { Environment } from "../../deployment.types";
-import type { CapturedProcess } from "../process-runner/process-runner.types";
 import type { ParallelOutcome } from "../release-group/release-group.types";
 import type {
   LinkContext,
   LinkInputs,
   StorageRecords,
 } from "./link-packages.types";
+import type { ExecutionResult } from "@codebase/processes";
 
 /**
  * Links each published ic-suite package to this repository, and lists this
@@ -42,7 +43,7 @@ export class LinkPackagesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly releaseGroupService: ReleaseGroupService,
   ) {}
 
@@ -67,8 +68,9 @@ export class LinkPackagesService {
     specifier: string,
     digest: string,
     context: LinkContext,
-  ): Promise<CapturedProcess> {
+  ): Promise<ParallelOutcome> {
     const { name, version } = LinkPackagesService.parse(specifier);
+    let created: ExecutionResult;
 
     const directory = fs.mkdtempSync(
       path.join(context.scratchDirectory, "storage-record-"),
@@ -95,7 +97,8 @@ export class LinkPackagesService {
     );
 
     try {
-      return await this.processRunner.captureAsync("gh", [
+      created = await this.execution.executeAsync([
+        "gh",
         "api",
         "--method",
         "POST",
@@ -106,6 +109,16 @@ export class LinkPackagesService {
     } finally {
       fs.rmSync(directory, { force: true, recursive: true });
     }
+
+    return {
+      lines: [
+        linkingMessage(specifier, context.repository),
+        ...(created.status === 0
+          ? []
+          : [`❌ ${specifier}: ${stderrOf(created).trim()}`]),
+      ],
+      succeeded: created.status === 0,
+    };
   }
 
   /**
@@ -116,7 +129,8 @@ export class LinkPackagesService {
     digest: string,
     context: LinkContext,
   ): Promise<boolean> {
-    const answer = await this.processRunner.captureAsync("gh", [
+    const answer = await this.execution.executeAsync([
+      "gh",
       "api",
       `orgs/${context.owner}/artifacts/${digest}/metadata/storage-records`,
     ]);
@@ -130,50 +144,6 @@ export class LinkPackagesService {
     } catch {
       return false;
     }
-  }
-
-  /**
-   * Links the package at `root`, and adds a version this run published to the
-   * attestation subjects. Skips one on neither.
-   */
-  private async linkPackage(
-    root: string,
-    context: LinkContext,
-  ): Promise<ParallelOutcome> {
-    const specifier = this.releaseGroupService.specifier(root);
-    let digest: string;
-
-    if (context.published.has(specifier)) {
-      digest = await this.tarballDigest(specifier, context);
-      fs.appendFileSync(
-        context.subjects,
-        `${digest.replace("sha256:", "")}  ${specifier}\n`,
-      );
-    } else if (await this.releaseGroupService.isOnNpm(specifier)) {
-      digest = await this.tarballDigest(specifier, context);
-    } else {
-      return { lines: [], succeeded: true };
-    }
-
-    if (context.rehearsal) {
-      return { lines: [rehearsalMessage(specifier)], succeeded: true };
-    }
-
-    if (await this.hasStorageRecord(digest, context)) {
-      return { lines: [alreadyLinkedMessage(specifier)], succeeded: true };
-    }
-
-    const created = await this.createStorageRecord(specifier, digest, context);
-
-    return {
-      lines: [
-        linkingMessage(specifier, context.repository),
-        ...(created.status === 0
-          ? []
-          : [`❌ ${specifier}: ${created.stderr.trim()}`]),
-      ],
-      succeeded: created.status === 0,
-    };
   }
 
   /** Reads every input the step needs, failing on the first one unset. */
@@ -204,7 +174,8 @@ export class LinkPackagesService {
     const tarball = path.join(directory, "package.tgz");
 
     try {
-      const viewedTarball = await this.processRunner.captureAsync("npm", [
+      const viewedTarball = await this.execution.executeAsync([
+        "npm",
         "view",
         specifier,
         "dist.tarball",
@@ -214,7 +185,8 @@ export class LinkPackagesService {
       const tarballUrl = viewedTarball.stdout.trim();
       const fallbackUrl = `${context.registryUrl}${name}/-/${String(name.split("/").at(-1))}-${version}.tgz`;
 
-      const fetched = await this.processRunner.captureAsync("curl", [
+      const fetched = await this.execution.executeAsync([
+        "curl",
         ...TARBALL_DOWNLOAD_FLAGS,
         "--output",
         tarball,
@@ -222,7 +194,7 @@ export class LinkPackagesService {
       ]);
 
       if (fetched.status !== 0) {
-        throw new Error(`❌ ${specifier}: ${fetched.stderr.trim()}`);
+        throw new Error(`❌ ${specifier}: ${stderrOf(fetched).trim()}`);
       }
 
       return `sha256:${hash("sha256", fs.readFileSync(tarball))}`;
@@ -268,9 +240,35 @@ export class LinkPackagesService {
       scratchDirectory: inputs.scratchDirectory,
       subjects,
     };
+    // Links each package, and adds a version this run published to the attestation subjects. Skips one on neither.
     const succeeded = await this.releaseGroupService.runInParallel(
       roots,
-      async (root) => this.linkPackage(root, context),
+      async (root): Promise<ParallelOutcome> => {
+        const specifier = this.releaseGroupService.specifier(root);
+        let digest: string;
+
+        if (context.published.has(specifier)) {
+          digest = await this.tarballDigest(specifier, context);
+          fs.appendFileSync(
+            subjects,
+            `${digest.replace("sha256:", "")}  ${specifier}\n`,
+          );
+        } else if (await this.releaseGroupService.isOnNpm(specifier)) {
+          digest = await this.tarballDigest(specifier, context);
+        } else {
+          return { lines: [], succeeded: true };
+        }
+
+        if (context.rehearsal) {
+          return { lines: [rehearsalMessage(specifier)], succeeded: true };
+        }
+
+        if (await this.hasStorageRecord(digest, context)) {
+          return { lines: [alreadyLinkedMessage(specifier)], succeeded: true };
+        }
+
+        return this.createStorageRecord(specifier, digest, context);
+      },
     );
 
     if (fs.statSync(subjects).size > 0) {

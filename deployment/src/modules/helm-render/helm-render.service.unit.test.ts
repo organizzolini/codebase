@@ -3,14 +3,17 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { createTemporaryDirectory, FakeProcessRunner } from "@codebase/testing";
+import { ExecutionService } from "@codebase/processes";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
 import { HelmReleasesService } from "../helm-releases/helm-releases.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 
 import { HelmRenderService } from "./helm-render.service";
+
+import type { ProcessesFake, ScriptedCommand } from "../../../testing/mocks";
 
 /** Two charts, one with project values. */
 const charts = (): string => {
@@ -49,16 +52,20 @@ const arguments_ = (root: string): string[] => {
   ];
 };
 
-/** Builds the service over a scripted runner. */
-const build = async (runner: FakeProcessRunner): Promise<HelmRenderService> => {
-  const { module } = await buildTestingModule(HelmRenderService, {
-    providers: [
-      HelmReleasesService,
-      { provide: ProcessRunnerService, useValue: runner },
-    ],
-  });
+/** Builds the service over the processes fake, answering from the script. */
+const build = async (
+  script: Record<string, ScriptedCommand> = {},
+): Promise<{ fake: ProcessesFake; subject: HelmRenderService }> => {
+  const { fake, module } = await buildProcessesTestingModule(
+    HelmRenderService,
+    {
+      providers: [HelmReleasesService],
+    },
+  );
 
-  return module.resolve(HelmRenderService);
+  scriptCommands(fake, script);
+
+  return { fake, subject: await module.resolve(HelmRenderService) };
 };
 
 describe(HelmRenderService, () => {
@@ -66,7 +73,7 @@ describe(HelmRenderService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(HelmRenderService, {
-      mocks: [HelmReleasesService, ProcessRunnerService],
+      mocks: [ExecutionService, HelmReleasesService],
     });
 
     expect(instance).toBeInstanceOf(HelmRenderService);
@@ -80,15 +87,12 @@ describe(HelmRenderService, () => {
       createTemporaryDirectory("helm", TEMPORARY_ROOT),
       "nested",
     );
-    const runner = new FakeProcessRunner({
-      "helm template *": { status: 0, stderr: "", stdout: "" },
-    });
-    const subject = await build(runner);
+    const { fake, subject } = await build();
 
     subject.render(directory, root);
 
     expect(fs.existsSync(directory)).toBe(true);
-    expect(runner.lines).toStrictEqual(
+    expect(fake.commands).toStrictEqual(
       ["alpha", "beta", "alpha-web"].map(
         (release, index) =>
           `helm template ${release} ${arguments_(root)[index] ?? ""}`,
@@ -100,10 +104,9 @@ describe(HelmRenderService, () => {
     expect.hasAssertions();
 
     const directory = createTemporaryDirectory("helm", TEMPORARY_ROOT);
-    const runner = new FakeProcessRunner({
-      "helm template *": { status: 1, stderr: "bad chart", stdout: "" },
+    const { subject } = await build({
+      "helm template *": { status: 1, stderr: "bad chart" },
     });
-    const subject = await build(runner);
 
     expect(() => {
       subject.render(directory, charts());

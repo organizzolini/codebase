@@ -41,16 +41,6 @@ export function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
-/** Describes a spawn error by its system code and message. */
-export function describeFailure(
-  error: NodeJS.ErrnoException,
-): ExecutionFailure {
-  return {
-    ...(error.code === undefined ? {} : { code: error.code }),
-    message: error.message,
-  };
-}
-
 /** Describes death by a signal, or nothing when there was none. */
 export function describeSignal(
   signal: NodeJS.Signals | null,
@@ -63,13 +53,13 @@ export function describeSignal(
 /** Describes anything thrown while setting a run up, such as a refused argument or a file that cannot be written. */
 export function describeThrown(error: unknown): ExecutionFailure {
   return error instanceof Error
-    ? describeFailure(error)
-    : { message: describeError(error) };
-}
-
-/** Reads captured text, which `spawnSync` leaves null for a stream it did not pipe. */
-export function readText(value: null | string | undefined): string {
-  return value ?? "";
+    ? {
+        ...("code" in error && typeof error.code === "string"
+          ? { code: error.code }
+          : {}),
+        message: error.message,
+      }
+    : { message: String(error) };
 }
 
 /**

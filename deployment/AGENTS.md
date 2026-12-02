@@ -6,8 +6,8 @@
 
 Commands read their inputs from the environment, as the workflows and composite
 actions set them, print what they decide, and set the exit code. Anything that
-runs a child process goes through `ProcessRunnerService`, so a test replaces
-one class.
+runs a child process goes through `ExecutionService` from
+`@codebase/processes`, so a test replaces one class with its fake.
 
 | Command            | Module                                        | Called from                                                               |
 | ------------------ | --------------------------------------------- | ------------------------------------------------------------------------- |
@@ -21,9 +21,10 @@ one class.
 | `helm-render`      | `src/modules/helm-render`                     | The `helm-render` target of this project, with `--directory`              |
 
 `src/modules/helm-releases` holds the discovery of every Helm release that both helm commands share, and
-`src/modules/process-runner` holds the shared wrapper over `node:child_process`
-(`capture` returns the output, `captureAsync` does so without blocking, and
-`stream` inherits it, and `captureToFile` writes it to a file byte for byte).
+Child processes run through `@codebase/processes`: `execute` captures the output,
+`executeAsync` does so without blocking, `output: "inherit"` streams it, and
+`output: { file }` writes it to a file byte for byte. `src/deployment.utilities.ts`
+`stderrOf` keeps the reason a command never ran in the message a caller prints.
 `src/modules/version-packages/modules/image-build-files` patch-bumps the images whose shared build files changed, which Nx cannot see, at the end of `version-packages`. `src/modules/release-group` reads the Nx release
 group and runs registry calls six at a time; `src/modules/main-tip` notices when
 `main` moved during a release run and sets `RELEASE_SUPERSEDED`, which every

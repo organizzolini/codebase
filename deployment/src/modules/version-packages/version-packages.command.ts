@@ -2,8 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
-
-import { describeError } from "../process-runner/process-runner.utilities";
+import { describeError } from "@codebase/processes";
 
 import { VersionPackagesService } from "./version-packages.service";
 

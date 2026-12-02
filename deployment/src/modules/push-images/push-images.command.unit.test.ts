@@ -5,17 +5,16 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
-  FakeProcessRunner,
   succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
 
 import { PushImagesCommand } from "./push-images.command";
 import { PushImagesService } from "./push-images.service";
@@ -50,16 +49,21 @@ describe(PushImagesCommand, () => {
       ),
     );
 
-    const { module } = await buildTestingModule(PushImagesCommand, {
-      providers: [
-        PushImagesService,
-        { provide: ConfigService, useValue: new ConfigService() },
-        {
-          provide: ProcessRunnerService,
-          useValue: new FakeProcessRunner(script, pushStatus),
-        },
-      ],
+    const { fake, module } = await buildProcessesTestingModule(
+      PushImagesCommand,
+      {
+        providers: [
+          PushImagesService,
+          { provide: ConfigService, useValue: new ConfigService() },
+        ],
+      },
+    );
+
+    scriptCommands(fake, {
+      ...script,
+      "pnpm exec nx run *": { status: pushStatus },
     });
+
     const subject = await module.resolve(PushImagesCommand);
 
     await subject.run();

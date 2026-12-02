@@ -5,25 +5,27 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
-  FakeProcessRunner,
   succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import {
+  scriptCommands,
+  streamedLines,
+  TEMPORARY_ROOT,
+} from "../../../testing/mocks";
 import { MainTipService } from "../main-tip/main-tip.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
 import { TagPackagesCommand } from "./tag-packages.command";
 import { TagPackagesService } from "./tag-packages.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
-import type { ScriptedAnswer } from "@codebase/testing";
+import type { CommandCall, ScriptedCommand } from "../../../testing/mocks";
 
 /** A package in the temporary workspace: its project, version, and tags. */
 interface Fixture {
@@ -46,8 +48,8 @@ describe(TagPackagesCommand, () => {
   /** Writes the packages and answers every git and Nx call about them. */
   const workspaceOf = (
     fixtures: readonly Fixture[],
-  ): Record<string, ScriptedAnswer<CapturedProcess>> => {
-    const script: Record<string, ScriptedAnswer<CapturedProcess>> = {
+  ): Record<string, ScriptedCommand> => {
+    const script: Record<string, ScriptedCommand> = {
       [`${SHOW_PREFIX} *`]: succeeded(
         JSON.stringify(fixtures.map(({ project }) => project)),
       ),
@@ -89,34 +91,40 @@ describe(TagPackagesCommand, () => {
     return script;
   };
 
-  /** Runs the command over the real services and a scripted process runner. */
-  const runCommand = async (runner: FakeProcessRunner): Promise<void> => {
-    runner.effects["pnpm exec nx graph *"] = (args): void => {
-      fs.copyFileSync(
-        path.join(workspace, "graph.json"),
-        String(args.at(-1)).replace("--file=", ""),
-      );
-    };
-    const { module } = await buildTestingModule(TagPackagesCommand, {
-      providers: [
-        MainTipService,
-        ReleaseGroupService,
-        TagPackagesService,
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+  /** Runs the command over the real services and the processes fake, which answers from the script. */
+  const runCommand = async (
+    script: Record<string, ScriptedCommand>,
+  ): Promise<CommandCall[]> => {
+    const { fake, module } = await buildProcessesTestingModule(
+      TagPackagesCommand,
+      {
+        providers: [
+          MainTipService,
+          ReleaseGroupService,
+          TagPackagesService,
+          { provide: ConfigService, useValue: new ConfigService() },
+        ],
+      },
+    );
+    const calls = scriptCommands(fake, script, {
+      "pnpm exec nx graph *": (command): void => {
+        fs.copyFileSync(
+          path.join(workspace, "graph.json"),
+          String(command.at(-1)).replace("--file=", ""),
+        );
+      },
     });
 
     const subject = await module.resolve(TagPackagesCommand);
 
     await subject.run();
+
+    return calls;
   };
 
   /** The streamed command lines, without the leftover-commit `git add`. */
-  const streamedLines = (runner: FakeProcessRunner): string[] =>
-    runner.streamed
-      .map(({ args, executable }) => [executable, ...args].join(" "))
-      .filter((line) => !line.startsWith("git add"));
+  const streamedWithoutAdds = (calls: readonly CommandCall[]): string[] =>
+    streamedLines(calls).filter((line) => !line.startsWith("git add"));
 
   beforeEach(() => {
     process.exitCode = undefined;
@@ -166,7 +174,7 @@ describe(TagPackagesCommand, () => {
   it("tags new versions and baselines, skipping what is already tagged", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(
+    const calls = await runCommand(
       workspaceOf([
         { project: "bumped", tags: ["bumped@1.0.0"], version: "1.1.0" },
         { project: "fresh", version: "0.0.0" },
@@ -174,9 +182,8 @@ describe(TagPackagesCommand, () => {
         { project: "untagged", tags: ["untagged@0.0.0"], version: "0.0.0" },
       ]),
     );
-    await runCommand(runner);
 
-    expect(streamedLines(runner)).toStrictEqual([
+    expect(streamedWithoutAdds(calls)).toStrictEqual([
       "git tag --annotate fresh@0.0.0 parent-fresh --message fresh@0.0.0",
       "git tag --annotate bumped@1.1.0 --message bumped@1.1.0",
       "git push origin refs/tags/fresh@0.0.0 refs/tags/bumped@1.1.0",
@@ -193,33 +200,25 @@ describe(TagPackagesCommand, () => {
     writeFileTree(workspace, {
       "projects/ic-suite/tool/bumped/CHANGELOG.md": "# 1\n",
     });
-    const runner = new FakeProcessRunner(
+    const calls = await runCommand(
       workspaceOf([{ project: "bumped", version: "1.0.0" }]),
     );
-    await runCommand(runner);
 
-    expect(runner.streamed[0]).toStrictEqual({
-      args: [
-        "add",
-        "--",
-        "projects/ic-suite/tool/bumped/CHANGELOG.md",
-        "projects/ic-suite/tool/bumped/package.json",
-        "pnpm-lock.yaml",
-      ],
-      executable: "git",
+    expect(calls.find(({ line }) => line.startsWith("git add"))).toStrictEqual({
+      line: "git add -- projects/ic-suite/tool/bumped/CHANGELOG.md projects/ic-suite/tool/bumped/package.json pnpm-lock.yaml",
+      options: { output: "inherit" },
     });
   });
 
   it("commits and pushes versions no codebase release carried", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    const calls = await runCommand({
       ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
       "git diff --cached --quiet": failed(),
     });
-    await runCommand(runner);
 
-    expect(streamedLines(runner).slice(0, 2)).toStrictEqual([
+    expect(streamedWithoutAdds(calls).slice(0, 2)).toStrictEqual([
       "env HUSKY=0 git commit --message chore(release): 🔖 tag packages",
       PUSH_LEFTOVERS,
     ]);
@@ -232,18 +231,14 @@ describe(TagPackagesCommand, () => {
   it("steps aside, tagging nothing, when main moved before the leftover push", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(
-      {
-        ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-        "git diff --cached --quiet": failed(),
-        "git rev-parse FETCH_HEAD": succeeded("newer\n"),
-      },
-      0,
-      { [PUSH_LEFTOVERS]: 1 },
-    );
-    await runCommand(runner);
+    const calls = await runCommand({
+      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
+      "git diff --cached --quiet": failed(),
+      "git rev-parse FETCH_HEAD": succeeded("newer\n"),
+      [PUSH_LEFTOVERS]: { status: 1 },
+    });
 
-    expect(streamedLines(runner)).toHaveLength(2);
+    expect(streamedWithoutAdds(calls)).toHaveLength(2);
     expect(fs.readFileSync(environmentFile, "utf8")).toBe(
       "RELEASE_SUPERSEDED=true\n",
     );
@@ -253,15 +248,11 @@ describe(TagPackagesCommand, () => {
   it("fails when the leftover push is rejected and main has not moved", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(
-      {
-        ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-        "git diff --cached --quiet": failed(),
-      },
-      0,
-      { [PUSH_LEFTOVERS]: 1 },
-    );
-    await runCommand(runner);
+    await runCommand({
+      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
+      "git diff --cached --quiet": failed(),
+      [PUSH_LEFTOVERS]: { status: 1 },
+    });
 
     expect(reportLines.at(-1)).toBe(
       "❌ git push origin HEAD:refs/heads/main was rejected",
@@ -272,17 +263,13 @@ describe(TagPackagesCommand, () => {
   it("fails when the leftover commit fails", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(
-      {
-        ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-        "git diff --cached --quiet": failed(),
+    await runCommand({
+      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
+      "env HUSKY=0 git commit --message chore(release): 🔖 tag packages": {
+        status: 1,
       },
-      0,
-      {
-        "env HUSKY=0 git commit --message chore(release): 🔖 tag packages": 1,
-      },
-    );
-    await runCommand(runner);
+      "git diff --cached --quiet": failed(),
+    });
 
     expect(reportLines.at(-1)).toBe(
       "❌ env HUSKY=0 git commit --message chore(release): 🔖 tag packages exited 1",
@@ -301,13 +288,13 @@ describe(TagPackagesCommand, () => {
       .slice(0, 6)
       .map(({ project }) => `refs/tags/${project}@1.0.0`)
       .join(" ");
-    const runner = new FakeProcessRunner(workspaceOf(fixtures), 0, {
-      [`git push origin ${firstBatch}`]: [1, 0],
+    const calls = await runCommand({
+      ...workspaceOf(fixtures),
+      [`git push origin ${firstBatch}`]: [{ status: 1 }, { status: 0 }],
     });
-    await runCommand(runner);
 
     expect(
-      streamedLines(runner).filter((line) => line.startsWith("git push")),
+      streamedWithoutAdds(calls).filter((line) => line.startsWith("git push")),
     ).toStrictEqual([
       `git push origin ${firstBatch}`,
       `git push origin ${firstBatch}`,
@@ -323,15 +310,13 @@ describe(TagPackagesCommand, () => {
   it("fails with git's code after the fourth rejected push", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(
-      workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-      0,
-      { "git push origin refs/tags/bumped@1.0.0": 128 },
-    );
-    await runCommand(runner);
+    const calls = await runCommand({
+      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
+      "git push origin refs/tags/bumped@1.0.0": { status: 128 },
+    });
 
     expect(
-      streamedLines(runner).filter((line) => line.startsWith("git push")),
+      streamedWithoutAdds(calls).filter((line) => line.startsWith("git push")),
     ).toHaveLength(4);
     expect(process.exitCode).toBe(128);
   });
@@ -341,12 +326,10 @@ describe(TagPackagesCommand, () => {
 
     vi.stubEnv("PUSH_RETRY_DELAY", "");
     vi.useFakeTimers();
-    const runner = new FakeProcessRunner(
-      workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-      0,
-      { "git push origin refs/tags/bumped@1.0.0": [1, 0] },
-    );
-    const running = runCommand(runner);
+    const running = runCommand({
+      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
+      "git push origin refs/tags/bumped@1.0.0": [{ status: 1 }, { status: 0 }],
+    });
     await vi.advanceTimersByTimeAsync(20_000);
     await running;
     vi.useRealTimers();
@@ -358,30 +341,27 @@ describe(TagPackagesCommand, () => {
   it("fails, pushing nothing, when a tag cannot be made", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(
-      workspaceOf([{ project: "bumped", version: "1.0.0" }]),
-      0,
-      { "git tag --annotate bumped@1.0.0 --message bumped@1.0.0": 128 },
-    );
-    await runCommand(runner);
+    const calls = await runCommand({
+      ...workspaceOf([{ project: "bumped", version: "1.0.0" }]),
+      "git tag --annotate bumped@1.0.0 --message bumped@1.0.0": {
+        status: 128,
+      },
+    });
 
     expect(reportLines).toStrictEqual([
       "❌ git tag --annotate bumped@1.0.0 --message bumped@1.0.0 exited 128",
     ]);
-    expect(runner.lines.some((line) => line.startsWith("git push"))).toBe(
-      false,
-    );
+    expect(calls.some(({ line }) => line.startsWith("git push"))).toBe(false);
     expect(process.exitCode).toBe(1);
   });
 
   it("fails when a new package has no commit before its first", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    await runCommand({
       ...workspaceOf([{ project: "fresh", version: "0.0.0" }]),
       "git rev-parse --verify --quiet added-fresh^": failed(),
     });
-    await runCommand(runner);
 
     expect(reportLines).toStrictEqual([
       "❌ Cannot find the commit before fresh was added",
@@ -392,12 +372,11 @@ describe(TagPackagesCommand, () => {
   it("fails when git has no record of a new package being added", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    await runCommand({
       ...workspaceOf([{ project: "fresh", version: "0.0.0" }]),
       "git log --diff-filter=A --format=%H -- projects/ic-suite/tool/fresh/package.json":
         succeeded(""),
     });
-    await runCommand(runner);
 
     expect(reportLines).toStrictEqual([
       "❌ Cannot find the commit before fresh was added",

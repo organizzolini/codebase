@@ -3,10 +3,10 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
+import { ExecutionService, requireSuccess } from "@codebase/processes";
+
 import { WORKSPACE_ROOT } from "../helm-releases/helm-releases.constants";
 import { HelmReleasesService } from "../helm-releases/helm-releases.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { requireSuccess } from "../process-runner/process-runner.utilities";
 
 import { TEMPLATE_COMMAND } from "./helm-render.constants";
 
@@ -17,7 +17,7 @@ export class HelmRenderService {
 
   constructor(
     private readonly helmReleases: HelmReleasesService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
   ) {}
 
   // 🔐 Private Fields
@@ -40,11 +40,9 @@ export class HelmRenderService {
       ];
 
       requireSuccess(
-        this.processRunner.captureToFile(
-          "helm",
-          args,
-          path.join(directory, `${release.release}.yaml`),
-        ),
+        this.execution.execute(["helm", ...args], {
+          output: { file: path.join(directory, `${release.release}.yaml`) },
+        }),
         `helm ${args.join(" ")}`,
       );
     }
