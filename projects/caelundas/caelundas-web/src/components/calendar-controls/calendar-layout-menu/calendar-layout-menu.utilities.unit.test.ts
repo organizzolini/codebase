@@ -22,7 +22,6 @@ function apply(
   const handlers: UseCalendarDisplayResult["handlers"] = {
     handleColorsChange: vi.fn<(enabled: boolean) => void>(),
     handleCompareChange: vi.fn<(enabled: boolean) => void>(),
-    handleHideEmptyChange: vi.fn<(enabled: boolean) => void>(),
     handleScaleChange: vi.fn<() => void>(),
     handleSymbolsChange: vi.fn<() => void>(),
     handleViewChange: vi.fn<() => void>(),

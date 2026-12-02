@@ -1,7 +1,6 @@
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpDown,
   ChevronsDownUp,
   ChevronsUpDown,
   Crosshair,
@@ -22,6 +21,8 @@ import {
 
 import { StripFoldContext } from "../strip-fold-button/strip-fold-button.constants";
 
+import { toReverseItem } from "./chip-menu.utilities";
+
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -38,6 +39,10 @@ export interface ChipMenuProperties {
   onOnly?: (() => void) | undefined;
   onRemove?: (() => void) | undefined;
   onReverse?: (() => void) | undefined;
+  /**
+   * The direction Reverse turns to, which names the item; plain Reverse when absent.
+   */
+  reverseTo?: "asc" | "desc" | undefined;
 }
 
 // 🧩 Component
@@ -56,6 +61,7 @@ export function ChipMenu(properties: Readonly<ChipMenuProperties>): ReactNode {
     onOnly,
     onRemove,
     onReverse,
+    reverseTo,
   } = properties;
 
   // 🪝 Hooks
@@ -63,6 +69,7 @@ export function ChipMenu(properties: Readonly<ChipMenuProperties>): ReactNode {
   const onFold = use(StripFoldContext);
 
   // 🏗 Setup
+  const reverse = toReverseItem(reverseTo);
 
   // 💪 Handlers
 
@@ -113,8 +120,8 @@ export function ChipMenu(properties: Readonly<ChipMenuProperties>): ReactNode {
               onReverse();
             }}
           >
-            <ArrowUpDown aria-hidden="true" />
-            Reverse
+            {reverse.icon}
+            {reverse.label}
           </DropdownMenuItem>
         )}
         <DropdownMenuItem

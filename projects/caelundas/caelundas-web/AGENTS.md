@@ -163,18 +163,13 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
   (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
-  `compare` asks for the period before. `hideEmpty=true` (the Display menu's
-  Hide empty groups, offered on the table, timeline, Charts and Totals only; the
-  month, week and day have no groups and ignore it) leaves out every group with
-  no events in the days shown, and every parent all of whose subgroups are left
-  out and which has none of its own; a group with events but zero of a shown
-  metric stays. `pruneEmptyGroups`
-  (`src/components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-prune.utilities.ts`)
-  does it for every layout: the table's and the timeline's event trees (which
-  events can only build with some, so it changes nothing there), and the metric
-  layouts' API tree in `useMetricLayout`, which counts the `events` metric and
-  reads it too when it is not shown (the totals drop it again). Colors are shaped
-  from the tree before any group is left out, so the groups that stay keep theirs
+  `compare` asks for the period before. No group is ever hidden: the
+  table's and the timeline's trees are built from events, so a group exists
+  only if an event in the days shown has its key, and the metric layouts show
+  every group the API returns, empty ones too (a link still carrying the
+  removed `hideEmpty` is read and the parameter ignored). A Group level that
+  picks tags narrows the events through a real Filter rule instead (see below),
+  never by pruning. Colors are shaped from the whole tree
   (`colorGroups`); a total is the API's, never the visible groups' sum. The
   clustering of crowded hours in the day and week views is always on (the retired
   `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
@@ -192,6 +187,23 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   one) and the shared open groups gain no id. Their Select strip
   lists metrics, there is no Page strip, and Sort may order by a metric (`key:
   "metric"`).
+- **Group levels own Filter rules.** A level that picks tags of one tag root
+  (`{ field: "tag:<root>", tags }`, what the Group menu and the event menu's
+  Group by write) is mirrored as a top-level Filter rule `is_any_of` on that
+  root, id `group:<field>`, valued with the tags, so events outside the picked
+  tags are excluded for real and the rule shows as a chip the user may edit or
+  remove. The default (no `group`, or every root with no picked tags), an empty
+  grouping, and a `tag:*` level own no rule. Both directions are in
+  `useCalendarSearch` (`use-calendar-search.utilities.ts`), in the same `navigate`
+  call as the edit: `handleGroupingChange` runs `applyGroupRules` over the link's
+  filter (or the default preset's when the link has none), rewriting, adding or
+  removing the owned rules, one per root, in the same history entry;
+  `handleFilterChange` runs `syncGroupingFromFilter`, so a changed owned rule
+  moves its level's tags and a removed or emptied one makes the level pick the
+  whole root. A rule is owned while its id begins `group:` and it is a plain
+  not-negated "is any of" on one tag root, at the top level of an AND (an OR is
+  wrapped in an AND first); edit it into anything else and it is an ordinary rule.
+  The view presets set filter and group together and bypass this.
 - The Select, Group, Sort and Filter strips fold: the Fold item in any chip's
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
   it. `fold=select,group` in the link lists the folded strips (unknown names
@@ -213,11 +225,14 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 - A busy `+N more` list is the app's own, windowed by
   `VirtualList` over the pure functions in
   `src/components/calendar-display/virtual-list/calendar-virtual-window.utilities.ts`. An event is listed once, on
-  the day it begins, or on the first day for one already under way.
+  the day it begins, or on the first day for one already under way. An open
+  group's list (`CalendarGroupList`) has no cap and no "+N more": it shows every
+  event, wrapping inline, so the all-day row scrolls within `ALL_DAY_MAX_HEIGHT`
+  and a month cell or bar scrolls or grows rather than truncating.
 - The month is drawn by the app (`CalendarMonth`), not the vendored calendar,
-  which is handed no events for it. An "All month" band under the weekday
+  which is handed no events for it. An "All month" bar above the weekday
   header lists the events running through every day of the month once; the
-  day cells do not repeat them, and grow downward with their groups. The week
+  day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters:
@@ -229,16 +244,71 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   the first key of its first level. Chips show the group's icon, name and count
   and open in place; the Sort strip's sorts order the groups and the events in
   them (`sortCalendarGroups`, no metric sorts). The week and day's all-day row
-  has three states, kept in the `ad` link parameter (`c` one slim row of counts,
-  `e` every event, none the groups), which a reload ignores. A cluster in the
-  hour grid is a group chip that opens in place.
+  has three states, kept in the `ad` link parameter (`c` Icon, one slim row of
+  icon and count chips; none Name, chips with icon, name and count; `e` Card,
+  every group open as a card), which a reload ignores. One "All day" button
+  draws the icon of the state the row is in; a click steps to the next (Icon to
+  Name to Card and back), a right click lists the three with the current one
+  checked, and its label says both. In Icon a chip that is pressed opens its
+  group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
+  staying Icon; chips that do not fit the column end in a "+N" button whose
+  popover lists them the same way (`useFittingCount`, `getFittingCount`). Nested
+  subgroup cards flow inline and wrap; every open card, group block card and pill
+  shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
+  starfield shows through it in light and dark, while its fill keeps its color. A group
+  of exactly one event is drawn as a group like any other, with its chip or card and a count of
+  one. Each group is colored by its own tag in the scheme (`createColorScheme`; a level
+  under a `parent` gives each child of that tag a palette color), nothing when
+  `colors=false`.
+- Right clicking an event (a chip, a list row, a timeline instant) opens a
+  menu of Group by, Sort by and Filter by, each listing only what that event
+  has: its tags with the tags above them, then its timings. `EventQueryMenu`
+  (`src/components/calendar-events/event-query-menu/`) wraps each event in a
+  `display: contents` box, whose trigger box (`triggerClassName`) must fill the
+  whole surface the event is drawn on (a grid event's button, a pill's padding),
+  as a right click outside it opens nothing, and reads the link's query from `EventQueryContext`,
+  which `routes/index.tsx` provides; with no provider it only holds its
+  children, so tests and standalone uses are unchanged. Group appends the item
+  as the innermost level through `toGroupingChange` (one already grouped moves
+  to the end), Sort appends an ascending sort or flips one, and Filter adds the
+  tag to the root's `is_any_of` rule, or removes it when it is ticked. Timings
+  group by every start and end period; sort by Start, End and Duration; and
+  filter only by the day (the Date rule, overlapping), the start's weekday and
+  hour, and the duration, as the other periods have no filter field. Hover
+  cards are not wrapped, so each event has one menu. The menu also opens from
+  a right click anywhere on an event's box: the week and day grid's event box
+  (`CalendarGridEvent` wraps its whole box), an open group block's event cards
+  (`CalendarBlockSpans`), and every single-event timeline bar, through the
+  Gantt's `renderEventMenu` slot (`TimelineBarMenu`, the same choices as
+  `EventQueryItems`). A box inside another's menu adds none
+  (`EventQueryNestedContext`), so a right click on a chip in a box opens one
+  menu. A group's own block or card, a count marker and a row title stand for
+  no single event, so they have none. All three submenus list the same tag tree, built once by `buildTagItems`
+  (`event-query-tags.utilities.ts`): each tag root as a row, then the tags the
+  event carries, indented by depth; only which rows are enabled differs, the rest
+  being drawn grayed (`disabled` on `EventQueryItem`, `aria-disabled`). Group
+  enables every tag its flags offer, Sort a root with tags beneath or a tag with
+  some beneath it, Filter a carried tag that is no number (a root is a grayed
+  folder). The menu draws Element, Modality and Polarity inside Zodiac after its
+  signs (`nestZodiacDimensions`): display only, as the data lists them
+  beside Zodiac, and the facet menus draw them there too (`nestZodiacNodes`); tag ids are unchanged. Timings follow; the submenu scrolls within `SUBMENU_CLASS_NAME`.
+- The hour grid groups the same way: events of one group that overlap, or start
+  within a few minutes of the region's first (`clusterEvents`), are one block
+  from the earliest start to the latest end, labeled with the group chip. Open
+  in place (`CalendarGroupBlock`; closed is the default), its events are drawn as a
+  time grid draws them (`placeSpans`): each card at its own start and as tall as
+  it runs, in lanes side by side where they overlap, clipped to the block, text
+  truncated, with the start and end in the card when it fits and always in its
+  title. Nested subgroup cards span their events' time and hold theirs the same
+  way. The block grows downward only by what a legible card (1.5rem) and its
+  header need, never past ten hours or its day.
 - A long event also draws, in the hour grid, a block from its start to midnight
   on its first day and one from midnight to its end on its last
   (`addEdgeBlocks`); the days between show it in the all-day row alone. The
   clipped side of a block is squared off, with no marker.
 - Only a day's number opens the view below it: a month's day number opens its
   week, a week's day heading its day (`onDayOpen`), keeping every other link
-  parameter; the day view has nothing below.
+  parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
   (`getViewWindows` in `src/components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
   keyed by window and filter. The table lists 30 days from the one it opens on, or
@@ -255,7 +325,12 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   one pick; with none ticked it groups by the root's first level, and a link
   from before tags could be picked still names a `depth`. A level may instead
   be a year, quarter, month, week, day, weekday, or hour
-  read in each event's own zone; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
+  read in each event's own zone, of its start or of its end (a perfective event's end is its start).
+  The menu lists them as Start and End folders beside Perfective and Progressive beneath the Temporality root
+  (`createGroupItems`; at the top when the data has no such root), the catalog being `DERIVED_GROUPS` in
+  `event-groups.constants.ts`: a start period keeps its bare id (`month`, as links made before the end existed
+  name it) and an end period is `end-month`; chips read `Start / Month` and `End / Month`. They are computed
+  by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
   `toEventGroupingInput` in `src/components/calendar-query/calendar-group-by/` turns a grouping
   into the query's grouping input, and the API returns each event's group keys
   in its `groups`; `buildEventGroups` builds the tree from them. An event
@@ -311,6 +386,14 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   the tree being edited, so an edit shows before the link catches up, and
   writes it to the link only when the compiled query changes: an unfinished
   rule does not reload the calendar. The facets are read per window and filter.
+- A filter chip's left button (its field name) opens the list of every offered
+  field, tag roots under a Tag row, with round radios and the rule's field
+  picked (`FilterFieldChip`, drawn through the builder's `renderChip`, as the
+  vendored chip's field segment is display only). Picking one switches the
+  rule to that field with its default operator and no values; a rule already on
+  that field moves to this spot with its own operator and values and is removed
+  from its old one (`moveRuleField`). The date range's name stays plain, and no
+  other rule can take its field.
 - Presets are named sets of filters, applied in one step from the menu
   beside the Filters button (`presets.ts`). They are written
   by tag names, such as `Type` and `Aspect / Simple Aspect / Major Aspect`,
@@ -336,21 +419,20 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 count, and `alsoUnder` naming its other parents) is a row under each, with a small link
 mark and "also Benefic" under its name; ticking it anywhere ticks it everywhere, a
 parent's partial and full states count it once, and the rule's chip carries the same
-link mark. Event pills show it once. The Filter menu's tree (`filter-cascader.utilities.ts`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere and its parents showing partly ticked, and draws a folder (a tag Filter leaves out) with only its caret, icon and name, no checkbox slot. The Group menu lists the groupable tags, leaves too,
+link mark. Event pills show it once. The Filter menu's tree (`filter-cascader.utilities.ts`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere and its parents showing partly ticked, and gives every branch above tags it offers, a field, a folder (a tag Filter leaves out) or a parent tag, a box (`branchBoxes` on `QueryCascader`) that ticks or clears all of them at once, ticked, partly or empty by how many are ticked; pressing its caret opens it instead. The branch's own value is never a pick, so the rule holds only the tags that have none beneath them (`createPickModel`), and a parent tag already picked, as a preset writes it, reads as all its tags. A folder's count stays. The Group menu lists the groupable tags, leaves too,
 and a shared tag is a row under each parent with "also Benefic" in its description and one id
 (the cascader holds one row to a value, so a shared row's value is `id@@path` and
 `toTaggedIds` and `toRowValues` make a click on any row tick or clear the tag everywhere).
-Ticking a tag with tags beneath it groups by its children, as before; ticking tags with none
-makes one level of groups of those tags (`tags` on the level), in place of the root's own
-level; a new level follows the last of its field's, so it refines that run. Each tag has four
+Every tag ticked in the Group list or a Group chip's menu, a tag with tags beneath it too, is one group of one level of its tag root (`tags` on the level), with no depth and no parent or child implied: an event falls in every group of the ticked tags it carries (or sits beneath), so with Inner and Jupiter both ticked it shows under both at that level, and the web never removes the duplicate. In the Group, Sort and Filter lists and the chips' menus (`parentBoxes` on `QueryCascader`), pressing a parent row anywhere but its box, a tag root and the Tag row too, only opens or closes it and never changes a pick; only a leaf's press picks it. Every parent has a box at the head of its row (`ParentBox`, `role="checkbox"`): a parent that is a pick has an interactive box, focusable by Tab and pressed by Enter or Space, that ticks or clears that tag alone, and a parent that cannot be picked (a tag root, the Tag row, a folder, a tag the facet does not offer) has a grayed box (`opacity-50`, `aria-disabled`, out of the tab order) that ignores presses, drawn with its label grayed (`toRowLabel`). A box means that tag alone and has two states, ticked or empty, never a dash: a grayed box is always empty, whatever is picked beneath. Only a ticked box is a solid fill, and no state changes its fill under the pointer (`toBoxClassName`). Left on an open parent row closes that row and keeps focus on it; on a leaf or a closed parent it closes the parent above and moves to it (`findLeftTarget`). Enter on the highlighted parent row opens or closes it, as the list's focus stays in its search box. A leaf that cannot be picked has no box and is drawn grayed (`createTagPickModel`, `branchSplit` and `branchBoxes`). The facet menus (`FACET_POPOVER_CLASS_NAME`, `FACET_LIST_MAX_HEIGHT`) open up to 32rem wide, bounded by the screen, and the list grows to 40rem or 75% of the screen's height before it scrolls; the split button, the box and the icon sit apart with a gap. The box of a parent that can be picked is that tag alone (one group; the API matches events that carry it or sit beneath it). Beside every parent's box (the Filter list's too) a small `Network` split button (`BranchSplitButton`) shows how much lies beneath it in three levels, `data-state` and `aria-pressed` none (outline, `false`), some (half filled, `mixed`) or all (filled, `true`), and picks every leaf beneath it, or clears them all when all are picked, never the intermediate tags; its label and tooltip read "Select all 12 beneath X" or "Deselect all 12 beneath X". It is independent of the box: neither changes the other's state. Every parent row with a leaf picked beneath it also shows a muted chip at its right (`toCountBadge`, `data-slot="branch-count"`, a `trailing` node on the row) of picked leaves over all its leaves, "3/12", in tabular numerals that never squeeze the name, which truncates first; it is hidden at 0, and the event menu's Group by rows carry it too. The event menu's Group by lists the same button on its parent rows (`splitTag`). The Group, Sort and Filter lists draw Element, Modality and Polarity inside Zodiac after its twelve signs, as the event menu does (`nestZodiacNodes`, display only: each is still its own tag, and a sign that sits beneath Zodiac more than once counts once in a parent's total, picked count and split button, `listBranchLeaves`). A level of one root is one chip: a tag picked in another chip's menu from a root the grouping already holds joins that root's level (`replaceGroupRun`). A chip of several tags counts only picked leaves, as the plural of the nearest tag above them all, through each tag's shortest path (`summarizeTags`: "12 Lunars" when every leaf beneath is picked, "3 of 12 Lunars" when some are, M counting leaves, never the tags between), or the root's own name when none is; a parent picked itself is named first ("Lunar", or "Lunar, 12 Lunars" beside its leaves), every tag is named in its tooltip, and one tag says its own name. The week and month show each event under one group, the picked tag furthest down its root. A link from before (`parent`, or a root alone) still parses and groups as it did; its menu ticks the tags it groups by. Each tag has four
 flags the API passes on (`isFilterable`, `isGroupable`, `isSelectable`, `isSortable`; absent
 means on) and each menu offers only its own: Filter's value picker, Group's levels, Sort's
-tag order and Select's columns. A tag a menu leaves out stays as a folder, a row that only
+tag order and Select's columns. Group offers every tag, leaves included (`isGroupable` is on for all); Sort and Select keep their own. A tag a menu leaves out stays as a folder, a row that only
 opens, when a tag beneath it is offered, and goes with none, so no folder is empty; the flags
 shape the menus, and a link naming such a tag has it dropped, silently: the API ignores it in a filter or grouping, and `useUnofferedTagCleanup` rewrites the link without it (filter picks, group levels, sorts and columns) once the facets load.
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for that window and cached per window), not of
   the whole dataset.
+- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view or preset that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `calendar-view-strip.utilities.ts`).
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and

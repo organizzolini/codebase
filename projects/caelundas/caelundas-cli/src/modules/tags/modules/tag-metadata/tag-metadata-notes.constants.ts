@@ -189,35 +189,20 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
     "The Moon is too far to cover the Sun, leaving a ring.",
   "Eclipse / Solar / Partial": "The Moon covers only part of the Sun.",
   "Eclipse / Solar / Total": "The Moon covers the whole Sun.",
-  "Ingress / Decan / First Decan": "The first ten degrees of a sign.",
-  "Ingress / Decan / Second Decan": "The middle ten degrees of a sign.",
-  "Ingress / Decan / Third Decan": "The last ten degrees of a sign.",
-  "Ingress / Peak / After Peak": "The last fifteen degrees of a sign.",
-  "Ingress / Peak / Before Peak": "The first fifteen degrees of a sign.",
-  "Ingress / Stay / Decan Stay":
-    "A body's stay in one decan of a sign, a span.",
-  "Ingress / Stay / Full Sign": "A body's whole stay in one sign, a span.",
-  "Ingress / Stay / Half Stay":
-    "A body's stay on one side of a sign's peak, a span.",
   "Lunar / Apsides / Advancing": "The Moon is drawing nearer the Earth.",
   "Lunar / Apsides / Retreating": "The Moon is drawing farther from the Earth.",
-  "Lunar / Monthly Cycle / First Quarter": "Half the Moon is lit, waxing.",
-  "Lunar / Monthly Cycle / Full": "The whole face of the Moon is lit.",
-  "Lunar / Monthly Cycle / Last Quarter": "Half the Moon is lit, waning.",
-  "Lunar / Monthly Cycle / New":
-    "The Moon is between the Earth and the Sun, dark.",
-  "Lunar / Monthly Cycle / Waning Crescent":
-    "A thin crescent, shrinking to new.",
-  "Lunar / Monthly Cycle / Waning Gibbous":
-    "More than half lit, shrinking from full.",
-  "Lunar / Monthly Cycle / Waxing Crescent":
-    "A thin crescent, growing from new.",
-  "Lunar / Monthly Cycle / Waxing Gibbous":
-    "More than half lit, growing to full.",
-  "Planetary / Phase / Martian": "Mars's cycle of visibility with the Sun.",
-  "Planetary / Phase / Mercurian":
+  "Lunar / Phase / First Quarter": "Half the Moon is lit, waxing.",
+  "Lunar / Phase / Full": "The whole face of the Moon is lit.",
+  "Lunar / Phase / Last Quarter": "Half the Moon is lit, waning.",
+  "Lunar / Phase / New": "The Moon is between the Earth and the Sun, dark.",
+  "Lunar / Phase / Waning Crescent": "A thin crescent, shrinking to new.",
+  "Lunar / Phase / Waning Gibbous": "More than half lit, shrinking from full.",
+  "Lunar / Phase / Waxing Crescent": "A thin crescent, growing from new.",
+  "Lunar / Phase / Waxing Gibbous": "More than half lit, growing to full.",
+  "Planetary / Synodic / Martian": "Mars's cycle of visibility with the Sun.",
+  "Planetary / Synodic / Mercurian":
     "Mercury's cycle of visibility with the Sun.",
-  "Planetary / Phase / Venusian": "Venus's cycle of visibility with the Sun.",
+  "Planetary / Synodic / Venusian": "Venus's cycle of visibility with the Sun.",
   "Planetary / Synodic Stage / Mars":
     "Mars's stages in its cycle with the Sun.",
   "Planetary / Synodic Stage / Mercury":
@@ -239,22 +224,31 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
     "Signs that end a season: Gemini, Virgo, Sagittarius, Pisces.",
   "Sign / Polarity / Negative": "Earth and water signs: receptive.",
   "Sign / Polarity / Positive": "Fire and air signs: outward.",
-  "Yearly / Advancing": "The Sun's days are growing longer.",
-  "Yearly / Aphelion": "The Earth is farthest from the Sun.",
-  "Yearly / Cross-Quarter Day / Beltane":
+  "Sign / Transit / Decan / First Decan": "The first ten degrees of a sign.",
+  "Sign / Transit / Decan / Second Decan": "The middle ten degrees of a sign.",
+  "Sign / Transit / Decan / Third Decan": "The last ten degrees of a sign.",
+  "Sign / Transit / Half / First Half": "The first fifteen degrees of a sign.",
+  "Sign / Transit / Half / Second Half": "The last fifteen degrees of a sign.",
+  "Yearly / Eighths / Beltane":
     "Midway from the spring equinox to the summer solstice.",
-  "Yearly / Cross-Quarter Day / Imbolc":
+  "Yearly / Eighths / Imbolc":
     "Midway from the winter solstice to the spring equinox.",
-  "Yearly / Cross-Quarter Day / Lammas":
+  "Yearly / Eighths / Lammas":
     "Midway from the summer solstice to the autumn equinox.",
-  "Yearly / Cross-Quarter Day / Samhain":
+  "Yearly / Eighths / Samhain":
     "Midway from the autumn equinox to the winter solstice.",
-  "Yearly / Equinox / Autumnal Equinox":
+  "Yearly / Helios / Advancing": "The Sun's days are growing longer.",
+  "Yearly / Helios / Aphelion": "The Earth is farthest from the Sun.",
+  "Yearly / Helios / Perihelion": "The Earth is nearest the Sun.",
+  "Yearly / Helios / Retreating": "The Sun's days are growing shorter.",
+  "Yearly / Quarters / Equinox / Autumnal Equinox":
     "Day and night are equal, as the year turns toward winter.",
-  "Yearly / Equinox / Vernal Equinox":
+  "Yearly / Quarters / Equinox / Vernal Equinox":
     "Day and night are equal, as the year turns toward summer.",
-  "Yearly / Perihelion": "The Earth is nearest the Sun.",
-  "Yearly / Retreating": "The Sun's days are growing shorter.",
+  "Yearly / Quarters / Solstice / Summer Solstice":
+    "The longest day of the year.",
+  "Yearly / Quarters / Solstice / Winter Solstice":
+    "The shortest day of the year.",
   "Yearly / Season / Autumn":
     "The season from the autumn equinox to the winter solstice.",
   "Yearly / Season / Spring":
@@ -263,8 +257,6 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
     "The season from the summer solstice to the autumn equinox.",
   "Yearly / Season / Winter":
     "The season from the winter solstice to the spring equinox.",
-  "Yearly / Solstice / Summer Solstice": "The longest day of the year.",
-  "Yearly / Solstice / Winter Solstice": "The shortest day of the year.",
 };
 
 /** A leaf's note when it has no metadata entry, by path. */
@@ -351,7 +343,7 @@ export const TAG_NOTES: Readonly<Record<string, string>> = {
     ["Martian", "Mercurian", "Venusian"].flatMap((marker) =>
       Object.entries(PHASE_NOTES).map(
         ([phase, note]) =>
-          [`Planetary / Phase / ${marker} / ${phase}`, note] as const,
+          [`Planetary / Synodic / ${marker} / ${phase}`, note] as const,
       ),
     ),
   ),

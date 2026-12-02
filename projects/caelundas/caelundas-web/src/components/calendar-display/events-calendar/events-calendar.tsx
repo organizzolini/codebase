@@ -14,6 +14,7 @@ import { CalendarGrid } from "./components/calendar-grid/calendar-grid";
 import {
   EDGE_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
+  STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./components/calendar-views/calendar-surfaces.constants";
 import { DEFAULT_TIMELINE_SCALE } from "./components/calendar-views/calendar-views.constants";
@@ -86,10 +87,6 @@ export interface EventsCalendarProperties {
    * The levels the table and timeline are sectioned by; the first colors events.
    */
   grouping: readonly EventGroupLevel[];
-  /**
-   * Whether groups with no events are left out; shown when absent.
-   */
-  hideEmpty?: boolean | undefined;
   /**
    * The metrics the metric layouts measure, first first; the Charts defaults when absent.
    */
@@ -190,7 +187,6 @@ export function EventsCalendar(
     facets,
     groupColors,
     grouping,
-    hideEmpty: properties.hideEmpty,
     sort,
   };
   // What every layout is handed alike.
@@ -215,7 +211,7 @@ export function EventsCalendar(
       data-testid="events-calendar"
     >
       <div
-        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
+        className={`flex h-full flex-col ${EDGE_CLASS_NAMES} ${STICKY_CLASS_NAMES} ${VENDORED_SURFACE_CLASS_NAMES.gridCells} ${OPAQUE_CLASS_NAMES.buttons} ${OPAQUE_CLASS_NAMES.events} ${OPAQUE_CLASS_NAMES.ganttBars} ${OPAQUE_CLASS_NAMES.labels} ${OPAQUE_CLASS_NAMES.pills}`}
       >
         <CalendarToolbar
           compact={compact}

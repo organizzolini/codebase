@@ -98,7 +98,7 @@ describe(useCalendarClusters, () => {
     expect(shown("month")).toStrictEqual(["a", "b", "c"]);
   });
 
-  it("opens a cluster that is clicked beside its events, and closes it", () => {
+  it("opens a cluster that is clicked, growing it to fit its events, and closes it", () => {
     const { result } = render("week");
 
     act(() => {
@@ -108,10 +108,12 @@ describe(useCalendarClusters, () => {
     expect(result.current.expanded.has("cluster:a")).toBe(true);
     expect(result.current.events.map((merged) => merged.id)).toStrictEqual([
       "cluster:a",
-      "a",
-      "b",
-      "c",
     ]);
+    expect(result.current.events[0]?.durationMinutes).toBe(30);
+    expect(
+      (result.current.events[0]?.end.getTime() ?? 0) -
+        (result.current.events[0]?.start.getTime() ?? 0),
+    ).toBeGreaterThan(30 * 60_000);
 
     act(() => {
       result.current.handleEventClick({ eventId: "a" } as never);

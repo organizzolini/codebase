@@ -49,10 +49,6 @@ export interface CalendarSearch {
    */
   group?: EventGrouping | undefined;
   /**
-   * `true` to leave out groups with no events; shown when absent.
-   */
-  hideEmpty?: true | undefined;
-  /**
    * The metrics the metric layouts measure, first first; each layout's defaults when absent.
    */
   metrics?: readonly string[] | undefined;

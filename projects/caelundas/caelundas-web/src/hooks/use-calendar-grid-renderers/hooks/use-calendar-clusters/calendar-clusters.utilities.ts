@@ -101,7 +101,7 @@ function collectRuns(
 }
 
 /**
- * Stands one cluster in for its events: one short chip at the time they start, named for their group and count.
+ * Stands one cluster in for its events: one block from the earliest start to the latest end, named for their group and count.
  */
 function createStandIn(
   cluster: readonly CalendarEventRecord[],
@@ -115,13 +115,16 @@ function createStandIn(
   }
 
   const startTime = first.start.getTime();
+  let endTime = startTime + CLUSTER_MINIMUM_MILLISECONDS;
+
+  for (const member of cluster) {
+    endTime = Math.max(endTime, member.end.getTime());
+  }
 
   return {
     color: color ?? first.color,
-    durationMinutes: Math.round(
-      CLUSTER_MINIMUM_MILLISECONDS / MINUTE_MILLISECONDS,
-    ),
-    end: new Date(startTime + CLUSTER_MINIMUM_MILLISECONDS),
+    durationMinutes: Math.round((endTime - startTime) / MINUTE_MILLISECONDS),
+    end: new Date(endTime),
     groups: [],
     id: `${CLUSTER_ID_PREFIX}${first.id}`,
     name: `${String(cluster.length)} ${group.label}`,
@@ -219,7 +222,7 @@ function placeEvent(
 }
 
 /**
- * Splits one group's events into runs starting within the gap of the run's first.
+ * Splits one group's events into regions of time: an event joins a region it overlaps or starts within the gap of its first event.
  */
 function splitRuns(
   events: readonly CalendarEventRecord[],
@@ -227,19 +230,25 @@ function splitRuns(
 ): CalendarEventRecord[][] {
   const runs: CalendarEventRecord[][] = [];
   let current: CalendarEventRecord[] = [];
+  let regionEnd = Number.NEGATIVE_INFINITY;
 
   for (const event of events) {
     const [first] = current;
 
+    // Overlapping the region joins it, as does starting near its first event,
+    // so a chain of near starts never stretches a block across the day.
     if (
       first !== undefined &&
+      event.start.getTime() > regionEnd &&
       event.start.getTime() - first.start.getTime() > gapMilliseconds
     ) {
       runs.push(current);
       current = [];
+      regionEnd = Number.NEGATIVE_INFINITY;
     }
 
     current.push(event);
+    regionEnd = Math.max(regionEnd, event.end.getTime());
   }
 
   if (current.length > 0) {

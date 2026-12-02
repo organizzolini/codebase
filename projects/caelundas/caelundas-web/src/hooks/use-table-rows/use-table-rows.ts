@@ -23,7 +23,6 @@ import {
   toListStats,
   toResetKey,
 } from "../../components/calendar-display/calendar-table/table-groups.utilities";
-import { pruneEmptyEventGroups } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-prune.utilities";
 import {
   createTagRanks,
   sortListedEvents,
@@ -48,17 +47,8 @@ import type {
 export function useTableRows(
   options: Readonly<UseTableRowsOptions>,
 ): UseTableRowsResult {
-  const {
-    anchor,
-    dayCount,
-    events,
-    facets,
-    fields,
-    grouping,
-    hideEmpty = false,
-    sort,
-    timeZone,
-  } = options;
+  const { anchor, dayCount, events, facets, fields, grouping, sort, timeZone } =
+    options;
 
   // 🪝 Hooks
   const shared = use(TableGroupsContext);
@@ -77,20 +67,10 @@ export function useTableRows(
     );
 
     return {
-      groups: hideEmpty ? pruneEmptyEventGroups(sorted) : sorted,
+      groups: sorted,
       listed: sortListedEvents(inRange, sort, ranks),
     };
-  }, [
-    anchor,
-    dayCount,
-    events,
-    facets,
-    fields,
-    grouping,
-    hideEmpty,
-    sort,
-    timeZone,
-  ]);
+  }, [anchor, dayCount, events, facets, fields, grouping, sort, timeZone]);
   const { idsKey, levelsKey, pathKey, resetKey, tiersKey } = useMemo(() => {
     const ids = listGroupIds(groups).join(ID_SEPARATOR);
 

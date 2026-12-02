@@ -1,3 +1,5 @@
+import { RectangleHorizontal, Shapes, Type } from "lucide-react";
+
 // ♟️ Constants
 
 /**
@@ -16,18 +18,30 @@ export const NEXT_ALL_DAY_MODE: Readonly<
   grouped: "expanded",
 };
 
-/**
- * What the control's tooltip calls each state.
- */
+/** Each state's name, shown for its next click. */
 export const ALL_DAY_LABELS: Readonly<
   Record<(typeof ALL_DAY_MODES)[number], string>
 > = {
-  contracted: "one row of counts",
-  expanded: "every event",
-  grouped: "grouped",
+  contracted: "Icon",
+  expanded: "Card",
+  grouped: "Name",
 };
+
+/** Each state's icon, drawn for the state a click moves to. */
+export const ALL_DAY_MODE_ICONS = {
+  contracted: Shapes,
+  expanded: RectangleHorizontal,
+  grouped: Type,
+} as const;
+
+/** Pixels between slim-row chips, and kept for its "+N" button. */
+export const FIT_GAP = 4;
+export const FIT_MORE_WIDTH = 36;
 
 /**
  * The tallest the row grows before it scrolls.
  */
 export const ALL_DAY_MAX_HEIGHT = "max-h-[40vh]";
+
+/** The row button's label, and a month bar's in its place. */
+export const ALL_DAY_NAME = "All day";

@@ -1,4 +1,4 @@
-[Aspect](#aspect) · [Yearly](#yearly) · [Planetary](#planetary) · [Sign](#sign) · [Daily](#daily-ingress) · [Ingress](#daily-ingress) · [Eclipse](#eclipse) · [Body](#body) · [Temporality](#temporality-lunar) · [Lunar](#temporality-lunar)
+[Aspect](#aspect) · [Yearly](#yearly) · [Planetary](#planetary) · [Sign](#sign) · [Daily](#daily-eclipse) · [Eclipse](#daily-eclipse) · [Body](#body) · [Temporality](#temporality-lunar) · [Lunar](#temporality-lunar)
 
 ## Aspect
 
@@ -35,11 +35,11 @@ Aspect [shapes] — Angles between bodies, and the patterns they form.
 │   ├── Sextuple [hexagon] — Patterns of six bodies.
 │   │   └── Hexagram [hexagon] — Six bodies in two interlocking grand trines, the Star of David. (also under Soft, Harmonic 6)
 │   ├── Stellium [sparkles] — Bodies bunched together, counted by how many. (also under Neutral, Harmonic 1)
-│   │   ├── 3 Body [circle]
-│   │   ├── 4 Body [circle]
-│   │   ├── 5 Body [circle]
-│   │   ├── 6 Body [circle]
-│   │   └── 7 Body [circle]
+│   │   ├── 3 Body [sparkles] — 3 bodies bunched together in one place.
+│   │   ├── 4 Body [sparkles] — 4 bodies bunched together in one place.
+│   │   ├── 5 Body [sparkles] — 5 bodies bunched together in one place.
+│   │   ├── 6 Body [sparkles] — 6 bodies bunched together in one place.
+│   │   └── 7 Body [sparkles] — 7 bodies bunched together in one place.
 │   └── Focal Body [crosshair] — The body a compound pattern points at.
 │       ├── Ceres Focal [crosshair] — The pattern points at Ceres.
 │       ├── Chiron Focal [crosshair] — The pattern points at Chiron.
@@ -84,13 +84,14 @@ Aspect [shapes] — Angles between bodies, and the patterns they form.
 
 ```text
 Yearly [sun] — The Sun's year.
-├── Solstice [sun-medium] — The longest and shortest days.
-│   ├── Summer Solstice [sun-medium] — The longest day of the year. (also under Summer)
-│   └── Winter Solstice [sun-medium] — The shortest day of the year. (also under Winter)
-├── Equinox [equal] — Day and night are of equal length.
-│   ├── Autumnal Equinox [equal] — Day and night are equal, as the year turns toward winter. (also under Autumn)
-│   └── Vernal Equinox [equal] — Day and night are equal, as the year turns toward summer. (also under Spring)
-├── Cross-Quarter Day [calendar-check] — Days midway between a solstice and an equinox.
+├── Quarters [calendar-clock] — The four turning points of the year: the solstices and equinoxes.
+│   ├── Solstice [sun-medium] — The longest and shortest days.
+│   │   ├── Summer Solstice [sun-medium] — The longest day of the year. (also under Summer)
+│   │   └── Winter Solstice [sun-medium] — The shortest day of the year. (also under Winter)
+│   └── Equinox [equal] — Day and night are of equal length.
+│       ├── Autumnal Equinox [equal] — Day and night are equal, as the year turns toward winter. (also under Autumn)
+│       └── Vernal Equinox [equal] — Day and night are equal, as the year turns toward summer. (also under Spring)
+├── Eighths [calendar-check] — The four days midway between a solstice and an equinox.
 │   ├── Beltane [calendar-check] — Midway from the spring equinox to the summer solstice. (also under Spring)
 │   ├── Imbolc [calendar-check] — Midway from the winter solstice to the spring equinox. (also under Winter)
 │   ├── Lammas [calendar-check] — Midway from the summer solstice to the autumn equinox. (also under Summer)
@@ -121,10 +122,11 @@ Yearly [sun] — The Sun's year.
 │   ├── Pre-Imbolc [ruler] — From the hexadecan before Imbolc to it.
 │   ├── Post-Imbolc [ruler] — From Imbolc to the hexadecan after it.
 │   └── Pre-Vernal Equinox [ruler] — From the hexadecan before Vernal Equinox to it.
-├── Perihelion [arrow-down-left] — The Earth is nearest the Sun.
-├── Aphelion [arrow-up-right] — The Earth is farthest from the Sun.
-├── Advancing [arrow-right] — The Sun's days are growing longer.
-├── Retreating [arrow-left] — The Sun's days are growing shorter.
+├── Helios [sun-dim] — The Earth's distance from the Sun: its nearest and farthest points, and the spans between.
+│   ├── Perihelion [arrow-down-left] — The Earth is nearest the Sun.
+│   ├── Aphelion [arrow-up-right] — The Earth is farthest from the Sun.
+│   ├── Advancing [arrow-right] — The Sun's days are growing longer.
+│   └── Retreating [arrow-left] — The Sun's days are growing shorter.
 └── Season [leaf] — The season of the year.
     ├── Spring [sprout] — The season from the spring equinox to the summer solstice.
     ├── Summer [sun] — The season from the summer solstice to the autumn equinox.
@@ -137,9 +139,9 @@ Yearly [sun] — The Sun's year.
 ```text
 Planetary [orbit] — The planets' own cycles.
 ├── Direction [compass] — A planet's apparent direction against the stars.
-│   ├── Retrograde Period [rotate-ccw] — The span a planet moves backward.
-│   └── Direct Period [rotate-cw] — The span a planet moves forward.
-├── Phase [refresh-cw] — The phases of Mercury, Venus and Mars in their cycles with the Sun.
+│   ├── Retrograde [rotate-ccw] — The span a planet moves backward.
+│   └── Prograde [rotate-cw] — The span a planet moves forward.
+├── Synodic [refresh-cw] — The phases of Mercury, Venus and Mars in their cycles with the Sun.
 │   ├── Mercurian [refresh-cw] — Mercury's cycle of visibility with the Sun.
 │   │   ├── Eastern Elongation [refresh-cw] — The planet stands farthest east of the Sun.
 │   │   ├── Evening Closing [fold-horizontal] — The span from greatest elongation, or Mars's opposition, to set, as the planet closes on the Sun.
@@ -201,6 +203,15 @@ Planetary [orbit] — The planets' own cycles.
 
 ```text
 Sign [star] — The signs and what they imply.
+├── Transit [route] — A body moving through a sign, a decan, or a half, as an instant or a span.
+│   ├── Full [log-in] — A body entering a whole sign or staying in it.
+│   ├── Decan [layers] — The ten-degree third of a sign a body is in.
+│   │   ├── First Decan [layers] — The first ten degrees of a sign.
+│   │   ├── Second Decan [layers] — The middle ten degrees of a sign.
+│   │   └── Third Decan [layers] — The last ten degrees of a sign.
+│   └── Half [split] — Which half of a sign, before or after its peak at 15°, a body is in.
+│       ├── First Half [split] — The first fifteen degrees of a sign.
+│       └── Second Half [split] — The last fifteen degrees of a sign.
 ├── Zodiac [stars] — The twelve signs of the zodiac, in order.
 │   ├── Aries [stars] — The sign of the Ram, a cardinal fire sign. (also under Positive, Cardinal, Fire)
 │   ├── Taurus [stars] — The sign of the Bull, a fixed earth sign. (also under Earth, Negative, Fixed)
@@ -223,9 +234,9 @@ Sign [star] — The signs and what they imply.
 │   ├── Cardinal [repeat] — Signs that start a season: Aries, Cancer, Libra, Capricorn.
 │   ├── Fixed [repeat] — Signs in the middle of a season: Taurus, Leo, Scorpio, Aquarius.
 │   └── Mutable [repeat] — Signs that end a season: Gemini, Virgo, Sagittarius, Pisces.
-├── Polarity [plus] — The polarity of a sign: positive or negative.
-│   ├── Positive [plus] — Fire and air signs: outward.
-│   └── Negative [plus] — Earth and water signs: receptive.
+├── Polarity [contrast] — The polarity of a sign: positive or negative.
+│   ├── Positive [contrast] — Fire and air signs: outward.
+│   └── Negative [contrast] — Earth and water signs: receptive.
 └── Dignity [crown] — How strongly a planet sits in its sign.
     ├── Domicile [house] — The planet sits in its home sign: strong.
     ├── Exaltation [trending-up] — The planet sits in the sign where it is honored.
@@ -234,7 +245,7 @@ Sign [star] — The signs and what they imply.
     └── Peregrine [compass] — The planet holds no dignity or debility in the sign.
 ```
 
-## Daily, Ingress
+## Daily, Eclipse
 
 ```text
 Daily [clock] — Events that repeat every day.
@@ -261,23 +272,6 @@ Daily [clock] — Events that repeat every day.
     ├── Astronomical Dusk [sunset] — The Sun is 18° below the horizon, setting: the sky is fully dark.
     ├── Astronomical Twilight [cloud-sun] — The span between 18° and 12° below the horizon.
     └── Nautical Twilight [cloud-sun] — The span between 12° and 6° below the horizon.
-Ingress [log-in] — A body entering a sign, and how long it stays: the whole sign, a decan, or half a sign.
-├── Stay [log-in] — How long a body stays: the whole sign, a decan, or half a sign.
-│   ├── Full Sign [log-in] — A body's whole stay in one sign, a span.
-│   ├── Decan Stay [log-in] — A body's stay in one decan of a sign, a span.
-│   └── Half Stay [log-in] — A body's stay on one side of a sign's peak, a span.
-├── Decan [layers] — The ten-degree third of a sign a body is in.
-│   ├── First Decan [layers] — The first ten degrees of a sign.
-│   ├── Second Decan [layers] — The middle ten degrees of a sign.
-│   └── Third Decan [layers] — The last ten degrees of a sign.
-└── Peak [split] — Which side of a sign's peak, at 15°, a body is on.
-    ├── Before Peak [split] — The first fifteen degrees of a sign.
-    └── After Peak [split] — The last fifteen degrees of a sign.
-```
-
-## Eclipse
-
-```text
 Eclipse [eclipse] — Solar and lunar eclipses.
 ├── Solar [sun] — The Moon covers the Sun.
 │   ├── Total [circle] — The Moon covers the whole Sun.
@@ -315,8 +309,9 @@ Body [globe] — The bodies an event involves, grouped by class.
 │   │   ├── Personal [user] — Mercury, Venus and Mars.
 │   │   └── Social [users] — Jupiter and Saturn.
 │   ├── Outer [telescope] — Uranus, Neptune and Pluto.
-│   ├── Benefic [smile] — The bodies tradition counts as fortunate: Venus and Jupiter.
-│   └── Malefic [frown] — The bodies tradition counts as difficult: Mars and Saturn.
+│   └── Polarity [scale] — Whether tradition counts a planet as fortunate or difficult.
+│       ├── Benefic [smile] — The bodies tradition counts as fortunate: Venus and Jupiter.
+│       └── Malefic [frown] — The bodies tradition counts as difficult: Mars and Saturn.
 ├── Asteroid [mountain] — Asteroids and Chiron.
 │   ├── Ceres [mountain] — The asteroid of nurture and harvest.
 │   ├── Pallas [mountain] — The asteroid of strategy and wisdom.
@@ -345,7 +340,7 @@ Temporality [timer] — Whether an event is an instant or progresses over time.
     ├── Decades [history] — Ten years to under a hundred.
     └── Centuries [landmark] — A hundred years or more.
 Lunar [moon] — The Moon's month and orbit.
-├── Monthly Cycle [moon-star] — The Moon's phases through the month.
+├── Phase [moon-star] — The Moon's phases through the month.
 │   ├── New [circle-dot] — The Moon is between the Earth and the Sun, dark.
 │   ├── Waxing Crescent [moon-star] — A thin crescent, growing from new.
 │   ├── First Quarter [contrast] — Half the Moon is lit, waxing.

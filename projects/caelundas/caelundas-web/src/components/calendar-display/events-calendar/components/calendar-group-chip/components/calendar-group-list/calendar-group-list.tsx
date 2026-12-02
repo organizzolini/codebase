@@ -1,19 +1,14 @@
-import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@codebase/presentation";
-
 import { CalendarEventChip } from "../../../../../../calendar-events/calendar-event-chip/calendar-event-chip";
-import { CalendarOverflowList } from "../../../../../../calendar-events/calendar-overflow-list/calendar-overflow-list";
+import { EventQueryMenu } from "../../../../../../calendar-events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 import {
   describeEvent,
+  formatEventRange,
   formatEventTime,
 } from "../../../calendar-format/calendar-format.utilities";
 
-import { GROUP_LIST_CAP } from "./calendar-group-list.constants";
+import { getEventOutline } from "./calendar-group-list.utilities";
 
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -24,16 +19,12 @@ import type { ReactNode } from "react";
  * The events of one open group on one day.
  */
 export interface CalendarGroupListProperties {
-  /**
-   * How many events are listed before "+N more"; a lot when absent.
-   */
-  cap?: number | undefined;
   className?: string;
-  /**
-   * The day as `YYYY-MM-DD` in the data's zone.
-   */
-  day: string;
   events: readonly CalendarEventRecord[];
+  /**
+   * Whether the time is the start and the end, which a block of the hour grid reads its events by.
+   */
+  showRange?: boolean;
   /**
    * Whether each row starts with the event's time; it does when absent.
    */
@@ -44,16 +35,15 @@ export interface CalendarGroupListProperties {
 // 🧩 Component
 
 /**
- * Lists a group's events a row each, with +N more opening the rest past the cap.
+ * Lists a group's events as outlined pills that fill in and wrap, every one of them.
  */
 export function CalendarGroupList(
   properties: Readonly<CalendarGroupListProperties>,
 ): ReactNode {
   const {
-    cap = GROUP_LIST_CAP,
     className,
-    day,
     events,
+    showRange = false,
     showTime = true,
     timeZone,
   } = properties;
@@ -61,8 +51,6 @@ export function CalendarGroupList(
   // 🪝 Hooks
 
   // 🏗 Setup
-  const shown = events.slice(0, cap);
-  const hidden = events.length - shown.length;
 
   // 💪 Handlers
 
@@ -73,52 +61,39 @@ export function CalendarGroupList(
   // 🎨 Markup
   return (
     <ul
-      className={`mt-1 flex flex-col gap-1 ${className ?? ""}`}
+      className={`mt-1 flex flex-wrap items-start gap-1 ${className ?? ""}`}
       data-testid="calendar-group-list"
     >
-      {shown.map((event) => (
+      {events.map((event) => (
         <li
           key={event.id}
-          className="bg-background relative flex min-h-6 items-center gap-1.5 rounded-md border px-1.5 text-xs"
-          style={getNameTint(event.color, NAME_TINT_PERCENT)}
+          className="bg-background relative max-w-full min-w-0 rounded-md border text-xs"
+          style={{
+            ...getNameTint(event.color, NAME_TINT_PERCENT),
+            ...getEventOutline(),
+          }}
         >
-          {showTime ? (
-            <span className="text-muted-foreground w-16 shrink-0 tabular-nums whitespace-nowrap">
-              {formatEventTime(event.start, timeZone)}
-            </span>
-          ) : null}
-          <CalendarEventChip
-            description={describeEvent(event)}
+          {/* The menu's box fills the pill, padding included, so a right click anywhere on it opens the menu. */}
+          <EventQueryMenu
             event={event}
-          />
+            triggerClassName={`flex min-h-6 max-w-full min-w-0 items-center gap-x-1.5 px-1.5 ${showRange ? "flex-wrap" : ""}`}
+          >
+            {showTime ? (
+              <span
+                className={`text-muted-foreground shrink-0 tabular-nums whitespace-nowrap ${showRange ? "" : "w-16"}`}
+              >
+                {showRange
+                  ? formatEventRange(event, timeZone)
+                  : formatEventTime(event.start, timeZone)}
+              </span>
+            ) : null}
+            <CalendarEventChip
+              description={describeEvent(event)}
+              event={event}
+            />
+          </EventQueryMenu>
         </li>
       ))}
-      {hidden > 0 ? (
-        <li>
-          <Popover>
-            <PopoverTrigger
-              render={
-                <button
-                  className="bg-muted text-foreground w-full cursor-pointer rounded-md border px-2 py-0.5 text-start text-xs"
-                  type="button"
-                />
-              }
-            >
-              +{hidden} more
-            </PopoverTrigger>
-            <PopoverContent
-              align="start"
-              className="w-80"
-            >
-              <CalendarOverflowList
-                day={day}
-                events={events}
-                timeZone={timeZone}
-              />
-            </PopoverContent>
-          </Popover>
-        </li>
-      ) : null}
     </ul>
   );
 }

@@ -87,6 +87,17 @@ describe(CalendarOpenGroups, () => {
     expect(screen.queryAllByTestId("calendar-event-chip")).toHaveLength(0);
   });
 
+  it("outlines the cards nested inside a group, and no top-level card", () => {
+    renderGroups(EVENTS, PICKED, true);
+
+    const cards = screen.getAllByTestId("calendar-group-card");
+
+    expect(cards[0]?.dataset["nested"]).toBe("false");
+    expect(
+      cards.filter((card) => card.dataset["nested"] === "true"),
+    ).toHaveLength(2);
+  });
+
   it("nests no level of the default grouping: the events sit directly in the card", () => {
     renderGroups(EVENTS, DEFAULT, true);
 

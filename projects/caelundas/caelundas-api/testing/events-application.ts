@@ -43,23 +43,25 @@ export interface EventsApplication {
 
 /** The tags {@link seedFilterTags} adds, by name. */
 export interface FilterTags {
+  readonly aries: Tag;
   readonly aspect: Tag;
   readonly body: Tag;
   readonly direction: Tag;
+  readonly full: Tag;
   readonly harmonic: Tag;
   readonly harmonic2: Tag;
   readonly harmonic6: Tag;
   readonly harmonic12: Tag;
-  readonly ingress: Tag;
   readonly luminary: Tag;
   readonly luminaryMoon: Tag;
   readonly major: Tag;
   readonly moon: Tag;
   readonly planet: Tag;
   readonly planetary: Tag;
-  readonly signStay: Tag;
+  readonly sign: Tag;
   readonly simple: Tag;
-  readonly stay: Tag;
+  readonly taurus: Tag;
+  readonly transit: Tag;
 }
 
 /** The body of a GraphQL response: data, errors, or both. */
@@ -189,18 +191,33 @@ export async function seedFilterTags(
   const major = await tags.save(
     tags.create({ name: "Major", parent: simple, slug: "major" }),
   );
-  const ingress = await tags.save(
-    tags.create({ name: "Ingress", slug: "ingress" }),
+  const sign = await tags.save(tags.create({ name: "Sign", slug: "sign" }));
+  const zodiac = await tags.save(
+    tags.create({ name: "Zodiac", parent: sign, slug: "zodiac" }),
   );
-  const stay = await tags.save(
-    tags.create({ name: "Stay", parent: ingress, slug: "stay" }),
+  const aries = await tags.save(
+    tags.create({ name: "Aries", parent: zodiac, slug: "aries" }),
   );
-  const signStay = await tags.save(
-    tags.create({
-      name: "Full Sign",
-      parent: stay,
-      slug: "full-sign",
-    }),
+  const taurus = await tags.save(
+    tags.create({ name: "Taurus", parent: zodiac, slug: "taurus" }),
+  );
+  const transit = await tags.save(
+    tags.create({ name: "Transit", parent: sign, slug: "transit" }),
+  );
+  const full = await tags.save(
+    tags.create({ name: "Full", parent: transit, slug: "full" }),
+  );
+  const decan = await tags.save(
+    tags.create({ name: "Decan", parent: transit, slug: "decan" }),
+  );
+  await tags.save(
+    tags.create({ name: "First Decan", parent: decan, slug: "first-decan" }),
+  );
+  const half = await tags.save(
+    tags.create({ name: "Half", parent: transit, slug: "half" }),
+  );
+  await tags.save(
+    tags.create({ name: "First Half", parent: half, slug: "first-half" }),
   );
   const planetary = await tags.save(
     tags.create({ name: "Planetary", slug: "planetary" }),
@@ -222,9 +239,9 @@ export async function seedFilterTags(
   );
   const given: [string, Tag[]][] = [
     ["Moon Conjunct Mars", [major, moon, luminaryMoon, harmonic2]],
-    ["Sun Enters Aries", [signStay, harmonic12]],
-    ["Mars Retrograde", [direction]],
-    ["Equinox Watch", [harmonic6]],
+    ["Sun Enters Aries", [full, harmonic12, aries]],
+    ["Mars Retrograde", [direction, full, taurus]],
+    ["Equinox Watch", [harmonic6, aries]],
   ];
 
   for (const [name, eventTags] of given) {
@@ -245,23 +262,25 @@ export async function seedFilterTags(
     .refreshMetrics(database.dataSource.manager);
 
   return {
+    aries,
     aspect,
     body,
     direction,
+    full,
     harmonic,
     harmonic2,
     harmonic6,
     harmonic12,
-    ingress,
     luminary,
     luminaryMoon,
     major,
     moon,
     planet,
     planetary,
-    signStay,
+    sign,
     simple,
-    stay,
+    taurus,
+    transit,
   };
 }
 

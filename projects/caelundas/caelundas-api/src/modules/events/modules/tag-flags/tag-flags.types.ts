@@ -11,6 +11,11 @@ export interface BlockedTags {
 }
 
 /**
+ * For each tag root's id, the branch of each tag beneath it: the root's child it sits under by its shortest path.
+ */
+export type TagBranches = ReadonlyMap<string, ReadonlyMap<string, string>>;
+
+/**
  * The filter, levels and color level a query names tags in.
  */
 export interface TagInputs {

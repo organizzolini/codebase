@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
 
-import { getMonthGrid, indexMonthEvents } from "./calendar-month.utilities";
+import {
+  getFirstWeekdayDate,
+  getMonthGrid,
+  indexMonthEvents,
+} from "./calendar-month.utilities";
 
 const MARCH = new Date("2026-03-10T12:00:00Z");
 
@@ -85,7 +89,64 @@ describe("the month's utilities", () => {
           { firstDay: "", lastDay: "", weeks: [] },
           "UTC",
         ),
-      ).toStrictEqual({ allMonth: [], byDay: new Map() });
+      ).toStrictEqual({ allMonth: [], byDay: new Map(), byWeek: new Map() });
+    });
+  });
+
+  describe("the week bars", () => {
+    const grid = getMonthGrid(MARCH);
+
+    it("files an event running through a whole week under that week alone, not its days", () => {
+      const { allMonth, byDay, byWeek } = indexMonthEvents(
+        [createRecord("a", "2026-03-08T00:00:00Z", "2026-03-15T00:00:00Z")],
+        grid,
+        "UTC",
+      );
+
+      expect(byWeek.get("2026-03-08")).toHaveLength(1);
+      expect(byDay.size).toBe(0);
+      expect(allMonth).toHaveLength(0);
+    });
+
+    it("splits an event across weeks: the whole weeks in their bars, the partial ones in their days", () => {
+      const { byDay, byWeek } = indexMonthEvents(
+        [createRecord("a", "2026-03-04T00:00:00Z", "2026-03-17T00:00:00Z")],
+        grid,
+        "UTC",
+      );
+
+      expect([...byWeek.keys()]).toStrictEqual(["2026-03-08"]);
+      expect([...byDay.keys()]).toStrictEqual([
+        "2026-03-04",
+        "2026-03-05",
+        "2026-03-06",
+        "2026-03-07",
+        "2026-03-15",
+        "2026-03-16",
+      ]);
+    });
+
+    it("keeps a month-long event in the All month bar only", () => {
+      const { allMonth, byDay, byWeek } = indexMonthEvents(
+        [createRecord("a", "2026-02-20T00:00:00Z", "2026-04-10T00:00:00Z")],
+        grid,
+        "UTC",
+      );
+
+      expect(allMonth).toHaveLength(1);
+      expect(byDay.size + byWeek.size).toBe(0);
+    });
+  });
+
+  describe(getFirstWeekdayDate, () => {
+    it("is the first day itself when it is that weekday", () => {
+      expect(getFirstWeekdayDate("2026-10-01", 4)).toBe("2026-10-01");
+    });
+
+    it("is the next date with the weekday, Sunday being 0, within the month", () => {
+      expect(getFirstWeekdayDate("2026-10-01", 2)).toBe("2026-10-06");
+      expect(getFirstWeekdayDate("2026-10-01", 0)).toBe("2026-10-04");
+      expect(getFirstWeekdayDate("2026-03-01", 6)).toBe("2026-03-07");
     });
   });
 });

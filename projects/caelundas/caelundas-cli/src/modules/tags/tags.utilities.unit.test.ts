@@ -281,7 +281,7 @@ describe("tags utilities", () => {
       ["Martian", "Mars", "Morning Widening", "Widening"],
       ["Martian", "Mars", "Evening Closing", "Closing"],
     ])(
-      "files a %s %s event under Planetary Phase, with its planet and the %s stage",
+      "files a %s %s event under Planetary Synodic, with its planet and the %s stage",
       (marker, planet, phase, stage) => {
         const paths = classify([
           "Astronomy",
@@ -292,7 +292,7 @@ describe("tags utilities", () => {
         ]);
 
         expect(under(paths, "Planetary")).toStrictEqual([
-          ["Planetary", "Phase", marker, phase],
+          ["Planetary", "Synodic", marker, phase],
           ["Planetary", "Synodic Stage", planet, stage],
         ]);
         expect(under(paths, "Body")).toStrictEqual([
@@ -305,7 +305,7 @@ describe("tags utilities", () => {
       const paths = classify(["Planetary Phase", "Martian", "Opposition"]);
 
       expect(under(paths, "Planetary")).toStrictEqual([
-        ["Planetary", "Phase", "Martian", "Martian Opposition"],
+        ["Planetary", "Synodic", "Martian", "Martian Opposition"],
         ["Planetary", "Synodic Stage", "Mars", "Opposition"],
       ]);
     });
@@ -331,25 +331,46 @@ describe("tags utilities", () => {
         "Leo",
       ]);
 
-      expect(under(paths, "Ingress")).toContainEqual([
-        "Ingress",
+      expect(under(paths, "Sign")).toContainEqual([
+        "Sign",
+        "Transit",
         "Decan",
         "Second Decan",
       ]);
     });
 
     it.each([
-      [["Ingress", "Mars", "Aries"], AT, "Full Sign"],
-      [["Ingress", "Mars", "Aries"], LATER, "Full Sign"],
-      [["Ingress", "Decan", "Mars", "Aries"], LATER, "Decan Stay"],
-      [["Ingress", "Peak", "Mars", "Aries"], LATER, "Half Stay"],
-    ])("files %j ending at %s as a %s stay", (tags, end, kind) => {
-      expect(under(classify(tags, end), "Ingress")).toContainEqual([
-        "Ingress",
-        "Stay",
-        kind,
-      ]);
-    });
+      [["Ingress", "Mars", "Aries"], AT],
+      [["Ingress", "Mars", "Aries"], LATER],
+    ])(
+      "files a whole-sign %j ending at %s under Sign / Transit / Full",
+      (tags, end) => {
+        expect(under(classify(tags, end), "Sign")).toContainEqual([
+          "Sign",
+          "Transit",
+          "Full",
+        ]);
+      },
+    );
+
+    it.each([
+      [
+        ["Ingress", "Decan", "Second Decan", "Mars", "Aries"],
+        ["Sign", "Transit", "Decan", "Second Decan"],
+      ],
+      [
+        ["Ingress", "Peak", "Before Peak", "Mars", "Aries"],
+        ["Sign", "Transit", "Half", "First Half"],
+      ],
+    ])(
+      "files a decan or half stay %j only under %j, never Sign / Transit / Full",
+      (tags, path) => {
+        const paths = under(classify(tags, LATER), "Sign");
+
+        expect(paths).toContainEqual(path);
+        expect(paths).not.toContainEqual(["Sign", "Transit", "Full"]);
+      },
+    );
 
     it("files an eclipse by the body eclipsed and its type", () => {
       const paths = under(
@@ -373,10 +394,10 @@ describe("tags utilities", () => {
     });
 
     it.each([
-      [["Retrogrades"], ["Planetary", "Direction", "Retrograde Period"]],
-      [["Directs"], ["Planetary", "Direction", "Direct Period"]],
-      [["Before Peak"], ["Ingress", "Peak", "Before Peak"]],
-      [["After Peak"], ["Ingress", "Peak", "After Peak"]],
+      [["Retrogrades"], ["Planetary", "Direction", "Retrograde"]],
+      [["Directs"], ["Planetary", "Direction", "Prograde"]],
+      [["Before Peak"], ["Sign", "Transit", "Half", "First Half"]],
+      [["After Peak"], ["Sign", "Transit", "Half", "Second Half"]],
       [
         ["Annual Solar Cycle", "Spring"],
         ["Yearly", "Season", "Spring"],
@@ -459,7 +480,7 @@ describe("tags utilities", () => {
       ],
       [
         ["Planetary Phase", "Venusian", "Evening Widening"],
-        ["Planetary", "Phase", "Venusian", "Evening Widening"],
+        ["Planetary", "Synodic", "Venusian", "Evening Widening"],
       ],
       [
         ["Planetary Phase", "Mercurian", "Morning Closing"],
@@ -467,11 +488,11 @@ describe("tags utilities", () => {
       ],
       [
         ["Annual Solar Cycle", "Solar", "Perihelion"],
-        ["Yearly", "Perihelion"],
+        ["Yearly", "Helios", "Perihelion"],
       ],
       [
         ["Monthly Lunar Cycle", "Lunar", "Waxing Gibbous"],
-        ["Lunar", "Monthly Cycle", "Waxing Gibbous"],
+        ["Lunar", "Phase", "Waxing Gibbous"],
       ],
     ])("files %j as %j", (tags, path) => {
       expect(under(classify(tags), path[0] ?? "")).toContainEqual(path);
@@ -536,7 +557,7 @@ describe("tags utilities", () => {
           classify(["Annual Solar Cycle", "Solar", "Vernal Equinox"]),
           "Yearly",
         ),
-      ).toContainEqual(["Yearly", "Equinox", "Vernal Equinox"]);
+      ).toContainEqual(["Yearly", "Quarters", "Equinox", "Vernal Equinox"]);
     });
 
     it("files daylight and night under Solar, not under Twilight, which a twilight span keeps, and drops the morning and evening", () => {
@@ -589,7 +610,11 @@ describe("tags utilities", () => {
       [["Sign"], 1],
       [["Aspect"], 3],
       [["Yearly"], 7],
-      [["Temporality"], 10],
+      [["Temporality"], 9],
+      [["Sign", "Transit"], 1],
+      [["Sign", "Transit", "Full"], 1],
+      [["Sign", "Transit", "Decan"], 2],
+      [["Sign", "Zodiac"], 2],
       [["Temporality", "Progressive", "Centuries"], 9],
       [["Sign", "Zodiac", "Aries"], 1],
       [["Sign", "Zodiac", "Pisces"], 12],

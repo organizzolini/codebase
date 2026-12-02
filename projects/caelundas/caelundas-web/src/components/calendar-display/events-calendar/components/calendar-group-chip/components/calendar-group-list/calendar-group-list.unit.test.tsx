@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../../../testing/calendar/calendar-records";
@@ -16,7 +16,6 @@ describe(CalendarGroupList, () => {
     render(
       <CalendarGroupList
         className="calendar-group-list"
-        day="2026-03-03"
         events={EVENTS}
         timeZone="UTC"
       />,
@@ -27,10 +26,24 @@ describe(CalendarGroupList, () => {
     );
   });
 
+  it("wraps its pills inline, each outlined", () => {
+    render(
+      <CalendarGroupList
+        events={EVENTS}
+        timeZone="UTC"
+      />,
+    );
+
+    const list = screen.getByTestId("calendar-group-list");
+
+    expect(list.className).toContain("flex-wrap");
+    expect(list.className).not.toContain("flex-col");
+    expect(list.querySelector("li")?.className).toContain("border");
+  });
+
   it("lists every event with its time", () => {
     render(
       <CalendarGroupList
-        day="2026-03-03"
         events={EVENTS}
         timeZone="UTC"
       />,
@@ -43,7 +56,6 @@ describe(CalendarGroupList, () => {
   it("leaves out the times when asked", () => {
     render(
       <CalendarGroupList
-        day="2026-03-03"
         events={EVENTS}
         showTime={false}
         timeZone="UTC"
@@ -53,20 +65,33 @@ describe(CalendarGroupList, () => {
     expect(screen.queryByText("10:00 AM")).toBeNull();
   });
 
-  it("lists up to its cap, the rest behind +N more", () => {
+  it("lists every event, with no +N more", () => {
     render(
       <CalendarGroupList
-        cap={2}
-        day="2026-03-03"
         events={EVENTS}
         timeZone="UTC"
       />,
     );
 
-    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(2);
+    expect(screen.getAllByTestId("calendar-event-chip")).toHaveLength(
+      EVENTS.length,
+    );
+    expect(screen.queryByRole("button", { name: /more/ })).toBeNull();
+  });
 
-    fireEvent.click(screen.getByRole("button", { name: "+1 more" }));
+  it("writes each event's start and end instead of its time, wrapping the pill, when asked for the range", () => {
+    render(
+      <CalendarGroupList
+        events={[
+          createRecord("a", "2026-03-03T10:00:00Z", "2026-03-03T11:30:00Z"),
+        ]}
+        timeZone="UTC"
+        showRange
+      />,
+    );
 
-    expect(screen.getByTestId("calendar-overflow-list")).toBeDefined();
+    expect(screen.queryByText("10:00 AM")).toBeNull();
+    expect(screen.getByText(/10:00 AM/u)).toBeDefined();
+    expect(screen.getByText(/11:30 AM/u)).toBeDefined();
   });
 });

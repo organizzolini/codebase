@@ -13,14 +13,16 @@ import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-met
 import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { createFacetMenu } from "../calendar-group-strip/components/facet-chip-menu/facet-chip-menu.utilities";
 import { StripFoldSection } from "../calendar-group-strip/components/strip-fold-button/strip-fold-section";
 import { QueryCascader } from "../query-cascader/query-cascader";
+import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
 import { keepHiddenValues } from "../query-cascader/query-cascader.utilities";
 
 import {
   DEFAULT_SORT_LABEL,
   DEFAULT_SORTS,
-  TAG_SORT_PARENT,
+  SORT_EXPANDED,
   TITLE,
 } from "./calendar-sort-strip.constants";
 import {
@@ -31,6 +33,7 @@ import {
   labelSortChip,
   listSortNames,
   pathSort,
+  replaceSortAt,
   toSorts,
   toSortValue,
 } from "./calendar-sort-strip.utilities";
@@ -94,7 +97,6 @@ export function CalendarSortStrip(
   const isDefault = sort === undefined || sort.length === 0;
 
   // 💪 Handlers
-
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
@@ -126,11 +128,11 @@ export function CalendarSortStrip(
           <PopoverContent
             align="start"
             aria-label="Sort by"
-            className="w-80 max-w-[90vw] p-0"
+            className={FACET_POPOVER_CLASS_NAME}
           >
             <QueryCascader
               cascade={false}
-              defaultExpanded={["order", TAG_SORT_PARENT]}
+              defaultExpanded={SORT_EXPANDED}
               items={items}
               mode="tree"
               onValueChange={(next) => {
@@ -141,10 +143,11 @@ export function CalendarSortStrip(
                   ),
                 );
               }}
-              placeholder="Sort by"
+              placeholder="Sort by..."
               selectable={isSortChoice}
               value={toSortValue(sorts)}
               multiple
+              parentBoxes
             />
           </PopoverContent>
         </Popover>
@@ -166,6 +169,14 @@ export function CalendarSortStrip(
                   ? DEFAULT_SORT_LABEL
                   : labelSortChip(current, fields, catalog.bySlug)
               }
+              menu={createFacetMenu(items, {
+                defaultExpanded: SORT_EXPANDED,
+                onPick: (picked) => {
+                  onSortChange(replaceSortAt(sorts, index, picked));
+                },
+                selectable: isSortChoice,
+                value: toSortValue([current]),
+              })}
               {...createSortChipActions(sorts, index, {
                 isDefault,
                 onSortChange,

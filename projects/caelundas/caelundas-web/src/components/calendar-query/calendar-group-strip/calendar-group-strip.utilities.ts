@@ -3,9 +3,13 @@ import { createElement } from "react";
 import { NONE_OPEN } from "../../../hooks/use-metric-layout/use-metric-layout.constants";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
 import { listOfferedValues } from "../calendar-filters/components/event-filter-model/event-filter-fields.utilities";
-import { TAG_FIELD_PREFIX } from "../calendar-filters/components/event-filter-model/event-filters.constants";
 import { TagIcon } from "../tag-icon/tag-icon";
 
+import {
+  COLOR_HINT,
+  GROUP_MENU,
+  TAG_PARENT,
+} from "./calendar-group-strip.constants";
 import {
   describeTagItems,
   dropListedRows,
@@ -13,19 +17,23 @@ import {
   pickCandidates,
   toFieldItem,
   toTagItemRows,
-} from "./calendar-group-strip-items.utilities";
-import { COLOR_HINT, GROUP_MENU } from "./calendar-group-strip.constants";
-import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
+} from "./components/calendar-group-strip-items/calendar-group-strip-items.utilities";
+import { listChildTags } from "./components/event-group-model/components/event-group-tags/event-group-tags.utilities";
 import {
   getRootGrouping,
   resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
+import {
+  DERIVED_EDGES,
+  TEMPORALITY_ROOT,
+} from "./components/event-group-model/event-groups.constants";
 
 import type { TableGroupsValue } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
 import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { TagItemsMenu } from "./calendar-group-strip.types";
 import type {
+  DerivedEdge,
   EventGroupField,
   EventGroupLevel,
 } from "./components/event-group-model/event-groups.types";
@@ -34,14 +42,63 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🔏 Private Functions
 
 /**
- * The nested choices: a Tag row holding each tag root with the tags the menu offers beneath it, then each derived field.
+ * The Tag row, with Start and End rows of derived periods beneath Temporality's tags, or beside it without one.
+ */
+export function attachEdgeRows(
+  roots: readonly CascaderNode[],
+  edges: Readonly<Record<DerivedEdge, CascaderNode[]>>,
+): CascaderNode[] {
+  const rows: CascaderNode[] = [];
+  let temporality: CascaderNode | undefined;
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const root of roots) {
+    if (root.label === TEMPORALITY_ROOT) {
+      temporality = root;
+    }
+  }
+
+  for (const edge of ["start", "end"] as const) {
+    const { icon, label, value, verb } = DERIVED_EDGES[edge];
+
+    rows.push({
+      children: edges[edge],
+      data: { folder: true },
+      description: `Periods of when an event ${verb}.`,
+      icon: createElement(TagIcon, { name: icon }),
+      keywords: [label],
+      label,
+      value,
+    });
+  }
+
+  if (temporality !== undefined) {
+    temporality.children = [...(temporality.children ?? []), ...rows];
+  }
+
+  const beside = temporality === undefined ? rows : [];
+
+  return roots.length === 0
+    ? beside
+    : [
+        {
+          ...TAG_PARENT,
+          children: [...roots],
+          icon: createElement(TagIcon, { name: "tags" }),
+        },
+        ...beside,
+      ];
+}
+
+/**
+ * The nested choices: a Tag row of each tag root with its offered tags, and the Start and End rows of derived periods.
  */
 export function createGroupItems(
   fields: readonly EventGroupField[],
   menu: Readonly<TagItemsMenu> = GROUP_MENU,
 ): CascaderNode[] {
   const roots: CascaderNode[] = [];
-  const derived: CascaderNode[] = [];
+  const edges: Record<DerivedEdge, CascaderNode[]> = { end: [], start: [] };
 
   // Loops rather than callbacks keep the call stacks shallow; every callee is a leaf.
   for (const field of fields) {
@@ -58,11 +115,11 @@ export function createGroupItems(
     const item = toFieldItem(field, children, menu.flag);
 
     if (item !== undefined) {
-      (field.id.startsWith(TAG_FIELD_PREFIX) ? roots : derived).push(item);
+      (field.edge === undefined ? roots : edges[field.edge]).push(item);
     }
   }
 
-  return roots.length === 0 ? derived : [createTagParent(roots), ...derived];
+  return attachEdgeRows(roots, edges);
 }
 
 /**
@@ -70,16 +127,11 @@ export function createGroupItems(
  */
 export function createTagParent(roots: CascaderNode[]): CascaderNode {
   return {
+    ...TAG_PARENT,
     children: roots,
-    description: "Every tag root, in order.",
     icon: createElement(TagIcon, { name: "tags" }),
-    keywords: ["tags"],
-    label: "Tag",
-    value: ALL_TAGS_FIELD,
   };
 }
-
-// 🌎 Public Functions
 
 /** What a chip's menu offers for its run's levels: collapse all, expand all, in the table and timeline. */
 export function getCollapseHandlers(
@@ -118,6 +170,8 @@ export function getGroupHint(view: CalendarViewName): string | undefined {
   return hasGroupRows(view) ? undefined : COLOR_HINT;
 }
 
+// 🌎 Public Functions
+
 /**
  * Whether a view has groups of rows to open and close: the table, the timeline and the metric layouts.
  */
@@ -141,6 +195,13 @@ export function labelGroupLevel(
   return parent === undefined ? label : `${label} › ${parent.name}`;
 }
 
+/**
+ * What tells one level from another: its field and parent, and whether it picks tags.
+ */
+export function levelKey(level: EventGroupLevel): string {
+  return `${level.field}|${level.parent ?? ""}${level.tags === undefined ? "" : "|*"}`;
+}
+
 /** The grouping the ticked values mean: kept levels keep their place, new ones follow, senseless ones drop, up to the maximum. */
 export function toGrouping(
   value: readonly string[],
@@ -153,26 +214,16 @@ export function toGrouping(
   );
 }
 
-/** The grouping a list click means: none, the default, when the Tag row is newly ticked, else the levels ticked. */
+/** The grouping a list click means: the levels ticked, none, the default, when they are every tag root and nothing else. */
 export function toGroupingChange(
   next: readonly string[],
   context: Readonly<{
     fields: readonly EventGroupField[];
     grouping: readonly EventGroupLevel[];
-    isDefaultGrouping: boolean;
   }>,
 ): EventGroupLevel[] {
-  const { fields, grouping, isDefaultGrouping } = context;
-
-  if (!isDefaultGrouping && next.includes(ALL_TAGS_FIELD)) {
-    return [];
-  }
-
-  const levels = toGrouping(
-    next.filter((value) => value !== ALL_TAGS_FIELD),
-    grouping,
-    fields,
-  );
+  const { fields, grouping } = context;
+  const levels = toGrouping(next, grouping, fields);
   const roots = getRootGrouping(fields);
 
   // Every tag root and nothing else is the default, which the link leaves out.
@@ -184,23 +235,54 @@ export function toGroupingChange(
     : levels;
 }
 
-/** The values ticked for a grouping: each level's tag or root, and the Tag row for the default. */
+/**
+ * The values ticked for a grouping: each picked tag, or the tags beneath a split parent; none for the default.
+ */
 export function toGroupValue(
   grouping: readonly EventGroupLevel[],
+  fields: readonly EventGroupField[],
   isDefaultGrouping = false,
 ): string[] {
-  const value: string[] = isDefaultGrouping ? [ALL_TAGS_FIELD] : [];
+  const value: string[] = [];
 
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const level of grouping) {
-    if (level.tags === undefined) {
-      value.push(level.parent ?? level.field);
-    } else {
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const level of isDefaultGrouping ? [] : grouping) {
+    const field = fields.find((candidate) => candidate.id === level.field);
+
+    if (level.tags !== undefined) {
       value.push(...level.tags);
+    } else if (field === undefined || field.levels.length === 0) {
+      value.push(level.field);
+    } else {
+      value.push(...listChildTags(field, level.parent));
     }
   }
 
   return value;
+}
+
+/**
+ * The levels the ticked values ask for, by key.
+ */
+export function wantLevels(
+  value: readonly string[],
+  fields: readonly EventGroupField[],
+): Map<string, EventGroupLevel> {
+  const ticked = new Set(value);
+  const wanted = new Map<string, EventGroupLevel>();
+
+  for (const field of fields) {
+    // Every tag ticked, a tag with tags beneath it too, is one group of the level, and nothing above or beneath it comes with it.
+    const tags = pickTags(field, ticked);
+
+    if (tags.length > 0) {
+      wanted.set(`${field.id}||*`, { field: field.id, tags });
+    } else if (ticked.has(field.id)) {
+      wanted.set(`${field.id}|`, { field: field.id });
+    }
+  }
+
+  return wanted;
 }
 
 /**
@@ -220,13 +302,6 @@ function lastOfField(
   }
 
   return last;
-}
-
-/**
- * What tells one level from another: its field and parent, and whether it picks tags.
- */
-function levelKey(level: EventGroupLevel): string {
-  return `${level.field}|${level.parent ?? ""}${level.tags === undefined ? "" : "|*"}`;
 }
 
 /**
@@ -250,26 +325,17 @@ function nameTags(
 }
 
 /**
- * The ticked tags of a field with none beneath them, in tree order.
+ * The ticked tags of a field, in tree order.
  */
 function pickTags(
   field: EventGroupField,
   ticked: ReadonlySet<string>,
 ): string[] {
-  const branches = new Set<string>();
   const tags: string[] = [];
 
-  // Loops rather than callbacks keep the call stacks shallow.
-  for (const node of field.nodes) {
-    branches.add(node.id);
-  }
-
+  // A loop rather than a callback keeps the call stacks shallow.
   for (const value of field.values) {
-    if (
-      ticked.has(value.id) &&
-      !branches.has(value.id) &&
-      !tags.includes(value.id)
-    ) {
+    if (ticked.has(value.id) && !tags.includes(value.id)) {
       tags.push(value.id);
     }
   }
@@ -306,37 +372,4 @@ function placeLevels(
   }
 
   return kept;
-}
-
-/**
- * The levels the ticked values ask for, by key.
- */
-function wantLevels(
-  value: readonly string[],
-  fields: readonly EventGroupField[],
-): Map<string, EventGroupLevel> {
-  const ticked = new Set(value);
-  const wanted = new Map<string, EventGroupLevel>();
-
-  for (const field of fields) {
-    // The tags ticked that no tag lies beneath are one level's groups, in place of the root's own.
-    const tags = pickTags(field, ticked);
-
-    if (tags.length > 0) {
-      wanted.set(`${field.id}||*`, { field: field.id, tags });
-    } else if (ticked.has(field.id)) {
-      wanted.set(`${field.id}|`, { field: field.id });
-    }
-
-    for (const node of field.nodes) {
-      if (ticked.has(node.id)) {
-        wanted.set(`${field.id}|${node.id}`, {
-          field: field.id,
-          parent: node.id,
-        });
-      }
-    }
-  }
-
-  return wanted;
 }

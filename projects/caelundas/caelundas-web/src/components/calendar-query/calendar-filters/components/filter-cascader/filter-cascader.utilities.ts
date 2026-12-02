@@ -1,8 +1,12 @@
 import { flattenFilterRules } from "@codebase/presentation";
 
-import { isOfferedRow } from "../../../calendar-group-strip/calendar-group-strip-items.utilities";
+import { SIGN_ROOT_NAME } from "../../../../calendar-events/event-query-menu/event-query-menu.constants";
 import { SHARED_SEPARATOR } from "../../../calendar-group-strip/calendar-group-strip.constants";
 import { createTagParent } from "../../../calendar-group-strip/calendar-group-strip.utilities";
+import {
+  isOfferedRow,
+  nestZodiacNodes,
+} from "../../../calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
 import {
   TAG_ALSO_UNDER,
   TAG_FOLDER,
@@ -37,8 +41,10 @@ export function createFilterItems(
 
   // Loops rather than mapping callbacks keep the call stacks shallow.
   for (const field of listPickFields(fields)) {
+    const nodes = nestOptions(field, field.options ?? []);
+
     (field.id.startsWith(TAG_FIELD_PREFIX) ? roots : others).push({
-      children: nestOptions(field, field.options ?? []),
+      children: field.label === SIGN_ROOT_NAME ? nestZodiacNodes(nodes) : nodes,
       ...(field.description === undefined
         ? {}
         : { description: field.description }),

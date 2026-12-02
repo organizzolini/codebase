@@ -39,7 +39,6 @@ describe(useCalendarDisplay, () => {
     expect(result.current.state).toStrictEqual({
       colors: true,
       compare: false,
-      hideEmpty: false,
       scale: "month",
       symbols: "glyphs",
     });
@@ -50,7 +49,6 @@ describe(useCalendarDisplay, () => {
     router.search = {
       colors: false,
       compare: true,
-      hideEmpty: true,
       scale: "week",
       symbols: "emojis",
     };
@@ -60,7 +58,6 @@ describe(useCalendarDisplay, () => {
     expect(result.current.state).toStrictEqual({
       colors: false,
       compare: true,
-      hideEmpty: true,
       scale: "week",
       symbols: "emojis",
     });
@@ -75,7 +72,6 @@ describe(useCalendarDisplay, () => {
       handlers: {
         handleColorsChange: expect.any(Function),
         handleCompareChange: expect.any(Function),
-        handleHideEmptyChange: expect.any(Function),
         handleScaleChange: expect.any(Function),
         handleSymbolsChange: expect.any(Function),
         handleViewChange: expect.any(Function),
@@ -84,7 +80,6 @@ describe(useCalendarDisplay, () => {
       state: {
         colors: true,
         compare: false,
-        hideEmpty: false,
         scale: "month",
         symbols: "glyphs",
       },
