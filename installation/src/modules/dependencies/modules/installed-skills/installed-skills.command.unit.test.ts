@@ -17,6 +17,7 @@ import {
   captureOutput,
   createTemporaryDirectory,
   expectProcessExitOne,
+  mockProcessExit,
   overrideEnvironment,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -219,6 +220,12 @@ describe(InstalledSkillsCommand, () => {
       await expectProcessExitOne(async () => command.run([]));
 
       expect(printed()).toContain("are not installed: alpha");
+    });
+
+    it("rejects a mode that is neither check nor write, exiting 1", async () => {
+      mockProcessExit();
+
+      await expect(command.run(["sync"])).rejects.toThrow("process.exit:1");
     });
   });
 
