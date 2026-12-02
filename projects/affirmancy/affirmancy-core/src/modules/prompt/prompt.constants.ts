@@ -1,0 +1,61 @@
+import { z } from "zod";
+
+import type { PromptGrammarAxis } from "./prompt.types";
+
+// ♟️ Constants
+
+/** A `{name}` slot in a prompt template; the JSON answer shapes do not match. */
+export const PLACEHOLDER = /\{(?<name>[A-Za-z]+)\}/gu;
+
+/** The order a grammar lists its axis values in, as the Python `specifiers` did. */
+export const GRAMMAR_SPECIFIER_ORDER: readonly PromptGrammarAxis[] = [
+  "form",
+  "mood",
+  "voice",
+  "tense",
+  "aspect",
+  "person",
+  "number",
+  "deixis",
+  "polarity",
+];
+
+/** The order the specifier rules are listed in; person and number follow. */
+export const GRAMMAR_RULE_ORDER: readonly PromptGrammarAxis[] = [
+  "form",
+  "mood",
+  "voice",
+  "polarity",
+  "aspect",
+  "tense",
+];
+
+/** The rule a first person singular subject adds, word for word. */
+export const FIRST_PERSON_SINGULAR_RULE =
+  "Subject is 'I' (first-person singular). " +
+  "IMPORTANT: In English, the first-person singular present tense uses the bare stem — " +
+  "'I accept', 'I trust', 'I allow', 'I guard', 'I choose', 'I connect', 'I possess' are all correctly " +
+  "conjugated finite verbs in present simple. Do NOT reject them for being 'base form' or 'unconjugated' — " +
+  "they ARE correctly conjugated.";
+
+/** The rule a first person plural subject adds. */
+export const FIRST_PERSON_PLURAL_RULE =
+  "Subject is 'we' (first person plural).";
+
+/** One generated affirmation, the unit that is stored and validated. */
+export const affirmationSchema = z.object({
+  text: z.string(),
+});
+
+/** What the model returns for one grammar: the affirmations, minus trailing periods. */
+export const generatedAffirmationsSchema = z.object({
+  affirmations: z
+    .array(z.string())
+    .transform((texts) => texts.map((text) => text.replace(/\.+$/u, ""))),
+});
+
+/** A validator's verdict: `valid`, and a `reason` when it is not. */
+export const validationResultSchema = z.object({
+  reason: z.string().nullish(),
+  valid: z.boolean(),
+});

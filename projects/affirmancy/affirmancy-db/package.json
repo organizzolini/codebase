@@ -20,6 +20,7 @@
     "vitest": "catalog:"
   },
   "main": "src/index.ts",
+  "name": "@codebase/affirmancy-db",
   "private": true,
   "type": "module",
   "typeCoverage": {
