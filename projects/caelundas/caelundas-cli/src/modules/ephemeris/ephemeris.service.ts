@@ -1,14 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  azimuthElevationBodies as allAzimuthElevationBodies,
-  bodies as allBodies,
-  distanceBodies as allDistanceBodies,
-  illuminationBodies as allIlluminationBodies,
-} from "../caelundas/caelundas.constants";
 import { typedFromEntries } from "../caelundas/caelundas.types";
 
-import { initializeSwissEphemeris } from "./ephemeris.constants";
+import {
+  allEphemerisNeeds,
+  initializeSwissEphemeris,
+} from "./ephemeris.constants";
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
@@ -25,6 +22,7 @@ import type {
   Coordinates,
   DistanceEphemeris,
   DistanceEphemerisBody,
+  EphemerisNeeds,
   HorizonPosition,
   IlluminationEphemeris,
   IlluminationEphemerisBody,
@@ -304,6 +302,8 @@ export class EphemerisService {
   public getEphemerides(args: {
     coordinates: Coordinates;
     end: Moment;
+    /** What to compute; every body and feature when left out. */
+    needs?: EphemerisNeeds;
     start: Moment;
     timezone: string;
   }): {
@@ -312,17 +312,9 @@ export class EphemerisService {
     distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
     illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
   } {
-    const { coordinates, end, start } = args;
+    const { coordinates, end, needs = allEphemerisNeeds, start } = args;
 
-    return this.computeAllEphemerides({
-      azimuthElevationBodies: allAzimuthElevationBodies,
-      coordinateBodies: allBodies,
-      coordinates,
-      distanceBodies: allDistanceBodies,
-      end,
-      illuminationBodies: allIlluminationBodies,
-      start,
-    });
+    return this.computeAllEphemerides({ ...needs, coordinates, end, start });
   }
 
   /**

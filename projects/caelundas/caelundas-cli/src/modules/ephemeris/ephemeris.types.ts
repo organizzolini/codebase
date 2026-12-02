@@ -50,6 +50,26 @@ export interface Ephemerides {
   illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
 }
 
+/**
+ * The bodies to compute each ephemeris feature for. A body with any feature is
+ * also given coordinates, which the other features are computed beside.
+ */
+export interface EphemerisNeeds {
+  azimuthElevationBodies: AzimuthElevationEphemerisBody[];
+  coordinateBodies: Body[];
+  distanceBodies: DistanceEphemerisBody[];
+  illuminationBodies: IlluminationEphemerisBody[];
+}
+
+/** The bodies one detector family reads each ephemeris feature for. */
+export interface FamilyEphemerisNeeds {
+  azimuthElevation?: readonly AzimuthElevationEphemerisBody[];
+  /** Coordinates beyond the bodies the other features name; `"all"` is every body. */
+  coordinate?: "all" | readonly Body[];
+  distance?: readonly DistanceEphemerisBody[];
+  illumination?: readonly IlluminationEphemerisBody[];
+}
+
 /** Body's topocentric sky position for one observer at one minute. */
 export interface HorizonPosition {
   /** Degrees from North, clockwise through East (0° North, 90° East, 180° South, 270° West). */

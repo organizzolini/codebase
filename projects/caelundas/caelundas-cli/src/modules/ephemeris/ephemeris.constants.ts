@@ -2,6 +2,13 @@
 import { constants, set_ephe_path } from "sweph";
 
 import {
+  azimuthElevationBodies,
+  bodies,
+  distanceBodies,
+  illuminationBodies,
+} from "../caelundas/caelundas.constants";
+
+import {
   DOWNLOAD_COMMAND,
   EPHEMERIS_FIRST_YEAR,
   EPHEMERIS_LAST_YEAR,
@@ -11,8 +18,17 @@ import { resolveEphemerisDirectory } from "./modules/ephemeris-download/ephemeri
 import type { Asteroid, Node, Planet } from "../caelundas/caelundas.types";
 import type {
   AzimuthElevationEphemerisBody,
+  EphemerisNeeds,
   SwissEphemerisSubject,
 } from "./ephemeris.types";
+
+/** Every body, and every feature's bodies: what a sweep of all families needs. */
+export const allEphemerisNeeds: EphemerisNeeds = {
+  azimuthElevationBodies,
+  coordinateBodies: bodies,
+  distanceBodies,
+  illuminationBodies,
+};
 
 /** Kilometers in one astronomical unit (IAU 2012). */
 export const KILOMETERS_PER_ASTRONOMICAL_UNIT = 149_597_870.7;
