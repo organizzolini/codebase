@@ -15,14 +15,10 @@ import type { SemanticGraphRun } from "@codebase/affirmancy-core";
 import type { Subject } from "@codebase/affirmancy-db";
 
 /**
- * Writes the semantic document of each chosen subject, one subject after
- * another, each under a new run of kind `semantic`.
- *
- * - **`semantics --category <slug>`** every subject of the category, in order.
- * - **`semantics --subject <slug>`** one subject; `<category>/<subject>` when the slug is shared.
- *
- * A subject that fails is stored on its run and logged; the rest still run,
- * and the command then fails once, so the exit code is non-zero.
+ * Writes the semantic document of each chosen subject, one at a time, each
+ * under a new `semantic` run. Choose with `--category <slug>` or `--subject
+ * <slug>` (`<category>/<subject>` when shared). A failed subject is stored and
+ * logged; the rest run, then the command fails once.
  */
 @Command({
   description:
@@ -50,9 +46,8 @@ export class SemanticsCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
-   * Writes the semantic document for one subject and logs its run and the
-   * tokens it used, or why it failed; `false` when it failed, the graph
-   * having stored that on its run.
+   * Writes the semantic document for one subject and logs the result; `false`
+   * when it failed.
    */
   private async writeFor(subject: Subject): Promise<boolean> {
     const description = describeSubject(subject);
@@ -107,9 +102,8 @@ export class SemanticsCommand extends CommandRunner {
   }
 
   /**
-   * Chooses the subjects, then checks the OpenRouter settings and SearxNG once
-   * before any run exists, then writes each subject's semantic document in
-   * turn, logging its run id and tokens used.
+   * Chooses subjects, checks the OpenRouter settings and SearxNG once, then
+   * writes each document in turn.
    */
   async run(
     _passedParameters: string[],

@@ -1,8 +1,8 @@
 // 🏷️ Types
 
 /**
- * What a command's subject flags asked for. A subject slug is unique only
- * within its category, so it may be qualified as `<category>/<subject>`.
+ * A command's subject flags; a subject slug may be qualified as
+ * `<category>/<subject>`.
  */
 export interface SubjectSelectors {
   /** Category slugs: every subject of each, in `order`. */

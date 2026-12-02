@@ -12,13 +12,13 @@ import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { Provider } from "@nestjs/common";
 import type { EntityManager } from "typeorm";
 
-/** What a test builds: the command, its logger mock and what the stubs recorded. */
+/** The command, its logger mock and what the stubs recorded. */
 type Built = BuiltTestingModule<SeedCommand> & {
   readonly dataSource: BuiltDataSource;
   readonly recording: Recording;
 };
 
-/** A data source whose transaction commits when its callback resolves and rolls back when it throws, with the provider that supplies it. */
+/** A data source whose transaction commits or rolls back, and its provider. */
 interface BuiltDataSource {
   readonly entityManager: EntityManager;
   readonly provider: Provider;

@@ -13,7 +13,7 @@ import type { INestApplicationContext, Type } from "@nestjs/common";
 
 const SCHEMA_NAME = "affirmancy";
 
-/** The tables the pipeline writes; the seed never does, so they stay empty. */
+/** The pipeline's tables, which the seed never writes. */
 const PIPELINE_TABLE_NAMES = new Set([
   "affirmation_validations",
   "affirmations",
@@ -33,18 +33,14 @@ interface SeedRun {
   readonly snapshot: Record<string, unknown[]>;
 }
 
-/**
- * The application module, imported once the environment is set: `ConfigModule.forRoot`
- * validates the environment when the module file loads, not when the application starts.
- */
+/** The application module, imported after the environment is set. */
 let MainModule: Type<unknown>;
 let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
 
 /**
- * Runs `seed` through the real application module and nest-commander runner,
- * as `main` does, then reads every table back. `beforeSeeding` receives the
- * running application, to break a service.
+ * Runs `seed` through the real application module and runner, then reads every
+ * table back; `beforeSeeding` can break a service.
  */
 async function runSeed(
   beforeSeeding: (application: INestApplicationContext) => void = () => {},

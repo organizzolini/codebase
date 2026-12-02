@@ -53,9 +53,8 @@ export class SeedCommand extends CommandRunner {
   // 🌎 Public Methods
 
   /**
-   * Runs each seeding service in `SEED_STEPS` order through one transaction,
-   * logging the rows each added; a service that throws is logged by name and
-   * its error rethrown, which rolls the transaction back.
+   * Runs each seeding service in order in one transaction; a throwing service
+   * is logged and rethrown, rolling back.
    */
   async run(): Promise<void> {
     await this.dataSource.transaction(async (entityManager) => {

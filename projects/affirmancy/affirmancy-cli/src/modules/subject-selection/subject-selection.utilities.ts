@@ -1,7 +1,6 @@
 /**
  * Collects a repeatable, comma-separated flag: `--category a,b --category c`
- * gives `["a", "b", "c"]`. It is the parser a commander option runs for each
- * use of the flag, `previous` being what the earlier uses collected.
+ * gives `[a, b, c]`.
  */
 export function collectValues(
   value: string,

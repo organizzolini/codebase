@@ -15,14 +15,10 @@ import type { GenerateCommandOptions } from "./generate.types";
 import type { Subject } from "@codebase/affirmancy-db";
 
 /**
- * Researches each chosen subject and writes validated affirmations for it,
- * one subject after another, each under a new `generation_run`.
- *
- * - **`generate --category <slug>`** every subject of the category, in order.
- * - **`generate --subject <slug>`** one subject; `<category>/<subject>` when the slug is shared.
- *
- * A subject that fails is stored on its run and logged; the rest still run,
- * and the command then fails once, so the exit code is non-zero.
+ * Researches each chosen subject and writes validated affirmations, one at a
+ * time, each under a new `generation_run`. Choose with `--category <slug>` or
+ * `--subject <slug>` (`<category>/<subject>` when shared). A failed subject is
+ * stored and logged; the rest run, then the command fails once.
  */
 @Command({
   description:
@@ -49,10 +45,7 @@ export class GenerateCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /**
-   * Generates for one subject and logs what it kept and cost, or why it
-   * failed; `false` when it failed, the graph having stored that on its run.
-   */
+  /** Generates for one subject and logs the result; `false` when it failed. */
   private async generateFor(
     subject: Subject,
     combinationIds: readonly string[] | undefined,
@@ -128,9 +121,8 @@ export class GenerateCommand extends CommandRunner {
   }
 
   /**
-   * Chooses the subjects, then checks the OpenRouter settings and SearxNG once
-   * before any run exists, then generates for each subject in turn, logging
-   * its run id, affirmations kept and tokens used.
+   * Chooses subjects, checks the OpenRouter settings and SearxNG once, then
+   * generates for each in turn.
    */
   async run(
     _passedParameters: string[],

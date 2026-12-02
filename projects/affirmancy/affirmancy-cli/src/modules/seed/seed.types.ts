@@ -3,7 +3,9 @@
 import type { Type } from "@nestjs/common";
 import type { EntityManager } from "typeorm";
 
-/** A seeding service of the database package: it loads its rows through the caller's transaction. */
+/**
+ * A database seeding service that loads rows through the caller's transaction.
+ */
 export interface SeedingService {
   /** Loads the module's rows through `entityManager`, adding and updating but never deleting. */
   seed(entityManager: EntityManager): Promise<void>;

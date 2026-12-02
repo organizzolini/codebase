@@ -106,9 +106,8 @@ export class SubjectSelectionService {
   // 🌎 Public Methods
 
   /**
-   * The subjects the flags name, without repeats. Fails, naming what is wrong,
-   * when nothing is named, a category or subject does not exist, a category has
-   * no subjects, or a subject slug is malformed or ambiguous.
+   * The subjects the flags name, without repeats; fails naming what is wrong or
+   * missing.
    */
   async select({
     categorySlugs,

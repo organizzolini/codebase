@@ -55,13 +55,13 @@ interface GenerateRun {
   readonly failures: readonly Error[];
 }
 
-/** Stands in for what `generate` calls outside the process: SearxNG and the model. */
+/** Stands in for SearxNG and the model. */
 interface Stubs {
   readonly inference: InferenceService;
   readonly research: ResearchService;
 }
 
-/** The application module, imported once the environment is set: the environment is validated when the file loads. */
+/** The application module, imported after the environment is set. */
 let MainModule: Type<unknown>;
 let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
@@ -82,9 +82,8 @@ async function rows<Row>(query: string): Promise<Row[]> {
 }
 
 /**
- * Runs `generate` through the real application module and nest-commander
- * runner, as `main` does. `prepare` replaces SearxNG and the model on the
- * running application with canned answers.
+ * Runs `generate` through the real application module and runner; `prepare`
+ * swaps SearxNG and the model for canned answers.
  */
 async function runGenerate(
   argumentsList: readonly string[],
