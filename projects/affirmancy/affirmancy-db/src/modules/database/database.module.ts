@@ -5,6 +5,7 @@ import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persisten
 import { AstrologyModule } from "../astrology/astrology.module";
 import { ElementModule } from "../element/element.module";
 import { GrammarModule } from "../grammar/grammar.module";
+import { KabbalahModule } from "../kabbalah/kabbalah.module";
 import { SubjectModule } from "../subject/subject.module";
 
 import { DATABASE_ENTITIES } from "./data-source.constants";
@@ -21,12 +22,14 @@ import { DatabaseService } from "./database.service";
     DatabaseService,
     ElementModule,
     GrammarModule,
+    KabbalahModule,
     SubjectModule,
   ],
   imports: [
     AstrologyModule,
     ElementModule,
     GrammarModule,
+    KabbalahModule,
     SubjectModule,
     PersistenceDatabaseModule.forRoot({
       entities: [...DATABASE_ENTITIES],

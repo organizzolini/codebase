@@ -131,9 +131,75 @@ keep emoji and symbols byte-exact.
   Pink, Indigo, Violet, the gemstones and the numbers have no emoji in the
   workbook, so they store none.
 
+## Kabbalah, chakras and runes
+
+`src/modules/kabbalah` holds the 1:1 tables of the Solfeggio, chakra,
+Sefirah, Hebrew letter and rune categories, and the lookups
+`hebrew_letter_classes` (Mother, Double, Simple) and `rune_aetts`.
+`KabbalahService.seed(entityManager)` goes through `SubjectService` like every
+other module, and the seed modules were generated from the specification's
+data (keep emoji, Hebrew letters and rune glyphs byte-exact). The module is
+named for its largest part; it also owns chakras, Solfeggio and runes.
+
+- Table names come from the naming strategy, which pluralizes every name:
+  `sefirahs` (not `sefirot`), `solfeggios`, `chakras`, `hebrew_letters`, `runes`.
+  The subject category of the Sefirot is still `sephiroth`, the slug
+  `subjects.py` gave it.
+- Subject names and slugs are the `subjects.py` ones ("Kether (Crown)",
+  "Root Chakra (Muladhara)", "Fehu (Wealth)", and the letters He, Tet, Kaf,
+  Tsadi, Qof, Tav); the workbook's spellings (Heh, Teth, Kaph, Tzaddi, Qoph, Tau)
+  were matched by order. The Hebrew letter glyph and the rune glyph are the
+  subject's `symbol`.
+- A Sefirah links to a Kabbalah world, a color and a chakra (all not null).
+  The Sefirah to chakra column is the owner's, with no authoritative source.
+  A chakra links to a color, an element (Space, Energy and Time are the
+  compound elements) and a Solfeggio tone.
+- Solfeggio is the tone: pitch, interval, ratio (numerator and denominator),
+  mode and function are typed columns of `solfeggios` (named `pitch`,
+  `interval_name`, `ratio_numerator`, `ratio_denominator`, `mode_name`,
+  `tonal_function`, with `interval_emoji`; `interval`, `mode` and `function`
+  are SQL keywords). There is no tone table.
+- A rune links to its aett. The aett lookup keeps the workbook's whole cell as
+  its name ("First: Creation (Frey and Freja)"), so no workbook text is lost.
+  The rune's Latin transliteration is `letter` ("J/Y" for Jera).
+- Design call, what a Hebrew letter governs: a letter has three nullable
+  foreign keys, `element_id`, `planet_id` and `sign_id`, and the database ties
+  them to its class. The class lookup carries `governs` (`element`, `planet` or
+  `sign`, checked) and a unique `(id, governs)`; the letter repeats `governs`
+  and its class link is the composite foreign key `(class_id, governs)`, so a
+  letter's `governs` can only be its class's. The check
+  `hebrew_letter_governed_link` then allows exactly the one link that `governs`
+  names (Mother to an element, Double to a planet, Simple to a sign) and no
+  other. This puts the rule in the schema without a trigger; a plain check
+  cannot read the class row, and "exactly one link set" alone would let a Mother
+  letter govern a planet. `KabbalahService` copies `governs` from the class row
+  it links. Changing a class's `governs` while letters use it is refused.
+- A letter is one path of the Tree: `first_sefirah_id` and `second_sefirah_id`
+  (not null, different, unique as a pair) and `path_number` (unique, checked 11
+  to 32, alphabet order). The 22 paths are the standard ones; `first` is the
+  higher of the two on the Tree.
+- Golden Dawn sources. The letter table is verified: all 22 letter, trump and
+  path-number rows match a
+  [Liber 777-based table](https://globalspiritualstudies.com/liber-777-correspondences/),
+  and all 22 letter-to-element, planet or sign attributions match a
+  [Golden Dawn attribution page](https://globalspiritualstudies.com/kabbalah-planetary-zodiac-correspondences/).
+  Strength is Leo and Justice is Libra, per the
+  [Major Arcana](https://en.wikipedia.org/wiki/Major_Arcana) page, and the
+  mother, double and simple groups match
+  [Sefer Yetzirah](https://en.wikipedia.org/wiki/Sefer_Yetzirah). Both table
+  pages are one secondary site that transcribes Liber 777 and the Golden Dawn;
+  no primary text was read. Crowley's Thoth deck swaps Heh and Tzaddi, and the
+  Sefer Yetzirah manuscripts order the doubles' planets differently; the Golden
+  Dawn versions are used (Heh is Aries, Tzaddi is Aquarius).
+- Seeding order: see "Seeding order" below; the Hebrew letters read planets and
+  signs, so `AstrologyService.seed` must run first.
+- `SubjectService.seedLookups` takes an optional `columns` object on each
+  `LookupSeed`, for a lookup that adds columns of its own (here `governs`); it is
+  compared and written like the symbolic fields.
+
 ## Seeding order
 
-Foreign keys point backwards, but the astrology tables (Task 7) gained links to
+Foreign keys point backwards, but the astrology tables gained links to
 elements and metals later, so the seed order is not the module order. The CLI
 seed command runs every module's `seed` in one transaction, in this order:
 
@@ -141,7 +207,10 @@ seed command runs every module's `seed` in one transaction, in this order:
 2. `ElementService.seed` (lookups, worlds, colors, metals, numbers, gemstones,
    elements and their compositions).
 3. `AstrologyService.seed` (planets with their metal, signs with their element).
-4. `GrammarService.seed` (independent; any position).
+4. `KabbalahService.seed` (Solfeggio, chakras, Sefirot, Hebrew letters, runes;
+   reads colors, elements and worlds from step 2 and planets and signs from
+   step 3).
+5. `GrammarService.seed` (independent; any position).
 
 `AstrologyService` reads elements and metals by name with
 `SubjectService.loadDetails` and never imports `ElementModule`, so there is no
@@ -149,3 +218,9 @@ module cycle; seeding it first fails naming the missing row
 (`element-seeding-order.service.integration.test.ts`). A later module whose
 table links to an earlier module's rows follows the same rule: seed the target
 first, read it with `loadDetails`, and add the module to this list.
+
+Inside `KabbalahService.seed` the order is explicit and has no cycle: Solfeggio
+tones, then chakras (which link to a tone), then Sefirot (which link to a
+chakra), then Hebrew letters (which link to two Sefirot), then runes
+(`kabbalah-seeding-order.service.integration.test.ts` covers seeding it before
+the elements and before astrology).

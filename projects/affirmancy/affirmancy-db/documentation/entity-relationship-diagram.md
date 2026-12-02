@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[subjects (23 tables)](#subjects-23-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
+[subjects (30 tables)](#subjects-30-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
 
-## subjects (23 tables)
+## subjects (30 tables)
 
 ```mermaid
 erDiagram
@@ -24,6 +24,10 @@ erDiagram
   astrology_signs }o--|| modalities : modality
   astrology_signs }o--|| polarities : polarity
   astrology_signs ||--|| subjects : subject
+  chakras }o--|| colors : color
+  chakras }o--|| elements : element
+  chakras }o--|| solfeggios : solfeggio
+  chakras ||--|| subjects : subject
   colors ||--|| subjects : subject
   elements }o--|| directions : direction
   elements }o--|| element_operators : operator
@@ -37,11 +41,25 @@ erDiagram
   element_compositions }o--|| elements : secondElement
   gemstones }o--|| colors : color
   gemstones ||--|| subjects : subject
+  hebrew_letters }o--|| elements : element
+  hebrew_letters }o--|| sefirahs : firstSefirah
+  hebrew_letters }o--|| hebrew_letter_classes : letterClass
+  hebrew_letters }o--|| astrology_planets : planet
+  hebrew_letters }o--|| sefirahs : secondSefirah
+  hebrew_letters }o--|| astrology_signs : sign
+  hebrew_letters ||--|| subjects : subject
   kabbalah_worlds ||--|| subjects : subject
   metals ||--|| subjects : subject
   modalities ||--|| subjects : subject
   numbers ||--|| subjects : subject
   polarities ||--|| subjects : subject
+  runes }o--|| rune_aetts : aett
+  runes ||--|| subjects : subject
+  sefirahs }o--|| chakras : chakra
+  sefirahs }o--|| colors : color
+  sefirahs ||--|| subjects : subject
+  sefirahs }o--|| kabbalah_worlds : world
+  solfeggios ||--|| subjects : subject
   subjects }o--|| subject_categories : category
   weekdays }o--|| astrology_planets : planet
   weekdays ||--|| subjects : subject
@@ -102,6 +120,15 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  chakras {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    int petals "not nullable"
+    string syllable "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   colors {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -155,6 +182,28 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  hebrew_letters {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string governs "not nullable"
+    int pathNumber "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  hebrew_letter_classes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string governs "not nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   kabbalah_worlds {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -191,6 +240,26 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  runes {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string letter "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  rune_aetts {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   seasons {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -200,6 +269,29 @@ erDiagram
     string meaning "nullable"
     string name "not nullable"
     string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  sefirahs {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string hebrewName "not nullable"
+    string latinName "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  solfeggios {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string intervalEmoji "not nullable"
+    string intervalName "not nullable"
+    string modeName "not nullable"
+    string pitch "not nullable"
+    int ratioDenominator "not nullable"
+    int ratioNumerator "not nullable"
+    string tonalFunction "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }

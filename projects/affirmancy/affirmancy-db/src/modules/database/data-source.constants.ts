@@ -6,6 +6,7 @@ import { Migration1796187042525 } from "../../../migrations/1796187042525-migrat
 import { Migration1796187965183 } from "../../../migrations/1796187965183-migration";
 import { Migration1796188608617 } from "../../../migrations/1796188608617-migration";
 import { Migration1796189319779 } from "../../../migrations/1796189319779-migration";
+import { Migration1796189949773 } from "../../../migrations/1796189949773-migration";
 import { AspectClass } from "../astrology/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/astrology-asteroid.entity";
@@ -47,6 +48,13 @@ import { GrammaticalTenseExample } from "../grammar/grammatical-tense-example.en
 import { GrammaticalTense } from "../grammar/grammatical-tense.entity";
 import { GrammaticalVoiceExample } from "../grammar/grammatical-voice-example.entity";
 import { GrammaticalVoice } from "../grammar/grammatical-voice.entity";
+import { Chakra } from "../kabbalah/chakra.entity";
+import { HebrewLetterClass } from "../kabbalah/hebrew-letter-class.entity";
+import { HebrewLetter } from "../kabbalah/hebrew-letter.entity";
+import { RuneAett } from "../kabbalah/rune-aett.entity";
+import { Rune } from "../kabbalah/rune.entity";
+import { Sefirah } from "../kabbalah/sefirah.entity";
+import { Solfeggio } from "../kabbalah/solfeggio.entity";
 import { SubjectCategory } from "../subject/subject-category.entity";
 import { Subject } from "../subject/subject.entity";
 
@@ -96,6 +104,13 @@ export const DATABASE_ENTITIES = [
   Polarity,
   AstrologySign,
   Weekday,
+  Solfeggio,
+  Chakra,
+  Sefirah,
+  HebrewLetterClass,
+  HebrewLetter,
+  RuneAett,
+  Rune,
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
@@ -104,6 +119,7 @@ export const AFFIRMANCY_DATABASE_MIGRATIONS = [
   Migration1796187965183,
   Migration1796188608617,
   Migration1796189319779,
+  Migration1796189949773,
 ] as const;
 
 export const databaseDataSource = createDataSource({

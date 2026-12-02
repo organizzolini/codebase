@@ -151,12 +151,13 @@ export class SubjectService {
    * Makes the lookup table `lookupEntity` hold `seeds`, matching on name and
    * writing only what differs. Idempotent; it never deletes. Returns the rows
    * by name, so a seed can link to them. Each entity class passed here is a
-   * `LookupBase` registered in `DATABASE_ENTITIES`.
+   * `LookupBase` registered in `DATABASE_ENTITIES`. A lookup that adds columns
+   * of its own states them in each seed's `columns`.
    */
   public async seedLookups<Lookup extends LookupBase>(
     entityManager: EntityManager,
     lookupEntity: new () => Lookup,
-    seeds: readonly LookupSeed[],
+    seeds: readonly LookupSeed<NoInfer<Lookup>>[],
   ): Promise<ReadonlyMap<string, Lookup>> {
     const repository = entityManager.getRepository<LookupBase>(lookupEntity);
     const rows = new Map<string, Lookup>();
@@ -168,7 +169,12 @@ export class SubjectService {
           ? existingRow
           : Object.assign(new lookupEntity(), { name: seed.name });
 
-      if (this.copySymbolicFields(row, seed)) {
+      const values = seed.columns ?? {};
+      const columnsChanged = differsFrom(row, values);
+      const symbolsChanged = this.copySymbolicFields(row, seed);
+
+      if (columnsChanged || symbolsChanged) {
+        Object.assign(row, values);
         await repository.save(row);
       }
 

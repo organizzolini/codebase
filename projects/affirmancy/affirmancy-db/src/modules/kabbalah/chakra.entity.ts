@@ -1,0 +1,39 @@
+import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+
+import { BIGINT_NUMBER_TRANSFORMER } from "../database/bigint-number-transformer.constants";
+import { SubjectDetail } from "../subject/subject-detail.entity";
+
+import type { Color } from "../element/color.entity";
+import type { Element } from "../element/element.entity";
+import type { Solfeggio } from "./solfeggio.entity";
+import type { Relation } from "typeorm";
+
+/** The chakra subjects, each with a color, an element and a Solfeggio tone. */
+@Check("chakra_petals_positive", '"petals" > 0')
+@Entity({ comment: "The typed row of a chakra subject", name: "chakras" })
+export class Chakra extends SubjectDetail {
+  @JoinColumn({ name: "color_id" })
+  @ManyToOne("Color", { nullable: false, onDelete: "RESTRICT" })
+  color!: Relation<Color>;
+
+  @JoinColumn({ name: "element_id" })
+  @ManyToOne("Element", { nullable: false, onDelete: "RESTRICT" })
+  element!: Relation<Element>;
+
+  @Column("bigint", {
+    comment: "The number of petals of the chakra's lotus",
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  petals!: number;
+
+  @JoinColumn({ name: "solfeggio_id" })
+  @ManyToOne("Solfeggio", { nullable: false, onDelete: "RESTRICT" })
+  solfeggio!: Relation<Solfeggio>;
+
+  @Column("varchar", {
+    comment: "The seed syllable (bija), null for the Crown, which has none",
+    length: 16,
+    nullable: true,
+  })
+  syllable!: null | string;
+}

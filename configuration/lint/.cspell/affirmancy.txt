@@ -1,3 +1,6 @@
+aett
+aettir
+aetts
 affinitynumerology
 affirmancy
 affirmation
@@ -22,6 +25,7 @@ ayurvedic
 benedictive
 berkano
 biddytarot
+bija
 binah
 birbher
 bonatti
@@ -36,6 +40,7 @@ chakras
 chesed
 chet
 chokmah
+Clementia
 clevelandclinic
 commissive
 completive
@@ -65,6 +70,9 @@ etteilla
 fehu
 ficino
 financials
+Fortitudo
+Freja
+Fundamentum
 gebo
 geburah
 gematria
@@ -80,6 +88,7 @@ inauthenticity
 inbreath
 Inconjunct
 ingwaz
+Intelligentia
 irrealis
 jera
 jewishvirtuallibrary
@@ -99,6 +108,7 @@ lenormand
 lenormandreader
 lenormands
 lingham
+Locrian
 loyaling
 lubavitch
 malkuth
@@ -107,8 +117,10 @@ mannaz
 marykgreer
 mindat
 mindbodygreen
+Mixolydian
 modality
 modalitys
+Mordgrud
 muladhara
 musictheory
 nakr
@@ -133,6 +145,7 @@ personalisation
 personalised
 precative
 promethian
+Pulchritudo
 querent
 quora
 raidho
@@ -148,8 +161,11 @@ runes
 runesecrets
 sagittarians
 sahasrara
+Sapientia
 sefaria
 Sefer
+sefirah
+sefirahs
 Sefirot
 selfgazer
 sephirah
@@ -189,6 +205,7 @@ tiphareth
 tiphereth
 tiwaz
 tsadi
+Tzaddi
 uncalculated
 unconjugated
 unharmonized
@@ -213,4 +230,11 @@ yesod
 yetzirah
 yogainternational
 yogajournal
+Zisa
 Zohar
+בינה
+גבורה
+חכמה
+יסוד
+מלכות
+תפארת

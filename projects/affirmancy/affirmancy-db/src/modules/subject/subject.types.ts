@@ -1,5 +1,6 @@
 // 🏷️ Types
 
+import type { LookupBase } from "./lookup-base.entity";
 import type { SubjectDetail } from "./subject-detail.entity";
 import type { Subject } from "./subject.entity";
 
@@ -12,9 +13,13 @@ export interface DetailSeed<Detail extends SubjectDetail> {
 
 /**
  * A lookup row, as seeded. It matches an existing row by `name`. Omitted
- * symbolic fields seed as null, so the seed always states the whole row.
+ * symbolic fields seed as null, so the seed always states the whole row. A
+ * lookup that adds columns of its own states them in `columns`.
  */
-export interface LookupSeed extends SymbolicSeed {
+export interface LookupSeed<
+  Lookup extends LookupBase = LookupBase,
+> extends SymbolicSeed {
+  readonly columns?: Partial<Omit<Lookup, keyof LookupBase>>;
   readonly name: string;
 }
 
