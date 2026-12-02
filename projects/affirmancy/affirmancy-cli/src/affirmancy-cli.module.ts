@@ -7,6 +7,7 @@ import { LoggerModule } from "@codebase/observability";
 import { environmentSchema } from "./affirmancy-cli.constants";
 import { GenerateModule } from "./modules/generate/generate.module";
 import { SeedModule } from "./modules/seed/seed.module";
+import { SemanticsModule } from "./modules/semantics/semantics.module";
 
 /**
  * Root NestJS application module. Each command owns a module that imports what
@@ -23,6 +24,7 @@ import { SeedModule } from "./modules/seed/seed.module";
     DiscoveryModule,
     LoggerModule,
     GenerateModule,
+    SemanticsModule,
     SeedModule,
   ],
 })

@@ -74,6 +74,29 @@ its `failure_message`) and logged; the remaining subjects still run, and then th
 command fails, naming each failed subject, so its exit code is non-zero. A combination that
 exhausts its attempts is not a failure: it is reported, and the run succeeds.
 
+## 🧭 Semantics
+
+```bash
+nx run infrastructure:searxng:up
+nx run affirmancy-cli:start:semantics --args="--category rune"
+nx run affirmancy-cli:start:semantics --args="--subject tarot-card/the-fool --subject rune/fehu"
+```
+
+`semantics` researches each chosen subject and writes its semantic document (the
+controlled-vocabulary prose used for embeddings), one subject after another. Each subject
+gets a new run of kind `semantic`; running it again never overwrites an earlier run.
+
+It takes the same subject flags as `generate` (`--category` and `--subject`, repeatable or
+comma separated, `<category>/<subject>` when a slug is shared), and at least one is required.
+It has no `--combination` flag, because a semantic document is not written per combination.
+
+It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` and SearxNG, checked before any run exists,
+as `generate` does. For each subject it logs the run id and the tokens used (total, input, output).
+
+A subject that fails is stored on its run (`generation_runs` with `kind = 'semantic'`,
+`status = 'failed'` and its `failure_message`) and logged; the remaining subjects still run, and
+then the command fails, naming each failed subject, so its exit code is non-zero.
+
 ## Test
 
 ```bash

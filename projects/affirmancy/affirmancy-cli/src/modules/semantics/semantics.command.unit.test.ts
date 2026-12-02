@@ -1,0 +1,224 @@
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { SemanticGraphService } from "@codebase/affirmancy-core";
+import { Subject, SubjectCategory } from "@codebase/affirmancy-db";
+import { expectLoggerContext } from "@codebase/observability/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { GenerationFailedError } from "../generate/generate.constants";
+import { PreflightService } from "../preflight/preflight.service";
+import { SubjectSelectionService } from "../subject-selection/subject-selection.service";
+
+import { SemanticsCommand } from "./semantics.command";
+
+import type { SemanticGraphRun } from "@codebase/affirmancy-core";
+import type { BuiltTestingModule } from "@codebase/testing/nestjs";
+import type { DeepMocked } from "@golevelup/ts-vitest";
+
+const moduleOptions = {
+  mocks: [PreflightService, SemanticGraphService, SubjectSelectionService],
+};
+
+/** A finished semantic run that used 4321 tokens. */
+function runOf(runId: string): SemanticGraphRun {
+  return {
+    document: "the semantic document",
+    runId,
+    tokenUsage: { inputTokens: 3000, outputTokens: 1321, totalTokens: 4321 },
+  };
+}
+
+/** A subject of the category, as the selection returns it. */
+function subjectOf(categoryName: string, name: string, slug: string): Subject {
+  return Object.assign(new Subject(), {
+    category: Object.assign(new SubjectCategory(), {
+      name: categoryName,
+      slug: categoryName.toLowerCase().replaceAll(" ", "-"),
+    }),
+    id: `id-${slug}`,
+    name,
+    slug,
+  });
+}
+
+describe(SemanticsCommand, () => {
+  let built: BuiltTestingModule<SemanticsCommand>;
+  let command: SemanticsCommand;
+  let semantics: DeepMocked<SemanticGraphService>;
+  let preflight: DeepMocked<PreflightService>;
+  let selection: DeepMocked<SubjectSelectionService>;
+  const mercury = subjectOf("Astrology Planet", "Mercury", "mercury");
+  const venus = subjectOf("Astrology Planet", "Venus", "venus");
+  const fehu = subjectOf("Rune", "Fehu", "fehu");
+
+  beforeAll(async () => {
+    built = await buildTestingModule(SemanticsCommand, moduleOptions);
+    command = built.instance;
+    semantics = built.mock(SemanticGraphService);
+    preflight = built.mock(PreflightService);
+    selection = built.mock(SubjectSelectionService);
+  });
+
+  beforeEach(() => {
+    vi.clearAllMocks();
+    semantics.run.mockReset();
+    preflight.requireInferenceSettings.mockReset();
+    preflight.requireSearxng.mockReset();
+    selection.select.mockReset();
+    preflight.requireSearxng.mockResolvedValue(undefined);
+    selection.select.mockResolvedValue([mercury, venus]);
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(
+      SemanticsCommand,
+      moduleOptions,
+    );
+
+    expect(instance).toBeInstanceOf(SemanticsCommand);
+  });
+
+  describe("options", () => {
+    it("collects --category values, repeated or comma separated", () => {
+      expect(
+        command.parseCategory("rune,chakra", ["tarot-card"]),
+      ).toStrictEqual(["tarot-card", "rune", "chakra"]);
+    });
+
+    it("collects --subject values, repeated or comma separated", () => {
+      expect(command.parseSubject("venus,metal/mercury")).toStrictEqual([
+        "venus",
+        "metal/mercury",
+      ]);
+    });
+  });
+
+  describe("run", () => {
+    it("selects, checks the model settings and SearxNG once, then writes each subject's semantic document in turn", async () => {
+      expect.hasAssertions();
+
+      semantics.run.mockResolvedValue(runOf("run"));
+
+      await command.run([], {
+        category: ["astrology-planet"],
+        subject: ["fehu"],
+      });
+
+      expect(selection.select).toHaveBeenCalledWith({
+        categorySlugs: ["astrology-planet"],
+        subjectSlugs: ["fehu"],
+      });
+      expect(selection.select).toHaveBeenCalledBefore(
+        preflight.requireInferenceSettings,
+      );
+      expect(preflight.requireInferenceSettings).toHaveBeenCalledBefore(
+        preflight.requireSearxng,
+      );
+      expect(preflight.requireSearxng).toHaveBeenCalledBefore(semantics.run);
+      expect(preflight.requireSearxng).toHaveBeenCalledExactlyOnceWith();
+      expect(semantics.run).toHaveBeenCalledTimes(2);
+      expect(semantics.run).toHaveBeenNthCalledWith(1, "id-mercury");
+      expect(semantics.run).toHaveBeenNthCalledWith(2, "id-venus");
+    });
+
+    it("reports each subject's run and the tokens it used", async () => {
+      expect.hasAssertions();
+
+      semantics.run.mockResolvedValueOnce(runOf("run-1"));
+      semantics.run.mockResolvedValueOnce(runOf("run-2"));
+
+      await command.run([], { subject: ["mercury", "venus"] });
+
+      expect(built.logger.info).toHaveBeenCalledWith(
+        "✅ Wrote semantic document for Astrology Planet / Mercury (astrology-planet/mercury): run run-1, 4321 tokens (3000 input, 1321 output)",
+        undefined,
+        {
+          runId: "run-1",
+          subject: "astrology-planet/mercury",
+          totalTokens: 4321,
+        },
+      );
+      expect(built.logger.info).toHaveBeenCalledWith(
+        expect.stringContaining("run run-2, 4321 tokens"),
+        undefined,
+        expect.objectContaining({ runId: "run-2" }),
+      );
+    });
+
+    it("finishes the remaining subjects after a failure, then fails once, naming each", async () => {
+      expect.hasAssertions();
+
+      selection.select.mockResolvedValue([mercury, fehu, venus]);
+      semantics.run
+        .mockRejectedValueOnce(new Error("model said no"))
+        .mockResolvedValueOnce(runOf("run-2"))
+        .mockRejectedValueOnce("plain failure");
+
+      await expect(
+        command.run([], { subject: ["mercury", "fehu", "venus"] }),
+      ).rejects.toThrow(
+        new GenerationFailedError(
+          ["astrology-planet/mercury", "astrology-planet/venus"],
+          3,
+        ),
+      );
+
+      expect(semantics.run).toHaveBeenCalledTimes(3);
+      expect(built.logger.error).toHaveBeenCalledWith(
+        "❌ Failed Astrology Planet / Mercury (astrology-planet/mercury): model said no",
+      );
+      expect(built.logger.error).toHaveBeenCalledWith(
+        "❌ Failed Astrology Planet / Venus (astrology-planet/venus): plain failure",
+      );
+    });
+
+    it("runs nothing when the selection is refused", async () => {
+      expect.hasAssertions();
+
+      selection.select.mockRejectedValue(new Error('Unknown subject "x"'));
+
+      await expect(command.run([], { subject: ["x"] })).rejects.toThrow(
+        'Unknown subject "x"',
+      );
+
+      expect(preflight.requireInferenceSettings).not.toHaveBeenCalled();
+      expect(preflight.requireSearxng).not.toHaveBeenCalled();
+      expect(semantics.run).not.toHaveBeenCalled();
+    });
+
+    it("runs nothing when the model settings are missing", async () => {
+      expect.hasAssertions();
+
+      preflight.requireInferenceSettings.mockImplementation(() => {
+        throw new Error("OPENROUTER_API_KEY is not set.");
+      });
+
+      await expect(command.run([], { subject: ["venus"] })).rejects.toThrow(
+        "OPENROUTER_API_KEY is not set.",
+      );
+
+      expect(preflight.requireSearxng).not.toHaveBeenCalled();
+      expect(semantics.run).not.toHaveBeenCalled();
+    });
+
+    it("runs nothing when SearxNG is down", async () => {
+      expect.hasAssertions();
+
+      preflight.requireSearxng.mockRejectedValue(
+        new Error("Start it with: nx run infrastructure:searxng:up"),
+      );
+
+      await expect(command.run([], { subject: ["venus"] })).rejects.toThrow(
+        "nx run infrastructure:searxng:up",
+      );
+
+      expect(semantics.run).not.toHaveBeenCalled();
+    });
+  });
+
+  it("sets logger context", async () => {
+    expect.hasAssertions();
+
+    await expectLoggerContext(SemanticsCommand, moduleOptions);
+  });
+});

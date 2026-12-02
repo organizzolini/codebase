@@ -10,7 +10,8 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   an empty database. See "Seed command".
 - `generate` (`src/modules/generate`): researches the chosen subjects and writes
   their affirmations, one new run each. See "Generate command".
-- `semantics` is added by a later commit; see "Adding a command".
+- `semantics` (`src/modules/semantics`): writes the semantic document of each chosen
+  subject, one new run each. See "Semantics command".
 
 ## Seed command
 
@@ -85,6 +86,21 @@ subjectSlugs })` turns flags into `Subject` rows (with `category` loaded): categ
   repeatable, comma-separated flag; each `@Option` method returns it.
 - `PreflightModule` / `PreflightService`: `requireInferenceSettings()` and
   `requireSearxng()`. Both commands that call a model use them.
+
+## Semantics command
+
+- `SemanticsCommand` mirrors `generate`: the same subject flags (no `--combination`), the same
+  order (select, then `PreflightService.requireInferenceSettings()` and `requireSearxng()`, then
+  one run per subject) and the same failure ruling (continue, then fail once). It calls
+  `SemanticGraphService.run(subjectId)`, which owns the run and stores the semantic document.
+- Design calls: it reuses `GenerationFailedError` and `describeSubject` from `generate` instead of
+  a sibling copy, because its message already fits a semantic run (the rows are both
+  `generation_runs`). The report line reads `Wrote semantic document for ...` so it satisfies the
+  logger's verb rule and says what was produced. The graph runs its own SearxNG check too; the
+  command's upfront check is kept so the failure comes before any subject is selected or run.
+- Tests: the unit test stubs the graph, preflight and selection; the integration test uses the
+  real application module over Postgres, with inference and research stubbed, and asserts a
+  `semantic` run, one `semantic` document, one `language_model_calls` row and the logged tokens.
 
 ## Environment
 
