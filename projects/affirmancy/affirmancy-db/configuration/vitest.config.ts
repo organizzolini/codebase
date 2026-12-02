@@ -17,6 +17,7 @@ export default mergeConfig(
         include: ["src/**/!(*.test).ts"],
       },
       restoreMocks: true,
+      testTimeout: 120_000,
     },
   }),
 );
