@@ -26,6 +26,7 @@ import { Polarity } from "./modules/polarity/polarity.entity";
 import { WEEKDAY_SEEDS } from "./modules/weekday/weekday.constants";
 import { Weekday } from "./modules/weekday/weekday.entity";
 
+import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -35,7 +36,7 @@ import type { EntityManager } from "typeorm";
  * read by name, never by importing the element module.
  */
 @Injectable()
-export class AstrologyService {
+export class AstrologyService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor(private readonly subjectService: SubjectService) {}

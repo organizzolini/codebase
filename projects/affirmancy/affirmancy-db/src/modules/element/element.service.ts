@@ -31,6 +31,7 @@ import { NUMBER_SEEDS } from "./modules/number-subject/number.constants";
 import { Season } from "./modules/season/season.entity";
 import { TimeOfDay } from "./modules/time-of-day/time-of-day.entity";
 
+import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -40,7 +41,7 @@ import type { EntityManager } from "typeorm";
  * link to the elements and metals seeded here.
  */
 @Injectable()
-export class ElementService {
+export class ElementService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor(private readonly subjectService: SubjectService) {}

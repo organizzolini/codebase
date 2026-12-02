@@ -12,6 +12,7 @@ import { Sin } from "./modules/sin/sin.entity";
 import { VIRTUE_SEEDS } from "./modules/virtue/virtue.constants";
 import { Virtue } from "./modules/virtue/virtue.entity";
 
+import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -20,7 +21,7 @@ import type { EntityManager } from "typeorm";
  * its sphere), so it has no ordering constraint beyond `SubjectService.seed`.
  */
 @Injectable()
-export class ChristianityService {
+export class ChristianityService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor(private readonly subjectService: SubjectService) {}

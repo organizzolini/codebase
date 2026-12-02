@@ -13,6 +13,7 @@ import { HandRegion } from "./modules/hand-region/hand-region.entity";
 import { PALM_LINE_SEEDS } from "./modules/palm-line/palm-line.constants";
 import { PalmLine } from "./modules/palm-line/palm-line.entity";
 
+import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -21,7 +22,7 @@ import type { EntityManager } from "typeorm";
  * with `SubjectService.loadDetails`, and never imports its module.
  */
 @Injectable()
-export class HandService {
+export class HandService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor(private readonly subjectService: SubjectService) {}

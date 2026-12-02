@@ -7,6 +7,7 @@ import { requireRow } from "../subject/subject.utilities";
 import { BODY_REGION_SEEDS } from "./body-region.constants";
 import { BodyRegion } from "./body-region.entity";
 
+import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -15,7 +16,7 @@ import type { EntityManager } from "typeorm";
  * `SubjectService.loadDetails`, and never imports its module.
  */
 @Injectable()
-export class BodyService {
+export class BodyService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor(private readonly subjectService: SubjectService) {}

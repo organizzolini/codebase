@@ -29,6 +29,7 @@ import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.e
 import { TAROT_CARD_SEEDS } from "./modules/tarot-card/tarot-card.constants";
 import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
 
+import type { SeedingService } from "../database/database.types";
 import type { CardLinks, CardLookups } from "./card.types";
 import type { EntityManager } from "typeorm";
 
@@ -40,7 +41,7 @@ import type { EntityManager } from "typeorm";
  * tables.
  */
 @Injectable()
-export class CardService {
+export class CardService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor(private readonly subjectService: SubjectService) {}

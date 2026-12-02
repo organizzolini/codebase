@@ -25,6 +25,7 @@ import { Sefirah } from "./modules/sefirah/sefirah.entity";
 import { SOLFEGGIO_SEEDS } from "./modules/solfeggio/solfeggio.constants";
 import { Solfeggio } from "./modules/solfeggio/solfeggio.entity";
 
+import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -34,7 +35,7 @@ import type { EntityManager } from "typeorm";
  * modules.
  */
 @Injectable()
-export class KabbalahService {
+export class KabbalahService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor(private readonly subjectService: SubjectService) {}

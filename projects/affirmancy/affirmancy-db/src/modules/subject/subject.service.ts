@@ -8,6 +8,7 @@ import {
 } from "./subject.constants";
 import { differsFrom } from "./subject.utilities";
 
+import type { SeedingService } from "../database/database.types";
 import type { LookupBase } from "./modules/lookup-base/lookup-base.entity";
 import type { SubjectDetail } from "./modules/subject-detail/subject-detail.entity";
 import type { SymbolicEntity } from "./modules/symbolic/symbolic.entity";
@@ -28,7 +29,7 @@ import type { EntityManager } from "typeorm";
  * `seedLookups` for a lookup table.
  */
 @Injectable()
-export class SubjectService {
+export class SubjectService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor() {}

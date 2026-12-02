@@ -35,6 +35,7 @@ export {
 export { DATABASE_ENVIRONMENT_SHAPE } from "./modules/database/database.constants";
 export { DatabaseModule } from "./modules/database/database.module";
 export { DatabaseService } from "./modules/database/database.service";
+export type { SeedingService } from "./modules/database/database.types";
 export { ElementModule } from "./modules/element/element.module";
 export { ElementService } from "./modules/element/element.service";
 export { Color } from "./modules/element/modules/color/color.entity";

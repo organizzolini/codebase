@@ -6,6 +6,7 @@ import { GrammaticalCombinationExample } from "./modules/grammatical-combination
 import { GRAMMATICAL_COMBINATION_SEEDS } from "./modules/grammatical-combination/grammatical-combination.constants";
 import { GrammaticalCombination } from "./modules/grammatical-combination/grammatical-combination.entity";
 
+import type { SeedingService } from "../database/database.types";
 import type {
   GrammaticalAxisChoice,
   GrammaticalAxisDefinition,
@@ -19,7 +20,7 @@ import type { EntityManager, Repository } from "typeorm";
 
 /** Seeds the nine axes and the grammar combinations that choose among them. */
 @Injectable()
-export class GrammarService {
+export class GrammarService implements SeedingService {
   // 🏗 Dependency Injection
 
   constructor() {}
