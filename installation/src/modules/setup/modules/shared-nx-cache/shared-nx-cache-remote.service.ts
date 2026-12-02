@@ -53,7 +53,9 @@ export class SharedNxCacheRemoteService {
 
     return target.client.fetch(
       target.url,
-      body === undefined ? { method, signal } : { body, method, signal },
+      body === undefined
+        ? { method, signal }
+        : { body: new Uint8Array(body), method, signal },
     );
   }
 
