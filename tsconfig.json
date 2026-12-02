@@ -32,6 +32,9 @@
       "path": "./projects/caelundas/caelundas-web/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/common/inference/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/common/interface/configuration/tsconfig.json"
     },
     {

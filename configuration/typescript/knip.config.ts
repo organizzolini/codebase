@@ -388,6 +388,13 @@ const config: KnipConfig = {
       project: "src/**/*.ts",
     },
 
+    // inference: Shared OpenRouter chat model. `@langchain/langgraph` is depended
+    // on ahead of the graphs that import it, so no import reaches it yet.
+    "projects/common/inference": {
+      ignoreDependencies: ["@langchain/langgraph"],
+      project: "src/**/*.ts",
+    },
+
     // logger: Shared pino-backed NestJS LoggerService and LoggerModule
     "projects/common/observability": {
       project: ["src/**/*.ts", "testing/testing-module/**/*.ts"],

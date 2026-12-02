@@ -79,6 +79,9 @@ catalog:
   "@graphql-codegen/typescript-msw": ^5.0.0
   "@graphql-codegen/typescript-operations": ^7.0.0
   "@graphql-typed-document-node/core": ^3.2.0
+  "@langchain/core": ^1.5.1
+  "@langchain/langgraph": ^1.7.5
+  "@langchain/openrouter": ^0.4.26
   "@nestjs/apollo": ^14.0.2
   "@nestjs/common": ^11.1.21 || ^12.0.1
   "@nestjs/config": ^12.0.0

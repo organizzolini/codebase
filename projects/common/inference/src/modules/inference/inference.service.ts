@@ -1,0 +1,153 @@
+import { AIMessage } from "@langchain/core/messages";
+import { ChatOpenRouter } from "@langchain/openrouter";
+import { Inject, Injectable } from "@nestjs/common";
+import { ConfigService } from "@nestjs/config";
+
+import { LoggerService } from "@codebase/observability";
+
+import {
+  INFERENCE_MAXIMUM_ATTEMPTS,
+  INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
+  INFERENCE_MINIMUM_DELAY_MILLISECONDS,
+  INFERENCE_TIER_TEMPERATURES,
+  usageMetadataSchema,
+} from "./inference.constants";
+
+import type {
+  InferenceConfiguration,
+  InferenceResult,
+  InferenceTier,
+  TokenUsage,
+} from "./inference.types";
+import type { BaseLanguageModelInput } from "@langchain/core/language_models/base";
+import type { BaseMessage } from "@langchain/core/messages";
+import type { Runnable } from "@langchain/core/runnables";
+import type { z } from "zod";
+
+/**
+ * Calls one configured OpenRouter model at any of four temperature tiers,
+ * retrying failures with exponential backoff and reporting token usage.
+ */
+@Injectable()
+export class InferenceService {
+  // 🏗 Dependency Injection
+
+  constructor(
+    @Inject(ConfigService)
+    private readonly configuration: InferenceConfiguration,
+    private readonly logger: LoggerService,
+  ) {
+    this.logger.setContext(InferenceService.name);
+  }
+
+  // 🔐 Private Fields
+
+  private readonly models = new Map<InferenceTier, ChatOpenRouter>();
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** Builds each tier's model once, on first use. */
+  private model(tier: InferenceTier): ChatOpenRouter {
+    const existing = this.models.get(tier);
+
+    if (existing) {
+      return existing;
+    }
+
+    const created = new ChatOpenRouter({
+      apiKey: this.configuration.getOrThrow("OPENROUTER_API_KEY"),
+      model: this.configuration.getOrThrow("OPENROUTER_MODEL"),
+      temperature: INFERENCE_TIER_TEMPERATURES[tier],
+    });
+    this.models.set(tier, created);
+
+    return created;
+  }
+
+  /** Reads the call's token counts, or zeros when the provider sent none. */
+  private usageOf(message: BaseMessage): TokenUsage {
+    // LangChain's default message typing hides `usage_metadata`, so read it
+    // through a schema rather than the declared type.
+    const usage = usageMetadataSchema.safeParse(
+      AIMessage.isInstance(message) ? message.usage_metadata : undefined,
+    );
+
+    return usage.success
+      ? {
+          inputTokens: usage.data.input_tokens,
+          outputTokens: usage.data.output_tokens,
+          totalTokens: usage.data.total_tokens,
+        }
+      : { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
+  }
+
+  /** Mirrors tenacity's `wait_exponential(multiplier=1, min=1, max=10)`. */
+  private async withRetries<Result>(
+    attempt: () => Promise<Result>,
+  ): Promise<Result> {
+    for (let attemptNumber = 1; ; attemptNumber += 1) {
+      try {
+        return await attempt();
+      } catch (error) {
+        if (attemptNumber >= INFERENCE_MAXIMUM_ATTEMPTS) {
+          throw error instanceof Error ? error : new Error(String(error));
+        }
+
+        const delay = Math.min(
+          INFERENCE_MAXIMUM_DELAY_MILLISECONDS,
+          INFERENCE_MINIMUM_DELAY_MILLISECONDS * 2 ** (attemptNumber - 1),
+        );
+        this.logger.warn("⚠️ Retrying a failed inference call", undefined, {
+          attempt: attemptNumber,
+          delay,
+          reason: error instanceof Error ? error.message : String(error),
+        });
+        await new Promise((resolve) => {
+          setTimeout(resolve, delay);
+        });
+      }
+    }
+  }
+
+  // 🌎 Public Methods
+
+  /** Generates text at the tier's temperature. */
+  async generate(
+    tier: InferenceTier,
+    input: BaseLanguageModelInput,
+  ): Promise<InferenceResult<string>> {
+    return this.withRetries(async () => {
+      const message = await this.model(tier).invoke(input);
+
+      return { output: message.text, usage: this.usageOf(message) };
+    });
+  }
+
+  /** Generates output that must satisfy the Zod schema; a miss is retried. */
+  async generateStructured<Output extends Record<string, unknown>>(
+    tier: InferenceTier,
+    schema: z.ZodType<Output>,
+    input: BaseLanguageModelInput,
+  ): Promise<InferenceResult<Output>> {
+    // LangChain types `parsed` as always present, but its parser reports a
+    // miss as `null`, so the runnable is typed for what it really returns.
+    const runnable: Runnable<
+      BaseLanguageModelInput,
+      { parsed: null | Output; raw: BaseMessage }
+    > = this.model(tier).withStructuredOutput<Output>(schema, {
+      includeRaw: true,
+    });
+
+    return this.withRetries(async () => {
+      const { parsed, raw } = await runnable.invoke(input);
+
+      if (parsed === null) {
+        throw new Error("The model response did not match the schema");
+      }
+
+      return { output: parsed, usage: this.usageOf(raw) };
+    });
+  }
+}
