@@ -123,7 +123,7 @@ const config: KnipConfig = {
   vitest: { config: ["configuration/vitest.config.ts"] },
 
   // identity is the GitHub profile README with no buildable code — skip analysis
-  ignoreWorkspaces: ["projects/identity", "projects/affirmancy"],
+  ignoreWorkspaces: ["projects/identity"],
 
   workspaces: {
     // Root workspace: scripts, base configs, and Nx configuration files

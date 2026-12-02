@@ -318,7 +318,6 @@
     ".claude/skills/**",
     ".github/copilot-instructions.md",
     ".github/skills/**",
-    "projects/affirmancy/**",
     "projects/identity/**",
     "**/CHANGELOG.md",
     "CLAUDE.md",

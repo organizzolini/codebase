@@ -31,7 +31,3 @@ paths = ["\\.gitleaksignore$", "gitleaks\\.toml$"]
 [[allowlists]]
 description = "Ignore VS Code workspace files (keybindings, settings, extensions — not secrets)"
 paths = ["\\.vscode/.*"]
-
-[[allowlists]]
-description = "Ignore affirmancy LLM output (generated content, high entropy strings expected)"
-paths = ["projects/affirmancy/output/.*"]

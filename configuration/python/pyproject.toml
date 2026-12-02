@@ -2,10 +2,11 @@
 #
 # No `[project]` table, on purpose: a virtual root makes `uv sync` install every member
 # into the shared `.venv`. Members are listed explicitly, since a glob would match
-# TypeScript projects, which have no `pyproject.toml`. Add new Python projects here.
+# TypeScript projects, which have no `pyproject.toml`. No project is a member today (the
+# affirmancy application, the last one, moved to TypeScript); add a new Python project here.
 
 [tool.uv.workspace]
-members = ["../../projects/affirmancy"]
+members = []
 
 # Tools the workspace-root Nx targets invoke, over files outside any project.
 [dependency-groups]
