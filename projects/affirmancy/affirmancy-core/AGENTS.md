@@ -3,12 +3,11 @@
 <!-- cspell:ignore defuddle fbclid gclid hostless sparknotes srsltid thesquaremagazine אAleph -->
 
 The pipeline pieces of `affirmancy` that are not storage and not a command: the
-prompts, the Zod shapes the model's answers are checked against, and the
-research environment. It is a library (`@codebase/affirmancy-core`, private):
+prompts, the Zod shapes the model's answers are checked against, the research
+environment and the LangGraph.js graphs. It is a library (`@codebase/affirmancy-core`, private):
 no command, no server. `affirmancy-cli` and a later API and web UI build on it.
 It depends on `@codebase/inference` (the model) and `@codebase/affirmancy-db`
-(the entities the inputs are shaped like). The LangGraph graphs are added here by a
-later commit.
+(the entities the inputs are shaped like and the run tables the graphs write).
 
 ## Modules
 
@@ -35,6 +34,54 @@ later commit.
   the compose stack's published port) and `affirmancyEnvironmentSchema`, which
   merges it with the database and OpenRouter variables so a CLI validates one
   schema.
+- `research-graph`: `ResearchGraphService` holds what every graph that begins
+  with research shares: the `RESEARCH_STATE` annotation, the `search_sources`
+  node (`searchSources`) and `recordCall`, which stores one model call.
+- `reference-document`: `ReferenceDocumentService.run(subjectId)` runs the graph
+  `search_sources` then `generate_document` and stores the run.
+
+## Graphs
+
+A graph is a LangGraph.js `StateGraph` over an `Annotation.Root` state. A node
+is a method of an injectable service, a plain async function over the state
+that calls `InferenceService` and `PromptService`; a graph registers it with
+`addNode(NAME, async (state) => service.node(state))`. Nodes store what they
+make as they make it (`GenerationService`, one commit per write), so a run that
+fails keeps its earlier sources, documents and calls.
+
+- A run is created before the graph starts and finished after it. `run` calls
+  `requireSearxng` and loads the subject first, so a missing SearxNG or an
+  unknown subject fails with no run stored. Once the run exists, an error marks
+  it `failed` with the error's message and is rethrown; a re-run is a new run.
+- Every model call goes through `ResearchGraphService.recordCall({ runId, stage,
+  tier, usage })`, which stores the configured `OPENROUTER_MODEL`, the tier's
+  temperature and the token counts.
+- A model-calling node asks `InferenceService` for a tier and passes the usage
+  straight to `recordCall`; it never builds a client or counts tokens itself.
+
+### Reusing the research node
+
+`RESEARCH_STATE` (`runId`, `subject`, `query`, `sources`) and
+`ResearchGraphService.searchSources` are the reusable unit. The affirmation graph
+(#2643) and the semantic graph (#2644) start the same way:
+
+```ts
+const STATE = Annotation.Root({ ...RESEARCH_STATE.spec, document: Annotation<string>() });
+
+new StateGraph(STATE)
+  .addNode(SEARCH_SOURCES_NODE, async (state) => researchGraph.searchSources(state))
+  // ...their own nodes, each calling researchGraph.recordCall for a model call
+  .addEdge(START, SEARCH_SOURCES_NODE)
+```
+
+A graph spreads `RESEARCH_STATE.spec` into its own state and adds the fields it
+produces. Its module imports `ResearchGraphModule`. `search_sources` stores the
+sources (positions are the SearxNG result positions) and returns the query and
+the rendered sources; it does not know which document follows, so the semantic
+graph reuses it unchanged and swaps `generate_document` for the semantic prompt.
+`ReferenceDocumentService` completes its run as `succeeded` because the
+reference document is all this graph makes; the affirmation graph extends the
+same pipeline under one run and completes it at its own end.
 
 ## Source extraction
 

@@ -2,7 +2,6 @@
   "dependencies": {
     "@codebase/observability": "workspace:*",
     "@langchain/core": "catalog:",
-    "@langchain/langgraph": "catalog:",
     "@langchain/openrouter": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",

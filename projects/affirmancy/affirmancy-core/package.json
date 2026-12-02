@@ -3,6 +3,7 @@
     "@codebase/affirmancy-db": "workspace:*",
     "@codebase/inference": "workspace:*",
     "@codebase/observability": "workspace:*",
+    "@langchain/langgraph": "catalog:",
     "@mozilla/readability": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
@@ -10,9 +11,11 @@
     "pluralize": "catalog:",
     "reflect-metadata": "catalog:",
     "tslib": "catalog:",
+    "typeorm": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@codebase/persistence": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/testing": "catalog:",

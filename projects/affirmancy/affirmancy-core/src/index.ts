@@ -24,6 +24,28 @@ export type {
 } from "./modules/prompt/prompt.types";
 export { describeGrammar } from "./modules/prompt/prompt.utilities";
 export {
+  GENERATE_DOCUMENT_NODE,
+  REFERENCE_DOCUMENT_STATE,
+} from "./modules/reference-document/reference-document.constants";
+export { ReferenceDocumentModule } from "./modules/reference-document/reference-document.module";
+export { ReferenceDocumentService } from "./modules/reference-document/reference-document.service";
+export type {
+  ReferenceDocumentRun,
+  ReferenceDocumentState,
+  ReferenceDocumentUpdate,
+} from "./modules/reference-document/reference-document.types";
+export {
+  RESEARCH_STATE,
+  SEARCH_SOURCES_NODE,
+} from "./modules/research-graph/research-graph.constants";
+export { ResearchGraphModule } from "./modules/research-graph/research-graph.module";
+export { ResearchGraphService } from "./modules/research-graph/research-graph.service";
+export type {
+  RecordCallInput,
+  ResearchState,
+  ResearchUpdate,
+} from "./modules/research-graph/research-graph.types";
+export {
   affirmancyEnvironmentSchema,
   SEARXNG_DEFAULT_HOST,
   searxngEnvironmentSchema,

@@ -14,7 +14,6 @@ export default [
           ignoredDependencies: [
             "@codebase/testing",
             "@golevelup/ts-vitest",
-            "@langchain/langgraph",
             "reflect-metadata",
             "vitest",
           ],
