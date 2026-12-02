@@ -23,7 +23,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **bc**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
-- **btree**:
+- **btree**: The default Postgres index structure, named in the migration that restores the old subject order index on rollback.
 - **chemical**: The alchemical element (Sulfur, Salt, Mercury) paired with a modality, held in `chemical` of `Modality` in `modality.entity.ts`; unrelated to modern chemistry.
 - **chesed**: The fourth Sefirah in `sefirah.constants.ts`, Mercy, in the world Briah with the color Blue and the Throat chakra.
 - **chiron**: The first asteroid in `astrology-asteroid.constants.ts`; the ruler of the Mice and Lily Lenormand cards, held in `asteroid` of `LenormandCard`.
@@ -40,7 +40,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ddda**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **decan**: A third of a zodiac sign (ten degrees) ruled by a planet, held in `Decan` in `decan.entity.ts`; each pip card, two to ten, is one decan, and its sign and planet are the decan's.
 - **deck**: A deck of cards, Lenormand or Tarot, held in `CardDeck` in `card-deck.entity.ts`; each card links to its deck.
-- **deferrable**:
+- **deferrable**: A Postgres constraint attribute that lets the check wait until commit, held on the `subject_category_order` constraint of `Subject` so a seed can swap orders inside one transaction.
 - **degree**: A unit of angle, one 360th of a circle, in which an aspect's `angle` is stated.
 - **denominator**: The bottom of the fraction of a circle an aspect spans, held in `fractionDenominator` of `AstrologyAspect`; checked to be above zero.
 - **detriment**: The sign position where a planet is weakest because it opposes its domicile, held as the `detrimentPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. Everyday "detriment" means harm; here it is one of the four dignity cells of a sign.
@@ -67,7 +67,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **he**: The fifth Hebrew letter as `subjects.py` spells it (the workbook says Heh), a Simple letter on path 15 that governs the sign Aries by the Golden Dawn assignment.
 - **hebrew**: Two things share this word. The Hebrew letter is one of the 22 letters, each a path of the Tree of Life, held in `HebrewLetter` in `hebrew-letter.entity.ts`. The Hebrew name of a Sefirah (such as כתר) is held in `hebrewName` of `Sefirah` in `sefirah.entity.ts`.
 - **hod**: The eighth Sefirah, Hod (Splendor), in `sefirah.constants.ts`; the Sefirah of every Eight in the tarot and of four Lenormand cards (Tower, Fox, Book and Letter).
-- **initially**:
+- **initially**: Part of the `DEFERRABLE INITIALLY DEFERRED` constraint attribute: the check starts out waiting until commit instead of running per row.
 - **kether**: The first Sefirah in `sefirah.constants.ts`, Crown, in the world Atziluth with the color White and the Crown chakra; the first end of the paths of Aleph, Beth and Gimel.
 - **lady**: A Lenormand card that duplicates the Woman with the opposite polarity; both carry the Ace of Spades.
 - **letter**: Two things share this word. The Hebrew letter is a subject whose typed row is `HebrewLetter` in `hebrew-letter.entity.ts`. The `letter` column of `Rune` in `rune.entity.ts` is the rune's Latin transliteration (such as Th, or J/Y for Jera).
@@ -115,7 +115,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **strengthen**: The element operator whose sign is `*`, held as a row of `ElementOperator` in `element-operator.entity.ts`; Fire has it as its operator and Energy is Fire * Fire.
 - **suit**: A tarot suit or the Major Arcana, held in `CardSuit` in `card-suit.entity.ts` with its Latin name and element; a playing-card suit is separate, in `PlayingCardSuit`, and maps to one.
 - **sun**: The first planet in `astrology-planet.constants.ts`; it rules the second decan of Aries and is the planet of the Ace of Wands and of the Lenormand Sun card.
-- **surplus**:
+- **surplus**: An example row past the last seeded text of a grammatical value; `seedExamples` in `grammar.service.ts` leaves it in place because a seed never deletes.
 - **svadhisthana**: The Sanskrit name of the Sacral chakra, in the subject name "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`.
 - **sword**: The Swords suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Gladii, Air); a playing-card Diamond maps to it.
 - **syllable**: The seed syllable (bija) of a chakra, held in `syllable` of `Chakra` in `chakra.entity.ts` (Lam for the Root); null for the Crown, which has none.
@@ -123,7 +123,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **throat**: The fifth chakra, "Throat Chakra (Vishuddha)" in `chakra.constants.ts`; the chakra of the Swords pips.
 - **tonal**: Prefix of `tonalFunction` in `Solfeggio` in `solfeggio.entity.ts`: the tone's function in the scale (Tonic, Dominant and so on); `function` is a SQL keyword.
 - **trine**: The aspect of 120 degrees, one third of a circle, in `astrology-aspect.constants.ts`.
-- **unregistered**:
+- **unregistered**: Names a typed table that `SUBJECT_DETAIL_CATEGORY_SLUGS` has no category for, which `seedDetail` refuses.
 - **updatable**: Name of the `PostgresqlUpdatableEntity` base class from @codebase/persistence, which gives a row its id, created and updated columns but no soft delete; the grammar tables extend it.
 - **vesta**: The sixth asteroid in `astrology-asteroid.constants.ts`, whose emoji joins a bird and fire with a zero-width joiner.
 - **virtue**: One of the seven virtues, held in `Virtue` in `virtue.entity.ts` with its Latin name; each is opposed to one sin, and the sin links to it. Also the fifth angelic choir, Virtues (Virtutes).
