@@ -3,9 +3,8 @@ import type { Command } from "../../../../../process-runner/process-runner.types
 // ♟️ Constants
 
 /**
- * The pyproject whose `requires-python` states the repository's Python version.
- * The affirmancy application that held it is gone, so this is the notebook
- * template, the only surviving declaration; the projects it generates follow it.
+ * The notebook template pyproject whose `requires-python` states the Python
+ * version.
  */
 export const REQUIRES_PYTHON_PYPROJECT =
   "configuration/ic-suite/conformetry-templates/jupyter-notebook-application/{{nameKebabCase}}/pyproject.toml";
