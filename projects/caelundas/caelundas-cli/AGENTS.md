@@ -149,6 +149,7 @@ module's glob finds. Keep `--platform linux/amd64`.
 
 - Temporal margins: Fetch beyond date boundaries to catch edge events
 - Lazy evaluation: Minute-resolution only for detected event windows
+- Detector families: `PerfectiveService.detect` and `ProgressiveService.detect` both take `options.families`, and a sweep of some families computes only the bodies and features `familyEphemerisNeeds` (`perfective.constants.ts`) names for them, so a new detector adds its inputs to that table. A test harness passes its families to both passes, or the second one does everything.
 - Per-minute loops: key an ephemeris with `toEphemerisTimestamp` (`ephemeris.utilities.ts`), never a moment's `toISOString()`, which clones and validates the moment on every call; a sweep makes millions of them, and `EphemerisService` remembers the keys of a few hundred minutes
 
 **Project-Specific Gotchas**:
