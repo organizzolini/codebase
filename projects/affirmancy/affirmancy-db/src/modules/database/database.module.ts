@@ -18,7 +18,8 @@ import { DATABASE_PROJECT } from "./database.constants";
 import { DatabaseService } from "./database.service";
 
 /**
- * TODO: Document the database module.
+ * Assembles the affirmancy database: the connection, every entity, and the
+ * modules that seed each domain's tables.
  */
 @Module({
   controllers: [],
