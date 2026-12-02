@@ -8,6 +8,7 @@ import {
 import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { SubjectSelectionError } from "./subject-selection.constants";
 import { SubjectSelectionService } from "./subject-selection.service";
 
 import type { Subject } from "@codebase/affirmancy-db";
@@ -145,6 +146,37 @@ describe(SubjectSelectionService, () => {
         service.select({ categorySlugs: [], subjectSlugs: ["rune/venus"] }),
       ).rejects.toThrow('Unknown subject "rune/venus"');
     });
+
+    it("refuses a category with no subjects instead of doing nothing", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        service.select({ categorySlugs: ["chakra"], subjectSlugs: [] }),
+      ).rejects.toThrow('The subject category "chakra" has no subjects');
+      await expect(
+        service.select({
+          categorySlugs: ["rune", "chakra"],
+          subjectSlugs: [],
+        }),
+      ).rejects.toThrow(SubjectSelectionError);
+    });
+
+    it.each([
+      "astrology-planet/venus/extra",
+      "a/b/c",
+      "astrology-planet/",
+      "/venus",
+      "//",
+    ])(
+      "refuses the malformed subject selector %j, naming it",
+      async (selector) => {
+        expect.hasAssertions();
+
+        await expect(
+          service.select({ categorySlugs: [], subjectSlugs: [selector] }),
+        ).rejects.toThrow(`Malformed subject "${selector}"`);
+      },
+    );
 
     it("refuses a request that names no category and no subject", async () => {
       expect.hasAssertions();

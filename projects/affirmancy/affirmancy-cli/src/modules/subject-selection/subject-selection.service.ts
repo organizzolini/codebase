@@ -50,18 +50,33 @@ export class SubjectSelectionService {
       );
     }
 
-    return this.dataSource.getRepository(Subject).find({
+    const subjects = await this.dataSource.getRepository(Subject).find({
       order: { order: "ASC" },
       relations: { category: true },
       where: { category: { id: category.id } },
     });
+
+    if (subjects.length === 0) {
+      throw new SubjectSelectionError(
+        `The subject category "${categorySlug}" has no subjects`,
+      );
+    }
+
+    return subjects;
   }
 
   /** The one subject a slug names; fails when it names none, or several in different categories. */
   private async subjectWithSlug(subjectSlug: string): Promise<Subject> {
-    const [categorySlug, slug] = subjectSlug.includes(SUBJECT_QUALIFIER)
-      ? subjectSlug.split(SUBJECT_QUALIFIER, 2)
-      : [undefined, subjectSlug];
+    const parts = subjectSlug.split(SUBJECT_QUALIFIER);
+
+    if (parts.length > 2 || parts.includes("")) {
+      throw new SubjectSelectionError(
+        `Malformed subject "${subjectSlug}": write <subject> or <category>/<subject>, with one slash at most`,
+      );
+    }
+
+    const [categorySlug, slug] =
+      parts.length === 2 ? parts : [undefined, subjectSlug];
     const matches = await this.dataSource.getRepository(Subject).find({
       relations: { category: true },
       where:
@@ -92,8 +107,8 @@ export class SubjectSelectionService {
 
   /**
    * The subjects the flags name, without repeats. Fails, naming what is wrong,
-   * when nothing is named, a category or subject does not exist, or a subject
-   * slug is ambiguous.
+   * when nothing is named, a category or subject does not exist, a category has
+   * no subjects, or a subject slug is malformed or ambiguous.
    */
   async select({
     categorySlugs,

@@ -163,7 +163,13 @@ function succeedingStubs({ inference, research }: Stubs): void {
     });
   vi.spyOn(inference, "generateStructured")
     .mockResolvedValueOnce({
-      output: { affirmations: ["I welcome what I have"] },
+      output: {
+        affirmations: [
+          "I welcome what I have",
+          "I am grateful for today",
+          "I trust the path",
+        ],
+      },
       usage: GENERATION_USAGE,
     })
     .mockResolvedValue({ output: { valid: true }, usage: VALIDATION_USAGE });
@@ -317,7 +323,11 @@ describe("affirmancy-cli generate", () => {
       rows(
         `SELECT text FROM affirmancy.affirmations WHERE run_id = '${runId}'`,
       ),
-    ).resolves.toStrictEqual([{ text: "I welcome what I have" }]);
+    ).resolves.toStrictEqual([
+      { text: "I welcome what I have" },
+      { text: "I am grateful for today" },
+      { text: "I trust the path" },
+    ]);
     await expect(
       rows(
         `SELECT sum(input_tokens)::int AS "inputTokens", sum(output_tokens)::int AS "outputTokens", sum(total_tokens)::int AS "totalTokens"
@@ -325,9 +335,9 @@ describe("affirmancy-cli generate", () => {
       ),
     ).resolves.toStrictEqual([
       {
-        inputTokens: 3 * 1200 + 800 + 2 * 200,
-        outputTokens: 3 * 340 + 120 + 2 * 20,
-        totalTokens: 3 * 1540 + 920 + 2 * 220,
+        inputTokens: 3 * 1200 + 800 + 6 * 200,
+        outputTokens: 3 * 340 + 120 + 6 * 20,
+        totalTokens: 3 * 1540 + 920 + 6 * 220,
       },
     ]);
   });

@@ -79,8 +79,9 @@ run <id>, N affirmations kept[, M combinations exhausted], T tokens (I input, O 
 subjectSlugs })` turns flags into `Subject` rows (with `category` loaded): categories
   first in the order given, each by `order`, then the named subjects, deduplicated by id.
   Fails with `SubjectSelectionError` for no flag, an unknown category (listing the known
-  slugs), an unknown subject, or a slug shared by several categories (listing
-  `category/slug` choices). A subject slug is unique only per category, hence the
+  slugs), a category with no subjects (it would do nothing and exit 0), an unknown
+  subject, a malformed selector (more than one slash, or an empty part), or a slug
+  shared by several categories (listing `category/slug` choices). A subject slug is unique only per category, hence the
   `<category>/<subject>` form.
 - `collectValues(value, previous)` (`subject-selection.utilities.ts`) is the parser for a
   repeatable, comma-separated flag; each `@Option` method returns it.
