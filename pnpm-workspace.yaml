@@ -196,8 +196,10 @@ catalog:
   react: ^19.2.6
   react-day-picker: ^10.0.1
   react-dom: ^19.2.6
-  react-resizable-panels: ^4.11.2
-  recharts: ^3.8.1
+  # Held at 4.13.3 with recharts: newer releases push the library bundle past
+  # its 512 KB gzip ceiling (515 kB measured against 490 kB on main).
+  react-resizable-panels: 4.13.3
+  recharts: 3.10.1
   reflect-metadata: ^0.2.2
   remark: ^15.0.1
   remark-frontmatter: ^5.0.0
