@@ -1,12 +1,14 @@
 # affirmancy-core
 
+<!-- cspell:ignore defuddle fbclid gclid hostless sparknotes srsltid thesquaremagazine אAleph -->
+
 The pipeline pieces of `affirmancy` that are not storage and not a command: the
 prompts, the Zod shapes the model's answers are checked against, and the
 research environment. It is a library (`@codebase/affirmancy-core`, private):
 no command, no server. `affirmancy-cli` and a later API and web UI build on it.
 It depends on `@codebase/inference` (the model) and `@codebase/affirmancy-db`
-(the entities the inputs are shaped like). The LangGraph graphs and the SearxNG
-client are added here by later commits.
+(the entities the inputs are shaped like). The LangGraph graphs are added here by a
+later commit.
 
 ## Modules
 
@@ -15,11 +17,106 @@ client are added here by later commits.
   parsed with. Every method is pure and takes one typed input object.
   `describeGrammar` derives a grammar's name, specifiers and rules from a
   combination's value rows, as the Python `Grammar` computed fields did.
-- `research`: owns the SearxNG research. For now only its environment:
+- `searxng`: `SearxngService` checks at startup that SearxNG answers
+  (`requireReachable`, which fails with an error naming
+  `nx run infrastructure:searxng:up`) and returns the first 12 results of a
+  query (`search`).
+- `source-download`: `SourceDownloadService.download(url)` fetches a page with
+  Node `fetch` (15 second timeout, 5 MiB cap, a fixed user agent). It resolves
+  `undefined` and logs a warning for anything it will not use: a non-web
+  address, a non-2xx answer, a non-HTML type, an oversize body, an empty page,
+  a bot-challenge page, a network failure.
+- `source-extraction`: the `SourceExtractor` interface (injected through the
+  `SOURCE_EXTRACTOR` token) and `SourceExtractionService`, its
+  `@mozilla/readability`-on-jsdom implementation.
+- `research`: `ResearchService` runs search, download and extraction, then
+  applies the dedupe and context-budget rules. It also owns the environment:
   `searxngEnvironmentSchema` (`SEARXNG_HOST`, default `http://localhost:8889`,
   the compose stack's published port) and `affirmancyEnvironmentSchema`, which
   merges it with the database and OpenRouter variables so a CLI validates one
-  schema. `ResearchService` is empty until the client and extractors land.
+  schema.
+
+## Source extraction
+
+Re-test of the extractor decision, run on 2026-12-02 on real SearxNG results.
+Versions: Trafilatura 2.4.0, `@mozilla/readability` 0.6.0 on jsdom 31.0.1
+(the repository pins `^31.0.0`), defuddle 0.19.13. Every extractor read the
+same saved HTML.
+
+Decision: keep Readability on jsdom behind `SourceExtractor`. There is no
+Python sidecar. TypeScript does not clearly lose.
+
+Corpus: 11 queries built from the real prompt template, across tarot (The
+Fool, The Tower), runes (Fehu, Algiz), planets (Mars, Saturn), chakras (Heart,
+Root), Hebrew letters (Aleph, Shin) and Sefirot (Chesed). 130 distinct URLs came
+from the first 12 results of each; 81 pages were saved (planets 20, Hebrew 15,
+tarot 14, chakras 14, runes 10, Sefirot 8). The other 49 were not fetched:
+30 hostless `http:///go/v1/...` links, 10 HTTP 403, 3 closed sockets, 3 YouTube
+header overflows, 2 PDFs, 1 HTTP 502.
+
+| Measure | Trafilatura | Readability, plain `textContent` | Readability + table-aware serializer (shipped) | defuddle |
+| --- | --- | --- | --- | --- |
+| Distinct-word retention vs Trafilatura, mean (75 pages of 50+ words) | 100% | 91.1% | 91.7% | 90.2% |
+| Retention, median | 100% | 99.7% | 99.9% | 99.9% |
+| Pages at 90% or more retention | n/a | n/a | 66 of 75 | 62 of 75 |
+| Probe recall against raw page text, mean (47 relevant pages) | 80.6% | 83.0% | 83.0% | 83.2% |
+| Recall against the union of the three real extractors (57 pages) | 93.3% | 95.7% | 95.7% | 94.6% |
+| Empty results (of 81) | 2 | 2 | 2 | 4 |
+| Pages with table rows (of 28 with a `<table>`) | 15 | 0 | 14 | 13 |
+| Table rows in total | 377 | 0 | 273 | 481, counting `---` separator lines |
+| Runtime median / mean / max, ms | 8 / 27 / 453 | n/a | 37 / 66 / 662 | 99 / 256 / 3875 |
+| Runtime over 81 pages | 2.2 s | n/a | 5.3 s | 20.7 s |
+
+Runtimes for the two JavaScript extractors include the jsdom parse; defuddle is
+about 3.5 times slower than Readability at the median. Probe recall means the
+share of known facts (a handful of terms per subject) that survive extraction.
+Per category, retention (Readability / shipped / defuddle): tarot 99.0 / 99.1 /
+98.9, runes 99.1 / 99.2 / 87.2, planets 80.8 / 81.3 / 81.7, chakras 95.5 / 95.9 /
+93.0, Hebrew 89.8 / 91.9 / 96.7, Sefirot 87.2 / 87.3 / 85.2.
+
+Where Trafilatura keeps more, it is mostly more boilerplate: navigation on
+three openlibrary pages, a Terms of Use page, author bios and comments. One loss
+is real: on thesquaremagazine Readability returned only the references list
+(about 3.2k characters against about 21.7k), and defuddle got the article.
+defuddle also leaks raw `<map><area>` HTML into its markdown on Wikipedia.
+
+Table separation was poor with plain `textContent`, which glued minified cells
+together (`NumberLetterNameLiteral MeaningSignificance of Shape1אAlephOx...`).
+Readability's `serializer` option returns a string, so the shipped service
+passes `renderNodeAsText`, which writes rows as `| 1 | א | Aleph | Ox | ... |`,
+the same format Trafilatura gives. It finds fewer rows than Trafilatura on
+Wikipedia layout tables and sparknotes, and as many or more on most others.
+
+Limits: 81 pages over six categories, no ground-truth labels, probe recall
+measured against the raw page text, one real Readability loss, 49 URLs that
+were never fetched. Redo the measurement before changing the extractor.
+
+## Research rules
+
+- Each source is cut to 32,000 characters, so a full set of 12 is at most
+  384,000 characters (about 96k tokens). The Python notebook's comment says
+  24,000; the code says 32,000, and 32,000 is kept.
+- Additions to the notebook's rules: sources are deduplicated by normalized URL
+  (fragment, `utm_*`, `srsltid`, `fbclid`, `gclid` and the trailing slash are
+  dropped) and by identical text, and text under 200 characters is skipped.
+  `NoSourcesError` is thrown when nothing is left.
+- `position` keeps the SearxNG result index, so skipped results leave gaps.
+- Challenge pages are recognized by a title or by a short page that carries a
+  challenge phrase ("One moment, please...", "Just a moment..."). A long article
+  that merely mentions challenges is kept.
+- SearxNG returns some results as hostless `http:///go/v1/...` links, about
+  one in four in the measurement. They cannot be fetched; the downloader skips
+  them with a warning.
+- Text is decoded from the `Content-Type` charset only; a `<meta charset>` is not
+  read.
+- `SourceExtractionService.extract` awaits `setImmediate` first, so the
+  synchronous jsdom parse does not run inside the caller's tick.
+- `documentation/coinagerie.md` here and in `projects/affirmancy/documentation`
+  must both gain any new word; the Python project's check scans this one.
+- pnpm drops catalog entries no package uses yet (`cleanupUnusedCatalogs`), so
+  add a dependency and run `pnpm install` in the same step.
+- The root engine asks for Node 26.13.1 or newer; an older shell prints an engine
+  warning, and the measurement above ran on the older one.
 
 ## Prompts
 

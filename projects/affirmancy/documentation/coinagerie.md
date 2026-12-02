@@ -23,6 +23,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **bc**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
+- **byline**: The author line Readability reads from a page. The extractor ignores it; it appears only in the test helper that stands in for a Readability article in `source-extraction.service.unit.test.ts`.
+- **challenge**: A bot-protection page a site serves in place of the page asked for, such as "One moment, please..." or a Cloudflare "Just a moment..." page. `isBotChallenge` in `source-download.utilities.ts` recognizes one, and `SourceDownloadService` skips it with a logged warning instead of passing it on as a source.
 - **chemical**: The alchemical element (Sulfur, Salt, Mercury) paired with a modality, held in `chemical` of `Modality` in `modality.entity.ts`; unrelated to modern chemistry.
 - **chesed**: The fourth Sefirah in `sefirah.constants.ts`, Mercy, in the world Briah with the color Blue and the Throat chakra.
 - **chiron**: The first asteroid in `astrology-asteroid.constants.ts`; the ruler of the Mice and Lily Lenormand cards, held in `asteroid` of `LenormandCard`.
@@ -66,6 +68,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **he**: The fifth Hebrew letter as `subjects.py` spells it (the workbook says Heh), a Simple letter on path 15 that governs the sign Aries by the Golden Dawn assignment.
 - **hebrew**: Subject category in subjects.py grouping Hebrew Letter subjects, with alef as the first in order.
 - **hod**: The eighth Sefirah, Hod (Splendor), in `sefirah.constants.ts`; the Sefirah of every Eight in the tarot and of four Lenormand cards (Tower, Fox, Book and Letter).
+- **just**: The first word of the "Just a moment..." title Cloudflare-style bot-protection pages carry. It appears in `CHALLENGE_TITLE_PATTERN` in `source-download.constants.ts`, which marks a page as a challenge by its title.
 - **kether**: The first Sefirah in `sefirah.constants.ts`, Crown, in the world Atziluth with the color White and the Crown chakra; the first end of the paths of Aleph, Beth and Gimel.
 - **lady**: A Lenormand card that duplicates the Woman with the opposite polarity; both carry the Ace of Spades.
 - **large**: Number member in grammars.py for a large, abundant number of subjects, which English expresses only with large-quantity quantifiers.
@@ -79,6 +82,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **mercury**: Two things share this word: the planet, which the double letter Beth governs, and the metal, which the planet Mercury links to; here it is the planet.
 - **modality**: Subject category in subjects.py grouping possibility and necessity subjects that the grammars express.
 - **monday**: The weekday whose subject has order 1 in `weekday.constants.ts`, ruled by the Moon; the week starts here, as it does in `subjects.py`, not on Sunday.
+- **mozilla**: The organization behind the Readability library the extractor builds on, named in the `@mozilla/readability` package that `SourceExtractionService` in `source-extraction.service.ts` imports.
 - **muladhara**: The Sanskrit name of the Root chakra, in the subject name "Root Chakra (Muladhara)" in `chakra.constants.ts`.
 - **neck**: The second body region (Taurus), used as a second subject in the generation tests.
 - **north**: A compass direction, held in `Direction` in `direction.entity.ts` and linked from Earth; also the first word of the North Node subject in `astrology-node.constants.ts`.
@@ -99,6 +103,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **polarity**: Grammatical axis in grammars.py recording whether a proposition is affirmed or negated, plus a subject category.
 - **progressive**: Imperfective-group value in grammars.py for an event in progress at the reference time, such as continuous action.
 - **quincunx**: The aspect of 150 degrees, five twelfths of a circle, in `astrology-aspect.constants.ts`; its fraction was lost to a date in the workbook and recovered from the angle.
+- **readability**: The Mozilla library, behind Firefox Reader View, that picks a page's main article out of the markup around it. `SourceExtractionService` runs it on jsdom and stores the name `readability` (`READABILITY_EXTRACTOR_NAME` in `source-extraction.constants.ts`) with each source it produces.
 - **rider**: The first Lenormand card, in `lenormand-first.constants.ts`; it carries the Nine of Hearts.
 - **ruler**: The planet or asteroid a Lenormand card is tied to, held in `planet` and `asteroid` of `LenormandCard`, never both; the Cross has only a ruler, Lilith, and no sign.
 - **sacral**: The second chakra, "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`; the chakra of the Ten of Cups and the other Cups pips.
@@ -110,6 +115,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sefirot**: The plural of Sefirah: the ten emanations of the Tree of Life, joined by the 22 paths the Hebrew letters name.
 - **semisextile**: The aspect of 30 degrees, one twelfth of a circle, in `astrology-aspect.constants.ts`; the workbook files it as a major aspect.
 - **septile**: The aspect of about 51.43 degrees, one seventh of a circle, in `astrology-aspect.constants.ts`; a minor aspect, with its angle held to two decimals.
+- **serializer**: The function Readability calls to turn its finished article into a string, normally `innerHTML`. `SourceExtractionService` passes `renderNodeAsText` in `source-extraction.utilities.ts`, so the article's content comes out as text with table cells and list items kept apart.
 - **solar**: The first word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
 - **sphere**: One of the three triads of angelic choirs (First, Second, Third), held in `ChoirSphere` in `choir-sphere.entity.ts`; each choir links to one.
 - **steam**: A compound element in `element.constants.ts`, Fire - Water, with the emoji ♨️.
@@ -125,14 +131,17 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **trine**: The aspect of 120 degrees, one third of a circle, in `astrology-aspect.constants.ts`.
 - **unspecified**: An axis a grammar leaves to the model, held as null or absent on a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` leaves it out of the name, the specifiers and the rules.
 - **updatable**: Name of the `PostgresqlUpdatableEntity` base class from @codebase/persistence, which gives a row its id, created and updated columns but no soft delete; the grammar tables extend it.
+- **usable**: Describes a download response worth reading: a success status, an HTML content type and a declared length under the cap. `assertUsable` in `source-download.service.ts` throws the reason for any response that is not.
 - **vesta**: The sixth asteroid in `astrology-asteroid.constants.ts`, whose emoji joins a bird and fire with a zero-width joiner.
 - **virtue**: One of the seven virtues, held in `Virtue` in `virtue.entity.ts` with its Latin name; each is opposed to one sin, and the sin links to it. Also the fifth angelic choir, Virtues (Virtutes).
 - **vishuddha**: The Sanskrit name of the Throat chakra, in the subject name "Throat Chakra (Vishuddha)" in `chakra.constants.ts`.
+- **visible**: What a reader of the page sees, as against code and styles. `isBotChallenge` in `source-download.utilities.ts` reduces a page to its visible text before it judges the page by the phrases bot-protection pages show.
 - **wand**: The Wands suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Eques, Fire); a playing-card Heart maps to it.
 - **water**: The element of the Cups suit, held in `Element` in `element.entity.ts`; it links to Autumn, West, Dusk and Briah, and is what the Hebrew letter Mem governs.
 - **weaken**: The element operator whose sign is `-`, held as a row of `ElementOperator` in `element-operator.entity.ts`; Air has it as its operator and Steam is Fire - Water.
 - **weekday**: Subject category of the seven days Monday through Sunday, declared as _WEEKDAY in subjects.py and used for output filenames.
 - **whip**: The Lenormand card carrying the Jack of Clubs, ruled by the asteroid Lilith and the sign Scorpio.
+- **window**: The jsdom window a page is parsed into. `SourceExtractionService` closes it after each page so a dozen parsed pages do not pile up in memory; it is not a time window.
 - **winter**: The season linked from Earth, held in `Season` in `season.entity.ts`; the lookup seeding test also uses it as sample data.
 - **woman**: A Lenormand card that duplicates the Lady with the opposite polarity, as the workbook has it.
 - **world**: Subject category of the four Kabbalistic realms, Atziluth through Assiah, declared as _KABBALAH_WORLD in subjects.py.

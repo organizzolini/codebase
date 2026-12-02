@@ -1,0 +1,47 @@
+import { z } from "zod";
+
+// ♟️ Constants
+
+/** The command that starts the SearxNG container. */
+export const SEARXNG_START_COMMAND = "nx run infrastructure:searxng:up";
+
+/** How many results of a search are read, as the notebook asked for. */
+export const SEARXNG_RESULT_COUNT = 12;
+
+/** How long the reachability check waits for any answer. */
+export const SEARXNG_PROBE_TIMEOUT_MILLISECONDS = 3000;
+
+/** How long a search may take: the engines behind it answer slowly. */
+export const SEARXNG_SEARCH_TIMEOUT_MILLISECONDS = 30_000;
+
+/** The part of SearxNG's JSON answer that is read. */
+export const searxngAnswerSchema = z.object({
+  results: z.array(
+    z.object({
+      title: z.string().optional(),
+      url: z.string(),
+    }),
+  ),
+});
+
+/** SearxNG is not answering where it should: the message names the fix. */
+export class SearxngUnreachableError extends Error {
+  constructor(host: string, cause: unknown) {
+    const reason = SearxngUnreachableError.describe(cause);
+
+    super(
+      `SearxNG is not reachable at ${host} (${reason}). Start it with: ${SEARXNG_START_COMMAND}`,
+      { cause },
+    );
+    this.name = "SearxngUnreachableError";
+  }
+
+  /** The reason a connection failed: the cause's message when the error wraps one. */
+  private static describe(cause: unknown): string {
+    if (cause instanceof Error && cause.cause instanceof Error) {
+      return cause.cause.message;
+    }
+
+    return cause instanceof Error ? cause.message : String(cause);
+  }
+}
