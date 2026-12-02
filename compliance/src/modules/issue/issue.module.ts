@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
 import { IssueReportService } from "./issue-report.service";
 import { IssueCommand } from "./issue.command";
@@ -18,7 +19,7 @@ import { IssueMetadataService } from "./modules/metadata/issue-metadata.service"
 @Module({
   controllers: [],
   exports: [IssueCommand, IssueFieldsService, IssueMetadataService],
-  imports: [LoggerModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [
     IssueAssigningService,
     IssueAuditService,

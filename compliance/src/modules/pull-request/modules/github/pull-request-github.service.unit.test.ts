@@ -1,57 +1,51 @@
-import { spawnSync } from "node:child_process";
+import { beforeEach, describe, expect, it } from "vitest";
 
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-
-import { buildTestingModule } from "@codebase/testing/nestjs";
+import {
+  buildProcessesTestingModule,
+  type createProcessesFake,
+} from "@codebase/processes/testing";
 
 import { GITHUB_CLI_BINARY } from "./pull-request-github.constants";
 import { PullRequestGithubService } from "./pull-request-github.service";
 
-import type * as Testing from "@codebase/testing";
+import type { Command, ExecutionResult } from "@codebase/processes";
 
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockChildProcess } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
+type ProcessesFake = ReturnType<typeof createProcessesFake>;
 
-  return mockChildProcess(await importOriginal());
-});
-
-/** What `spawnSync` hands back, as much of it as this service reads. */
-interface SpawnCompletion {
-  error?: Error;
-  status?: null | number;
-  stderr?: string;
-  stdout?: string;
-}
+const LABELS_ENDPOINT = "repos/{owner}/{repo}/labels";
+const READ_LABELS: Command = [
+  GITHUB_CLI_BINARY,
+  "api",
+  "--paginate",
+  "--slurp",
+  LABELS_ENDPOINT,
+];
+const VIEW: Command = [GITHUB_CLI_BINARY, "pr", "view", "7"];
+const VERSION: Command = [GITHUB_CLI_BINARY, "--version"];
 
 describe(PullRequestGithubService, () => {
+  let fake: ProcessesFake;
   let service: PullRequestGithubService;
 
-  /** Makes the next `spawnSync` call complete like this. */
-  const completeWith = (completion: SpawnCompletion): void => {
-    vi.mocked(spawnSync).mockReturnValue({
-      output: [],
-      pid: 1,
-      signal: null,
-      status: completion.status ?? 0,
-      stderr: completion.stderr ?? "",
-      stdout: completion.stdout ?? "",
-      ...(completion.error === undefined ? {} : { error: completion.error }),
-    });
+  /** Makes the next run of this command complete like this. */
+  const completeWith = (
+    command: Command,
+    result: Partial<ExecutionResult>,
+  ): void => {
+    fake.script(command, result);
   };
 
-  beforeAll(async () => {
-    const built = await buildTestingModule(PullRequestGithubService);
+  beforeEach(async () => {
+    const built = await buildProcessesTestingModule(PullRequestGithubService);
 
+    fake = built.fake;
     service = built.instance;
   });
 
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PullRequestGithubService);
+    const { instance } = await buildProcessesTestingModule(
+      PullRequestGithubService,
+    );
 
     expect(instance).toBeInstanceOf(PullRequestGithubService);
   });
@@ -60,7 +54,7 @@ describe(PullRequestGithubService, () => {
     it("reads every page of a repo-scoped endpoint over REST", () => {
       expect.hasAssertions();
 
-      completeWith({ stdout: "[[1,2],[3]]" });
+      completeWith(READ_LABELS, { stdout: "[[1,2],[3]]" });
 
       expect(service.readList("repos/{owner}/{repo}/labels")).toStrictEqual({
         available: true,
@@ -68,17 +62,15 @@ describe(PullRequestGithubService, () => {
         standardOutput: "[1,2,3]",
         succeeded: true,
       });
-      expect(spawnSync).toHaveBeenCalledWith(
-        GITHUB_CLI_BINARY,
-        ["api", "--paginate", "--slurp", "repos/{owner}/{repo}/labels"],
-        { encoding: "utf8" },
-      );
+      expect(fake.commands).toStrictEqual([
+        `gh api --paginate --slurp ${LABELS_ENDPOINT}`,
+      ]);
     });
 
     it("passes a failed read through untouched", () => {
       expect.hasAssertions();
 
-      completeWith({ status: 1, stderr: "HTTP 403" });
+      completeWith(READ_LABELS, { status: 1, stderr: "HTTP 403" });
 
       expect(service.readList("repos/{owner}/{repo}/labels")).toStrictEqual({
         available: true,
@@ -91,7 +83,7 @@ describe(PullRequestGithubService, () => {
     it("flattens nothing from a document that is not a list of pages", () => {
       expect.hasAssertions();
 
-      completeWith({ stdout: '{"message":"nope"}' });
+      completeWith(READ_LABELS, { stdout: '{"message":"nope"}' });
 
       expect(
         service.readList("repos/{owner}/{repo}/labels").standardOutput,
@@ -101,7 +93,7 @@ describe(PullRequestGithubService, () => {
     it("skips a page that is not a list", () => {
       expect.hasAssertions();
 
-      completeWith({ stdout: '[[1],"x",[2]]' });
+      completeWith(READ_LABELS, { stdout: '[[1],"x",[2]]' });
 
       expect(
         service.readList("repos/{owner}/{repo}/labels").standardOutput,
@@ -111,7 +103,7 @@ describe(PullRequestGithubService, () => {
     it("reports output that is not JSON as a failed read", () => {
       expect.hasAssertions();
 
-      completeWith({ stdout: "not json" });
+      completeWith(READ_LABELS, { stdout: "not json" });
 
       const result = service.readList("repos/{owner}/{repo}/labels");
 
@@ -124,7 +116,7 @@ describe(PullRequestGithubService, () => {
     it("invokes gh with the arguments it was given", () => {
       expect.hasAssertions();
 
-      completeWith({ stdout: "{}" });
+      completeWith(VIEW, { stdout: "{}" });
 
       expect(service.run(["pr", "view", "7"])).toStrictEqual({
         available: true,
@@ -132,17 +124,16 @@ describe(PullRequestGithubService, () => {
         standardOutput: "{}",
         succeeded: true,
       });
-      expect(spawnSync).toHaveBeenCalledWith(
-        GITHUB_CLI_BINARY,
-        ["pr", "view", "7"],
-        { encoding: "utf8" },
-      );
+      expect(fake.commands).toStrictEqual(["gh pr view 7"]);
     });
 
     it("keeps a notice on standard error out of the captured document", () => {
       expect.hasAssertions();
 
-      completeWith({ stderr: "A new release of gh\n", stdout: '{"a":1}' });
+      completeWith(VIEW, {
+        stderr: "A new release of gh\n",
+        stdout: '{"a":1}',
+      });
 
       expect(service.run(["pr", "view", "7"])).toStrictEqual({
         available: true,
@@ -155,7 +146,7 @@ describe(PullRequestGithubService, () => {
     it("reports a non-zero exit as a failed call", () => {
       expect.hasAssertions();
 
-      completeWith({ status: 1, stderr: "no such pull request" });
+      completeWith(VIEW, { status: 1, stderr: "no such pull request" });
 
       expect(service.run(["pr", "view", "7"]).succeeded).toBe(false);
     });
@@ -163,7 +154,10 @@ describe(PullRequestGithubService, () => {
     it("reports a missing binary as unavailable", () => {
       expect.hasAssertions();
 
-      completeWith({ error: new Error("spawnSync gh ENOENT") });
+      completeWith(VERSION, {
+        failure: { code: "ENOENT", message: "spawnSync gh ENOENT" },
+        status: 1,
+      });
 
       expect(service.run(["--version"])).toStrictEqual({
         available: false,
@@ -172,16 +166,37 @@ describe(PullRequestGithubService, () => {
         succeeded: false,
       });
     });
+
+    it("reports a signal death as a failed call, not a missing binary", () => {
+      expect.hasAssertions();
+
+      completeWith(VIEW, {
+        failure: { message: "terminated by signal SIGTERM" },
+        status: 1,
+        stderr: "cut short\n",
+      });
+
+      expect(service.run(["pr", "view", "7"])).toStrictEqual({
+        available: true,
+        standardError: "cut short",
+        standardOutput: "",
+        succeeded: false,
+      });
+    });
   });
 
   describe("isAvailable", () => {
     it.each([
-      ["true when gh runs", undefined, true],
-      ["false when gh cannot be executed", new Error("ENOENT"), false],
-    ])("is %s", (_description, error, expected) => {
+      ["true when gh runs", {}, true],
+      [
+        "false when gh cannot be executed",
+        { failure: { code: "ENOENT", message: "ENOENT" }, status: 1 },
+        false,
+      ],
+    ])("is %s", (_description, result, expected) => {
       expect.hasAssertions();
 
-      completeWith(error === undefined ? {} : { error });
+      completeWith(VERSION, result);
 
       expect(service.isAvailable()).toBe(expected);
     });

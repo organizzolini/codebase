@@ -1008,6 +1008,9 @@ importers:
 
   compliance:
     dependencies:
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../projects/common/processes
       '@nestjs/common':
         specifier: catalog:ic-suite
         version: 12.1.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
