@@ -2,6 +2,28 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.22.4](https://github.com/organizzolini/codebase/compare/v6.22.3...v6.22.4) (2026-12-02)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ compute only the ephemerides a sweep's families read ([#2742](https://github.com/organizzolini/codebase/issues/2742)) ([4e61d95](https://github.com/organizzolini/codebase/commit/4e61d955f225284c56d4664fb2a92daef5bda521)), closes [#2741](https://github.com/organizzolini/codebase/issues/2741)
+
+## [6.22.3](https://github.com/organizzolini/codebase/compare/v6.22.2...v6.22.3) (2026-12-01)
+
+## [6.22.2](https://github.com/organizzolini/codebase/compare/v6.22.1...v6.22.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 stop BuildKit's default attestations when the images are pushed ([#2730](https://github.com/organizzolini/codebase/issues/2730)) ([17a4eb6](https://github.com/organizzolini/codebase/commit/17a4eb6a11234a83ea5a6f5d6082702122f779f3)), closes [#2729](https://github.com/organizzolini/codebase/issues/2729)
+* **dependencies:** 🐛 override minimatch and ws to their patched versions ([#2736](https://github.com/organizzolini/codebase/issues/2736)) ([f54c2b5](https://github.com/organizzolini/codebase/commit/f54c2b5860ec922d5586f0a3d1a74dd6d6cb71a3)), closes [#2735](https://github.com/organizzolini/codebase/issues/2735)
+* **dependencies:** 🐛 override tar to its patched 8.0.0, inside the cooldown ([#2738](https://github.com/organizzolini/codebase/issues/2738)) ([af92bae](https://github.com/organizzolini/codebase/commit/af92bae7dd8e445f8b8da112262a28c5e1c094c7)), closes [#2737](https://github.com/organizzolini/codebase/issues/2737)
+
+## [6.22.1](https://github.com/organizzolini/codebase/compare/v6.22.0...v6.22.1) (2026-12-01)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ skip progressive work for families a sweep leaves out ([#2732](https://github.com/organizzolini/codebase/issues/2732)) ([21feabb](https://github.com/organizzolini/codebase/commit/21feabb8da055ded539d8142e20a2f3870a8dc7a)), closes [#2731](https://github.com/organizzolini/codebase/issues/2731)
+
 ## [6.22.0](https://github.com/organizzolini/codebase/compare/v6.21.0...v6.22.0) (2026-12-01)
 
 ### ✨ Features

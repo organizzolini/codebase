@@ -233,6 +233,7 @@ describe(ProgressiveService, () => {
       const detected = makeEvent("detected");
       const edge = { ...makeEvent("edge"), tags: ["Edge"] };
       const finder = {
+        family: "lunarCycle" as const,
         findEdgeEvents: vi
           .fn<EdgeEventsFinder["findEdgeEvents"]>()
           .mockReturnValue([edge, detected]),
@@ -281,6 +282,55 @@ describe(ProgressiveService, () => {
         [detected],
         expect.anything(),
       );
+    });
+
+    it("runs only the families it is given, finders included", async () => {
+      const finders = (["eclipses", "lunarCycle"] as const).map((family) => ({
+        family,
+        findEdgeEvents: vi
+          .fn<EdgeEventsFinder["findEdgeEvents"]>()
+          .mockReturnValue([]),
+      }));
+      const { instance: limited } = await buildTestingModule(
+        ProgressiveService,
+        {
+          providers: [
+            ...testingModuleOptions.providers,
+            { provide: EDGE_EVENTS_FINDERS_TOKEN, useValue: finders },
+          ],
+        },
+      );
+      const allMocks = [
+        annualSolarCycleMock,
+        aspectsMock,
+        dailyCyclesMock,
+        eclipsesMock,
+        ingressesMock,
+        monthlyLunarCycleMock,
+        phasesMock,
+        retrogradesMock,
+        twilightsMock,
+      ];
+      for (const subMock of allMocks) {
+        subMock.detectProgressive.mockReturnValue([]);
+      }
+      const input = {
+        end: moment.tz("2026-03-21", "America/New_York"),
+        latitude: 39.949_309,
+        longitude: -75.171_69,
+        start: moment.tz("2026-03-20", "America/New_York"),
+        timezone: "America/New_York",
+      };
+
+      limited.detect([], input, { families: new Set(["eclipses"]) });
+
+      expect(eclipsesMock.detectProgressive).toHaveBeenCalledTimes(1);
+      expect(finders[0]?.findEdgeEvents).toHaveBeenCalledTimes(1);
+      expect(finders[1]?.findEdgeEvents).not.toHaveBeenCalled();
+
+      for (const subMock of allMocks.filter((mock) => mock !== eclipsesMock)) {
+        expect(subMock.detectProgressive).not.toHaveBeenCalled();
+      }
     });
   });
 

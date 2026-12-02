@@ -9,7 +9,7 @@ nx run meanderaw-api:start
 
 The database must be running and migrated first (`nx run meanderaw-db:migration:run`).
 
-- **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run meanderaw-api:schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
+- **Schema**: code-first and sorted, and the API builds it in memory at startup without writing a file. The committed `src/schema.gql` is what `nx run meanderaw-api:graphql-schema:write` prints from the resolvers alone, with no database, so web codegen needs no running API; a pull request fails when it is stale.
 - **Database**: Postgres through `MeanderawDatabaseModule` (`@codebase/meanderaw-db`); services read it through TypeORM repositories
 
 ```text

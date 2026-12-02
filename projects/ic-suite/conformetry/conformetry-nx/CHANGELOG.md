@@ -1,3 +1,12 @@
+## 0.0.112 (2026-12-01)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.111
+- Updated conformetry-generation to 0.0.111
+- Updated conformetry-validation to 0.0.110
+- Updated conformetry-output to 0.0.110
+
 ## 0.0.111 (2026-12-01)
 
 ### 🧱 Updated Dependencies
