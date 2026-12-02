@@ -124,37 +124,49 @@ describe("seeding every module", () => {
     expect(choirs).toStrictEqual([{ total: "9" }]);
   });
 
-  it("seeds every module in the documented order, twice, and the second run changes nothing", async () => {
-    await seedEveryModule();
+  it(
+    "seeds every module in the documented order, twice, and the second run changes nothing",
+    async () => {
+      await seedEveryModule();
 
-    const before = await snapshotEveryTable();
+      const before = await snapshotEveryTable();
 
-    await seedEveryModule();
+      await seedEveryModule();
 
-    await expect(snapshotEveryTable()).resolves.toStrictEqual(before);
-  });
+      await expect(snapshotEveryTable()).resolves.toStrictEqual(before);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
 
-  it("leaves every subject category with its subjects, and every typed table filled", async () => {
-    const emptyTables: string[] = [];
+  it(
+    "leaves every subject category with its subjects, and every typed table filled",
+    async () => {
+      const emptyTables: string[] = [];
 
-    for (const [tableName, rows] of Object.entries(
-      await snapshotEveryTable(),
-    )) {
-      if (rows.length === 0 && !PIPELINE_TABLE_NAMES.includes(tableName)) {
-        emptyTables.push(tableName);
+      for (const [tableName, rows] of Object.entries(
+        await snapshotEveryTable(),
+      )) {
+        if (rows.length === 0 && !PIPELINE_TABLE_NAMES.includes(tableName)) {
+          emptyTables.push(tableName);
+        }
       }
-    }
 
-    expect(emptyTables).toStrictEqual([]);
-  });
+      expect(emptyTables).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
 
-  it("leaves the pipeline tables empty, since only a run writes them", async () => {
-    const snapshot = await snapshotEveryTable();
+  it(
+    "leaves the pipeline tables empty, since only a run writes them",
+    async () => {
+      const snapshot = await snapshotEveryTable();
 
-    for (const tableName of PIPELINE_TABLE_NAMES) {
-      expect(snapshot[tableName]).toStrictEqual([]);
-    }
-  });
+      for (const tableName of PIPELINE_TABLE_NAMES) {
+        expect(snapshot[tableName]).toStrictEqual([]);
+      }
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
 
   it("has every seeding service expose a public seed entry point", () => {
     for (const service of [
