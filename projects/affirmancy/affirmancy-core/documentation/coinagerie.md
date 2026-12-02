@@ -8,9 +8,12 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aspect**: The grammatical aspect axis: how an action unfolds over time. It is one of the nine axes of a `PromptGrammar` in `prompt.types.ts`, and its rule is listed after the polarity rule in `GRAMMAR_RULE_ORDER` in `prompt.constants.ts`. It is not the astrology aspect.
 - **byline**: The author line Readability reads from a page. The extractor ignores it; it appears only in the test helper that stands in for a Readability article in `source-extraction.service.unit.test.ts`.
 - **challenge**: A bot-protection page a site serves in place of the page asked for, such as "One moment, please..." or a Cloudflare "Just a moment..." page. `isBotChallenge` in `source-download.utilities.ts` recognizes one, and `SourceDownloadService` skips it with a logged warning instead of passing it on as a source.
+- **criterion**:
 - **db**: Short for database, in the package name `@codebase/affirmancy-db`, whose entities the prompt inputs are shaped like (`Subject`, `GrammaticalCombination`); the code here never abbreviates it.
+- **exhaust**:
 - **generative**: The middle-high sampling tier of `@codebase/inference` (temperature 0.24) that writes the reference document; `ReferenceDocumentService` asks for it in `generate_document`.
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, passed to the prompts as a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` in `prompt.utilities.ts` derives its name, specifiers and rules.
+- **grammatical**:
 - **invoke**: LangGraph's call that runs a compiled graph over an initial state and resolves to the final state; `ReferenceDocumentService` invokes its graph with `{ runId, subject }`.
 - **just**: The first word of the "Just a moment..." title Cloudflare-style bot-protection pages carry. It appears in `CHALLENGE_TITLE_PATTERN` in `source-download.constants.ts`, which marks a page as a challenge by its title.
 - **langgraph**: The `@langchain/langgraph` library whose `StateGraph` and `Annotation` the graphs in `research-graph` and `reference-document` are built on.

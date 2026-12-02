@@ -33,19 +33,19 @@ export interface PromptGenerateAffirmationsInput {
  * its relations and its examples' text satisfies this.
  */
 export interface PromptGrammar {
-  readonly aspect?: null | PromptGrammarValue;
-  readonly deixis?: null | PromptGrammarValue;
+  readonly aspect?: null | PromptGrammarValue | undefined;
+  readonly deixis?: null | PromptGrammarValue | undefined;
   readonly description: string;
   readonly emoji: string;
   /** In order; the first is position 1. */
   readonly examples: readonly string[];
-  readonly form?: null | PromptGrammarValue;
-  readonly mood?: null | PromptGrammarValue;
-  readonly number?: null | PromptGrammarValue;
-  readonly person?: null | PromptGrammarValue;
-  readonly polarity?: null | PromptGrammarValue;
-  readonly tense?: null | PromptGrammarValue;
-  readonly voice?: null | PromptGrammarValue;
+  readonly form?: null | PromptGrammarValue | undefined;
+  readonly mood?: null | PromptGrammarValue | undefined;
+  readonly number?: null | PromptGrammarValue | undefined;
+  readonly person?: null | PromptGrammarValue | undefined;
+  readonly polarity?: null | PromptGrammarValue | undefined;
+  readonly tense?: null | PromptGrammarValue | undefined;
+  readonly voice?: null | PromptGrammarValue | undefined;
 }
 
 /** The nine axes a grammar chooses a value on. */

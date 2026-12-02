@@ -39,6 +39,8 @@ It depends on `@codebase/inference` (the model) and `@codebase/affirmancy-db`
   node (`searchSources`) and `recordCall`, which stores one model call.
 - `reference-document`: `ReferenceDocumentService.run(subjectId)` runs the graph
   `search_sources` then `generate_document` and stores the run.
+- `affirmation-graph`: `AffirmationGraphService.run(subjectId, options?)` runs the
+  whole affirmation pipeline under one new run (see "Affirmation graph").
 
 ## Graphs
 
@@ -82,6 +84,60 @@ graph reuses it unchanged and swaps `generate_document` for the semantic prompt.
 `ReferenceDocumentService` completes its run as `succeeded` because the
 reference document is all this graph makes; the affirmation graph extends the
 same pipeline under one run and completes it at its own end.
+
+## Affirmation graph
+
+`AffirmationGraphService.run(subjectId, { combinationIds? })` ports the notebook's
+last graph and is what `affirmancy-cli generate` calls. It does not call
+`ReferenceDocumentService`: that service writes a document straight from the
+sources and completes its own run, while this pipeline goes through the source
+analysis. It reuses `searchSources` and `recordCall` and owns one run, from
+`createRun` to `completeRun` or `failRun`, with the same failure rules as the
+reference document graph.
+
+```text
+search_sources -> analyze_sources -> generate_document -> analyze_document
+  -> [per combination] generate_affirmations -> validate_affirmations
+       -> (passed, or 6 attempts used) finish_combination -> next combination or END
+       -> (rejections left, attempts remain) generate_affirmations
+```
+
+- Tiers: analyses analytical, the document generative, affirmations creative,
+  both validators validator. Every call stores a `language_model_calls` row
+  through `recordCall` (stages `analyze_sources`, `generate_document`,
+  `analyze_document`, `generate_affirmations`, `validate_grammar`,
+  `validate_subject`). The two analyses are stored as `source_analysis` and
+  `document_analysis` run documents, the document as `affirmations`.
+- Structured output goes through `InferenceService.generateStructured` with
+  `generatedAffirmationsSchema` and `validationResultSchema`. LangChain renders the
+  schema's input side, so the trailing-period transform is no obstacle, and no
+  lenient (`json5`) parsing is needed. `cleanAffirmationText` then applies the
+  notebook's trim (leading symbols, trailing punctuation except `!` and `?`).
+- Retry: the notebook never retried on a rejection (its `tenacity` loop wrapped
+  each model call, which `InferenceService` still does). Here a combination
+  repeats `generate_affirmations` and `validate_affirmations` until an attempt
+  writes at least one affirmation and every affirmation passes both validators,
+  at most 6 attempts, waiting 1, 2, 4, 8 and 10 seconds between attempts
+  (tenacity's `wait_exponential(min=1, max=10)`). A whole set is rewritten each
+  attempt. The wait goes through the `AFFIRMATION_RETRY_DELAY` provider, a real
+  sleep from `AffirmationGraphModule`, replaced in tests so they never sleep.
+  The rejections stay in `validationFailures` (`[grammar] 'text': reason`);
+  they are not fed back into the prompt, because the generation prompt has no
+  place for them and the spec forbids rewording prompts.
+- Storage: each written affirmation is an `affirmations` row at the next
+  `position` for its combination (counted across attempts), and each validator
+  answer is an `affirmation_validations` row (`attempt`, `criterion` grammar or
+  subject, `valid`, `reason`). Both criteria are always asked. Rejected
+  affirmations stay; an affirmation is kept when it has verdicts and all are
+  valid, so passing ones of a failed attempt count as kept.
+- A combination that uses all 6 attempts is `exhausted` in its
+  `CombinationOutcome`; the run still completes `succeeded`. Only an error (a
+  model that fails past `InferenceService`'s own retries, a missing source)
+  fails the run.
+- LangGraph's default recursion limit is 25 steps, so `run` sets one from the
+  number of combinations (`recursionLimitFor`).
+- `combinationIds` limits the run to some `grammatical_combinations`; absent, it
+  writes for all of them, in id order.
 
 ## Source extraction
 

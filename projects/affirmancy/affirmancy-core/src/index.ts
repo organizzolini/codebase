@@ -1,5 +1,25 @@
 // 📤 Exports
 
+export type {
+  AffirmationGraphState,
+  AffirmationGraphUpdate,
+} from "./modules/affirmation-graph/affirmation-graph-node.types";
+export {
+  AFFIRMATION_GRAPH_NODES,
+  AFFIRMATION_GRAPH_STATE,
+  AFFIRMATION_MAXIMUM_ATTEMPTS,
+  AFFIRMATION_RETRY_DELAY,
+} from "./modules/affirmation-graph/affirmation-graph.constants";
+export { AffirmationGraphModule } from "./modules/affirmation-graph/affirmation-graph.module";
+export { AffirmationGraphService } from "./modules/affirmation-graph/affirmation-graph.service";
+export type {
+  AffirmationGraphOptions,
+  AffirmationGraphRun,
+  CombinationOutcome,
+  GeneratedAffirmation,
+  GrammarCombination,
+  RetryDelay,
+} from "./modules/affirmation-graph/affirmation-graph.types";
 export {
   affirmationSchema,
   generatedAffirmationsSchema,

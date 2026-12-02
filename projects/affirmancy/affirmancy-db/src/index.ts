@@ -74,6 +74,7 @@ export { RunSource } from "./modules/generation/run-source.entity";
 export { GrammarModule } from "./modules/grammar/grammar.module";
 export { GrammarService } from "./modules/grammar/grammar.service";
 export { GrammaticalAspect } from "./modules/grammar/grammatical-aspect.entity";
+export { GrammaticalCombinationExample } from "./modules/grammar/grammatical-combination-example.entity";
 export { GrammaticalCombination } from "./modules/grammar/grammatical-combination.entity";
 export { GrammaticalDeixis } from "./modules/grammar/grammatical-deixis.entity";
 export { GrammaticalForm } from "./modules/grammar/grammatical-form.entity";
