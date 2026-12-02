@@ -1869,6 +1869,9 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../observability
+      '@codebase/processes':
+        specifier: workspace:*
+        version: link:../processes
       '@codebase/testing':
         specifier: workspace:*
         version: link:../testing
