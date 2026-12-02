@@ -320,7 +320,7 @@ describe("affirmancy-cli generate", () => {
     ).resolves.toStrictEqual([{ url: "https://a.test/fehu" }]);
     await expect(
       rows(
-        `SELECT text FROM affirmancy.affirmations WHERE run_id = '${runId}'`,
+        `SELECT text FROM affirmancy.affirmations WHERE run_id = '${runId}' ORDER BY position`,
       ),
     ).resolves.toStrictEqual([
       { text: "I welcome what I have" },
