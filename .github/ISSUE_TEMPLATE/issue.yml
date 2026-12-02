@@ -54,6 +54,7 @@ body:
         - deployments
         - documentation
         - identity
+        - inference
         - infrastructure
         - installation
         - integration

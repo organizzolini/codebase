@@ -67,11 +67,11 @@ cd codebase && bash scripts/installation.sh
 
 The script is a bootstrap. It installs what the real setup needs in order to run, then hands over to the [installation](../installation/AGENTS.md) project's `setup` command, which is tested TypeScript. It runs four stages in order:
 
-| Stage | Step                                | What it does                                                                                                                                                           |
-| ----- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | `scripts/utilities.sh`              | Validates the working directory, loads `.env`, enables `set -e`                                                                                                        |
-| 2     | Homebrew, `nvm`, Node, `pnpm`, `nx` | Checks Homebrew, then installs `nvm`, Node, `pnpm`, and `nx`                                                                                                           |
-| 3     | `pnpm install`                      | Installs the packages the `setup` command is written in                                                                                                                |
+| Stage | Step                                | What it does                                                                                                                                                                  |
+| ----- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `scripts/utilities.sh`              | Validates the working directory, loads `.env`, enables `set -e`                                                                                                               |
+| 2     | Homebrew, `nvm`, Node, `pnpm`, `nx` | Checks Homebrew, then installs `nvm`, Node, `pnpm`, and `nx`                                                                                                                  |
+| 3     | `pnpm install`                      | Installs the packages the `setup` command is written in                                                                                                                       |
 | 4     | `installation setup`                | Configures the shell, installs the remaining tools, creates `.env` files, then runs `pnpm install`, `nx reset`, `uv sync --project configuration/python`, and Terraform setup |
 
 On Linux, which is what a Claude Code cloud session and the devcontainer run, the script takes a shorter path. It installs the Node version from `.nvmrc`, shims `node-gyp`, installs the packages, creates the `.env` files, runs the `software` step, which on Linux installs the tools a commit and the security gate need (Helm, kubectl, Terraform, gitleaks, Trivy, uv and Python, squawk, and the PostgreSQL 18 client), and then starts the Docker daemon, when the machine carries one and none is running, and the shared Postgres container. It skips Homebrew and the shell configuration, which are for a Mac. It also sets up the Husky init file, so git hooks find the tools in `~/.local/bin`, and the global `nx`. It is what a cloud environment's setup script should call.
@@ -467,6 +467,7 @@ Commits are validated by commitlint through Husky. See [commit-code](.agents/ski
 | `deployments`    | GitHub Actions workflows and CI/CD pipeline configuration                                                       |
 | `documentation`  | Markdown docs, skills, planning files, and AGENTS.md files                                                      |
 | `identity`       | Static GitHub profile README project (markdown and assets)                                                      |
+| `inference`      | Shared OpenRouter inference module                                                                              |
 | `infrastructure` | Helm charts, Terraform configs, and Kubernetes resources                                                        |
 | `installation`   | Developer-machine setup: environment files, dependencies, shell config, software                                |
 | `integration`    | CI plumbing: steps around a CI job (affected run, Nx task-cache database)                                       |
@@ -611,12 +612,12 @@ Each project ships a `.env.default` template with safe placeholder values. The i
 
 ### caelundas-cli (`projects/caelundas/caelundas-cli/.env.default`)
 
-| Variable           | Default      | Purpose                                       |
-| ------------------ | ------------ | --------------------------------------------- |
-| `LATITUDE`         | `39.949309`  | Observer latitude for ephemeris calculations  |
-| `LONGITUDE`        | `-75.17169`  | Observer longitude for ephemeris calculations |
-| `START_DATE`       | `2026-07-01` | Calculation start date (YYYY-MM-DD)           |
-| `END_DATE`         | `2026-07-31` | Calculation end date (YYYY-MM-DD)             |
+| Variable     | Default      | Purpose                                       |
+| ------------ | ------------ | --------------------------------------------- |
+| `LATITUDE`   | `39.949309`  | Observer latitude for ephemeris calculations  |
+| `LONGITUDE`  | `-75.17169`  | Observer longitude for ephemeris calculations |
+| `START_DATE` | `2026-07-01` | Calculation start date (YYYY-MM-DD)           |
+| `END_DATE`   | `2026-07-31` | Calculation end date (YYYY-MM-DD)             |
 
 Other projects ship their own templates; read the `.env.default` beside the project you are working on.
 

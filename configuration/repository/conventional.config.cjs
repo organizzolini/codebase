@@ -147,6 +147,10 @@ const scopes = [
     name: "identity",
   },
   {
+    description: "Shared OpenRouter inference module",
+    name: "inference",
+  },
+  {
     description: "Helm charts, Terraform configs, and Kubernetes resources",
     name: "infrastructure",
   },
