@@ -10,7 +10,7 @@ sources:
   - id: openwiki-source-834d9e55d27cecb197701e79
     resource: repo://projects/affirmancy/AGENTS.md
   - id: openwiki-source-c9ed018631133e53dc4fa845
-    resource: repo://projects/affirmancy/configuration/searxng.settings.yml
+    resource: repo://projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml
   - id: openwiki-source-aa414ec11f49c0bd0511815c
     resource: repo://projects/affirmancy/project.json
   - id: openwiki-source-de400b0e93cead15077457ba
@@ -91,7 +91,7 @@ Engines are organized in four tiers by weight, determining deduplication priorit
 | **Tier 4: General Web** | `duckduckgo` (1.0), `brave` (0.9), `bing` (0.7) | 0.7–1.0 | Broad coverage; independent indexes prioritized over commercial |
 | **Disabled** | `google`, `wikidata` | — | Google redundant with Startpage; Wikidata returns structured data, not prose |
 
-**Source**: `repo://projects/affirmancy/configuration/searxng.settings.yml#L246-L363`
+**Source**: `repo://projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml#L246-L363`
 
 ### Hostname Boosting — Curated Spiritual Sources
 
@@ -101,7 +101,7 @@ The `hostnames` plugin (`searx.plugins.hostnames.SXNGPlugin`) promotes trusted s
 - **Low priority**: Thin SEO tarot sites (`tarostarot.com`, `thetarotlady.com`), Wikihow, Quora, Facebook, Coursera, dictionary sites (`dictionary.com`, `cambridge.org`, `merriam-webster.com`), generic horoscope generators (`horoscope.com`, `astrology.com`, `keen.com`, `astrologyzone.com`).
 - **Remove**: Non-English content farms (`zhihu.com`), medical sites (`health.clevelandclinic.org`), image-only sites (`pinterest.com`), affiliate marketplaces (`etsy.com`, `amazon.com`).
 
-**Source**: `repo://projects/affirmancy/configuration/searxng.settings.yml#L62-L239`
+**Source**: `repo://projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml#L62-L239`
 
 ### Rate Limiting & Resilience
 
@@ -114,7 +114,7 @@ The `hostnames` plugin (`searx.plugins.hostnames.SXNGPlugin`) promotes trusted s
 | `outgoing.request_timeout` | `8.0` seconds | Higher than default 2.0s; slow engines still return useful content for LLM |
 | `outgoing.max_request_timeout` | `15.0` seconds | Upper bound |
 
-**Source**: `repo://projects/affirmancy/configuration/searxng.settings.yml#L22-L51`, `repo://projects/affirmancy/configuration/searxng.settings.yml#L240-L244`
+**Source**: `repo://projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml#L22-L51`, `repo://projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml#L240-L244`
 
 ### Safe Search & Output Formats
 
@@ -312,7 +312,7 @@ searxng:
   ports:
     - 8889:8080
   volumes:
-    - ../../projects/affirmancy/configuration/searxng.settings.yml:/etc/searxng/settings.yml:ro
+    - ../../projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml:/etc/searxng/settings.yml:ro
   environment:
     SEARXNG_BASE_URL: http://localhost:8889
   healthcheck:
