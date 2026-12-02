@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import {
   commandLine,
   describeError,
+  describeFailure,
+  describeThrown,
   requireSuccess,
   requireVariable,
 } from "./execution.utilities";
@@ -15,6 +17,40 @@ describe("utilities", () => {
 
     it("returns any other value as text", () => {
       expect(describeError(42)).toBe("42");
+    });
+  });
+
+  describe(describeFailure, () => {
+    it("names a system error by its code and message", () => {
+      const error = Object.assign(new Error("spawn x ENOENT"), {
+        code: "ENOENT",
+      });
+
+      expect(describeFailure(error)).toStrictEqual({
+        code: "ENOENT",
+        message: "spawn x ENOENT",
+      });
+    });
+
+    it("leaves the code out when the error has none", () => {
+      expect(describeFailure(new Error("boom"))).toStrictEqual({
+        message: "boom",
+      });
+    });
+  });
+
+  describe(describeThrown, () => {
+    it("describes an error by its system code and message", () => {
+      const error = Object.assign(new Error("bad"), { code: "EINVAL" });
+
+      expect(describeThrown(error)).toStrictEqual({
+        code: "EINVAL",
+        message: "bad",
+      });
+    });
+
+    it("describes a value that is not an error as text", () => {
+      expect(describeThrown("refused")).toStrictEqual({ message: "refused" });
     });
   });
 

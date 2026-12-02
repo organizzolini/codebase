@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { beforeAll, describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -242,6 +242,38 @@ describe(ExecutionService, () => {
       expect(() =>
         service.executeOrThrow(["processes-missing-executable"]),
       ).toThrow(/^❌ processes-missing-executable exited 1: .*ENOENT/v);
+    });
+  });
+
+  describe("startDetached", () => {
+    it("returns without waiting for the process it starts", async () => {
+      expect.hasAssertions();
+
+      const file = path.join(
+        createTemporaryDirectory("detached", TEMPORARY_ROOT),
+        "done.txt",
+      );
+      const script = `setTimeout(()=>require('fs').writeFileSync(${JSON.stringify(file)},'x'),200)`;
+
+      service.startDetached(node(script));
+
+      expect(fs.existsSync(file)).toBe(false);
+
+      await vi.waitFor(() => {
+        expect(fs.existsSync(file)).toBe(true);
+      });
+    });
+
+    it("swallows a command that never starts", async () => {
+      expect.hasAssertions();
+
+      expect(() => {
+        service.startDetached(["processes-missing-executable"]);
+      }).not.toThrow();
+
+      await new Promise((resolve) => {
+        setTimeout(resolve, 50);
+      });
     });
   });
 });

@@ -205,4 +205,24 @@ export class ExecutionService {
 
     return result;
   }
+
+  /**
+   * Starts a command that keeps running after this process, and does not wait for it.
+   * Never throws: a command that never starts is not reported, as nothing waits to hear it.
+   */
+  public startDetached(command: Command): void {
+    const [executable, ...args] = command;
+
+    try {
+      const child = spawn(executable, args, {
+        detached: true,
+        stdio: "ignore",
+      });
+
+      child.on("error", () => {});
+      child.unref();
+    } catch {
+      // Nothing is waiting on this process, so a failure to start it is not reported.
+    }
+  }
 }
