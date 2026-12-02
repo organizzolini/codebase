@@ -149,6 +149,7 @@ module's glob finds. Keep `--platform linux/amd64`.
 
 - Temporal margins: Fetch beyond date boundaries to catch edge events
 - Lazy evaluation: Minute-resolution only for detected event windows
+- Per-minute loops: key an ephemeris with `toEphemerisTimestamp` (`ephemeris.utilities.ts`), never a moment's `toISOString()`, which clones and validates the moment on every call; a sweep makes millions of them, and `EphemerisService` remembers the keys of a few hundred minutes
 
 **Project-Specific Gotchas**:
 
