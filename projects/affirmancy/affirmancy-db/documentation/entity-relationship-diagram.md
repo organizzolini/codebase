@@ -2,6 +2,10 @@
 
 <!-- postgresql-erd:start -->
 
+[grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables) · [subjects (2 tables)](#subjects-2-tables)
+
+## grammatical\_combinations (20 tables)
+
 ```mermaid
 erDiagram
   direction LR
@@ -201,6 +205,37 @@ erDiagram
     string createdBy "nullable"
     int position "not nullable"
     string text "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+```
+
+## subjects (2 tables)
+
+```mermaid
+erDiagram
+  direction LR
+  subjects }o--|| subject_categories : category
+  subjects {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    int order "not nullable"
+    string slug "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  subject_categories {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string name "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }

@@ -17,5 +17,18 @@ export { GrammaticalPerson } from "./modules/grammar/grammatical-person.entity";
 export { GrammaticalPolarity } from "./modules/grammar/grammatical-polarity.entity";
 export { GrammaticalTense } from "./modules/grammar/grammatical-tense.entity";
 export { GrammaticalVoice } from "./modules/grammar/grammatical-voice.entity";
+export { LookupBase } from "./modules/subject/lookup-base.entity";
+export { SubjectBase } from "./modules/subject/subject-base.entity";
+export { SubjectCategory } from "./modules/subject/subject-category.entity";
+export { Subject } from "./modules/subject/subject.entity";
+export { SubjectModule } from "./modules/subject/subject.module";
+export { SubjectService } from "./modules/subject/subject.service";
+export type {
+  LookupSeed,
+  SubjectCategorySeed,
+  SubjectSeed,
+  SymbolicSeed,
+} from "./modules/subject/subject.types";
+export { SymbolicEntity } from "./modules/subject/symbolic.entity";
 // 📤 Exports
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";

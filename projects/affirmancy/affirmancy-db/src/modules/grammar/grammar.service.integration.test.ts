@@ -56,9 +56,9 @@ async function seedInTransaction(): Promise<void> {
 
 /** Every row of every grammatical table, so two snapshots can be compared. */
 async function snapshotGrammaticalTables(): Promise<Record<string, unknown>> {
-  const tableNames = database.dataSource.entityMetadatas.map(
-    ({ tableName }) => tableName,
-  );
+  const tableNames = database.dataSource.entityMetadatas
+    .map(({ tableName }) => tableName)
+    .filter((tableName) => tableName.startsWith("grammatical_"));
   const snapshot: Record<string, unknown> = {};
 
   for (const tableName of tableNames.toSorted()) {
@@ -97,6 +97,7 @@ describe(GrammarService, () => {
     it("names the tables in plural snake case", () => {
       const tableNames = database.dataSource.entityMetadatas
         .map(({ tableName }) => tableName)
+        .filter((tableName) => tableName.startsWith("grammatical_"))
         .toSorted();
 
       expect(tableNames).toStrictEqual([
