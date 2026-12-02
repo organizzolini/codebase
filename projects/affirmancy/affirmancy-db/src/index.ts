@@ -48,6 +48,29 @@ export { Metal } from "./modules/element/metal.entity";
 export { NumberSubject } from "./modules/element/number-subject.entity";
 export { Season } from "./modules/element/season.entity";
 export { TimeOfDay } from "./modules/element/time-of-day.entity";
+export { AffirmationValidation } from "./modules/generation/affirmation-validation.entity";
+export { Affirmation } from "./modules/generation/affirmation.entity";
+export { GenerationRun } from "./modules/generation/generation-run.entity";
+export { GenerationModule } from "./modules/generation/generation.module";
+export { GenerationService } from "./modules/generation/generation.service";
+export type {
+  AddAffirmationInput,
+  AddCallInput,
+  AddDocumentInput,
+  AddSourceInput,
+  AddValidationInput,
+  CreateRunInput,
+  GenerationRunKind,
+  GenerationRunStatus,
+  LanguageModelCallStage,
+  LanguageModelCallTier,
+  RunDocumentKind,
+  ValidationCriterion,
+} from "./modules/generation/generation.types";
+export { LanguageModelCall } from "./modules/generation/language-model-call.entity";
+export { Model } from "./modules/generation/model.entity";
+export { RunDocument } from "./modules/generation/run-document.entity";
+export { RunSource } from "./modules/generation/run-source.entity";
 export { GrammarModule } from "./modules/grammar/grammar.module";
 export { GrammarService } from "./modules/grammar/grammar.service";
 export { GrammaticalAspect } from "./modules/grammar/grammatical-aspect.entity";

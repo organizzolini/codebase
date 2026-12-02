@@ -328,6 +328,67 @@ is any blank cell.
   `hand_regions.planet_id` is unique, so Luna sits on exactly one region. Table
   names: `hand_phalanxes` (the naming strategy pluralizes `phalanx` that way).
 
+## Generation runs
+
+`src/modules/generation` holds what the pipeline stores: `models`,
+`generation_runs`, `run_sources`, `run_documents`, `language_model_calls`, `affirmations`
+and `affirmation_validations`. `GenerationService` is the only way the graphs and
+commands write them: inject it (through `GenerationModule`, which
+`DatabaseModule` exports) and never write the tables with repositories. Its
+inputs are plain objects, every method returns a row id and no entity leaves it.
+Each write commits on its own, so a run that fails halfway keeps everything it
+stored before; do not wrap a whole run in one transaction.
+
+- Flow: `createRun({ kind, subjectId })`, then `addSource`, `addDocument`,
+  `addCall`, `addAffirmation` and `addValidation` as the graph runs, then
+  `completeRun(runId)` or `failRun(runId, message)`. Both finish methods throw
+  when the run is not `running`, so a run is finished once. A re-run calls
+  `createRun` again: nothing is overwritten, and the runs of a subject are its
+  history.
+- Enumerations are real Postgres enums (`generation_run_kind`,
+  `generation_run_status`, `run_document_kind`, `language_model_call_stage`,
+  `language_model_call_tier`, `affirmation_validation_criterion`), with their values in
+  `generation.constants.ts` and a test that reads them back from the database.
+  The tier names repeat `@codebase/inference` (validator, analytical,
+  generative, creative) because this project does not depend on it; the stages
+  are the notebook's node names. Adding a value takes a migration
+  (`ALTER TYPE ... ADD VALUE`).
+- Design call, one table per source and no shared page: a `run_sources` row
+  holds the url, title, extracted text and extractor, and belongs to one run.
+  The extracted text is that run's snapshot, and a re-run fetches again, so a
+  shared `sources` table would only save duplicated text at the price of a
+  second table and a question of when a page is stale. Position is unique within
+  the run.
+- Design call, documents: `run_documents.kind` is `affirmations` (the
+  reference document of an affirmations run), `semantic`, and the two analyses
+  the notebook produces, `source_analysis` and `document_analysis`. A run has at
+  most one of each kind.
+- Design call, the state of a run: `status` is `running`, `succeeded` or
+  `failed`; the creation time is the start. Two checks tie the columns
+  together: `finished_at` is set exactly when the run is no longer running,
+  and `failure_message` exactly when it failed. A run that fails before it
+  stores anything is still stored.
+- Design call, rejected affirmations stay. An `affirmations` row is one
+  generated text for a grammatical combination, with a `position` that counts
+  the combination's affirmations across all attempts, so it never repeats in a
+  run. An `affirmation_validations` row is one verdict: the generation
+  `attempt` (from 1), the `criterion` (`grammar` or `subject`, the notebook's two
+  validators), `valid` and an optional `reason`. An affirmation is kept when it
+  has verdicts and every one is valid; there is no stored flag, so nothing can
+  disagree with the verdicts. Verdicts are never updated, so that table has no
+  `updated_at` or `updated_by` (the other tables do; the longest base comment
+  line also would have broken the 120-character sqlfluff limit there).
+- `language_model_calls` has the stage, the tier, a model and the temperature, and the
+  three token counts as the inference service reports them (`total_tokens` is
+  not forced to equal the sum, since a provider may count reasoning tokens
+  apart). Calls of a run sort by `id`, a uuidv7. `addCall` takes the model id as
+  OpenRouter names it and adds the `models` row the first time.
+- A run points at the `subjects` supertype with one `subject_id` (RESTRICT), an
+  affirmation at its `grammatical_combinations` row (RESTRICT) and a call at its
+  model (RESTRICT). A run's own rows go with it (CASCADE).
+- Migration enum types are schema-qualified (`"affirmancy"."language_model_call_tier"`),
+  which is what the TypeORM generator writes. Keep it when you regenerate.
+
 ## Seeding order
 
 Foreign keys point backwards, but the astrology tables gained links to

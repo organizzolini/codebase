@@ -7,6 +7,7 @@ import { BodyModule } from "../body/body.module";
 import { CardModule } from "../card/card.module";
 import { ChristianityModule } from "../christianity/christianity.module";
 import { ElementModule } from "../element/element.module";
+import { GenerationModule } from "../generation/generation.module";
 import { GrammarModule } from "../grammar/grammar.module";
 import { HandModule } from "../hand/hand.module";
 import { KabbalahModule } from "../kabbalah/kabbalah.module";
@@ -28,6 +29,7 @@ import { DatabaseService } from "./database.service";
     ChristianityModule,
     DatabaseService,
     ElementModule,
+    GenerationModule,
     GrammarModule,
     HandModule,
     KabbalahModule,
@@ -39,6 +41,7 @@ import { DatabaseService } from "./database.service";
     CardModule,
     ChristianityModule,
     ElementModule,
+    GenerationModule,
     GrammarModule,
     HandModule,
     KabbalahModule,

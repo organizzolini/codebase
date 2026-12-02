@@ -45,6 +45,17 @@ async function seedEveryModule(): Promise<void> {
   );
 }
 
+/** The tables the pipeline writes; the seed never does, so they stay empty. */
+const PIPELINE_TABLE_NAMES = [
+  "affirmation_validations",
+  "affirmations",
+  "generation_runs",
+  "language_model_calls",
+  "models",
+  "run_documents",
+  "run_sources",
+];
+
 /** Every row of every table, so two snapshots can be compared. */
 async function snapshotEveryTable(): Promise<Record<string, unknown[]>> {
   const snapshot: Record<string, unknown[]> = {};
@@ -129,12 +140,20 @@ describe("seeding every module", () => {
     for (const [tableName, rows] of Object.entries(
       await snapshotEveryTable(),
     )) {
-      if (rows.length === 0) {
+      if (rows.length === 0 && !PIPELINE_TABLE_NAMES.includes(tableName)) {
         emptyTables.push(tableName);
       }
     }
 
     expect(emptyTables).toStrictEqual([]);
+  });
+
+  it("leaves the pipeline tables empty, since only a run writes them", async () => {
+    const snapshot = await snapshotEveryTable();
+
+    for (const tableName of PIPELINE_TABLE_NAMES) {
+      expect(snapshot[tableName]).toStrictEqual([]);
+    }
   });
 
   it("has every seeding service expose a public seed entry point", () => {
