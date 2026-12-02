@@ -8,7 +8,9 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 
 - `seed` (`src/modules/seed`): loads the grammar and every subject category into
   an empty database. See "Seed command".
-- `generate` and `semantics` are added by later commits; see "Adding a command".
+- `generate` (`src/modules/generate`): researches the chosen subjects and writes
+  their affirmations, one new run each. See "Generate command".
+- `semantics` is added by a later commit; see "Adding a command".
 
 ## Seed command
 
@@ -43,6 +45,46 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   setting the environment, because `ConfigModule.forRoot` validates when the
   module file loads, and passes `abortOnError: false` because Nest otherwise
   aborts the process on a failed start.
+
+## Generate command
+
+- `GenerateCommand` selects subjects, checks its settings, then calls
+  `AffirmationGraphService.run(subjectId, { combinationIds? })` for each subject in
+  turn. The graph owns the run: it creates it, stores everything, and marks it failed
+  when something throws; the command adds no run logic.
+- **Order, so nothing is created for nothing:** select the subjects (database only: no
+  flag, unknown or ambiguous slug fail here), check `OPENROUTER_API_KEY` and
+  `OPENROUTER_MODEL`, check SearxNG once, then run. The OpenRouter variables are optional
+  in this CLI's schema (see Environment), so the check is `PreflightService`, not
+  validation.
+- **Failure ruling:** a subject that fails (the graph stores the failure on its run and
+  rethrows) is logged, the remaining subjects still run, and the command throws
+  `GenerationFailedError` once at the end, naming each failed subject; `main`'s
+  `serviceErrorHandler` turns it into exit code 1. Stopping at the first failure
+  would waste a long batch over one bad page, and a bad subject says nothing about the
+  next. A mid-batch SearxNG outage therefore fails every later subject quickly; the
+  upfront check only covers the start. A combination that exhausts its attempts is not a
+  failure: the outcome says so and the run succeeds.
+- Output goes through the logger (`✅ Generated <category> / <subject> (<category-slug>/<slug>):
+run <id>, N affirmations kept[, M combinations exhausted], T tokens (I input, O output)`),
+  with the numbers also as structured fields. The logger requires a message to begin
+  with a verb, after the emoji, which is why failures read `Failed <subject>: ...`.
+- The failed run's id is not printed (the graph rethrows without it); find it with
+  `generation_runs` where `status = 'failed'`.
+
+### Shared subject selection (reused by `semantics`)
+
+- `SubjectSelectionModule` / `SubjectSelectionService.select({ categorySlugs,
+subjectSlugs })` turns flags into `Subject` rows (with `category` loaded): categories
+  first in the order given, each by `order`, then the named subjects, deduplicated by id.
+  Fails with `SubjectSelectionError` for no flag, an unknown category (listing the known
+  slugs), an unknown subject, or a slug shared by several categories (listing
+  `category/slug` choices). A subject slug is unique only per category, hence the
+  `<category>/<subject>` form.
+- `collectValues(value, previous)` (`subject-selection.utilities.ts`) is the parser for a
+  repeatable, comma-separated flag; each `@Option` method returns it.
+- `PreflightModule` / `PreflightService`: `requireInferenceSettings()` and
+  `requireSearxng()`. Both commands that call a model use them.
 
 ## Environment
 

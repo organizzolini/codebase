@@ -5,6 +5,7 @@ import { DiscoveryModule } from "@nestjs/core";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./affirmancy-cli.constants";
+import { GenerateModule } from "./modules/generate/generate.module";
 import { SeedModule } from "./modules/seed/seed.module";
 
 /**
@@ -21,6 +22,7 @@ import { SeedModule } from "./modules/seed/seed.module";
     }),
     DiscoveryModule,
     LoggerModule,
+    GenerateModule,
     SeedModule,
   ],
 })

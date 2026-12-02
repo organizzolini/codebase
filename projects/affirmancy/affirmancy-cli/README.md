@@ -40,6 +40,40 @@ it added and the database's total. It is idempotent: against a seeded database e
 module adds 0 rows and no row changes. If any module fails, the whole run rolls back and
 the command exits non-zero, so a database is never left half-seeded.
 
+## ✨ Generate
+
+```bash
+nx run infrastructure:searxng:up
+nx run affirmancy-cli:start:generate --args="--category rune"
+nx run affirmancy-cli:start:generate --args="--subject tarot-card/the-fool --subject rune/fehu"
+nx run affirmancy-cli:start:generate --args="--category chakra,rune --subject metal/mercury"
+```
+
+`generate` researches each chosen subject and writes validated affirmations for every
+grammatical combination, one subject after another. Each subject gets a new
+`generation_run`; running it again never overwrites an earlier run.
+
+| Flag                    | Meaning                                                                                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `-c, --category <slug>` | Every subject of the category, in its `order`. Repeatable, or a comma list.                                                                                                                                  |
+| `-s, --subject <slug>`  | One subject. A slug is unique only within its category, so write `<category>/<subject>` when another category shares it (an ambiguous slug is an error that lists the choices). Repeatable, or a comma list. |
+| `--combination <id>`    | Write only for the grammatical combinations with these ids (default: all 16). Repeatable, or a comma list.                                                                                                   |
+
+At least one of `--category` and `--subject` is required, and a category or subject that
+does not exist is an error naming it. Categories run first, in the order given, then the
+named subjects; a subject chosen twice runs once.
+
+It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (checked first, naming what is
+missing) and SearxNG (checked once before any subject, so no run is created for nothing;
+the error names `nx run infrastructure:searxng:up`). For each subject it logs the run id, the
+affirmations kept (summed over every combination), the combinations that used all their
+attempts without passing (when any), and the tokens used (total, input, output).
+
+A subject that fails is stored on its run (`generation_runs` with `status = 'failed'` and
+its `failure_message`) and logged; the remaining subjects still run, and then the
+command fails, naming each failed subject, so its exit code is non-zero. A combination that
+exhausts its attempts is not a failure: it is reported, and the run succeeds.
+
 ## Test
 
 ```bash

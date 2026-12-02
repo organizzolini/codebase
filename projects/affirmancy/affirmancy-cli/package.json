@@ -13,6 +13,7 @@
     "typeorm": "catalog:"
   },
   "devDependencies": {
+    "@codebase/inference": "workspace:*",
     "@codebase/persistence": "workspace:*",
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",

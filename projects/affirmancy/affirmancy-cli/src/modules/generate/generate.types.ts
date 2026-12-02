@@ -1,0 +1,13 @@
+// 🏷️ Types
+
+/** The flags `generate` takes; each is collected from repeated or comma-separated uses. */
+export interface GenerateCommandOptions {
+  /** Category slugs. */
+  readonly category?: readonly string[];
+
+  /** Grammatical combination ids to write for; every combination when absent. */
+  readonly combination?: readonly string[];
+
+  /** Subject slugs, optionally `<category>/<subject>`. */
+  readonly subject?: readonly string[];
+}
