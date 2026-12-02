@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
-import { GRAMMATICAL_COMBINATION_SEEDS } from "./grammatical-combination.constants";
+import { GRAMMATICAL_COMBINATION_SEEDS } from "./modules/grammatical-combination/grammatical-combination.constants";
 
 const EXPECTED_VALUE_COUNTS = {
   aspect: 14,

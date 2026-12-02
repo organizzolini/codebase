@@ -1,17 +1,17 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyPlanet } from "../astrology/astrology-planet.entity";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 
-import { HandFinger } from "./hand-finger.entity";
-import { HAND_PHALANX_SEEDS } from "./hand-phalanx.constants";
-import { HandPhalanx } from "./hand-phalanx.entity";
-import { HAND_REGION_SEEDS } from "./hand-region.constants";
-import { HandRegion } from "./hand-region.entity";
 import { HAND_FINGER_SEEDS } from "./hand.constants";
-import { PALM_LINE_SEEDS } from "./palm-line.constants";
-import { PalmLine } from "./palm-line.entity";
+import { HandFinger } from "./modules/hand-finger/hand-finger.entity";
+import { HAND_PHALANX_SEEDS } from "./modules/hand-phalanx/hand-phalanx.constants";
+import { HandPhalanx } from "./modules/hand-phalanx/hand-phalanx.entity";
+import { HAND_REGION_SEEDS } from "./modules/hand-region/hand-region.constants";
+import { HandRegion } from "./modules/hand-region/hand-region.entity";
+import { PALM_LINE_SEEDS } from "./modules/palm-line/palm-line.constants";
+import { PalmLine } from "./modules/palm-line/palm-line.entity";
 
 import type { EntityManager } from "typeorm";
 
@@ -85,10 +85,8 @@ export class HandService {
   // 🌎 Public Methods
 
   /**
-   * Loads the hand subjects with their typed rows and the finger lookup
-   * through `entityManager`, which the caller runs in a transaction, after
-   * `SubjectService.seed` and `AstrologyService.seed`. Idempotent: it adds and
-   * updates, and never deletes.
+   * Loads hand subjects, typed rows and the finger lookup in the caller's
+   * transaction, after subjects and astrology. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const fingers = await this.subjectService.seedLookups(

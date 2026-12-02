@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GenerationService } from "./generation.service";
 
-import type { GenerationRun } from "./generation-run.entity";
+import type { GenerationRun } from "./modules/generation-run/generation-run.entity";
 import type { DeepPartial, Repository } from "typeorm";
 
 const moduleOptions = { mocks: [DataSource] };

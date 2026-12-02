@@ -5,11 +5,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SubjectService } from "../subject/subject.service";
 
-import { HAND_PHALANX_SEEDS } from "./hand-phalanx.constants";
-import { HAND_REGION_SEEDS } from "./hand-region.constants";
 import { HAND_FINGER_SEEDS } from "./hand.constants";
 import { HandService } from "./hand.service";
-import { PALM_LINE_SEEDS } from "./palm-line.constants";
+import { HAND_PHALANX_SEEDS } from "./modules/hand-phalanx/hand-phalanx.constants";
+import { HAND_REGION_SEEDS } from "./modules/hand-region/hand-region.constants";
+import { PALM_LINE_SEEDS } from "./modules/palm-line/palm-line.constants";
 
 import type { EntityManager } from "typeorm";
 

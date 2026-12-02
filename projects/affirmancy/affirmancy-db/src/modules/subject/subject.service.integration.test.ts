@@ -4,12 +4,12 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { AstrologySign } from "../astrology/astrology-sign.entity";
+import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
 
-import { SubjectCategory } from "./subject-category.entity";
-import { SubjectDetail } from "./subject-detail.entity";
+import { SubjectCategory } from "./modules/subject-category/subject-category.entity";
+import { SubjectDetail } from "./modules/subject-detail/subject-detail.entity";
+import { Subject } from "./modules/subject/subject.entity";
 import { SUBJECT_CATEGORY_SEEDS } from "./subject.constants";
-import { Subject } from "./subject.entity";
 import { SubjectService } from "./subject.service";
 
 import type { SubjectSeed } from "./subject.types";
@@ -19,7 +19,7 @@ const SCHEMA_NAME = "affirmancy";
 
 const UNIQUE_VIOLATION_CODE = "23505";
 
-/** A sign emoji carries U+FE0F and its text symbol U+FE0E; both must survive. */
+/** A sign emoji carries U+FE0F, its symbol U+FE0E; both survive. */
 const ARIES_EMOJI = "♈️";
 const ARIES_SYMBOL = "♈︎";
 

@@ -5,13 +5,10 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { GrammarService } from "../grammar/grammar.service";
-import { GrammaticalCombination } from "../grammar/grammatical-combination.entity";
-import { Subject } from "../subject/subject.entity";
+import { GrammaticalCombination } from "../grammar/modules/grammatical-combination/grammatical-combination.entity";
+import { Subject } from "../subject/modules/subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
-import { AffirmationValidation } from "./affirmation-validation.entity";
-import { Affirmation } from "./affirmation.entity";
-import { GenerationRun } from "./generation-run.entity";
 import {
   GENERATION_RUN_KINDS,
   GENERATION_RUN_STATUSES,
@@ -21,10 +18,13 @@ import {
   VALIDATION_CRITERIA,
 } from "./generation.constants";
 import { GenerationService } from "./generation.service";
-import { LanguageModelCall } from "./language-model-call.entity";
-import { Model } from "./model.entity";
-import { RunDocument } from "./run-document.entity";
-import { RunSource } from "./run-source.entity";
+import { AffirmationValidation } from "./modules/affirmation-validation/affirmation-validation.entity";
+import { Affirmation } from "./modules/affirmation/affirmation.entity";
+import { GenerationRun } from "./modules/generation-run/generation-run.entity";
+import { LanguageModelCall } from "./modules/language-model-call/language-model-call.entity";
+import { Model } from "./modules/model/model.entity";
+import { RunDocument } from "./modules/run-document/run-document.entity";
+import { RunSource } from "./modules/run-source/run-source.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

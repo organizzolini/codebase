@@ -1,13 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
-import { AffirmationValidation } from "./affirmation-validation.entity";
-import { Affirmation } from "./affirmation.entity";
-import { GenerationRun } from "./generation-run.entity";
-import { LanguageModelCall } from "./language-model-call.entity";
-import { Model } from "./model.entity";
-import { RunDocument } from "./run-document.entity";
-import { RunSource } from "./run-source.entity";
+import { AffirmationValidation } from "./modules/affirmation-validation/affirmation-validation.entity";
+import { Affirmation } from "./modules/affirmation/affirmation.entity";
+import { GenerationRun } from "./modules/generation-run/generation-run.entity";
+import { LanguageModelCall } from "./modules/language-model-call/language-model-call.entity";
+import { Model } from "./modules/model/model.entity";
+import { RunDocument } from "./modules/run-document/run-document.entity";
+import { RunSource } from "./modules/run-source/run-source.entity";
 
 import type {
   AddAffirmationInput,

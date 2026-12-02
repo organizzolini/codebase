@@ -6,17 +6,17 @@ import {
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
 import { ElementService } from "../element/element.service";
-import { Subject } from "../subject/subject.entity";
+import { Subject } from "../subject/modules/subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
-import { Chakra } from "./chakra.entity";
-import { HebrewLetterClass } from "./hebrew-letter-class.entity";
-import { HebrewLetter } from "./hebrew-letter.entity";
 import { KabbalahService } from "./kabbalah.service";
-import { RuneAett } from "./rune-aett.entity";
-import { Rune } from "./rune.entity";
-import { Sefirah } from "./sefirah.entity";
-import { Solfeggio } from "./solfeggio.entity";
+import { Chakra } from "./modules/chakra/chakra.entity";
+import { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entity";
+import { HebrewLetter } from "./modules/hebrew-letter/hebrew-letter.entity";
+import { RuneAett } from "./modules/rune-aett/rune-aett.entity";
+import { Rune } from "./modules/rune/rune.entity";
+import { Sefirah } from "./modules/sefirah/sefirah.entity";
+import { Solfeggio } from "./modules/solfeggio/solfeggio.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
@@ -115,7 +115,7 @@ const SOLFEGGIOS = [
   ["Ti", "B", "Major 7th", 15, 8, "Locrian", "Leading tone"],
 ] as const;
 
-/** Letter, path number, class, what it governs and the two Sefirot of its path. */
+/** Letter, path number, class, what it governs, and its Sefirot. */
 const LETTERS = [
   ["Aleph", 11, "Mother", "Air", "Kether (Crown)", "Chokmah (Wisdom)"],
   ["Beth", 12, "Double", "Mercury", "Kether (Crown)", "Binah (Understanding)"],

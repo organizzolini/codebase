@@ -17,7 +17,7 @@ type TestingEntities = Parameters<
 /** Starting Postgres and running every migration takes longer than a test. */
 export const AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 
-/** What a test adds to the database every subject and lookup test shares. */
+/** What a test adds to the shared database. */
 export interface AffirmancyDatabaseOptions {
   /** Entities beyond `DATABASE_ENTITIES`, such as a test-only lookup table. */
   readonly extraEntities?: TestingEntities;
@@ -26,9 +26,8 @@ export interface AffirmancyDatabaseOptions {
 }
 
 /**
- * Starts a throwaway Postgres built from the project's migrations, with every
- * entity registered and `SubjectService` resolvable through `database.module`.
- * Subject and lookup tests start from this and seed through `SubjectService`.
+ * Starts a throwaway Postgres built from the migrations, with every entity
+ * registered and `SubjectService` resolvable.
  */
 export async function startAffirmancyDatabase({
   extraEntities = [],

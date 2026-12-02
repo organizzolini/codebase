@@ -2,7 +2,7 @@
 
 import type { ElementCompositionSeed, ElementSeed } from "./element.types";
 
-/** The 4 primary elements (orders 1 to 4), then the 16 compound elements. */
+/** The 4 primary elements, then the 16 compound ones. */
 export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: "North",

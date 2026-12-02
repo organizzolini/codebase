@@ -4,23 +4,23 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { AstrologyPlanet } from "../astrology/astrology-planet.entity";
 import { AstrologyService } from "../astrology/astrology.service";
-import { Element } from "../element/element.entity";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
 import { ElementService } from "../element/element.service";
+import { Element } from "../element/modules/element/element.entity";
 import { KabbalahService } from "../kabbalah/kabbalah.service";
-import { Sefirah } from "../kabbalah/sefirah.entity";
-import { Subject } from "../subject/subject.entity";
+import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
+import { Subject } from "../subject/modules/subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
-import { CardDeck } from "./card-deck.entity";
-import { CardRank } from "./card-rank.entity";
-import { CardSuit } from "./card-suit.entity";
 import { CardService } from "./card.service";
-import { Decan } from "./decan.entity";
-import { LenormandCard } from "./lenormand-card.entity";
-import { PlayingCardSuit } from "./playing-card-suit.entity";
-import { TarotCard } from "./tarot-card.entity";
+import { CardDeck } from "./modules/card-deck/card-deck.entity";
+import { CardRank } from "./modules/card-rank/card-rank.entity";
+import { CardSuit } from "./modules/card-suit/card-suit.entity";
+import { Decan } from "./modules/decan/decan.entity";
+import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entity";
+import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
+import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
@@ -64,7 +64,7 @@ const TONE_BY_CHAKRA: Record<string, string> = {
   "Throat Chakra (Vishuddha)": "Sol",
 };
 
-/** Each element's season, time of day, direction and world, reached through the element. */
+/** Each element's season, time of day, direction and world. */
 const ELEMENT_ATTRIBUTES: Record<string, readonly string[]> = {
   Air: ["Spring", "Dawn", "East", "Yetzirah (Formation)"],
   Earth: ["Winter", "Midnight", "North", "Assiah (Action)"],
@@ -93,7 +93,7 @@ const SUITS = [
   ],
 ] as const;
 
-/** Playing-card suit, Latin name, the tarot suit it maps to and its emoji. */
+/** Playing-card suit, Latin name, tarot suit and emoji. */
 const PLAYING_CARD_SUITS = [
   ["Hearts", "Corda", "Wands", "♥️"],
   ["Clubs", "Fustibus", "Cups", "♣️"],
@@ -120,7 +120,7 @@ const RANKS = [
   ["King", "Rex", "XIII", "Chokmah (Wisdom)", "🤴"],
 ] as const;
 
-/** Card, suit, rank (null for a major arcana), element, modality, polarity and chakra, as the workbook gives them. */
+/** Card, suit, rank, element, modality, polarity and chakra. */
 const TAROT_CARDS = [
   ["The Fool", "Major Arcana", null, "Air", "Fixed", "Negative", "Crown"],
   [
@@ -682,7 +682,7 @@ const TAROT_CARDS = [
   ],
 ] as const;
 
-/** Lenormand card, playing-card suit, playing-card rank, Sefirah, sign (null for the Cross), planet or asteroid, element, modality, polarity and chakra. */
+/** Lenormand card with its playing card, links and attributes. */
 const LENORMAND_CARDS = [
   [
     "Rider",
@@ -1211,7 +1211,7 @@ const ACE_AND_COURT_CARDS = [
   ["The King of Pentacles", "Virgo", "Mercury"],
 ] as const;
 
-/** Major arcana, its Hebrew letter, and the kind and name of what the letter's class governs. */
+/** Major arcana, its Hebrew letter, and what the letter's class governs. */
 const MAJOR_ARCANA = [
   ["The Fool", "Aleph", "element", "Air"],
   ["The Magician", "Beth", "planet", "Mercury"],
@@ -1310,7 +1310,7 @@ async function typedRowId(table: string, name: string): Promise<string> {
   return rows[0]?.id ?? "";
 }
 
-/** The relations that reach everything a tarot card or a Lenormand card derives by join. */
+/** Relations reaching everything a card derives by join. */
 const CARD_RELATIONS = {
   chakra: { solfeggio: { subject: true }, subject: true },
   deck: true,

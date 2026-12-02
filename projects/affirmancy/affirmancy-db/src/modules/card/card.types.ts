@@ -1,27 +1,27 @@
 // 🏷️ Types
 
-import type { AstrologyAsteroid } from "../astrology/astrology-asteroid.entity";
-import type { AstrologyPlanet } from "../astrology/astrology-planet.entity";
-import type { AstrologySign } from "../astrology/astrology-sign.entity";
-import type { Modality } from "../astrology/modality.entity";
-import type { Polarity } from "../astrology/polarity.entity";
-import type { Element } from "../element/element.entity";
-import type { Chakra } from "../kabbalah/chakra.entity";
-import type { HebrewLetter } from "../kabbalah/hebrew-letter.entity";
-import type { Sefirah } from "../kabbalah/sefirah.entity";
+import type { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
+import type { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
+import type { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
+import type { Modality } from "../astrology/modules/modality/modality.entity";
+import type { Polarity } from "../astrology/modules/polarity/polarity.entity";
+import type { Element } from "../element/modules/element/element.entity";
+import type { Chakra } from "../kabbalah/modules/chakra/chakra.entity";
+import type { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entity";
+import type { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
 import type { LookupSeed, SubjectSeed } from "../subject/subject.types";
-import type { CardDeck } from "./card-deck.entity";
-import type { CardRank } from "./card-rank.entity";
-import type { CardSuit } from "./card-suit.entity";
-import type { Decan } from "./decan.entity";
-import type { PlayingCardSuit } from "./playing-card-suit.entity";
+import type { CardDeck } from "./modules/card-deck/card-deck.entity";
+import type { CardRank } from "./modules/card-rank/card-rank.entity";
+import type { CardSuit } from "./modules/card-suit/card-suit.entity";
+import type { Decan } from "./modules/decan/decan.entity";
+import type { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
 
 /** A deck, as seeded. */
 export interface CardDeckSeed extends LookupSeed {
   readonly latinName: string;
 }
 
-/** The rows of earlier modules that the card tables link to, by subject name. */
+/** Earlier modules' rows the card tables link to, by name. */
 export interface CardLinks {
   readonly asteroids: ReadonlyMap<string, AstrologyAsteroid>;
   readonly chakras: ReadonlyMap<string, Chakra>;
@@ -43,7 +43,7 @@ export interface CardLookups {
   readonly suits: ReadonlyMap<string, CardSuit>;
 }
 
-/** A rank, as seeded; the Sefirah is the name of the row it points to. */
+/** A rank, as seeded; `sefirah` names its row. */
 export interface CardRankSeed extends LookupSeed {
   readonly latinName: string;
   /** The Roman numeral of the rank (the Jack, Page and Knight are all XI). */
@@ -51,13 +51,13 @@ export interface CardRankSeed extends LookupSeed {
   readonly sefirah: string;
 }
 
-/** A tarot suit, or the major arcana, as seeded; the major arcana has no element. */
+/** A tarot suit or the major arcana, as seeded. */
 export interface CardSuitSeed extends LookupSeed {
   readonly element: null | string;
   readonly latinName: string;
 }
 
-/** A decan, as seeded: a third of a sign, ruled by a planet. */
+/** A decan, as seeded: a third of a sign. */
 export interface DecanSeed extends LookupSeed {
   readonly planet: string;
   /** Which third of the sign this is, 1 to 3. */
@@ -65,11 +65,7 @@ export interface DecanSeed extends LookupSeed {
   readonly sign: string;
 }
 
-/**
- * A Lenormand card, as seeded; each link is the name of the row it points to.
- * `planet` and `asteroid` are never both set, and `sign` is null only for the
- * Cross.
- */
+/** A Lenormand card, as seeded; links are row names. */
 export interface LenormandCardSeed extends SubjectSeed {
   readonly asteroid: null | string;
   readonly chakra: string;
@@ -86,17 +82,13 @@ export interface LenormandCardSeed extends SubjectSeed {
   readonly sign: null | string;
 }
 
-/** A playing-card suit, as seeded; `tarotSuit` is the name of the tarot suit it maps to. */
+/** A playing-card suit, as seeded; `tarotSuit` names its tarot suit. */
 export interface PlayingCardSuitSeed extends LookupSeed {
   readonly latinName: string;
   readonly tarotSuit: string;
 }
 
-/**
- * A tarot card, as seeded; each link is the name of the row it points to. A
- * major arcana links to a Hebrew letter, a pip card (two to ten) to a decan,
- * and an ace or court card carries its own sign and planet.
- */
+/** A tarot card, as seeded; links are row names. */
 export interface TarotCardSeed extends SubjectSeed {
   readonly chakra: string;
   readonly decan: null | string;

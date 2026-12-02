@@ -3,14 +3,14 @@ import { Injectable } from "@nestjs/common";
 import { SubjectService } from "../subject/subject.service";
 import { requireRow } from "../subject/subject.utilities";
 
-import { ANGELIC_CHOIR_SEEDS } from "./angelic-choir.constants";
-import { AngelicChoir } from "./angelic-choir.entity";
-import { ChoirSphere } from "./choir-sphere.entity";
 import { CHOIR_SPHERE_SEEDS } from "./christianity.constants";
-import { SIN_SEEDS } from "./sin.constants";
-import { Sin } from "./sin.entity";
-import { VIRTUE_SEEDS } from "./virtue.constants";
-import { Virtue } from "./virtue.entity";
+import { ANGELIC_CHOIR_SEEDS } from "./modules/angelic-choir/angelic-choir.constants";
+import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entity";
+import { ChoirSphere } from "./modules/choir-sphere/choir-sphere.entity";
+import { SIN_SEEDS } from "./modules/sin/sin.constants";
+import { Sin } from "./modules/sin/sin.entity";
+import { VIRTUE_SEEDS } from "./modules/virtue/virtue.constants";
+import { Virtue } from "./modules/virtue/virtue.entity";
 
 import type { EntityManager } from "typeorm";
 
@@ -99,10 +99,8 @@ export class ChristianityService {
   // 🌎 Public Methods
 
   /**
-   * Loads the sin, virtue and angelic choir subjects with their typed rows and
-   * the sphere lookup through `entityManager`, which the caller runs in a
-   * transaction, after `SubjectService.seed`. Idempotent: it adds and updates,
-   * and never deletes.
+   * Loads sin, virtue and angelic choir subjects, typed rows and lookups in the
+   * caller's transaction, after the categories. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     await this.seedSinsAndVirtues(entityManager);

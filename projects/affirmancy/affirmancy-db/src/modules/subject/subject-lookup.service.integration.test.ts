@@ -6,7 +6,7 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 
-import { LookupBase } from "./lookup-base.entity";
+import { LookupBase } from "./modules/lookup-base/lookup-base.entity";
 import { SubjectService } from "./subject.service";
 
 import type { LookupSeed } from "./subject.types";

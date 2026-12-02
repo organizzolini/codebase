@@ -1,21 +1,21 @@
 import { describe, expect, it } from "vitest";
 
-import { COLOR_SEEDS } from "./color.constants";
+import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
+import { COLOR_SEEDS } from "./modules/color/color.constants";
 import {
   DIRECTION_SEEDS,
   ELEMENT_OPERATOR_SEEDS,
   SEASON_SEEDS,
   TIME_OF_DAY_SEEDS,
-} from "./element-lookup.constants";
-import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
-import { GEMSTONE_SEEDS } from "./gemstone.constants";
-import { KABBALAH_WORLD_SEEDS } from "./kabbalah-world.constants";
-import { METAL_SEEDS } from "./metal.constants";
-import { NUMBER_SEEDS } from "./number.constants";
+} from "./modules/element/element-lookup.constants";
+import { GEMSTONE_SEEDS } from "./modules/gemstone/gemstone.constants";
+import { KABBALAH_WORLD_SEEDS } from "./modules/kabbalah-world/kabbalah-world.constants";
+import { METAL_SEEDS } from "./modules/metal/metal.constants";
+import { NUMBER_SEEDS } from "./modules/number-subject/number.constants";
 
 import type { SubjectSeed } from "../subject/subject.types";
 
-/** Each category's seeds and how many rows `subjects.py` and the workbook give it. */
+/** Each category's seeds and its expected row count. */
 const CATEGORY_SEEDS: readonly (readonly [
   string,
   readonly SubjectSeed[],

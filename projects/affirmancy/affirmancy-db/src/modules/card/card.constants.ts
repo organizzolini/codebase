@@ -67,7 +67,7 @@ export const CARD_SUIT_SEEDS: readonly CardSuitSeed[] = [
   },
 ];
 
-/** The four playing-card suits, each mapped to a tarot suit (the owner's mapping). */
+/** The four playing-card suits and their tarot suits. */
 export const PLAYING_CARD_SUIT_SEEDS: readonly PlayingCardSuitSeed[] = [
   {
     emoji: "♥️",
@@ -99,7 +99,7 @@ export const PLAYING_CARD_SUIT_SEEDS: readonly PlayingCardSuitSeed[] = [
   },
 ];
 
-/** The 15 ranks: Ace to Ten, the Jack and Page (the workbook's one rank, split), Knight, Queen and King. */
+/** The 15 ranks, Ace to King, Page split from Jack. */
 export const CARD_RANK_SEEDS: readonly CardRankSeed[] = [
   {
     emoji: "1️⃣",
@@ -217,7 +217,7 @@ export const CARD_RANK_SEEDS: readonly CardRankSeed[] = [
   },
 ];
 
-/** The 36 decans (Golden Dawn), in zodiac order: three to each sign, each ruled by a planet. */
+/** The 36 Golden Dawn decans in zodiac order. */
 export const DECAN_SEEDS: readonly DecanSeed[] = [
   {
     name: "First Decan of Aries",

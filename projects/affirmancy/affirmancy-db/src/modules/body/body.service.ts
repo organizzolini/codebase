@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologySign } from "../astrology/astrology-sign.entity";
+import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
 import { SubjectService } from "../subject/subject.service";
 import { requireRow } from "../subject/subject.utilities";
 
@@ -29,10 +29,8 @@ export class BodyService {
   // 🌎 Public Methods
 
   /**
-   * Loads the body region subjects with their typed rows through
-   * `entityManager`, which the caller runs in a transaction, after
-   * `SubjectService.seed` and `AstrologyService.seed`. Idempotent: it adds and
-   * updates, and never deletes.
+   * Loads the body region subjects and typed rows in the caller's transaction,
+   * after subjects and astrology. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const signs = await this.subjectService.loadDetails(

@@ -1,20 +1,17 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyAsteroid } from "../astrology/astrology-asteroid.entity";
-import { AstrologyPlanet } from "../astrology/astrology-planet.entity";
-import { AstrologySign } from "../astrology/astrology-sign.entity";
-import { Modality } from "../astrology/modality.entity";
-import { Polarity } from "../astrology/polarity.entity";
-import { Element } from "../element/element.entity";
-import { Chakra } from "../kabbalah/chakra.entity";
-import { HebrewLetter } from "../kabbalah/hebrew-letter.entity";
-import { Sefirah } from "../kabbalah/sefirah.entity";
+import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
+import { Modality } from "../astrology/modules/modality/modality.entity";
+import { Polarity } from "../astrology/modules/polarity/polarity.entity";
+import { Element } from "../element/modules/element/element.entity";
+import { Chakra } from "../kabbalah/modules/chakra/chakra.entity";
+import { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entity";
+import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 
-import { CardDeck } from "./card-deck.entity";
-import { CardRank } from "./card-rank.entity";
-import { CardSuit } from "./card-suit.entity";
 import {
   CARD_DECK_SEEDS,
   CARD_RANK_SEEDS,
@@ -22,24 +19,25 @@ import {
   DECAN_SEEDS,
   PLAYING_CARD_SUIT_SEEDS,
 } from "./card.constants";
-import { Decan } from "./decan.entity";
-import { LENORMAND_CARD_SEEDS } from "./lenormand-card.constants";
-import { LenormandCard } from "./lenormand-card.entity";
-import { PlayingCardSuit } from "./playing-card-suit.entity";
-import { TAROT_CARD_SEEDS } from "./tarot-card.constants";
-import { TarotCard } from "./tarot-card.entity";
+import { CardDeck } from "./modules/card-deck/card-deck.entity";
+import { CardRank } from "./modules/card-rank/card-rank.entity";
+import { CardSuit } from "./modules/card-suit/card-suit.entity";
+import { Decan } from "./modules/decan/decan.entity";
+import { LENORMAND_CARD_SEEDS } from "./modules/lenormand-card/lenormand-card.constants";
+import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entity";
+import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
+import { TAROT_CARD_SEEDS } from "./modules/tarot-card/tarot-card.constants";
+import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
 
 import type { CardLinks, CardLookups } from "./card.types";
 import type { EntityManager } from "typeorm";
 
 /**
  * Seeds the tarot and Lenormand card subjects with their lookups (deck, suit,
- * playing-card suit, rank and decan). It runs after `ElementService.seed`,
- * `AstrologyService.seed` and `KabbalahService.seed`, whose rows it reads by
- * name with `SubjectService.loadDetails`, and never imports their modules. The
- * lookups link backwards in this order: suit (to an element), playing-card suit
- * (to a suit), rank (to a Sefirah), decan (to a sign and a planet), then the
- * two card tables.
+ * playing-card suit, rank, decan). It runs after the element, astrology and
+ * kabbalah seeds, reads their rows by name, and never imports their modules.
+ * Lookups link backwards: suit, playing-card suit, rank, decan, then the card
+ * tables.
  */
 @Injectable()
 export class CardService {
@@ -186,10 +184,9 @@ export class CardService {
   // 🌎 Public Methods
 
   /**
-   * Loads the tarot and Lenormand subjects with their typed rows and lookups
-   * through `entityManager`, which the caller runs in a transaction, after
-   * `SubjectService.seed`, `ElementService.seed`, `AstrologyService.seed` and
-   * `KabbalahService.seed`. Idempotent: it adds and updates, and never deletes.
+   * Loads the card subjects, typed rows and lookups in the caller's
+   * transaction, after the element, astrology and kabbalah seeds. Idempotent;
+   * never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const links: CardLinks = {

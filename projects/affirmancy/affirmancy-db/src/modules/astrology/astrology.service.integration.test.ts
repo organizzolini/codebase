@@ -5,20 +5,20 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { ElementService } from "../element/element.service";
-import { Subject } from "../subject/subject.entity";
+import { Subject } from "../subject/modules/subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
-import { AspectClass } from "./aspect-class.entity";
-import { AstrologyAspect } from "./astrology-aspect.entity";
-import { AstrologyAsteroid } from "./astrology-asteroid.entity";
-import { AstrologyHouse } from "./astrology-house.entity";
-import { AstrologyNode } from "./astrology-node.entity";
-import { AstrologyPlanet } from "./astrology-planet.entity";
-import { AstrologySign } from "./astrology-sign.entity";
 import { AstrologyService } from "./astrology.service";
-import { Modality } from "./modality.entity";
-import { Polarity } from "./polarity.entity";
-import { Weekday } from "./weekday.entity";
+import { AspectClass } from "./modules/aspect-class/aspect-class.entity";
+import { AstrologyAspect } from "./modules/astrology-aspect/astrology-aspect.entity";
+import { AstrologyAsteroid } from "./modules/astrology-asteroid/astrology-asteroid.entity";
+import { AstrologyHouse } from "./modules/astrology-house/astrology-house.entity";
+import { AstrologyNode } from "./modules/astrology-node/astrology-node.entity";
+import { AstrologyPlanet } from "./modules/astrology-planet/astrology-planet.entity";
+import { AstrologySign } from "./modules/astrology-sign/astrology-sign.entity";
+import { Modality } from "./modules/modality/modality.entity";
+import { Polarity } from "./modules/polarity/polarity.entity";
+import { Weekday } from "./modules/weekday/weekday.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

@@ -1,0 +1,22 @@
+import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/bigint-number-transformer.constants";
+import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+
+import type { Color } from "../color/color.entity";
+import type { Relation } from "typeorm";
+
+/** The gemstone subjects, each with a color and the month it is born in. */
+@Check("gemstone_month_range", `"month" BETWEEN 1 AND 12`)
+@Entity({ comment: "The typed row of a gemstone subject", name: "gemstones" })
+export class Gemstone extends SubjectDetail {
+  @JoinColumn({ name: "color_id" })
+  @ManyToOne("Color", { nullable: false, onDelete: "RESTRICT" })
+  color!: Relation<Color>;
+
+  @Column("bigint", {
+    comment: "The birth month, 1 (January) to 12 (December)",
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  month!: number;
+}

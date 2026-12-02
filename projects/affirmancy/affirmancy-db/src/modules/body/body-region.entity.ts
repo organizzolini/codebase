@@ -1,8 +1,8 @@
 import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
-import { SubjectDetail } from "../subject/subject-detail.entity";
+import { SubjectDetail } from "../subject/modules/subject-detail/subject-detail.entity";
 
-import type { AstrologySign } from "../astrology/astrology-sign.entity";
+import type { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
 import type { Relation } from "typeorm";
 
 /** The body region subjects of the zodiac man, each ruled by one sign. */

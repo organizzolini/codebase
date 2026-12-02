@@ -5,11 +5,11 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { SubjectService } from "../subject/subject.service";
 
-import { ANGELIC_CHOIR_SEEDS } from "./angelic-choir.constants";
 import { CHOIR_SPHERE_SEEDS } from "./christianity.constants";
 import { ChristianityService } from "./christianity.service";
-import { SIN_SEEDS } from "./sin.constants";
-import { VIRTUE_SEEDS } from "./virtue.constants";
+import { ANGELIC_CHOIR_SEEDS } from "./modules/angelic-choir/angelic-choir.constants";
+import { SIN_SEEDS } from "./modules/sin/sin.constants";
+import { VIRTUE_SEEDS } from "./modules/virtue/virtue.constants";
 
 import type { EntityManager } from "typeorm";
 

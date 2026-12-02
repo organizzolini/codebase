@@ -1,0 +1,13 @@
+import { Column } from "typeorm";
+
+import { SymbolicEntity } from "../symbolic/symbolic.entity";
+
+/** The base of every lookup table: a named value, such as a season or a suit. */
+export abstract class LookupBase extends SymbolicEntity {
+  @Column("varchar", {
+    comment: "The value's display name (e.g. 'Spring')",
+    length: 64,
+    unique: true,
+  })
+  name!: string;
+}

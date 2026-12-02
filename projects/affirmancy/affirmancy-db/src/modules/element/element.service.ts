@@ -7,29 +7,29 @@ import {
   requireRow,
 } from "../subject/subject.utilities";
 
-import { COLOR_SEEDS } from "./color.constants";
-import { Color } from "./color.entity";
-import { Direction } from "./direction.entity";
-import { ElementComposition } from "./element-composition.entity";
+import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
+import { COLOR_SEEDS } from "./modules/color/color.constants";
+import { Color } from "./modules/color/color.entity";
+import { Direction } from "./modules/direction/direction.entity";
+import { ElementComposition } from "./modules/element-composition/element-composition.entity";
+import { ElementOperator } from "./modules/element-operator/element-operator.entity";
 import {
   DIRECTION_SEEDS,
   ELEMENT_OPERATOR_SEEDS,
   SEASON_SEEDS,
   TIME_OF_DAY_SEEDS,
-} from "./element-lookup.constants";
-import { ElementOperator } from "./element-operator.entity";
-import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
-import { Element } from "./element.entity";
-import { GEMSTONE_SEEDS } from "./gemstone.constants";
-import { Gemstone } from "./gemstone.entity";
-import { KABBALAH_WORLD_SEEDS } from "./kabbalah-world.constants";
-import { KabbalahWorld } from "./kabbalah-world.entity";
-import { METAL_SEEDS } from "./metal.constants";
-import { Metal } from "./metal.entity";
-import { NumberSubject } from "./number-subject.entity";
-import { NUMBER_SEEDS } from "./number.constants";
-import { Season } from "./season.entity";
-import { TimeOfDay } from "./time-of-day.entity";
+} from "./modules/element/element-lookup.constants";
+import { Element } from "./modules/element/element.entity";
+import { GEMSTONE_SEEDS } from "./modules/gemstone/gemstone.constants";
+import { Gemstone } from "./modules/gemstone/gemstone.entity";
+import { KABBALAH_WORLD_SEEDS } from "./modules/kabbalah-world/kabbalah-world.constants";
+import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entity";
+import { METAL_SEEDS } from "./modules/metal/metal.constants";
+import { Metal } from "./modules/metal/metal.entity";
+import { NumberSubject } from "./modules/number-subject/number-subject.entity";
+import { NUMBER_SEEDS } from "./modules/number-subject/number.constants";
+import { Season } from "./modules/season/season.entity";
+import { TimeOfDay } from "./modules/time-of-day/time-of-day.entity";
 
 import type { EntityManager } from "typeorm";
 
@@ -145,10 +145,9 @@ export class ElementService {
   // 🌎 Public Methods
 
   /**
-   * Loads the lookups and the element, color, metal, gemstone, number and
-   * Kabbalah world subjects with their typed rows through `entityManager`,
-   * which the caller runs in a transaction, after `SubjectService.seed` has
-   * loaded the categories. Idempotent: it adds and updates, and never deletes.
+   * Loads the lookups and element, color, metal, gemstone, number and world
+   * subjects in the caller's transaction, after the categories. Idempotent;
+   * never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const seasons = await this.subjectService.seedLookups(

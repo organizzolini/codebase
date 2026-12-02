@@ -4,17 +4,17 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { AstrologyPlanet } from "../astrology/astrology-planet.entity";
 import { AstrologyService } from "../astrology/astrology.service";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
 import { ElementService } from "../element/element.service";
-import { Subject } from "../subject/subject.entity";
+import { Subject } from "../subject/modules/subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
-import { HandFinger } from "./hand-finger.entity";
-import { HandPhalanx } from "./hand-phalanx.entity";
-import { HandRegion } from "./hand-region.entity";
 import { HandService } from "./hand.service";
-import { PalmLine } from "./palm-line.entity";
+import { HandFinger } from "./modules/hand-finger/hand-finger.entity";
+import { HandPhalanx } from "./modules/hand-phalanx/hand-phalanx.entity";
+import { HandRegion } from "./modules/hand-region/hand-region.entity";
+import { PalmLine } from "./modules/palm-line/palm-line.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
@@ -35,7 +35,7 @@ const TABLE_NAMES = [
 
 const FINGERS = ["Thumb", "Pointer", "Middle", "Ring", "Pinky"] as const;
 
-/** The fingers that have three phalanges; the thumb has two and is omitted. */
+/** The three-phalanx fingers; the thumb is omitted. */
 const PHALANX_FINGERS = ["Pointer", "Middle", "Ring", "Pinky"] as const;
 
 const ORDINALS = ["First", "Second", "Third"] as const;

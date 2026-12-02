@@ -1,24 +1,24 @@
 import { describe, expect, it } from "vitest";
 
-import { ASTROLOGY_PLANET_SEEDS } from "../astrology/astrology-planet.constants";
-import { ASTROLOGY_SIGN_SEEDS } from "../astrology/astrology-sign.constants";
-import { COLOR_SEEDS } from "../element/color.constants";
+import { ASTROLOGY_PLANET_SEEDS } from "../astrology/modules/astrology-planet/astrology-planet.constants";
+import { ASTROLOGY_SIGN_SEEDS } from "../astrology/modules/astrology-sign/astrology-sign.constants";
 import { ELEMENT_SEEDS } from "../element/element.constants";
-import { KABBALAH_WORLD_SEEDS } from "../element/kabbalah-world.constants";
+import { COLOR_SEEDS } from "../element/modules/color/color.constants";
+import { KABBALAH_WORLD_SEEDS } from "../element/modules/kabbalah-world/kabbalah-world.constants";
 
-import { CHAKRA_SEEDS } from "./chakra.constants";
-import { HEBREW_LETTER_SEEDS } from "./hebrew-letter.constants";
 import {
   HEBREW_LETTER_CLASS_SEEDS,
   RUNE_AETT_SEEDS,
 } from "./kabbalah.constants";
-import { RUNE_SEEDS } from "./rune.constants";
-import { SEFIRAH_SEEDS } from "./sefirah.constants";
-import { SOLFEGGIO_SEEDS } from "./solfeggio.constants";
+import { CHAKRA_SEEDS } from "./modules/chakra/chakra.constants";
+import { HEBREW_LETTER_SEEDS } from "./modules/hebrew-letter/hebrew-letter.constants";
+import { RUNE_SEEDS } from "./modules/rune/rune.constants";
+import { SEFIRAH_SEEDS } from "./modules/sefirah/sefirah.constants";
+import { SOLFEGGIO_SEEDS } from "./modules/solfeggio/solfeggio.constants";
 
 import type { SubjectSeed } from "../subject/subject.types";
 
-/** Each category's seeds and how many rows `subjects.py` and the workbook give it. */
+/** Each category's seeds and its expected row count. */
 const CATEGORY_SEEDS: readonly (readonly [
   string,
   readonly SubjectSeed[],

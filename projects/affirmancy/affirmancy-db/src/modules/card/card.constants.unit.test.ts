@@ -1,14 +1,14 @@
 import { describe, expect, it } from "vitest";
 
-import { ASTROLOGY_ASTEROID_SEEDS } from "../astrology/astrology-asteroid.constants";
-import { ASTROLOGY_PLANET_SEEDS } from "../astrology/astrology-planet.constants";
-import { ASTROLOGY_SIGN_SEEDS } from "../astrology/astrology-sign.constants";
-import { MODALITY_SEEDS } from "../astrology/modality.constants";
-import { POLARITY_SEEDS } from "../astrology/polarity.constants";
+import { ASTROLOGY_ASTEROID_SEEDS } from "../astrology/modules/astrology-asteroid/astrology-asteroid.constants";
+import { ASTROLOGY_PLANET_SEEDS } from "../astrology/modules/astrology-planet/astrology-planet.constants";
+import { ASTROLOGY_SIGN_SEEDS } from "../astrology/modules/astrology-sign/astrology-sign.constants";
+import { MODALITY_SEEDS } from "../astrology/modules/modality/modality.constants";
+import { POLARITY_SEEDS } from "../astrology/modules/polarity/polarity.constants";
 import { ELEMENT_SEEDS } from "../element/element.constants";
-import { CHAKRA_SEEDS } from "../kabbalah/chakra.constants";
-import { HEBREW_LETTER_SEEDS } from "../kabbalah/hebrew-letter.constants";
-import { SEFIRAH_SEEDS } from "../kabbalah/sefirah.constants";
+import { CHAKRA_SEEDS } from "../kabbalah/modules/chakra/chakra.constants";
+import { HEBREW_LETTER_SEEDS } from "../kabbalah/modules/hebrew-letter/hebrew-letter.constants";
+import { SEFIRAH_SEEDS } from "../kabbalah/modules/sefirah/sefirah.constants";
 
 import {
   CARD_DECK_SEEDS,
@@ -17,8 +17,8 @@ import {
   DECAN_SEEDS,
   PLAYING_CARD_SUIT_SEEDS,
 } from "./card.constants";
-import { LENORMAND_CARD_SEEDS } from "./lenormand-card.constants";
-import { TAROT_CARD_SEEDS } from "./tarot-card.constants";
+import { LENORMAND_CARD_SEEDS } from "./modules/lenormand-card/lenormand-card.constants";
+import { TAROT_CARD_SEEDS } from "./modules/tarot-card/tarot-card.constants";
 
 import type { SubjectSeed } from "../subject/subject.types";
 

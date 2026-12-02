@@ -2,7 +2,7 @@
 
 import type { SubjectSeed } from "../subject/subject.types";
 
-/** A chakra, as seeded; each link is the name of the row it points to. */
+/** A chakra, as seeded; links are row names. */
 export interface ChakraSeed extends SubjectSeed {
   readonly color: string;
   readonly element: string;
@@ -16,11 +16,7 @@ export interface ChakraSeed extends SubjectSeed {
 /** What a Hebrew letter class's letters govern. */
 export type GovernedKind = "element" | "planet" | "sign";
 
-/**
- * A Hebrew letter, as seeded; each link is the name of the row it points to.
- * Exactly one of `element`, `planet` and `sign` is set, the one its class
- * governs.
- */
+/** A Hebrew letter, as seeded; exactly one link is set. */
 export interface HebrewLetterSeed extends SubjectSeed {
   readonly element: null | string;
   readonly firstSefirah: string;
@@ -40,7 +36,7 @@ export interface RuneSeed extends SubjectSeed {
   readonly letter: string;
 }
 
-/** A Sefirah, as seeded; each link is the name of the row it points to. */
+/** A Sefirah, as seeded; links are row names. */
 export interface SefirahSeed extends SubjectSeed {
   readonly chakra: string;
   readonly color: string;

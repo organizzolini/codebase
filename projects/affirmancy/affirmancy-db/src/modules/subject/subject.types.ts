@@ -1,21 +1,17 @@
 // 🏷️ Types
 
-import type { LookupBase } from "./lookup-base.entity";
-import type { SubjectDetail } from "./subject-detail.entity";
-import type { Subject } from "./subject.entity";
+import type { LookupBase } from "./modules/lookup-base/lookup-base.entity";
+import type { SubjectDetail } from "./modules/subject-detail/subject-detail.entity";
+import type { Subject } from "./modules/subject/subject.entity";
 
-/** One typed row to seed for a subject; `values` states every link and column the entity adds. */
+/** One typed row to seed; `values` states every link. */
 export interface DetailSeed<Detail extends SubjectDetail> {
   readonly entity: new () => Detail;
   readonly subject: Subject;
   readonly values?: Partial<Detail>;
 }
 
-/**
- * A lookup row, as seeded. It matches an existing row by `name`. Omitted
- * symbolic fields seed as null, so the seed always states the whole row. A
- * lookup that adds columns of its own states them in `columns`.
- */
+/** A lookup row, as seeded; it matches by `name`. */
 export interface LookupSeed<
   Lookup extends LookupBase = LookupBase,
 > extends SymbolicSeed {
@@ -23,7 +19,7 @@ export interface LookupSeed<
   readonly name: string;
 }
 
-/** A category whose typed row adds no column: its subjects, and the entity holding them. */
+/** A category whose typed row adds no column. */
 export interface PlainCategory<Detail extends SubjectDetail> {
   readonly entity: new () => Detail;
   readonly seeds: readonly SubjectSeed[];
@@ -36,10 +32,7 @@ export interface SubjectCategorySeed {
   readonly slug: string;
 }
 
-/**
- * A subject, as seeded. It matches an existing row by category and `slug`.
- * Omitted symbolic fields seed as null, so the seed always states the whole row.
- */
+/** A subject, as seeded; it matches by category and `slug`. */
 export interface SubjectSeed extends SymbolicSeed {
   readonly name: string;
   /** The subject's place within its category; unique there. */

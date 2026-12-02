@@ -1,6 +1,6 @@
 // ♟️ Constants
 
-/** What a run produces: the affirmations of a subject, or its semantic document. */
+/** What a run produces: affirmations or a semantic document. */
 export const GENERATION_RUN_KINDS = ["affirmations", "semantic"] as const;
 
 /** Where a run stands: it is running until it succeeds or fails. */
@@ -10,10 +10,7 @@ export const GENERATION_RUN_STATUSES = [
   "failed",
 ] as const;
 
-/**
- * The document a run stores: the reference document of an affirmations run or
- * the semantic document of a semantic run, and the analyses that lead to them.
- */
+/** The documents a run stores, including its analyses. */
 export const RUN_DOCUMENT_KINDS = [
   "affirmations",
   "semantic",
@@ -21,7 +18,7 @@ export const RUN_DOCUMENT_KINDS = [
   "document_analysis",
 ] as const;
 
-/** The pipeline step that made a model call, named for the Python pipeline's nodes. */
+/** The pipeline step that made a model call. */
 export const LANGUAGE_MODEL_CALL_STAGES = [
   "analyze_sources",
   "generate_document",
@@ -33,9 +30,8 @@ export const LANGUAGE_MODEL_CALL_STAGES = [
 ] as const;
 
 /**
- * The sampling tier of a call, as `@codebase/inference` names them: validator,
- * analytical, generative and creative. This project does not depend on that
- * one, so the names are repeated here.
+ * Sampling tiers, repeated from `@codebase/inference`, which this project does
+ * not import.
  */
 export const LANGUAGE_MODEL_CALL_TIERS = [
   "validator",
@@ -44,5 +40,5 @@ export const LANGUAGE_MODEL_CALL_TIERS = [
   "creative",
 ] as const;
 
-/** What a validator checked: the grammar of an affirmation or its fit to the subject. */
+/** What a validator checked: grammar or fit to the subject. */
 export const VALIDATION_CRITERIA = ["grammar", "subject"] as const;

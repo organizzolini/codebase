@@ -45,7 +45,7 @@ async function seedEveryModule(): Promise<void> {
   );
 }
 
-/** The tables the pipeline writes; the seed never does, so they stay empty. */
+/** The pipeline's tables, which the seed never writes. */
 const PIPELINE_TABLE_NAMES = [
   "affirmation_validations",
   "affirmations",

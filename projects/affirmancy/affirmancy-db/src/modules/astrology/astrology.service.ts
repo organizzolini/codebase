@@ -1,39 +1,38 @@
 import { Injectable } from "@nestjs/common";
 
-import { Element } from "../element/element.entity";
-import { Metal } from "../element/metal.entity";
+import { Element } from "../element/modules/element/element.entity";
+import { Metal } from "../element/modules/metal/metal.entity";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 
-import { AspectClass } from "./aspect-class.entity";
-import { ASTROLOGY_ASPECT_SEEDS } from "./astrology-aspect.constants";
-import { AstrologyAspect } from "./astrology-aspect.entity";
-import { ASTROLOGY_ASTEROID_SEEDS } from "./astrology-asteroid.constants";
-import { AstrologyAsteroid } from "./astrology-asteroid.entity";
-import { ASTROLOGY_HOUSE_SEEDS } from "./astrology-house.constants";
-import { AstrologyHouse } from "./astrology-house.entity";
-import { ASTROLOGY_NODE_SEEDS } from "./astrology-node.constants";
-import { AstrologyNode } from "./astrology-node.entity";
-import { ASTROLOGY_PLANET_SEEDS } from "./astrology-planet.constants";
-import { AstrologyPlanet } from "./astrology-planet.entity";
-import { ASTROLOGY_SIGN_SEEDS } from "./astrology-sign.constants";
-import { AstrologySign } from "./astrology-sign.entity";
 import { ASPECT_CLASS_SEEDS } from "./astrology.constants";
-import { MODALITY_SEEDS } from "./modality.constants";
-import { Modality } from "./modality.entity";
-import { POLARITY_SEEDS } from "./polarity.constants";
-import { Polarity } from "./polarity.entity";
-import { WEEKDAY_SEEDS } from "./weekday.constants";
-import { Weekday } from "./weekday.entity";
+import { AspectClass } from "./modules/aspect-class/aspect-class.entity";
+import { ASTROLOGY_ASPECT_SEEDS } from "./modules/astrology-aspect/astrology-aspect.constants";
+import { AstrologyAspect } from "./modules/astrology-aspect/astrology-aspect.entity";
+import { ASTROLOGY_ASTEROID_SEEDS } from "./modules/astrology-asteroid/astrology-asteroid.constants";
+import { AstrologyAsteroid } from "./modules/astrology-asteroid/astrology-asteroid.entity";
+import { ASTROLOGY_HOUSE_SEEDS } from "./modules/astrology-house/astrology-house.constants";
+import { AstrologyHouse } from "./modules/astrology-house/astrology-house.entity";
+import { ASTROLOGY_NODE_SEEDS } from "./modules/astrology-node/astrology-node.constants";
+import { AstrologyNode } from "./modules/astrology-node/astrology-node.entity";
+import { ASTROLOGY_PLANET_SEEDS } from "./modules/astrology-planet/astrology-planet.constants";
+import { AstrologyPlanet } from "./modules/astrology-planet/astrology-planet.entity";
+import { ASTROLOGY_SIGN_SEEDS } from "./modules/astrology-sign/astrology-sign.constants";
+import { AstrologySign } from "./modules/astrology-sign/astrology-sign.entity";
+import { MODALITY_SEEDS } from "./modules/modality/modality.constants";
+import { Modality } from "./modules/modality/modality.entity";
+import { POLARITY_SEEDS } from "./modules/polarity/polarity.constants";
+import { Polarity } from "./modules/polarity/polarity.entity";
+import { WEEKDAY_SEEDS } from "./modules/weekday/weekday.constants";
+import { Weekday } from "./modules/weekday/weekday.entity";
 
 import type { EntityManager } from "typeorm";
 
 /**
- * Seeds the astrology subjects (signs, planets, nodes, asteroids, aspects,
- * houses), modalities, polarities and weekdays, each with its own typed row.
- * Signs and planets link to elements and metals, so `ElementService.seed` runs
- * first (see "Seeding order" in AGENTS.md); this service reads those rows by
- * name and never imports the element module.
+ * Seeds the astrology subjects, modalities, polarities and weekdays, each with
+ * a typed row. Signs and planets link to elements and metals, so
+ * `ElementService.seed` runs first (see "Seeding order" in AGENTS.md); rows are
+ * read by name, never by importing the element module.
  */
 @Injectable()
 export class AstrologyService {
@@ -179,12 +178,8 @@ export class AstrologyService {
   // 🌎 Public Methods
 
   /**
-   * Loads the astrology, modality, polarity and weekday subjects and their
-   * typed rows through `entityManager`, which the caller runs in a
-   * transaction, after `SubjectService.seed` has loaded the categories and
-   * `ElementService.seed` has loaded the elements and metals the signs and
-   * planets link to.
-   * Idempotent: it adds and updates, and never deletes.
+   * Loads these subjects and typed rows in the caller's transaction, after the
+   * categories, elements and metals. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const aspectClasses = await this.subjectService.seedLookups(

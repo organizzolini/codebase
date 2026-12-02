@@ -1,6 +1,6 @@
 import type { BodyRegionSeed } from "./body.types";
 
-/** The 12 body regions of the zodiac man, each ruled by one sign. */
+/** The 12 body regions of the zodiac man. */
 export const BODY_REGION_SEEDS: readonly BodyRegionSeed[] = [
   {
     emoji: "💆",

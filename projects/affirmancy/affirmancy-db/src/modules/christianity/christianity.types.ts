@@ -8,7 +8,7 @@ export interface AngelicChoirSeed extends SubjectSeed {
   readonly sphere: string;
 }
 
-/** A sin, as seeded; `virtue` is the name of the virtue that opposes it. */
+/** A sin, as seeded; `virtue` names the virtue opposing it. */
 export interface SinSeed extends SubjectSeed {
   readonly latinName: string;
   readonly virtue: string;

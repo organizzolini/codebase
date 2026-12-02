@@ -30,13 +30,13 @@ export interface AddCallInput {
   readonly totalTokens: number;
 }
 
-/** A document the run produced; a run stores at most one of each kind. */
+/** A document a run produced; at most one per kind. */
 export interface AddDocumentInput {
   readonly kind: RunDocumentKind;
   readonly text: string;
 }
 
-/** A source as extracted: its place in the run and what the extractor made of it. */
+/** An extracted source: its place and the extractor's output. */
 export interface AddSourceInput {
   /** The name of the extractor that produced the text, such as `readability`. */
   readonly extractor: string;

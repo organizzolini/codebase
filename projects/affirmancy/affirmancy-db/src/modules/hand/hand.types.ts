@@ -9,7 +9,7 @@ export interface HandPhalanxSeed extends SubjectSeed {
   readonly position: number;
 }
 
-/** A hand region, as seeded; null where the region has no finger or planet. */
+/** A hand region, as seeded; finger and planet may be null. */
 export interface HandRegionSeed extends SubjectSeed {
   readonly finger: null | string;
   readonly planet: null | string;

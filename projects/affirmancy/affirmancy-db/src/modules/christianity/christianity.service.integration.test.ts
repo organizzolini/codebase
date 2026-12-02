@@ -4,14 +4,14 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { Subject } from "../subject/subject.entity";
+import { Subject } from "../subject/modules/subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
-import { AngelicChoir } from "./angelic-choir.entity";
-import { ChoirSphere } from "./choir-sphere.entity";
 import { ChristianityService } from "./christianity.service";
-import { Sin } from "./sin.entity";
-import { Virtue } from "./virtue.entity";
+import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entity";
+import { ChoirSphere } from "./modules/choir-sphere/choir-sphere.entity";
+import { Sin } from "./modules/sin/sin.entity";
+import { Virtue } from "./modules/virtue/virtue.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
@@ -29,7 +29,7 @@ const TABLE_NAMES = [
   "virtues",
 ];
 
-/** Sin, emoji, Latin, then the virtue that opposes it, its emoji and its Latin: Envy with Kindness, Wrath with Patience. */
+/** Each sin with its emoji, Latin, and the virtue opposing it. */
 const PAIRS = [
   ["Pride", "\u{1F624}", "Superbia", "Humility", "\u{1F64F}", "Humilitas"],
   ["Envy", "\u{1F440}", "Invidia", "Kindness", "\u{1F49D}", "Humanitas"],

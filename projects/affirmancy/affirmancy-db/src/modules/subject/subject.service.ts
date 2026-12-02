@@ -1,15 +1,16 @@
 import { Injectable } from "@nestjs/common";
 
-import { SubjectCategory } from "./subject-category.entity";
+import { SubjectCategory } from "./modules/subject-category/subject-category.entity";
+import { Subject } from "./modules/subject/subject.entity";
 import {
   SUBJECT_CATEGORY_SEEDS,
   SUBJECT_DETAIL_CATEGORY_SLUGS,
 } from "./subject.constants";
-import { Subject } from "./subject.entity";
 import { differsFrom } from "./subject.utilities";
 
-import type { LookupBase } from "./lookup-base.entity";
-import type { SubjectDetail } from "./subject-detail.entity";
+import type { LookupBase } from "./modules/lookup-base/lookup-base.entity";
+import type { SubjectDetail } from "./modules/subject-detail/subject-detail.entity";
+import type { SymbolicEntity } from "./modules/symbolic/symbolic.entity";
 import type {
   DetailSeed,
   LookupSeed,
@@ -18,7 +19,6 @@ import type {
   SubjectSeed,
   SymbolicSeed,
 } from "./subject.types";
-import type { SymbolicEntity } from "./symbolic.entity";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -170,10 +170,8 @@ export class SubjectService {
   }
 
   /**
-   * Makes `subject` have one `entity` row holding `values`, writing only what
-   * differs. Throws when the subject belongs to another category than the one
-   * the entity's table represents. Every link of the entity must be in `values`: the existing row is
-   * read with its links as ids, so a link left out would be saved as an id.
+   * Makes `subject` have one `entity` row holding `values`, writing only
+   * differences. Throws on a category mismatch; `values` must state every link.
    */
   public async seedDetail<Detail extends SubjectDetail>(
     entityManager: EntityManager,
@@ -202,12 +200,8 @@ export class SubjectService {
   }
 
   /**
-   * Makes the lookup table `lookupEntity` hold `seeds`, matching on name and
-   * writing only what differs. Idempotent; it never deletes. Returns the rows
-   * by name, so a seed can link to them. Each entity class passed here is a
-   * `LookupBase` registered in `DATABASE_ENTITIES`. A lookup that adds columns
-   * of its own states them in each seed's `columns`, and every link of the
-   * lookup in them too: the existing row is read with its links as ids.
+   * Makes `lookupEntity` hold `seeds` by name, writing only differences; never
+   * deletes. Returns rows by name; seeds state every link.
    */
   public async seedLookups<Lookup extends LookupBase>(
     entityManager: EntityManager,
@@ -271,13 +265,8 @@ export class SubjectService {
   }
 
   /**
-   * Makes `categorySlug` hold `seeds`, matching on slug and writing only what
-   * differs. Idempotent; it never deletes. Returns the rows by name, so a
-   * category's own table can link to them. The category must be seeded first,
-   * which `seed` does. Throws when two seeds share a name or a slug, because
-   * both are unique within a category and every caller keys the result by name.
-   * The order is checked at commit, so run it inside a transaction: seeds may
-   * then shift or swap orders.
+   * Makes `categorySlug` hold `seeds` by slug, writing only differences; never
+   * deletes. Throws on repeated names or slugs; run in a transaction.
    */
   public async seedSubjects(
     entityManager: EntityManager,

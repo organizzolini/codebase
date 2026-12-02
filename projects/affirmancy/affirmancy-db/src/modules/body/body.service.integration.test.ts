@@ -4,10 +4,10 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { AstrologySign } from "../astrology/astrology-sign.entity";
 import { AstrologyService } from "../astrology/astrology.service";
+import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
 import { ElementService } from "../element/element.service";
-import { Subject } from "../subject/subject.entity";
+import { Subject } from "../subject/modules/subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
 import { BodyRegion } from "./body-region.entity";
@@ -23,7 +23,7 @@ const RESTRICT_VIOLATION_CODE = "23001";
 
 const TABLE_NAMES = ["body_regions", "subjects"];
 
-/** Order, name, ruling sign and emoji: the zodiac man, with Leo the heart and Virgo the stomach. */
+/** Order, name, ruling sign and emoji of each body region. */
 const REGIONS = [
   [1, "Head", "Aries", "\u{1F486}"],
   [2, "Neck", "Taurus", "\u{1F992}"],

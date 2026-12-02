@@ -1,0 +1,46 @@
+import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/bigint-number-transformer.constants";
+import { NUMERIC_NUMBER_TRANSFORMER } from "../../../database/numeric-number-transformer.constants";
+import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+
+import type { AspectClass } from "../aspect-class/aspect-class.entity";
+import type { Relation } from "typeorm";
+
+/** The aspect subjects, each with its angle and the fraction of a circle it spans. */
+@Check("astrology_aspect_angle_range", '"angle" >= 0 AND "angle" < 360')
+@Check(
+  "astrology_aspect_fraction_positive",
+  '"fraction_numerator" > 0 AND "fraction_denominator" > 0',
+)
+@Entity({
+  comment: "The typed row of an astrology aspect subject",
+  name: "astrology_aspects",
+})
+export class AstrologyAspect extends SubjectDetail {
+  @Column("numeric", {
+    comment: "The angle between the two points, in degrees",
+    precision: 6,
+    scale: 2,
+    transformer: NUMERIC_NUMBER_TRANSFORMER,
+  })
+  angle!: number;
+
+  @JoinColumn({ name: "aspect_class_id" })
+  @ManyToOne("AspectClass", { nullable: false, onDelete: "RESTRICT" })
+  aspectClass!: Relation<AspectClass>;
+
+  @Column("bigint", {
+    comment: "The denominator of the aspect's fraction of a circle",
+    name: "fraction_denominator",
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  fractionDenominator!: number;
+
+  @Column("bigint", {
+    comment: "The numerator of the aspect's fraction of a circle",
+    name: "fraction_numerator",
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  fractionNumerator!: number;
+}

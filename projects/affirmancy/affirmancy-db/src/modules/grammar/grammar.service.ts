@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 import { IsNull } from "typeorm";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
-import { GrammaticalCombinationExample } from "./grammatical-combination-example.entity";
-import { GRAMMATICAL_COMBINATION_SEEDS } from "./grammatical-combination.constants";
-import { GrammaticalCombination } from "./grammatical-combination.entity";
+import { GrammaticalCombinationExample } from "./modules/grammatical-combination/grammatical-combination-example.entity";
+import { GRAMMATICAL_COMBINATION_SEEDS } from "./modules/grammatical-combination/grammatical-combination.constants";
+import { GrammaticalCombination } from "./modules/grammatical-combination/grammatical-combination.entity";
 
 import type {
   GrammaticalAxisChoice,
@@ -13,8 +13,8 @@ import type {
   GrammaticalAxisRows,
   GrammaticalCombinationSeed,
 } from "./grammar.types";
-import type { GrammaticalAxis } from "./grammatical-axis.entity";
-import type { GrammaticalExample } from "./grammatical-example.entity";
+import type { GrammaticalAxis } from "./modules/grammatical-axis/grammatical-axis.entity";
+import type { GrammaticalExample } from "./modules/grammatical-axis/grammatical-example.entity";
 import type { EntityManager, Repository } from "typeorm";
 
 /** Seeds the nine axes and the grammar combinations that choose among them. */
@@ -134,9 +134,8 @@ export class GrammarService {
   }
 
   /**
-   * Makes a parent's examples start with `texts`, numbered from 1, writing only
-   * what differs. A surplus example, one past the last text, stays: a seed never
-   * deletes.
+   * Makes a parent's examples start with `texts`, writing only differences;
+   * surplus examples stay, since a seed never deletes.
    */
   private async seedExamples(
     repository: Repository<GrammaticalExample>,
@@ -169,10 +168,8 @@ export class GrammarService {
   // 🌎 Public Methods
 
   /**
-   * Loads every grammatical axis value and grammar through `entityManager`,
-   * which the caller runs in a transaction, so one failure rolls back every
-   * seed it ran. Idempotent: a second run finds every row current and writes
-   * nothing. It adds and updates, and never deletes a row the seeds dropped.
+   * Loads every axis value and grammar in the caller's transaction, so one
+   * failure rolls back all. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const axisRows = new Map<

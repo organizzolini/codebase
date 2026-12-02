@@ -9,10 +9,10 @@ import {
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammarService } from "./grammar.service";
-import { GrammaticalCombinationExample } from "./grammatical-combination-example.entity";
-import { GrammaticalCombination } from "./grammatical-combination.entity";
-import { GrammaticalMood } from "./grammatical-mood.entity";
-import { GrammaticalVoice } from "./grammatical-voice.entity";
+import { GrammaticalCombinationExample } from "./modules/grammatical-combination/grammatical-combination-example.entity";
+import { GrammaticalCombination } from "./modules/grammatical-combination/grammatical-combination.entity";
+import { GrammaticalMood } from "./modules/grammatical-mood/grammatical-mood.entity";
+import { GrammaticalVoice } from "./modules/grammatical-voice/grammatical-voice.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

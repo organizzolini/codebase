@@ -1,40 +1,37 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyPlanet } from "../astrology/astrology-planet.entity";
-import { AstrologySign } from "../astrology/astrology-sign.entity";
-import { Color } from "../element/color.entity";
-import { Element } from "../element/element.entity";
-import { KabbalahWorld } from "../element/kabbalah-world.entity";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
+import { Color } from "../element/modules/color/color.entity";
+import { Element } from "../element/modules/element/element.entity";
+import { KabbalahWorld } from "../element/modules/kabbalah-world/kabbalah-world.entity";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 
-import { CHAKRA_SEEDS } from "./chakra.constants";
-import { Chakra } from "./chakra.entity";
-import { HebrewLetterClass } from "./hebrew-letter-class.entity";
-import { HEBREW_LETTER_SEEDS } from "./hebrew-letter.constants";
-import { HebrewLetter } from "./hebrew-letter.entity";
 import {
   HEBREW_LETTER_CLASS_SEEDS,
   RUNE_AETT_SEEDS,
 } from "./kabbalah.constants";
-import { RuneAett } from "./rune-aett.entity";
-import { RUNE_SEEDS } from "./rune.constants";
-import { Rune } from "./rune.entity";
-import { SEFIRAH_SEEDS } from "./sefirah.constants";
-import { Sefirah } from "./sefirah.entity";
-import { SOLFEGGIO_SEEDS } from "./solfeggio.constants";
-import { Solfeggio } from "./solfeggio.entity";
+import { CHAKRA_SEEDS } from "./modules/chakra/chakra.constants";
+import { Chakra } from "./modules/chakra/chakra.entity";
+import { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entity";
+import { HEBREW_LETTER_SEEDS } from "./modules/hebrew-letter/hebrew-letter.constants";
+import { HebrewLetter } from "./modules/hebrew-letter/hebrew-letter.entity";
+import { RuneAett } from "./modules/rune-aett/rune-aett.entity";
+import { RUNE_SEEDS } from "./modules/rune/rune.constants";
+import { Rune } from "./modules/rune/rune.entity";
+import { SEFIRAH_SEEDS } from "./modules/sefirah/sefirah.constants";
+import { Sefirah } from "./modules/sefirah/sefirah.entity";
+import { SOLFEGGIO_SEEDS } from "./modules/solfeggio/solfeggio.constants";
+import { Solfeggio } from "./modules/solfeggio/solfeggio.entity";
 
 import type { EntityManager } from "typeorm";
 
 /**
  * Seeds the Solfeggio, chakra, Sefirah, Hebrew letter and rune subjects with
- * their lookups (Hebrew letter class, rune aett). The tables link backwards in
- * this order: Solfeggio, chakra (to a color, an element and a Solfeggio tone),
- * Sefirah (to a world, a color and a chakra), then Hebrew letter (to a class,
- * two Sefirot and an element, planet or sign). It runs after
- * `ElementService.seed` and `AstrologyService.seed`, whose rows it reads by
- * name with `SubjectService.loadDetails`, and never imports their modules.
+ * their lookups. Tables link backwards in that order. It runs after the element
+ * and astrology seeds, reads their rows by name, and never imports their
+ * modules.
  */
 @Injectable()
 export class KabbalahService {
@@ -219,11 +216,8 @@ export class KabbalahService {
   // 🌎 Public Methods
 
   /**
-   * Loads the Solfeggio, chakra, Sefirah, Hebrew letter and rune subjects with
-   * their typed rows and lookups through `entityManager`, which the caller runs
-   * in a transaction, after `SubjectService.seed`, `ElementService.seed` and
-   * `AstrologyService.seed`. Idempotent: it adds and updates, and never
-   * deletes.
+   * Loads these subjects, typed rows and lookups in the caller's transaction,
+   * after subjects, elements and astrology. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const colors = await this.subjectService.loadDetails(entityManager, Color);

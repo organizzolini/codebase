@@ -14,11 +14,7 @@ export interface ElementCompositionSeed {
   readonly secondElement: string;
 }
 
-/**
- * An element, as seeded; each link is the name of the row it points to, or
- * null. The four primary elements state every link; a compound element states
- * only its festival season, if it has one.
- */
+/** An element, as seeded; links are row names or null. */
 export interface ElementSeed extends SubjectSeed {
   readonly direction: null | string;
   readonly operator: null | string;

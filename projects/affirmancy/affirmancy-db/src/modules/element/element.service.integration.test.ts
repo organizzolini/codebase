@@ -4,24 +4,24 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { AstrologyPlanet } from "../astrology/astrology-planet.entity";
-import { AstrologySign } from "../astrology/astrology-sign.entity";
 import { AstrologyService } from "../astrology/astrology.service";
-import { Subject } from "../subject/subject.entity";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
+import { Subject } from "../subject/modules/subject/subject.entity";
 import { SubjectService } from "../subject/subject.service";
 
-import { Color } from "./color.entity";
-import { Direction } from "./direction.entity";
-import { ElementComposition } from "./element-composition.entity";
-import { ElementOperator } from "./element-operator.entity";
-import { Element } from "./element.entity";
 import { ElementService } from "./element.service";
-import { Gemstone } from "./gemstone.entity";
-import { KabbalahWorld } from "./kabbalah-world.entity";
-import { Metal } from "./metal.entity";
-import { NumberSubject } from "./number-subject.entity";
-import { Season } from "./season.entity";
-import { TimeOfDay } from "./time-of-day.entity";
+import { Color } from "./modules/color/color.entity";
+import { Direction } from "./modules/direction/direction.entity";
+import { ElementComposition } from "./modules/element-composition/element-composition.entity";
+import { ElementOperator } from "./modules/element-operator/element-operator.entity";
+import { Element } from "./modules/element/element.entity";
+import { Gemstone } from "./modules/gemstone/gemstone.entity";
+import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entity";
+import { Metal } from "./modules/metal/metal.entity";
+import { NumberSubject } from "./modules/number-subject/number-subject.entity";
+import { Season } from "./modules/season/season.entity";
+import { TimeOfDay } from "./modules/time-of-day/time-of-day.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
@@ -49,7 +49,7 @@ const TABLE_NAMES = [
   "time_of_days",
 ];
 
-/** Element, season, time of day, direction, world and operator of the four primaries. */
+/** The four primaries with season, time of day, direction, world, operator. */
 const PRIMARY_ELEMENTS = [
   ["Fire", "Summer", "Noon", "South", "Atziluth (Emanation)", "strengthen"],
   ["Water", "Autumn", "Dusk", "West", "Briah (Creation)", "neutral"],
@@ -57,7 +57,7 @@ const PRIMARY_ELEMENTS = [
   ["Earth", "Winter", "Midnight", "North", "Assiah (Action)", "support"],
 ] as const;
 
-/** Compound element, its two primaries, its operator and its festival season (if any). */
+/** Compound element, its two primaries, operator and festival season. */
 const COMPOUND_ELEMENTS = [
   ["Energy", "Fire", "Fire", "strengthen", "Midsummer"],
   ["Time", "Water", "Water", "strengthen", "Mabon"],

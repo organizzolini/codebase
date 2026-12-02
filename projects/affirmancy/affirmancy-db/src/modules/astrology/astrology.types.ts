@@ -2,7 +2,7 @@
 
 import type { SubjectSeed } from "../subject/subject.types";
 
-/** An aspect, as seeded; the angle and the fraction describe the same arc of the circle. */
+/** An aspect, as seeded; angle and fraction describe one arc. */
 export interface AstrologyAspectSeed extends SubjectSeed {
   /** The angle between the two points, in degrees. */
   readonly angle: number;
@@ -12,12 +12,12 @@ export interface AstrologyAspectSeed extends SubjectSeed {
   readonly fractionNumerator: number;
 }
 
-/** A planet, as seeded; the metal is named, or null for the planets with none. */
+/** A planet, as seeded; its metal is named, or null. */
 export interface AstrologyPlanetSeed extends SubjectSeed {
   readonly metal: null | string;
 }
 
-/** A sign, as seeded; each link is the name of the row it points to, or null. */
+/** A sign, as seeded; each link is a row name or null. */
 export interface AstrologySignSeed extends SubjectSeed {
   readonly detrimentPlanet: null | string;
   readonly domicilePlanet: null | string;
