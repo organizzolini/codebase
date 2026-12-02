@@ -59,6 +59,7 @@ body:
         - integration
         - lexico
         - presentation
+        - processes
         - lexico-db
         - lexico-cli
         - meanderaw

@@ -205,6 +205,7 @@
     "integration", // CI plumbing: steps around a CI job (affected run, Nx task-cache database)
     "lexico", // TanStack Start SSR Latin dictionary web app
     "presentation", // Shared React/shadcn component library
+    "processes", // Shared Nest package that runs and manages commands and processes
     "lexico-db", // Shared TypeORM entities and GraphQL types
     "lexico-cli", // Data ingestion scripts for Lexico
     "meanderaw", // Greek meander (key/fret) SVG generator CLI and the composable motif/modifier library it reads

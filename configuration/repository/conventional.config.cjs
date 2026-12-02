@@ -168,6 +168,11 @@ const scopes = [
     name: "presentation",
   },
   {
+    description:
+      "Shared Nest package that runs and manages commands and processes",
+    name: "processes",
+  },
+  {
     description: "Shared TypeORM entities and GraphQL types",
     name: "lexico-db",
   },
