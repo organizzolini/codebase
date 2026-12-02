@@ -5,9 +5,14 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **aa**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
+- **ace**: The first rank of a suit, held in `CardRank` in `card-rank.entity.ts` (Latin Solus, numeral I, Kether); an ace carries its own sign and planet on a tarot card.
 - **aett**: One of the three groups of eight runes of the Elder Futhark (Creation, Transformation, Divinity), held in `RuneAett` in `rune-aett.entity.ts`; the lookup name is the workbook's whole cell, such as "First: Creation (Frey and Freja)".
+- **air**: The element of the Swords suit, held in `Element` in `element.entity.ts`; also what the Hebrew letter Aleph governs, so the Fool is Air through its letter.
+- **ajna**: The Sanskrit name of the Third Eye chakra, in the subject name "Third Eye Chakra (Ajna)" in `chakra.constants.ts`; the chakra of every tarot court card.
 - **aleph**: The first Hebrew letter in `hebrew-letter.constants.ts`, a Mother letter on path 11 from Kether to Chokmah that governs the element Air.
+- **anahata**: The Sanskrit name of the Heart chakra, in the subject name "Heart Chakra (Anahata)" in `chakra.constants.ts`.
 - **angle**: The separation, in degrees, between the two points an astrology aspect joins, held in `angle` of `AstrologyAspect` in `astrology-aspect.entity.ts`; a numeric column with two decimal places, checked to be at least 0 and under 360.
+- **arcana**: A group of tarot cards: the Major Arcana is the suit-like row of the 22 trumps in `CardSuit` in `card-suit.entity.ts` (Latin Arcana Maior); it has no element and links no rank.
 - **aspect**: Two things share this word. The grammatical aspect axis is how an action unfolds over time (simple, perfective, habitual and so on), held in `GrammaticalAspect` in `grammatical-aspect.entity.ts`, and a grammar names at most one value. The astrology aspect is the angle between two points, held in `AstrologyAspect` in `astrology-aspect.entity.ts`.
 - **asteroid**: One of the six minor bodies the astrology subjects track (Chiron, Lilith, Ceres, Pallas, Juno, Vesta), held in `AstrologyAsteroid` in `astrology-asteroid.entity.ts`. Lilith and Chiron stay asteroids here, not planets.
 - **ba**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
@@ -15,8 +20,15 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
 - **chemical**: The alchemical element (Sulfur, Salt, Mercury) paired with a modality, held in `chemical` of `Modality` in `modality.entity.ts`; unrelated to modern chemistry.
 - **chesed**: The fourth Sefirah in `sefirah.constants.ts`, Mercy, in the world Briah with the color Blue and the Throat chakra.
+- **chiron**: The first asteroid in `astrology-asteroid.constants.ts`; the ruler of the Mice and Lily Lenormand cards, held in `asteroid` of `LenormandCard`.
+- **clover**: The second Lenormand card, in `lenormand-first.constants.ts`; it carries the Six of Diamonds.
 - **composition**: The two primary elements and the operator a compound element is made of, held in `ElementComposition` in `element-composition.entity.ts`; Steam is Fire - Water.
+- **court**: A tarot Page, Knight, Queen or King; with the ace it carries its own sign and planet, where a pip card takes them from its decan.
+- **crossroad**: The Lenormand card whose `subjects.py` name is Crossroads and whose workbook name is Way, in `lenormand-second.constants.ts`; it carries the Queen of Diamonds.
 - **crown**: The seventh chakra in `chakra.constants.ts` (Sahasrara): 1000 petals, no seed syllable, color White, element Time and the Solfeggio tone Ti. Also the English name of the Sefirah Kether.
+- **cup**: The Cups suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Poculi, Water); a playing-card Club maps to it.
+- **decan**: A third of a zodiac sign (ten degrees) ruled by a planet, held in `Decan` in `decan.entity.ts`; each pip card, two to ten, is one decan, and its sign and planet are the decan's.
+- **deck**: A deck of cards, Lenormand or Tarot, held in `CardDeck` in `card-deck.entity.ts`; each card links to its deck.
 - **degree**: A unit of angle, one 360th of a circle, in which an aspect's `angle` is stated.
 - **denominator**: The bottom of the fraction of a circle an aspect spans, held in `fractionDenominator` of `AstrologyAspect`; checked to be above zero.
 - **detriment**: The sign position where a planet is weakest because it opposes its domicile, held as the `detrimentPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. Everyday "detriment" means harm; here it is one of the four dignity cells of a sign.
@@ -26,32 +38,50 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **domicile**: The sign a planet rules, where it is strongest, held as the `domicilePlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. Everyday "domicile" means a home; here it is one of the four dignity cells of a sign.
 - **ea**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **eac**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
+- **earth**: The element of the Pentacles suit, held in `Element` in `element.entity.ts`; it links to Winter, North, Midnight and Assiah.
+- **emperor**: The fourth major arcana, whose Hebrew letter is Heh (named He in `hebrew-letter.constants.ts`); through it the card derives the sign Aries.
 - **exaltation**: The sign where a planet is honored, a strength just below its domicile, held as the `exaltationPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. The workbook swapped this column with detriment; the seeds hold the corrected table.
 - **fall**: The sign where a planet is weakest in honor because it opposes its exaltation, held as the `fallPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`; not the season or an act of falling.
 - **fd**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **fehu**: The first rune in `rune.constants.ts`, Wealth, in the first aett with the letter F.
 - **fire**: The first primary element in `element.constants.ts` (order 3 in `subjects.py`), with the season Summer, the time Noon, the direction South and the world Atziluth.
 - **garnet**: The first gemstone in `gemstone.constants.ts`, born in January and colored Red.
+- **gentleman**: A Lenormand card in `lenormand-second.constants.ts` that duplicates the Man with the opposite polarity, as the workbook has it; both carry the Ace of Hearts.
 - **gold**: The first metal in `metal.constants.ts`, the metal of the Sun; not the color.
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, stored as a `GrammaticalCombination`. The `src/modules/grammar` module owns the tables and `GrammarService.seed`.
 - **grammatical**: Prefix of every table and entity for the grammar axes and their combinations, such as `GrammaticalMood` and `grammatical_moods`.
 - **he**: The fifth Hebrew letter as `subjects.py` spells it (the workbook says Heh), a Simple letter on path 15 that governs the sign Aries by the Golden Dawn assignment.
 - **hebrew**: Two things share this word. The Hebrew letter is one of the 22 letters, each a path of the Tree of Life, held in `HebrewLetter` in `hebrew-letter.entity.ts`. The Hebrew name of a Sefirah (such as כתר) is held in `hebrewName` of `Sefirah` in `sefirah.entity.ts`.
+- **hod**: The eighth Sefirah, Hod (Splendor), in `sefirah.constants.ts`; the Sefirah of every Eight in the tarot and of four Lenormand cards (Tower, Fox, Book and Letter).
 - **kether**: The first Sefirah in `sefirah.constants.ts`, Crown, in the world Atziluth with the color White and the Crown chakra; the first end of the paths of Aleph, Beth and Gimel.
+- **lady**: A Lenormand card that duplicates the Woman with the opposite polarity; both carry the Ace of Spades.
 - **letter**: Two things share this word. The Hebrew letter is a subject whose typed row is `HebrewLetter` in `hebrew-letter.entity.ts`. The `letter` column of `Rune` in `rune.entity.ts` is the rune's Latin transliteration (such as Th, or J/Y for Jera).
+- **lily**: A Lenormand card carrying the King of Spades, ruled by the asteroid Chiron and the sign Virgo.
+- **lover**: A tarot major arcana (The Lovers) whose emoji joins a woman, a heart and a man with zero-width joiners; its letter is Zayin, so it derives the sign Gemini.
+- **magician**: The first major arcana, linked to the Hebrew letter Beth, a double letter, so the card derives the planet Mercury.
+- **man**: A Lenormand card (`subjects.py` order 28) that duplicates the Gentleman with the opposite polarity, as the workbook has it.
+- **manipura**: The Sanskrit name of the Solar Plexus chakra, in the subject name "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
 - **mem**: The thirteenth Hebrew letter in `hebrew-letter.constants.ts`, a Mother letter on path 23 from Geburah to Hod that governs the element Water.
 - **mercury**: Two things share this word: the planet, which the double letter Beth governs, and the metal, which the planet Mercury links to; here it is the planet.
 - **modality**: The quality of a sign by its place in a season (Cardinal, Fixed, Mutable), held in `Modality` in `modality.entity.ts`; each sign links to one, and Ophiuchus to none.
 - **monday**: The weekday whose subject has order 1 in `weekday.constants.ts`, ruled by the Moon; the week starts here, as it does in `subjects.py`, not on Sunday.
+- **muladhara**: The Sanskrit name of the Root chakra, in the subject name "Root Chakra (Muladhara)" in `chakra.constants.ts`.
 - **north**: A compass direction, held in `Direction` in `direction.entity.ts` and linked from Earth; also the first word of the North Node subject in `astrology-node.constants.ts`.
 - **numerator**: The top of the fraction of a circle an aspect spans, held in `fractionNumerator` of `AstrologyAspect`; checked to be above zero.
 - **ophiuchus**: The thirteenth sign, order 13 in `astrology-sign.constants.ts`, which has an emoji and a symbol but no modality, polarity or dignity links.
+- **pentacle**: The Pentacles suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Pentastertii, Earth); a playing-card Spade maps to it.
 - **petal**: One of the petals of a chakra's lotus, counted in `petals` of `Chakra` in `chakra.entity.ts` (4 for the Root, 1000 for the Crown); checked to be above zero.
 - **pitch**: The pitch class, in the key of C, of a Solfeggio tone, held in `pitch` of `Solfeggio` in `solfeggio.entity.ts` (Do is C, Sol is G).
 - **planet**: A classical astrology body, from the Sun to Pluto, held as a subject in `AstrologyPlanet` in `astrology-planet.entity.ts`; the Sun and Moon count, and Lilith and Chiron do not. Signs link to planets for their dignities and weekdays link to the planet that rules them.
+- **play**: The first word of a playing card: a Lenormand card carries a playing card (a suit and a rank), held in `playingCardSuit` and `rank` of `LenormandCard`; playing-card suits map to tarot suits in `PlayingCardSuit`.
+- **plexus**: The second word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
 - **pluto**: The tenth planet in `astrology-planet.constants.ts`; it stays a planet here, whatever astronomy says.
 - **polarity**: Two things share this word. The grammatical polarity axis is whether a sentence affirms or negates, held in `GrammaticalPolarity` in `grammatical-polarity.entity.ts`. The astrology polarity is Positive or Negative, held in `Polarity` in `polarity.entity.ts`; the workbook calls them Active and Passive, and Active maps to Positive.
 - **quincunx**: The aspect of 150 degrees, five twelfths of a circle, in `astrology-aspect.constants.ts`; its fraction was lost to a date in the workbook and recovered from the angle.
+- **rider**: The first Lenormand card, in `lenormand-first.constants.ts`; it carries the Nine of Hearts.
+- **ruler**: The planet or asteroid a Lenormand card is tied to, held in `planet` and `asteroid` of `LenormandCard`, never both; the Cross has only a ruler, Lilith, and no sign.
+- **sacral**: The second chakra, "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`; the chakra of the Ten of Cups and the other Cups pips.
+- **sahasrara**: The Sanskrit name of the Crown chakra, in the subject name "Crown Chakra (Sahasrara)" in `chakra.constants.ts`; the chakra of the Fool and of the aces.
 - **sand**: A compound element in `element.constants.ts`, Air - Earth; its symbol is stored as the workbook gives it, without the operator.
 - **saturn**: The seventh planet in `astrology-planet.constants.ts`, which rules Saturday.
 - **season**: A time of year or a festival that marks one, held in `Season` in `season.entity.ts`: the four seasons, then Midsummer, Mabon, Ostara and Yule. An element links to one.
@@ -59,16 +89,27 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sefirot**: The plural of Sefirah: the ten emanations of the Tree of Life, joined by the 22 paths the Hebrew letters name.
 - **semisextile**: The aspect of 30 degrees, one twelfth of a circle, in `astrology-aspect.constants.ts`; the workbook files it as a major aspect.
 - **septile**: The aspect of about 51.43 degrees, one seventh of a circle, in `astrology-aspect.constants.ts`; a minor aspect, with its angle held to two decimals.
+- **solar**: The first word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
 - **steam**: A compound element in `element.constants.ts`, Fire - Water, with the emoji ♨️.
 - **strengthen**: The element operator whose sign is `*`, held as a row of `ElementOperator` in `element-operator.entity.ts`; Fire has it as its operator and Energy is Fire * Fire.
+- **suit**: A tarot suit or the Major Arcana, held in `CardSuit` in `card-suit.entity.ts` with its Latin name and element; a playing-card suit is separate, in `PlayingCardSuit`, and maps to one.
+- **sun**: The first planet in `astrology-planet.constants.ts`; it rules the second decan of Aries and is the planet of the Ace of Wands and of the Lenormand Sun card.
+- **svadhisthana**: The Sanskrit name of the Sacral chakra, in the subject name "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`.
+- **sword**: The Swords suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Gladii, Air); a playing-card Diamond maps to it.
 - **syllable**: The seed syllable (bija) of a chakra, held in `syllable` of `Chakra` in `chakra.entity.ts` (Lam for the Root); null for the Crown, which has none.
+- **throat**: The fifth chakra, "Throat Chakra (Vishuddha)" in `chakra.constants.ts`; the chakra of the Swords pips.
 - **tonal**: Prefix of `tonalFunction` in `Solfeggio` in `solfeggio.entity.ts`: the tone's function in the scale (Tonic, Dominant and so on); `function` is a SQL keyword.
 - **trine**: The aspect of 120 degrees, one third of a circle, in `astrology-aspect.constants.ts`.
 - **updatable**: Name of the `PostgresqlUpdatableEntity` base class from @codebase/persistence, which gives a row its id, created and updated columns but no soft delete; the grammar tables extend it.
 - **vesta**: The sixth asteroid in `astrology-asteroid.constants.ts`, whose emoji joins a bird and fire with a zero-width joiner.
+- **vishuddha**: The Sanskrit name of the Throat chakra, in the subject name "Throat Chakra (Vishuddha)" in `chakra.constants.ts`.
+- **wand**: The Wands suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Eques, Fire); a playing-card Heart maps to it.
+- **water**: The element of the Cups suit, held in `Element` in `element.entity.ts`; it links to Autumn, West, Dusk and Briah, and is what the Hebrew letter Mem governs.
 - **weaken**: The element operator whose sign is `-`, held as a row of `ElementOperator` in `element-operator.entity.ts`; Air has it as its operator and Steam is Fire - Water.
 - **weekday**: One of the seven days of the week as a subject, held in `Weekday` in `weekday.entity.ts`; each links to the classical planet that rules it.
+- **whip**: The Lenormand card carrying the Jack of Clubs, ruled by the asteroid Lilith and the sign Scorpio.
 - **winter**: The season linked from Earth, held in `Season` in `season.entity.ts`; the lookup seeding test also uses it as sample data.
+- **woman**: A Lenormand card that duplicates the Lady with the opposite polarity, as the workbook has it.
 - **world**: One of the four Kabbalah worlds (Atziluth, Briah, Yetzirah, Assiah), held in `KabbalahWorld` in `kabbalah-world.entity.ts`; each primary element links to one.
 
 <!-- coinagerie:end -->

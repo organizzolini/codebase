@@ -10,6 +10,15 @@ export { AstrologyService } from "./modules/astrology/astrology.service";
 export { Modality } from "./modules/astrology/modality.entity";
 export { Polarity } from "./modules/astrology/polarity.entity";
 export { Weekday } from "./modules/astrology/weekday.entity";
+export { CardDeck } from "./modules/card/card-deck.entity";
+export { CardRank } from "./modules/card/card-rank.entity";
+export { CardSuit } from "./modules/card/card-suit.entity";
+export { CardModule } from "./modules/card/card.module";
+export { CardService } from "./modules/card/card.service";
+export { Decan } from "./modules/card/decan.entity";
+export { LenormandCard } from "./modules/card/lenormand-card.entity";
+export { PlayingCardSuit } from "./modules/card/playing-card-suit.entity";
+export { TarotCard } from "./modules/card/tarot-card.entity";
 export {
   AFFIRMANCY_DATABASE_MIGRATIONS,
   DATABASE_ENTITIES,

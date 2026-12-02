@@ -3,6 +3,7 @@ import { Module } from "@nestjs/common";
 import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persistence";
 
 import { AstrologyModule } from "../astrology/astrology.module";
+import { CardModule } from "../card/card.module";
 import { ElementModule } from "../element/element.module";
 import { GrammarModule } from "../grammar/grammar.module";
 import { KabbalahModule } from "../kabbalah/kabbalah.module";
@@ -19,6 +20,7 @@ import { DatabaseService } from "./database.service";
   controllers: [],
   exports: [
     AstrologyModule,
+    CardModule,
     DatabaseService,
     ElementModule,
     GrammarModule,
@@ -27,6 +29,7 @@ import { DatabaseService } from "./database.service";
   ],
   imports: [
     AstrologyModule,
+    CardModule,
     ElementModule,
     GrammarModule,
     KabbalahModule,

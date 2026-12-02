@@ -7,6 +7,7 @@ import { Migration1796187965183 } from "../../../migrations/1796187965183-migrat
 import { Migration1796188608617 } from "../../../migrations/1796188608617-migration";
 import { Migration1796189319779 } from "../../../migrations/1796189319779-migration";
 import { Migration1796189949773 } from "../../../migrations/1796189949773-migration";
+import { Migration1796190916445 } from "../../../migrations/1796190916445-migration";
 import { AspectClass } from "../astrology/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/astrology-asteroid.entity";
@@ -17,6 +18,13 @@ import { AstrologySign } from "../astrology/astrology-sign.entity";
 import { Modality } from "../astrology/modality.entity";
 import { Polarity } from "../astrology/polarity.entity";
 import { Weekday } from "../astrology/weekday.entity";
+import { CardDeck } from "../card/card-deck.entity";
+import { CardRank } from "../card/card-rank.entity";
+import { CardSuit } from "../card/card-suit.entity";
+import { Decan } from "../card/decan.entity";
+import { LenormandCard } from "../card/lenormand-card.entity";
+import { PlayingCardSuit } from "../card/playing-card-suit.entity";
+import { TarotCard } from "../card/tarot-card.entity";
 import { Color } from "../element/color.entity";
 import { Direction } from "../element/direction.entity";
 import { ElementComposition } from "../element/element-composition.entity";
@@ -111,6 +119,13 @@ export const DATABASE_ENTITIES = [
   HebrewLetter,
   RuneAett,
   Rune,
+  CardDeck,
+  CardSuit,
+  PlayingCardSuit,
+  CardRank,
+  Decan,
+  TarotCard,
+  LenormandCard,
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
@@ -120,6 +135,7 @@ export const AFFIRMANCY_DATABASE_MIGRATIONS = [
   Migration1796188608617,
   Migration1796189319779,
   Migration1796189949773,
+  Migration1796190916445,
 ] as const;
 
 export const databaseDataSource = createDataSource({

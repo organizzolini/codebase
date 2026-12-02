@@ -1,0 +1,438 @@
+// ♟️ Constants
+
+import type {
+  CardDeckSeed,
+  CardRankSeed,
+  CardSuitSeed,
+  DecanSeed,
+  PlayingCardSuitSeed,
+} from "./card.types";
+
+/** The two decks. */
+export const CARD_DECK_SEEDS: readonly CardDeckSeed[] = [
+  {
+    emoji: "🃏",
+    latinName: "Lenormandus",
+    meaning: "Practical",
+    name: "Lenormand",
+  },
+  {
+    emoji: "🎴",
+    latinName: "Tarocus",
+    meaning: "Mystical",
+    name: "Tarot",
+  },
+];
+
+/** The four tarot suits and the major arcana. */
+export const CARD_SUIT_SEEDS: readonly CardSuitSeed[] = [
+  {
+    element: null,
+    emoji: "🔮",
+    latinName: "Arcana Maior",
+    meaning: "Major events, large changes",
+    name: "Major Arcana",
+  },
+  {
+    element: "Fire",
+    emoji: "🪄",
+    latinName: "Eques",
+    link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-suit-of-wands-tarot-card-meanings",
+    meaning: "Inspiration, drive, willpower, passion",
+    name: "Wands",
+  },
+  {
+    element: "Water",
+    emoji: "🍵",
+    latinName: "Poculi",
+    link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-suit-of-cups-tarot-card-meanings",
+    meaning: "Emotion, feelings, intuition, relationships",
+    name: "Cups",
+  },
+  {
+    element: "Air",
+    emoji: "⚔️",
+    latinName: "Gladii",
+    link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-suit-of-swords-tarot-card-meanings",
+    meaning: "Logic, ideas, intellect, communication",
+    name: "Swords",
+  },
+  {
+    element: "Earth",
+    emoji: "🪙",
+    latinName: "Pentastertii",
+    link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-suit-of-pentacles-tarot-card-meanings",
+    meaning: "Nature, body, material world, stability",
+    name: "Pentacles",
+  },
+];
+
+/** The four playing-card suits, each mapped to a tarot suit (the owner's mapping). */
+export const PLAYING_CARD_SUIT_SEEDS: readonly PlayingCardSuitSeed[] = [
+  {
+    emoji: "♥️",
+    latinName: "Corda",
+    meaning: "Inspiration, drive, willpower, passion",
+    name: "Hearts",
+    tarotSuit: "Wands",
+  },
+  {
+    emoji: "♣️",
+    latinName: "Fustibus",
+    meaning: "Emotion, feelings, intuition, relationships",
+    name: "Clubs",
+    tarotSuit: "Cups",
+  },
+  {
+    emoji: "♦️",
+    latinName: "Crystallini",
+    meaning: "Logic, ideas, intellect, communication",
+    name: "Diamonds",
+    tarotSuit: "Swords",
+  },
+  {
+    emoji: "♠️",
+    latinName: "Ligones",
+    meaning: "Nature, body, material world, stability",
+    name: "Spades",
+    tarotSuit: "Pentacles",
+  },
+];
+
+/** The 15 ranks: Ace to Ten, the Jack and Page (the workbook's one rank, split), Knight, Queen and King. */
+export const CARD_RANK_SEEDS: readonly CardRankSeed[] = [
+  {
+    emoji: "1️⃣",
+    latinName: "Solus",
+    meaning: "Leadership, independence, pioneering",
+    name: "Ace",
+    numeral: "I",
+    sefirah: "Kether (Crown)",
+  },
+  {
+    emoji: "2️⃣",
+    latinName: "Duo",
+    meaning: "Partnership, diplomacy, sensitivity",
+    name: "Two",
+    numeral: "II",
+    sefirah: "Chokmah (Wisdom)",
+  },
+  {
+    emoji: "3️⃣",
+    latinName: "Tres",
+    meaning: "Creativity, expression, joy",
+    name: "Three",
+    numeral: "III",
+    sefirah: "Binah (Understanding)",
+  },
+  {
+    emoji: "4️⃣",
+    latinName: "Quattuor",
+    meaning: "Stability, practicality, foundation",
+    name: "Four",
+    numeral: "IV",
+    sefirah: "Chesed (Mercy)",
+  },
+  {
+    emoji: "5️⃣",
+    latinName: "Quinque",
+    meaning: "Freedom, change, adventure",
+    name: "Five",
+    numeral: "V",
+    sefirah: "Geburah (Strength)",
+  },
+  {
+    emoji: "6️⃣",
+    latinName: "Sex",
+    meaning: "Harmony, responsibility, nurturing",
+    name: "Six",
+    numeral: "VI",
+    sefirah: "Tiphareth (Beauty)",
+  },
+  {
+    emoji: "7️⃣",
+    latinName: "Septem",
+    meaning: "Spirituality, introspection, wisdom",
+    name: "Seven",
+    numeral: "VII",
+    sefirah: "Netzach (Victory)",
+  },
+  {
+    emoji: "8️⃣",
+    latinName: "Octo",
+    meaning: "Power, ambition, material success",
+    name: "Eight",
+    numeral: "VIII",
+    sefirah: "Hod (Splendor)",
+  },
+  {
+    emoji: "9️⃣",
+    latinName: "Novem",
+    meaning: "Completion, humanitarianism, universal love",
+    name: "Nine",
+    numeral: "IX",
+    sefirah: "Yesod (Foundation)",
+  },
+  {
+    emoji: "🔟",
+    latinName: "Decem",
+    name: "Ten",
+    numeral: "X",
+    sefirah: "Malkuth (Kingdom)",
+  },
+  {
+    emoji: "🧑",
+    latinName: "Improbus",
+    name: "Jack",
+    numeral: "XI",
+    sefirah: "Malkuth (Kingdom)",
+  },
+  {
+    emoji: "🧑",
+    latinName: "Pagus",
+    name: "Page",
+    numeral: "XI",
+    sefirah: "Malkuth (Kingdom)",
+  },
+  {
+    emoji: "🎠",
+    latinName: "Equester",
+    name: "Knight",
+    numeral: "XI",
+    sefirah: "Tiphareth (Beauty)",
+  },
+  {
+    emoji: "👸",
+    latinName: "Regina",
+    name: "Queen",
+    numeral: "XII",
+    sefirah: "Binah (Understanding)",
+  },
+  {
+    emoji: "🤴",
+    latinName: "Rex",
+    name: "King",
+    numeral: "XIII",
+    sefirah: "Chokmah (Wisdom)",
+  },
+];
+
+/** The 36 decans (Golden Dawn), in zodiac order: three to each sign, each ruled by a planet. */
+export const DECAN_SEEDS: readonly DecanSeed[] = [
+  {
+    name: "First Decan of Aries",
+    planet: "Mars",
+    position: 1,
+    sign: "Aries",
+  },
+  {
+    name: "Second Decan of Aries",
+    planet: "Sun",
+    position: 2,
+    sign: "Aries",
+  },
+  {
+    name: "Third Decan of Aries",
+    planet: "Venus",
+    position: 3,
+    sign: "Aries",
+  },
+  {
+    name: "First Decan of Taurus",
+    planet: "Mercury",
+    position: 1,
+    sign: "Taurus",
+  },
+  {
+    name: "Second Decan of Taurus",
+    planet: "Moon",
+    position: 2,
+    sign: "Taurus",
+  },
+  {
+    name: "Third Decan of Taurus",
+    planet: "Saturn",
+    position: 3,
+    sign: "Taurus",
+  },
+  {
+    name: "First Decan of Gemini",
+    planet: "Jupiter",
+    position: 1,
+    sign: "Gemini",
+  },
+  {
+    name: "Second Decan of Gemini",
+    planet: "Mars",
+    position: 2,
+    sign: "Gemini",
+  },
+  {
+    name: "Third Decan of Gemini",
+    planet: "Sun",
+    position: 3,
+    sign: "Gemini",
+  },
+  {
+    name: "First Decan of Cancer",
+    planet: "Venus",
+    position: 1,
+    sign: "Cancer",
+  },
+  {
+    name: "Second Decan of Cancer",
+    planet: "Mercury",
+    position: 2,
+    sign: "Cancer",
+  },
+  {
+    name: "Third Decan of Cancer",
+    planet: "Moon",
+    position: 3,
+    sign: "Cancer",
+  },
+  {
+    name: "First Decan of Leo",
+    planet: "Saturn",
+    position: 1,
+    sign: "Leo",
+  },
+  {
+    name: "Second Decan of Leo",
+    planet: "Jupiter",
+    position: 2,
+    sign: "Leo",
+  },
+  {
+    name: "Third Decan of Leo",
+    planet: "Mars",
+    position: 3,
+    sign: "Leo",
+  },
+  {
+    name: "First Decan of Virgo",
+    planet: "Sun",
+    position: 1,
+    sign: "Virgo",
+  },
+  {
+    name: "Second Decan of Virgo",
+    planet: "Venus",
+    position: 2,
+    sign: "Virgo",
+  },
+  {
+    name: "Third Decan of Virgo",
+    planet: "Mercury",
+    position: 3,
+    sign: "Virgo",
+  },
+  {
+    name: "First Decan of Libra",
+    planet: "Moon",
+    position: 1,
+    sign: "Libra",
+  },
+  {
+    name: "Second Decan of Libra",
+    planet: "Saturn",
+    position: 2,
+    sign: "Libra",
+  },
+  {
+    name: "Third Decan of Libra",
+    planet: "Jupiter",
+    position: 3,
+    sign: "Libra",
+  },
+  {
+    name: "First Decan of Scorpio",
+    planet: "Mars",
+    position: 1,
+    sign: "Scorpio",
+  },
+  {
+    name: "Second Decan of Scorpio",
+    planet: "Sun",
+    position: 2,
+    sign: "Scorpio",
+  },
+  {
+    name: "Third Decan of Scorpio",
+    planet: "Venus",
+    position: 3,
+    sign: "Scorpio",
+  },
+  {
+    name: "First Decan of Sagittarius",
+    planet: "Mercury",
+    position: 1,
+    sign: "Sagittarius",
+  },
+  {
+    name: "Second Decan of Sagittarius",
+    planet: "Moon",
+    position: 2,
+    sign: "Sagittarius",
+  },
+  {
+    name: "Third Decan of Sagittarius",
+    planet: "Saturn",
+    position: 3,
+    sign: "Sagittarius",
+  },
+  {
+    name: "First Decan of Capricorn",
+    planet: "Jupiter",
+    position: 1,
+    sign: "Capricorn",
+  },
+  {
+    name: "Second Decan of Capricorn",
+    planet: "Mars",
+    position: 2,
+    sign: "Capricorn",
+  },
+  {
+    name: "Third Decan of Capricorn",
+    planet: "Sun",
+    position: 3,
+    sign: "Capricorn",
+  },
+  {
+    name: "First Decan of Aquarius",
+    planet: "Venus",
+    position: 1,
+    sign: "Aquarius",
+  },
+  {
+    name: "Second Decan of Aquarius",
+    planet: "Mercury",
+    position: 2,
+    sign: "Aquarius",
+  },
+  {
+    name: "Third Decan of Aquarius",
+    planet: "Moon",
+    position: 3,
+    sign: "Aquarius",
+  },
+  {
+    name: "First Decan of Pisces",
+    planet: "Saturn",
+    position: 1,
+    sign: "Pisces",
+  },
+  {
+    name: "Second Decan of Pisces",
+    planet: "Jupiter",
+    position: 2,
+    sign: "Pisces",
+  },
+  {
+    name: "Third Decan of Pisces",
+    planet: "Mars",
+    position: 3,
+    sign: "Pisces",
+  },
+];

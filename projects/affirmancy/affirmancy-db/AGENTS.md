@@ -56,7 +56,10 @@ add only the category's own columns and links. Never extend `SubjectBase` there.
     (`name`, same optional four); returns the rows by name.
   Both match an existing row (subjects by category and slug, lookups by name),
   write only what differs, never delete, and treat an omitted symbolic field as
-  null, so a seed states the whole row. `SubjectService.seed` loads the 29
+  null, so a seed states the whole row. A lookup that adds
+  columns or links of its own states every one of them in each seed's
+  `columns`: the existing row is read with its links as ids, as `seedDetail`
+  does, so a link left out would be saved as an id. `SubjectService.seed` loads the 29
   categories, so run it first; `seedSubjects` throws on an unknown category.
 - `SubjectService` also holds the helpers for a category's typed rows, so no
   module writes its own: `seedDetail` (one typed row, links stated in `values`;
@@ -197,6 +200,80 @@ named for its largest part; it also owns chakras, Solfeggio and runes.
   `LookupSeed`, for a lookup that adds columns of its own (here `governs`); it is
   compared and written like the symbolic fields.
 
+## Tarot and Lenormand cards
+
+`src/modules/card` holds the 1:1 tables `tarot_cards` and `lenormand_cards`
+and the lookups `card_decks`, `card_suits` (the four suits and the Major
+Arcana), `playing_card_suits`, `card_ranks` and `decans`.
+`CardService.seed(entityManager)` goes through `SubjectService` like every
+other module; the seed modules were generated from the specification's data
+(keep emoji, including variation selectors and joiners, byte-exact). It reads
+elements, signs, planets, asteroids, modalities, polarities, chakras, Sefirot
+and Hebrew letters by name with `loadDetails` and never imports their modules.
+
+- Names, slugs and order are the `subjects.py` ones: majors 0 to 21, then the
+  minors 22 to 77 (Wands, Cups, Swords, Pentacles; "The Ace of Wands"), and the
+  Lenormand cards 1 to 38 with the workbook's Way as "Crossroads" and the Man,
+  Gentleman, Woman, Lady order of `subjects.py`. Judgment keeps that spelling.
+  Workbook rows were matched by suit and rank, by number, or by name.
+- Every card stores its own element, modality, polarity and chakra (not null,
+  RESTRICT), and a Latin name. Derive these by join, never store them: tone
+  (chakra to Solfeggio); world, season, time of day and direction (element);
+  a minor tarot card's Sefirah (rank) and the element of its suit (suit); a
+  Lenormand card's tarot suit (playing-card suit). A card's modality and
+  polarity do not follow its sign on pips, which is why they are stored.
+- The Jack and the Page are two ranks ("Improbus" and "Pagus", both XI and
+  Malkuth), because the workbook lists them as two emoji rows and one Latin
+  row; the Knight is XI with Tiphareth. The 15 ranks carry the Latin names with
+  Quattuor, Octo and Novem. The playing-card suit to tarot suit mapping is the
+  owner's, not the Etteilla one: Hearts to Wands, Clubs to Cups, Diamonds to
+  Swords, Spades to Pentacles.
+- A card links to its deck as well (`deck_id`, not null), so queries can span
+  both card tables; nothing in the schema stops a Tarot card naming the
+  Lenormand deck, the seed tests assert it.
+- Where a tarot card's sign and planet come from, and what a major arcana
+  derives, depends on its kind, and the check `tarot_card_shape` allows exactly
+  three shapes: a major arcana has a Hebrew letter and no rank, decan, sign or
+  planet; a pip card (two to ten) has a rank and a decan and no sign or planet;
+  an ace or court card has a rank and its own sign and planet. A card's decan
+  and letter are each unique, and so is a suit and rank pair. The check cannot
+  read the rank, so the seed tests assert that the pips are exactly ranks two
+  to ten.
+- A major arcana links to its Hebrew letter and its element, planet or sign is
+  whatever the letter's class governs (Mother an element, Double a planet,
+  Simple a sign), reached through the letter. The workbook's sign and planet
+  for majors (the Fool as Aquarius and Uranus) are not stored: the Golden Dawn
+  letter link replaces them, so the Fool maps to Aleph, which is Air, and no
+  outer-planet sign is stored. The card's own element, modality, polarity and
+  chakra are stored as the workbook gives them. Golden Dawn sources: see
+  "Kabbalah, chakras and runes".
+- A pip card links to a decan, and its sign and planet are the decan's. The 36
+  decans (three per sign, `position` 1 to 3, unique with the sign) are the
+  Golden Dawn ones and match the Chaldean order computation; every pip's
+  workbook sign and planet equals its decan's. `decans` is a lookup named
+  "First Decan of Aries" and so on, and its sign and planet are not null.
+- Design call, the Lenormand sign and ruler: a Lenormand card has a nullable
+  `sign_id`, a nullable `planet_id` and a nullable `asteroid_id`, and the check
+  `lenormand_card_planet_or_asteroid` allows at most one of the planet and the
+  asteroid. The ruler is a planet (Mercury) or an asteroid (Lilith, Chiron), and
+  both already are subjects in their own tables, so each stays a real foreign
+  key and a join away; a jsonb value or a polymorphic id and kind pair has no
+  foreign key, and a ruler supertype table would need a new table over two
+  seeded categories and a change to the astrology module. At most one, not
+  exactly one, is the owner's ruling (the check mirrors the "exactly the
+  matching link" pattern of the Hebrew letters, but looser), and the seed tests
+  assert that all 38 cards have exactly one. The sign is null only for the Cross,
+  whose workbook cell reads Lilith, which is not a sign, so only its planet link
+  is kept. Every Lenormand card also stores its Sefirah, and a playing card (a
+  suit and a rank, the Ace to Ten, Jack, Queen and King of its suit).
+- The Man and the Gentleman, and the Woman and the Lady, are separate cards
+  with the same playing card and opposite polarity, as the workbook has them.
+- Seeding order: `CardService.seed` runs after the Kabbalah step (see "Seeding
+  order"); inside it the lookups come first (suit, playing-card suit, rank,
+  decan), then the tarot cards, then the Lenormand cards
+  (`card-seeding-order.service.integration.test.ts` covers seeding it before
+  the elements and before the kabbalah tables).
+
 ## Seeding order
 
 Foreign keys point backwards, but the astrology tables gained links to
@@ -210,7 +287,10 @@ seed command runs every module's `seed` in one transaction, in this order:
 4. `KabbalahService.seed` (Solfeggio, chakras, Sefirot, Hebrew letters, runes;
    reads colors, elements and worlds from step 2 and planets and signs from
    step 3).
-5. `GrammarService.seed` (independent; any position).
+5. `CardService.seed` (suits, ranks and decans, tarot and Lenormand cards; reads
+   elements from step 2, signs, planets, asteroids, modalities and polarities
+   from step 3, and chakras, Sefirot and Hebrew letters from step 4).
+6. `GrammarService.seed` (independent; any position).
 
 `AstrologyService` reads elements and metals by name with
 `SubjectService.loadDetails` and never imports `ElementModule`, so there is no

@@ -1,0 +1,198 @@
+import { describe, expect, it } from "vitest";
+
+import { ASTROLOGY_ASTEROID_SEEDS } from "../astrology/astrology-asteroid.constants";
+import { ASTROLOGY_PLANET_SEEDS } from "../astrology/astrology-planet.constants";
+import { ASTROLOGY_SIGN_SEEDS } from "../astrology/astrology-sign.constants";
+import { MODALITY_SEEDS } from "../astrology/modality.constants";
+import { POLARITY_SEEDS } from "../astrology/polarity.constants";
+import { ELEMENT_SEEDS } from "../element/element.constants";
+import { CHAKRA_SEEDS } from "../kabbalah/chakra.constants";
+import { HEBREW_LETTER_SEEDS } from "../kabbalah/hebrew-letter.constants";
+import { SEFIRAH_SEEDS } from "../kabbalah/sefirah.constants";
+
+import {
+  CARD_DECK_SEEDS,
+  CARD_RANK_SEEDS,
+  CARD_SUIT_SEEDS,
+  DECAN_SEEDS,
+  PLAYING_CARD_SUIT_SEEDS,
+} from "./card.constants";
+import { LENORMAND_CARD_SEEDS } from "./lenormand-card.constants";
+import { TAROT_CARD_SEEDS } from "./tarot-card.constants";
+
+import type { SubjectSeed } from "../subject/subject.types";
+
+/** Whether every name is in `known`. */
+function allIn(names: readonly string[], known: ReadonlySet<string>): boolean {
+  return names.every((name) => known.has(name));
+}
+
+/** The names a link may point to. */
+function namesOf(seeds: readonly { readonly name: string }[]): Set<string> {
+  return new Set(seeds.map(({ name }) => name));
+}
+
+describe("card seeds", () => {
+  it.each([
+    ["decks", CARD_DECK_SEEDS, 2],
+    ["suits", CARD_SUIT_SEEDS, 5],
+    ["playing-card suits", PLAYING_CARD_SUIT_SEEDS, 4],
+    ["ranks", CARD_RANK_SEEDS, 15],
+    ["decans", DECAN_SEEDS, 36],
+  ] as const)("holds each of the %s once, by name", (_kind, seeds, count) => {
+    expect(seeds).toHaveLength(count);
+    expect(namesOf(seeds).size).toBe(count);
+  });
+
+  it.each([
+    ["tarot cards", TAROT_CARD_SEEDS, 78, 0],
+    ["Lenormand cards", LENORMAND_CARD_SEEDS, 38, 1],
+  ] as const)(
+    "holds each of the %s once, by name and slug, in order",
+    (_kind, seeds: readonly SubjectSeed[], count, firstOrder) => {
+      expect(seeds).toHaveLength(count);
+      expect(namesOf(seeds).size).toBe(count);
+      expect(new Set(seeds.map(({ slug }) => slug)).size).toBe(count);
+      expect(seeds.map(({ order }) => order)).toStrictEqual(
+        Array.from({ length: count }, (_unused, index) => index + firstOrder),
+      );
+    },
+  );
+
+  it("links every card, suit, rank and decan to rows that exist", () => {
+    const chakras = namesOf(CHAKRA_SEEDS);
+    const elements = namesOf(ELEMENT_SEEDS);
+    const modalities = namesOf(MODALITY_SEEDS);
+    const polarities = namesOf(POLARITY_SEEDS);
+    const planets = namesOf(ASTROLOGY_PLANET_SEEDS);
+    const signs = namesOf(ASTROLOGY_SIGN_SEEDS);
+    const asteroids = namesOf(ASTROLOGY_ASTEROID_SEEDS);
+    const sefirot = namesOf(SEFIRAH_SEEDS);
+    const letters = namesOf(HEBREW_LETTER_SEEDS);
+    const suits = namesOf(CARD_SUIT_SEEDS);
+    const ranks = namesOf(CARD_RANK_SEEDS);
+    const decans = namesOf(DECAN_SEEDS);
+    const playingCardSuits = namesOf(PLAYING_CARD_SUIT_SEEDS);
+
+    for (const card of [...TAROT_CARD_SEEDS, ...LENORMAND_CARD_SEEDS]) {
+      expect(
+        allIn([card.chakra], chakras) &&
+          allIn([card.element], elements) &&
+          allIn([card.modality], modalities) &&
+          allIn([card.polarity], polarities),
+      ).toBe(true);
+      expect(card.sign === null || signs.has(card.sign)).toBe(true);
+      expect(card.planet === null || planets.has(card.planet)).toBe(true);
+    }
+
+    for (const card of TAROT_CARD_SEEDS) {
+      expect(suits.has(card.suit)).toBe(true);
+      expect(card.rank === null || ranks.has(card.rank)).toBe(true);
+      expect(card.decan === null || decans.has(card.decan)).toBe(true);
+      expect(card.hebrewLetter === null || letters.has(card.hebrewLetter)).toBe(
+        true,
+      );
+    }
+
+    for (const card of LENORMAND_CARD_SEEDS) {
+      expect(playingCardSuits.has(card.playingCardSuit)).toBe(true);
+      expect(ranks.has(card.rank)).toBe(true);
+      expect(sefirot.has(card.sefirah)).toBe(true);
+      expect(card.asteroid === null || asteroids.has(card.asteroid)).toBe(true);
+    }
+
+    for (const rank of CARD_RANK_SEEDS) {
+      expect(sefirot.has(rank.sefirah)).toBe(true);
+    }
+
+    for (const decan of DECAN_SEEDS) {
+      expect(signs.has(decan.sign)).toBe(true);
+      expect(planets.has(decan.planet)).toBe(true);
+    }
+
+    for (const suit of CARD_SUIT_SEEDS) {
+      expect(suit.element === null || elements.has(suit.element)).toBe(true);
+    }
+
+    for (const suit of PLAYING_CARD_SUIT_SEEDS) {
+      expect(suits.has(suit.tarotSuit)).toBe(true);
+    }
+  });
+
+  it("gives each tarot card exactly one of a letter, a decan, or its own sign and planet", () => {
+    const majors = TAROT_CARD_SEEDS.filter(
+      ({ suit }) => suit === "Major Arcana",
+    );
+    const pips = TAROT_CARD_SEEDS.filter(({ decan }) => decan !== null);
+    const aceAndCourts = TAROT_CARD_SEEDS.filter(
+      ({ decan, rank }) => rank !== null && decan === null,
+    );
+
+    expect([majors.length, pips.length, aceAndCourts.length]).toStrictEqual([
+      22, 36, 20,
+    ]);
+
+    for (const card of majors) {
+      expect([card.rank, card.decan, card.sign, card.planet]).toStrictEqual([
+        null,
+        null,
+        null,
+        null,
+      ]);
+      expect(card.hebrewLetter).not.toBeNull();
+    }
+
+    for (const card of pips) {
+      expect([card.hebrewLetter, card.sign, card.planet]).toStrictEqual([
+        null,
+        null,
+        null,
+      ]);
+    }
+
+    for (const card of aceAndCourts) {
+      expect(card.hebrewLetter).toBeNull();
+      expect(card.sign).not.toBeNull();
+      expect(card.planet).not.toBeNull();
+    }
+
+    expect(new Set(pips.map(({ decan }) => decan)).size).toBe(36);
+    expect(new Set(majors.map(({ hebrewLetter }) => hebrewLetter)).size).toBe(
+      22,
+    );
+  });
+
+  it("gives each Lenormand card a planet or an asteroid, never both, and a sign unless it is the Cross", () => {
+    for (const card of LENORMAND_CARD_SEEDS) {
+      expect(
+        [card.planet, card.asteroid].filter((ruler) => ruler !== null),
+      ).toHaveLength(1);
+      expect(card.sign === null).toBe(card.name === "Cross");
+    }
+  });
+
+  it("gives each of the twelve signs three decans in positions 1 to 3", () => {
+    const positions = new Map<string, number[]>();
+
+    for (const { position, sign } of DECAN_SEEDS) {
+      positions.set(sign, [...(positions.get(sign) ?? []), position]);
+    }
+
+    expect(positions.size).toBe(12);
+
+    for (const signPositions of positions.values()) {
+      expect(signPositions.toSorted()).toStrictEqual([1, 2, 3]);
+    }
+  });
+
+  it("maps the playing-card suits to the four tarot suits, each once", () => {
+    expect(
+      PLAYING_CARD_SUIT_SEEDS.map(({ name, tarotSuit }) => [name, tarotSuit]),
+    ).toStrictEqual([
+      ["Hearts", "Wands"],
+      ["Clubs", "Cups"],
+      ["Diamonds", "Swords"],
+      ["Spades", "Pentacles"],
+    ]);
+  });
+});

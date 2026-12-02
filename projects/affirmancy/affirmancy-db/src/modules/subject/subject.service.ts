@@ -152,7 +152,8 @@ export class SubjectService {
    * writing only what differs. Idempotent; it never deletes. Returns the rows
    * by name, so a seed can link to them. Each entity class passed here is a
    * `LookupBase` registered in `DATABASE_ENTITIES`. A lookup that adds columns
-   * of its own states them in each seed's `columns`.
+   * of its own states them in each seed's `columns`, and every link of the
+   * lookup in them too: the existing row is read with its links as ids.
    */
   public async seedLookups<Lookup extends LookupBase>(
     entityManager: EntityManager,
@@ -163,7 +164,10 @@ export class SubjectService {
     const rows = new Map<string, Lookup>();
 
     for (const seed of seeds) {
-      const existingRow = await repository.findOneBy({ name: seed.name });
+      const existingRow = await repository.findOne({
+        loadRelationIds: true,
+        where: { name: seed.name },
+      });
       const row =
         existingRow instanceof lookupEntity
           ? existingRow

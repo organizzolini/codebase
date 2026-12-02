@@ -2,9 +2,9 @@
 
 <!-- postgresql-erd:start -->
 
-[subjects (30 tables)](#subjects-30-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
+[subjects (37 tables)](#subjects-37-tables) · [grammatical\_combinations (20 tables)](#grammatical_combinations-20-tables)
 
-## subjects (30 tables)
+## subjects (37 tables)
 
 ```mermaid
 erDiagram
@@ -24,11 +24,15 @@ erDiagram
   astrology_signs }o--|| modalities : modality
   astrology_signs }o--|| polarities : polarity
   astrology_signs ||--|| subjects : subject
+  card_ranks }o--|| sefirahs : sefirah
+  card_suits }o--|| elements : element
   chakras }o--|| colors : color
   chakras }o--|| elements : element
   chakras }o--|| solfeggios : solfeggio
   chakras ||--|| subjects : subject
   colors ||--|| subjects : subject
+  decans }o--|| astrology_planets : planet
+  decans }o--|| astrology_signs : sign
   elements }o--|| directions : direction
   elements }o--|| element_operators : operator
   elements }o--|| seasons : season
@@ -49,9 +53,22 @@ erDiagram
   hebrew_letters }o--|| astrology_signs : sign
   hebrew_letters ||--|| subjects : subject
   kabbalah_worlds ||--|| subjects : subject
+  lenormand_cards }o--|| astrology_asteroids : asteroid
+  lenormand_cards }o--|| chakras : chakra
+  lenormand_cards }o--|| card_decks : deck
+  lenormand_cards }o--|| elements : element
+  lenormand_cards }o--|| modalities : modality
+  lenormand_cards }o--|| astrology_planets : planet
+  lenormand_cards }o--|| playing_card_suits : playingCardSuit
+  lenormand_cards }o--|| polarities : polarity
+  lenormand_cards }o--|| card_ranks : rank
+  lenormand_cards }o--|| sefirahs : sefirah
+  lenormand_cards }o--|| astrology_signs : sign
+  lenormand_cards ||--|| subjects : subject
   metals ||--|| subjects : subject
   modalities ||--|| subjects : subject
   numbers ||--|| subjects : subject
+  playing_card_suits }o--|| card_suits : tarotSuit
   polarities ||--|| subjects : subject
   runes }o--|| rune_aetts : aett
   runes ||--|| subjects : subject
@@ -61,6 +78,18 @@ erDiagram
   sefirahs }o--|| kabbalah_worlds : world
   solfeggios ||--|| subjects : subject
   subjects }o--|| subject_categories : category
+  tarot_cards }o--|| chakras : chakra
+  tarot_cards }o--|| decans : decan
+  tarot_cards }o--|| card_decks : deck
+  tarot_cards }o--|| elements : element
+  tarot_cards }o--|| hebrew_letters : hebrewLetter
+  tarot_cards }o--|| modalities : modality
+  tarot_cards }o--|| astrology_planets : planet
+  tarot_cards }o--|| polarities : polarity
+  tarot_cards }o--|| card_ranks : rank
+  tarot_cards }o--|| astrology_signs : sign
+  tarot_cards ||--|| subjects : subject
+  tarot_cards }o--|| card_suits : suit
   weekdays }o--|| astrology_planets : planet
   weekdays ||--|| subjects : subject
   aspect_classes {
@@ -120,6 +149,46 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  card_decks {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string latinName "not nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  card_ranks {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string latinName "not nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string numeral "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  card_suits {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string latinName "not nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   chakras {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -133,6 +202,19 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  decans {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    int position "not nullable"
+    string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -211,6 +293,14 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  lenormand_cards {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string latinName "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   metals {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -230,6 +320,19 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  playing_card_suits {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "nullable"
+    string latinName "not nullable"
+    string link "nullable"
+    string meaning "nullable"
+    string name "not nullable"
+    string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -315,6 +418,14 @@ erDiagram
     string createdBy "nullable"
     string name "not nullable"
     string slug "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  tarot_cards {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string latinName "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
