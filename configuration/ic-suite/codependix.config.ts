@@ -866,9 +866,11 @@ const codependixConfiguration: CodependixConfiguration = {
         from: { tags: ["name:testing"] },
         kind: "allow",
         message:
-          "The testing package depends on observability alone, for the logger token its Nest module builder mocks, so every project can use it without inheriting another package.",
-        name: "testing-reaches-only-observability",
-        to: { tags: ["name:configuration", "name:observability"] },
+          "The testing package depends on observability and processes alone: observability for the logger token its Nest module builder mocks, processes for the fake that stands in for process execution, so every project can use it without inheriting another package.",
+        name: "testing-reaches-only-observability-and-processes",
+        to: {
+          tags: ["name:configuration", "name:observability", "name:processes"],
+        },
       },
       {
         kind: "acyclic",
