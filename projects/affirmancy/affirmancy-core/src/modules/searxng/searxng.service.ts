@@ -6,6 +6,7 @@ import {
   SEARXNG_RESULT_COUNT,
   SEARXNG_SEARCH_TIMEOUT_MILLISECONDS,
   searxngAnswerSchema,
+  SearxngTimeoutError,
   SearxngUnreachableError,
 } from "./searxng.constants";
 
@@ -27,14 +28,20 @@ export class SearxngService {
 
   // 🔏 Private Methods
 
-  /** Requests a path of the server, naming the fix when it cannot be reached. */
+  /**
+   * Requests a path of the server. A connection failure names the fix; a
+   * timeout says so with the address, because a slow server is not a stopped
+   * one.
+   */
   private async reach(path: string, timeout: number): Promise<Response> {
+    const url = `${this.host}${path}`;
+
     try {
-      return await fetch(`${this.host}${path}`, {
-        signal: AbortSignal.timeout(timeout),
-      });
+      return await fetch(url, { signal: AbortSignal.timeout(timeout) });
     } catch (error) {
-      throw new SearxngUnreachableError(this.host, error);
+      throw error instanceof Error && error.name === "TimeoutError"
+        ? new SearxngTimeoutError(url, timeout)
+        : new SearxngUnreachableError(this.host, error);
     }
   }
 
@@ -51,7 +58,9 @@ export class SearxngService {
    * is up; only a failure to connect counts as down.
    */
   async requireReachable(): Promise<void> {
-    await this.reach("/", SEARXNG_PROBE_TIMEOUT_MILLISECONDS);
+    const response = await this.reach("/", SEARXNG_PROBE_TIMEOUT_MILLISECONDS);
+
+    await response.body?.cancel();
   }
 
   /** Returns the first twelve results of the query, best first. */

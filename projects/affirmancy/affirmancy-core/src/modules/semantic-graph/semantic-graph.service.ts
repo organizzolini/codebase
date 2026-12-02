@@ -122,11 +122,7 @@ export class SemanticGraphService {
 
       return { document, runId, tokenUsage };
     } catch (error) {
-      const failureMessage =
-        error instanceof Error ? error.message : String(error);
-
-      this.logger.error(`❌ Failed run ${runId}: ${failureMessage}`);
-      await this.generation.failRun(runId, failureMessage);
+      await this.researchGraph.failRun(runId, error);
       throw error;
     }
   }

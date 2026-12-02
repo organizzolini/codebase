@@ -19,12 +19,22 @@ It depends on `@codebase/inference` (the model) and `@codebase/affirmancy-db`
 - `searxng`: `SearxngService` checks at startup that SearxNG answers
   (`requireReachable`, which fails with an error naming
   `nx run infrastructure:searxng:up`) and returns the first 12 results of a
-  query (`search`).
+  query (`search`). Only a failed connection gets that hint: a request that
+  times out says so, with the address, because a slow server is not a stopped
+  one.
 - `source-download`: `SourceDownloadService.download(url)` fetches a page with
-  Node `fetch` (15 second timeout, 5 MiB cap, a fixed user agent). It resolves
-  `undefined` and logs a warning for anything it will not use: a non-web
-  address, a non-2xx answer, a non-HTML type, an oversize body, an empty page,
-  a bot-challenge page, a network failure.
+  Node `fetch` (15 second timeout over every hop and the body, 5 MiB cap, a
+  fixed user agent). It resolves `undefined` and logs a warning for anything it
+  will not use: a non-web address, an address that resolves to a loopback,
+  link-local, private, shared, multicast or unspecified IP address, a redirect
+  chain of more than 5 hops, a non-2xx answer, a non-HTML type, an oversize
+  body, an empty page, a bot-challenge page, a network failure. The URLs come
+  from arbitrary search results, so redirects are followed by hand
+  (`redirect: "manual"`) and every hop is resolved with `node:dns` and checked
+  against `FORBIDDEN_ADDRESSES` before it is requested. The check cannot stop
+  DNS rebinding between the lookup and the request; it closes the redirect and
+  literal-address routes into the local network. A response the downloader
+  rejects has its body cancelled.
 - `source-extraction`: the `SourceExtractor` interface (injected through the
   `SOURCE_EXTRACTOR` token) and `SourceExtractionService`, its
   `@mozilla/readability`-on-jsdom implementation.
@@ -57,6 +67,8 @@ fails keeps its earlier sources, documents and calls.
   `requireSearxng` and loads the subject first, so a missing SearxNG or an
   unknown subject fails with no run stored. Once the run exists, an error marks
   it `failed` with the error's message and is rethrown; a re-run is a new run.
+  If marking it failed fails too (the database is down), that is logged and the
+  original error is the one rethrown.
 - Every model call goes through `ResearchGraphService.recordCall({ runId, stage,
   tier, usage })`, which stores the configured `OPENROUTER_MODEL`, the tier's
   temperature and the token counts.
@@ -117,29 +129,39 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   Python pipeline's trim (leading symbols, trailing punctuation except `!` and `?`).
 - Retry: the Python pipeline never retried on a rejection (its `tenacity` loop wrapped
   each model call, which `InferenceService` still does). Here a combination
-  repeats `generate_affirmations` and `validate_affirmations` until an attempt
-  writes at least one affirmation and every affirmation passes both validators,
-  at most 6 attempts, waiting 1, 2, 4, 8 and 10 seconds between attempts
-  (tenacity's `wait_exponential(min=1, max=10)`). A whole set is rewritten each
-  attempt. The wait goes through the `AFFIRMATION_RETRY_DELAY` provider, a real
+  repeats `generate_affirmations` and `validate_affirmations` until it has 3
+  kept affirmations (see "Kept count"), at most 6 attempts, waiting 1, 2, 4, 8 and 10 seconds between attempts
+  (tenacity's `wait_exponential(min=1, max=10)`). The wait goes through the `AFFIRMATION_RETRY_DELAY` provider, a real
   sleep from `AffirmationGraphModule`, replaced in tests so they never sleep.
   The rejections stay in `validationFailures` (`[grammar] 'text': reason`);
   they are not fed back into the prompt, because the generation prompt has no
   place for them and the spec forbids rewording prompts.
+- Kept count: a combination is complete when 3 affirmations (the prompt asks
+  for exactly 3) have passed both validators, across attempts. The Python
+  pipeline never retried a rejection, so there is no Python rule to copy. The
+  prompt wording cannot change, so every attempt still asks for 3, but an
+  attempt only uses the first `3 - kept` of them; the rest are dropped without
+  being stored or checked, so a combination never keeps more than 3. A text that
+  `cleanAffirmationText` reduces to nothing is dropped and counts toward the
+  shortfall, and a shortfall is recorded in `validationFailures` (`[grammar]
+  no affirmations were written`, or `[grammar] 2 of 3 wanted affirmations were
+  written`).
 - Storage: each written affirmation is an `affirmations` row at the next
   `position` for its combination (counted across attempts), and each validator
   answer is an `affirmation_validations` row (`attempt`, `criterion` grammar or
   subject, `valid`, `reason`). Both criteria are always asked. Rejected
   affirmations stay; an affirmation is kept when it has verdicts and all are
   valid, so passing ones of a failed attempt count as kept.
-- A combination that uses all 6 attempts is `exhausted` in its
+- A combination that uses all 6 attempts without 3 kept is `exhausted` in its
   `CombinationOutcome`; the run still completes `succeeded`. Only an error (a
   model that fails past `InferenceService`'s own retries, a missing source)
   fails the run.
 - LangGraph's default recursion limit is 25 steps, so `run` sets one from the
   number of combinations (`recursionLimitFor`).
 - `combinationIds` limits the run to some `grammatical_combinations`; absent, it
-  writes for all of them, in id order.
+  writes for all of them, in id order. An empty list, an id that matches no
+  combination (the error names it), or a database with no combination at all
+  fails before the run is created.
 
 ## Semantic graph
 

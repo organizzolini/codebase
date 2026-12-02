@@ -43,6 +43,26 @@ export class ResearchGraphService {
 
   // 🌎 Public Methods
 
+  /**
+   * Marks the run failed with the error's message and logs it. A failure of
+   * its own (the database is down) is logged and swallowed, so the caller can
+   * rethrow the original error.
+   */
+  async failRun(runId: string, error: unknown): Promise<void> {
+    const failureMessage =
+      error instanceof Error ? error.message : String(error);
+
+    this.logger.error(`❌ Failed run ${runId}: ${failureMessage}`);
+
+    try {
+      await this.generation.failRun(runId, failureMessage);
+    } catch (recordingError) {
+      this.logger.error(
+        `❌ Failed to mark run ${runId} as failed: ${recordingError instanceof Error ? recordingError.message : String(recordingError)}`,
+      );
+    }
+  }
+
   /** Stores one model call of the run: the configured model, the tier's temperature and the token counts. */
   async recordCall({
     runId,

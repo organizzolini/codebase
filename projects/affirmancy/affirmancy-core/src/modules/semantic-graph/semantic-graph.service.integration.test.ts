@@ -1,6 +1,14 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { EntityNotFoundError } from "typeorm";
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import {
+  afterAll,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
@@ -237,6 +245,26 @@ describe(SemanticGraphService, () => {
           failed?.id ?? UNKNOWN_ID,
         ),
       ).resolves.toStrictEqual([]);
+    });
+
+    it("keeps the original error when marking the run failed fails too", async () => {
+      expect.hasAssertions();
+
+      inference.generate.mockRejectedValue(new Error("model unavailable"));
+      vi.spyOn(
+        database.module.get(GenerationService),
+        "failRun",
+      ).mockRejectedValueOnce(new Error("database down"));
+
+      await expect(service.run(headSubjectId)).rejects.toThrow(
+        "model unavailable",
+      );
+
+      const [stranded] = await database
+        .repository(GenerationRun)
+        .find({ order: { createdAt: "DESC" }, take: 1 });
+
+      expect(stranded?.status).toBe("running");
     });
 
     it("keeps the sources and calls stored before a later failure", async () => {

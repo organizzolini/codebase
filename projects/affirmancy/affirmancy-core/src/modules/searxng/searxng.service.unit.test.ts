@@ -7,6 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import {
   SEARXNG_RESULT_COUNT,
   SEARXNG_START_COMMAND,
+  SearxngTimeoutError,
   SearxngUnreachableError,
 } from "./searxng.constants";
 import { SearxngService } from "./searxng.service";
@@ -110,11 +111,47 @@ describe(SearxngService, () => {
 
     it("reports a failure that carries no cause as it is", async () => {
       const service = await build();
-      stubFetch(new DOMException("The operation timed out.", "TimeoutError"));
+      stubFetch(new Error("socket hang up"));
 
       await expect(service.requireReachable()).rejects.toThrow(
-        /not reachable at http:\/\/search\.test:8889 \(The operation timed out\.\)/u,
+        /not reachable at http:\/\/search\.test:8889 \(socket hang up\)/u,
       );
+    });
+
+    it("says it timed out, with the address, instead of claiming it is down", async () => {
+      const service = await build();
+      stubFetch(new DOMException("The operation timed out.", "TimeoutError"));
+
+      const failure = await service
+        .requireReachable()
+        .catch((error: unknown) => error);
+
+      expect(failure).toBeInstanceOf(SearxngTimeoutError);
+      expect(failure).toHaveProperty(
+        "message",
+        expect.stringContaining(`did not answer ${HOST}/ within 3 seconds`),
+      );
+      expect(failure).toHaveProperty(
+        "message",
+        expect.not.stringContaining("searxng:up"),
+      );
+    });
+
+    it("discards the body of the answer it does not read", async () => {
+      const service = await build();
+      const response = new Response("<html></html>");
+      const body = response.body;
+
+      if (body === null) {
+        throw new Error("The response has no body to cancel");
+      }
+
+      const cancel = vi.spyOn(body, "cancel");
+      stubFetch(response);
+
+      await service.requireReachable();
+
+      expect(cancel).toHaveBeenCalledExactlyOnceWith();
     });
   });
 
@@ -183,6 +220,15 @@ describe(SearxngService, () => {
       stubFetch(Response.json({ results: [{ title: "No address" }] }));
 
       await expect(service.search("query")).rejects.toThrow(/expected string/u);
+    });
+
+    it("says a slow search timed out, with the address that was asked", async () => {
+      const service = await build();
+      stubFetch(new DOMException("The operation timed out.", "TimeoutError"));
+
+      await expect(service.search("tarot")).rejects.toThrow(
+        /did not answer http:\/\/search\.test:8889\/search\?format=json&q=tarot within 30 seconds/u,
+      );
     });
 
     it("names the start command when the server cannot be reached", async () => {

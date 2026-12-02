@@ -24,6 +24,16 @@ export const searxngAnswerSchema = z.object({
   ),
 });
 
+/** SearxNG accepted the connection but did not answer in time: it is up, only slow. */
+export class SearxngTimeoutError extends Error {
+  constructor(url: string, timeoutMilliseconds: number) {
+    super(
+      `SearxNG did not answer ${url} within ${timeoutMilliseconds / 1000} seconds; it may be busy or its search engines slow`,
+    );
+    this.name = "SearxngTimeoutError";
+  }
+}
+
 /** SearxNG is not answering where it should: the message names the fix. */
 export class SearxngUnreachableError extends Error {
   constructor(host: string, cause: unknown) {

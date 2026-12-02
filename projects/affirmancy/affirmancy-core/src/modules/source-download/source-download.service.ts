@@ -1,22 +1,33 @@
+import { lookup } from "node:dns/promises";
+
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
 import {
+  REDIRECT_STATUSES,
   SOURCE_DOWNLOAD_CONTENT_TYPE_PATTERN,
   SOURCE_DOWNLOAD_MAXIMUM_BYTES,
+  SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS,
   SOURCE_DOWNLOAD_TIMEOUT_MILLISECONDS,
   SOURCE_DOWNLOAD_USER_AGENT,
   SourceDownloadSkip,
   WEB_URL_PATTERN,
 } from "./source-download.constants";
-import { decodeBody, isBotChallenge } from "./source-download.utilities";
+import {
+  decodeBody,
+  isBotChallenge,
+  isForbiddenAddress,
+} from "./source-download.utilities";
 
 /**
  * Downloads a page on Node's `fetch` with a timeout, a user agent and a size
- * cap. A page it cannot use is skipped with a logged warning instead of being
- * passed on: a refusal, a page that is not HTML, one too large or empty, and a
- * bot-challenge page.
+ * cap. The addresses come from arbitrary search results, so every address,
+ * redirects included, must be a web address whose host resolves only to public
+ * IP addresses; up to five redirects are followed, each checked on its own.
+ * A page it cannot use is skipped with a logged warning instead of being
+ * passed on: a refusal, a page that is not HTML, one too large or empty, a
+ * bot-challenge page, or an address that reaches a private network.
  */
 @Injectable()
 export class SourceDownloadService {
@@ -32,8 +43,40 @@ export class SourceDownloadService {
 
   // 🔏 Private Methods
 
+  /** Throws unless the address is a web address that resolves only to public IP addresses. */
+  private async assertPublicAddress(address: string): Promise<void> {
+    if (!WEB_URL_PATTERN.test(address)) {
+      throw new SourceDownloadSkip(
+        "the address is not an http or https URL with a host",
+      );
+    }
+
+    // A literal IPv6 host keeps its brackets in `hostname`.
+    const host = new URL(address).hostname.replaceAll(/^\[|\]$/gu, "");
+    const resolved = await lookup(host, { all: true });
+    const forbidden = resolved.find(({ address: ip }) =>
+      isForbiddenAddress(ip),
+    );
+
+    if (resolved.length === 0 || forbidden) {
+      throw new SourceDownloadSkip(
+        `the address resolves to ${forbidden?.address ?? "nothing"}, which is not on the public web`,
+      );
+    }
+  }
+
   /** Throws the reason when the response is not a page of a size worth reading. */
-  private assertUsable(response: Response): void {
+  private async assertUsable(response: Response): Promise<void> {
+    try {
+      this.assertUsableHeaders(response);
+    } catch (error) {
+      await response.body?.cancel();
+      throw error;
+    }
+  }
+
+  /** The checks of `assertUsable` that read only the headers. */
+  private assertUsableHeaders(response: Response): void {
     const contentType = response.headers.get("content-type");
 
     if (!response.ok) {
@@ -71,21 +114,12 @@ export class SourceDownloadService {
 
   /** Returns the page's markup, or throws the reason it is not worth keeping. */
   private async fetchMarkup(url: string): Promise<string> {
-    if (!WEB_URL_PATTERN.test(url)) {
-      throw new SourceDownloadSkip(
-        "the address is not an http or https URL with a host",
-      );
-    }
+    const response = await this.fetchPage(
+      url,
+      AbortSignal.timeout(SOURCE_DOWNLOAD_TIMEOUT_MILLISECONDS),
+    );
 
-    const response = await fetch(url, {
-      headers: {
-        accept: "text/html,application/xhtml+xml",
-        "user-agent": SOURCE_DOWNLOAD_USER_AGENT,
-      },
-      signal: AbortSignal.timeout(SOURCE_DOWNLOAD_TIMEOUT_MILLISECONDS),
-    });
-
-    this.assertUsable(response);
+    await this.assertUsable(response);
 
     const contentType = response.headers.get("content-type");
     const markup = decodeBody(await this.readBody(response), contentType);
@@ -99,6 +133,47 @@ export class SourceDownloadService {
     }
 
     return markup;
+  }
+
+  /**
+   * Requests the address and follows redirects by hand, so each hop is checked
+   * before it is requested. One timeout covers every hop and the body.
+   */
+  private async fetchPage(url: string, signal: AbortSignal): Promise<Response> {
+    let address = url;
+
+    for (let hop = 0; hop <= SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS; hop += 1) {
+      await this.assertPublicAddress(address);
+
+      const response = await fetch(address, {
+        headers: {
+          accept: "text/html,application/xhtml+xml",
+          "user-agent": SOURCE_DOWNLOAD_USER_AGENT,
+        },
+        redirect: "manual",
+        signal,
+      });
+
+      if (!REDIRECT_STATUSES.has(response.status)) {
+        return response;
+      }
+
+      await response.body?.cancel();
+
+      const location = response.headers.get("location");
+
+      if (location === null) {
+        throw new SourceDownloadSkip(
+          `the server redirected with status ${response.status} and no location`,
+        );
+      }
+
+      address = new URL(location, address).href;
+    }
+
+    throw new SourceDownloadSkip(
+      `the page redirected more than ${SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS} times`,
+    );
   }
 
   /** Reads the body up to the cap, stopping the download when it passes it. */

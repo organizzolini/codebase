@@ -4,12 +4,14 @@ import {
   AFFIRMATION_MAXIMUM_ATTEMPTS,
   AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS,
   AFFIRMATION_MINIMUM_DELAY_MILLISECONDS,
+  NO_TOKEN_USAGE,
 } from "./affirmation-graph.constants";
 
 import type { PromptGrammar } from "../prompt/prompt.types";
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
 import type { GrammarCombination } from "./affirmation-graph.types";
 import type { GrammaticalCombination } from "@codebase/affirmancy-db";
+import type { TokenUsage } from "@codebase/inference";
 
 // 🌎 Utilities
 
@@ -38,9 +40,17 @@ export function currentCombination(
   return combination;
 }
 
-/** The failure kept when an attempt wrote no affirmation at all. */
-export function describeMissingAffirmations(grammar: PromptGrammar): string {
-  return `[${describeGrammar(grammar).name}] no affirmations were written`;
+/** The failure kept when an attempt wrote fewer affirmations than were still wanted. */
+export function describeMissingAffirmations(
+  grammar: PromptGrammar,
+  written: number,
+  wanted: number,
+): string {
+  const name = describeGrammar(grammar).name;
+
+  return written === 0
+    ? `[${name}] no affirmations were written`
+    : `[${name}] ${written} of ${wanted} wanted affirmations were written`;
 }
 
 /** A rejection as the state keeps it: `[grammar] 'text': reason`. */
@@ -75,6 +85,18 @@ export async function sleep(milliseconds: number): Promise<void> {
   await new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
   });
+}
+
+/** Adds up token counts. */
+export function sumTokenUsage(usages: readonly TokenUsage[]): TokenUsage {
+  return usages.reduce<TokenUsage>(
+    (total, usage) => ({
+      inputTokens: total.inputTokens + usage.inputTokens,
+      outputTokens: total.outputTokens + usage.outputTokens,
+      totalTokens: total.totalTokens + usage.totalTokens,
+    }),
+    NO_TOKEN_USAGE,
+  );
 }
 
 /** Picks what the prompts read from a combination's row and adds its example sentences. */

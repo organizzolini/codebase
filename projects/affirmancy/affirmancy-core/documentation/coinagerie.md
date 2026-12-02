@@ -11,17 +11,27 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **criterion**:
 - **db**: Short for database, in the package name `@codebase/affirmancy-db`, whose entities the prompt inputs are shaped like (`Subject`, `GrammaticalCombination`); the code here never abbreviates it.
 - **exhaust**:
+- **family**: The IP version of an address, 4 or 6, as `node:dns` reports it for each address a host resolves to; `isForbiddenAddress` in `source-download.utilities.ts` picks the matching range list by it.
 - **generative**: The middle-high sampling tier of `@codebase/inference` (temperature 0.24) that writes the reference document; `ReferenceDocumentService` asks for it in `generate_document`.
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, passed to the prompts as a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` in `prompt.utilities.ts` derives its name, specifiers and rules.
 - **grammatical**:
+- **hop**: One request in a redirect chain. `SourceDownloadService` follows at most `SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS` of them, and checks the address of each before requesting it.
+- **hostile**: Describes a page built to make a scan slow, such as megabytes of unclosed tags. The utility tests in `source-download.utilities.unit.test.ts` time `isBotChallenge` on such input.
+- **inspect**: To read part of a page for the title and challenge check: only its first `CHALLENGE_INSPECTED_CHARACTERS` characters, set in `source-download.constants.ts`.
 - **invoke**: LangGraph's call that runs a compiled graph over an initial state and resolves to the final state; `ReferenceDocumentService` invokes its graph with `{ runId, subject }`.
+- **ip**: The numeric address a host name resolves to. `SourceDownloadService` refuses any page whose host resolves to an IP address in `FORBIDDEN_ADDRESS_RANGES`.
 - **just**: The first word of the "Just a moment..." title Cloudflare-style bot-protection pages carry. It appears in `CHALLENGE_TITLE_PATTERN` in `source-download.constants.ts`, which marks a page as a challenge by its title.
 - **langgraph**: The `@langchain/langgraph` library whose `StateGraph` and `Annotation` the graphs in `research-graph` and `reference-document` are built on.
+- **letter**: In `isBotChallenge`, one ASCII capital being lowercased so indexes into the lowercased copy of the page line up with the page itself.
 - **mozilla**: The organization behind the Readability library the extractor builds on, named in the `@mozilla/readability` package that `SourceExtractionService` in `source-extraction.service.ts` imports.
+- **piece**: A fragment of visible text that `visibleTextOf` in `source-download.utilities.ts` collects between tags before joining them.
 - **polarity**: The grammatical polarity axis: whether a sentence affirms or negates. It is the last of the specifiers in `GRAMMAR_SPECIFIER_ORDER` in `prompt.constants.ts` and its rule is listed before aspect's. It is not the astrology polarity.
 - **readability**: The Mozilla library, behind Firefox Reader View, that picks a page's main article out of the markup around it. `SourceExtractionService` runs it on jsdom and stores the name `readability` (`READABILITY_EXTRACTOR_NAME` in `source-extraction.constants.ts`) with each source it produces.
 - **serializer**: The function Readability calls to turn its finished article into a string, normally `innerHTML`. `SourceExtractionService` passes `renderNodeAsText` in `source-extraction.utilities.ts`, so the article's content comes out as text with table cells and list items kept apart.
+- **strand**: To leave a run in the `running` status because marking it failed did not work; `ResearchGraphService.failRun` logs that and rethrows the original error instead.
+- **subnet**: A range of IP addresses given by a network address and a prefix length. `FORBIDDEN_ADDRESS_RANGES` in `source-download.constants.ts` lists the ones a download must never reach.
 - **temperature**: How freely the model samples, set by the inference tier; `ResearchGraphService.recordCall` stores the tier's value with each model call.
+- **unclosed**: A `script` or `style` element with no closing tag. `visibleTextOf` remembers the name once and treats later ones as ordinary tags, which keeps its scan linear.
 - **unspecified**: An axis a grammar leaves to the model, held as null or absent on a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` leaves it out of the name, the specifiers and the rules.
 - **usable**: Describes a download response worth reading: a success status, an HTML content type and a declared length under the cap. `assertUsable` in `source-download.service.ts` throws the reason for any response that is not.
 - **visible**: What a reader of the page sees, as against code and styles. `isBotChallenge` in `source-download.utilities.ts` reduces a page to its visible text before it judges the page by the phrases bot-protection pages show.

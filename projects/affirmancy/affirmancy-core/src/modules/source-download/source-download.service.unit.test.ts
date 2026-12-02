@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { stubFetch } from "@codebase/testing";
@@ -13,7 +13,21 @@ import {
 } from "./source-download.constants";
 import { SourceDownloadService } from "./source-download.service";
 
+import type { MockInstance } from "vitest";
+
+const lookupMock = vi.hoisted(() =>
+  vi.fn<
+    (
+      host: string,
+      options: { all: true },
+    ) => Promise<{ address: string; family: number }[]>
+  >(),
+);
+
+vi.mock("node:dns/promises", () => ({ lookup: lookupMock }));
+
 const PAGE_URL = "https://example.test/page";
+const PUBLIC_ADDRESS = { address: "93.184.216.34", family: 4 };
 
 function htmlResponse(
   body: BodyInit | null,
@@ -25,7 +39,28 @@ function htmlResponse(
   });
 }
 
+function redirectResponse(location: null | string, status = 302): Response {
+  return new Response(null, {
+    headers: location === null ? {} : { location },
+    status,
+  });
+}
+
+/** Spies on the cancelling of a response's body, which every real response has. */
+function spyOnCancel(response: Response): MockInstance<() => Promise<void>> {
+  if (response.body === null) {
+    throw new Error("The response has no body to cancel");
+  }
+
+  return vi.spyOn(response.body, "cancel");
+}
+
 describe(SourceDownloadService, () => {
+  beforeEach(() => {
+    lookupMock.mockReset();
+    lookupMock.mockResolvedValue([PUBLIC_ADDRESS]);
+  });
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SourceDownloadService);
 
@@ -65,6 +100,7 @@ describe(SourceDownloadService, () => {
         accept: "text/html,application/xhtml+xml",
         "user-agent": SOURCE_DOWNLOAD_USER_AGENT,
       });
+      expect(init?.redirect).toBe("manual");
       expect(init?.signal).toBeInstanceOf(AbortSignal);
       expect(SOURCE_DOWNLOAD_TIMEOUT_MILLISECONDS).toBe(15_000);
     });
@@ -201,6 +237,199 @@ describe(SourceDownloadService, () => {
       expect(logger.warn).toHaveBeenCalledWith(
         "⚠️ Skipped http:///go/v1/AbC-123: the address is not an http or https URL with a host",
       );
+    });
+  });
+
+  describe("addresses it refuses", () => {
+    it.each([
+      ["loopback", "127.0.0.1"],
+      ["loopback, another corner of 127/8", "127.8.8.8"],
+      ["IPv6 loopback", "::1"],
+      ["unspecified", "0.0.0.0"],
+      ["IPv6 unspecified", "::"],
+      ["link-local (cloud metadata)", "169.254.169.254"],
+      ["IPv6 link-local", "fe80::1"],
+      ["private 10/8", "10.1.2.3"],
+      ["private 172.16/12", "172.31.255.255"],
+      ["private 192.168/16", "192.168.0.1"],
+      ["IPv6 unique local", "fc00::1"],
+      ["IPv6 unique local, fd", "fd12:3456::1"],
+      ["shared carrier-grade NAT", "100.64.0.1"],
+      ["multicast", "224.0.0.1"],
+      ["IPv4-mapped loopback", "::ffff:127.0.0.1"],
+    ])("skips a host that resolves to %s (%s)", async (_label, address) => {
+      const { logger, service } = await build();
+      const fetchMock = stubFetch(htmlResponse("<p>secret</p>"));
+      lookupMock.mockResolvedValue([
+        { address, family: address.includes(":") ? 6 : 4 },
+      ]);
+
+      await expect(service.download(PAGE_URL)).resolves.toBeUndefined();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(logger.warn).toHaveBeenCalledWith(
+        `⚠️ Skipped ${PAGE_URL}: the address resolves to ${address}, which is not on the public web`,
+      );
+    });
+
+    it("skips a host when any one of its addresses is private", async () => {
+      const { service } = await build();
+      const fetchMock = stubFetch(htmlResponse("<p>secret</p>"));
+      lookupMock.mockResolvedValue([
+        PUBLIC_ADDRESS,
+        { address: "10.0.0.5", family: 4 },
+      ]);
+
+      await expect(service.download(PAGE_URL)).resolves.toBeUndefined();
+      expect(fetchMock).not.toHaveBeenCalled();
+    });
+
+    it("skips a host that resolves to nothing", async () => {
+      const { logger, service } = await build();
+      stubFetch(htmlResponse("<p>secret</p>"));
+      lookupMock.mockResolvedValue([]);
+
+      await expect(service.download(PAGE_URL)).resolves.toBeUndefined();
+      expect(logger.warn).toHaveBeenCalledWith(
+        `⚠️ Skipped ${PAGE_URL}: the address resolves to nothing, which is not on the public web`,
+      );
+    });
+
+    it("looks up a literal IPv6 host without its brackets", async () => {
+      const { service } = await build();
+      stubFetch(htmlResponse("<p>Text</p>"));
+
+      await service.download("http://[2606:4700::1111]/page");
+
+      expect(lookupMock).toHaveBeenCalledWith("2606:4700::1111", { all: true });
+    });
+
+    it("skips a non-web scheme", async () => {
+      const { service } = await build();
+      const fetchMock = stubFetch();
+
+      await expect(
+        service.download("file:///etc/passwd"),
+      ).resolves.toBeUndefined();
+      expect(fetchMock).not.toHaveBeenCalled();
+      expect(lookupMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("redirects", () => {
+    it("follows a redirect to a public page, checking its host too", async () => {
+      const { service } = await build();
+      const fetchMock = stubFetch(
+        redirectResponse("/moved"),
+        htmlResponse("<p>Moved text</p>"),
+      );
+
+      await expect(service.download(PAGE_URL)).resolves.toBe(
+        "<p>Moved text</p>",
+      );
+      expect(fetchMock.mock.calls.map(([address]) => address)).toStrictEqual([
+        PAGE_URL,
+        "https://example.test/moved",
+      ]);
+      expect(lookupMock).toHaveBeenCalledTimes(2);
+    });
+
+    it("refuses a redirect to a private address and never requests it", async () => {
+      const { logger, service } = await build();
+      const fetchMock = stubFetch(
+        redirectResponse("http://internal.test/admin"),
+        htmlResponse("<p>secret</p>"),
+      );
+      lookupMock
+        .mockResolvedValueOnce([PUBLIC_ADDRESS])
+        .mockResolvedValueOnce([{ address: "192.168.1.10", family: 4 }]);
+
+      await expect(service.download(PAGE_URL)).resolves.toBeUndefined();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(logger.warn).toHaveBeenCalledWith(
+        `⚠️ Skipped ${PAGE_URL}: the address resolves to 192.168.1.10, which is not on the public web`,
+      );
+    });
+
+    it("refuses a redirect to a literal metadata address", async () => {
+      const { service } = await build();
+      const fetchMock = stubFetch(
+        redirectResponse("http://169.254.169.254/latest/meta-data/"),
+      );
+      lookupMock
+        .mockResolvedValueOnce([PUBLIC_ADDRESS])
+        .mockResolvedValueOnce([{ address: "169.254.169.254", family: 4 }]);
+
+      await expect(service.download(PAGE_URL)).resolves.toBeUndefined();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("refuses a redirect to a scheme that is not http or https", async () => {
+      const { logger, service } = await build();
+      stubFetch(redirectResponse("file:///etc/passwd"));
+
+      await expect(service.download(PAGE_URL)).resolves.toBeUndefined();
+      expect(logger.warn).toHaveBeenCalledWith(
+        `⚠️ Skipped ${PAGE_URL}: the address is not an http or https URL with a host`,
+      );
+    });
+
+    it("gives up after five redirects", async () => {
+      const { logger, service } = await build();
+      const fetchMock = stubFetch(
+        ...Array.from({ length: 6 }, (_unused, index) =>
+          redirectResponse(`/hop-${index + 1}`),
+        ),
+      );
+
+      await expect(service.download(PAGE_URL)).resolves.toBeUndefined();
+      expect(fetchMock).toHaveBeenCalledTimes(6);
+      expect(logger.warn).toHaveBeenCalledWith(
+        `⚠️ Skipped ${PAGE_URL}: the page redirected more than 5 times`,
+      );
+    });
+
+    it("follows exactly five redirects", async () => {
+      const { service } = await build();
+      stubFetch(
+        ...Array.from({ length: 5 }, (_unused, index) =>
+          redirectResponse(`/hop-${index + 1}`),
+        ),
+        htmlResponse("<p>Arrived</p>"),
+      );
+
+      await expect(service.download(PAGE_URL)).resolves.toBe("<p>Arrived</p>");
+    });
+
+    it("skips a redirect with no location", async () => {
+      const { logger, service } = await build();
+      stubFetch(redirectResponse(null, 301));
+
+      await expect(service.download(PAGE_URL)).resolves.toBeUndefined();
+      expect(logger.warn).toHaveBeenCalledWith(
+        `⚠️ Skipped ${PAGE_URL}: the server redirected with status 301 and no location`,
+      );
+    });
+
+    it("discards the body of a redirect and of a response it rejects", async () => {
+      const { service } = await build();
+      const redirect = new Response("moved", {
+        headers: { location: "/next" },
+        status: 302,
+      });
+      const refused = new Response("Forbidden", {
+        headers: { "content-type": "text/html" },
+        status: 403,
+      });
+      const cancels = [redirect, refused].map((response) =>
+        spyOnCancel(response),
+      );
+      stubFetch(redirect, refused);
+
+      await service.download(PAGE_URL);
+
+      for (const cancel of cancels) {
+        expect(cancel).toHaveBeenCalledExactlyOnceWith();
+      }
     });
   });
 

@@ -25,6 +25,7 @@ import {
   AFFIRMATION_GRAPH_STATE,
   AFFIRMATION_MAXIMUM_ATTEMPTS,
   AFFIRMATION_RETRY_DELAY,
+  AFFIRMATIONS_PER_COMBINATION,
 } from "./affirmation-graph.constants";
 import {
   cleanAffirmationText,
@@ -33,6 +34,7 @@ import {
   describeValidationFailure,
   recursionLimitFor,
   retryDelayMilliseconds,
+  sumTokenUsage,
   toGrammarCombination,
 } from "./affirmation-graph.utilities";
 
@@ -49,7 +51,7 @@ import type {
   RetryDelay,
   Verdict,
 } from "./affirmation-graph.types";
-import type { InferenceResult } from "@codebase/inference";
+import type { InferenceResult, TokenUsage } from "@codebase/inference";
 
 /**
  * The whole affirmation pipeline as one LangGraph graph: the Python pipeline's
@@ -86,6 +88,10 @@ export class AffirmationGraphService {
   private async loadCombinations(
     combinationIds: readonly string[] | undefined,
   ): Promise<GrammarCombination[]> {
+    if (combinationIds?.length === 0) {
+      throw new Error("No grammatical combination was chosen to write for");
+    }
+
     const rows = await this.dataSource
       .getRepository(GrammaticalCombination)
       .find({
@@ -104,6 +110,17 @@ export class AffirmationGraphService {
         where:
           combinationIds === undefined ? {} : { id: In([...combinationIds]) },
       });
+    const found = new Set(rows.map(({ id }) => id));
+    const missing = (combinationIds ?? []).filter((id) => !found.has(id));
+
+    if (missing.length > 0 || rows.length === 0) {
+      throw new Error(
+        missing.length > 0
+          ? `Unknown grammatical combination ids: ${missing.join(", ")}`
+          : "There are no grammatical combinations",
+      );
+    }
+
     const examples = await this.dataSource
       .getRepository(GrammaticalCombinationExample)
       .find({
@@ -285,10 +302,15 @@ export class AffirmationGraphService {
       usage: result.usage,
     });
 
+    // The prompt asks for a full set, but only the missing ones are used, so
+    // kept ones never pass the target; a text that cleans to nothing is dropped.
     const storedBefore = state.keptCount + state.rejectedCount;
+    const usable = result.output.affirmations
+      .map((written) => cleanAffirmationText(written))
+      .filter((text) => text !== "")
+      .slice(0, AFFIRMATIONS_PER_COMBINATION - state.keptCount);
     const candidates = await Promise.all(
-      result.output.affirmations.map(async (written, offset) => {
-        const text = cleanAffirmationText(written);
+      usable.map(async (text, offset) => {
         const id = await this.generation.addAffirmation(state.runId, {
           grammaticalCombinationId: combination.id,
           position: storedBefore + offset + 1,
@@ -327,10 +349,10 @@ export class AffirmationGraphService {
   /**
    * Researches the subject and writes affirmations for every grammatical
    * combination (or the chosen ones) under a new run of kind `affirmations`.
-   * Fails before a run exists when SearxNG is down or the subject is unknown.
-   * Once the run exists, a failure marks it failed with the error's message,
-   * keeps what it had stored, and is rethrown. A combination that uses all
-   * six attempts is reported as exhausted; the run still completes.
+   * Fails before a run exists when SearxNG is down, the subject is unknown or
+   * a chosen combination is. Afterwards a failure marks the run failed, keeps
+   * what it stored, and is rethrown. A combination that uses all six
+   * attempts is reported as exhausted; the run still completes.
    */
   async run(
     subjectId: string,
@@ -416,11 +438,7 @@ export class AffirmationGraphService {
         validationFailures: state.validationFailures,
       };
     } catch (error) {
-      const failureMessage =
-        error instanceof Error ? error.message : String(error);
-
-      this.logger.error(`❌ Failed run ${runId}: ${failureMessage}`);
-      await this.generation.failRun(runId, failureMessage);
+      await this.researchGraph.failRun(runId, error);
       throw error;
     }
   }
@@ -428,15 +446,15 @@ export class AffirmationGraphService {
   /**
    * Checks the latest attempt's affirmations against the grammar and the
    * subject, one affirmation after another, and stores every verdict. The
-   * attempt passes when it wrote affirmations and every one passed both.
+   * combination is complete once its kept affirmations reach the target.
    */
   async validateAffirmations(
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
     const combination = currentCombination(state);
     const failures: string[] = [];
+    const usages: TokenUsage[] = [];
     let kept = 0;
-    let usage = { inputTokens: 0, outputTokens: 0, totalTokens: 0 };
 
     for (const candidate of state.candidates) {
       const grammar = await this.validate({
@@ -453,11 +471,7 @@ export class AffirmationGraphService {
       });
 
       for (const verdict of [grammar, subject]) {
-        usage = {
-          inputTokens: usage.inputTokens + verdict.usage.inputTokens,
-          outputTokens: usage.outputTokens + verdict.usage.outputTokens,
-          totalTokens: usage.totalTokens + verdict.usage.totalTokens,
-        };
+        usages.push(verdict.usage);
 
         if (!verdict.valid) {
           failures.push(
@@ -473,14 +487,23 @@ export class AffirmationGraphService {
       kept += grammar.valid && subject.valid ? 1 : 0;
     }
 
+    const wanted = AFFIRMATIONS_PER_COMBINATION - state.keptCount;
+
     return {
-      attemptPassed: state.candidates.length > 0 && failures.length === 0,
+      attemptPassed: state.keptCount + kept >= AFFIRMATIONS_PER_COMBINATION,
       keptCount: state.keptCount + kept,
       rejectedCount: state.rejectedCount + state.candidates.length - kept,
-      tokenUsage: usage,
+      tokenUsage: sumTokenUsage(usages),
       validationFailures:
-        state.candidates.length === 0
-          ? [describeMissingAffirmations(combination)]
+        state.candidates.length < wanted
+          ? [
+              ...failures,
+              describeMissingAffirmations(
+                combination,
+                state.candidates.length,
+                wanted,
+              ),
+            ]
           : failures,
     };
   }

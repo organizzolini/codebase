@@ -10,6 +10,7 @@ import {
   recursionLimitFor,
   retryDelayMilliseconds,
   sleep,
+  sumTokenUsage,
   toGrammarCombination,
 } from "./affirmation-graph.utilities";
 
@@ -25,6 +26,11 @@ describe("affirmation graph utilities", () => {
       expect(cleanAffirmationText("Do I trust the path?..")).toBe(
         "Do I trust the path?",
       );
+    });
+
+    it("returns an empty text for a text that is only symbols", () => {
+      expect(cleanAffirmationText("✨✨")).toBe("");
+      expect(cleanAffirmationText("   ")).toBe("");
     });
 
     it("keeps letters of every script, digits and inner punctuation", () => {
@@ -94,15 +100,39 @@ describe("affirmation graph utilities", () => {
   });
 
   describe(describeMissingAffirmations, () => {
+    const grammar = {
+      description: "Asserts a present state",
+      emoji: "⭐",
+      examples: [],
+      mood: { description: "States a fact", name: "INDICATIVE" },
+    };
+
     it("names the grammar that got nothing", () => {
+      expect(describeMissingAffirmations(grammar, 0, 3)).toBe(
+        "[⭐ Indicative] no affirmations were written",
+      );
+    });
+
+    it("says how many of the wanted affirmations were written", () => {
+      expect(describeMissingAffirmations(grammar, 1, 2)).toBe(
+        "[⭐ Indicative] 1 of 2 wanted affirmations were written",
+      );
+    });
+  });
+
+  describe(sumTokenUsage, () => {
+    it("adds token counts and starts from zero", () => {
+      expect(sumTokenUsage([])).toStrictEqual({
+        inputTokens: 0,
+        outputTokens: 0,
+        totalTokens: 0,
+      });
       expect(
-        describeMissingAffirmations({
-          description: "Asserts a present state",
-          emoji: "⭐",
-          examples: [],
-          mood: { description: "States a fact", name: "INDICATIVE" },
-        }),
-      ).toBe("[⭐ Indicative] no affirmations were written");
+        sumTokenUsage([
+          { inputTokens: 1, outputTokens: 2, totalTokens: 3 },
+          { inputTokens: 10, outputTokens: 20, totalTokens: 30 },
+        ]),
+      ).toStrictEqual({ inputTokens: 11, outputTokens: 22, totalTokens: 33 });
     });
   });
 

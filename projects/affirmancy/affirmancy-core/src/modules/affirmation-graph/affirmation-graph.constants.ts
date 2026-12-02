@@ -17,6 +17,9 @@ export const AFFIRMATION_RETRY_DELAY = Symbol("AFFIRMATION_RETRY_DELAY");
 /** Attempts per combination, counting the first: the Python pipeline's `stop_after_attempt(6)`. */
 export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 
+/** Affirmations kept per combination: the generation prompt asks for exactly three. */
+export const AFFIRMATIONS_PER_COMBINATION = 3;
+
 /** The wait after the first failed attempt, in milliseconds. */
 export const AFFIRMATION_MINIMUM_DELAY_MILLISECONDS = 1000;
 
@@ -53,7 +56,7 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => 0,
     reducer: (_current, update) => update,
   }),
-  /** Whether the latest attempt wrote affirmations and every one passed. */
+  /** Whether the current combination has all its affirmations kept. */
   attemptPassed: Annotation<boolean>({
     default: () => false,
     reducer: (_current, update) => update,
@@ -74,7 +77,7 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   document: Annotation<string>(),
   /** The analysis of the reference document the affirmation prompt reads. */
   documentAnalysis: Annotation<string>(),
-  /** Affirmations of the current combination that passed both validators. */
+  /** Affirmations of the current combination that passed both validators, across attempts. */
   keptCount: Annotation<number>({
     default: () => 0,
     reducer: (_current, update) => update,
