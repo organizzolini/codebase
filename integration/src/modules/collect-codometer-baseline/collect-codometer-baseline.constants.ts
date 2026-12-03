@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Where the baseline of codometer reports is gathered and downloaded to. */
 export const BASELINE_DIRECTORY = "codometer-baseline";

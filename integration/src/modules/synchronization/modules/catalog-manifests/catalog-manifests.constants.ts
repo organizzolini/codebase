@@ -1,6 +1,8 @@
 import type { DependencySectionName } from "./catalog-manifests.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** All four dependency sections: peers drift as easily as dependencies. */
 export const DEPENDENCY_SECTION_NAMES: DependencySectionName[] = [

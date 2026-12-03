@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The relative path to the root package.json file. */
 export const ROOT_PACKAGE_JSON_PATH = "package.json";

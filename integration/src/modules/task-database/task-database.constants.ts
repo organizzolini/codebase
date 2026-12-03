@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** A database's log, shared-memory index, and journal, always handled together. */
 export const COMPANION_SUFFIXES: readonly string[] = [
