@@ -8,9 +8,9 @@ import type { Pitch } from "../pitch/pitch.entity";
 import type { Relation } from "typeorm";
 
 /**
- * The Guidonian hand positions: a note of the gamut, its place on the left
- * hand and its pitch. Only positions checked against a source are seeded. The
- * pitch is equal-tempered, not tuned to the modern Solfeggio frequencies.
+ * The 20 Guidonian hand positions: a note of the gamut, its place on the left
+ * hand and its pitch. The pitch is equal-tempered, not tuned to the modern
+ * Solfeggio frequencies.
  */
 @Check("guidonian_hand_position_range", '"position" BETWEEN 1 AND 20')
 @Check(

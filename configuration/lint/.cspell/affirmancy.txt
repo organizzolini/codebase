@@ -264,3 +264,6 @@ enumtypid
 enumsortorder
 typname
 typnamespace
+alamire
+hyperbass
+superacute

@@ -7,8 +7,11 @@ import {
   GAMUT_LAST_HEXACHORD_START_MIDI_NOTE_NUMBER,
   HEXACHORD_SYLLABLE_SEMITONES,
   HIGHEST_MIDI_NOTE_NUMBER,
+  INFRASONIC_LIMIT_HERTZ,
   LETTER_PITCH_CLASSES,
   LOWEST_MIDI_NOTE_NUMBER,
+  NEGATIVE_OCTAVE_EMOJI,
+  OCTAVE_BELOW_ZERO,
   PITCH_CLASS_CLOCK_EMOJI,
   SEMITONES_PER_OCTAVE,
   SHARP_NAMES,
@@ -18,7 +21,7 @@ import type { HexachordSyllable, PitchSeed } from "./music.types";
 
 // 🔧 Utilities
 
-/** Builds the pitch of one MIDI note number, from A0 (21) to C8 (108). */
+/** Builds the pitch of one MIDI note number, from C-1 (0) to G9 (127). */
 export function buildPitchSeed(midiNoteNumber: number): PitchSeed {
   const pitchClass = midiNoteNumber % SEMITONES_PER_OCTAVE;
   const octave = Math.floor(midiNoteNumber / SEMITONES_PER_OCTAVE) - 1;
@@ -26,9 +29,20 @@ export function buildPitchSeed(midiNoteNumber: number): PitchSeed {
   const flatName = `${FLAT_NAMES[pitchClass]}${octave}`;
   const hasAccidental = sharpName !== flatName;
   const frequencyHertz = computeFrequencyHertz(midiNoteNumber);
+  const letterSlug = sharpName.slice(0, 1).toLowerCase();
+  const octaveEmoji =
+    octave === OCTAVE_BELOW_ZERO
+      ? `${NEGATIVE_OCTAVE_EMOJI}${-octave}️⃣`
+      : `${octave}️⃣`;
+  const slug =
+    octave === OCTAVE_BELOW_ZERO
+      ? `${letterSlug}${hasAccidental ? "-sharp" : ""}-minus-${-octave}`
+      : hasAccidental
+        ? `${letterSlug}-sharp-${octave}`
+        : undefined;
 
   return {
-    emoji: `${octave}️⃣${PITCH_CLASS_CLOCK_EMOJI[pitchClass]}`,
+    emoji: `${octaveEmoji}${PITCH_CLASS_CLOCK_EMOJI[pitchClass]}`,
     flatName,
     frequencyHertz,
     letter: sharpName.slice(0, 1),
@@ -44,12 +58,8 @@ export function buildPitchSeed(midiNoteNumber: number): PitchSeed {
     pitchClass,
     rank: midiNoteNumber - LOWEST_MIDI_NOTE_NUMBER + 1,
     sharpName,
-    ...(hasAccidental
-      ? {
-          slug: `${sharpName.slice(0, 1).toLowerCase()}-sharp-${octave}`,
-          symbol: "♯",
-        }
-      : {}),
+    ...(slug === undefined ? {} : { slug }),
+    ...(hasAccidental ? { symbol: "♯" } : {}),
   };
 }
 
@@ -102,8 +112,8 @@ export function deriveHexachordSyllables(
   });
 }
 
-/** The MIDI note numbers of every piano key, A0 to C8. */
-export function listPianoMidiNoteNumbers(): number[] {
+/** The MIDI note numbers of every pitch, C-1 to G9. */
+export function listMidiNoteNumbers(): number[] {
   return Array.from(
     { length: HIGHEST_MIDI_NOTE_NUMBER - LOWEST_MIDI_NOTE_NUMBER + 1 },
     (_unused, offset) => LOWEST_MIDI_NOTE_NUMBER + offset,
@@ -121,21 +131,25 @@ function describePitch({
   "flatName" | "frequencyHertz" | "midiNoteNumber" | "sharpName"
 >): string {
   const specialRoles = new Map([
-    [21, "The lowest key of a standard piano, A0, tuned to 27.5 hertz."],
-    [
-      60,
-      "Middle C, the C nearest the middle of a piano keyboard, tuned to 261.6256 hertz.",
-    ],
-    [69, "Concert pitch, the orchestral tuning reference at 440 hertz."],
-    [108, "The highest key of a standard piano, C8, tuned to 4186.009 hertz."],
+    [0, "C-1, the lowest MIDI note and the pitch of a 64-foot organ rank"],
+    [12, "C0, the pitch of a 32-foot organ rank"],
+    [21, "A0, the lowest key of a standard piano"],
+    [60, "Middle C, the C nearest the middle of a piano keyboard"],
+    [69, "Concert pitch, the orchestral tuning reference"],
+    [108, "C8, the highest key of a standard piano and the top of the piccolo"],
+    [127, "G9, the highest MIDI note"],
   ]);
   const spelling =
     sharpName === flatName
       ? sharpName
       : `${sharpName}, also spelled ${flatName},`;
-
-  return (
+  const role =
     specialRoles.get(midiNoteNumber) ??
-    `The equal-tempered pitch ${spelling} at MIDI note ${midiNoteNumber}, tuned to ${frequencyHertz} hertz.`
-  );
+    `The equal-tempered pitch ${spelling} at MIDI note ${midiNoteNumber}`;
+  const infrasonic =
+    frequencyHertz < INFRASONIC_LIMIT_HERTZ
+      ? ", infrasonic because it sounds below 20 hertz"
+      : "";
+
+  return `${role}, tuned to ${frequencyHertz} hertz${infrasonic}.`;
 }

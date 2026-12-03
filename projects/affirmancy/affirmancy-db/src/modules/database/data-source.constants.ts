@@ -2,7 +2,7 @@ import "reflect-metadata";
 
 import { createDataSource } from "@codebase/persistence";
 
-import { Migration1796316745249 } from "../../../migrations/1796316745249-migration";
+import { Migration1796320189463 } from "../../../migrations/1796320189463-migration";
 import { CardDeck } from "../astrology/modules/card/modules/card-deck/card-deck.entity";
 import { CardRank } from "../astrology/modules/card/modules/card-rank/card-rank.entity";
 import { CardSuit } from "../astrology/modules/card/modules/card-suit/card-suit.entity";
@@ -150,7 +150,7 @@ export const DATABASE_ENTITIES = [
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
-export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796316745249] as const;
+export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796320189463] as const;
 
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],

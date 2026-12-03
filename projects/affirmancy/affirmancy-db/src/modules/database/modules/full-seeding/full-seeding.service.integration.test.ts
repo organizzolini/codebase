@@ -53,7 +53,7 @@ async function seedEveryModule(): Promise<void> {
 }
 
 /** Subjects whose stated slug differs from their name's slug. */
-const STATED_SLUG_COUNT = 88;
+const STATED_SLUG_COUNT = 112;
 
 /** The pipeline's tables, which the seed never writes. */
 const PIPELINE_TABLE_NAMES = ["affirmations"];
@@ -190,7 +190,7 @@ const SUBJECT_COUNTS: Readonly<Record<SubjectType, number>> = {
   color: 14,
   element: 20,
   gemstone: 12,
-  "guidonian-hand-position": 4,
+  "guidonian-hand-position": 20,
   "hand-phalanx": 15,
   "hand-region": 8,
   "hebrew-letter": 22,
@@ -201,7 +201,7 @@ const SUBJECT_COUNTS: Readonly<Record<SubjectType, number>> = {
   modality: 3,
   number: 32,
   "palm-line": 17,
-  pitch: 88,
+  pitch: 128,
   polarity: 2,
   rune: 24,
   sefirah: 10,

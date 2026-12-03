@@ -1,10 +1,19 @@
 // ♟️ Constants
 
-/** The lowest piano key, A0, as a MIDI note number. */
-export const LOWEST_MIDI_NOTE_NUMBER = 21;
+/** The lowest MIDI note number, C-1. */
+export const LOWEST_MIDI_NOTE_NUMBER = 0;
 
-/** The highest piano key, C8, as a MIDI note number. */
-export const HIGHEST_MIDI_NOTE_NUMBER = 108;
+/** The highest MIDI note number, G9. */
+export const HIGHEST_MIDI_NOTE_NUMBER = 127;
+
+/** The frequency in hertz below which a sound is infrasonic. */
+export const INFRASONIC_LIMIT_HERTZ = 20;
+
+/** The octave below octave 0, the only negative one. */
+export const OCTAVE_BELOW_ZERO = -1;
+
+/** The emoji that marks a negative octave. */
+export const NEGATIVE_OCTAVE_EMOJI = "➖";
 
 /** The MIDI note number of A4, the concert pitch. */
 export const CONCERT_PITCH_MIDI_NOTE_NUMBER = 69;

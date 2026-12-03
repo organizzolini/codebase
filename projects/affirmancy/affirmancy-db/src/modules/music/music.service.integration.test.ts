@@ -20,6 +20,16 @@ import type { EntityManager } from "typeorm";
 
 const SCHEMA_NAME = "affirmancy";
 
+/** The syllable words of a medieval note name; the letters are skipped. */
+const SYLLABLE_WORDS: ReadonlySet<string> = new Set([
+  "fa",
+  "la",
+  "mi",
+  "re",
+  "sol",
+  "ut",
+]);
+
 const UNIQUE_VIOLATION_CODE = "23505";
 const CHECK_VIOLATION_CODE = "23514";
 
@@ -86,12 +96,12 @@ describe(MusicService, () => {
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   describe("seeding", () => {
-    it("holds 88 pitches, 3 hexachords and the 4 verified positions", async () => {
-      await expect(database.repository(Pitch).count()).resolves.toBe(88);
+    it("holds 128 pitches, 3 hexachords and the 20 positions", async () => {
+      await expect(database.repository(Pitch).count()).resolves.toBe(128);
       await expect(database.repository(Hexachord).count()).resolves.toBe(3);
       await expect(
         database.repository(GuidonianHandPosition).count(),
-      ).resolves.toBe(4);
+      ).resolves.toBe(20);
     });
 
     it("seeds twice and leaves every row identical", async () => {
@@ -124,6 +134,8 @@ describe(MusicService, () => {
       ["C4", 261.6256],
       ["A0", 27.5],
       ["C8", 4186.009],
+      ["C-1", 8.1758],
+      ["G9", 12_543.854],
     ])("tunes %s to %f hertz", async (name, frequencyHertz) => {
       await expect(pitchNamed(name)).resolves.toMatchObject({
         frequencyHertz,
@@ -144,16 +156,16 @@ describe(MusicService, () => {
       ).toStrictEqual([]);
     });
 
-    it("has one row per MIDI note number from 21 to 108, ranked in order", async () => {
+    it("has one row per MIDI note number from 0 to 127, ranked in order", async () => {
       const pitches = await database
         .repository(Pitch)
         .find({ order: { midiNoteNumber: "ASC" } });
 
       expect(pitches.map(({ midiNoteNumber }) => midiNoteNumber)).toStrictEqual(
-        Array.from({ length: 88 }, (_unused, index) => index + 21),
+        Array.from({ length: 128 }, (_unused, index) => index),
       );
       expect(pitches.map(({ rank }) => rank)).toStrictEqual(
-        Array.from({ length: 88 }, (_unused, index) => index + 1),
+        Array.from({ length: 128 }, (_unused, index) => index + 1),
       );
     });
 
@@ -176,12 +188,12 @@ describe(MusicService, () => {
       });
     });
 
-    it("rejects a MIDI note number outside the piano, a wrong pitch class and an inconsistent row", async () => {
+    it("rejects a MIDI note number outside the MIDI range, a wrong pitch class and an inconsistent row", async () => {
       const pitch = await pitchNamed("C4");
 
       for (const assignment of [
-        "midi_note_number = 20",
-        "midi_note_number = 109",
+        "midi_note_number = -1",
+        "midi_note_number = 128",
         "pitch_class = 12",
         "pitch_class = 3",
         "octave = 10",
@@ -250,25 +262,64 @@ describe(MusicService, () => {
         ["A re", "A2", 45, "Second Thumb Phalanx"],
         ["B mi", "B2", 47, "Third Thumb Phalanx"],
         ["C fa ut", "C3", 48, "Third Pointer Phalanx"],
+        ["D sol re", "D3", 50, "Third Middle Phalanx"],
+        ["E la mi", "E3", 52, "Third Ring Phalanx"],
+        ["F fa ut", "F3", 53, "Third Pinky Phalanx"],
+        ["G sol re ut", "G3", 55, "Second Pinky Phalanx"],
+        ["a la mi re", "A3", 57, "First Pinky Phalanx"],
+        ["b fa b mi", "B3", 59, "First Ring Phalanx"],
+        ["c sol fa ut", "C4", 60, "First Middle Phalanx"],
+        ["d la sol re", "D4", 62, "First Pointer Phalanx"],
+        ["e la mi", "E4", 64, "Second Pointer Phalanx"],
+        ["f fa ut", "F4", 65, "Second Ring Phalanx"],
+        ["g sol re ut", "G4", 67, "Second Pinky Phalanx"],
+        ["aa la mi re", "A4", 69, "Third Ring Phalanx"],
+        ["bb fa bb mi", "B4", 71, "Third Middle Phalanx"],
+        ["cc sol fa", "C5", 72, "Second Middle Phalanx"],
+        ["dd la sol", "D5", 74, "Second Middle Phalanx"],
+        ["ee la", "E5", 76, "Second Middle Phalanx"],
       ]);
       expect(
-        positions.every(({ alternatePitch }) => alternatePitch === null),
-      ).toBe(true);
+        positions
+          .filter(({ alternatePitch }) => alternatePitch !== null)
+          .map(({ alternatePitch, noteName }) => [
+            noteName,
+            alternatePitch?.name,
+          ]),
+      ).toStrictEqual([
+        ["b fa b mi", "A♯3/B♭3"],
+        ["bb fa bb mi", "A♯4/B♭4"],
+      ]);
+    });
+
+    it("gives each position the syllables its medieval name lists, Ut being Do", async () => {
+      const positions = await database
+        .repository(GuidonianHandPosition)
+        .find({ order: { position: "ASC" } });
+
+      for (const { name, noteName } of positions) {
+        const listed = noteName
+          .split(" ")
+          .slice(1)
+          .filter((word) => SYLLABLE_WORDS.has(word));
+        const stored = Object.values(await syllablesOf(name)).map((syllable) =>
+          syllable.toLowerCase() === "do" ? "ut" : syllable.toLowerCase(),
+        );
+
+        expect(new Set(stored)).toStrictEqual(new Set(listed));
+      }
     });
 
     it("gives each position the syllable the interval from the hexachord's start asks for", async () => {
       await expect(syllablesOf("Gamma Ut")).resolves.toStrictEqual({
         "Hard Hexachord": "Do",
       });
-      await expect(syllablesOf("A Re")).resolves.toStrictEqual({
-        "Hard Hexachord": "Re",
-      });
-      await expect(syllablesOf("B Mi")).resolves.toStrictEqual({
-        "Hard Hexachord": "Mi",
-      });
       await expect(syllablesOf("C Fa Ut")).resolves.toStrictEqual({
         "Hard Hexachord": "Fa",
         "Natural Hexachord": "Do",
+      });
+      await expect(syllablesOf("Superacute E La")).resolves.toStrictEqual({
+        "Hard Hexachord": "La",
       });
     });
 

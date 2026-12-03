@@ -101,7 +101,7 @@ a database constraint cannot span tables, so
 emoji and `note`. Where Unicode has no spare emoji, a subject uses a pair (a
 keycap digit pair for numbers 11 to 32, a suit emoji and a keycap for the minor
 arcana, a finger and a keycap for the phalanges, an octave keycap and a clock
-face for the 88 piano pitches, a clock and a digit for the minor aspects). `seedSubjects` throws on two seeds that share a name or a slug.
+face for the 128 pitches, a clock and a digit for the minor aspects). `seedSubjects` throws on two seeds that share a name or a slug.
 
 The list of subject types comes from the code: `SUBJECT_ENTITIES` in
 `subject.constants.ts` names every concrete class that extends `Subject`, and
@@ -439,31 +439,42 @@ any missing emoji are written for this project.
   tables and needs nothing from another module.
 - `src/modules/music`: `pitches`, `hexachords`, `guidonian_hand_positions` and the
   join `guidonian_hand_position_syllables`, which is not a subject and is not in
-  `SUBJECT_ENTITIES`. `pitches` has 88 rows, one per piano key, MIDI note number
-  21 (A0) to 108 (C8): `midi_note_number` (unique), `pitch_class` 0 to 11,
-  `octave` (scientific pitch notation), `letter`, `sharp_name` and `flat_name`
+  `SUBJECT_ENTITIES`. `pitches` has 128 rows, one per MIDI note number from 0
+  (C-1) to 127 (G9), the standard scale: it covers the piano (A0 to C8), the
+  whole flute family (piccolo to the contrabass and hyperbass flutes) and the
+  pipe organ, including the 32-foot (C0) and 64-foot (C-1) ranks. Pitches 0 to
+  15 sound below 20 hertz and are infrasonic; their notes say so.
+  Columns: `midi_note_number` (unique), `pitch_class` 0 to 11,
+  `octave` (scientific pitch notation, -1 to 9), `letter`, `sharp_name` and `flat_name`
   (equal on a natural), and `frequency_hertz`, the 12-tone equal temperament value
-  `440 * 2^((midi - 69) / 12)` to four decimals (A4 440, C4 261.6256, A0 27.5,
-  C8 4186.009). Sharps and flats are columns, not rows; `symbol` is the sharp or
-  flat glyph where the row has one. Every row needs a distinct emoji and 88 do not
+  `440 * 2^((midi - 69) / 12)` to four decimals (C-1 8.1758, A0 27.5, C4 261.6256,
+  A4 440, C8 4186.009, G9 12543.854). Sharps and flats are columns, not rows; `symbol` is the sharp or
+  flat glyph where the row has one. Every row needs a distinct emoji and 128 do not
   exist, so the scheme is the octave as a keycap digit and the pitch class as a
-  clock face (C4 is a 4 keycap and the twelve o'clock face). Pitches carry no
+  clock face (C4 is a 4 keycap and the twelve o'clock face); octave -1 has no digit
+  keycap, so it is a minus sign and a 1 keycap (C-1 is `➖1️⃣🕛`), and its slugs
+  read `c-minus-1` so they cannot meet the slugs of octave 1. Pitches carry no
   fixed-do syllable: the solfege is moveable, with Do, Re, Mi, Fa, Sol, La and Ti,
   and Guido of Arezzo's "ut" is today's Do. `hexachords` has three rows (Natural
   on C, Hard on G, Soft on F; the traditional names are naturale, durum and
   molle). The syllable a position takes in a hexachord is derived in code from
   the hexachord's starting letter and stored in the join, unique on position and
-  hexachord (C is Fa in the Soft and Do in the Natural hexachord). Guido never
-  used Ti. A position names the pitch of the medieval gamut and the phalanx it sits
-  on, with an optional `alternate_pitch` for the two b positions (B flat). The hand
-  names relative notes, so nothing ties its syllables to the modern "Solfeggio
-  frequencies" popularly attached to Do, Re and Mi; those stay on no table here and
-  carry a different provenance. Only verified positions are seeded: positions 1 to 4
-  (Gamma ut on the first thumb phalanx to C fa ut on the third pointer phalanx) are
-  seeded, from Wikipedia alone and corroborated for position 1 by the Metropolitan
-  Museum of Art; positions 5 to 20 are not seeded because no second independent
-  source was verified. `MusicService.seed` reads phalanges and the Solfeggio with
-  `loadSubjects`.
+  hexachord (C is Fa in the Soft and Do in the Natural hexachord); a unit and an integration
+  test check every position against the syllables of its medieval name in the
+  Wikipedia hexachord table. Guido never used Ti. `guidonian_hand_positions` has
+  all 20 positions of the traditional hand, Gamma ut (G2, MIDI 43) to ee (E5, MIDI
+  76); a position names its pitch and the phalanx it sits on, with an optional
+  `alternate_pitch` for the two b positions (B natural, with B flat as the alternate).
+  Wikipedia is the only source. It places positions 1 to 4 (thumb tip, thumb
+  knuckle, thumb base, index base), position 19 (dd, the middle joint of the middle
+  finger) and position 20 (ee, the back of that joint), and says the notes
+  spiral counterclockwise and that placement varies between sources. Positions 5
+  to 18 follow the standard diagram reading of that spiral, and several positions
+  share a phalanx because the hand has fewer phalanges than notes; each such
+  note says so. The hand names relative notes, so nothing ties its
+  syllables to the modern "Solfeggio frequencies" popularly attached to Do, Re and
+  Mi; those stay on no table here and carry a different provenance.
+  `MusicService.seed` reads phalanges and the Solfeggio with `loadSubjects`.
 - Design calls. The one-to-one links (sign, virtue, finger, planet) are
   unique, so a plain update can never point two rows at one target. A seed
   repairs drift row by row, so a seed correction that swaps two such links

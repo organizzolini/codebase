@@ -36,15 +36,15 @@ describe(MusicService, () => {
     );
   });
 
-  it("seeds 88 pitches, 3 hexachords and only the verified positions", () => {
-    expect(PITCH_SEEDS).toHaveLength(88);
+  it("seeds 128 pitches, 3 hexachords and the 20 positions", () => {
+    expect(PITCH_SEEDS).toHaveLength(128);
     expect(HEXACHORD_SEEDS).toHaveLength(3);
     expect(
       GUIDONIAN_HAND_POSITION_SEEDS.map(({ position }) => position),
-    ).toStrictEqual([1, 2, 3, 4]);
+    ).toStrictEqual(Array.from({ length: 20 }, (_unused, index) => index + 1));
   });
 
-  it("links every position to a seeded pitch and a thumb or pointer phalanx", () => {
+  it("links every position to a seeded pitch and a hand phalanx", () => {
     const pitchNames = new Set(PITCH_SEEDS.map(({ name }) => name));
 
     for (const seed of GUIDONIAN_HAND_POSITION_SEEDS) {
@@ -52,7 +52,7 @@ describe(MusicService, () => {
       expect(
         seed.alternatePitch === null || pitchNames.has(seed.alternatePitch),
       ).toBe(true);
-      expect(seed.handPhalanx).toMatch(/Thumb|Pointer/u);
+      expect(seed.handPhalanx).toMatch(/^(First|Second|Third) \w+ Phalanx$/u);
     }
   });
 
@@ -77,6 +77,22 @@ describe(MusicService, () => {
       ["A re", 45],
       ["B mi", 47],
       ["C fa ut", 48],
+      ["D sol re", 50],
+      ["E la mi", 52],
+      ["F fa ut", 53],
+      ["G sol re ut", 55],
+      ["a la mi re", 57],
+      ["b fa b mi", 59],
+      ["c sol fa ut", 60],
+      ["d la sol re", 62],
+      ["e la mi", 64],
+      ["f fa ut", 65],
+      ["g sol re ut", 67],
+      ["aa la mi re", 69],
+      ["bb fa bb mi", 71],
+      ["cc sol fa", 72],
+      ["dd la sol", 74],
+      ["ee la", 76],
     ]);
   });
 });

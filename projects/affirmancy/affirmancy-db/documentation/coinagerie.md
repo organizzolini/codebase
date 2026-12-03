@@ -73,6 +73,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hertz**: The unit of frequency, in cycles per second, stored in `frequencyHertz` of `Pitch` in `pitch.entity.ts` to four decimals (A4 is 440).
 - **hexachord**: One of the three six-note scales of medieval solmization (Natural on C, Hard on G, Soft on F), held in `Hexachord` in `hexachord.entity.ts`; each position of the Guidonian hand takes a syllable in each hexachord that contains it.
 - **hod**: The eighth Sefirah, Hod (Splendor), in `sefirah.constants.ts`; the Sefirah of every Eight in the tarot and of four Lenormand cards (Tower, Fox, Book and Letter).
+- **infrasonic**: Sounding below 20 hertz, the limit of human hearing; the notes of the pitches C-1 to D♯0 say so in `describePitch` in `music.utilities.ts`.
 - **initially**: Part of the `DEFERRABLE INITIALLY DEFERRED` constraint attribute: the check starts out waiting until commit instead of running per row.
 - **joiner**: The zero-width joiner U+200D, which fuses emoji into one, as in the rainbow flag; the emoji check allows it only between two emoji.
 - **kether**: The first Sefirah in `sefirah.constants.ts`, Crown, in the world Atziluth with the color White and the Crown chakra; the first end of the paths of Aleph, Beth and Gimel.
@@ -86,7 +87,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **material**: A folder under element that groups the color, gemstone and metal entities, which are the substances the elements correspond to.
 - **mem**: The thirteenth Hebrew letter in `hebrew-letter.constants.ts`, a Mother letter on path 23 from Geburah to Hod that governs the element Water.
 - **mercury**: Two things share this word: the planet, which the double letter Beth governs, and the metal, which the planet Mercury links to; here it is the planet.
-- **midi**: The MIDI note number of a piano key, 21 for A0 up to 108 for C8, held in `midiNoteNumber` of `Pitch` in `pitch.entity.ts` and unique per row.
+- **midi**: The MIDI note number of a pitch, 0 for C-1 up to 127 for G9, held in `midiNoteNumber` of `Pitch` in `pitch.entity.ts` and unique per row.
 - **modality**: The quality of a sign by its place in a season (Cardinal, Fixed, Mutable), held in `Modality` in `modality.entity.ts`; each sign links to one, and Ophiuchus to none.
 - **monday**: The weekday whose subject has order 1 in `weekday.constants.ts`, ruled by the Moon; the week starts here, as it does in `subjects.py`, not on Sunday.
 - **muladhara**: The Sanskrit name of the Root chakra, in the subject name "Root Chakra (Muladhara)" in `chakra.constants.ts`.
@@ -101,7 +102,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **petal**: One of the petals of a chakra's lotus, counted in `petals` of `Chakra` in `chakra.entity.ts` (4 for the Root, 1000 for the Crown); checked to be above zero.
 - **phalange**: The English plural of phalanx, as in the 15 finger bones of the five fingers seeded in `hand-phalanx.constants.ts`, three on each finger.
 - **phalanx**: One bone of a finger, held in `HandPhalanx` in `hand-phalanx.entity.ts` as a finger plus a position of 1 to 3; stored in the table `hand_phalanxes`. Each finger has three, the thumb included, and each has a ruling planet.
-- **piano**: The instrument whose 88 keys, A0 to C8, are the rows of the pitches table seeded in `pitch.constants.ts`.
 - **pitch**: The pitch class, in the key of C, of a Solfeggio tone, held in `pitch` of `Solfeggio` in `solfeggio.entity.ts` (Do is C, Sol is G).
 - **planet**: A classical astrology body, from the Sun to Pluto, held as a subject in `AstrologyPlanet` in `astrology-planet.entity.ts`; the Sun and Moon count, and Lilith and Chiron do not. Signs link to planets for their dignities and weekdays link to the planet that rules them.
 - **play**: The first word of a playing card: a Lenormand card carries a playing card (a suit and a rank), held in `playingCardSuit` and `rank` of `LenormandCard`; playing-card suits map to tarot suits in `PlayingCardSuit`.
