@@ -4,16 +4,15 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 import { FilteringService } from "../filtering/filtering.service";
 import { FilterableService } from "../filtering/modules/filterable/filterable.service";
 import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
-import { EventGroupingEntity } from "../grouping/event-grouping.entities";
+import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { PeriodInput } from "../layouts/modules/periods/period-input.entities";
+import { SortingService } from "../sorting/sorting.service";
 import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 
-import {
-  EVENT_FILTER_ARGUMENT_DESCRIPTION,
-  EVENT_GROUPING_ARGUMENT_DESCRIPTION,
-} from "./events.constants";
+import { EventsArguments } from "./events-arguments.entities";
+import { EVENT_FILTER_ARGUMENT_DESCRIPTION } from "./events.constants";
 import { EventsDatasetEntity } from "./events.entities";
 import { EventsService } from "./events.service";
 import { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
@@ -35,6 +34,7 @@ export class EventsResolver {
     private readonly filterableService: FilterableService,
     @Inject(GroupableService)
     private readonly groupableService: GroupableService,
+    @Inject(SortingService) private readonly sortingService: SortingService,
   ) {}
   // 🔎 Queries
 
@@ -52,6 +52,33 @@ export class EventsResolver {
   }
 
   /**
+   * The groups the events fall in, in order.
+   */
+  @Query(() => [EventGroupNodeEntity], {
+    description:
+      "The tree of groups the events that overlap a period and meet the filter fall in, a level each, in the order the sort gives, each counting its distinct events; the events stay in the events query.",
+    name: "eventGroups",
+  })
+  public async eventGroups(
+    @Arguments() query: EventsArguments,
+  ): Promise<EventGroupNodeEntity[]> {
+    const levels = await this.sortingService.sanitize(query.sort);
+    const cleanFilter = await this.filterableService.sanitize(query.filter);
+    const cleanGrouping = await this.groupableService.sanitize(
+      query.grouping?.levels,
+    );
+
+    return this.eventsService.findGroups(
+      query.period,
+      this.filterService.parse(cleanFilter),
+      {
+        grouping: this.groupingService.parse({ levels: cleanGrouping.levels }),
+        sort: levels,
+      },
+    );
+  }
+
+  /**
    * The events that overlap a period and meet a filter.
    */
   @Query(() => [CalendarEventEntity], {
@@ -60,32 +87,23 @@ export class EventsResolver {
     name: "events",
   })
   public async events(
-    @Arguments("period", { type: () => PeriodInput })
-    period: PeriodInput,
-    @Arguments("filter", {
-      description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
-      nullable: true,
-      type: () => EventFilterGroupEntity,
-    })
-    filter?: EventFilterGroupEntity | null,
-    @Arguments("grouping", {
-      description: EVENT_GROUPING_ARGUMENT_DESCRIPTION,
-      nullable: true,
-      type: () => EventGroupingEntity,
-    })
-    grouping?: EventGroupingEntity | null,
+    @Arguments() query: EventsArguments,
   ): Promise<CalendarEventEntity[]> {
-    const cleanFilter = await this.filterableService.sanitize(filter);
+    const levels = await this.sortingService.sanitize(query.sort);
+    const cleanFilter = await this.filterableService.sanitize(query.filter);
     const cleanGrouping = await this.groupableService.sanitize(
-      grouping?.levels,
-      grouping?.colorBy,
+      query.grouping?.levels,
+      query.grouping?.colorBy,
     );
-
-    return this.eventsService.findEvents(
-      period,
+    const events = await this.eventsService.findEvents(
+      query.period,
       this.filterService.parse(cleanFilter),
       { grouping: this.groupingService.parse(cleanGrouping) },
     );
+
+    return levels.length === 0
+      ? events
+      : this.eventsService.orderEvents(events, levels);
   }
 
   /**

@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { FilteringModule } from "../filtering/filtering.module";
 import { GroupingModule } from "../grouping/grouping.module";
+import { SortingModule } from "../sorting/sorting.module";
 import { TagsModule } from "../tags/tags.module";
 
 import { EventsResolver } from "./events.resolver";
@@ -15,7 +16,7 @@ import { EventsService } from "./events.service";
 @Module({
   controllers: [],
   exports: [EventsService],
-  imports: [FilteringModule, GroupingModule, TagsModule],
+  imports: [FilteringModule, GroupingModule, SortingModule, TagsModule],
   providers: [EventsResolver, EventsService],
 })
 export class EventsModule {}

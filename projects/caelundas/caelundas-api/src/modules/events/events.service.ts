@@ -6,6 +6,7 @@ import { selectRows } from "@codebase/caelundas-db";
 
 import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
+import { SortingService } from "../sorting/sorting.service";
 import { facetRowSchema } from "../tags/tags.constants";
 import { TagsService } from "../tags/tags.service";
 
@@ -19,7 +20,9 @@ import {
 } from "./events.constants";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
+import type { EventGroupLevel, GroupNode } from "../grouping/grouping.types";
 import type { PeriodInput } from "../layouts/modules/periods/period-input.entities";
+import type { SortLevel } from "../sorting/sorting.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventsReadOptions } from "./events.types";
@@ -41,6 +44,7 @@ export class EventsService {
     private readonly filterService: FilteringService,
     @Inject(GroupingService)
     private readonly groupingService: GroupingService,
+    @Inject(SortingService) private readonly sortingService: SortingService,
     @Inject(TagsService) private readonly tagsService: TagsService,
   ) {}
 
@@ -135,6 +139,62 @@ export class EventsService {
     );
 
     return this.tagsService.toFacets(rows);
+  }
+
+  /**
+   * The groups the events in a period fall in, as a tree a level each, with
+   * every level ordered by the sort; each group counts its distinct events.
+   */
+  public async findGroups(
+    period: PeriodInput,
+    filter: EventFilterGroup | null | undefined,
+    options: Readonly<{
+      grouping: readonly EventGroupLevel[];
+      sort: readonly SortLevel[];
+    }>,
+  ): Promise<GroupNode[]> {
+    const { grouping, sort } = options;
+
+    if (grouping.length === 0) {
+      return [];
+    }
+
+    const events = await this.findEvents(period, filter, { grouping });
+    const facets = await this.findFacets();
+    const names = new Map<string, string>();
+
+    for (const facet of facets) {
+      names.set(facet.id, facet.name);
+
+      for (const value of facet.values) {
+        names.set(value.id, value.name);
+      }
+    }
+
+    return this.sortingService.orderGroups(
+      this.groupingService.tree(events, grouping, names),
+      sort,
+      this.sortingService.rank(facets),
+    );
+  }
+
+  /**
+   * The events ordered by the sort, ties in the order they came in; the
+   * tag ranks are read only for a sort by a tag.
+   */
+  public async orderEvents(
+    events: readonly CalendarEventEntity[],
+    sort: readonly SortLevel[],
+  ): Promise<CalendarEventEntity[]> {
+    const facets = sort.some((level) => level.key === "tag")
+      ? await this.findFacets()
+      : [];
+
+    return this.sortingService.orderEvents(
+      events,
+      sort,
+      this.sortingService.rank(facets),
+    );
   }
 
   /**

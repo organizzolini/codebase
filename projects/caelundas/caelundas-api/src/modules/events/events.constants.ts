@@ -13,6 +13,10 @@ export const EVENT_FILTER_ARGUMENT_DESCRIPTION =
 export const EVENT_GROUPING_ARGUMENT_DESCRIPTION =
   "The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.";
 
+/** What the sort argument orders, written once for both queries. */
+export const EVENT_SORT_ARGUMENT_DESCRIPTION =
+  "The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. A sort by a tag the isSortable flag keeps out is rejected.";
+
 /** Dataset span and its common zone; the app shows one place. */
 export const DATASET_SQL = `
   select

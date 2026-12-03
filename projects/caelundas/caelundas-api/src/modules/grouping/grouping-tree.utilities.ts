@@ -1,0 +1,190 @@
+import { compareNaturalPaths } from "../tags/modules/natural-order/natural-order.utilities";
+
+import {
+  ALL_TAGS_FIELD,
+  DEFAULT_GROUP_LABEL,
+  NO_GROUP_RANK,
+  TAG_PREFIX,
+} from "./grouping.constants";
+
+import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { EventGroupKeyEntity } from "./event-group-key.entities";
+import type {
+  EventGroupLevel,
+  GroupBucket,
+  GroupLevelContext,
+  GroupNode,
+} from "./grouping.types";
+
+// 🌎 Public Functions
+
+/**
+ * Groups events into a tree, a level each; an event falls in every group it
+ * has a key for, and the groups of a level are in their default order. `names`
+ * maps a tag's id to its name, for the label of a "No ..." group.
+ */
+export function buildGroupTree(
+  events: readonly CalendarEventEntity[],
+  levels: readonly EventGroupLevel[],
+  names: ReadonlyMap<string, string>,
+): GroupNode[] {
+  const roots: GroupNode[] = [];
+  // A level at a time rather than by recursion, so the stack stays flat.
+  let parents: GroupNode[] = [
+    {
+      children: roots,
+      count: events.length,
+      events: [...events],
+      id: "",
+      key: null,
+      label: "",
+      rank: "",
+    },
+  ];
+
+  for (const [index, level] of levels.entries()) {
+    const only =
+      levels[index - 1]?.field === level.field ? level.parent : undefined;
+    const next: GroupNode[] = [];
+
+    for (const parent of parents) {
+      if (only === undefined || parent.key === only) {
+        next.push(...splitParent(parent, { index, level, names }));
+      } else {
+        next.push(parent);
+      }
+    }
+
+    parents = next;
+  }
+
+  return roots;
+}
+
+// 🔏 Private Functions
+
+/** Gathers one level's events into a bucket a key, each event once. */
+function collect(
+  events: readonly CalendarEventEntity[],
+  level: number,
+  within: string | undefined,
+): GroupBucket[] {
+  const buckets = new Map<string, GroupBucket>();
+  const lacking: CalendarEventEntity[] = [];
+
+  for (const event of events) {
+    const keys = listKeys(event, level, within);
+
+    if (keys.length === 0) {
+      lacking.push(event);
+    }
+
+    for (const groupKey of keys) {
+      const bucket = buckets.get(groupKey.key) ?? { events: [], groupKey };
+
+      if (bucket.events.at(-1) !== event) {
+        bucket.events.push(event);
+      }
+
+      buckets.set(groupKey.key, bucket);
+    }
+  }
+
+  return lacking.length === 0
+    ? [...buckets.values()]
+    : [...buckets.values(), { events: lacking, groupKey: null }];
+}
+
+/** The keys an event has at a level, kept to those beneath a tag path when given one. */
+function listKeys(
+  event: CalendarEventEntity,
+  level: number,
+  within: string | undefined,
+): EventGroupKeyEntity[] {
+  const keys: EventGroupKeyEntity[] = [];
+
+  for (const key of event.groups[level] ?? []) {
+    if (within === undefined || key.path?.startsWith(within) === true) {
+      keys.push(key);
+    }
+  }
+
+  return keys;
+}
+
+/** What a "No ..." group is named after: the level's parent tag, root or field. */
+function nameLevel(context: GroupLevelContext): string {
+  const { level, names } = context;
+
+  if (level.field === ALL_TAGS_FIELD) {
+    return DEFAULT_GROUP_LABEL;
+  }
+
+  return (
+    names.get(level.parent ?? "") ??
+    names.get(level.field.slice(TAG_PREFIX.length)) ??
+    level.field
+  );
+}
+
+/** One parent's events split into the groups of a level, in default order. */
+function splitParent(
+  parent: GroupNode,
+  context: GroupLevelContext,
+): GroupNode[] {
+  const { index, level } = context;
+  const scoped = level.field === ALL_TAGS_FIELD && level.depth !== undefined;
+
+  if (scoped && parent.tagPath === null) {
+    return [];
+  }
+
+  const within =
+    scoped && typeof parent.tagPath === "string"
+      ? `${parent.tagPath} / `
+      : undefined;
+  const buckets = collect(parent.events, index, within);
+
+  // A group none of whose events have a tag beneath its own stays whole.
+  if (scoped && buckets[0]?.groupKey === null) {
+    return [];
+  }
+
+  const ordered = buckets
+    .map((bucket) => toNode(parent, bucket, context))
+    .toSorted((left, right) => compareNaturalPaths(left.rank, right.rank));
+
+  parent.children.push(...ordered);
+
+  return ordered;
+}
+
+/** A bucket as a group of the parent, named and ranked by its key. */
+function toNode(
+  parent: GroupNode,
+  bucket: GroupBucket,
+  context: GroupLevelContext,
+): GroupNode {
+  const { events, groupKey } = bucket;
+  const key = groupKey?.key ?? null;
+  const named =
+    context.level.field === ALL_TAGS_FIELD &&
+    context.level.depth !== undefined &&
+    parent.label !== ""
+      ? parent.label
+      : nameLevel(context);
+
+  return {
+    children: [],
+    count: events.length,
+    events,
+    id: `${parent.id}/${String(context.index)}:${key ?? ""}`,
+    key,
+    label: groupKey === null ? `No ${named}` : (groupKey.label ?? groupKey.key),
+    rank:
+      groupKey === null
+        ? NO_GROUP_RANK
+        : (groupKey.rank ?? groupKey.path ?? groupKey.key),
+    tagPath: groupKey?.path ?? null,
+  };
+}

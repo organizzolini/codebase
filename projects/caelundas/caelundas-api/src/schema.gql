@@ -270,6 +270,27 @@ input EventGroupLevelInput {
   tags: [String!]
 }
 
+type EventGroupNode {
+  """The groups of the next level inside this one, in order."""
+  children: [EventGroupNode!]!
+
+  """How many distinct events the group holds."""
+  count: Int!
+
+  """
+  Unique in the tree: the ids of the ancestors and the group's own key, which a client's own tree builds the same way.
+  """
+  id: ID!
+
+  """
+  The group's own key: a tag's id or a derived value; null for the events with no value at its level.
+  """
+  key: String
+
+  """The group's name: a tag's own, the key, or No <field>."""
+  label: String!
+}
+
 input EventGroupingInput {
   """
   One more level, read like a grouping level and returned after them, for the field the events are colored by; it does not count toward the three levels.
@@ -439,6 +460,24 @@ type EventMetricsResult {
 
   """The metrics over the whole filtered set."""
   total: [EventMetricValue!]!
+}
+
+input EventSortLevelInput {
+  """asc or desc; defaults to asc."""
+  direction: String
+
+  """
+  What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which the metrics query orders.
+  """
+  key: String!
+
+  """For the metric key, the slug of the metric."""
+  metric: String
+
+  """
+  For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable.
+  """
+  tag: String
 }
 
 type EventsDataset {
@@ -623,6 +662,27 @@ type Query {
   defaultView: View
 
   """
+  The tree of groups the events that overlap a period and meet the filter fall in, a level each, in the order the sort gives, each counting its distinct events; the events stay in the events query.
+  """
+  eventGroups(
+    """
+    Keeps only the events that meet this nested AND/OR filter; rules that are not finished are left out.
+    """
+    filter: EventFilterGroupInput
+
+    """
+    The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
+    """
+    grouping: EventGroupingInput
+    period: PeriodInput!
+
+    """
+    The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. A sort by a tag the isSortable flag keeps out is rejected.
+    """
+    sort: [EventSortLevelInput!]
+  ): [EventGroupNode!]!
+
+  """
   The metrics an eventMetrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
   """
   eventMetricCatalog: EventMetricCatalog!
@@ -646,6 +706,11 @@ type Query {
     """
     grouping: EventGroupingInput
     period: PeriodInput!
+
+    """
+    The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. A sort by a tag the isSortable flag keeps out is rejected.
+    """
+    sort: [EventSortLevelInput!]
   ): [CalendarEvent!]!
 
   """

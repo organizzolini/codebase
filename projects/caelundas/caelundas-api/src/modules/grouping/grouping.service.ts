@@ -4,6 +4,7 @@ import { TAG_FIELD_PREFIX } from "../filtering/modules/query-building/event-filt
 import { EventFilterParametersService } from "../filtering/modules/query-building/event-filter-parameters.service";
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
 
+import { buildGroupTree } from "./grouping-tree.utilities";
 import {
   CALENDAR_GROUP_IDS,
   CALENDAR_GROUP_KEY_SQL,
@@ -16,11 +17,13 @@ import {
   TAG_GROUP_SQL,
 } from "./grouping.constants";
 
+import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
 import type { EventFilterParameters } from "../filtering/filtering.types";
 import type {
   CompiledEventGrouping,
   EventGroupingSources,
   EventGroupLevel,
+  GroupNode,
 } from "./grouping.types";
 
 /**
@@ -136,5 +139,16 @@ export class GroupingService {
     const { colorBy, levels } = eventGroupingSchema.parse(grouping ?? {});
 
     return colorBy === undefined ? levels : [...levels, colorBy];
+  }
+
+  /**
+   * The events grouped into a tree, a level each, in default order.
+   */
+  public tree(
+    events: readonly CalendarEventEntity[],
+    grouping: readonly EventGroupLevel[],
+    names: ReadonlyMap<string, string>,
+  ): GroupNode[] {
+    return buildGroupTree(events, grouping, names);
   }
 }

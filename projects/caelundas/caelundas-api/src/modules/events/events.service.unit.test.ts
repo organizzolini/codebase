@@ -10,10 +10,12 @@ import { EventFilterParametersService } from "../filtering/modules/query-buildin
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
+import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
 
+import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
 import type { EntityManager } from "typeorm";
 
 const query = vi.fn<EntityManager["query"]>();
@@ -34,6 +36,7 @@ describe(EventsService, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingService,
+        SortingService,
         TagsService,
         { provide: getEntityManagerToken(), useValue: { query, transaction } },
       ],
@@ -49,6 +52,7 @@ describe(EventsService, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingService,
+        SortingService,
         TagsService,
         { provide: getEntityManagerToken(), useValue: { query } },
       ],
@@ -608,5 +612,119 @@ describe(EventsService, () => {
     await expect(
       service.select("select 1", [], z.object({ count: z.coerce.number() })),
     ).rejects.toThrow(z.ZodError);
+  });
+
+  describe("ordering", () => {
+    /** An events row, the fields a test does not set left at their defaults. */
+    function row(
+      name: string,
+      start: string,
+      groups: unknown[] = [],
+    ): Record<string, unknown> {
+      return {
+        duration_minutes: 0,
+        end: new Date(start),
+        group_0: groups,
+        id: name,
+        name,
+        note: "",
+        start: new Date(start),
+        start_local_day: start.slice(0, 10),
+        start_local_hour: 0,
+        tags: [],
+        timezone: "UTC",
+      };
+    }
+    const period = {
+      end: new Date("2026-04-01T00:00:00Z"),
+      start: new Date("2026-03-01T00:00:00Z"),
+    };
+    const key = (
+      value: string,
+    ): { key: string; label: null; path: null; rank: null } => ({
+      key: value,
+      label: null,
+      path: null,
+      rank: null,
+    });
+    /** An event as the service returns it. */
+    const entity = (name: string, start: string): CalendarEventEntity => ({
+      durationMinutes: 0,
+      end: start,
+      groups: [],
+      id: name,
+      name,
+      note: "",
+      start,
+      startLocalDay: start.slice(0, 10),
+      startLocalHour: 0,
+      tags: [],
+      timezone: "UTC",
+    });
+
+    it("orders events by the sort without reading the facets unless it names a tag", async () => {
+      expect.hasAssertions();
+
+      query.mockReset();
+
+      const found = await service.orderEvents(
+        [
+          entity("b", "2026-03-02T00:00:00Z"),
+          entity("a", "2026-03-03T00:00:00Z"),
+        ],
+        [{ direction: "asc", key: "name" }],
+      );
+
+      expect(found.map(({ id }) => id)).toStrictEqual(["a", "b"]);
+      expect(query).not.toHaveBeenCalled();
+    });
+
+    it("reads the facets once to rank the tags of a sort by a tag", async () => {
+      expect.hasAssertions();
+
+      query.mockReset();
+      query.mockResolvedValueOnce([]);
+
+      await expect(
+        service.orderEvents([], [{ direction: "asc", key: "tag", tag: "x" }]),
+      ).resolves.toStrictEqual([]);
+      expect(query).toHaveBeenCalledTimes(1);
+    });
+
+    it("finds the groups as a tree ordered by the sort, counting each group's events", async () => {
+      expect.hasAssertions();
+
+      query.mockReset();
+      query
+        .mockResolvedValueOnce([
+          row("a", "2026-03-02T00:00:00Z", [key("one")]),
+          row("b", "2026-03-03T00:00:00Z", [key("two")]),
+          row("c", "2026-03-04T00:00:00Z", [key("two")]),
+        ])
+        .mockResolvedValueOnce([]);
+
+      const groups = await service.findGroups(period, null, {
+        grouping: [{ field: "month", tags: [] }],
+        sort: [{ direction: "desc", key: "count" }],
+      });
+
+      expect(
+        groups.map(({ count, key: group }) => [group, count]),
+      ).toStrictEqual([
+        ["two", 2],
+        ["one", 1],
+      ]);
+    });
+
+    it("finds no groups, and reads nothing, for no grouping", async () => {
+      expect.hasAssertions();
+
+      query.mockReset();
+
+      await expect(
+        service.findGroups(period, null, { grouping: [], sort: [] }),
+      ).resolves.toStrictEqual([]);
+      expect(query).not.toHaveBeenCalled();
+    });
   });
 });

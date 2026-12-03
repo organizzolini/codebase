@@ -9,6 +9,18 @@ import type { EventGroupLevel } from "./grouping.types";
 
 // ♟️ Constants
 
+/** Prefix of a tag root's field id. */
+export const TAG_PREFIX = "tag:";
+
+/** The field that groups by the tags of every root, at a depth. */
+export const ALL_TAGS_FIELD = "tag:*";
+
+/** What the "No ..." group of the all-tags field is named after. */
+export const DEFAULT_GROUP_LABEL = "Tags";
+
+/** Where events with no value at a level sort: last. */
+export const NO_GROUP_RANK = "￿";
+
 /** Most levels a grouping nests, not counting the color level. */
 export const MAXIMUM_GROUP_LEVELS = 16;
 

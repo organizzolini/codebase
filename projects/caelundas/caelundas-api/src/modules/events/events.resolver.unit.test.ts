@@ -12,10 +12,12 @@ import { EventFilterValuesService } from "../filtering/modules/values/event-filt
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { SortingService } from "../sorting/sorting.service";
 
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
 
+import type { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
@@ -34,9 +36,20 @@ const sanitizeGrouping = vi.fn<
 
   return { colorBy, levels };
 });
+const sanitizeSort = vi.fn<(levels: unknown) => Promise<unknown[]>>(
+  async () => {
+    await Promise.resolve();
+
+    return [];
+  },
+);
 const describeDataset = vi.fn<() => Promise<EventsDatasetEntity | null>>();
 const findFacets =
   vi.fn<(...parameters: unknown[]) => Promise<EventFacetEntity[]>>();
+const findGroups =
+  vi.fn<(...parameters: unknown[]) => Promise<EventGroupNodeEntity[]>>();
+const orderEvents =
+  vi.fn<(...parameters: unknown[]) => Promise<CalendarEventEntity[]>>();
 const findEvents =
   vi.fn<(...parameters: unknown[]) => Promise<CalendarEventEntity[]>>();
 
@@ -52,6 +65,7 @@ describe(EventsResolver, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingService,
+        { provide: SortingService, useValue: { sanitize: sanitizeSort } },
         {
           provide: FilterableService,
           useValue: { sanitize: sanitizeFilter },
@@ -66,6 +80,8 @@ describe(EventsResolver, () => {
             describeDataset,
             findEvents,
             findFacets,
+            findGroups,
+            orderEvents,
           },
         },
       ],
@@ -81,6 +97,7 @@ describe(EventsResolver, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingService,
+        { provide: SortingService, useValue: { sanitize: sanitizeSort } },
         {
           provide: FilterableService,
           useValue: { sanitize: sanitizeFilter },
@@ -118,8 +135,10 @@ describe(EventsResolver, () => {
 
     await expect(
       resolver.events({
-        end: new Date("2026-03-02T00:00:00Z"),
-        start: new Date("2026-03-01T00:00:00Z"),
+        period: {
+          end: new Date("2026-03-02T00:00:00Z"),
+          start: new Date("2026-03-01T00:00:00Z"),
+        },
       }),
     ).resolves.toStrictEqual([]);
     expect(findEvents).toHaveBeenCalledWith(
@@ -159,7 +178,7 @@ describe(EventsResolver, () => {
     findEvents.mockResolvedValue([]);
     findFacets.mockResolvedValue([]);
 
-    await resolver.events(period, filter);
+    await resolver.events({ filter, period });
     await resolver.facets(period, filter);
 
     expect(findEvents).toHaveBeenLastCalledWith(period, parsed, {
@@ -167,8 +186,9 @@ describe(EventsResolver, () => {
     });
     expect(findFacets).toHaveBeenLastCalledWith(period, parsed);
     await expect(
-      resolver.events(period, {
-        combinator: "xor" as EventFilterCombinator,
+      resolver.events({
+        filter: { combinator: "xor" as EventFilterCombinator },
+        period,
       }),
     ).rejects.toThrow(/combinator/u);
   });
@@ -183,9 +203,15 @@ describe(EventsResolver, () => {
 
     findEvents.mockResolvedValue([]);
 
-    await resolver.events(period, null, {
-      colorBy: { field: "hour" },
-      levels: [{ field: "year" }, { depth: 2, field: "tag:root", tags: ["a"] }],
+    await resolver.events({
+      grouping: {
+        colorBy: { field: "hour" },
+        levels: [
+          { field: "year" },
+          { depth: 2, field: "tag:root", tags: ["a"] },
+        ],
+      },
+      period,
     });
 
     expect(findEvents).toHaveBeenLastCalledWith(period, null, {
@@ -196,10 +222,13 @@ describe(EventsResolver, () => {
       ],
     });
     await expect(
-      resolver.events(period, null, {
-        levels: Array.from({ length: MAXIMUM_GROUP_LEVELS + 1 }, () => ({
-          field: "year",
-        })),
+      resolver.events({
+        grouping: {
+          levels: Array.from({ length: MAXIMUM_GROUP_LEVELS + 1 }, () => ({
+            field: "year",
+          })),
+        },
+        period,
       }),
     ).rejects.toThrow(/too_big/u);
   });
@@ -220,5 +249,71 @@ describe(EventsResolver, () => {
     await resolver.facets();
 
     expect(findFacets).toHaveBeenLastCalledWith(undefined, null);
+  });
+
+  it("orders the events by the sort, and leaves them as read without one", async () => {
+    expect.hasAssertions();
+
+    const period = {
+      end: new Date("2026-03-02T00:00:00Z"),
+      start: new Date("2026-03-01T00:00:00Z"),
+    };
+    const levels = [{ direction: "desc", key: "name" }];
+    const read = [{ id: "read" }] as CalendarEventEntity[];
+    const ordered = [{ id: "ordered" }] as CalendarEventEntity[];
+
+    findEvents.mockResolvedValue(read);
+    orderEvents.mockResolvedValue(ordered);
+
+    await expect(resolver.events({ period })).resolves.toBe(read);
+
+    sanitizeSort.mockResolvedValueOnce(levels);
+
+    await expect(
+      resolver.events({
+        period,
+        sort: [{ direction: "desc", key: "name" }],
+      }),
+    ).resolves.toBe(ordered);
+    expect(sanitizeSort).toHaveBeenLastCalledWith([
+      { direction: "desc", key: "name" },
+    ]);
+    expect(orderEvents).toHaveBeenLastCalledWith(read, levels);
+  });
+
+  it("answers the eventGroups query with the groups of the grouping, without the color level, in the sort's order", async () => {
+    expect.hasAssertions();
+
+    const period = {
+      end: new Date("2026-03-02T00:00:00Z"),
+      start: new Date("2026-03-01T00:00:00Z"),
+    };
+    const levels = [{ direction: "asc", key: "count" }];
+    const groups = [{ id: "g" }] as EventGroupNodeEntity[];
+
+    findGroups.mockResolvedValue(groups);
+    sanitizeSort.mockResolvedValueOnce(levels);
+
+    await expect(
+      resolver.eventGroups({
+        grouping: {
+          colorBy: { field: "hour" },
+          levels: [{ field: "year" }],
+        },
+        period,
+        sort: [{ key: "count" }],
+      }),
+    ).resolves.toBe(groups);
+    expect(findGroups).toHaveBeenLastCalledWith(period, null, {
+      grouping: [{ field: "year", tags: [] }],
+      sort: levels,
+    });
+
+    await resolver.eventGroups({ period });
+
+    expect(findGroups).toHaveBeenLastCalledWith(period, null, {
+      grouping: [],
+      sort: [],
+    });
   });
 });
