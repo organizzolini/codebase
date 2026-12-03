@@ -20,3 +20,5 @@ export function formatMetricValueCompact(
 
   return formatMetricValue(metric, value, timeZone);
 }
+
+// 🔏 Private Functions

@@ -3,8 +3,6 @@ import { findAncestorValues } from "../../../query-cascader/query-cascader.utili
 import type { FacetMenu } from "./facet-chip-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -68,3 +66,5 @@ export function createTagsMenu(
     value: context.value,
   };
 }
+
+// 🔏 Private Functions

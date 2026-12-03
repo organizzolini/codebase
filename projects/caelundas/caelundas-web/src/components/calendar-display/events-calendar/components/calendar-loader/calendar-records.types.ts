@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /**
  * A group an event falls in: a tag or derived value.
  */

@@ -1,6 +1,6 @@
-// 🏷️ Types
-
 import type { TableColumn, TableRowModel } from "../../calendar-table.types";
+
+// 🏷️ Types
 
 /**
  * What decides whether an event row draws again.

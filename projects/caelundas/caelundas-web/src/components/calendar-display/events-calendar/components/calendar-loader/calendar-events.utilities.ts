@@ -5,6 +5,8 @@ import { MINUTE_MILLISECONDS } from "./calendar-events.constants";
 import type { CalendarEventRecord } from "./calendar-records.types";
 import type { CalendarEvent } from "@codebase/presentation";
 
+// 🌎 Public Functions
+
 /**
  * Maps a database event to the calendar's model, giving an instant one minute, since zero-length events draw nothing.
  */
@@ -26,3 +28,5 @@ export function toCalendarEvent(
     title: getEventLabel(record).glyphs,
   };
 }
+
+// 🔏 Private Functions

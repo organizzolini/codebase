@@ -124,3 +124,5 @@ export function splitTag(
     total: leaves.length,
   };
 }
+
+// 🔏 Private Functions

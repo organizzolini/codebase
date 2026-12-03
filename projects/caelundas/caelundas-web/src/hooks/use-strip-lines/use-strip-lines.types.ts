@@ -1,6 +1,6 @@
-// 🏷️ Types
-
 import type { RefObject as ReferenceObject } from "react";
+
+// 🏷️ Types
 
 /**
  * Whether an item opens or closes a line of the strip.

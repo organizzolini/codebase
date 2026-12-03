@@ -1,7 +1,7 @@
-// 🏷️ Types
-
 import type { GanttResource } from "@codebase/presentation";
 import type { ReactNode } from "react";
+
+// 🏷️ Types
 
 /**
  * The group rows the timeline lists, to register.

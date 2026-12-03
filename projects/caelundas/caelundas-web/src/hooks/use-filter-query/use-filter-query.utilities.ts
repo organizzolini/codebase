@@ -4,8 +4,6 @@ import { DEFAULT_PRESET_ID } from "../../components/calendar-query/calendar-filt
 import type { EventFilterQuery } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type { ResolvedPreset } from "../../components/calendar-query/calendar-filters/components/presets/presets.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -20,3 +18,5 @@ export function getDefaultFilter(
     EMPTY_EVENT_FILTER
   );
 }
+
+// 🔏 Private Functions

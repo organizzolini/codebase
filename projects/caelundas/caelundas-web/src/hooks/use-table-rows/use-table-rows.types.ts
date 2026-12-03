@@ -1,5 +1,3 @@
-// 🏷️ Types
-
 import type { TableRowModel } from "../../components/calendar-display/calendar-table/calendar-table.types";
 import type {
   CalendarEventRecord,
@@ -10,6 +8,8 @@ import type {
   EventGroupLevel,
 } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+
+// 🏷️ Types
 
 /**
  * The events and how they are grouped, sorted, and ranged.

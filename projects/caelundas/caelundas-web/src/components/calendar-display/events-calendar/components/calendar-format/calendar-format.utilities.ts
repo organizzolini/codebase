@@ -8,6 +8,8 @@ import {
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 import type { DurationUnit } from "./calendar-format.types";
 
+// 🌎 Public Functions
+
 /**
  * Spells out an event's tag paths and its duration, for the screen readers
  * an event's short label leaves them out for.
@@ -135,6 +137,8 @@ export function formatEventWhen(event: CalendarEventRecord): string {
 
   return `${formatEventSpan(event.start, event.end, event.timezone)} · ${formatDuration(event.durationMinutes)}`;
 }
+
+// 🔏 Private Functions
 
 /**
  * Reads the calendar year of an instant in a zone.

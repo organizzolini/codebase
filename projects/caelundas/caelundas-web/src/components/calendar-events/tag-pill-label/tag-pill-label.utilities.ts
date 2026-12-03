@@ -9,8 +9,6 @@ import {
 import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TagLead } from "./tag-pill-label.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -72,3 +70,5 @@ export function getTagLead(icon: string | undefined, label: string): TagLead {
     value: icon !== undefined && isIconName(icon) ? icon : GENERIC_TAG_ICON,
   };
 }
+
+// 🔏 Private Functions

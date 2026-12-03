@@ -6,7 +6,7 @@ import {
 
 import type { StickyPlan, StickyRow } from "./calendar-table.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Applies the plan to a scroller's rows: each clipped, pushed, and its divider hidden.
@@ -70,6 +70,8 @@ export function planStickyRows(
       : getStuckPlan(pushed, (bottoms[index] ?? 0) >= stackBottom);
   });
 }
+
+// 🔏 Private Functions
 
 /**
  * Where each group's section ends: the top of the next group no deeper than it, or none.

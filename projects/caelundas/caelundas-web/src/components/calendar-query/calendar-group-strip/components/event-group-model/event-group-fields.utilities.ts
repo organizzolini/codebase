@@ -26,6 +26,8 @@ import type {
   ResolvedGroupLevel,
 } from "./event-groups.types";
 
+// 🌎 Public Functions
+
 /**
  * The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each event.
  */
@@ -163,6 +165,8 @@ export function toGroupLevel(field: EventGroupField): EventGroupLevel {
     ? { field: field.id }
     : { depth: 1, field: field.id };
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether a level may follow those kept: not a repeat, and a field used before only straight after itself.

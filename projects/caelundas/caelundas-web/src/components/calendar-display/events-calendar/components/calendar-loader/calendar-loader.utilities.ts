@@ -35,6 +35,8 @@ import type {
   Period,
 } from "./calendar-records.types";
 
+// 🌎 Public Functions
+
 /**
  * Reads the events in the view's period, plus a buffer, that pass the filter.
  * Reads are cached by period and filter.
@@ -80,6 +82,8 @@ export async function loadCalendar(
     presets,
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Explains why the view's days hold no events. A second query runs only when

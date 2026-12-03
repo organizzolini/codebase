@@ -1,5 +1,3 @@
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -18,3 +16,5 @@ export function listKeys(prefix: string, count: number): string[] {
     (_, index) => `${prefix}-${String(index)}`,
   );
 }
+
+// 🔏 Private Functions

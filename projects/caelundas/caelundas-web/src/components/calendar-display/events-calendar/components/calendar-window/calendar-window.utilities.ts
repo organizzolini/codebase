@@ -19,6 +19,8 @@ import type {
 } from "../calendar-views/calendar-views.types";
 import type { ViewWindowOptions, ViewWindows } from "./calendar-window.types";
 
+// 🌎 Public Functions
+
 /**
  * The calendar day a number of days after a `YYYY-MM-DD` one, or before it
  * for a negative number.
@@ -115,6 +117,8 @@ export function parseCalendarDate(date: string | undefined, today: Date): Date {
 
   return anchorDay(year, month - 1, day);
 }
+
+// 🔏 Private Functions
 
 /**
  * Anchors a calendar day at noon UTC, which falls on that same day in every

@@ -4,6 +4,8 @@ import type {
   TimelineScale,
 } from "../calendar-views/calendar-views.types";
 
+// 🏷️ Types
+
 /**
  * Options for the view's days: agenda length and timeline scale.
  */

@@ -28,7 +28,7 @@ import type {
 } from "../event-filter-model/event-filters.types";
 import type { CascaderNode, FilterOption } from "@codebase/presentation";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The attributes to filter by, each with the values it takes beneath it; the tag roots sit under a Tag row.
@@ -68,8 +68,6 @@ export function isValue(node: CascaderNode): boolean {
     !node.value.startsWith(`field${VALUE_SEPARATOR}`) && isOfferedRow(node)
   );
 }
-
-// 🌎 Public Functions
 
 /** The filter ticked values mean: one rule per field with picks, all must hold, after the rules the list does not edit. */
 export function toFilterQuery(
@@ -140,6 +138,8 @@ export function toFilterValue(
 
   return value;
 }
+
+// 🔏 Private Functions
 
 /**
  * The fields a list can filter by: those that pick among a set of values.

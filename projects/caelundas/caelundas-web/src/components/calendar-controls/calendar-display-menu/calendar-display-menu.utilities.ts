@@ -28,7 +28,7 @@ import type { DisplayChoices } from "./calendar-display-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { LucideIcon } from "lucide-react";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Writes a choice to the link: a switch flips, and one of several is set, so clearing the one set changes nothing.
@@ -88,8 +88,6 @@ export function applyDisplayLeaf(
 
   actions[group]?.();
 }
-
-// 🌎 Public Functions
 
 /**
  * The nested choices: each part of how the calendar looks, with its own icon.
@@ -178,6 +176,8 @@ export function toDisplayValue(choices: DisplayChoices): string[] {
     ...toSkyValue(choices.sky, choices.listing),
   ];
 }
+
+// 🔏 Private Functions
 
 /**
  * The nodes with a description beneath each, from its value unless it has one.

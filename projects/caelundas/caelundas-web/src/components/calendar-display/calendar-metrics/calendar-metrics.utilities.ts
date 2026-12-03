@@ -26,7 +26,7 @@ import type {
 } from "./calendar-metrics.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * One metric's value among a group's or the total's, or nothing when it was not asked for.
@@ -128,8 +128,6 @@ export function getMetricOptions(
   return options;
 }
 
-// 🌎 Public Functions
-
 /**
  * Whether a metric is a date, not a duration or a count, so a chart's axis cannot scale it.
  */
@@ -211,6 +209,8 @@ export function toMetricSlug(value: unknown): string | undefined {
 
   return METRIC_SLUG_PATTERN.test(slug) ? slug : undefined;
 }
+
+// 🔏 Private Functions
 
 /**
  * A change in percent as text with its sign; empty when there is none, or it rounds to none.

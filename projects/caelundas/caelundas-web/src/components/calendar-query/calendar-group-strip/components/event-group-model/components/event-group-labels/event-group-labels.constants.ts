@@ -4,6 +4,8 @@ import { DERIVED_GROUPS } from "../../event-groups.constants";
 
 import type { DerivedPeriodId } from "../../event-groups.types";
 
+// ♟️ Constants
+
 const HOURS_PER_HALF_DAY = 12;
 
 /**

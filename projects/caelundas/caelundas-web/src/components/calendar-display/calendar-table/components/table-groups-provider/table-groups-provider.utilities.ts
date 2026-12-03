@@ -7,7 +7,7 @@ import type {
   TableListStats,
 } from "./table-groups-provider.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Whether two lists hold the same ids in the same order.
@@ -63,6 +63,8 @@ export function reduceTableGroups(
   return reducePageActions(state, action);
 }
 
+// 🔏 Private Functions
+
 /**
  * Whether two lists' sizes are the same.
  */
@@ -83,8 +85,6 @@ function hasSameMembers(
 ): boolean {
   return members.size === ids.length && ids.every((id) => members.has(id));
 }
-
-// 🌎 Public Functions
 
 /**
  * The groups opened by name that are still open, with one more when it is open.

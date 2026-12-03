@@ -52,3 +52,5 @@ export function getEventKind(
 
   return kind;
 }
+
+// 🔏 Private Functions

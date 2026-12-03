@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// ♟️ Constants
+
 /**
  * Every view the calendar offers, in the order the toolbar lists them.
  */

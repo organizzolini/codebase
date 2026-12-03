@@ -1,3 +1,5 @@
+// ♟️ Constants
+
 /**
  * The default grouping's name.
  */

@@ -13,6 +13,8 @@ import type {
 } from "./calendar-views.types";
 import type { CalendarView } from "@codebase/presentation";
 
+// 🌎 Public Functions
+
 /**
  * The view to show when the link names none: the table, which reads at a
  * phone's width, or the whole month on anything wider.
@@ -57,3 +59,5 @@ export function parseTimelineScale(value: unknown): TimelineScale | undefined {
 export function toEventCalendarView(view: GridViewName): CalendarView {
   return view;
 }
+
+// 🔏 Private Functions

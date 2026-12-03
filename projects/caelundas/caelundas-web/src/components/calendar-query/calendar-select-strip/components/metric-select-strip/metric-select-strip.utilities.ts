@@ -2,8 +2,6 @@ import { parseMetrics } from "../../../../calendar-display/calendar-metrics/cale
 
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -43,3 +41,5 @@ export function toMetricValue(
 
   return value;
 }
+
+// 🔏 Private Functions

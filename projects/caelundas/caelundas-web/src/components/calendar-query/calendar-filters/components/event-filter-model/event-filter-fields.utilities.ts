@@ -37,6 +37,8 @@ import type {
 } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
+// 🌎 Public Functions
+
 /**
  * Builds the filter fields: one per tag root in the facets, then the derived fields; a root named like one of those is skipped.
  */
@@ -168,6 +170,8 @@ export function listOfferedValues(
 
   return listed;
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether every tag beneath a root ends in a number, such as "Harmonic 6", so the root reads as a number to compare.

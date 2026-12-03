@@ -10,6 +10,8 @@ import type {
   EventFilterValue,
 } from "./event-filters.types";
 
+// 🌎 Public Functions
+
 /**
  * Writes the filter tree as the API's filter input, leaving out unfinished rules and empty groups; an empty tree answers `null`.
  */
@@ -41,6 +43,8 @@ export function toEventFilterInput(
 
   return joinInputs(node.combinator === "or" ? "OR" : "AND", groups, rules);
 }
+
+// 🔏 Private Functions
 
 /**
  * Joins written groups and rules under a combinator, leaving out the list

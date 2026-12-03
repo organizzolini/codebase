@@ -5,7 +5,7 @@ import type {
 } from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type { EventQueryPick } from "../../../../event-query-menu.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Whether the filter already holds the pick: the value in the field's rule.
@@ -71,6 +71,8 @@ export function togglePick(
   };
 }
 
+// 🔏 Private Functions
+
 /**
  * A rule id no top-level node of the filter holds yet.
  */
@@ -133,8 +135,6 @@ function isRemoved(
 ): boolean {
   return on && (!pick.multi || (Array.isArray(value) && value.length === 0));
 }
-
-// 🌎 Public Functions
 
 /**
  * The rule's value after the pick: the pick's own, or for a many-valued one the rule's values with it added or taken out.

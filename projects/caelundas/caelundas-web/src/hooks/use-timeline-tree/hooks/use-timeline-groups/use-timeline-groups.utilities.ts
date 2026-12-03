@@ -2,8 +2,6 @@ import type { TimelineRows } from "../../../../components/calendar-display/calen
 import type { TimelineGroupList } from "./use-timeline-groups.types";
 import type { GanttResource } from "@codebase/presentation";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -56,3 +54,5 @@ export function listTimelineGroups(rows: TimelineRows): TimelineGroupList {
 
   return { firstPath, groupIds, groupLevels };
 }
+
+// 🔏 Private Functions

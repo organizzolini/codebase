@@ -21,7 +21,7 @@ import type {
 } from "../event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * What the list's changes do: a box press edits its levels.
@@ -119,6 +119,8 @@ export function replaceGroupRun(
     ? []
     : resolved;
 }
+
+// 🔏 Private Functions
 
 /**
  * The levels with the chip's removed and its replacements spliced in; a root's other levels join, its twin goes.

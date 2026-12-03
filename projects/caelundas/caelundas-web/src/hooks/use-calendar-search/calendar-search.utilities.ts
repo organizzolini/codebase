@@ -30,6 +30,8 @@ import type { EventGrouping } from "../../components/calendar-query/calendar-gro
 import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
 import type { CalendarSearch, SkySearchValue } from "./calendar-search.types";
 
+// 🌎 Public Functions
+
 /**
  * The route reloads for a calendar's search change, not a sky, metrics or folded-strips one, which the layouts and strips read themselves.
  */
@@ -105,6 +107,8 @@ export function validateCalendarSearch(
     "skyfield.vFov": readSkyValue(search, "skyfield.vFov"),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Reads the table's columns from the link, one value or a list; none when there are none.

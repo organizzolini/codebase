@@ -35,7 +35,7 @@ import type { ConstellationListing } from "../../../hooks/use-night-sky/night-sk
 import type { NightSkyOverrides } from "../../../hooks/use-night-sky/use-night-sky.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Writes a pick from the Sky's options: one figure shown or hidden, one setting set, or the sky put back to its default.
@@ -183,6 +183,8 @@ export function toSkyValue(
   return value;
 }
 
+// 🔏 Private Functions
+
 /**
  * A branch of settings: each number and color a few values to pick, after any leaves of its own.
  */
@@ -210,8 +212,6 @@ function createSettingsBranch(
 
   return { children, label, value: `branch:sky-${label}` };
 }
-
-// 🌎 Public Functions
 
 /**
  * A numeric setting as a branch of the values it offers.

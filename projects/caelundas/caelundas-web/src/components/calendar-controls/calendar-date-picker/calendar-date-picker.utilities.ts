@@ -30,7 +30,7 @@ import type {
   PeriodCell,
 } from "./calendar-date-picker.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * How many days a range holds, both ends included.
@@ -87,8 +87,6 @@ export function getGridCursor(mode: GridMode, range: DateRangeValue): number {
 
   return mode === "year" ? year - (year % 12) : year;
 }
-
-// 🌎 Public Functions
 
 /**
  * What a layout that shows one unit says of a longer span: it opens on the start.
@@ -300,6 +298,8 @@ export function toWindowSearch(
 
   return { date: range.from };
 }
+
+// 🔏 Private Functions
 
 /**
  * What a cell of the grid says: a month's name, a quarter or half-year's number, a year.

@@ -22,7 +22,7 @@ import type { WindowSize } from "./hooks/use-window-size/use-window-size.types";
 import type { FieldOfViewMeasurements } from "./night-sky.types";
 import type { NightSkyDrawing, NightSkyOverrides } from "./use-night-sky.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * What to warn of once about a link: each `skyfield.line*` key it ignored, then
@@ -78,8 +78,6 @@ export function isFieldOfViewCut(
 export function isReducedMotion(): boolean {
   return globalThis.matchMedia(REDUCED_MOTION_QUERY).matches;
 }
-
-// 🌎 Public Functions
 
 /**
  * A constellation's name as a link writes it: lower case, with spaces and
@@ -233,6 +231,8 @@ export function toNightSkyInput(
     width: Math.round(view.size.width),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Reads a number clamped to a range, or the fallback for anything else.

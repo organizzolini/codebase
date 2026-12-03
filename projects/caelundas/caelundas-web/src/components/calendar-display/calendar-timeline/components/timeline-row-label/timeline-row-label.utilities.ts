@@ -30,3 +30,5 @@ export function getRowPill(
     style: getNameTint(color ?? null, GROUP_TINT_PERCENT),
   };
 }
+
+// 🔏 Private Functions

@@ -2,8 +2,6 @@ import { iconNames } from "lucide-react/dynamic";
 
 import type { IconName } from "lucide-react/dynamic";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -12,3 +10,5 @@ import type { IconName } from "lucide-react/dynamic";
 export function isIconName(name: string): name is IconName {
   return (iconNames as readonly string[]).includes(name);
 }
+
+// 🔏 Private Functions

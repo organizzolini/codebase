@@ -35,7 +35,7 @@ import type { SortChipProperties } from "./components/sort-chip/sort-chip";
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The keys groups are ordered by, all or those offered.
@@ -197,8 +197,6 @@ export function createViewSortItems(
     restrictSortKeys(selected),
   );
 }
-
-// 🌎 Public Functions
 
 /**
  * The same sorts with the one at an index turned the other way round.
@@ -412,6 +410,8 @@ export function toSorts(
 export function toSortValue(sorts: readonly GroupSort[]): string[] {
   return sorts.map((sort) => toSortToken(sort));
 }
+
+// 🔏 Private Functions
 
 /**
  * The metric a metric sort orders by, or nothing when the catalog lacks it.

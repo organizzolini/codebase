@@ -3,8 +3,6 @@ import { getEventLabel } from "../../components/calendar-events/event-glyphs/com
 import type { TimelineBar } from "../../components/calendar-display/calendar-timeline/calendar-timeline.types";
 import type { OpenedBar } from "./use-bar-dialog.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -29,3 +27,5 @@ export function describeBar(
         : getEventLabel(first).name,
   };
 }
+
+// 🔏 Private Functions

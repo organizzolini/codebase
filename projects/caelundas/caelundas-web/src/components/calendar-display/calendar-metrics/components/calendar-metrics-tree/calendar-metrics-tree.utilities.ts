@@ -12,7 +12,7 @@ import type {
   MetricTreeIds,
 } from "../../calendar-metrics.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The sorted ids of every group, each one's level, and the first path: what the table's shared state is told.
@@ -142,6 +142,8 @@ export function sortMetricGroups(
 
   return sorted;
 }
+
+// 🔏 Private Functions
 
 /**
  * How two groups order under one sort: by tag rank, name, or a metric's value, a missing value counting as zero.

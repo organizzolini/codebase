@@ -1,6 +1,6 @@
-// 🏷️ Types
-
 import type { RefObject as ReferenceObject } from "react";
+
+// 🏷️ Types
 
 /**
  * The reference to put on the element holding the tree.

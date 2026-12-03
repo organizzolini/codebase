@@ -10,7 +10,7 @@ import type { EventGroupNode } from "../../calendar-query/calendar-group-strip/c
 import type { CalendarEventRecord } from "../events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableColumn, TableRowModel } from "./calendar-table.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * How many distinct values a column has among a group's events: its own count for the name column, none for the group column.
@@ -39,8 +39,6 @@ export function countGroupValues(
 
   return values.size;
 }
-
-// 🌎 Public Functions
 
 /**
  * How many distinct values a group's row says for each column, in the columns' order.
@@ -157,6 +155,8 @@ export function toResetKey(
     data.idsKey,
   ].join("|");
 }
+
+// 🔏 Private Functions
 
 /**
  * Adds what one event shows in a column to a set: its start or end time, or the tags beneath a tag column's path.

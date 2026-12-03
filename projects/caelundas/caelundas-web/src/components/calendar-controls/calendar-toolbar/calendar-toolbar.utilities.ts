@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -10,3 +8,5 @@ import type { ReactNode } from "react";
 export function hasContent(node: ReactNode): boolean {
   return node !== undefined && node !== null;
 }
+
+// 🔏 Private Functions

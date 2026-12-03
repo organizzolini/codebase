@@ -88,7 +88,7 @@ export function createColorScheme(
   };
 }
 
-// 🔒 Private Functions
+// 🔏 Private Functions
 
 /**
  * Arranges the tags of a root as a tree, from their depth-first order and depths.

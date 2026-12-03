@@ -1,6 +1,6 @@
-// 🏷️ Types
-
 import type { CascaderNode } from "@codebase/presentation";
+
+// 🏷️ Types
 
 /** The list a chip's menu opens, its chip's rows ticked. */
 export interface FacetMenu {

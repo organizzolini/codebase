@@ -2,7 +2,7 @@ import type { BranchState, PickModel } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { KeyboardEvent } from "react";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Left closes an open row, else moves to and closes its parent; a closed top-level row is left alone. Captured first.
@@ -95,8 +95,6 @@ export function createPickModel(
     shown,
   };
 }
-
-// 🌎 Public Functions
 
 /**
  * The values of the branches above each picked row, outermost first, so a tree can open to what is picked.
@@ -366,6 +364,8 @@ export function toRows(
 ): CascaderNode[] {
   return radio === true ? toRadioItems(items) : [...items];
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether the rows directly beneath a node that can be ticked are all ticked, some are not, or none can be.

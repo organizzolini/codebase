@@ -155,6 +155,8 @@ export function toRunLevels(runs: readonly GroupRun[]): number[][] {
   return covered;
 }
 
+// 🔏 Private Functions
+
 /**
  * The tags the levels of a run pick.
  */

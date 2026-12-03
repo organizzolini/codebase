@@ -147,6 +147,8 @@ export function toSplitItems(
   return rows;
 }
 
+// 🔏 Private Functions
+
 /**
  * The leaves beneath some rows, a tag that sits beneath them more than once taken once.
  */

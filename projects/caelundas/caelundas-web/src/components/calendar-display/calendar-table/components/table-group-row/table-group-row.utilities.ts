@@ -14,8 +14,6 @@ import type { ColorLegendEntry } from "../../../events-calendar/components/calen
 import type { TableRowModel } from "../../calendar-table.types";
 import type { CSSProperties } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -118,3 +116,5 @@ export function getGroupTint(
 export function getGroupTop(depth: number): string {
   return `${String(depth * GROUP_ROW_HEIGHT_REM)}rem`;
 }
+
+// 🔏 Private Functions

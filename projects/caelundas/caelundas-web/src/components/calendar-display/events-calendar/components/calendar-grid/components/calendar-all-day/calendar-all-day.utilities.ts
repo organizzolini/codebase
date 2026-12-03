@@ -126,3 +126,5 @@ export function toAllDaySearch(mode: AllDayMode): "c" | "e" | undefined {
 
   return mode === "expanded" ? "e" : undefined;
 }
+
+// 🔏 Private Functions

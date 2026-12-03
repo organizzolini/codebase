@@ -5,7 +5,7 @@ import {
   SEARCH_INPUT_SELECTOR,
 } from "./use-scroll-expanded-to-top.constants";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Scrolls the row to the top of its list, unless the list fits or the row is already there.
@@ -53,7 +53,7 @@ export function watchExpansion(root: HTMLElement): () => void {
   };
 }
 
-// 🌎 Public Functions
+// 🔏 Private Functions
 
 /**
  * The first element whose branch was closed and is now open, if any.

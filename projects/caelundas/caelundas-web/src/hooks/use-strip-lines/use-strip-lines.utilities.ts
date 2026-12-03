@@ -6,7 +6,7 @@ import {
 
 import type { StripLineFlags } from "./use-strip-lines.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The nearest ancestor that draws a box, since the strip's own element does not.
@@ -40,8 +40,6 @@ export function getLineFlags(tops: readonly number[]): StripLineFlags[] {
   return flags;
 }
 
-// 🌎 Public Functions
-
 /**
  * Flags the items that open and close a line, measuring until the flags settle.
  */
@@ -61,6 +59,8 @@ export function markStripLines(root: HTMLElement): void {
     }
   }
 }
+
+// 🔏 Private Functions
 
 /**
  * The strip's items in document order.

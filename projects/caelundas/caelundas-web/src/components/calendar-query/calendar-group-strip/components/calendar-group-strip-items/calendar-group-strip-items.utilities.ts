@@ -22,6 +22,8 @@ import type { CascaderNode } from "@codebase/presentation";
 // Each function below is a leaf the caller strings together, as a call stack
 // beneath the menus has little room.
 
+// 🌎 Public Functions
+
 /**
  * What each offered tag says beneath its name: its note, event count and other parents.
  */
@@ -300,3 +302,5 @@ export function toTagItemRows(
 
   return rows;
 }
+
+// 🔏 Private Functions

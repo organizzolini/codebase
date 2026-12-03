@@ -28,7 +28,7 @@ import type {
   EventQueryValue,
 } from "../../../../event-query-menu.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The Filter by choices of an event: its tags and timings, each adding, merging or removing a rule.
@@ -75,8 +75,6 @@ export function buildFilterSections(
   return sections;
 }
 
-// 🌎 Public Functions
-
 /**
  * Whether a filter takes the tag: one the event carries, the menu offers, and is no number.
  */
@@ -89,6 +87,8 @@ export function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
     )
   );
 }
+
+// 🔏 Private Functions
 
 /**
  * The timing rules an event can be filtered to: days, start weekday and hour, duration.

@@ -1,5 +1,3 @@
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -36,3 +34,5 @@ export function getPageRange(
 export function toLoadedPages(page: number, checked: boolean): number {
   return checked ? page : Math.max(1, page - 1);
 }
+
+// 🔏 Private Functions

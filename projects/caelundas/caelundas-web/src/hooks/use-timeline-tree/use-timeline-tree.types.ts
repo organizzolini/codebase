@@ -1,7 +1,7 @@
-// 🏷️ Types
-
 import type { TreePanelBase } from "../../components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.types";
 import type { CSSProperties } from "react";
+
+// 🏷️ Types
 
 /**
  * The tree panel fitted to the rows, and its pane's style.

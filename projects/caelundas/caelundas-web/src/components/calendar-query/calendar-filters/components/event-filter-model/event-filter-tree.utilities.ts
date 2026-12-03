@@ -3,6 +3,8 @@ import { toEventFilterInput } from "./event-filter-input.utilities";
 import type { LooseEventFilterGroup } from "./event-filter-tree.types";
 import type { EventFilterNode, EventFilterQuery } from "./event-filters.types";
 
+// 🌎 Public Functions
+
 /**
  * Counts the rules in a tree that are finished, which are the ones the
  * query applies, however deeply they are nested.
@@ -69,3 +71,5 @@ export function normalizeEventFilter(
 export function toLinkedEventFilter(query: EventFilterQuery): EventFilterQuery {
   return query;
 }
+
+// 🔏 Private Functions

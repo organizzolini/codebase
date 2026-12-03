@@ -167,6 +167,8 @@ export function toTagTreeRows(
   return rows;
 }
 
+// 🔏 Private Functions
+
 /**
  * Counts the picked tags beneath the tag at an index.
  */

@@ -4,6 +4,8 @@ import { toMetricSlug } from "../../components/calendar-display/calendar-metrics
 import { MAXIMUM_AGENDA_DAYS } from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
 import { MAXIMUM_GROUP_DEPTH } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
 
+// ♟️ Constants
+
 export const calendarDateSchema = z.iso.date();
 
 // The table lists up to a year at a time, so a link can never ask for the

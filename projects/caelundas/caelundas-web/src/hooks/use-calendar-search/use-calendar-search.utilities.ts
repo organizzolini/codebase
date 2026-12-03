@@ -19,7 +19,7 @@ import type {
 } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { CalendarSearch } from "./calendar-search.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The filter with a rule per Group-picked tag root: updated, dropped or added; unchanged when nothing changes.
@@ -122,6 +122,8 @@ export function toGroupSearch(
   };
 }
 
+// 🔏 Private Functions
+
 /**
  * A rule id no top-level node holds yet.
  */
@@ -215,8 +217,6 @@ function listOwnedValues(
 
   return owned;
 }
-
-// 🌎 Public Functions
 
 /**
  * The tag root a rule mirrors when the Group facet owns it: a `group:` id, plain "is any of".

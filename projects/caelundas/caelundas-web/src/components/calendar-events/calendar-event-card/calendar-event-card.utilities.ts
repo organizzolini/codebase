@@ -1,7 +1,5 @@
 import type { EventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -15,3 +13,5 @@ export function getCardGlyphs(
     ? eventLabel.glyphs
     : undefined;
 }
+
+// 🔏 Private Functions

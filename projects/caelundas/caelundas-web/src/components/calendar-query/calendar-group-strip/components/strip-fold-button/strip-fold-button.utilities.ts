@@ -2,8 +2,6 @@ import { FOLDABLE_STRIPS } from "./strip-fold-button.constants";
 
 import type { FoldableStrip, StripFold } from "./strip-fold-button.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -88,3 +86,5 @@ export function toFoldSearch(
 ): string | undefined {
   return strips.length === 0 ? undefined : strips.join(",");
 }
+
+// 🔏 Private Functions

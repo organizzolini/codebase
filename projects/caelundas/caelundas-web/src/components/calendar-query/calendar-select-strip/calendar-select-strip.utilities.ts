@@ -10,8 +10,6 @@ import { COLUMN_OPTIONS, SELECT_MENU } from "./calendar-select-strip.constants";
 import type { EventGroupField } from "../calendar-group-strip/components/event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -57,3 +55,5 @@ export function toColumnIds(
 
   return ids.length === 0 ? undefined : ids;
 }
+
+// 🔏 Private Functions

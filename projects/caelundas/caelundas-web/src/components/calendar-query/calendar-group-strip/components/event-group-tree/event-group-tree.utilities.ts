@@ -33,6 +33,8 @@ import type {
   TagRanks,
 } from "./event-group-tree.types";
 
+// 🌎 Public Functions
+
 /**
  * Groups events into a tree, a level each; an event falls in every group it has a key for.
  */
@@ -107,6 +109,8 @@ export function sortEventGroups(
 
   return sorted;
 }
+
+// 🔏 Private Functions
 
 /**
  * Gathers the events of one level into a bucket per key, each event once.

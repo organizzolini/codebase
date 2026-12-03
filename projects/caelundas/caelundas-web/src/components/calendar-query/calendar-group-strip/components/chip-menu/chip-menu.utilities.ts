@@ -5,8 +5,6 @@ import { REVERSE_LABELS } from "./chip-menu.constants";
 
 import type { ReactNode } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /** The list with the item at an index moved one place left or right; unchanged when the move would leave it. */
@@ -39,3 +37,5 @@ export function toReverseItem(key: "asc" | "desc" | "none" = "none"): {
     label: REVERSE_LABELS[key],
   };
 }
+
+// 🔏 Private Functions

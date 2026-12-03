@@ -13,6 +13,8 @@ import type {
   TagRanks,
 } from "./event-group-tree.types";
 
+// 🌎 Public Functions
+
 /**
  * How tags rank when sorting by a tag: each tag's tree-order place, and the path prefix beneath each field or tag.
  */
@@ -121,6 +123,8 @@ export function sortListedEvents(
     ranks,
   );
 }
+
+// 🔏 Private Functions
 
 /**
  * How two events order under a sort: by name, start, end, duration, or the tag they carry beneath a tag.

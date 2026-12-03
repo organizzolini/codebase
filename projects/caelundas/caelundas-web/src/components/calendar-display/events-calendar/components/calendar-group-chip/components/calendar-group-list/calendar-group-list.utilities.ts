@@ -11,3 +11,5 @@ export function getEventOutline(): CSSProperties {
     borderColor: "color-mix(in oklab, hsl(var(--foreground)) 22%, transparent)",
   };
 }
+
+// 🔏 Private Functions

@@ -3,8 +3,6 @@ import { readAlsoUnder } from "./event-filter-tag-tree.utilities";
 import type { TagTreeRow } from "./event-filter-tag-tree.types";
 import type { FilterOption } from "@codebase/presentation";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -38,3 +36,5 @@ export function describeHandle(row: TagTreeRow): string {
 export function showsPickCount(row: TagTreeRow): boolean {
   return row.hasChildren && !row.isExpanded && row.selectedBelow > 0;
 }
+
+// 🔏 Private Functions

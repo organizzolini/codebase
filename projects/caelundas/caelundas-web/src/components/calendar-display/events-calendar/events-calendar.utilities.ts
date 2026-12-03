@@ -13,8 +13,6 @@ import type {
   TimelineScale,
 } from "./components/calendar-views/calendar-views.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -73,3 +71,5 @@ export function getViewLayout(
 export function readTimeZone(dataset: EventsDataset | null): string {
   return dataset?.timezone ?? Intl.DateTimeFormat().resolvedOptions().timeZone;
 }
+
+// 🔏 Private Functions

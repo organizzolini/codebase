@@ -1,6 +1,6 @@
 import type { ConstellationListing } from "./night-sky.types";
 
-// 🔭 Defaults
+// ♟️ Constants
 
 /** The backdrop's defaults: a faint sky. */
 export const DEFAULT_OPTIONS = {
@@ -31,16 +31,12 @@ export const DEFAULT_OBSERVER = {
   longitudeDegrees: -74,
 } as const;
 
-// ⏱ Page
-
 /**
  * Quiet time before the sky refits to a resized window.
  */
 export const RESIZE_DEBOUNCE_MILLISECONDS = 250;
 
 export const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
-
-// 📐 Geometry
 
 /**
  * The pole stays at least this many degrees beyond the top edge.
@@ -52,13 +48,9 @@ export const POLE_MARGIN_DEGREES = 1;
  */
 export const MINIMUM_BOTTOM_ALTITUDE_DEGREES = -45;
 
-// 🎨 Color
-
 // Three or six hexadecimal digits, with or without the leading `#`, which a
 // link can only carry as `%23`.
 export const COLOR_DIGITS_PATTERN = /^#?(?:[\da-f]{3}|[\da-f]{6})$/iu;
-
-// ✳️ Constellations
 
 /**
  * Words `skyfield.constellations` takes besides names: all, none, zodiac.

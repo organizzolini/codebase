@@ -6,7 +6,7 @@ import type { EventFilterField } from "../calendar-filters/components/event-filt
 import type { EventGroupField } from "../calendar-group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../calendar-group-strip/components/event-group-tree/event-group-tree.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The sorts left once columns are unselected: Tags, Event count and metrics stay, the rest only with their column; none for the default.
@@ -37,8 +37,6 @@ export function dropHiddenSorts(
 
   return kept.length === 0 ? undefined : kept;
 }
-
-// 🌎 Public Functions
 
 /**
  * The ids of the columns the table shows: the link's, else the defaults.
@@ -144,6 +142,8 @@ export function restrictSortKeys(
 
   return keys;
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether a derived filter field fits a selected column: Name for text, Start and End for duration.

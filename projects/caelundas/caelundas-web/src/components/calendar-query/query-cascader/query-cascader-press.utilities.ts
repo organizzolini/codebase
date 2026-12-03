@@ -222,3 +222,5 @@ export function toSharedProperties(
     searchScope: "deep",
   };
 }
+
+// 🔏 Private Functions

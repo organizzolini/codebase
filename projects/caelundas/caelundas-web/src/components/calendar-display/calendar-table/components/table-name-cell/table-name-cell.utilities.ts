@@ -2,8 +2,6 @@ import { NAME_TINT_PERCENT } from "./table-name-cell.constants";
 
 import type { CSSProperties } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -21,3 +19,5 @@ export function getNameTint(
     background: `color-mix(in oklab, ${color} ${String(percent)}%, hsl(var(--background)))`,
   };
 }
+
+// 🔏 Private Functions

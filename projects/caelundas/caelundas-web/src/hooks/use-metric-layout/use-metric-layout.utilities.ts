@@ -3,8 +3,6 @@ import { getSortMetric } from "../../components/calendar-display/calendar-metric
 import type { EventMetricsData } from "../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -41,3 +39,5 @@ export function keepShownTotals(
         total: data.total.filter((value) => metrics.includes(value.metric)),
       };
 }
+
+// 🔏 Private Functions

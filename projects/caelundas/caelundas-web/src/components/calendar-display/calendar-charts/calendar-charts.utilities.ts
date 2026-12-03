@@ -33,7 +33,7 @@ import type {
   PendingGroup,
 } from "./calendar-charts.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The bars of one metric's chart, a bar for each group shown, stacked by subgroups where the metric adds up.
@@ -264,6 +264,8 @@ export function truncateChartLabel(label = ""): string {
     : label;
 }
 
+// 🔏 Private Functions
+
 /**
  * The whole the shares are taken of: the sum of the groups' values where the metric adds up, else none.
  */
@@ -279,8 +281,6 @@ function findWhole(
 
   return metric.additive ? sum : 0;
 }
-
-// 🌎 Public Functions
 
 /**
  * A ratio as a whole percent, such as `40%`.

@@ -14,7 +14,7 @@ import type {
 } from "../../calendar-metrics.types";
 import type { SettledCatalog } from "./metric-catalog-provider.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Asks the API for the catalog once and keeps the answer; a failed read is forgotten, so the next asks again.
@@ -68,8 +68,6 @@ export function forgetMetricCatalog(): void {
   CATALOG_CACHE.delete(CATALOG_KEY);
 }
 
-// 🌎 Public Functions
-
 /**
  * Reads the catalog, asking the API only the first time.
  */
@@ -89,3 +87,5 @@ export function toCatalogStatus(
 
   return settled.error === undefined ? "loading" : "error";
 }
+
+// 🔏 Private Functions

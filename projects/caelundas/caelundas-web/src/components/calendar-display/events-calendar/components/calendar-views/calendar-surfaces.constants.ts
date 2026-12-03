@@ -1,4 +1,4 @@
-// 🔖 Constants
+// ♟️ Constants
 
 /**
  * Whole Tailwind class names for surfaces over the sky.

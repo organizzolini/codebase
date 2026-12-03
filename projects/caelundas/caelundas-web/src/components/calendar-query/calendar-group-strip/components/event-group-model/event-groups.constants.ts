@@ -4,6 +4,8 @@ import type {
   DerivedPeriodId,
 } from "./event-groups.types";
 
+// ♟️ Constants
+
 /**
  * The most levels a grouping nests.
  */

@@ -62,6 +62,8 @@ export function packTimelineLanes(
   return { bars: packed, resources: addLaneRows(resources, laneCounts) };
 }
 
+// 🔏 Private Functions
+
 /**
  * Copies the rows with a row for each lane a row needs beyond its first, placed straight after it.
  */

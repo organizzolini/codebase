@@ -23,7 +23,7 @@ import type {
 import type { CascaderNode } from "@codebase/presentation";
 import type { LucideIcon } from "lucide-react";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Writes a layout choice to the link: a view sets the view, and a scale sets the timeline's, showing the timeline first.
@@ -66,8 +66,6 @@ export function createLayoutItems(): CascaderNode[] {
   return CALENDAR_VIEWS.map((value) => toViewItem(value));
 }
 
-// 🌎 Public Functions
-
 /**
  * Whether a row can be picked: every layout, the timeline among them, though it holds its scales.
  */
@@ -104,6 +102,8 @@ export function toOpenBranches(
 ): string[] {
   return [...new Set([...opened, ...toForcedBranches(view)])];
 }
+
+// 🔏 Private Functions
 
 /**
  * An icon as the element a node draws.

@@ -3,6 +3,8 @@ import type {
   VirtualWindowInput,
 } from "./calendar-virtual-window.types";
 
+// 🌎 Public Functions
+
 /**
  * Lays rows of the given heights end to end, returning each row's top and,
  * last, the height of them all.
@@ -46,6 +48,8 @@ export function getVirtualWindow(input: VirtualWindowInput): VirtualWindow {
     start: Math.max(0, first - overscan),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * The first row whose bottom edge lies below a pixel, or the row count when

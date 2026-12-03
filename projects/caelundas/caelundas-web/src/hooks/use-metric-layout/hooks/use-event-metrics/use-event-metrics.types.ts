@@ -1,8 +1,8 @@
-// 🏷️ Types
-
 import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 import type { EventFilterQuery } from "../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+
+// 🏷️ Types
 
 /**
  * How the last settled read ended, and the read it was for.

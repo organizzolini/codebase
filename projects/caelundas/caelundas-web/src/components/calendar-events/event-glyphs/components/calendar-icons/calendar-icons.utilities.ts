@@ -33,6 +33,8 @@ export function toGlyphParts(glyphs: string, name = ""): GlyphPart[] {
   return parts;
 }
 
+// 🔏 Private Functions
+
 /**
  * Adds the symbol at an index to the parts, as its icons or as text, and
  * answers how many characters it took.

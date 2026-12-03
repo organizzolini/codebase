@@ -10,7 +10,7 @@ import type {
 } from "../event-filter-model/event-filters.types";
 import type { CascaderNode, FilterOperator } from "@codebase/presentation";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The fields a chip can switch to, tag roots under a Tag row that only opens, the others beside it.
@@ -53,8 +53,6 @@ export function findRuleOperator(
     : resolve(field).find((candidate) => candidate.value === rule.operator);
 }
 
-// 🌎 Public Functions
-
 /**
  * Moves a rule to another field with that field's operator and no values; no field is filtered twice.
  */
@@ -94,6 +92,8 @@ export function moveRuleField(
     }),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Every rule of a tree, nested ones included.

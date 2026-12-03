@@ -92,3 +92,5 @@ export function toggleOpen(open: ReadonlySet<string>, id: string): Set<string> {
 
   return next;
 }
+
+// 🔏 Private Functions

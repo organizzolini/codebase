@@ -39,7 +39,7 @@ import type {
 } from "./components/event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The Tag row, with Start and End rows of derived periods beneath Temporality's tags, or beside it without one.
@@ -170,8 +170,6 @@ export function getGroupHint(view: CalendarViewName): string | undefined {
   return hasGroupRows(view) ? undefined : COLOR_HINT;
 }
 
-// 🌎 Public Functions
-
 /**
  * Whether a view has groups of rows to open and close: the table, the timeline and the metric layouts.
  */
@@ -284,6 +282,8 @@ export function wantLevels(
 
   return wanted;
 }
+
+// 🔏 Private Functions
 
 /**
  * The index of the last level of a field, or -1 when it has none.

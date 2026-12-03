@@ -22,3 +22,5 @@ export function listDayLevelItems(current: DayLevel): DayLevelItem[] {
 
   return items;
 }
+
+// 🔏 Private Functions

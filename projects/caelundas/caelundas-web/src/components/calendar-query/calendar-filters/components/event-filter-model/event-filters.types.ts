@@ -5,6 +5,8 @@ import type {
   FilterRule,
 } from "@codebase/presentation";
 
+// 🏷️ Types
+
 /**
  * A field the filter builder offers, holding the calendar's rule values.
  */

@@ -1,5 +1,7 @@
 import { WIDE_QUERY } from "./calendar-viewport.constants";
 
+// 🌎 Public Functions
+
 /**
  * Whether the page is at least as wide as a tablet, read synchronously so the
  * first render already knows, rather than a frame later.
@@ -15,6 +17,8 @@ export function isWideViewport(): boolean {
 export function subscribeToViewport(onChange: () => void): () => void {
   return subscribeToQuery(WIDE_QUERY, onChange);
 }
+
+// 🔏 Private Functions
 
 /**
  * Watches a media query, returning how to stop.

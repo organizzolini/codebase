@@ -12,6 +12,8 @@ import type {
 } from "./calendar-timeline-window.types";
 import type { GanttEvent } from "@codebase/presentation";
 
+// 🌎 Public Functions
+
 /**
  * Ids of rows on screen plus a few beyond each edge; `null` until laid out, when every row counts as visible.
  */
@@ -61,3 +63,5 @@ export function windowTimelineBars(
 
   return bars.filter((bar) => visible.has(bar.resourceId ?? ""));
 }
+
+// 🔏 Private Functions

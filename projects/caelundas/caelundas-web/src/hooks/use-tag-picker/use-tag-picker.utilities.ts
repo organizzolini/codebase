@@ -2,8 +2,6 @@ import { readFolder } from "../../components/calendar-query/filter-tag-editor/ev
 
 import type { FilterOption } from "@codebase/presentation";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -36,3 +34,5 @@ export function withoutFolders(items: readonly FilterOption[]): FilterOption[] {
 
   return tags;
 }
+
+// 🔏 Private Functions

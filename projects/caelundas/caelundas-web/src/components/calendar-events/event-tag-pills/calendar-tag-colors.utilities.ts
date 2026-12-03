@@ -23,3 +23,5 @@ export function getTagColor(tag: CalendarEventTag): string {
     ],
   );
 }
+
+// 🔏 Private Functions

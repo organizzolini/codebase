@@ -41,8 +41,6 @@ import type {
 } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -213,6 +211,8 @@ export function watchVisibleRows(
     viewport?.removeEventListener("scroll", schedule);
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Adds the row a leaf group's events are drawn on, beneath the group's own, with no name or count.

@@ -14,6 +14,8 @@ import {
 import type { EventFilterField } from "./event-filters.types";
 import type { FilterOperator } from "@codebase/presentation";
 
+// ♟️ Constants
+
 export const NUMERIC_TAG_NAME = /\d$/u;
 
 export const EVENT_COUNT_FORMAT = new Intl.PluralRules("en-US");

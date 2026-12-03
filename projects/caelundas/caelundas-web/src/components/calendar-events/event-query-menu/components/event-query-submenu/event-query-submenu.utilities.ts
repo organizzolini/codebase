@@ -1,7 +1,5 @@
 import type { MouseEvent } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -10,3 +8,5 @@ import type { MouseEvent } from "react";
 export function stopMenuClick(event: MouseEvent): void {
   event.stopPropagation();
 }
+
+// 🔏 Private Functions

@@ -34,3 +34,5 @@ export function toCalendarEvents(
 
   return calendarEvents;
 }
+
+// 🔏 Private Functions

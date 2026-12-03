@@ -1,3 +1,5 @@
+// ♟️ Constants
+
 /**
  * Two-or-more-letter words, skipping one-letter aspect symbols.
  */

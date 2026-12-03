@@ -21,3 +21,5 @@ export function normalizeHexadecimalColor(
 
   return `#${full}`;
 }
+
+// 🔏 Private Functions

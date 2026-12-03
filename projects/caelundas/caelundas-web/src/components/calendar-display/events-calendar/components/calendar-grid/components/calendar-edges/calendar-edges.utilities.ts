@@ -12,7 +12,7 @@ import {
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 import type { EdgeBlocks, EdgeOptions } from "./calendar-edges.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Adds a block for each long event's start day, from its start to midnight, and its end day, from midnight to its end.
@@ -42,6 +42,8 @@ export function addEdgeBlocks(
 export function isEdgeId(id: string): boolean {
   return id.startsWith(EDGE_ID_PREFIX);
 }
+
+// 🔏 Private Functions
 
 /**
  * A block standing for a long event over a stretch inside one of its days.
@@ -105,8 +107,6 @@ function getEventBlocks(
 
   return blocks;
 }
-
-// 🌎 Public Functions
 
 /**
  * The milliseconds from the zone's midnight to an instant.

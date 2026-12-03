@@ -21,6 +21,8 @@ import type {
   CalendarGroupSort,
 } from "./calendar-groups.types";
 
+// 🌎 Public Functions
+
 /**
  * Names the group an event falls under; each falls under one, so a cell's counts add up.
  */
@@ -105,6 +107,8 @@ export function isDefaultGrouping(grouping: EventGrouping): boolean {
 
   return first?.field === ALL_TAGS_FIELD && first.depth === undefined;
 }
+
+// 🔏 Private Functions
 
 /**
  * Gathers the events of each group, the groups in the order of their tags and the group of events with none last.

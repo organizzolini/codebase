@@ -14,6 +14,8 @@ import type {
   MeasuredGroup,
 } from "./calendar-groups.types";
 
+// 🌎 Public Functions
+
 /**
  * Orders groups and their events by the sorts as the table does; as they came when none applies.
  */
@@ -53,6 +55,8 @@ export function sortCalendarGroups(
 
   return result;
 }
+
+// 🔏 Private Functions
 
 /**
  * Orders two groups by their numbers under each sort, later sorts breaking ties.

@@ -6,8 +6,6 @@ import {
 
 import type { KeyboardEvent } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -53,3 +51,5 @@ export function toBoxDisabled(disabled: boolean): {
 export function toBoxLabel(name: string): string {
   return `Pick ${name}`;
 }
+
+// 🔏 Private Functions

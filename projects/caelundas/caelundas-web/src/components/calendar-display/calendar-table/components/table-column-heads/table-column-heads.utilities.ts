@@ -8,7 +8,7 @@ import type {
   SortTarget,
 } from "./table-column-heads.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The sorts without the column's, or nothing when none are left.
@@ -58,8 +58,6 @@ export function getColumnSort(column: TableColumn): SortTarget | undefined {
   return column.kind === "tag" ? { key: "tag", tag: column.id } : undefined;
 }
 
-// 🌎 Public Functions
-
 /**
  * The direction the column is the primary sort in, or nothing when another sort leads.
  */
@@ -96,6 +94,8 @@ export function setColumnSort(
     ...sort.filter((entry) => !isSameTarget(entry, target)),
   ];
 }
+
+// 🔏 Private Functions
 
 /**
  * The column's move and remove actions, each left out when it cannot apply.

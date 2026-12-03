@@ -18,8 +18,6 @@ import type { StripFold } from "../calendar-group-strip/components/strip-fold-bu
 import type { FilterRule } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -158,3 +156,5 @@ export function renderFoldButton(
         title: TITLE,
       });
 }
+
+// 🔏 Private Functions

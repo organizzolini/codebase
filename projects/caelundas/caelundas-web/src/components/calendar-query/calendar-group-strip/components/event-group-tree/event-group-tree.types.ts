@@ -4,6 +4,8 @@ import type {
 } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../event-group-model/event-groups.types";
 
+// 🏷️ Types
+
 /**
  * Events of one group, under the first key that named it.
  */

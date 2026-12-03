@@ -10,8 +10,6 @@ import type {
 } from "../calendar-metrics/calendar-metrics.types";
 import type { TotalsCardEntry } from "./calendar-totals.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -81,3 +79,5 @@ export function toTotalsCards(
 
   return cards;
 }
+
+// 🔏 Private Functions

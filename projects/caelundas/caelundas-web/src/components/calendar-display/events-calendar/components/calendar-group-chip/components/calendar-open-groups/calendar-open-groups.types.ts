@@ -1,6 +1,6 @@
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
 
-// 🔖 Type
+// 🏷️ Types
 
 /**
  * The groups nested in a group, and their level.

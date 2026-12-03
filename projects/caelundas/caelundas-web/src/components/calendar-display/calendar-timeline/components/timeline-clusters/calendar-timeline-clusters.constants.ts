@@ -1,5 +1,7 @@
 import type { GanttScale } from "@codebase/presentation";
 
+// ♟️ Constants
+
 export const MINUTE_MILLISECONDS = 60_000;
 
 const DAY_MINUTES = 1440;

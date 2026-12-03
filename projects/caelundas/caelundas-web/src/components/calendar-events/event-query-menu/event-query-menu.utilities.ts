@@ -20,7 +20,7 @@ import type {
 } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { EventQueryTag } from "./event-query-menu.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Writes a moment's period in a zone as the menu shows it, such as "December 2026" or "3 PM".
@@ -89,8 +89,6 @@ export function listEventTags(
   return tags;
 }
 
-// 🌎 Public Functions
-
 /**
  * Nests Element, Modality, Polarity and their tags one step inside Zodiac after its signs; without Zodiac, unchanged.
  */
@@ -141,6 +139,8 @@ export function readLocalWeekday(date: Date, timeZone: string): number {
     `${formatCalendarDate(date, timeZone)}T12:00:00.000Z`,
   ).getUTCDay();
 }
+
+// 🔏 Private Functions
 
 /**
  * Adds the tags above the one at an index, those whose depth steps down toward the root.

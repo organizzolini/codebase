@@ -6,6 +6,8 @@ import type { EventFilterQuery } from "../../components/calendar-query/calendar-
 import type { EventGrouping } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
 
+// 🏷️ Types
+
 /**
  * The calendar's URL search parameters.
  */

@@ -1,8 +1,6 @@
 import type { CalendarSymbols } from "../event-glyphs/calendar-symbols.types";
 import type { TagLead } from "../tag-pill-label/tag-pill-label.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -18,3 +16,5 @@ export function getLeadMode(
 
   return symbols === "glyphs" ? "glyphs" : "emoji";
 }
+
+// 🔏 Private Functions

@@ -35,3 +35,5 @@ export function getEventLabel(event: CalendarEventRecord): EventLabel {
     name,
   };
 }
+
+// 🔏 Private Functions

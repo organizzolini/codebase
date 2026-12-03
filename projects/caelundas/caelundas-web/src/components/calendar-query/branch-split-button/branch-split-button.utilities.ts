@@ -1,8 +1,6 @@
 import type { SplitLevel } from "./branch-split-button.types";
 import type { MouseEvent, PointerEvent } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -55,3 +53,5 @@ export function toSplitLevel(picked: number, total: number): SplitLevel {
 export function toSplitPressed(level: SplitLevel): "mixed" | boolean {
   return level === "some" ? "mixed" : level === "all";
 }
+
+// 🔏 Private Functions

@@ -1,3 +1,5 @@
+// ♟️ Constants
+
 /**
  * Rows beyond each viewport edge that keep their bars.
  */

@@ -8,7 +8,7 @@ import type {
   SkySearchChange,
 } from "./night-sky-controls.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The names of the constellations a choice of figures draws.
@@ -58,8 +58,6 @@ export function toConstellationsChange(
     "skyfield.constellations": words.length === 0 ? "none" : words.join(","),
   };
 }
-
-// 🌎 Public Functions
 
 /**
  * The change that hides the ecliptic, with `skyfield.ecliptic=false`, or removes
@@ -118,6 +116,8 @@ export function toSkyParameterChange(
 export function toVisibilityChange(visible: boolean): SkySearchChange {
   return { skyfield: visible ? undefined : "off" };
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether a value is its key's default, a color in any case.

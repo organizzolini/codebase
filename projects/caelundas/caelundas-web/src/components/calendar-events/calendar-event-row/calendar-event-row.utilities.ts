@@ -10,8 +10,6 @@ import {
 
 import type { CalendarEventTag } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -49,3 +47,5 @@ export function getEventRowHeight(
     EVENT_ROW_BASE_HEIGHT + lines * PILL_LINE_HEIGHT,
   );
 }
+
+// 🔏 Private Functions

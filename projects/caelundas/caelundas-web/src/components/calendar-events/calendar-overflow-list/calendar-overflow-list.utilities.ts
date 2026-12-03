@@ -7,8 +7,6 @@ import { getEventRowHeight } from "../calendar-event-row/calendar-event-row.util
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -49,6 +47,8 @@ export function listDayEvents(
 
   return rows;
 }
+
+// 🔏 Private Functions
 
 /**
  * Orders events by when they begin, then by name.

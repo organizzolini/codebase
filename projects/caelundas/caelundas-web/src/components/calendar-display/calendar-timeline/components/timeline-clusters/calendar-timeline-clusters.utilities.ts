@@ -10,6 +10,8 @@ import type { CalendarEventRecord } from "../../../events-calendar/components/ca
 import type { TimelineBar } from "../../calendar-timeline.types";
 import type { GanttEvent, GanttScale } from "@codebase/presentation";
 
+// 🌎 Public Functions
+
 /**
  * Gathers markers that would overlap into bars counting them; a run starting within one marker's width of the first becomes a cluster.
  */
@@ -48,6 +50,8 @@ export function getClusterSpan(scale: GanttScale, zoom: number): number {
     MINUTE_MILLISECONDS
   );
 }
+
+// 🔏 Private Functions
 
 /**
  * Gathers one row's markers into runs, each starting within one marker's

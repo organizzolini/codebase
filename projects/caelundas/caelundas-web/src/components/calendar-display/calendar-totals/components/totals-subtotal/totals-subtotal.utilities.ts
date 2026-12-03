@@ -7,8 +7,6 @@ import type {
 } from "../../../calendar-metrics/calendar-metrics.types";
 import type { RowFigures } from "./totals-subtotal.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -28,3 +26,5 @@ export function readRowFigures(
     value,
   };
 }
+
+// 🔏 Private Functions

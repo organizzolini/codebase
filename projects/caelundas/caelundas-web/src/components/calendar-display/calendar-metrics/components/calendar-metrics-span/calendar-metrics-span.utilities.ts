@@ -41,3 +41,5 @@ export function formatDurationSpan(
     parts.slice(0, limit).join(SPAN_SEPARATORS[`${abbreviated}`]) || ZERO_SPAN
   );
 }
+
+// 🔏 Private Functions

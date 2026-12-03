@@ -13,7 +13,7 @@ import type { CatalogMetric } from "../catalog/event-metrics-catalog.types";
 import type { EventMetricGroupEntity } from "../results/event-metric-group.entities";
 import type { EventMetricValueEntity } from "../results/event-metric-value.entities";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Builds the tree of groups from each level's rows, each group in the order
@@ -71,6 +71,8 @@ export function toMetricValues(
 
   return values;
 }
+
+// 🔏 Private Functions
 
 /**
  * Hangs each child group beneath its host as a preview; one with no host is left out.
@@ -196,8 +198,6 @@ function nameLevel(source: EventMetricsTreeSource, level: number): string {
 
   return source.names.get(id) ?? "tag";
 }
-
-// 🌎 Public Functions
 
 /**
  * A group's rank: a tag's own, or a derived value's.

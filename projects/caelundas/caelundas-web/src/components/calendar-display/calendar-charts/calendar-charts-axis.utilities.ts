@@ -13,7 +13,7 @@ import type {
   DurationUnit,
 } from "./calendar-charts.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * A value axis: a share's whole; for a duration, whole ticks in the unit its biggest value calls for; else to the biggest value.
@@ -79,7 +79,7 @@ export function formatChartTick(
     : TICK_FORMAT.format(value);
 }
 
-// 🌎 Public Functions
+// 🔏 Private Functions
 
 /**
  * The largest unit the value holds at least twice over, else the smallest.

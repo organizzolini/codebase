@@ -1,7 +1,5 @@
 import type { OklchColor } from "./calendar-color-schemes.types";
 
-// 🔒 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -72,3 +70,5 @@ export function readOklch(color: string): OklchColor {
       0.210_454_255_3 * long + 0.793_617_785 * medium - 0.004_072_046_8 * short,
   };
 }
+
+// 🔏 Private Functions

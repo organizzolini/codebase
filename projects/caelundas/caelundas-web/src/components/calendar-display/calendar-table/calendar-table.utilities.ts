@@ -31,7 +31,7 @@ import type {
   TagCellEntry,
 } from "./calendar-table.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * What the toolbar calls on the table: the days it lists a period at a time, stepped forward or back, and today.
@@ -151,8 +151,6 @@ export function getDayListing(
 
   return day >= from && day < through ? { day, ongoing } : null;
 }
-
-// 🌎 Public Functions
 
 /**
  * The range of days from the day it opens on.
@@ -339,6 +337,8 @@ export function toTableRows(
 
   return rows;
 }
+
+// 🔏 Private Functions
 
 /**
  * Adds a list's first events as rows up to its limit, then a row to show more.

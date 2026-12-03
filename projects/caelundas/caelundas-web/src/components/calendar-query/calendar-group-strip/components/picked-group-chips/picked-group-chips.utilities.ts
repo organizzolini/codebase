@@ -13,3 +13,5 @@ export function listPickedGroups(
 ): PickedGroup[] {
   return state.picked.filter((group) => state.groupIds.includes(group.id));
 }
+
+// 🔏 Private Functions

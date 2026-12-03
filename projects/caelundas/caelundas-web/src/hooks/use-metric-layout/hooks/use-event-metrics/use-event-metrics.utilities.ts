@@ -9,7 +9,7 @@ import {
 import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 import type { EventMetricsInput } from "../../../../graphql/generated/operations";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Forgets the answer kept for an input, so the next read asks the API again.
@@ -17,8 +17,6 @@ import type { EventMetricsInput } from "../../../../graphql/generated/operations
 export function forgetEventMetrics(key: string): void {
   METRICS_CACHE.delete(key);
 }
-
-// 🌎 Public Functions
 
 /**
  * The API's input a cache key was written from.
@@ -68,6 +66,8 @@ export function toZonedMidnight(day: string, timeZone: string): Date {
 
   return new Date(midnight - readZoneOffset(guess, timeZone));
 }
+
+// 🔏 Private Functions
 
 /**
  * How far a zone's clock is ahead of UTC at an instant, in milliseconds.

@@ -2,8 +2,6 @@ import { INDENT_REM } from "../../calendar-table.constants";
 
 import type { EventRowComparison } from "./table-event-row.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -28,3 +26,5 @@ export function areEventRowsEqual(
 export function getEventIndent(depth: number): string {
   return `${String(depth * INDENT_REM + 0.5)}rem`;
 }
+
+// 🔏 Private Functions

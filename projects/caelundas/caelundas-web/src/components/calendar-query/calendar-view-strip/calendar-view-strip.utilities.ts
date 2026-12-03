@@ -20,9 +20,9 @@ import type {
   ViewTagsReference,
 } from "./calendar-view-strip.types";
 
-// 🔏 Private Functions
-
 // Loops rather than find or map callbacks keep the call stacks shallow.
+
+// 🌎 Public Functions
 
 /** The id of the view the link's filter, group and sort match, or custom; the API input, not ids, decides whether trees filter alike. */
 export function findActiveViewId(
@@ -95,6 +95,8 @@ export function resolveViews(facets: readonly EventFacet[]): ViewResolved[] {
   return views;
 }
 
+// 🔏 Private Functions
+
 /** The facet of the root with this name, if the data has it. */
 function findRoot(
   facets: readonly EventFacet[],
@@ -139,8 +141,6 @@ function listTagIds(facet: EventFacet, paths: readonly string[]): string[] {
 
   return ids;
 }
-
-// 🌎 Public Functions
 
 /** The group levels a definition resolves to; none for the default grouping. */
 function resolveGroup(

@@ -26,7 +26,7 @@ import type {
   SortChoice,
 } from "../../../../event-query-menu.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The Sort by choices of an event: its ordering tags, start, end and duration.
@@ -83,7 +83,7 @@ export function isTagSortable(tag: Readonly<EventQueryTag>): boolean {
   return tag.value.isSortable !== false && tag.branch;
 }
 
-// 🌎 Public Functions
+// 🔏 Private Functions
 
 /**
  * What a timing sort shows beside its name: the event's own start, end or duration.
