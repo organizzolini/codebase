@@ -25,7 +25,7 @@ import type {
 
 /**
  * Resolves a command's `--type` and `--subject` flags to subjects, so
- * `generate` and `semantics` choose subjects the same way. Types come first, in
+ * `generate-affirmations` and `semantics` choose subjects the same way. Types come first, in
  * the order given, each type's subjects in their `rank`; then the named
  * subjects. A subject chosen twice is chosen once.
  */

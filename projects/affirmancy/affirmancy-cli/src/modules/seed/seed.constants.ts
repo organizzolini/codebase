@@ -7,6 +7,7 @@ import {
   GrammarService,
   HandService,
   KabbalahService,
+  MusicService,
 } from "@codebase/affirmancy-db";
 
 import type { SeedStep } from "./seed.types";
@@ -22,5 +23,6 @@ export const SEED_STEPS: readonly SeedStep[] = [
   { name: "body regions", service: BodyService },
   { name: "hand regions", service: HandService },
   { name: "Christianity", service: ChristianityService },
+  { name: "pitches and the Guidonian hand", service: MusicService },
   { name: "grammar", service: GrammarService },
 ];

@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { statingColumns } from "../../../testing/stating-columns";
 import { SubjectService } from "../subject/subject.service";
 
-import { CHOIR_SPHERE_SEEDS } from "./christianity.constants";
+import { ANGELIC_CHOIR_SPHERE_SEEDS } from "./christianity.constants";
 import { ChristianityService } from "./christianity.service";
 import { ANGELIC_CHOIR_SEEDS } from "./modules/angelic-choir/angelic-choir.constants";
 import { SIN_SEEDS } from "./modules/sin/sin.constants";
@@ -66,7 +66,7 @@ describe(ChristianityService, () => {
   });
 
   it("puts every choir in a seeded sphere, three to a sphere, ordered 9 to 1", () => {
-    const sphereNames = CHOIR_SPHERE_SEEDS.map((seed) => seed.name);
+    const sphereNames = ANGELIC_CHOIR_SPHERE_SEEDS.map((seed) => seed.name);
 
     expect(ANGELIC_CHOIR_SEEDS.map((seed) => seed.rank)).toStrictEqual([
       9, 8, 7, 6, 5, 4, 3, 2, 1,
@@ -74,7 +74,9 @@ describe(ChristianityService, () => {
 
     for (const sphereName of sphereNames) {
       expect(
-        ANGELIC_CHOIR_SEEDS.filter((seed) => seed.sphere === sphereName),
+        ANGELIC_CHOIR_SEEDS.filter(
+          (seed) => seed.angelicChoirSphere === sphereName,
+        ),
       ).toHaveLength(3);
     }
   });

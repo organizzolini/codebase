@@ -141,6 +141,7 @@ describe(SeedCommand, () => {
         "body regions",
         "hand regions",
         "Christianity",
+        "pitches and the Guidonian hand",
         "grammar",
         "commit",
       ]);
@@ -161,10 +162,10 @@ describe(SeedCommand, () => {
     it("logs each module's start and the rows it added, then the total", async () => {
       expect.hasAssertions();
 
-      // One count before the first step, then one after each of the eight.
+      // One count before the first step, then one after each step.
       const { instance, logger } = await build(
         undefined,
-        [0, 0, 15, 15, 30, 30, 30, 45, 50],
+        [0, 0, 15, 15, 30, 30, 30, 45, 45, 50],
       );
 
       await instance.run();
@@ -196,6 +197,12 @@ describe(SeedCommand, () => {
         ["✅ Seeded hand regions", undefined, { count: 0, total: 30 }],
         ["🌱 Seeding Christianity"],
         ["✅ Seeded Christianity", undefined, { count: 15, total: 45 }],
+        ["🌱 Seeding pitches and the Guidonian hand"],
+        [
+          "✅ Seeded pitches and the Guidonian hand",
+          undefined,
+          { count: 0, total: 45 },
+        ],
         ["🌱 Seeding grammar"],
         ["✅ Seeded grammar", undefined, { count: 5, total: 50 }],
         ["🌳 Seeded every module", undefined, { count: 50, total: 50 }],

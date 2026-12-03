@@ -11,12 +11,16 @@ import { ASTROLOGY_ASPECT_SEEDS } from "./modules/astrology-aspect/astrology-asp
 import { AstrologyAspect } from "./modules/astrology-aspect/astrology-aspect.entity";
 import { ASTROLOGY_ASTEROID_SEEDS } from "./modules/astrology-asteroid/astrology-asteroid.constants";
 import { AstrologyAsteroid } from "./modules/astrology-asteroid/astrology-asteroid.entity";
+import { ASTROLOGY_DECAN_SEEDS } from "./modules/astrology-decan/astrology-decan.constants";
+import { AstrologyDecan } from "./modules/astrology-decan/astrology-decan.entity";
 import { ASTROLOGY_HOUSE_SEEDS } from "./modules/astrology-house/astrology-house.constants";
 import { AstrologyHouse } from "./modules/astrology-house/astrology-house.entity";
 import { ASTROLOGY_NODE_SEEDS } from "./modules/astrology-node/astrology-node.constants";
 import { AstrologyNode } from "./modules/astrology-node/astrology-node.entity";
 import { ASTROLOGY_PLANET_SEEDS } from "./modules/astrology-planet/astrology-planet.constants";
 import { AstrologyPlanet } from "./modules/astrology-planet/astrology-planet.entity";
+import { ASTROLOGY_SIGN_DECAN_SEEDS } from "./modules/astrology-sign-decan/astrology-sign-decan.constants";
+import { AstrologySignDecan } from "./modules/astrology-sign-decan/astrology-sign-decan.entity";
 import { ASTROLOGY_SIGN_SEEDS } from "./modules/astrology-sign/astrology-sign.constants";
 import { AstrologySign } from "./modules/astrology-sign/astrology-sign.entity";
 import { MODALITY_SEEDS } from "./modules/modality/modality.constants";
@@ -30,8 +34,8 @@ import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
- * Seeds the astrology subjects, modalities, polarities and weekdays, each its
- * own table. Signs and planets link to elements and metals, so
+ * Seeds the astrology subjects, decans, sign decans, modalities, polarities
+ * and weekdays, each its own table. Signs and planets link to elements and metals, so
  * `ElementService.seed` runs first (see "Seeding order" in AGENTS.md); rows are
  * read by name, never by importing the element module.
  */
@@ -93,6 +97,32 @@ export class AstrologyService implements SeedingService {
     );
   }
 
+  /** Seeds the three decans, then the 36 sign decans with their decan, sign and ruling planet. */
+  private async seedSignDecans(
+    entityManager: EntityManager,
+    planets: ReadonlyMap<string, AstrologyPlanet>,
+    signs: ReadonlyMap<string, AstrologySign>,
+  ): Promise<void> {
+    const decans = await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: AstrologyDecan },
+      ASTROLOGY_DECAN_SEEDS,
+    );
+
+    await this.subjectService.seedSubjects(
+      entityManager,
+      {
+        columnsOf: (seed) => ({
+          astrologyDecan: requireRow(decans, seed.astrologyDecan),
+          planet: requireRow(planets, seed.planet),
+          sign: requireRow(signs, seed.sign),
+        }),
+        entity: AstrologySignDecan,
+      },
+      ASTROLOGY_SIGN_DECAN_SEEDS,
+    );
+  }
+
   /** Seeds the sign subjects with their element, modality, polarity and four dignities. */
   private async seedSigns(
     entityManager: EntityManager,
@@ -102,8 +132,8 @@ export class AstrologyService implements SeedingService {
       readonly planets: ReadonlyMap<string, AstrologyPlanet>;
       readonly polarities: ReadonlyMap<string, Polarity>;
     },
-  ): Promise<void> {
-    await this.subjectService.seedSubjects(
+  ): Promise<ReadonlyMap<string, AstrologySign>> {
+    return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
@@ -161,12 +191,14 @@ export class AstrologyService implements SeedingService {
       POLARITY_SEEDS,
     );
 
-    await this.seedSigns(entityManager, {
+    const signs = await this.seedSigns(entityManager, {
       elements,
       modalities,
       planets,
       polarities,
     });
+
+    await this.seedSignDecans(entityManager, planets, signs);
     await this.subjectService.seedSubjects(
       entityManager,
       { entity: AstrologyNode },

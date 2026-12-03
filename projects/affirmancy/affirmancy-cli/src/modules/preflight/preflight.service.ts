@@ -10,7 +10,7 @@ import {
 } from "./preflight.constants";
 
 /**
- * The checks `generate` and `semantics` make before any subject starts. The
+ * The checks `generate-affirmations` and `semantics` make before any subject starts. The
  * OpenRouter settings are optional in the CLI's environment schema, so that
  * `seed` runs without them; the commands that call a model check them here.
  */

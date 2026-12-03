@@ -255,3 +255,12 @@ Virtutes
 FABD
 Lascivia
 rascettes
+guidonian
+hexachords
+naturale
+molle
+enumlabel
+enumtypid
+enumsortorder
+typname
+typnamespace

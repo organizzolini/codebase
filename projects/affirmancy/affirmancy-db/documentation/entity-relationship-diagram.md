@@ -2,7 +2,7 @@
 
 <!-- postgresql-erd:start -->
 
-[grammars (21 tables)](#grammars-21-tables) · [angelic\_choirs (2 tables)](#angelic_choirs-2-tables) · [astrology\_aspects (2 tables)](#astrology_aspects-2-tables) · [elements (33 tables)](#elements-33-tables) · [runes (2 tables)](#runes-2-tables) · [sins (2 tables)](#sins-2-tables) · [Standalone tables](#standalone-tables)
+[grammars (21 tables)](#grammars-21-tables) · [angelic\_choirs (2 tables)](#angelic_choirs-2-tables) · [astrology\_aspects (2 tables)](#astrology_aspects-2-tables) · [elements (37 tables)](#elements-37-tables) · [runes (2 tables)](#runes-2-tables) · [sins (2 tables)](#sins-2-tables) · [Standalone tables](#standalone-tables)
 
 ## grammars (21 tables)
 
@@ -35,7 +35,7 @@ erDiagram
     string createdBy "nullable"
     int rank "not nullable"
     string subject_id "not nullable"
-    string subject_type "not nullable"
+    enum subject_type "not nullable"
     string text "not nullable"
     string thread_id "not nullable"
     date updatedAt "not nullable"
@@ -239,7 +239,7 @@ erDiagram
 ```mermaid
 erDiagram
   direction LR
-  angelic_choirs }o--|| choir_spheres : sphere
+  angelic_choirs }o--|| angelic_choir_spheres : angelicChoirSphere
   angelic_choirs {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -254,7 +254,7 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  choir_spheres {
+  angelic_choir_spheres {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -304,7 +304,7 @@ erDiagram
   }
 ```
 
-## elements (33 tables)
+## elements (37 tables)
 
 ```mermaid
 erDiagram
@@ -317,6 +317,9 @@ erDiagram
   astrology_signs }o--|| astrology_planets : fallPlanet
   astrology_signs }o--|| modalities : modality
   astrology_signs }o--|| polarities : polarity
+  astrology_sign_decans }o--|| astrology_decans : astrologyDecan
+  astrology_sign_decans }o--|| astrology_planets : planet
+  astrology_sign_decans }o--|| astrology_signs : sign
   body_regions }o--|| astrology_signs : sign
   card_ranks }o--|| sefirahs : sefirah
   card_suits }o--|| elements : element
@@ -333,7 +336,15 @@ erDiagram
   element_compositions }o--|| element_operators : operator
   element_compositions }o--|| elements : secondElement
   gemstones }o--|| colors : color
+  guidonian_hand_positions }o--|| pitches : alternatePitch
+  guidonian_hand_positions }o--|| hand_phalanxes : handPhalanx
+  guidonian_hand_positions }o--|| pitches : pitch
+  guidonian_hand_position_syllables }o--|| guidonian_hand_positions : guidonianHandPosition
+  guidonian_hand_position_syllables }o--|| hexachords : hexachord
+  guidonian_hand_position_syllables }o--|| solfeggios : solfeggio
   hand_phalanxes }o--|| hand_fingers : finger
+  hand_phalanxes }o--|| astrology_planets : planet
+  hand_phalanxes }o--|| astrology_signs : sign
   hand_regions }o--|| hand_fingers : finger
   hand_regions }o--|| astrology_planets : planet
   hebrew_letters }o--|| elements : element
@@ -357,9 +368,7 @@ erDiagram
   sefirahs }o--|| chakras : chakra
   sefirahs }o--|| colors : color
   sefirahs }o--|| kabbalah_worlds : world
-  sign_decans }o--|| decans : decan
-  sign_decans }o--|| astrology_planets : planet
-  sign_decans }o--|| astrology_signs : sign
+  tarot_cards }o--|| astrology_sign_decans : astrologySignDecan
   tarot_cards }o--|| card_ranks : cardRank
   tarot_cards }o--|| chakras : chakra
   tarot_cards }o--|| card_decks : deck
@@ -369,10 +378,22 @@ erDiagram
   tarot_cards }o--|| astrology_planets : planet
   tarot_cards }o--|| polarities : polarity
   tarot_cards }o--|| astrology_signs : sign
-  tarot_cards }o--|| sign_decans : signDecan
   tarot_cards }o--|| card_suits : suit
   weekdays }o--|| astrology_planets : planet
   astrology_asteroids {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "not nullable"
+    string name "not nullable"
+    string note "nullable"
+    int rank "not nullable"
+    string slug "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  astrology_decans {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -399,6 +420,19 @@ erDiagram
     string updatedBy "nullable"
   }
   astrology_signs {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "not nullable"
+    string name "not nullable"
+    string note "nullable"
+    int rank "not nullable"
+    string slug "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  astrology_sign_decans {
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
@@ -492,19 +526,6 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  decans {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string emoji "not nullable"
-    string name "not nullable"
-    string note "nullable"
-    int rank "not nullable"
-    string slug "not nullable"
-    string symbol "nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
   directions {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -560,6 +581,28 @@ erDiagram
     int rank "not nullable"
     string slug "not nullable"
     string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  guidonian_hand_positions {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "not nullable"
+    string name "not nullable"
+    string note "nullable"
+    string note_name "not nullable"
+    int position "not nullable"
+    int rank "not nullable"
+    string slug "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  guidonian_hand_position_syllables {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -630,6 +673,21 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  hexachords {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "not nullable"
+    string name "not nullable"
+    string note "nullable"
+    int rank "not nullable"
+    string slug "not nullable"
+    string starting_letter "not nullable"
+    string symbol "nullable"
+    string traditional_name "not nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   kabbalah_worlds {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -684,6 +742,26 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
+  pitches {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "not nullable"
+    string flat_name "not nullable"
+    float frequency_hertz "not nullable"
+    string letter "not nullable"
+    int midi_note_number "not nullable"
+    string name "not nullable"
+    string note "nullable"
+    int octave "not nullable"
+    int pitch_class "not nullable"
+    int rank "not nullable"
+    string sharp_name "not nullable"
+    string slug "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
   playing_card_suits {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -729,19 +807,6 @@ erDiagram
     string emoji "not nullable"
     string hebrewName "not nullable"
     string latinName "not nullable"
-    string name "not nullable"
-    string note "nullable"
-    int rank "not nullable"
-    string slug "not nullable"
-    string symbol "nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
-  sign_decans {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string emoji "not nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"

@@ -19,14 +19,11 @@ import type { Relation } from "typeorm";
 
 /**
  * An affirmation that passed validation, for one grammar of a subject. The
- * subject is a type and an id with no foreign key, which `GenerationService`
+ * subject is a type (the `affirmation_subject_type` enum, built from
+ * `SUBJECT_TYPES`) and an id with no foreign key, which `GenerationService`
  * checks. `thread_id` names the run's LangGraph checkpoint thread.
  */
 @Check("affirmation_rank_positive", `"rank" >= 1`)
-@Check(
-  "affirmation_subject_type_known",
-  `"subject_type" IN (${SUBJECT_TYPES.map((type) => `'${type}'`).join(", ")})`,
-)
 @Entity({
   comment: "An affirmation that passed validation for a subject and a grammar",
   name: "affirmations",
@@ -53,9 +50,10 @@ export class Affirmation extends PostgresqlUpdatableEntity {
   })
   subjectId!: string;
 
-  @Column("varchar", {
+  @Column("enum", {
     comment: "The type of the subject, which names its table (e.g. 'weekday')",
-    length: 32,
+    enum: SUBJECT_TYPES,
+    enumName: "affirmation_subject_type",
     name: "subject_type",
   })
   subjectType!: SubjectType;

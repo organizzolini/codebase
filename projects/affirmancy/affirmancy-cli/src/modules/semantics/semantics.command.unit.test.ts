@@ -7,7 +7,7 @@ import {
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { GenerationFailedError } from "../generate/generate.constants";
+import { GenerationFailedError } from "../generate-affirmations/generate-affirmations.constants";
 import { PreflightService } from "../preflight/preflight.service";
 import { SubjectSelectionService } from "../subject-selection/subject-selection.service";
 

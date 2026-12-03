@@ -18,12 +18,12 @@ first command.
 
 ## Environment
 
-| Variable                | Default                 | Used by                                                         |
-| ----------------------- | ----------------------- | --------------------------------------------------------------- |
-| `AFFIRMANCY_POSTGRES_*` | the local container     | every command; `seed`, `threads` and `thread` need only this    |
-| `OPENROUTER_API_KEY`    | none                    | `generate` and `semantics` (the commands that call a model)     |
-| `OPENROUTER_MODEL`      | none                    | `generate` and `semantics` (the commands that call a model)     |
-| `SEARXNG_HOST`          | `http://localhost:8889` | `generate` and `semantics` (`nx run infrastructure:searxng:up`) |
+| Variable                | Default                 | Used by                                                                      |
+| ----------------------- | ----------------------- | ---------------------------------------------------------------------------- |
+| `AFFIRMANCY_POSTGRES_*` | the local container     | every command; `seed`, `threads` and `thread` need only this                 |
+| `OPENROUTER_API_KEY`    | none                    | `generate-affirmations` and `semantics` (the commands that call a model)     |
+| `OPENROUTER_MODEL`      | none                    | `generate-affirmations` and `semantics` (the commands that call a model)     |
+| `SEARXNG_HOST`          | `http://localhost:8889` | `generate-affirmations` and `semantics` (`nx run infrastructure:searxng:up`) |
 
 Set the OpenRouter variables to a real value or leave them out of `.env`: an empty value
 fails validation.
@@ -35,22 +35,22 @@ nx run affirmancy-cli:start --args="seed"
 ```
 
 `seed` loads the grammar and every subject table (astrology, elements, Kabbalah,
-tarot and Lenormand, body, hand, Christianity and the grammars) into
+tarot and Lenormand, body, hand, Christianity, pitches and the Guidonian hand, and the grammars) into
 the database in one transaction, in dependency order. It logs each module with the rows
 it added and the database's total. It is idempotent: against a seeded database every
 module adds 0 rows and no row changes. If any module fails, the whole run rolls back and
 the command exits non-zero, so a database is never left half-seeded.
 
-## ✨ Generate
+## ✨ Generate affirmations
 
 ```bash
 nx run infrastructure:searxng:up
-nx run affirmancy-cli:start:generate --args="--type rune"
-nx run affirmancy-cli:start:generate --args="--subject tarot-card/the-fool --subject rune/fehu"
-nx run affirmancy-cli:start:generate --args="--type chakra,rune --subject metal/mercury"
+nx run affirmancy-cli:start:generate-affirmations --args="--type rune"
+nx run affirmancy-cli:start:generate-affirmations --args="--subject tarot-card/the-fool --subject rune/fehu"
+nx run affirmancy-cli:start:generate-affirmations --args="--type chakra,rune --subject metal/mercury"
 ```
 
-`generate` researches each chosen subject and writes validated affirmations for every
+`generate-affirmations` researches each chosen subject and writes validated affirmations for every
 grammar, one subject after another. Each subject gets a new
 thread, saved as LangGraph checkpoints under a new thread id; running it again never overwrites an
 earlier thread. Only the affirmations that passed both validators are stored in the database
@@ -92,12 +92,12 @@ controlled-vocabulary prose used for embeddings), one subject after another. Eac
 gets a new thread of kind `semantic`, saved as checkpoints; running it again never overwrites an
 earlier thread. The document is not stored in a table: `thread` shows it.
 
-It takes the same subject flags as `generate` (`--type` and `--subject`, repeatable or
+It takes the same subject flags as `generate-affirmations` (`--type` and `--subject`, repeatable or
 comma separated, `<type>/<subject>` when a slug is shared), and at least one is required.
 It has no `--grammar` flag, because a semantic document is not written per grammar.
 
 It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` and SearxNG, checked before any thread exists,
-as `generate` does. For each subject it logs the thread id and the tokens used
+as `generate-affirmations` does. For each subject it logs the thread id and the tokens used
 (total, input, output).
 
 A subject that fails is logged and its thread stays in the checkpoints as `failed`; the remaining

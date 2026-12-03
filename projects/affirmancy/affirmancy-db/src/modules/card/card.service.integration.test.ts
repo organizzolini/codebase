@@ -6,7 +6,9 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
+import { AstrologyDecan } from "../astrology/modules/astrology-decan/astrology-decan.entity";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySignDecan } from "../astrology/modules/astrology-sign-decan/astrology-sign-decan.entity";
 import { ElementService } from "../element/element.service";
 import { Element } from "../element/modules/element/element.entity";
 import { KabbalahService } from "../kabbalah/kabbalah.service";
@@ -16,10 +18,8 @@ import { CardService } from "./card.service";
 import { CardDeck } from "./modules/card-deck/card-deck.entity";
 import { CardRank } from "./modules/card-rank/card-rank.entity";
 import { CardSuit } from "./modules/card-suit/card-suit.entity";
-import { Decan } from "./modules/decan/decan.entity";
 import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entity";
 import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
-import { SignDecan } from "./modules/sign-decan/sign-decan.entity";
 import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -32,13 +32,13 @@ const RESTRICT_VIOLATION_CODE = "23001";
 const CHECK_VIOLATION_CODE = "23514";
 
 const TABLE_NAMES = [
+  "astrology_decans",
+  "astrology_sign_decans",
   "card_decks",
   "card_ranks",
   "card_suits",
-  "decans",
   "lenormand_cards",
   "playing_card_suits",
-  "sign_decans",
   "tarot_cards",
 ];
 
@@ -1369,6 +1369,7 @@ async function tarotCardNamed(name: string): Promise<TarotCard> {
   return database.repository(TarotCard).findOneOrFail({
     relations: {
       ...CARD_RELATIONS,
+      astrologySignDecan: { astrologyDecan: true, planet: true, sign: true },
       cardRank: { sefirah: true },
       hebrewLetter: {
         element: true,
@@ -1376,7 +1377,6 @@ async function tarotCardNamed(name: string): Promise<TarotCard> {
         planet: true,
         sign: true,
       },
-      signDecan: { decan: true, planet: true, sign: true },
       suit: { element: true },
     },
     where: { name },
@@ -1435,8 +1435,12 @@ describe(CardService, () => {
         4,
       );
       await expect(database.repository(CardRank).count()).resolves.toBe(15);
-      await expect(database.repository(Decan).count()).resolves.toBe(3);
-      await expect(database.repository(SignDecan).count()).resolves.toBe(36);
+      await expect(database.repository(AstrologyDecan).count()).resolves.toBe(
+        3,
+      );
+      await expect(
+        database.repository(AstrologySignDecan).count(),
+      ).resolves.toBe(36);
     });
 
     it("seeds twice and leaves every row identical", async () => {
@@ -1476,7 +1480,7 @@ describe(CardService, () => {
           { planet: null },
         );
       await database
-        .repository(SignDecan)
+        .repository(AstrologySignDecan)
         .update({ name: "First Decan of Aries" }, { planet: sun });
       await database
         .repository(CardRank)
@@ -1504,7 +1508,7 @@ describe(CardService, () => {
         planet: { name: "Mercury" },
       });
       await expect(
-        database.repository(SignDecan).findOneOrFail({
+        database.repository(AstrologySignDecan).findOneOrFail({
           relations: { planet: true },
           where: { name: "First Decan of Aries" },
         }),
@@ -1629,7 +1633,7 @@ describe(CardService, () => {
   describe("the decans", () => {
     it("holds the first, second and third decan, ranked 1 to 3, each with a note", async () => {
       const decans = await database
-        .repository(Decan)
+        .repository(AstrologyDecan)
         .find({ order: { rank: "ASC" } });
 
       expect(decans.map(({ name, rank }) => [name, rank])).toStrictEqual([
@@ -1649,36 +1653,40 @@ describe(CardService, () => {
     it.each(SIGN_DECANS)(
       "makes %s the %s decan of %s, ruled by %s",
       async (name, sign, planet, decanName) => {
-        const signDecan = await database.repository(SignDecan).findOneOrFail({
-          relations: { decan: true, planet: true, sign: true },
-          where: { name },
-        });
+        const astrologySignDecan = await database
+          .repository(AstrologySignDecan)
+          .findOneOrFail({
+            relations: { astrologyDecan: true, planet: true, sign: true },
+            where: { name },
+          });
 
         expect([
-          signDecan.sign.name,
-          signDecan.planet.name,
-          signDecan.decan.name,
+          astrologySignDecan.sign.name,
+          astrologySignDecan.planet.name,
+          astrologySignDecan.astrologyDecan.name,
         ]).toStrictEqual([sign, planet, decanName]);
       },
     );
 
     it("gives each of the twelve signs the three decans, and ranks them 1 to 36", async () => {
-      const signDecans = await database.repository(SignDecan).find({
-        order: { rank: "ASC" },
-        relations: { decan: true, sign: true },
-      });
+      const astrologySignDecans = await database
+        .repository(AstrologySignDecan)
+        .find({
+          order: { rank: "ASC" },
+          relations: { astrologyDecan: true, sign: true },
+        });
       const decansBySign = new Map<string, string[]>();
 
-      for (const { decan, sign } of signDecans) {
+      for (const { astrologyDecan, sign } of astrologySignDecans) {
         decansBySign.set(sign.name, [
           ...(decansBySign.get(sign.name) ?? []),
-          decan.name,
+          astrologyDecan.name,
         ]);
       }
 
       expect(decansBySign.size).toBe(12);
       expect(decansBySign.has("Ophiuchus")).toBe(false);
-      expect(signDecans.map(({ rank }) => rank)).toStrictEqual(
+      expect(astrologySignDecans.map(({ rank }) => rank)).toStrictEqual(
         Array.from({ length: 36 }, (_unused, index) => index + 1),
       );
 
@@ -1693,11 +1701,11 @@ describe(CardService, () => {
 
     it("rejects a second sign decan with the same sign and decan", async () => {
       await expect(
-        database.repository(SignDecan).update(
+        database.repository(AstrologySignDecan).update(
           { name: "Second Decan of Aries" },
           {
-            decan: await database
-              .repository(Decan)
+            astrologyDecan: await database
+              .repository(AstrologyDecan)
               .findOneByOrFail({ name: "First Decan" }),
           },
         ),
@@ -1799,7 +1807,7 @@ describe(CardService, () => {
         expect(letter).toMatchObject({ governs: kind });
         expect(governedRow?.name).toBe(governed);
         expect(card.cardRank).toBeNull();
-        expect(card.signDecan).toBeNull();
+        expect(card.astrologySignDecan).toBeNull();
         expect(card.sign).toBeNull();
         expect(card.planet).toBeNull();
 
@@ -1860,9 +1868,9 @@ describe(CardService, () => {
         const card = await tarotCardNamed(name);
 
         expect([
-          card.signDecan?.name,
-          card.signDecan?.sign.name,
-          card.signDecan?.planet.name,
+          card.astrologySignDecan?.name,
+          card.astrologySignDecan?.sign.name,
+          card.astrologySignDecan?.planet.name,
         ]).toStrictEqual([decanName, sign, planet]);
         expect(card.sign).toBeNull();
         expect(card.planet).toBeNull();
@@ -1873,9 +1881,9 @@ describe(CardService, () => {
     it("gives each sign decan exactly one pip card", async () => {
       const cards = await database
         .repository(TarotCard)
-        .find({ relations: { signDecan: true } });
-      const signDecanIds = cards.flatMap(({ signDecan }) =>
-        signDecan ? [signDecan.id] : [],
+        .find({ relations: { astrologySignDecan: true } });
+      const signDecanIds = cards.flatMap(({ astrologySignDecan }) =>
+        astrologySignDecan ? [astrologySignDecan.id] : [],
       );
 
       expect(signDecanIds).toHaveLength(36);
@@ -1893,7 +1901,7 @@ describe(CardService, () => {
           sign,
           planet,
         ]);
-        expect(card.signDecan).toBeNull();
+        expect(card.astrologySignDecan).toBeNull();
         expect(card.hebrewLetter).toBeNull();
       },
     );
@@ -2090,7 +2098,10 @@ describe(CardService, () => {
   describe("the constraints", () => {
     it("rejects a major arcana with a rank or a sign decan, or without a letter", async () => {
       const aceRank = await lookupId("card_ranks", "Ace");
-      const signDecan = await lookupId("sign_decans", "First Decan of Aries");
+      const astrologySignDecan = await lookupId(
+        "astrology_sign_decans",
+        "First Decan of Aries",
+      );
 
       await expect(
         failureOf(
@@ -2101,7 +2112,7 @@ describe(CardService, () => {
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET sign_decan_id = '${signDecan}' WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET astrology_sign_decan_id = '${astrologySignDecan}' WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
@@ -2137,7 +2148,7 @@ describe(CardService, () => {
     it("rejects a sign decan, a letter or a suit and rank that another card already has", async () => {
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET sign_decan_id = (SELECT sign_decan_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowId("tarot_cards", "The Two of Wands")}') WHERE id = '${await rowId("tarot_cards", "The Three of Wands")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET astrology_sign_decan_id = (SELECT astrology_sign_decan_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowId("tarot_cards", "The Two of Wands")}') WHERE id = '${await rowId("tarot_cards", "The Three of Wands")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: UNIQUE_VIOLATION_CODE },
@@ -2182,7 +2193,9 @@ describe(CardService, () => {
         driverError: { code: RESTRICT_VIOLATION_CODE },
       });
       await expect(
-        database.repository(SignDecan).delete({ name: "First Decan of Aries" }),
+        database
+          .repository(AstrologySignDecan)
+          .delete({ name: "First Decan of Aries" }),
       ).rejects.toMatchObject({
         driverError: { code: RESTRICT_VIOLATION_CODE },
       });

@@ -5,7 +5,7 @@ import { DiscoveryModule } from "@nestjs/core";
 import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./affirmancy-cli.constants";
-import { GenerateModule } from "./modules/generate/generate.module";
+import { GenerateAffirmationsModule } from "./modules/generate-affirmations/generate-affirmations.module";
 import { SeedModule } from "./modules/seed/seed.module";
 import { SemanticsModule } from "./modules/semantics/semantics.module";
 import { ThreadModule } from "./modules/thread/thread.module";
@@ -25,7 +25,7 @@ import { ThreadsModule } from "./modules/threads/threads.module";
     }),
     DiscoveryModule,
     LoggerModule,
-    GenerateModule,
+    GenerateAffirmationsModule,
     ThreadsModule,
     SemanticsModule,
     SeedModule,

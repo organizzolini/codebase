@@ -10,6 +10,7 @@ import {
 } from "../../../testing/prompt.fixtures";
 
 import { PromptService } from "./prompt.service";
+import { describeSubjectType } from "./prompt.utilities";
 
 describe(PromptService, () => {
   async function buildService(): Promise<PromptService> {
@@ -139,4 +140,31 @@ describe(PromptService, () => {
 
     expect(generation?.content).toContain('"Aries" (Astrology Signs)');
   });
+
+  it.each([
+    ["pitch", "Pitch", "Pitches"],
+    ["hexachord", "Hexachord", "Hexachords"],
+    [
+      "guidonian-hand-position",
+      "Guidonian Hand Position",
+      "Guidonian Hand Positions",
+    ],
+    ["astrology-decan", "Astrology Decan", "Astrology Decans"],
+    ["astrology-sign-decan", "Astrology Sign Decan", "Astrology Sign Decans"],
+  ])(
+    "names the %s type %s and pluralizes it as %s",
+    async (subjectType, typeName, typeNamePlural) => {
+      const service = await buildService();
+      const [, generation] = service.affirmationsGenerateDocument({
+        sourceAnalysis: "ANALYSIS TEXT",
+        subject: {
+          name: "Example",
+          typeName: describeSubjectType(subjectType),
+        },
+      });
+
+      expect(describeSubjectType(subjectType)).toBe(typeName);
+      expect(generation?.content).toContain(`"Example" (${typeNamePlural})`);
+    },
+  );
 });

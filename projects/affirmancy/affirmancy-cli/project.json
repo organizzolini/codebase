@@ -44,8 +44,8 @@
     "start": {
       "cache": false,
       "configurations": {
-        "generate": {
-          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts generate {args}"
+        "generate-affirmations": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts generate-affirmations {args}"
         },
         "seed": {
           "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts seed {args}"
@@ -61,7 +61,7 @@
         }
       },
       "defaultConfiguration": "seed",
-      "description": "Run an Affirmancy command; `generate` writes affirmations for chosen subjects, `threads` and `thread` read earlier threads from the checkpoints, `seed` loads the grammar and the subjects into an empty database, and running it again changes nothing",
+      "description": "Run an Affirmancy command; `generate-affirmations` writes affirmations for chosen subjects, `threads` and `thread` read earlier threads from the checkpoints, `seed` loads the grammar and the subjects into an empty database, and running it again changes nothing",
       "executor": "nx:run-commands",
       "options": {
         "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts seed {args}",

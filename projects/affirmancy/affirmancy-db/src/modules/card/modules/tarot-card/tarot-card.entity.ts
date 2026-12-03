@@ -3,6 +3,7 @@ import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entity";
+import type { AstrologySignDecan } from "../../../astrology/modules/astrology-sign-decan/astrology-sign-decan.entity";
 import type { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entity";
 import type { Modality } from "../../../astrology/modules/modality/modality.entity";
 import type { Polarity } from "../../../astrology/modules/polarity/polarity.entity";
@@ -12,7 +13,6 @@ import type { HebrewLetter } from "../../../kabbalah/modules/hebrew-letter/hebre
 import type { CardDeck } from "../card-deck/card-deck.entity";
 import type { CardRank } from "../card-rank/card-rank.entity";
 import type { CardSuit } from "../card-suit/card-suit.entity";
-import type { SignDecan } from "../sign-decan/sign-decan.entity";
 import type { Relation } from "typeorm";
 
 /**
@@ -23,17 +23,21 @@ import type { Relation } from "typeorm";
  */
 @Check(
   "tarot_card_shape",
-  `("card_rank_id" IS NULL AND "hebrew_letter_id" IS NOT NULL AND "sign_decan_id" IS NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("card_rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "sign_decan_id" IS NOT NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("card_rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "sign_decan_id" IS NULL AND "sign_id" IS NOT NULL AND "planet_id" IS NOT NULL)`,
+  `("card_rank_id" IS NULL AND "hebrew_letter_id" IS NOT NULL AND "astrology_sign_decan_id" IS NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("card_rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "astrology_sign_decan_id" IS NOT NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("card_rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "astrology_sign_decan_id" IS NULL AND "sign_id" IS NOT NULL AND "planet_id" IS NOT NULL)`,
 )
 @Entity({
   comment: "A tarot card subject",
   name: "tarot_cards",
 })
 @Unique("tarot_card_hebrew_letter", ["hebrewLetter"])
-@Unique("tarot_card_sign_decan", ["signDecan"])
+@Unique("tarot_card_astrology_sign_decan", ["astrologySignDecan"])
 @Unique("tarot_card_suit_card_rank", ["suit", "cardRank"])
 export class TarotCard extends Subject {
   static readonly subjectType = "tarot-card";
+
+  @JoinColumn({ name: "astrology_sign_decan_id" })
+  @ManyToOne("AstrologySignDecan", { nullable: true, onDelete: "RESTRICT" })
+  astrologySignDecan!: null | Relation<AstrologySignDecan>;
 
   @JoinColumn({ name: "card_rank_id" })
   @ManyToOne("CardRank", { nullable: true, onDelete: "RESTRICT" })
@@ -76,10 +80,6 @@ export class TarotCard extends Subject {
   @JoinColumn({ name: "sign_id" })
   @ManyToOne("AstrologySign", { nullable: true, onDelete: "RESTRICT" })
   sign!: null | Relation<AstrologySign>;
-
-  @JoinColumn({ name: "sign_decan_id" })
-  @ManyToOne("SignDecan", { nullable: true, onDelete: "RESTRICT" })
-  signDecan!: null | Relation<SignDecan>;
 
   @JoinColumn({ name: "suit_id" })
   @ManyToOne("CardSuit", { nullable: false, onDelete: "RESTRICT" })

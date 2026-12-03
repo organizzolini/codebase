@@ -9,6 +9,7 @@ import {
 import { Color } from "../element/modules/color/color.entity";
 import { GrammarService } from "../grammar/grammar.service";
 import { Grammar } from "../grammar/modules/grammar/grammar.entity";
+import { SUBJECT_TYPES } from "../subject/subject.constants";
 import { SubjectService } from "../subject/subject.service";
 
 import { GenerationService } from "./generation.service";
@@ -25,6 +26,7 @@ const RESTRICT_VIOLATION_CODE = "23001";
 const FOREIGN_KEY_VIOLATION_CODE = "23503";
 const CHECK_VIOLATION_CODE = "23514";
 const UNDEFINED_OBJECT_CODE = "42704";
+const INVALID_ENUM_VALUE_CODE = "22P02";
 
 const UNKNOWN_ID = "00000000-0000-7000-8000-000000000000";
 
@@ -255,7 +257,38 @@ describe(GenerationService, () => {
           `INSERT INTO affirmations (grammar_id, subject_type, subject_id, thread_id, rank, text) VALUES ($1, 'no-such-type', $2, $3, 1, 'I rest')`,
           [firstGrammarId, redSubject.subjectId, randomUUID()],
         ),
-      ).rejects.toMatchObject(violation(CHECK_VIOLATION_CODE));
+      ).rejects.toMatchObject(violation(INVALID_ENUM_VALUE_CODE));
+    });
+
+    it("builds the subject type enum from exactly the subject types, in order", async () => {
+      const labels: { enumlabel: string }[] = await database.dataSource.query(
+        `SELECT enumlabel FROM pg_enum
+          JOIN pg_type ON pg_type.oid = pg_enum.enumtypid
+          JOIN pg_namespace ON pg_namespace.oid = pg_type.typnamespace
+          WHERE pg_namespace.nspname = $1 AND pg_type.typname = 'affirmation_subject_type'
+          ORDER BY pg_enum.enumsortorder`,
+        [SCHEMA_NAME],
+      );
+
+      expect(labels.map(({ enumlabel }) => enumlabel)).toStrictEqual([
+        ...SUBJECT_TYPES,
+      ]);
+    });
+
+    it("accepts every subject type", async () => {
+      for (const subjectType of SUBJECT_TYPES) {
+        await database.dataSource.query(
+          `INSERT INTO affirmations (grammar_id, subject_type, subject_id, thread_id, rank, text) VALUES ($1, $2, $3, $4, 1, 'I rest')`,
+          [firstGrammarId, subjectType, redSubject.subjectId, randomUUID()],
+        );
+      }
+
+      const counts: { total: number }[] = await database.dataSource.query(
+        `SELECT count(DISTINCT subject_type)::int AS total FROM affirmations WHERE subject_type = ANY($1::affirmation_subject_type[]) AND text = 'I rest'`,
+        [[...SUBJECT_TYPES]],
+      );
+
+      expect(counts).toStrictEqual([{ total: SUBJECT_TYPES.length }]);
     });
 
     it("refuses a subject that its table does not hold, since the service checks what no foreign key can", async () => {

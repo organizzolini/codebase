@@ -2,6 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySignDecan } from "../astrology/modules/astrology-sign-decan/astrology-sign-decan.entity";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
 import { Modality } from "../astrology/modules/modality/modality.entity";
 import { Polarity } from "../astrology/modules/polarity/polarity.entity";
@@ -21,13 +22,9 @@ import {
 import { CardDeck } from "./modules/card-deck/card-deck.entity";
 import { CardRank } from "./modules/card-rank/card-rank.entity";
 import { CardSuit } from "./modules/card-suit/card-suit.entity";
-import { DECAN_SEEDS } from "./modules/decan/decan.constants";
-import { Decan } from "./modules/decan/decan.entity";
 import { LENORMAND_CARD_SEEDS } from "./modules/lenormand-card/lenormand-card.constants";
 import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entity";
 import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
-import { SIGN_DECAN_SEEDS } from "./modules/sign-decan/sign-decan.constants";
-import { SignDecan } from "./modules/sign-decan/sign-decan.entity";
 import { TAROT_CARD_SEEDS } from "./modules/tarot-card/tarot-card.constants";
 import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
 
@@ -36,10 +33,10 @@ import type { CardLinks, CardLookups } from "./card.types";
 import type { EntityManager } from "typeorm";
 
 /**
- * Seeds the tarot and Lenormand cards with their lookups, decans and sign
- * decans. It runs after the element, astrology and kabbalah seeds, reads their
- * rows by name, and never imports their modules. Rows link backwards: lookups,
- * decans, sign decans, then the card tables.
+ * Seeds the tarot and Lenormand cards with their lookups. It runs after the
+ * element, astrology and kabbalah seeds, reads their rows (astrology sign
+ * decans included) by name, and never imports their modules. Rows link
+ * backwards: lookups, then the card tables.
  */
 @Injectable()
 export class CardService implements SeedingService {
@@ -87,7 +84,7 @@ export class CardService implements SeedingService {
     );
   }
 
-  /** Seeds the four lookups, the decans and the sign decans, each linking only to earlier rows. */
+  /** Seeds the four lookups, each linking only to earlier rows. */
   private async seedLookups(
     entityManager: EntityManager,
     links: CardLinks,
@@ -128,34 +125,7 @@ export class CardService implements SeedingService {
         },
       })),
     );
-    const signDecans = await this.seedSignDecans(entityManager, links);
-
-    return { decks, playingCardSuits, ranks, signDecans, suits };
-  }
-
-  /** Seeds the three decans, then the 36 sign decans with their decan, sign and ruling planet. */
-  private async seedSignDecans(
-    entityManager: EntityManager,
-    links: CardLinks,
-  ): Promise<ReadonlyMap<string, SignDecan>> {
-    const decans = await this.subjectService.seedSubjects(
-      entityManager,
-      { entity: Decan },
-      DECAN_SEEDS,
-    );
-
-    return await this.subjectService.seedSubjects(
-      entityManager,
-      {
-        columnsOf: (seed) => ({
-          decan: requireRow(decans, seed.decan),
-          planet: requireRow(links.planets, seed.planet),
-          sign: requireRow(links.signs, seed.sign),
-        }),
-        entity: SignDecan,
-      },
-      SIGN_DECAN_SEEDS,
-    );
+    return { decks, playingCardSuits, ranks, suits };
   }
 
   /** Seeds the tarot subjects with their suit, rank, letter, decan or own sign and planet, and element, modality, polarity and chakra. */
@@ -173,6 +143,10 @@ export class CardService implements SeedingService {
           cardRank: linkedRow(lookups.ranks, seed.cardRank),
           chakra: requireRow(links.chakras, seed.chakra),
 
+          astrologySignDecan: linkedRow(
+            links.astrologySignDecans,
+            seed.astrologySignDecan,
+          ),
           deck,
           element: requireRow(links.elements, seed.element),
           hebrewLetter: linkedRow(links.hebrewLetters, seed.hebrewLetter),
@@ -181,7 +155,6 @@ export class CardService implements SeedingService {
           planet: linkedRow(links.planets, seed.planet),
           polarity: requireRow(links.polarities, seed.polarity),
           sign: linkedRow(links.signs, seed.sign),
-          signDecan: linkedRow(lookups.signDecans, seed.signDecan),
           suit: requireRow(lookups.suits, seed.suit),
         }),
         entity: TarotCard,
@@ -202,6 +175,10 @@ export class CardService implements SeedingService {
       asteroids: await this.subjectService.loadSubjects(
         entityManager,
         AstrologyAsteroid,
+      ),
+      astrologySignDecans: await this.subjectService.loadSubjects(
+        entityManager,
+        AstrologySignDecan,
       ),
       chakras: await this.subjectService.loadSubjects(entityManager, Chakra),
       elements: await this.subjectService.loadSubjects(entityManager, Element),

@@ -8,8 +8,8 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 
 - `seed` (`src/modules/seed`): loads the grammar and every subject table into
   an empty database. See "Seed command".
-- `generate` (`src/modules/generate`): researches the chosen subjects and writes
-  their affirmations, one new thread each. See "Generate command".
+- `generate-affirmations` (`src/modules/generate-affirmations`): researches the chosen subjects and writes
+  their affirmations, one new thread each. See "Generate affirmations command".
 - `semantics` (`src/modules/semantics`): writes the semantic document of each chosen
   subject, one new thread each. See "Semantics command".
 - `threads` (`src/modules/threads`) and `thread` (`src/modules/thread`):
@@ -20,7 +20,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 - `SeedCommand` opens ONE transaction on the `DataSource` and runs every seeding
   service of `affirmancy-db` through it, in the order `SEED_STEPS`
   (`seed.constants.ts`) lists: elements, astrology, Kabbalah, cards,
-  body, hand, Christianity, grammar. That is the order
+  body, hand, Christianity, music (pitches and the Guidonian hand), grammar. That is the order
   `affirmancy-db` documents under "Seeding order", and
   `full-seeding.service.integration.test.ts` there runs the same sequence. Steps
   1 to 4 must stay in that order, since each reads rows an earlier step wrote.
@@ -49,9 +49,9 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   module file loads, and passes `abortOnError: false` because Nest otherwise
   aborts the process on a failed start.
 
-## Generate command
+## Generate affirmations command
 
-- `GenerateCommand` selects subjects, checks its settings, then calls
+- `GenerateAffirmationsCommand` selects subjects, checks its settings, then calls
   `AffirmationGraphService.run(subjectId, { grammarIds? })` for each subject in
   turn. The graph owns the work: it starts a LangGraph thread, saves every step as
   checkpoints, and stores the passing affirmations; the command adds no graph logic. The
@@ -65,7 +65,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   carrying the thread id, and the failed step is already saved in the checkpoints) is logged
   with its `threadId`, the remaining subjects still run, and the command throws
   `GenerationFailedError` once at the end, naming each failed subject and `(see: thread
-<thread id>)` (`describeFailedSubject` in `generate.utilities.ts` reads the id; an error from
+<thread id>)` (`describeFailedSubject` in `generate-affirmations.utilities.ts` reads the id; an error from
   before the thread started, such as a missing subject, has none); `main`'s
   `serviceErrorHandler` turns it into exit code 1. Stopping at the first failure
   would waste a long batch over one bad page, and a bad subject says nothing about the
@@ -96,11 +96,11 @@ subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjec
 
 ## Semantics command
 
-- `SemanticsCommand` mirrors `generate`: the same subject flags (no `--grammar`), the same
+- `SemanticsCommand` mirrors `generate-affirmations`: the same subject flags (no `--grammar`), the same
   order (select, then `PreflightService.requireInferenceSettings()` and `requireSearxng()`, then
   one thread per subject) and the same failure ruling (continue, then fail once). It calls
   `SemanticGraphService.run(subjectId)`, which owns the thread; the document lives only in its checkpoints.
-- Design calls: it reuses `GenerationFailedError` and `describeSubject` from `generate` instead of
+- Design calls: it reuses `GenerationFailedError` and `describeSubject` from `generate-affirmations` instead of
   a sibling copy, because its message already fits a semantic thread. The report line reads `Wrote semantic document for ...` so it satisfies the
   logger's verb rule and says what was produced. The graph runs its own SearxNG check too; the
   command's upfront check is kept so the failure comes before any subject is selected or run.
@@ -124,7 +124,7 @@ subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjec
   `formatThreadView` builds the sections; each is left out when it has nothing.
 - Tests: unit tests per command and per utilities file, plus integration tests against a Postgres
   container. `testing/run-command.ts` runs a command through the real runner and captures standard
-  output; the `generate` and `semantics` integration tests use it to check `threads` and `thread`
+  output; the `generate-affirmations` and `semantics` integration tests use it to check `threads` and `thread`
   after a command. The OpenRouter-key test makes `ConfigService.get` return nothing for the key, because
   the application caches what it read from `configuration/.env` when its module loads.
 
@@ -139,7 +139,7 @@ validates when the module file loads, and the workspace's `codependix-bound`
 gate loads every module file with no key set, so a required key fails
 `guard-code` everywhere; and `seed` calls no model, so it should start without
 one. `InferenceService` reads them with `getOrThrow` on the first model call, so
-`generate` and `semantics` fail naming the missing variable (they also check up front,
+`generate-affirmations` and `semantics` fail naming the missing variable (they also check up front,
 so the failure comes before any SearxNG work). An empty value
 still fails validation, which is why `.env.default` leaves them commented out.
 
@@ -148,7 +148,7 @@ still fails validation, which is why `.env.default` leaves them commented out.
 1. Generate it: `nx g conformetry:nestjs-command-module --name=<command>
 --project=affirmancy-cli` (command, module, constants, types, unit test).
 2. Give its `@Command` a `description`, and import the modules it needs in its
-   own module: `generate` and `semantics` import `DatabaseModule` from
+   own module: `generate-affirmations` and `semantics` import `DatabaseModule` from
    `@codebase/affirmancy-db` and the graph modules from
    `@codebase/affirmancy-core` (`AffirmationGraphModule`, `ResearchGraphModule`,
    `SemanticGraphModule`), which bring `InferenceModule`, `ResearchModule` and

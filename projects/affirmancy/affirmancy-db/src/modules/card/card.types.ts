@@ -2,6 +2,7 @@
 
 import type { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
 import type { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
+import type { AstrologySignDecan } from "../astrology/modules/astrology-sign-decan/astrology-sign-decan.entity";
 import type { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
 import type { Modality } from "../astrology/modules/modality/modality.entity";
 import type { Polarity } from "../astrology/modules/polarity/polarity.entity";
@@ -14,7 +15,6 @@ import type { CardDeck } from "./modules/card-deck/card-deck.entity";
 import type { CardRank } from "./modules/card-rank/card-rank.entity";
 import type { CardSuit } from "./modules/card-suit/card-suit.entity";
 import type { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
-import type { SignDecan } from "./modules/sign-decan/sign-decan.entity";
 
 /** A deck, as seeded. */
 export interface CardDeckSeed extends LookupSeed {
@@ -24,6 +24,7 @@ export interface CardDeckSeed extends LookupSeed {
 /** Earlier modules' rows the card tables link to, by name. */
 export interface CardLinks {
   readonly asteroids: ReadonlyMap<string, AstrologyAsteroid>;
+  readonly astrologySignDecans: ReadonlyMap<string, AstrologySignDecan>;
   readonly chakras: ReadonlyMap<string, Chakra>;
   readonly elements: ReadonlyMap<string, Element>;
   readonly hebrewLetters: ReadonlyMap<string, HebrewLetter>;
@@ -34,12 +35,11 @@ export interface CardLinks {
   readonly signs: ReadonlyMap<string, AstrologySign>;
 }
 
-/** The lookups and sign decans, by name, that the cards link to. */
+/** The lookups, by name, that the cards link to. */
 export interface CardLookups {
   readonly decks: ReadonlyMap<string, CardDeck>;
   readonly playingCardSuits: ReadonlyMap<string, PlayingCardSuit>;
   readonly ranks: ReadonlyMap<string, CardRank>;
-  readonly signDecans: ReadonlyMap<string, SignDecan>;
   readonly suits: ReadonlyMap<string, CardSuit>;
 }
 
@@ -80,16 +80,10 @@ export interface PlayingCardSuitSeed extends LookupSeed {
   readonly tarotSuit: string;
 }
 
-/** A sign decan as seeded; its links are row names. */
-export interface SignDecanSeed extends SubjectSeed {
-  /** The name of the decan, such as First Decan. */
-  readonly decan: string;
-  readonly planet: string;
-  readonly sign: string;
-}
-
 /** A tarot card, as seeded; links are row names. */
 export interface TarotCardSeed extends SubjectSeed {
+  /** The name of the sign decan of a pip card, else null. */
+  readonly astrologySignDecan: null | string;
   /** Null for a major arcana. */
   readonly cardRank: null | string;
   readonly chakra: string;
@@ -100,7 +94,5 @@ export interface TarotCardSeed extends SubjectSeed {
   readonly planet: null | string;
   readonly polarity: string;
   readonly sign: null | string;
-  /** The name of the sign decan of a pip card, else null. */
-  readonly signDecan: null | string;
   readonly suit: string;
 }

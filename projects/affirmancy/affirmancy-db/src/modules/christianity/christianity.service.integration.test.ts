@@ -6,8 +6,8 @@ import {
 } from "../../../testing/affirmancy-database.fixture";
 
 import { ChristianityService } from "./christianity.service";
+import { AngelicChoirSphere } from "./modules/angelic-choir-sphere/angelic-choir-sphere.entity";
 import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entity";
-import { ChoirSphere } from "./modules/choir-sphere/choir-sphere.entity";
 import { Sin } from "./modules/sin/sin.entity";
 import { Virtue } from "./modules/virtue/virtue.entity";
 
@@ -19,7 +19,12 @@ const SCHEMA_NAME = "affirmancy";
 const UNIQUE_VIOLATION_CODE = "23505";
 const RESTRICT_VIOLATION_CODE = "23001";
 
-const TABLE_NAMES = ["angelic_choirs", "choir_spheres", "sins", "virtues"];
+const TABLE_NAMES = [
+  "angelic_choir_spheres",
+  "angelic_choirs",
+  "sins",
+  "virtues",
+];
 
 /** Each sin with its emoji, Latin, and the virtue opposing it. */
 const PAIRS = [
@@ -60,7 +65,7 @@ async function choirId(name: string): Promise<string> {
 
 async function choirNamed(name: string): Promise<AngelicChoir> {
   return database.repository(AngelicChoir).findOneOrFail({
-    relations: { sphere: true },
+    relations: { angelicChoirSphere: true },
     where: { name },
   });
 }
@@ -142,7 +147,9 @@ describe(ChristianityService, () => {
       await expect(database.repository(Sin).count()).resolves.toBe(7);
       await expect(database.repository(Virtue).count()).resolves.toBe(7);
       await expect(database.repository(AngelicChoir).count()).resolves.toBe(9);
-      await expect(database.repository(ChoirSphere).count()).resolves.toBe(3);
+      await expect(
+        database.repository(AngelicChoirSphere).count(),
+      ).resolves.toBe(3);
     });
 
     it("seeds twice and leaves every row identical", async () => {
@@ -156,22 +163,22 @@ describe(ChristianityService, () => {
     it("repairs a wrong Latin name, sphere and emoji, keeping every row", async () => {
       const before = await snapshotTables("id");
       const third = await database
-        .repository(ChoirSphere)
+        .repository(AngelicChoirSphere)
         .findOneByOrFail({ name: "Third" });
 
       await database
         .repository(AngelicChoir)
         .update(
           { id: await choirId("Seraphim") },
-          { latinName: "X", sphere: third },
+          { angelicChoirSphere: third, latinName: "X" },
         );
       await database.repository(Sin).update({ name: "Wrath" }, { emoji: "🔥" });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
       await expect(choirNamed("Seraphim")).resolves.toMatchObject({
+        angelicChoirSphere: { name: "First" },
         latinName: "Seraphini",
-        sphere: { name: "First" },
       });
       await expect(sinNamed("Wrath")).resolves.toMatchObject({
         emoji: "\u{1F4A2}",
@@ -240,7 +247,7 @@ describe(ChristianityService, () => {
         const choir = await choirNamed(name);
 
         expect(choir.latinName).toBe(latinName);
-        expect(choir.sphere.name).toBe(sphereName);
+        expect(choir.angelicChoirSphere.name).toBe(sphereName);
         expect(choir).toMatchObject({
           emoji,
           rank,
@@ -253,12 +260,12 @@ describe(ChristianityService, () => {
     it("puts three choirs in each sphere, ordered 9 to 1", async () => {
       const choirs = await database
         .repository(AngelicChoir)
-        .find({ relations: { sphere: true } });
+        .find({ relations: { angelicChoirSphere: true } });
       const spheres = new Map<string, number[]>();
 
       for (const choir of choirs) {
-        spheres.set(choir.sphere.name, [
-          ...(spheres.get(choir.sphere.name) ?? []),
+        spheres.set(choir.angelicChoirSphere.name, [
+          ...(spheres.get(choir.angelicChoirSphere.name) ?? []),
           choir.rank,
         ]);
       }
@@ -291,7 +298,7 @@ describe(ChristianityService, () => {
     it("refuses to delete a virtue or a sphere a row uses", async () => {
       const patience = await virtueNamed("Patience");
       const first = await database
-        .repository(ChoirSphere)
+        .repository(AngelicChoirSphere)
         .findOneByOrFail({ name: "First" });
 
       await expect(
@@ -300,7 +307,7 @@ describe(ChristianityService, () => {
         driverError: { code: RESTRICT_VIOLATION_CODE },
       });
       await expect(
-        database.repository(ChoirSphere).delete({ id: first.id }),
+        database.repository(AngelicChoirSphere).delete({ id: first.id }),
       ).rejects.toMatchObject({
         driverError: { code: RESTRICT_VIOLATION_CODE },
       });

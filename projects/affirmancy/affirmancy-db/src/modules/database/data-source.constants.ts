@@ -2,28 +2,32 @@ import "reflect-metadata";
 
 import { createDataSource } from "@codebase/persistence";
 
-import { Migration1796315038608 } from "../../../migrations/1796315038608-migration";
+import { Migration1796316745249 } from "../../../migrations/1796316745249-migration";
 import { AspectClass } from "../astrology/modules/aspect-class/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/modules/astrology-aspect/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
+import { AstrologyDecan } from "../astrology/modules/astrology-decan/astrology-decan.entity";
 import { AstrologyHouse } from "../astrology/modules/astrology-house/astrology-house.entity";
 import { AstrologyNode } from "../astrology/modules/astrology-node/astrology-node.entity";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySignDecan } from "../astrology/modules/astrology-sign-decan/astrology-sign-decan.entity";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
 import { Modality } from "../astrology/modules/modality/modality.entity";
 import { Polarity } from "../astrology/modules/polarity/polarity.entity";
 import { Weekday } from "../astrology/modules/weekday/weekday.entity";
 import { BodyRegion } from "../body/body-region.entity";
+import { HandFinger } from "../body/modules/hand/modules/hand-finger/hand-finger.entity";
+import { HandPhalanx } from "../body/modules/hand/modules/hand-phalanx/hand-phalanx.entity";
+import { HandRegion } from "../body/modules/hand/modules/hand-region/hand-region.entity";
+import { PalmLine } from "../body/modules/hand/modules/palm-line/palm-line.entity";
 import { CardDeck } from "../card/modules/card-deck/card-deck.entity";
 import { CardRank } from "../card/modules/card-rank/card-rank.entity";
 import { CardSuit } from "../card/modules/card-suit/card-suit.entity";
-import { Decan } from "../card/modules/decan/decan.entity";
 import { LenormandCard } from "../card/modules/lenormand-card/lenormand-card.entity";
 import { PlayingCardSuit } from "../card/modules/playing-card-suit/playing-card-suit.entity";
-import { SignDecan } from "../card/modules/sign-decan/sign-decan.entity";
 import { TarotCard } from "../card/modules/tarot-card/tarot-card.entity";
+import { AngelicChoirSphere } from "../christianity/modules/angelic-choir-sphere/angelic-choir-sphere.entity";
 import { AngelicChoir } from "../christianity/modules/angelic-choir/angelic-choir.entity";
-import { ChoirSphere } from "../christianity/modules/choir-sphere/choir-sphere.entity";
 import { Sin } from "../christianity/modules/sin/sin.entity";
 import { Virtue } from "../christianity/modules/virtue/virtue.entity";
 import { Color } from "../element/modules/color/color.entity";
@@ -58,10 +62,6 @@ import { GrammaticalTenseExample } from "../grammar/modules/grammatical-tense/gr
 import { GrammaticalTense } from "../grammar/modules/grammatical-tense/grammatical-tense.entity";
 import { GrammaticalVoiceExample } from "../grammar/modules/grammatical-voice/grammatical-voice-example.entity";
 import { GrammaticalVoice } from "../grammar/modules/grammatical-voice/grammatical-voice.entity";
-import { HandFinger } from "../hand/modules/hand-finger/hand-finger.entity";
-import { HandPhalanx } from "../hand/modules/hand-phalanx/hand-phalanx.entity";
-import { HandRegion } from "../hand/modules/hand-region/hand-region.entity";
-import { PalmLine } from "../hand/modules/palm-line/palm-line.entity";
 import { Chakra } from "../kabbalah/modules/chakra/chakra.entity";
 import { HebrewLetterClass } from "../kabbalah/modules/hebrew-letter-class/hebrew-letter-class.entity";
 import { HebrewLetter } from "../kabbalah/modules/hebrew-letter/hebrew-letter.entity";
@@ -69,6 +69,10 @@ import { RuneAett } from "../kabbalah/modules/rune-aett/rune-aett.entity";
 import { Rune } from "../kabbalah/modules/rune/rune.entity";
 import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
 import { Solfeggio } from "../kabbalah/modules/solfeggio/solfeggio.entity";
+import { GuidonianHandPositionSyllable } from "../music/modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entity";
+import { GuidonianHandPosition } from "../music/modules/guidonian-hand-position/guidonian-hand-position.entity";
+import { Hexachord } from "../music/modules/hexachord/hexachord.entity";
+import { Pitch } from "../music/modules/pitch/pitch.entity";
 
 import { DATABASE_PROJECT } from "./database.constants";
 
@@ -125,8 +129,8 @@ export const DATABASE_ENTITIES = [
   CardSuit,
   PlayingCardSuit,
   CardRank,
-  Decan,
-  SignDecan,
+  AstrologyDecan,
+  AstrologySignDecan,
   TarotCard,
   LenormandCard,
   BodyRegion,
@@ -134,15 +138,19 @@ export const DATABASE_ENTITIES = [
   HandRegion,
   HandPhalanx,
   PalmLine,
+  Pitch,
+  Hexachord,
+  GuidonianHandPosition,
+  GuidonianHandPositionSyllable,
   Virtue,
   Sin,
-  ChoirSphere,
+  AngelicChoirSphere,
   AngelicChoir,
   Affirmation,
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
-export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796315038608] as const;
+export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796316745249] as const;
 
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],

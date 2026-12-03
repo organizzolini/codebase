@@ -6,12 +6,13 @@ import {
 } from "../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../../../astrology/astrology.service";
 import { BodyService } from "../../../body/body.service";
+import { HandService } from "../../../body/modules/hand/hand.service";
 import { CardService } from "../../../card/card.service";
 import { ChristianityService } from "../../../christianity/christianity.service";
 import { ElementService } from "../../../element/element.service";
 import { GrammarService } from "../../../grammar/grammar.service";
-import { HandService } from "../../../hand/hand.service";
 import { KabbalahService } from "../../../kabbalah/kabbalah.service";
+import { MusicService } from "../../../music/music.service";
 import { SUBJECT_ENTITIES } from "../../../subject/subject.constants";
 import { slugify, toTitleCase } from "../../database.utilities";
 
@@ -45,13 +46,14 @@ async function seedEveryModule(): Promise<void> {
       await database.module.get(BodyService).seed(entityManager);
       await database.module.get(HandService).seed(entityManager);
       await database.module.get(ChristianityService).seed(entityManager);
+      await database.module.get(MusicService).seed(entityManager);
       await database.module.get(GrammarService).seed(entityManager);
     },
   );
 }
 
 /** Subjects whose stated slug differs from their name's slug. */
-const STATED_SLUG_COUNT = 52;
+const STATED_SLUG_COUNT = 88;
 
 /** The pipeline's tables, which the seed never writes. */
 const PIPELINE_TABLE_NAMES = ["affirmations"];
@@ -177,29 +179,32 @@ const SUBJECT_COUNTS: Readonly<Record<SubjectType, number>> = {
   "angelic-choir": 9,
   "astrology-aspect": 18,
   "astrology-asteroid": 6,
+  "astrology-decan": 3,
   "astrology-house": 12,
   "astrology-node": 2,
   "astrology-planet": 10,
   "astrology-sign": 13,
+  "astrology-sign-decan": 36,
   "body-region": 12,
   chakra: 7,
   color: 14,
-  decan: 3,
   element: 20,
   gemstone: 12,
-  "hand-phalanx": 12,
+  "guidonian-hand-position": 4,
+  "hand-phalanx": 15,
   "hand-region": 8,
   "hebrew-letter": 22,
+  hexachord: 3,
   "kabbalah-world": 4,
   "lenormand-card": 38,
   metal: 7,
   modality: 3,
   number: 32,
   "palm-line": 17,
+  pitch: 88,
   polarity: 2,
   rune: 24,
   sefirah: 10,
-  "sign-decan": 36,
   sin: 7,
   solfeggio: 7,
   "tarot-card": 78,
@@ -219,6 +224,7 @@ describe("seeding every module", () => {
         GrammarService,
         HandService,
         KabbalahService,
+        MusicService,
       ],
     });
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
@@ -495,6 +501,7 @@ describe("seeding every module", () => {
       GrammarService,
       HandService,
       KabbalahService,
+      MusicService,
     ]) {
       expect(service.prototype).toHaveProperty("seed", expect.any(Function));
     }

@@ -4,13 +4,14 @@ import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persisten
 
 import { AstrologyModule } from "../astrology/astrology.module";
 import { BodyModule } from "../body/body.module";
+import { HandModule } from "../body/modules/hand/hand.module";
 import { CardModule } from "../card/card.module";
 import { ChristianityModule } from "../christianity/christianity.module";
 import { ElementModule } from "../element/element.module";
 import { GenerationModule } from "../generation/generation.module";
 import { GrammarModule } from "../grammar/grammar.module";
-import { HandModule } from "../hand/hand.module";
 import { KabbalahModule } from "../kabbalah/kabbalah.module";
+import { MusicModule } from "../music/music.module";
 import { SubjectModule } from "../subject/subject.module";
 
 import { DATABASE_ENTITIES } from "./data-source.constants";
@@ -34,6 +35,7 @@ import { DatabaseService } from "./database.service";
     GrammarModule,
     HandModule,
     KabbalahModule,
+    MusicModule,
     SubjectModule,
   ],
   imports: [
@@ -46,6 +48,7 @@ import { DatabaseService } from "./database.service";
     GrammarModule,
     HandModule,
     KabbalahModule,
+    MusicModule,
     SubjectModule,
     PersistenceDatabaseModule.forRoot({
       entities: [...DATABASE_ENTITIES],

@@ -3,10 +3,10 @@ import { Injectable } from "@nestjs/common";
 import { SubjectService } from "../subject/subject.service";
 import { requireRow } from "../subject/subject.utilities";
 
-import { CHOIR_SPHERE_SEEDS } from "./christianity.constants";
+import { ANGELIC_CHOIR_SPHERE_SEEDS } from "./christianity.constants";
+import { AngelicChoirSphere } from "./modules/angelic-choir-sphere/angelic-choir-sphere.entity";
 import { ANGELIC_CHOIR_SEEDS } from "./modules/angelic-choir/angelic-choir.constants";
 import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entity";
-import { ChoirSphere } from "./modules/choir-sphere/choir-sphere.entity";
 import { SIN_SEEDS } from "./modules/sin/sin.constants";
 import { Sin } from "./modules/sin/sin.entity";
 import { VIRTUE_SEEDS } from "./modules/virtue/virtue.constants";
@@ -16,7 +16,7 @@ import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
- * Seeds the angelic choir, sin and virtue subjects and the choir sphere
+ * Seeds the angelic choir, sin and virtue subjects and the angelic choir sphere
  * lookup. It links only within its own tables (a sin to its virtue, a choir to
  * its sphere), so it has no ordering constraint beyond `SubjectService.seed`.
  */
@@ -32,20 +32,20 @@ export class ChristianityService implements SeedingService {
 
   // 🔏 Private Methods
 
-  /** Seeds the choir subjects with their Latin name and sphere. */
+  /** Seeds the choir subjects with their Latin name and angelic choir sphere. */
   private async seedChoirs(entityManager: EntityManager): Promise<void> {
     const spheres = await this.subjectService.seedLookups(
       entityManager,
-      ChoirSphere,
-      CHOIR_SPHERE_SEEDS,
+      AngelicChoirSphere,
+      ANGELIC_CHOIR_SPHERE_SEEDS,
     );
 
     await this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
+          angelicChoirSphere: requireRow(spheres, seed.angelicChoirSphere),
           latinName: seed.latinName,
-          sphere: requireRow(spheres, seed.sphere),
         }),
         entity: AngelicChoir,
       },

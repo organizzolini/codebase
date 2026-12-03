@@ -150,7 +150,7 @@ totalTokens }`. It only lists threads whose metadata names this application.
 ## Affirmation graph
 
 `AffirmationGraphService.run(subjectReference, { grammarIds? })` ports the Python pipeline's
-last graph and is what `affirmancy-cli generate` calls. It does not call
+last graph and is what `affirmancy-cli generate-affirmations` calls. It does not call
 `ReferenceDocumentService`: that service writes a document straight from the
 sources, while this pipeline goes through the source analysis. It reuses
 `searchSources` and `beginThread` and owns one thread, with the same failure rules
@@ -335,6 +335,10 @@ were never fetched. Redo the measurement before changing the extractor.
 - The Python project took a subject type's plural from `inflect`; `PromptService`
   uses `pluralize` (as `persistence` does). Where they disagree on an irregular
   type name, the prompt reads slightly differently.
+- The prompt type names come from the kebab case subject type, so a new subject
+  kind needs no code here: `pitch` reads "Pitch" and "pitches", `hexachord`,
+  `guidonian-hand-position`, `astrology-decan` and `astrology-sign-decan` read
+  "Guidonian Hand Position" and so on (`prompt.service.unit.test.ts` asserts it).
 - A prompt method takes the database-shaped data the graphs already hold: a subject
   with its type name, and a grammar with its axis values loaded
   and its examples' text (`PromptGrammar`). It does no I/O.

@@ -17,6 +17,14 @@ export interface AstrologyPlanetSeed extends SubjectSeed {
   readonly metal: null | string;
 }
 
+/** An astrology sign decan, as seeded; its links are row names. */
+export interface AstrologySignDecanSeed extends SubjectSeed {
+  /** The name of the decan, such as First Decan. */
+  readonly astrologyDecan: string;
+  readonly planet: string;
+  readonly sign: string;
+}
+
 /** A sign, as seeded; each link is a row name or null. */
 export interface AstrologySignSeed extends SubjectSeed {
   readonly detrimentPlanet: null | string;

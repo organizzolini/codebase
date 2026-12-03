@@ -2,10 +2,10 @@
 
 import type { SubjectSeed } from "../subject/subject.types";
 
-/** An angelic choir, as seeded; `sphere` is the name of its sphere. */
+/** An angelic choir, as seeded, naming its angelic choir sphere. */
 export interface AngelicChoirSeed extends SubjectSeed {
+  readonly angelicChoirSphere: string;
   readonly latinName: string;
-  readonly sphere: string;
 }
 
 /** A sin, as seeded; `virtue` names the virtue opposing it. */

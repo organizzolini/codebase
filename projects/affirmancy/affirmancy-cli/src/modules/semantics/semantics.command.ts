@@ -4,16 +4,16 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { SemanticGraphService } from "@codebase/affirmancy-core";
 import { LoggerService } from "@codebase/observability";
 
-import { GenerationFailedError } from "../generate/generate.constants";
+import { GenerationFailedError } from "../generate-affirmations/generate-affirmations.constants";
 import {
   describeFailedSubject,
   describeSubject,
-} from "../generate/generate.utilities";
+} from "../generate-affirmations/generate-affirmations.utilities";
 import { PreflightService } from "../preflight/preflight.service";
 import { SubjectSelectionService } from "../subject-selection/subject-selection.service";
 import { collectValues } from "../subject-selection/subject-selection.utilities";
 
-import type { FailedSubject } from "../generate/generate.types";
+import type { FailedSubject } from "../generate-affirmations/generate-affirmations.types";
 import type { SelectedSubject } from "../subject-selection/subject-selection.types";
 import type { SemanticsCommandOptions } from "./semantics.types";
 import type { SemanticGraphRun } from "@codebase/affirmancy-core";

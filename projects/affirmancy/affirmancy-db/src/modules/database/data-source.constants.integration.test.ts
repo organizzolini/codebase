@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { Migration1796315038608 } from "../../../migrations/1796315038608-migration";
+import { Migration1796316745249 } from "../../../migrations/1796316745249-migration";
 import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../../../testing/affirmancy-database.fixture";
 
 import { DATABASE_ENTITIES } from "./data-source.constants";
@@ -24,7 +24,7 @@ async function runMigration(direction: "down" | "up"): Promise<void> {
   const queryRunner: QueryRunner = database.dataSource.createQueryRunner();
 
   try {
-    await new Migration1796315038608()[direction](queryRunner);
+    await new Migration1796316745249()[direction](queryRunner);
   } finally {
     await queryRunner.release();
   }
@@ -39,7 +39,7 @@ async function tableNames(): Promise<string[]> {
   return rows.map(({ table_name: tableName }) => tableName);
 }
 
-describe(Migration1796315038608, () => {
+describe(Migration1796316745249, () => {
   beforeAll(async (): Promise<void> => {
     database = await startDatabaseTestingModule({
       entities: [...DATABASE_ENTITIES],

@@ -70,8 +70,8 @@ a database constraint cannot span tables, so
 (ignoring the variation selector U+FE0F), and that every subject has a non-empty
 emoji and `note`. Where Unicode has no spare emoji, a subject uses a pair (a
 keycap digit pair for numbers 11 to 32, a suit emoji and a keycap for the minor
-arcana, a finger and a keycap for the phalanges, a clock and a digit for the
-minor aspects). `seedSubjects` throws on two seeds that share a name or a slug.
+arcana, a finger and a keycap for the phalanges, an octave keycap and a clock
+face for the 88 piano pitches, a clock and a digit for the minor aspects). `seedSubjects` throws on two seeds that share a name or a slug.
 
 The list of subject types comes from the code: `SUBJECT_ENTITIES` in
 `subject.constants.ts` names every concrete class that extends `Subject`, and
@@ -152,7 +152,9 @@ disagree.
 
 `src/modules/astrology` holds the tables of the astrology sign, planet, node,
 asteroid, aspect and house subjects, and of the modality, polarity and weekday
-subjects, plus the `aspect_classes` lookup (Major, Minor).
+subjects, plus the `aspect_classes` lookup (Major, Minor), and of the
+`astrology_decans` (the First, Second and Third Decan) and `astrology_sign_decans`
+(36 rows, each joining a sign, a decan and a ruling planet) subjects.
 `AstrologyService.seed(entityManager)` runs after `ElementService.seed`, in the
 caller's transaction, and goes through `SubjectService.seedSubjects` and
 `seedLookups`. Each `*.constants.ts` seed module was generated from the
@@ -274,8 +276,8 @@ named for its largest part; it also owns chakras, Solfeggio and runes.
 
 `src/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
 and the lookups `card_decks`, `card_suits` (the four suits and the Major
-Arcana), `playing_card_suits` and `card_ranks`, and the subject tables `decans`
-(three rows) and `sign_decans` (36 rows).
+Arcana), `playing_card_suits` and `card_ranks`; the decan subjects
+they link to live in the astrology module (see "Astrology").
 `CardService.seed(entityManager)` goes through `SubjectService` like every
 other module; the seed modules were generated from the specification's data
 (keep emoji, including variation selectors and joiners, byte-exact). It reads
@@ -318,11 +320,13 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
   outer-planet sign is stored. The card's own element, modality, polarity and
   chakra are stored as the workbook gives them. Golden Dawn sources: see
   "Kabbalah, chakras and runes".
-- A pip card links to a sign decan (`sign_decan_id`), and its sign and planet are the
-  sign decan's. There are only three decans: the First, Second and Third Decan
-  (`decans`, ranked 1 to 3, roughly days 1 to 10, 11 to 20 and 21 to 30 of a sign).
-  The 36 sign decans (`sign_decans`, named "First Decan of Aries" and so on, ranked
-  1 to 36 in zodiac order) join a sign, a decan (`decan_id`) and a ruling planet,
+- A pip card links to an astrology sign decan (`astrology_sign_decan_id`), and its
+  sign and planet are the sign decan's. There are only three astrology decans: the
+  First, Second and Third Decan (`astrology_decans`, ranked 1 to 3, roughly days 1
+  to 10, 11 to 20 and 21 to 30 of a sign), and they live in `src/modules/astrology`
+  beside the signs, as do the 36 astrology sign decans (`astrology_sign_decans`,
+  named "First Decan of Aries" and so on, ranked 1 to 36 in zodiac order). A sign
+  decan joins a sign, an astrology decan (`astrology_decan_id`) and a ruling planet,
   all not null, and a sign and a decan are unique together. They are the Golden Dawn
   ones and match the Chaldean order computation; every pip's workbook sign and planet
   equals its sign decan's.
@@ -343,8 +347,8 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
 - The Man and the Gentleman, and the Woman and the Lady, are separate cards
   with the same playing card and opposite polarity, as the workbook has them.
 - Seeding order: `CardService.seed` runs after the Kabbalah step (see "Seeding
-  order"); inside it the lookups come first (suit, playing-card suit, rank,
-  decan, sign decan), then the tarot cards, then the Lenormand cards
+  order"); inside it the lookups come first (suit, playing-card suit, rank;
+  the astrology sign decans are already seeded by `AstrologyService`), then the tarot cards, then the Lenormand cards
   (`card-seeding-order.service.integration.test.ts` covers seeding it before
   the elements and before the kabbalah tables).
 
@@ -367,7 +371,7 @@ any missing emoji are written for this project.
   regions 5 and 6 were swapped, and this is the corrected order. Regions have
   no Latin name, so the table has no such column. `BodyService.seed` reads the
   signs with `loadSubjects` and never imports the astrology module.
-- `src/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
+- `src/modules/body/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
   `hand_fingers` lookup (Thumb, Pointer, Middle, Ring, Pinky). `palm_lines` holds
   the 17 traditional lines (Life, Head and Heart first, then Fate, Sun, Mercury and
   the minor lines), ranked in that order. A region has a
@@ -377,12 +381,19 @@ any missing emoji are written for this project.
   and no finger, and the Palm and the Back have neither. Standard palmistry
   guides give these mount planets; one disagrees on where Apollo sits. A
   phalanx is a finger plus a `position` of 1 to 3 (a joint along the finger, so not a `rank`) (checked, unique with the
-  finger), named "First Pointer Phalanx". The thumb has two phalanges and is
-  omitted, so no phalanx row names it (a test asserts that), and the workbook
-  has no emoji for phalanges or palm lines, so the seeds choose them. `HandService.seed` reads planets
-  with `loadSubjects`.
+  finger), named "First Pointer Phalanx". Position 1 is the tip of the finger and
+  3 the base. The hand has 15 phalanges: the thumb gets three too (will, logic and
+  love), the third being the base over the first metacarpal, which the Thumb Mount
+  region covers on the palm. Each phalanx has a required `planet` (`planet_id`,
+  RESTRICT), the traditional finger ruler (Pointer Jupiter, Middle Saturn, Ring the
+  Sun, Pinky Mercury, Thumb Venus), and a nullable `sign` (`sign_id`, RESTRICT), a
+  modern correspondence, not an ancient one: tips are cardinal signs (Aries, Cancer,
+  Libra, Capricorn for pointer to pinky), middles fixed (Taurus, Leo, Scorpio,
+  Aquarius) and bases mutable (Gemini, Virgo, Sagittarius, Pisces); the thumb has
+  no sign. The workbook has no emoji for phalanges or palm lines, so the seeds
+  choose them. `HandService.seed` reads planets and signs with `loadSubjects`.
 - `src/modules/christianity`: `sins`, `virtues`, `angelic_choirs` and the
-  `choir_spheres` lookup (First, Second, Third). A sin links to its virtue (not
+  `angelic_choir_spheres` lookup (First, Second, Third). A sin links to its virtue (not
   null, unique), and the pairs are the usual ones: Pride and Humility, Envy and
   Kindness, Wrath and Patience, Sloth and Diligence, Greed and Charity, Gluttony
   and Temperance, Lust and Chastity. The workbook paired Envy with Patience and
@@ -396,6 +407,33 @@ any missing emoji are written for this project.
   Sins, choirs and virtues deliberately link to no planet, chakra or Sefirah:
   traditions disagree. `ChristianityService.seed` links only within its own
   tables and needs nothing from another module.
+- `src/modules/music`: `pitches`, `hexachords`, `guidonian_hand_positions` and the
+  join `guidonian_hand_position_syllables`, which is not a subject and is not in
+  `SUBJECT_ENTITIES`. `pitches` has 88 rows, one per piano key, MIDI note number
+  21 (A0) to 108 (C8): `midi_note_number` (unique), `pitch_class` 0 to 11,
+  `octave` (scientific pitch notation), `letter`, `sharp_name` and `flat_name`
+  (equal on a natural), and `frequency_hertz`, the 12-tone equal temperament value
+  `440 * 2^((midi - 69) / 12)` to four decimals (A4 440, C4 261.6256, A0 27.5,
+  C8 4186.009). Sharps and flats are columns, not rows; `symbol` is the sharp or
+  flat glyph where the row has one. Every row needs a distinct emoji and 88 do not
+  exist, so the scheme is the octave as a keycap digit and the pitch class as a
+  clock face (C4 is a 4 keycap and the twelve o'clock face). Pitches carry no
+  fixed-do syllable: the solfege is moveable, with Do, Re, Mi, Fa, Sol, La and Ti,
+  and Guido of Arezzo's "ut" is today's Do. `hexachords` has three rows (Natural
+  on C, Hard on G, Soft on F; the traditional names are naturale, durum and
+  molle). The syllable a position takes in a hexachord is derived in code from
+  the hexachord's starting letter and stored in the join, unique on position and
+  hexachord (C is Fa in the Soft and Do in the Natural hexachord). Guido never
+  used Ti. A position names the pitch of the medieval gamut and the phalanx it sits
+  on, with an optional `alternate_pitch` for the two b positions (B flat). The hand
+  names relative notes, so nothing ties its syllables to the modern "Solfeggio
+  frequencies" popularly attached to Do, Re and Mi; those stay on no table here and
+  carry a different provenance. Only verified positions are seeded: positions 1 to 4
+  (Gamma ut on the first thumb phalanx to C fa ut on the third pointer phalanx) are
+  seeded, from Wikipedia alone and corroborated for position 1 by the Metropolitan
+  Museum of Art; positions 5 to 20 are not seeded because no second independent
+  source was verified. `MusicService.seed` reads phalanges and the Solfeggio with
+  `loadSubjects`.
 - Design calls. The one-to-one links (sign, virtue, finger, planet) are
   unique, so a plain update can never point two rows at one target. A seed
   repairs drift row by row, so a seed correction that swaps two such links
@@ -427,8 +465,9 @@ table with a repository.
   a grammar, in rank order.
 - An affirmation has `subject_type` and `subject_id` (a plain `uuid`), `grammar_id`
   (RESTRICT) and `thread_id`, a plain `uuid` column with no foreign key because
-  it names a checkpoint thread, not a row. `subject_type` is checked against the
-  subject types (`affirmation_subject_type_known`). `subject_id` has no foreign
+  it names a checkpoint thread, not a row. `subject_type` is the Postgres enum
+  `affirmation_subject_type`, built from `SUBJECT_TYPES`, so an unknown type is
+  rejected (`22P02`). `subject_id` has no foreign
   key either: it points into a different table for each type, and a database
   foreign key cannot choose its table. `GenerationService.addAffirmations`
   checks the subject exists, and deleting a subject does not stop at its
@@ -448,28 +487,31 @@ table with a repository.
 Foreign keys point backwards, but the astrology tables gained links to
 elements and metals later, so the seed order is not the module order. Every
 module's service has a public `seed(entityManager)`, and the CLI seed command
-runs all eight in one transaction, in this order (the full-database test
+runs all nine in one transaction, in this order (the full-database test
 `full-seeding.service.integration.test.ts` runs exactly this twice and
 compares every table):
 
 1. `ElementService.seed` (lookups, worlds, colors, metals, numbers, gemstones,
    elements and their compositions).
-2. `AstrologyService.seed` (planets with their metal, signs with their element).
+2. `AstrologyService.seed` (planets with their metal, signs with their element,
+   astrology decans and sign decans).
 3. `KabbalahService.seed` (Solfeggio, chakras, Sefirot, Hebrew letters, runes;
    reads colors, elements and worlds from step 1 and planets and signs from
    step 2).
-4. `CardService.seed` (suits, ranks, decans and sign decans, tarot and Lenormand cards; reads
+4. `CardService.seed` (suits, ranks, tarot and Lenormand cards; reads
    elements from step 1, signs, planets, asteroids, modalities and polarities
    from step 2, and chakras, Sefirot and Hebrew letters from step 3).
 5. `BodyService.seed` (body regions; reads signs from step 2).
 6. `HandService.seed` (fingers, hand regions, phalanges, palm lines; reads
    planets from step 2).
-7. `ChristianityService.seed` (spheres, sins, virtues, choirs; reads nothing
-   outside its own tables).
-8. `GrammarService.seed` (independent of every other module).
+7. `ChristianityService.seed` (angelic choir spheres, sins, virtues, angelic
+   choirs; reads nothing outside its own tables).
+8. `MusicService.seed` (pitches, hexachords, Guidonian hand positions and their
+   syllables; reads the Solfeggio from step 3 and the phalanges from step 6).
+9. `GrammarService.seed` (independent of every other module).
 
-Steps 5 to 8 need only steps 1 and 2 (7 and 8 need nothing), so their
-relative order is free; steps 1 to 4 must stay as listed.
+Steps 5 to 9 need only the steps they read, so their relative order is free
+except that step 8 follows 3 and 6; steps 1 to 4 must stay as listed.
 
 `AstrologyService` reads elements and metals by name with
 `SubjectService.loadSubjects` and never imports `ElementModule`, so there is no
