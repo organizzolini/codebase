@@ -5,7 +5,7 @@
 [![Continuous Compliance](https://github.com/Organizzolini/codebase/actions/workflows/continuous-compliance.yml/badge.svg)](https://github.com/Organizzolini/codebase/actions/workflows/continuous-compliance.yml)
 
 [![Test Coverage](https://img.shields.io/badge/Test%20Coverage-96%25%2B-22C55E?logo=vitest&logoColor=white)](configuration/typescript/vitest.config.ts)
-[![Type Coverage](https://img.shields.io/badge/Type%20Coverage-99.8%25%2B-3178C6?logo=typescript&logoColor=white)](https://github.com/plantain-00/type-coverage)
+[![Type Coverage](https://img.shields.io/badge/Type%20Coverage-100%25-3178C6?logo=typescript&logoColor=white)](https://github.com/plantain-00/type-coverage)
 [![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?logo=typescript)](https://www.typescriptlang.org/)
 [![Nx](https://img.shields.io/badge/Nx-Codebase-143055?logo=nx)](https://nx.dev)
 [![pnpm](https://img.shields.io/badge/pnpm-Workspace-F69220?logo=pnpm)](https://pnpm.io/)
