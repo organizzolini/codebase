@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Leading emoji, optionally a ZWJ sequence, then whitespace. */
 export const LEADING_EMOJI_PATTERN =

@@ -1,1 +1,3 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants

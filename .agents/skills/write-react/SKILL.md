@@ -61,8 +61,8 @@ naturally, under its own name, such as `calendar-window.utilities.ts` inside
 `src/components/calendar-display/events-calendar/`. `constants/`, `types/`, `utilities/`, and
 `lib/` folders are not allowed, and any other `.ts` file in `src/` — a barrel
 `index.ts`, a loose helper — fails as a kind it is not. A folder's own
-constants, types, or utilities file may hold only its section markers until
-the folder needs them; knip and fallow leave those placeholders alone.
+constants, types, or utilities file is optional: generate it when the folder
+needs one, and a utilities file comes with its unit test.
 
 The workspace's size and complexity limits — `max-lines`, `max-lines-per-function`,
 `max-statements`, `max-depth`, `max-nested-callbacks`, three parameters, and a
@@ -267,7 +267,8 @@ root layout already owns the `<main>`.
 There are no separate loader or action files. Reads are GET server functions
 called from a route's `loader`. Writes are POST server functions called from a
 component through `useServerFn`, followed by `router.invalidate()`. A server
-function module keeps its logic in `<feature>.utilities.ts`, outside
+function handler that grows past a few lines moves its logic to
+`<feature>.utilities.ts` (generate it with `typescript-utilities-file`), outside
 `createServerFn`, so the logic is unit tested without the Start runtime.
 
 ## State Management

@@ -184,32 +184,31 @@ class TestMyService(unittest.TestCase): ...
 
 ### Emoji Reference
 
-| Emoji | Typical use                        |
-| ----- | ---------------------------------- |
-| 🏗     | Dependency injection, constructors |
-| 🔧    | Configuration, constants           |
-| 🗄️    | Types, data structures             |
-| 🏷️    | Type aliases, interfaces           |
-| ♟️    | Constants module                   |
-| 🔐    | Private fields                     |
-| 🔑    | Public fields                      |
-| 🔏    | Private methods                    |
-| 🌎    | Public methods                     |
-| 🎭    | Mocks                              |
-| 🧪    | Tests                              |
-| 🔗    | Relations, associations, links     |
-| 🔎    | Queries                            |
-| 🖋️    | Mutations                          |
-| 📋    | Headings, lists                    |
-| 📦    | Code blocks, packages              |
-| 📝    | Paragraphs, docs                   |
-| 🖼️    | Images                             |
-| ✏️    | Inline formatting                  |
-| ✅    | Completed / passing                |
-| ➖    | Thematic breaks                    |
-| 💬    | Blockquotes                        |
-| 📊    | Tables                             |
-| 📚    | Grammar groups, large topic areas  |
+| Emoji | Typical use                           |
+| ----- | ------------------------------------- |
+| 🏗     | Dependency injection, constructors    |
+| 🔧    | Configuration, constants              |
+| 🗄️    | Types, data structures                |
+| 🏷️    | Type aliases, interfaces              |
+| 🔐    | Private fields                        |
+| 🔑    | Public fields                         |
+| 🔏    | Private methods, functions, constants |
+| 🌎    | Public methods, functions, constants  |
+| 🎭    | Mocks                                 |
+| 🧪    | Tests                                 |
+| 🔗    | Relations, associations, links        |
+| 🔎    | Queries                               |
+| 🖋️    | Mutations                             |
+| 📋    | Headings, lists                       |
+| 📦    | Code blocks, packages                 |
+| 📝    | Paragraphs, docs                      |
+| 🖼️    | Images                                |
+| ✏️    | Inline formatting                     |
+| ✅    | Completed / passing                   |
+| ➖    | Thematic breaks                       |
+| 💬    | Blockquotes                           |
+| 📊    | Tables                                |
+| 📚    | Grammar groups, large topic areas     |
 
 ### Rules Summary
 
