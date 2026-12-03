@@ -1,7 +1,10 @@
-import { execa } from "execa";
+import path from "node:path";
+
+import { ExecutionService } from "@codebase/processes";
 
 import {
   DEFAULT_COMMAND_TIMEOUT_MS,
+  FINAL_LINE_BREAK_PATTERN,
   INHERITED_ENVIRONMENT_KEYS,
   NODE_WARNING_PATTERN,
 } from "./command.constants";
@@ -31,20 +34,23 @@ export function createCommand(
     inDirectory: (next) =>
       createCommand(command, args, { ...settings, directory: next }),
     run: async () => {
-      const result = await execa(command, [...args], {
-        cwd: directory,
-        env: sanitizeEnvironment(process.env, environment),
-        extendEnv: false,
-        localDir: directory,
-        preferLocal: true,
-        reject: false,
-        timeout,
-      });
+      const result = await new ExecutionService().executeAsync(
+        [command, ...args],
+        {
+          cwd: directory,
+          env: withLocalBinaries(
+            sanitizeEnvironment(process.env, environment),
+            directory,
+          ),
+          replaceEnvironment: true,
+          timeout,
+        },
+      );
 
       return {
-        exitCode: result.exitCode,
-        stderr: result.stderr,
-        stdout: result.stdout,
+        exitCode: result.failure === undefined ? result.status : undefined,
+        stderr: result.stderr.replace(FINAL_LINE_BREAK_PATTERN, ""),
+        stdout: result.stdout.replace(FINAL_LINE_BREAK_PATTERN, ""),
         timedOut: result.timedOut,
       };
     },
@@ -73,6 +79,40 @@ export function sanitizeEnvironment(
   });
 
   return { ...Object.fromEntries(inherited), ...overrides };
+}
+
+/**
+ * Puts every `node_modules/.bin` from `directory` up to the root, then the
+ * directory of the running Node, ahead of `PATH`, so local binaries resolve.
+ */
+export function withLocalBinaries(
+  environment: Readonly<Record<string, string>>,
+  directory: string,
+): Record<string, string> {
+  const local: string[] = [];
+
+  for (
+    let current = path.resolve(directory);
+    ;
+    current = path.dirname(current)
+  ) {
+    local.push(path.join(current, "node_modules", ".bin"));
+
+    if (path.dirname(current) === current) {
+      break;
+    }
+  }
+
+  const inherited = environment["PATH"];
+
+  return {
+    ...environment,
+    PATH: [
+      ...local,
+      path.dirname(process.execPath),
+      ...(inherited === undefined || inherited === "" ? [] : [inherited]),
+    ].join(path.delimiter),
+  };
 }
 
 /**

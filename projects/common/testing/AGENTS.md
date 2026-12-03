@@ -16,7 +16,7 @@ tests stop copying setup files, temporary directories, and capture code. See
 src/
   index.ts          # @codebase/testing: the core, no workspace dependencies
   setup.ts          # @codebase/testing/setup: the shared Vitest setup file
-  end-to-end.ts     # @codebase/testing/end-to-end: tarball sandbox and Verdaccio runners (execa, Verdaccio)
+  end-to-end.ts     # @codebase/testing/end-to-end: tarball sandbox and Verdaccio runners (processes, Verdaccio)
   file-system.ts    # @codebase/testing/file-system: mockFileSystem, for a vi.mock factory
   nestjs.ts         # @codebase/testing/nestjs: module builder, module assertions, Nx tree
   react.ts          # @codebase/testing/react: route render and stand-ins
@@ -55,7 +55,7 @@ src/
 - **Integration**: `createFileTree`, `createTemporaryDirectory`,
   `useWorkingDirectory`, `overrideEnvironment`, `mockDates`.
 - **End-to-end CLI**: `runSourceCommand` over a `createFileTree` root (core
-  stays free of `execa`, so it lives in `/end-to-end`).
+  stays free of `@codebase/processes`, so it lives in `/end-to-end`).
 - **Utilities**: `mockPartially`, `stubFetch`, `loadFixture`.
 - **Scripted process runner**: `FakeProcessRunner` answers `capture`,
   `captureAsync`, `captureToFile`, and `stream` from a script, with
