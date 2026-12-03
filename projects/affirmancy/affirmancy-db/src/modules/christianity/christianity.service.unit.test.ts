@@ -70,7 +70,7 @@ describe(ChristianityService, () => {
   it("puts every choir in a seeded sphere, three to a sphere, ordered 9 to 1", () => {
     const sphereNames = CHOIR_SPHERE_SEEDS.map((seed) => seed.name);
 
-    expect(ANGELIC_CHOIR_SEEDS.map((seed) => seed.order)).toStrictEqual([
+    expect(ANGELIC_CHOIR_SEEDS.map((seed) => seed.rank)).toStrictEqual([
       9, 8, 7, 6, 5, 4, 3, 2, 1,
     ]);
 

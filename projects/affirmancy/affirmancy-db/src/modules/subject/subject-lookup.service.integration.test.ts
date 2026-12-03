@@ -56,6 +56,7 @@ describe("subjectService lookups", () => {
         meaning text,
         symbol varchar(32),
         name varchar(64) NOT NULL UNIQUE,
+        slug varchar(64) NOT NULL UNIQUE,
         unused text
       )`,
     );
@@ -101,9 +102,50 @@ describe("subjectService lookups", () => {
     ).resolves.toMatchObject({ meaning: "Cold" });
   });
 
+  it("derives each slug from the name", async () => {
+    await expect(
+      database
+        .repository(TestLookup)
+        .find({ order: { slug: "ASC" } })
+        .then((rows) => rows.map(({ slug }) => slug)),
+    ).resolves.toStrictEqual(["summer", "winter"]);
+  });
+
+  it("matches a row by slug, so a renamed seed changes the name and adds no row", async () => {
+    const rowCountBefore = await database.repository(TestLookup).count();
+
+    await seedLookups([
+      { emoji: WINTER_EMOJI, meaning: "Cold", name: "WINTER" },
+      { name: "Summer", symbol: "☀︎" },
+    ]);
+
+    await expect(database.repository(TestLookup).count()).resolves.toBe(
+      rowCountBefore,
+    );
+    await expect(
+      database.repository(TestLookup).findOneByOrFail({ slug: "winter" }),
+    ).resolves.toMatchObject({ name: "WINTER" });
+
+    await seedLookups(TEST_LOOKUPS);
+
+    await expect(
+      database.repository(TestLookup).findOneByOrFail({ slug: "winter" }),
+    ).resolves.toMatchObject({ name: "Winter" });
+  });
+
   it("keeps a name unique", async () => {
     await expect(
-      database.repository(TestLookup).insert({ name: "Winter" }),
+      database
+        .repository(TestLookup)
+        .insert({ name: "Winter", slug: "other-winter" }),
+    ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
+  });
+
+  it("keeps a slug unique", async () => {
+    await expect(
+      database
+        .repository(TestLookup)
+        .insert({ name: "Other Winter", slug: "winter" }),
     ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
   });
 });

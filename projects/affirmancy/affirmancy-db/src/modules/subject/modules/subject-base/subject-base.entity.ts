@@ -6,17 +6,16 @@ import { SymbolicEntity } from "../symbolic/symbolic.entity";
 /** The base of the subject supertype: what names and places a subject within its category. */
 export abstract class SubjectBase extends SymbolicEntity {
   @Column("varchar", {
-    comment: "The subject's display name (e.g. 'The Fool')",
+    comment: "The subject's display name, in Title Case (e.g. 'The Fool')",
     length: 128,
   })
   name!: string;
 
   @Column("bigint", {
-    comment: "The subject's place within its category",
-    name: "order",
+    comment: "The subject's rank within its category",
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  order!: number;
+  rank!: number;
 
   @Column("varchar", {
     comment: "The subject's identifier, lower kebab case (e.g. 'the-fool')",

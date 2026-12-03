@@ -51,30 +51,30 @@ const TABLE_NAMES = [
 
 /** The four primaries with season, time of day, direction, world, operator. */
 const PRIMARY_ELEMENTS = [
-  ["Fire", "Summer", "Noon", "South", "Atziluth (Emanation)", "strengthen"],
-  ["Water", "Autumn", "Dusk", "West", "Briah (Creation)", "neutral"],
-  ["Air", "Spring", "Dawn", "East", "Yetzirah (Formation)", "weaken"],
-  ["Earth", "Winter", "Midnight", "North", "Assiah (Action)", "support"],
+  ["Fire", "Summer", "Noon", "South", "Atziluth (Emanation)", "Strengthen"],
+  ["Water", "Autumn", "Dusk", "West", "Briah (Creation)", "Neutral"],
+  ["Air", "Spring", "Dawn", "East", "Yetzirah (Formation)", "Weaken"],
+  ["Earth", "Winter", "Midnight", "North", "Assiah (Action)", "Support"],
 ] as const;
 
 /** Compound element, its two primaries, operator and festival season. */
 const COMPOUND_ELEMENTS = [
-  ["Energy", "Fire", "Fire", "strengthen", "Midsummer"],
-  ["Time", "Water", "Water", "strengthen", "Mabon"],
-  ["Space", "Air", "Air", "strengthen", "Ostara"],
-  ["Matter", "Earth", "Earth", "strengthen", "Yule"],
-  ["Steam", "Fire", "Water", "weaken", null],
-  ["Smoke", "Water", "Fire", "weaken", null],
-  ["Light", "Fire", "Air", "support", null],
-  ["Electricity", "Air", "Fire", "support", null],
-  ["Crystal", "Fire", "Earth", "neutral", null],
-  ["Metal", "Earth", "Fire", "neutral", null],
-  ["Snow", "Water", "Air", "neutral", null],
-  ["Ice", "Air", "Water", "neutral", null],
-  ["Wood", "Water", "Earth", "support", null],
-  ["Bone", "Earth", "Water", "support", null],
-  ["Sand", "Air", "Earth", "weaken", null],
-  ["Glass", "Earth", "Air", "weaken", null],
+  ["Energy", "Fire", "Fire", "Strengthen", "Midsummer"],
+  ["Time", "Water", "Water", "Strengthen", "Mabon"],
+  ["Space", "Air", "Air", "Strengthen", "Ostara"],
+  ["Matter", "Earth", "Earth", "Strengthen", "Yule"],
+  ["Steam", "Fire", "Water", "Weaken", null],
+  ["Smoke", "Water", "Fire", "Weaken", null],
+  ["Light", "Fire", "Air", "Support", null],
+  ["Electricity", "Air", "Fire", "Support", null],
+  ["Crystal", "Fire", "Earth", "Neutral", null],
+  ["Metal", "Earth", "Fire", "Neutral", null],
+  ["Snow", "Water", "Air", "Neutral", null],
+  ["Ice", "Air", "Water", "Neutral", null],
+  ["Wood", "Water", "Earth", "Support", null],
+  ["Bone", "Earth", "Water", "Support", null],
+  ["Sand", "Air", "Earth", "Weaken", null],
+  ["Glass", "Earth", "Air", "Weaken", null],
 ] as const;
 
 /** Gemstone, birth month and color, as the workbook gives them. */
@@ -259,7 +259,7 @@ describe(ElementService, () => {
         .findOneOrFail({ where: { subject: { name: "Blue" } } });
       const weaken = await database
         .repository(ElementOperator)
-        .findOneByOrFail({ name: "weaken" });
+        .findOneByOrFail({ name: "Weaken" });
       const steam = await elementNamed("Steam");
       const fire = await elementNamed("Fire");
 
@@ -335,14 +335,14 @@ describe(ElementService, () => {
 
       expect(
         elements
-          .map(({ subject }) => subject.order)
+          .map(({ subject }) => subject.rank)
           .toSorted((first, second) => first - second),
       ).toStrictEqual(
         Array.from({ length: 20 }, (_unused, index) => index + 1),
       );
       expect(
         elements
-          .filter(({ subject }) => subject.order <= 4)
+          .filter(({ subject }) => subject.rank <= 4)
           .map(({ subject }) => subject.name)
           .toSorted(),
       ).toStrictEqual(["Air", "Earth", "Fire", "Water"]);
@@ -385,7 +385,7 @@ describe(ElementService, () => {
       const fire = await elementNamed("Fire");
       const neutral = await database
         .repository(ElementOperator)
-        .findOneByOrFail({ name: "neutral" });
+        .findOneByOrFail({ name: "Neutral" });
 
       await expect(
         database.repository(ElementComposition).insert({
@@ -401,7 +401,7 @@ describe(ElementService, () => {
       const fire = await elementNamed("Fire");
       const strengthen = await database
         .repository(ElementOperator)
-        .findOneByOrFail({ name: "strengthen" });
+        .findOneByOrFail({ name: "Strengthen" });
 
       await expect(
         database.repository(Element).delete({ id: fire.id }),
@@ -428,7 +428,7 @@ describe(ElementService, () => {
         expect([
           gemstone.month,
           gemstone.color.subject.name,
-          gemstone.subject.order,
+          gemstone.subject.rank,
         ]).toStrictEqual([month, color, month]);
       },
     );
@@ -446,15 +446,15 @@ describe(ElementService, () => {
     it("adds Aqua and Purple after the twelve colors of subjects.py", async () => {
       await expect(subjectNamed("color", "Aqua")).resolves.toMatchObject({
         emoji: "🩵",
-        order: 13,
+        rank: 13,
       });
       await expect(subjectNamed("color", "Purple")).resolves.toMatchObject({
         emoji: "💜",
-        order: 14,
+        rank: 14,
       });
       await expect(subjectNamed("color", "Gray")).resolves.toMatchObject({
         emoji: "🩶",
-        order: 12,
+        rank: 12,
       });
     });
   });
@@ -535,10 +535,10 @@ describe(ElementService, () => {
       expect(
         operators.map(({ name, symbol }) => [name, symbol]).toSorted(),
       ).toStrictEqual([
-        ["neutral", "/"],
-        ["strengthen", "*"],
-        ["support", "+"],
-        ["weaken", "-"],
+        ["Neutral", "/"],
+        ["Strengthen", "*"],
+        ["Support", "+"],
+        ["Weaken", "-"],
       ]);
       await expect(
         database.repository(Season).findOneByOrFail({ name: "Summer" }),
@@ -563,7 +563,7 @@ describe(ElementService, () => {
       });
       await expect(
         subjectNamed("kabbalah-world", "Briah (Creation)"),
-      ).resolves.toMatchObject({ emoji: "🎨", order: 2 });
+      ).resolves.toMatchObject({ emoji: "🎨", rank: 2 });
       await expect(subjectNamed("color", "Pink")).resolves.toMatchObject({
         emoji: null,
       });
@@ -572,7 +572,7 @@ describe(ElementService, () => {
         meaning: null,
       });
       await expect(subjectNamed("number", "Thirty Two")).resolves.toMatchObject(
-        { emoji: null, order: 32, slug: "thirty-two" },
+        { emoji: null, rank: 32, slug: "thirty-two" },
       );
     });
   });

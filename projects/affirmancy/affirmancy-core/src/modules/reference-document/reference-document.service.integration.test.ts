@@ -83,7 +83,7 @@ describe(ReferenceDocumentService, () => {
 
         await subjects.seed(entityManager);
         await subjects.seedSubjects(entityManager, "body-region", [
-          { name: "Head", order: 1, slug: "head" },
+          { name: "Head", rank: 1, slug: "head" },
         ]);
       },
     );

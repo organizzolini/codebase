@@ -7,7 +7,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aa**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **ace**: The first rank of a suit, held in `CardRank` in `card-rank.entity.ts` (Latin Solus, numeral I, Kether); an ace carries its own sign and planet on a tarot card.
 - **aett**: One of the three groups of eight runes of the Elder Futhark (Creation, Transformation, Divinity), held in `RuneAett` in `rune-aett.entity.ts`; the lookup name is the workbook's whole cell, such as "First: Creation (Frey and Freja)".
-- **af**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **affirmation**: One generated sentence that passed validation, for a subject and a grammatical combination, held in `Affirmation` in `affirmation.entity.ts`; its `thread_id` names the run's LangGraph checkpoint thread.
 - **air**: The element of the Swords suit, held in `Element` in `element.entity.ts`; also what the Hebrew letter Aleph governs, so the Fool is Air through its letter.
 - **ajna**: The Sanskrit name of the Third Eye chakra, in the subject name "Third Eye Chakra (Ajna)" in `chakra.constants.ts`; the chakra of every tarot court card.
@@ -19,11 +18,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arcana**: A group of tarot cards: the Major Arcana is the suit-like row of the 22 trumps in `CardSuit` in `card-suit.entity.ts` (Latin Arcana Maior); it has no element and links no rank.
 - **aspect**: Two things share this word. The grammatical aspect axis is how an action unfolds over time (simple, perfective, habitual and so on), held in `GrammaticalAspect` in `grammatical-aspect.entity.ts`, and a grammar names at most one value. The astrology aspect is the angle between two points, held in `AstrologyAspect` in `astrology-aspect.entity.ts`.
 - **asteroid**: One of the six minor bodies the astrology subjects track (Chiron, Lilith, Ceres, Pallas, Juno, Vesta), held in `AstrologyAsteroid` in `astrology-asteroid.entity.ts`. Lilith and Chiron stay asteroids here, not planets.
-- **ba**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **bc**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
-- **btree**: The default Postgres index structure, named in the migration that restores the old subject order index on rollback.
 - **chemical**: The alchemical element (Sulfur, Salt, Mercury) paired with a modality, held in `chemical` of `Modality` in `modality.entity.ts`; unrelated to modern chemistry.
 - **chesed**: The fourth Sefirah in `sefirah.constants.ts`, Mercy, in the world Briah with the color Blue and the Throat chakra.
 - **chiron**: The first asteroid in `astrology-asteroid.constants.ts`; the ruler of the Mice and Lily Lenormand cards, held in `asteroid` of `LenormandCard`.
@@ -32,7 +29,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **clover**: The second Lenormand card, in `lenormand-first.constants.ts`; it carries the Six of Diamonds.
 - **composition**: The two primary elements and the operator a compound element is made of, held in `ElementComposition` in `element-composition.entity.ts`; Steam is Fire - Water.
 - **court**: A tarot Page, Knight, Queen or King; with the ace it carries its own sign and planet, where a pip card takes them from its decan.
-- **criterion**: What a validator checked, the grammar of an affirmation or its fit to the subject; only the migration test uses it, to build verdict rows in the dropped `affirmation_validations` table.
 - **crossroad**: The Lenormand card whose `subjects.py` name is Crossroads and whose workbook name is Way, in `lenormand-second.constants.ts`; it carries the Queen of Diamonds.
 - **crown**: The seventh chakra in `chakra.constants.ts` (Sahasrara): 1000 petals, no seed syllable, color White, element Time and the Solfeggio tone Ti. Also the English name of the Sefirah Kether.
 - **cup**: The Cups suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Poculi, Water); a playing-card Club maps to it.
@@ -108,6 +104,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sefirot**: The plural of Sefirah: the ten emanations of the Tree of Life, joined by the 22 paths the Hebrew letters name.
 - **semisextile**: The aspect of 30 degrees, one twelfth of a circle, in `astrology-aspect.constants.ts`; the workbook files it as a major aspect.
 - **septile**: The aspect of about 51.43 degrees, one seventh of a circle, in `astrology-aspect.constants.ts`; a minor aspect, with its angle held to two decimals.
+- **slugify**: The shared function in `database.utilities.ts` that turns a display name into its lower kebab case slug, so a seed derives the slug from the name.
 - **solar**: The first word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
 - **sphere**: One of the three triads of angelic choirs (First, Second, Third), held in `ChoirSphere` in `choir-sphere.entity.ts`; each choir links to one.
 - **steam**: A compound element in `element.constants.ts`, Fire - Water, with the emoji ♨️.
@@ -118,11 +115,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **svadhisthana**: The Sanskrit name of the Sacral chakra, in the subject name "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`.
 - **sword**: The Swords suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Gladii, Air); a playing-card Diamond maps to it.
 - **syllable**: The seed syllable (bija) of a chakra, held in `syllable` of `Chakra` in `chakra.entity.ts` (Lam for the Root); null for the Crown, which has none.
-- **temperature**: How freely a model samples, held in `temperature` of `LanguageModelCall` in `language-model-call.entity.ts` as a numeric column checked between 0 and 2; the four tiers fix it at 0.06, 0.12, 0.24 and 0.48.
 - **throat**: The fifth chakra, "Throat Chakra (Vishuddha)" in `chakra.constants.ts`; the chakra of the Swords pips.
 - **tonal**: Prefix of `tonalFunction` in `Solfeggio` in `solfeggio.entity.ts`: the tone's function in the scale (Tonic, Dominant and so on); `function` is a SQL keyword.
 - **trine**: The aspect of 120 degrees, one third of a circle, in `astrology-aspect.constants.ts`.
 - **unregistered**: Names a typed table that `SUBJECT_DETAIL_CATEGORY_SLUGS` has no category for, which `seedDetail` refuses.
+- **untitled**: A seeded name that is not in Title Case, which `full-seeding.service.integration.test.ts` fails on unless its allow-list gives a reason.
 - **updatable**: Name of the `PostgresqlUpdatableEntity` base class from @codebase/persistence, which gives a row its id, created and updated columns but no soft delete; the grammar tables extend it.
 - **vesta**: The sixth asteroid in `astrology-asteroid.constants.ts`, whose emoji joins a bird and fire with a zero-width joiner.
 - **virtue**: One of the seven virtues, held in `Virtue` in `virtue.entity.ts` with its Latin name; each is opposed to one sin, and the sin links to it. Also the fifth angelic choir, Virtues (Virtutes).

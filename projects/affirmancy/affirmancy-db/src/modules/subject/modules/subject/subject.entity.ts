@@ -7,8 +7,8 @@ import type { Relation } from "typeorm";
 
 /**
  * One subject of any category, so a run needs one subject id. Slug, name and
- * order are unique within a category; the order is checked at commit, so a seed
- * can swap orders.
+ * rank are unique within a category; the rank is checked at commit, so a seed
+ * can swap ranks.
  */
 @Entity({
   comment: "A subject an affirmation can be about",
@@ -16,7 +16,7 @@ import type { Relation } from "typeorm";
 })
 @Index(["category", "slug"], { unique: true })
 @Index(["category", "name"], { unique: true })
-@Unique("subject_category_order", ["category", "order"], {
+@Unique("subject_category_rank", ["category", "rank"], {
   deferrable: "INITIALLY DEFERRED",
 })
 export class Subject extends SubjectBase {

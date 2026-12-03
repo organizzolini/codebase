@@ -5,25 +5,25 @@ export const KABBALAH_WORLD_SEEDS: readonly SubjectSeed[] = [
   {
     emoji: "🪔",
     name: "Atziluth (Emanation)",
-    order: 1,
+    rank: 1,
     slug: "atziluth",
   },
   {
     emoji: "🎨",
     name: "Briah (Creation)",
-    order: 2,
+    rank: 2,
     slug: "briah",
   },
   {
     emoji: "🗿",
     name: "Yetzirah (Formation)",
-    order: 3,
+    rank: 3,
     slug: "yetzirah",
   },
   {
     emoji: "🥊",
     name: "Assiah (Action)",
-    order: 4,
+    rank: 4,
     slug: "assiah",
   },
 ];

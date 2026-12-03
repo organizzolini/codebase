@@ -241,7 +241,7 @@ describe(AstrologyService, () => {
         .find({ relations: { subject: true } });
 
       expect(
-        nodes.map(({ subject }) => [subject.name, subject.order]).toSorted(),
+        nodes.map(({ subject }) => [subject.name, subject.rank]).toSorted(),
       ).toStrictEqual([
         ["North Node", 1],
         ["South Node", 2],
@@ -392,7 +392,7 @@ describe(AstrologyService, () => {
         emoji: "⛎",
         link: null,
         meaning: null,
-        order: 13,
+        rank: 13,
         symbol: "⛎︎",
       });
     });
@@ -421,7 +421,7 @@ describe(AstrologyService, () => {
 
       expect(
         polarities
-          .map(({ subject }) => [subject.name, subject.order, subject.emoji])
+          .map(({ subject }) => [subject.name, subject.rank, subject.emoji])
           .toSorted(),
       ).toStrictEqual([
         ["Negative", 0, "➖"],
@@ -469,8 +469,8 @@ describe(AstrologyService, () => {
       const sunday = await subjectNamed("weekday", "Sunday");
 
       expect([
-        monday.order,
-        sunday.order,
+        monday.rank,
+        sunday.rank,
         monday.emoji,
         sunday.meaning,
       ]).toStrictEqual([1, 7, "🔵", "Rest"]);
@@ -515,9 +515,7 @@ describe(AstrologyService, () => {
         .find({ where: { category: { slug: "astrology-aspect" } } });
 
       expect(
-        aspects
-          .map(({ order }) => order)
-          .toSorted((left, right) => left - right),
+        aspects.map(({ rank }) => rank).toSorted((left, right) => left - right),
       ).toStrictEqual(Array.from({ length: 18 }, (_, index) => index + 1));
     });
 
@@ -529,7 +527,7 @@ describe(AstrologyService, () => {
       const extra = await database.repository(Subject).save({
         category: trine.category,
         name: "Extra",
-        order: 99,
+        rank: 99,
         slug: "extra",
       });
       const insert = async (

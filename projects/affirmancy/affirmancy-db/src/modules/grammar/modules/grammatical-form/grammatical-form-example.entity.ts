@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical form",
   name: "grammatical_form_examples",
 })
-@Index(["parent", "position"], { unique: true })
+@Index(["parent", "rank"], { unique: true })
 export class GrammaticalFormExample extends GrammaticalExample {
   @JoinColumn({ name: "form_id" })
   @ManyToOne("GrammaticalForm", { nullable: false, onDelete: "CASCADE" })

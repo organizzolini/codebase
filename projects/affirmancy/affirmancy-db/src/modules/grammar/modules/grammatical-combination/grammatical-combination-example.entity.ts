@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical combination",
   name: "grammatical_combination_examples",
 })
-@Index(["parent", "position"], { unique: true })
+@Index(["parent", "rank"], { unique: true })
 export class GrammaticalCombinationExample extends GrammaticalExample {
   @JoinColumn({ name: "combination_id" })
   @ManyToOne("GrammaticalCombination", { nullable: false, onDelete: "CASCADE" })

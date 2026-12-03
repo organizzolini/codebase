@@ -35,11 +35,11 @@ function threadOf(overrides: Partial<ThreadSummary> = {}): ThreadSummary {
 }
 
 const COMBINATION = {
-  description: "Asserts a present state",
   emoji: "⭐",
   examples: [],
   id: "combination-1",
-  mood: { description: "States a fact", name: "INDICATIVE" },
+  mood: { name: "Indicative", note: "States a fact" },
+  note: "Asserts a present state",
 };
 
 const GRAMMAR_NAME = describeGrammar(COMBINATION).name;

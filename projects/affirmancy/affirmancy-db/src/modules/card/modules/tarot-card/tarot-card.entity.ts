@@ -23,7 +23,7 @@ import type { Relation } from "typeorm";
  */
 @Check(
   "tarot_card_shape",
-  `("rank_id" IS NULL AND "hebrew_letter_id" IS NOT NULL AND "decan_id" IS NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "decan_id" IS NOT NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "decan_id" IS NULL AND "sign_id" IS NOT NULL AND "planet_id" IS NOT NULL)`,
+  `("card_rank_id" IS NULL AND "hebrew_letter_id" IS NOT NULL AND "decan_id" IS NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("card_rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "decan_id" IS NOT NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("card_rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "decan_id" IS NULL AND "sign_id" IS NOT NULL AND "planet_id" IS NOT NULL)`,
 )
 @Entity({
   comment: "The typed row of a tarot card subject",
@@ -31,8 +31,12 @@ import type { Relation } from "typeorm";
 })
 @Unique("tarot_card_decan", ["decan"])
 @Unique("tarot_card_hebrew_letter", ["hebrewLetter"])
-@Unique("tarot_card_suit_rank", ["suit", "rank"])
+@Unique("tarot_card_suit_card_rank", ["suit", "cardRank"])
 export class TarotCard extends SubjectDetail {
+  @JoinColumn({ name: "card_rank_id" })
+  @ManyToOne("CardRank", { nullable: true, onDelete: "RESTRICT" })
+  cardRank!: null | Relation<CardRank>;
+
   @JoinColumn({ name: "chakra_id" })
   @ManyToOne("Chakra", { nullable: false, onDelete: "RESTRICT" })
   chakra!: Relation<Chakra>;
@@ -70,10 +74,6 @@ export class TarotCard extends SubjectDetail {
   @JoinColumn({ name: "polarity_id" })
   @ManyToOne("Polarity", { nullable: false, onDelete: "RESTRICT" })
   polarity!: Relation<Polarity>;
-
-  @JoinColumn({ name: "rank_id" })
-  @ManyToOne("CardRank", { nullable: true, onDelete: "RESTRICT" })
-  rank!: null | Relation<CardRank>;
 
   @JoinColumn({ name: "sign_id" })
   @ManyToOne("AstrologySign", { nullable: true, onDelete: "RESTRICT" })

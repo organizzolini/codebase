@@ -70,8 +70,8 @@ describe(GenerationService, () => {
         await database.module
           .get(SubjectService)
           .seedSubjects(entityManager, "body-region", [
-            { name: "Head", order: 1, slug: "head" },
-            { name: "Neck", order: 2, slug: "neck" },
+            { name: "Head", rank: 1, slug: "head" },
+            { name: "Neck", rank: 2, slug: "neck" },
           ]);
       },
     );
@@ -146,7 +146,7 @@ describe(GenerationService, () => {
   });
 
   describe("adding affirmations", () => {
-    it("stores a combination's passing affirmations at positions from 1, in order", async () => {
+    it("stores a combination's passing affirmations at ranks from 1, in order", async () => {
       const threadId = randomUUID();
 
       const ids = await generationService.addAffirmations(
@@ -162,10 +162,10 @@ describe(GenerationService, () => {
 
       const rows = await database
         .repository(Affirmation)
-        .find({ order: { position: "ASC" }, where: { threadId } });
+        .find({ order: { rank: "ASC" }, where: { threadId } });
 
       expect(rows.map(({ id }) => id)).toStrictEqual(ids);
-      expect(rows.map(({ position }) => position)).toStrictEqual([1, 2, 3]);
+      expect(rows.map(({ rank }) => rank)).toStrictEqual([1, 2, 3]);
       expect(rows.map(({ text }) => text)).toStrictEqual([
         "I see clearly",
         "I look with care",
@@ -217,7 +217,7 @@ describe(GenerationService, () => {
   });
 
   describe("constraints", () => {
-    it("keeps an affirmation's position unique per combination within a run", async () => {
+    it("keeps an affirmation's rank unique per combination within a run", async () => {
       const threadId = randomUUID();
       const input = {
         grammaticalCombinationId: firstCombinationId,
@@ -240,10 +240,10 @@ describe(GenerationService, () => {
       ).resolves.toHaveLength(1);
     });
 
-    it("refuses a position below 1", async () => {
+    it("refuses a rank below 1", async () => {
       await expect(
         database.dataSource.query(
-          `INSERT INTO affirmations (grammatical_combination_id, subject_id, thread_id, position, text) VALUES ($1, $2, $3, 0, 'I rest')`,
+          `INSERT INTO affirmations (grammatical_combination_id, subject_id, thread_id, rank, text) VALUES ($1, $2, $3, 0, 'I rest')`,
           [firstCombinationId, headSubjectId, randomUUID()],
         ),
       ).rejects.toMatchObject(violation(CHECK_VIOLATION_CODE));

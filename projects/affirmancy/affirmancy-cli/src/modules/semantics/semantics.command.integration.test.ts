@@ -116,7 +116,7 @@ async function seedFixtures(): Promise<void> {
 
       await subjects.seed(entityManager);
       await subjects.seedSubjects(entityManager, "rune", [
-        { name: "Fehu", order: 1, slug: "fehu" },
+        { name: "Fehu", rank: 1, slug: "fehu" },
       ]);
     });
   } finally {

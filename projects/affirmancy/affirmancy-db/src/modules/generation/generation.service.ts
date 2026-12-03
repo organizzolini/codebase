@@ -25,7 +25,7 @@ export class GenerationService {
 
   /**
    * Stores a combination's passing affirmations for a subject and a run, at
-   * positions from 1, in one statement. Returns the new row ids in order.
+   * ranks from 1, in one statement. Returns the new row ids in order.
    */
   public async addAffirmations(
     subjectId: string,
@@ -35,7 +35,7 @@ export class GenerationService {
     const rows = await this.dataSource.getRepository(Affirmation).save(
       input.texts.map((text, index) => ({
         grammaticalCombination: { id: input.grammaticalCombinationId },
-        position: index + 1,
+        rank: index + 1,
         subject: { id: subjectId },
         text,
         threadId,
@@ -45,13 +45,13 @@ export class GenerationService {
     return rows.map(({ id }) => id);
   }
 
-  /** The texts a run stored for a combination, in position order. */
+  /** The texts a run stored for a combination, in rank order. */
   public async findTexts(
     threadId: string,
     grammaticalCombinationId: string,
   ): Promise<string[]> {
     const rows = await this.dataSource.getRepository(Affirmation).find({
-      order: { position: "ASC" },
+      order: { rank: "ASC" },
       where: {
         grammaticalCombination: { id: grammaticalCombinationId },
         threadId,

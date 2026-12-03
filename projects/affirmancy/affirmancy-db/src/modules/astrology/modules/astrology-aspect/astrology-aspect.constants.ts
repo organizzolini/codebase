@@ -11,8 +11,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/conjunction-aspect-meaning",
     meaning: "Planets unite blend their energies together. Shows focus.",
     name: "Conjunction",
-    order: 1,
-    slug: "conjunction",
+    rank: 1,
     symbol: "☌",
   },
   {
@@ -24,8 +23,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/sextile-aspect-meaning",
     meaning: "Planets collaborate and work well together. Easy flow of energy.",
     name: "Sextile",
-    order: 2,
-    slug: "sextile",
+    rank: 2,
     symbol: "⚹",
   },
   {
@@ -38,8 +36,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     meaning:
       "Creates restrictions and obstacles. Planets push each other to integrate.",
     name: "Square",
-    order: 3,
-    slug: "square",
+    rank: 3,
     symbol: "□",
   },
   {
@@ -51,8 +48,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/trine-aspect-meaning",
     meaning: "Easy energy. Brings luck, talents and opportunities.",
     name: "Trine",
-    order: 4,
-    slug: "trine",
+    rank: 4,
     symbol: "△",
   },
   {
@@ -64,8 +60,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/opposition-aspect-meaning",
     meaning: "Creates deep tension. Frustration if not integrated.",
     name: "Opposition",
-    order: 5,
-    slug: "opposition",
+    rank: 5,
     symbol: "☍",
   },
   {
@@ -75,8 +70,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 12,
     fractionNumerator: 5,
     name: "Quincunx",
-    order: 6,
-    slug: "quincunx",
+    rank: 6,
     symbol: "⚻",
   },
   {
@@ -86,8 +80,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 12,
     fractionNumerator: 1,
     name: "Semisextile",
-    order: 7,
-    slug: "semisextile",
+    rank: 7,
     symbol: "⚺",
   },
   {
@@ -96,8 +89,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 8,
     fractionNumerator: 1,
     name: "Semisquare",
-    order: 8,
-    slug: "semisquare",
+    rank: 8,
     symbol: "∠",
   },
   {
@@ -106,8 +98,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 8,
     fractionNumerator: 3,
     name: "Sesquiquadrate",
-    order: 9,
-    slug: "sesquiquadrate",
+    rank: 9,
     symbol: "⚼",
   },
   {
@@ -116,8 +107,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 5,
     fractionNumerator: 1,
     name: "Quintile",
-    order: 10,
-    slug: "quintile",
+    rank: 10,
     symbol: "⬠",
   },
   {
@@ -126,8 +116,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 5,
     fractionNumerator: 2,
     name: "Biquintile",
-    order: 11,
-    slug: "biquintile",
+    rank: 11,
     symbol: "±",
   },
   {
@@ -136,8 +125,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 9,
     fractionNumerator: 1,
     name: "Novile",
-    order: 12,
-    slug: "novile",
+    rank: 12,
     symbol: "N",
   },
   {
@@ -146,8 +134,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 9,
     fractionNumerator: 2,
     name: "Binovile",
-    order: 13,
-    slug: "binovile",
+    rank: 13,
     symbol: "N2",
   },
   {
@@ -156,8 +143,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 10,
     fractionNumerator: 3,
     name: "Tredecile",
-    order: 14,
-    slug: "tredecile",
+    rank: 14,
     symbol: "∓",
   },
   {
@@ -166,8 +152,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 7,
     fractionNumerator: 1,
     name: "Septile",
-    order: 15,
-    slug: "septile",
+    rank: 15,
     symbol: "S",
   },
   {
@@ -176,8 +161,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 7,
     fractionNumerator: 2,
     name: "Biseptile",
-    order: 16,
-    slug: "biseptile",
+    rank: 16,
     symbol: "S2",
   },
   {
@@ -186,8 +170,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 10,
     fractionNumerator: 1,
     name: "Decile",
-    order: 17,
-    slug: "decile",
+    rank: 17,
     symbol: "⊥",
   },
   {
@@ -196,8 +179,7 @@ export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
     fractionDenominator: 11,
     fractionNumerator: 1,
     name: "Undecile",
-    order: 18,
-    slug: "undecile",
+    rank: 18,
     symbol: "U",
   },
 ];

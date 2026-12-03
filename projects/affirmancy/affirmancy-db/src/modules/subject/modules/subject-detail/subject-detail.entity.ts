@@ -8,7 +8,7 @@ import type { Relation } from "typeorm";
 /**
  * The base of every category's own table: one row per subject of that
  * category, holding its typed columns. It does not repeat the subject's name,
- * order or symbolic columns.
+ * rank or symbolic columns.
  */
 export abstract class SubjectDetail extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "subject_id" })

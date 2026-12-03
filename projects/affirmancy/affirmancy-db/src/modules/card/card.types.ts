@@ -68,6 +68,8 @@ export interface DecanSeed extends LookupSeed {
 /** A Lenormand card, as seeded; links are row names. */
 export interface LenormandCardSeed extends SubjectSeed {
   readonly asteroid: null | string;
+  /** The rank of the playing card the Lenormand card carries. */
+  readonly cardRank: string;
   readonly chakra: string;
   readonly element: string;
   readonly latinName: string;
@@ -76,8 +78,6 @@ export interface LenormandCardSeed extends SubjectSeed {
   /** The suit of the playing card the Lenormand card carries. */
   readonly playingCardSuit: string;
   readonly polarity: string;
-  /** The rank of the playing card the Lenormand card carries. */
-  readonly rank: string;
   readonly sefirah: string;
   readonly sign: null | string;
 }
@@ -90,6 +90,8 @@ export interface PlayingCardSuitSeed extends LookupSeed {
 
 /** A tarot card, as seeded; links are row names. */
 export interface TarotCardSeed extends SubjectSeed {
+  /** Null for a major arcana. */
+  readonly cardRank: null | string;
   readonly chakra: string;
   readonly decan: null | string;
   readonly element: string;
@@ -98,8 +100,6 @@ export interface TarotCardSeed extends SubjectSeed {
   readonly modality: string;
   readonly planet: null | string;
   readonly polarity: string;
-  /** Null for a major arcana. */
-  readonly rank: null | string;
   readonly sign: null | string;
   readonly suit: string;
 }

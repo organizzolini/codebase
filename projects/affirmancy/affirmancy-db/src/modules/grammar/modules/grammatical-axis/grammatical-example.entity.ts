@@ -10,10 +10,10 @@ export abstract class GrammaticalExample extends PostgresqlUpdatableEntity {
   abstract parent: PostgresqlUpdatableEntity;
 
   @Column("bigint", {
-    comment: "The example's 1-based place among its parent's examples",
+    comment: "The example's 1-based rank among its parent's examples",
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
-  position!: number;
+  rank!: number;
 
   @Column("text", {
     comment: "The example sentence pattern, with {placeholders}",

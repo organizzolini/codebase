@@ -1,0 +1,98 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+
+import { Migration1796263889859 } from "../../../migrations/1796263889859-migration";
+import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../../../testing/affirmancy-database.fixture";
+
+import { DATABASE_ENTITIES } from "./data-source.constants";
+
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { QueryRunner } from "typeorm";
+
+let database: DatabaseTestingModule;
+
+/** The statements the entities would still need to match the schema. */
+async function pendingQueries(): Promise<string[]> {
+  const pending = await database.dataSource.driver.createSchemaBuilder().log();
+
+  return pending.upQueries.map(({ query }) => query);
+}
+
+/** Runs one direction of the initial migration. */
+async function runMigration(direction: "down" | "up"): Promise<void> {
+  const queryRunner: QueryRunner = database.dataSource.createQueryRunner();
+
+  try {
+    await new Migration1796263889859()[direction](queryRunner);
+  } finally {
+    await queryRunner.release();
+  }
+}
+
+/** The names of the tables the schema holds, the migration bookkeeping table left out. */
+async function tableNames(): Promise<string[]> {
+  const rows: { table_name: string }[] = await database.dataSource.query(
+    `SELECT table_name FROM information_schema.tables WHERE table_schema = 'affirmancy' AND table_name <> 'migrations' ORDER BY table_name`,
+  );
+
+  return rows.map(({ table_name: tableName }) => tableName);
+}
+
+describe(Migration1796263889859, () => {
+  beforeAll(async (): Promise<void> => {
+    database = await startDatabaseTestingModule({
+      entities: [...DATABASE_ENTITIES],
+      migrations: [],
+      project: "affirmancy",
+    });
+  }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
+
+  afterAll(async (): Promise<void> => {
+    await database.close();
+  }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
+
+  it("creates a schema that leaves nothing for the entities to change", async () => {
+    await runMigration("up");
+
+    await expect(tableNames()).resolves.toContain("affirmations");
+    await expect(pendingQueries()).resolves.toStrictEqual([]);
+  });
+
+  it("gives the affirmations table the subject, the plain thread id and a unique rank per thread and grammar", async () => {
+    const columns: { column_name: string }[] = await database.dataSource.query(
+      `SELECT column_name FROM information_schema.columns WHERE table_schema = 'affirmancy' AND table_name = 'affirmations' ORDER BY column_name`,
+    );
+    const constraints: { constraint_name: string }[] =
+      await database.dataSource.query(
+        String.raw`SELECT constraint_name FROM information_schema.table_constraints WHERE table_schema = 'affirmancy' AND table_name = 'affirmations' AND constraint_name LIKE 'affirmation\_rank%' ORDER BY constraint_name`,
+      );
+
+    expect(columns.map(({ column_name: name }) => name)).toStrictEqual([
+      "created_at",
+      "created_by",
+      "grammatical_combination_id",
+      "id",
+      "rank",
+      "subject_id",
+      "text",
+      "thread_id",
+      "updated_at",
+      "updated_by",
+    ]);
+    expect(constraints.map(({ constraint_name: name }) => name)).toStrictEqual([
+      "affirmation_rank",
+      "affirmation_rank_positive",
+    ]);
+  });
+
+  it("reverts to an empty schema and applies again", async () => {
+    await runMigration("down");
+
+    await expect(tableNames()).resolves.toStrictEqual([]);
+
+    await runMigration("up");
+
+    await expect(pendingQueries()).resolves.toStrictEqual([]);
+  });
+});

@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical polarity",
   name: "grammatical_polarity_examples",
 })
-@Index(["parent", "position"], { unique: true })
+@Index(["parent", "rank"], { unique: true })
 export class GrammaticalPolarityExample extends GrammaticalExample {
   @JoinColumn({ name: "polarity_id" })
   @ManyToOne("GrammaticalPolarity", { nullable: false, onDelete: "CASCADE" })

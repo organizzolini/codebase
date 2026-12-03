@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical person",
   name: "grammatical_person_examples",
 })
-@Index(["parent", "position"], { unique: true })
+@Index(["parent", "rank"], { unique: true })
 export class GrammaticalPersonExample extends GrammaticalExample {
   @JoinColumn({ name: "person_id" })
   @ManyToOne("GrammaticalPerson", { nullable: false, onDelete: "CASCADE" })

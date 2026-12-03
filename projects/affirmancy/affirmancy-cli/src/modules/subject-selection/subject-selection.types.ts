@@ -5,7 +5,7 @@
  * `<category>/<subject>`.
  */
 export interface SubjectSelectors {
-  /** Category slugs: every subject of each, in `order`. */
+  /** Category slugs: every subject of each, in `rank`. */
   readonly categorySlugs: readonly string[];
 
   /** Subject slugs, each optionally qualified as `<category>/<subject>`. */

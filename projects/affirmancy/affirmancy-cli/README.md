@@ -60,7 +60,7 @@ checkpoints, and `view-run` shows it.
 
 | Flag                    | Meaning                                                                                                                                                                                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `-c, --category <slug>` | Every subject of the category, in its `order`. Repeatable, or a comma list.                                                                                                                                  |
+| `-c, --category <slug>` | Every subject of the category, in its `rank`. Repeatable, or a comma list.                                                                                                                                   |
 | `-s, --subject <slug>`  | One subject. A slug is unique only within its category, so write `<category>/<subject>` when another category shares it (an ambiguous slug is an error that lists the choices). Repeatable, or a comma list. |
 | `--combination <id>`    | Write only for the grammatical combinations with these ids (default: all 16). Repeatable, or a comma list.                                                                                                   |
 

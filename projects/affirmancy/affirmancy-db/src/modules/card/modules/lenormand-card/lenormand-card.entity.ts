@@ -34,6 +34,10 @@ export class LenormandCard extends SubjectDetail {
   @ManyToOne("AstrologyAsteroid", { nullable: true, onDelete: "RESTRICT" })
   asteroid!: null | Relation<AstrologyAsteroid>;
 
+  @JoinColumn({ name: "card_rank_id" })
+  @ManyToOne("CardRank", { nullable: false, onDelete: "RESTRICT" })
+  cardRank!: Relation<CardRank>;
+
   @JoinColumn({ name: "chakra_id" })
   @ManyToOne("Chakra", { nullable: false, onDelete: "RESTRICT" })
   chakra!: Relation<Chakra>;
@@ -67,10 +71,6 @@ export class LenormandCard extends SubjectDetail {
   @JoinColumn({ name: "polarity_id" })
   @ManyToOne("Polarity", { nullable: false, onDelete: "RESTRICT" })
   polarity!: Relation<Polarity>;
-
-  @JoinColumn({ name: "rank_id" })
-  @ManyToOne("CardRank", { nullable: false, onDelete: "RESTRICT" })
-  rank!: Relation<CardRank>;
 
   @JoinColumn({ name: "sefirah_id" })
   @ManyToOne("Sefirah", { nullable: false, onDelete: "RESTRICT" })

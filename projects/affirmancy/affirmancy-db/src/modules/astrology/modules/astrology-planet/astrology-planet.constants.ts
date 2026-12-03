@@ -8,8 +8,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Ego, Basic Personality, Consciousness, Vitality, Stamina",
     metal: "Gold",
     name: "Sun",
-    order: 1,
-    slug: "sun",
+    rank: 1,
     symbol: "☉",
   },
   {
@@ -18,8 +17,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Unconsciousness, Emotions, Instincts, Habits, Moods, Creativity",
     metal: "Silver",
     name: "Moon",
-    order: 2,
-    slug: "moon",
+    rank: 2,
     symbol: "☽",
   },
   {
@@ -28,8 +26,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Mind, Communication, Intellect, Reason, Language, Intelligence",
     metal: "Mercury",
     name: "Mercury",
-    order: 3,
-    slug: "mercury",
+    rank: 3,
     symbol: "☿",
   },
   {
@@ -38,8 +35,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Attraction, Love, Relationships, Art, Beauty, Harmony",
     metal: "Copper",
     name: "Venus",
-    order: 4,
-    slug: "venus",
+    rank: 4,
     symbol: "♀",
   },
   {
@@ -48,8 +44,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Aggression, Sex, Action, Desire, Competition, Courage, Passion",
     metal: "Iron",
     name: "Mars",
-    order: 5,
-    slug: "mars",
+    rank: 5,
     symbol: "♂",
   },
   {
@@ -58,8 +53,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Luck, Growth, Expansion, Optimism, Abundance, Understanding",
     metal: "Tin",
     name: "Jupiter",
-    order: 6,
-    slug: "jupiter",
+    rank: 6,
     symbol: "♃",
   },
   {
@@ -69,8 +63,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
       "Structure, Law, Restriction, Discipline, Responsibility, Obligation, Ambition",
     metal: "Lead",
     name: "Saturn",
-    order: 7,
-    slug: "saturn",
+    rank: 7,
     symbol: "♄",
   },
   {
@@ -79,8 +72,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Eccentricity, Unpredictable Changes, Rebellion, Reformation",
     metal: null,
     name: "Uranus",
-    order: 8,
-    slug: "uranus",
+    rank: 8,
     symbol: "♅",
   },
   {
@@ -89,8 +81,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Dreams, Intuition, Mysticism, Imagination, Delusions",
     metal: null,
     name: "Neptune",
-    order: 9,
-    slug: "neptune",
+    rank: 9,
     symbol: "♆",
   },
   {
@@ -99,8 +90,7 @@ export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
     meaning: "Transformation, Power, Death, Rebirth, Evolution",
     metal: null,
     name: "Pluto",
-    order: 10,
-    slug: "pluto",
+    rank: 10,
     symbol: "♇",
   },
 ];

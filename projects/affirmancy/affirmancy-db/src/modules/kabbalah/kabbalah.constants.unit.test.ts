@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ASTROLOGY_PLANET_SEEDS } from "../astrology/modules/astrology-planet/astrology-planet.constants";
 import { ASTROLOGY_SIGN_SEEDS } from "../astrology/modules/astrology-sign/astrology-sign.constants";
+import { slugify } from "../database/database.utilities";
 import { ELEMENT_SEEDS } from "../element/element.constants";
 import { COLOR_SEEDS } from "../element/modules/color/color.constants";
 import { KABBALAH_WORLD_SEEDS } from "../element/modules/kabbalah-world/kabbalah-world.constants";
@@ -38,12 +39,14 @@ function namesOf(seeds: readonly { readonly name: string }[]): Set<string> {
 
 describe("kabbalah seeds", () => {
   it.each(CATEGORY_SEEDS)(
-    "holds each %s once, by name, slug and order",
+    "holds each %s once, by name, slug and rank",
     (_category, seeds, expectedCount) => {
       expect(seeds).toHaveLength(expectedCount);
       expect(namesOf(seeds).size).toBe(seeds.length);
-      expect(new Set(seeds.map(({ slug }) => slug)).size).toBe(seeds.length);
-      expect(seeds.map(({ order }) => order)).toStrictEqual(
+      expect(
+        new Set(seeds.map(({ name, slug }) => slug ?? slugify(name))).size,
+      ).toBe(seeds.length);
+      expect(seeds.map(({ rank }) => rank)).toStrictEqual(
         Array.from({ length: seeds.length }, (_unused, index) => index + 1),
       );
     },

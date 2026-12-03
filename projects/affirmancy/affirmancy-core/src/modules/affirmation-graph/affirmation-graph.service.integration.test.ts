@@ -72,7 +72,7 @@ const SOURCES: ResearchSource[] = [
 ];
 
 interface StoredAffirmation {
-  position: number;
+  rank: number;
   text: string;
 }
 
@@ -123,7 +123,7 @@ async function storedAffirmations(
   threadId: string,
 ): Promise<readonly StoredAffirmation[]> {
   return database.dataSource.query(
-    `SELECT position::int, text FROM affirmancy.affirmations WHERE thread_id = $1 ORDER BY grammatical_combination_id, position`,
+    `SELECT rank::int, text FROM affirmancy.affirmations WHERE thread_id = $1 ORDER BY grammatical_combination_id, rank`,
     [threadId],
   );
 }
@@ -188,7 +188,7 @@ describe(AffirmationGraphService, () => {
         const subjects = database.module.get(SubjectService);
         await subjects.seed(entityManager);
         await subjects.seedSubjects(entityManager, "body-region", [
-          { name: "Head", order: 1, slug: "head" },
+          { name: "Head", rank: 1, slug: "head" },
         ]);
       },
     );
@@ -260,9 +260,9 @@ describe(AffirmationGraphService, () => {
       expect(waitedMilliseconds()).toStrictEqual([]);
 
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
-        { position: 1, text: "I begin anew" },
-        { position: 2, text: "I welcome the day!" },
-        { position: 3, text: "I am steady" },
+        { rank: 1, text: "I begin anew" },
+        { rank: 2, text: "I welcome the day!" },
+        { rank: 3, text: "I am steady" },
       ]);
 
       const view = await history.viewRun(result.threadId, {
@@ -407,9 +407,9 @@ describe(AffirmationGraphService, () => {
       expect(waitedMilliseconds()).toStrictEqual([1000]);
 
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
-        { position: 1, text: "I am strong" },
-        { position: 2, text: "I am calm" },
-        { position: 3, text: "I am steady" },
+        { rank: 1, text: "I am strong" },
+        { rank: 2, text: "I am calm" },
+        { rank: 3, text: "I am steady" },
       ]);
 
       const view = await history.viewRun(result.threadId);
@@ -452,9 +452,9 @@ describe(AffirmationGraphService, () => {
         subject: { reason: "It names the heart", valid: false },
       });
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
-        { position: 1, text: "I am the face" },
-        { position: 2, text: "I am the brow" },
-        { position: 3, text: "I am the crown" },
+        { rank: 1, text: "I am the face" },
+        { rank: 2, text: "I am the brow" },
+        { rank: 3, text: "I am the crown" },
       ]);
     });
 
@@ -507,9 +507,9 @@ describe(AffirmationGraphService, () => {
         /^\[.+\] 2 of 3 wanted affirmations were written$/,
       );
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
-        { position: 1, text: "I begin anew" },
-        { position: 2, text: "I am steady" },
-        { position: 3, text: "I am whole" },
+        { rank: 1, text: "I begin anew" },
+        { rank: 2, text: "I am steady" },
+        { rank: 3, text: "I am whole" },
       ]);
     });
 
@@ -605,7 +605,7 @@ describe(AffirmationGraphService, () => {
         keptCount: 1,
       });
       await expect(storedAffirmations(result.threadId)).resolves.toStrictEqual([
-        { position: 1, text: "I am first" },
+        { rank: 1, text: "I am first" },
       ]);
     });
 
@@ -785,9 +785,9 @@ describe(AffirmationGraphService, () => {
       expect(second.threadId).not.toBe(first.threadId);
       await expect(storedAffirmations(first.threadId)).resolves.toHaveLength(3);
       await expect(storedAffirmations(second.threadId)).resolves.toMatchObject([
-        { position: 1, text: "I begin again" },
-        { position: 2 },
-        { position: 3 },
+        { rank: 1, text: "I begin again" },
+        { rank: 2 },
+        { rank: 3 },
       ]);
     });
   });

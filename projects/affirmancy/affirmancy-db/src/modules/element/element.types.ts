@@ -23,7 +23,7 @@ export interface ElementSeed extends SubjectSeed {
   readonly world: null | string;
 }
 
-/** A gemstone, as seeded; the order is the birth month. */
+/** A gemstone, as seeded; the rank is the birth month. */
 export interface GemstoneSeed extends SubjectSeed {
   /** The name of the gemstone's color. */
   readonly color: string;

@@ -41,7 +41,7 @@ export class PromptService {
     const description = describeGrammar(grammar);
 
     return {
-      grammarDescription: grammar.description,
+      grammarDescription: grammar.note,
       grammarEmoji: grammar.emoji,
       grammarExamples: description.examples,
       grammarName: description.name,

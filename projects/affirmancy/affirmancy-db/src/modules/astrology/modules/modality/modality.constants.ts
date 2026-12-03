@@ -7,8 +7,7 @@ export const MODALITY_SEEDS: readonly ModalitySeed[] = [
     emoji: "🔼",
     meaning: "Start of a new season, impulsive, dynamic, start, new",
     name: "Cardinal",
-    order: 1,
-    slug: "cardinal",
+    rank: 1,
     symbol: "🜍",
   },
   {
@@ -16,8 +15,7 @@ export const MODALITY_SEEDS: readonly ModalitySeed[] = [
     emoji: "⏹️",
     meaning: "Carry the weight of a season, sturdy, capable, enduring, focused",
     name: "Fixed",
-    order: 2,
-    slug: "fixed",
+    rank: 2,
     symbol: "🜔",
   },
   {
@@ -25,8 +23,7 @@ export const MODALITY_SEEDS: readonly ModalitySeed[] = [
     emoji: "⏺️",
     meaning: "Conclude the season, change, movement, flexible, adaptable",
     name: "Mutable",
-    order: 3,
-    slug: "mutable",
+    rank: 3,
     symbol: "☿",
   },
 ];

@@ -1,6 +1,8 @@
 import { Injectable } from "@nestjs/common";
 import { IsNull } from "typeorm";
 
+import { slugify } from "../database/database.utilities";
+
 import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammaticalCombinationExample } from "./modules/grammatical-combination/grammatical-combination-example.entity";
 import { GRAMMATICAL_COMBINATION_SEEDS } from "./modules/grammatical-combination/grammatical-combination.constants";
@@ -69,17 +71,20 @@ export class GrammarService implements SeedingService {
       definition.exampleEntity,
     );
     const existingValues = await repository.find();
-    const existingByName = new Map(
-      existingValues.map((value) => [value.name, value]),
+    const existingBySlug = new Map(
+      existingValues.map((value) => [value.slug, value]),
     );
     const rows = new Map<string, GrammaticalAxis>();
 
     for (const seed of definition.seeds) {
+      const slug = slugify(seed.name);
       const row =
-        existingByName.get(seed.name) ?? repository.create({ name: seed.name });
+        existingBySlug.get(slug) ??
+        repository.create({ name: seed.name, slug });
 
-      if (row.description !== seed.description) {
-        row.description = seed.description;
+      if (row.name !== seed.name || row.note !== seed.note) {
+        row.name = seed.name;
+        row.note = seed.note;
         await repository.save(row);
       }
 
@@ -121,8 +126,8 @@ export class GrammarService implements SeedingService {
     });
     const row = existingRow ?? repository.create(chosenRows);
 
-    if (row.description !== seed.description || row.emoji !== seed.emoji) {
-      row.description = seed.description;
+    if (row.note !== seed.note || row.emoji !== seed.emoji) {
+      row.note = seed.note;
       row.emoji = seed.emoji;
       await repository.save(row);
     }
@@ -146,16 +151,15 @@ export class GrammarService implements SeedingService {
     const existingExamples = await repository.findBy({
       parent: { id: parent.id },
     });
-    const existingByPosition = new Map(
-      existingExamples.map((example) => [example.position, example]),
+    const existingByRank = new Map(
+      existingExamples.map((example) => [example.rank, example]),
     );
     const changedExamples: GrammaticalExample[] = [];
 
     for (const [textIndex, text] of texts.entries()) {
-      const position = textIndex + 1;
+      const rank = textIndex + 1;
       const example =
-        existingByPosition.get(position) ??
-        repository.create({ parent, position });
+        existingByRank.get(rank) ?? repository.create({ parent, rank });
 
       if (example.text !== text) {
         example.text = text;

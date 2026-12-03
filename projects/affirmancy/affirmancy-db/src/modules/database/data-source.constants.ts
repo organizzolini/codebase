@@ -2,16 +2,7 @@ import "reflect-metadata";
 
 import { createDataSource } from "@codebase/persistence";
 
-import { Migration1796187042525 } from "../../../migrations/1796187042525-migration";
-import { Migration1796187965183 } from "../../../migrations/1796187965183-migration";
-import { Migration1796188608617 } from "../../../migrations/1796188608617-migration";
-import { Migration1796189319779 } from "../../../migrations/1796189319779-migration";
-import { Migration1796189949773 } from "../../../migrations/1796189949773-migration";
-import { Migration1796190916445 } from "../../../migrations/1796190916445-migration";
-import { Migration1796191752973 } from "../../../migrations/1796191752973-migration";
-import { Migration1796193216719 } from "../../../migrations/1796193216719-migration";
-import { Migration1796203118967 } from "../../../migrations/1796203118967-migration";
-import { Migration1796256953485 } from "../../../migrations/1796256953485-migration";
+import { Migration1796263889859 } from "../../../migrations/1796263889859-migration";
 import { AspectClass } from "../astrology/modules/aspect-class/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/modules/astrology-aspect/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
@@ -153,18 +144,7 @@ export const DATABASE_ENTITIES = [
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
-export const AFFIRMANCY_DATABASE_MIGRATIONS = [
-  Migration1796187042525,
-  Migration1796187965183,
-  Migration1796188608617,
-  Migration1796189319779,
-  Migration1796189949773,
-  Migration1796190916445,
-  Migration1796191752973,
-  Migration1796193216719,
-  Migration1796203118967,
-  Migration1796256953485,
-] as const;
+export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796263889859] as const;
 
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],

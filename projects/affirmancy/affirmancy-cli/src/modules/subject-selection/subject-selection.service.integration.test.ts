@@ -42,14 +42,14 @@ describe(SubjectSelectionService, () => {
         await subjects.seed(entityManager);
         // "Mercury" is both a planet and a metal: its slug is not unique across categories.
         await subjects.seedSubjects(entityManager, "astrology-planet", [
-          { name: "Venus", order: 2, slug: "venus" },
-          { name: "Mercury", order: 1, slug: "mercury" },
+          { name: "Venus", rank: 2, slug: "venus" },
+          { name: "Mercury", rank: 1, slug: "mercury" },
         ]);
         await subjects.seedSubjects(entityManager, "metal", [
-          { name: "Mercury", order: 1, slug: "mercury" },
+          { name: "Mercury", rank: 1, slug: "mercury" },
         ]);
         await subjects.seedSubjects(entityManager, "rune", [
-          { name: "Fehu", order: 1, slug: "fehu" },
+          { name: "Fehu", rank: 1, slug: "fehu" },
         ]);
       },
     );
@@ -60,7 +60,7 @@ describe(SubjectSelectionService, () => {
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   describe("select", () => {
-    it("selects every subject of a category, ordered by their order", async () => {
+    it("selects every subject of a category, ordered by their rank", async () => {
       expect.hasAssertions();
 
       const subjects = await service.select({

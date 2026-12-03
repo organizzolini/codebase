@@ -19,11 +19,11 @@ vi.mock(
       {
         aspect: null,
         deixis: null,
-        description: "names a mood no axis has",
         emoji: "🧪",
         examples: [],
         form: null,
-        mood: "NOT_A_MOOD",
+        mood: "Not a Mood",
+        note: "names a mood no axis has",
         number: null,
         person: null,
         polarity: null,
@@ -58,7 +58,7 @@ describe("grammarService seed failure", () => {
       database.dataSource.transaction(async (entityManager) => {
         await database.module.get(GrammarService).seed(entityManager);
       }),
-    ).rejects.toThrow("The mood axis has no value named NOT_A_MOOD.");
+    ).rejects.toThrow("The mood axis has no value named Not a Mood.");
     await expect(database.repository(GrammaticalMood).count()).resolves.toBe(0);
   });
 });

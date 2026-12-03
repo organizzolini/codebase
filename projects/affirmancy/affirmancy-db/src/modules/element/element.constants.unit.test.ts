@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { slugify } from "../database/database.utilities";
+
 import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
 import { COLOR_SEEDS } from "./modules/color/color.constants";
 import {
@@ -38,12 +40,14 @@ function namesOf(seeds: readonly { readonly name: string }[]): Set<string> {
 
 describe("element seeds", () => {
   it.each(CATEGORY_SEEDS)(
-    "holds each %s once, by name, slug and order",
+    "holds each %s once, by name, slug and rank",
     (_category, seeds, expectedCount) => {
       expect(seeds).toHaveLength(expectedCount);
       expect(new Set(seeds.map(({ name }) => name)).size).toBe(seeds.length);
-      expect(new Set(seeds.map(({ slug }) => slug)).size).toBe(seeds.length);
-      expect(new Set(seeds.map(({ order }) => order)).size).toBe(seeds.length);
+      expect(
+        new Set(seeds.map(({ name, slug }) => slug ?? slugify(name))).size,
+      ).toBe(seeds.length);
+      expect(new Set(seeds.map(({ rank }) => rank)).size).toBe(seeds.length);
     },
   );
 
@@ -83,7 +87,7 @@ describe("element seeds", () => {
     const compounds = ELEMENT_SEEDS.slice(PRIMARY_ELEMENT_COUNT);
     const operators = namesOf(ELEMENT_OPERATOR_SEEDS);
 
-    expect(compounds.map(({ order }) => order)).toStrictEqual(
+    expect(compounds.map(({ rank }) => rank)).toStrictEqual(
       Array.from({ length: 16 }, (_unused, index) => index + 5),
     );
     expect(
@@ -97,12 +101,12 @@ describe("element seeds", () => {
     }
   });
 
-  it("gives every gemstone a seeded color and its order as the birth month", () => {
+  it("gives every gemstone a seeded color and its rank as the birth month", () => {
     const colors = namesOf(COLOR_SEEDS);
 
     for (const gemstone of GEMSTONE_SEEDS) {
       expect(colors.has(gemstone.color)).toBe(true);
-      expect(gemstone.month).toBe(gemstone.order);
+      expect(gemstone.month).toBe(gemstone.rank);
     }
   });
 });

@@ -4,12 +4,10 @@ import type { SubjectSeed } from "../../../subject/subject.types";
 export const PALM_LINE_SEEDS: readonly SubjectSeed[] = [
   {
     name: "Life Line",
-    order: 1,
-    slug: "life-line",
+    rank: 1,
   },
   {
     name: "Love Line",
-    order: 2,
-    slug: "love-line",
+    rank: 2,
   },
 ];

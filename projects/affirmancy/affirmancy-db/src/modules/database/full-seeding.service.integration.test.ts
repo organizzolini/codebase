@@ -14,6 +14,8 @@ import { HandService } from "../hand/hand.service";
 import { KabbalahService } from "../kabbalah/kabbalah.service";
 import { SubjectService } from "../subject/subject.service";
 
+import { slugify, toTitleCase } from "./database.utilities";
+
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
@@ -45,8 +47,41 @@ async function seedEveryModule(): Promise<void> {
   );
 }
 
+/** Subjects whose stated slug differs from the slug of their name: houses, choirs, worlds, chakras, runes and sefirot. */
+const STATED_SLUG_COUNT = 52;
+
 /** The pipeline's tables, which the seed never writes. */
 const PIPELINE_TABLE_NAMES = ["affirmations"];
+
+/** Names that are deliberately not in Title Case, each with the reason it stays as written. */
+const UNTITLED_NAME_ALLOW_LIST: ReadonlyMap<string, string> = new Map();
+
+/** The kebab-case form: lower-case ASCII words joined by single hyphens. */
+const KEBAB_CASE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/** Every name and slug of every table that has both, tagged with its table. */
+async function listNamesAndSlugs(): Promise<
+  { name: string; slug: string; tableName: string }[]
+> {
+  const tables: { table_name: string }[] = await database.dataSource.query(
+    `SELECT table_name FROM information_schema.columns
+      WHERE table_schema = $1 AND column_name IN ('name', 'slug')
+      GROUP BY table_name HAVING count(*) = 2 ORDER BY table_name`,
+    [SCHEMA_NAME],
+  );
+  const rows: { name: string; slug: string; tableName: string }[] = [];
+
+  for (const { table_name: tableName } of tables) {
+    const tableRows: { name: string; slug: string }[] =
+      await database.dataSource.query(
+        `SELECT name, slug FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY name`,
+      );
+
+    rows.push(...tableRows.map((row) => ({ ...row, tableName })));
+  }
+
+  return rows;
+}
 
 /** Every row of every table, so two snapshots can be compared. */
 async function snapshotEveryTable(): Promise<Record<string, unknown[]>> {
@@ -144,6 +179,53 @@ describe("seeding every module", () => {
       }
 
       expect(emptyTables).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "gives every named table a kebab-case slug",
+    async () => {
+      const namesAndSlugs = await listNamesAndSlugs();
+
+      expect(namesAndSlugs.length).toBeGreaterThan(0);
+      expect(
+        namesAndSlugs.filter(({ slug }) => !KEBAB_CASE_PATTERN.test(slug)),
+      ).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "seeds every name in Title Case, except the allow-listed ones",
+    async () => {
+      const namesAndSlugs = await listNamesAndSlugs();
+      const untitled = namesAndSlugs.filter(
+        ({ name }) =>
+          name !== toTitleCase(name) && !UNTITLED_NAME_ALLOW_LIST.has(name),
+      );
+
+      expect(untitled).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it("explains every allow-listed name with a reason", () => {
+    for (const [name, reason] of UNTITLED_NAME_ALLOW_LIST) {
+      expect(name).not.toBe(toTitleCase(name));
+      expect(reason.length).toBeGreaterThan(0);
+    }
+  });
+
+  it(
+    "derives every slug from its name, apart from the stated overrides",
+    async () => {
+      const namesAndSlugs = await listNamesAndSlugs();
+      const overridden = namesAndSlugs.filter(
+        ({ name, slug }) => slug !== slugify(name),
+      );
+
+      expect(overridden).toHaveLength(STATED_SLUG_COUNT);
     },
     AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   );

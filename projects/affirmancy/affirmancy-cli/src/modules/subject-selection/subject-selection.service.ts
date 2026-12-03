@@ -14,7 +14,7 @@ import type { SubjectSelectors } from "./subject-selection.types";
 /**
  * Resolves a command's `--category` and `--subject` flags to subjects, so
  * `generate` and `semantics` choose subjects the same way. Categories come
- * first, in the order given, each category's subjects in their `order`; then
+ * first, in the order given, each category's subjects in their `rank`; then
  * the named subjects. A subject chosen twice is chosen once.
  */
 @Injectable()
@@ -51,7 +51,7 @@ export class SubjectSelectionService {
     }
 
     const subjects = await this.dataSource.getRepository(Subject).find({
-      order: { order: "ASC" },
+      order: { rank: "ASC" },
       relations: { category: true },
       where: { category: { id: category.id } },
     });

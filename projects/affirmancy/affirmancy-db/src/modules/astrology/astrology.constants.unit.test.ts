@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { slugify } from "../database/database.utilities";
+
 import { ASPECT_CLASS_SEEDS } from "./astrology.constants";
 import { ASTROLOGY_ASPECT_SEEDS } from "./modules/astrology-aspect/astrology-aspect.constants";
 import { ASTROLOGY_ASTEROID_SEEDS } from "./modules/astrology-asteroid/astrology-asteroid.constants";
@@ -37,12 +39,14 @@ const ANGLE_TOLERANCE_DEGREES = 0.01;
 
 describe("astrology seeds", () => {
   it.each(CATEGORY_SEEDS)(
-    "holds each %s once, by name, slug and order",
+    "holds each %s once, by name, slug and rank",
     (_category, seeds, expectedCount) => {
       expect(seeds).toHaveLength(expectedCount);
       expect(new Set(seeds.map(({ name }) => name)).size).toBe(seeds.length);
-      expect(new Set(seeds.map(({ slug }) => slug)).size).toBe(seeds.length);
-      expect(new Set(seeds.map(({ order }) => order)).size).toBe(seeds.length);
+      expect(
+        new Set(seeds.map(({ name, slug }) => slug ?? slugify(name))).size,
+      ).toBe(seeds.length);
+      expect(new Set(seeds.map(({ rank }) => rank)).size).toBe(seeds.length);
     },
   );
 

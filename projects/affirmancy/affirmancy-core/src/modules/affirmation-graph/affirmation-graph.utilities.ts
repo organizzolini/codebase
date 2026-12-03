@@ -107,12 +107,12 @@ export function toGrammarCombination(
   return {
     aspect: toGrammarValue(combination.aspect),
     deixis: toGrammarValue(combination.deixis),
-    description: combination.description,
     emoji: combination.emoji,
     examples,
     form: toGrammarValue(combination.form),
     id: combination.id,
     mood: toGrammarValue(combination.mood),
+    note: combination.note,
     number: toGrammarValue(combination.number),
     person: toGrammarValue(combination.person),
     polarity: toGrammarValue(combination.polarity),
@@ -127,5 +127,5 @@ function toGrammarValue(
 ): null | PromptGrammarValue | undefined {
   return value === null || value === undefined
     ? value
-    : { description: value.description, name: value.name };
+    : { name: value.name, note: value.note };
 }

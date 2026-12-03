@@ -840,14 +840,14 @@ describe(KabbalahService, () => {
       ).resolves.toMatchObject({
         link: "https://labyrinthos.co/blogs/elder-futhark-norse-runes-meanings-list/perthro-rune-meaning-mystery",
         meaning: "mystery, fate, secrets, chance, destiny",
-        order: 14,
+        rank: 14,
       });
       await expect(
         subjectNamed("rune", "Dagaz (Breakthrough)"),
-      ).resolves.toMatchObject({ order: 23 });
+      ).resolves.toMatchObject({ rank: 23 });
       await expect(
         subjectNamed("rune", "Othala (Heritage)"),
-      ).resolves.toMatchObject({ order: 24 });
+      ).resolves.toMatchObject({ rank: 24 });
     });
   });
 

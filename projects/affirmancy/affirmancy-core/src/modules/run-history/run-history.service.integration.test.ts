@@ -103,8 +103,8 @@ describe(RunHistoryService, () => {
 
         await subjects.seed(entityManager);
         await subjects.seedSubjects(entityManager, "body-region", [
-          { name: "Head", order: 1, slug: "head" },
-          { name: "Heart", order: 2, slug: "heart" },
+          { name: "Head", rank: 1, slug: "head" },
+          { name: "Heart", rank: 2, slug: "heart" },
         ]);
       },
     );

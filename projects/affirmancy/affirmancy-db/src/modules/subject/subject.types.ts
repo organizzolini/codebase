@@ -11,11 +11,12 @@ export interface DetailSeed<Detail extends SubjectDetail> {
   readonly values?: Partial<Detail>;
 }
 
-/** A lookup row, as seeded; it matches by `name`. */
+/** A lookup row, as seeded; its slug derives from `name`, and it matches by slug. */
 export interface LookupSeed<
   Lookup extends LookupBase = LookupBase,
 > extends SymbolicSeed {
   readonly columns?: Partial<Omit<Lookup, keyof LookupBase>>;
+  /** The display name in Title Case. */
   readonly name: string;
 }
 
@@ -28,16 +29,20 @@ export interface PlainCategory<Detail extends SubjectDetail> {
 
 /** A kind of subject, as seeded. */
 export interface SubjectCategorySeed {
+  /** The display name in Title Case. */
   readonly name: string;
-  readonly slug: string;
+  /** Only when it differs from the slug of the name; it is the seed key. */
+  readonly slug?: string;
 }
 
-/** A subject, as seeded; it matches by category and `slug`. */
+/** A subject, as seeded; it matches by category and slug. */
 export interface SubjectSeed extends SymbolicSeed {
+  /** The display name in Title Case. */
   readonly name: string;
-  /** The subject's place within its category; unique there. */
-  readonly order: number;
-  readonly slug: string;
+  /** The subject's rank within its category; unique there. */
+  readonly rank: number;
+  /** The seed key; state it only when it differs from the slug of the name. */
+  readonly slug?: string;
 }
 
 /** The four optional columns every subject and lookup row carries. */

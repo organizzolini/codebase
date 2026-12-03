@@ -47,7 +47,7 @@ describe("the prompt utilities", () => {
       ).toContain("- Subject is 'we' (first person plural).");
     });
 
-    it("uses the person's own description for any other person", () => {
+    it("uses the person's own note for any other person", () => {
       expect(describeGrammar(GRAMMAR_INPUTS.third)).toStrictEqual(
         GRAMMAR_EXPECTATIONS.third,
       );
@@ -56,7 +56,7 @@ describe("the prompt utilities", () => {
       );
     });
 
-    it("falls back to the person's description when the number is unset", () => {
+    it("falls back to the person's note when the number is unset", () => {
       expect(describeGrammar(GRAMMAR_INPUTS.firstWithoutNumber)).toStrictEqual(
         GRAMMAR_EXPECTATIONS.firstWithoutNumber,
       );
@@ -71,10 +71,10 @@ describe("the prompt utilities", () => {
     it("treats an axis left out of the input as unset", () => {
       expect(
         describeGrammar({
-          description: "A grammar.",
           emoji: "⭐",
           examples: ["I am {adjective}..."],
-          mood: { description: "Say it plainly.", name: "INDICATIVE" },
+          mood: { name: "Indicative", note: "Say it plainly." },
+          note: "A grammar.",
         }),
       ).toStrictEqual({
         examples: "I am {adjective}...",
@@ -84,14 +84,14 @@ describe("the prompt utilities", () => {
       });
     });
 
-    it("skips a value with an empty description and title-cases underscores", () => {
+    it("skips a value with an empty note and joins the words of a specifier with underscores", () => {
       expect(
         describeGrammar({
-          description: "A grammar.",
           emoji: "⭐",
           examples: [],
-          form: { description: "", name: "NON_FINITE" },
-          mood: { description: "Say it plainly.", name: "INDICATIVE" },
+          form: { name: "Non Finite", note: "" },
+          mood: { name: "Indicative", note: "Say it plainly." },
+          note: "A grammar.",
         }),
       ).toStrictEqual({
         examples: "",

@@ -36,18 +36,19 @@ export type GrammaticalAxisRows = ReadonlyMap<
 
 /** One value on an axis, as seeded. */
 export interface GrammaticalAxisSeed {
-  readonly description: string;
-  /** In order; the first is position 1. */
+  /** In order; the first is rank 1. */
   readonly examples: readonly string[];
+  /** The display name in Title Case; the slug derives from it. */
   readonly name: string;
+  readonly note: string;
 }
 
 /** A grammar as seeded: a value name per axis, or null. */
 export type GrammaticalCombinationSeed = Readonly<
   Record<GrammaticalAxisKey, null | string>
 > & {
-  readonly description: string;
   readonly emoji: string;
-  /** In order; the first is position 1. */
+  /** In order; the first is rank 1. */
   readonly examples: readonly string[];
+  readonly note: string;
 };

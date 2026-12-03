@@ -10,3 +10,23 @@ export const DATABASE_PROJECT = "affirmancy-db".replace(/-db$/u, "");
 export const DATABASE_ENVIRONMENT_SHAPE = postgresEnvironmentSchema({
   project: "affirmancy",
 });
+
+/** The words a title keeps lower case unless they begin or end it. */
+export const TITLE_CASE_MINOR_WORDS: ReadonlySet<string> = new Set([
+  "a",
+  "an",
+  "and",
+  "as",
+  "at",
+  "but",
+  "by",
+  "for",
+  "in",
+  "nor",
+  "of",
+  "on",
+  "or",
+  "the",
+  "to",
+  "up",
+]);

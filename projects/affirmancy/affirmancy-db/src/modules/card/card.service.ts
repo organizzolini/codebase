@@ -71,6 +71,7 @@ export class CardService implements SeedingService {
         subject: requireRow(subjects, seed.name),
         values: {
           asteroid: linkedRow(links.asteroids, seed.asteroid),
+          cardRank: requireRow(lookups.ranks, seed.cardRank),
           chakra: requireRow(links.chakras, seed.chakra),
           deck,
           element: requireRow(links.elements, seed.element),
@@ -82,7 +83,6 @@ export class CardService implements SeedingService {
             seed.playingCardSuit,
           ),
           polarity: requireRow(links.polarities, seed.polarity),
-          rank: requireRow(lookups.ranks, seed.rank),
           sefirah: requireRow(links.sefirot, seed.sefirah),
           sign: linkedRow(links.signs, seed.sign),
         },
@@ -165,6 +165,7 @@ export class CardService implements SeedingService {
         entity: TarotCard,
         subject: requireRow(subjects, seed.name),
         values: {
+          cardRank: linkedRow(lookups.ranks, seed.cardRank),
           chakra: requireRow(links.chakras, seed.chakra),
           decan: linkedRow(lookups.decans, seed.decan),
           deck,
@@ -174,7 +175,6 @@ export class CardService implements SeedingService {
           modality: requireRow(links.modalities, seed.modality),
           planet: linkedRow(links.planets, seed.planet),
           polarity: requireRow(links.polarities, seed.polarity),
-          rank: linkedRow(lookups.ranks, seed.rank),
           sign: linkedRow(links.signs, seed.sign),
           suit: requireRow(lookups.suits, seed.suit),
         },

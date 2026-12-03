@@ -42,10 +42,10 @@ describe("affirmation graph utilities", () => {
 
   describe(describeValidationFailure, () => {
     const grammar = {
-      description: "Asserts a present state",
       emoji: "⭐",
       examples: [],
-      mood: { description: "States a fact", name: "INDICATIVE" },
+      mood: { name: "Indicative", note: "States a fact" },
+      note: "Asserts a present state",
     };
 
     it("names the grammar, the text and the reason", () => {
@@ -71,8 +71,8 @@ describe("affirmation graph utilities", () => {
       candidates: [],
       combinationIndex: 1,
       combinations: [
-        { description: "first", emoji: "1", examples: [], id: "one" },
-        { description: "second", emoji: "2", examples: [], id: "two" },
+        { emoji: "1", examples: [], id: "one", note: "first" },
+        { emoji: "2", examples: [], id: "two", note: "second" },
       ],
       document: "",
       documentAnalysis: "",
@@ -104,10 +104,10 @@ describe("affirmation graph utilities", () => {
 
   describe(describeMissingAffirmations, () => {
     const grammar = {
-      description: "Asserts a present state",
       emoji: "⭐",
       examples: [],
-      mood: { description: "States a fact", name: "INDICATIVE" },
+      mood: { name: "Indicative", note: "States a fact" },
+      note: "Asserts a present state",
     };
 
     it("names the grammar that got nothing", () => {
@@ -184,10 +184,10 @@ describe("affirmation graph utilities", () => {
   describe(toGrammarCombination, () => {
     it("keeps the row and adds its examples in order", () => {
       const row = Object.assign(new GrammaticalCombination(), {
-        description: "Asserts a present state",
         emoji: "⭐",
         id: "combination-1",
-        mood: { description: "States a fact", name: "INDICATIVE" },
+        mood: { name: "Indicative", note: "States a fact" },
+        note: "Asserts a present state",
         tense: null,
       });
 
@@ -196,12 +196,12 @@ describe("affirmation graph utilities", () => {
       ).toStrictEqual({
         aspect: undefined,
         deixis: undefined,
-        description: "Asserts a present state",
         emoji: "⭐",
         examples: ["I am {adjective}", "I {verb}"],
         form: undefined,
         id: "combination-1",
-        mood: { description: "States a fact", name: "INDICATIVE" },
+        mood: { name: "Indicative", note: "States a fact" },
+        note: "Asserts a present state",
         number: undefined,
         person: undefined,
         polarity: undefined,
@@ -212,20 +212,20 @@ describe("affirmation graph utilities", () => {
 
     it("keeps only the name and rule of an axis value, so the saved state holds no row", () => {
       const row = Object.assign(new GrammaticalCombination(), {
-        description: "Asserts a present state",
         emoji: "⭐",
         id: "combination-1",
         mood: {
           createdAt: new Date(0),
-          description: "States a fact",
           id: "mood-1",
-          name: "INDICATIVE",
+          name: "Indicative",
+          note: "States a fact",
         },
+        note: "Asserts a present state",
       });
 
       expect(toGrammarCombination(row, []).mood).toStrictEqual({
-        description: "States a fact",
-        name: "INDICATIVE",
+        name: "Indicative",
+        note: "States a fact",
       });
     });
   });

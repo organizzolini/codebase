@@ -5,6 +5,7 @@ import { ASTROLOGY_PLANET_SEEDS } from "../astrology/modules/astrology-planet/as
 import { ASTROLOGY_SIGN_SEEDS } from "../astrology/modules/astrology-sign/astrology-sign.constants";
 import { MODALITY_SEEDS } from "../astrology/modules/modality/modality.constants";
 import { POLARITY_SEEDS } from "../astrology/modules/polarity/polarity.constants";
+import { slugify } from "../database/database.utilities";
 import { ELEMENT_SEEDS } from "../element/element.constants";
 import { CHAKRA_SEEDS } from "../kabbalah/modules/chakra/chakra.constants";
 import { HEBREW_LETTER_SEEDS } from "../kabbalah/modules/hebrew-letter/hebrew-letter.constants";
@@ -52,8 +53,10 @@ describe("card seeds", () => {
     (_kind, seeds: readonly SubjectSeed[], count, firstOrder) => {
       expect(seeds).toHaveLength(count);
       expect(namesOf(seeds).size).toBe(count);
-      expect(new Set(seeds.map(({ slug }) => slug)).size).toBe(count);
-      expect(seeds.map(({ order }) => order)).toStrictEqual(
+      expect(
+        new Set(seeds.map(({ name, slug }) => slug ?? slugify(name))).size,
+      ).toBe(count);
+      expect(seeds.map(({ rank }) => rank)).toStrictEqual(
         Array.from({ length: count }, (_unused, index) => index + firstOrder),
       );
     },
@@ -87,7 +90,7 @@ describe("card seeds", () => {
 
     for (const card of TAROT_CARD_SEEDS) {
       expect(suits.has(card.suit)).toBe(true);
-      expect(card.rank === null || ranks.has(card.rank)).toBe(true);
+      expect(card.cardRank === null || ranks.has(card.cardRank)).toBe(true);
       expect(card.decan === null || decans.has(card.decan)).toBe(true);
       expect(card.hebrewLetter === null || letters.has(card.hebrewLetter)).toBe(
         true,
@@ -96,7 +99,7 @@ describe("card seeds", () => {
 
     for (const card of LENORMAND_CARD_SEEDS) {
       expect(playingCardSuits.has(card.playingCardSuit)).toBe(true);
-      expect(ranks.has(card.rank)).toBe(true);
+      expect(ranks.has(card.cardRank)).toBe(true);
       expect(sefirot.has(card.sefirah)).toBe(true);
       expect(card.asteroid === null || asteroids.has(card.asteroid)).toBe(true);
     }
@@ -125,7 +128,7 @@ describe("card seeds", () => {
     );
     const pips = TAROT_CARD_SEEDS.filter(({ decan }) => decan !== null);
     const aceAndCourts = TAROT_CARD_SEEDS.filter(
-      ({ decan, rank }) => rank !== null && decan === null,
+      ({ cardRank, decan }) => cardRank !== null && decan === null,
     );
 
     expect([majors.length, pips.length, aceAndCourts.length]).toStrictEqual([
@@ -133,12 +136,9 @@ describe("card seeds", () => {
     ]);
 
     for (const card of majors) {
-      expect([card.rank, card.decan, card.sign, card.planet]).toStrictEqual([
-        null,
-        null,
-        null,
-        null,
-      ]);
+      expect([card.cardRank, card.decan, card.sign, card.planet]).toStrictEqual(
+        [null, null, null, null],
+      );
       expect(card.hebrewLetter).not.toBeNull();
     }
 

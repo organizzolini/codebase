@@ -6,11 +6,11 @@ import type { Subject, SubjectCategory } from "@codebase/affirmancy-db";
 export interface GrammarDescription {
   /** The examples joined with `; `, as the prompts quote them. */
   readonly examples: string;
-  /** The emoji, then each specifier in title case. */
+  /** The emoji, then each axis value's display name. */
   readonly name: string;
   /** One `- ` bullet per rule, in the order the prompts list them. */
   readonly specifierDescriptions: string;
-  /** The names of the axis values the grammar sets, in prompt order. */
+  /** The upper snake case specifiers of the axis values the grammar sets, in prompt order. */
   readonly specifiers: readonly string[];
 }
 
@@ -31,12 +31,12 @@ export interface PromptGenerateAffirmationsInput {
 export interface PromptGrammar {
   readonly aspect?: null | PromptGrammarValue | undefined;
   readonly deixis?: null | PromptGrammarValue | undefined;
-  readonly description: string;
   readonly emoji: string;
-  /** In order; the first is position 1. */
+  /** In order; the first is rank 1. */
   readonly examples: readonly string[];
   readonly form?: null | PromptGrammarValue | undefined;
   readonly mood?: null | PromptGrammarValue | undefined;
+  readonly note: string;
   readonly number?: null | PromptGrammarValue | undefined;
   readonly person?: null | PromptGrammarValue | undefined;
   readonly polarity?: null | PromptGrammarValue | undefined;
@@ -58,8 +58,8 @@ export type PromptGrammarAxis =
 
 /** One chosen axis value and the rule it asks for. */
 export interface PromptGrammarValue {
-  readonly description: string;
   readonly name: string;
+  readonly note: string;
 }
 
 /** A LangChain chat message; an alias because it needs an index signature. */

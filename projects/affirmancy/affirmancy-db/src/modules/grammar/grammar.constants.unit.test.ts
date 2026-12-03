@@ -22,8 +22,8 @@ describe("grammatical seeds", () => {
       expect(seeds).toHaveLength(EXPECTED_VALUE_COUNTS[axis]);
       expect(new Set(seeds.map(({ name }) => name)).size).toBe(seeds.length);
 
-      for (const { description, examples } of seeds) {
-        expect(description).not.toBe("");
+      for (const { examples, note } of seeds) {
+        expect(note).not.toBe("");
         expect(examples).toHaveLength(6);
       }
     },
@@ -32,12 +32,8 @@ describe("grammatical seeds", () => {
   it("holds the 16 affirmation grammars from grammars.py, each with six examples", () => {
     expect(GRAMMATICAL_COMBINATION_SEEDS).toHaveLength(16);
 
-    for (const {
-      description,
-      emoji,
-      examples,
-    } of GRAMMATICAL_COMBINATION_SEEDS) {
-      expect(description).not.toBe("");
+    for (const { emoji, examples, note } of GRAMMATICAL_COMBINATION_SEEDS) {
+      expect(note).not.toBe("");
       expect(emoji).not.toBe("");
       expect(examples).toHaveLength(6);
     }

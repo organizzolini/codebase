@@ -81,7 +81,7 @@ run <thread id>, N affirmations kept[, M combinations exhausted], T tokens (I in
 
 - `SubjectSelectionModule` / `SubjectSelectionService.select({ categorySlugs,
 subjectSlugs })` turns flags into `Subject` rows (with `category` loaded): categories
-  first in the order given, each by `order`, then the named subjects, deduplicated by id.
+  first in the order given, each by `rank`, then the named subjects, deduplicated by id.
   Fails with `SubjectSelectionError` for no flag, an unknown category (listing the known
   slugs), a category with no subjects (it would do nothing and exit 0), an unknown
   subject, a malformed selector (more than one slash, or an empty part), or a slug

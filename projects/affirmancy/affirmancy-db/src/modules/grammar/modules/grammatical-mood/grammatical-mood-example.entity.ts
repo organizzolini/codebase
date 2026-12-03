@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical mood",
   name: "grammatical_mood_examples",
 })
-@Index(["parent", "position"], { unique: true })
+@Index(["parent", "rank"], { unique: true })
 export class GrammaticalMoodExample extends GrammaticalExample {
   @JoinColumn({ name: "mood_id" })
   @ManyToOne("GrammaticalMood", { nullable: false, onDelete: "CASCADE" })

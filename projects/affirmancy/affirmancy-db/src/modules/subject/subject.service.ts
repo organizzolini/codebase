@@ -1,5 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { slugify } from "../database/database.utilities";
+
 import { SubjectCategory } from "./modules/subject-category/subject-category.entity";
 import { Subject } from "./modules/subject/subject.entity";
 import {
@@ -73,8 +75,12 @@ export class SubjectService implements SeedingService {
     categorySlug: string,
     seeds: readonly SubjectSeed[],
   ): void {
-    for (const field of ["name", "slug"] as const) {
-      const values = seeds.map((seed) => seed[field]);
+    const fields = {
+      name: seeds.map((seed) => seed.name),
+      slug: seeds.map((seed) => seed.slug ?? slugify(seed.name)),
+    };
+
+    for (const [field, values] of Object.entries(fields)) {
       const repeated = [
         ...new Set(values.filter((value, at) => values.indexOf(value) !== at)),
       ];
@@ -129,9 +135,9 @@ export class SubjectService implements SeedingService {
     seed: SubjectCategorySeed,
   ): Promise<void> {
     const repository = entityManager.getRepository(SubjectCategory);
+    const slug = seed.slug ?? slugify(seed.name);
     const row =
-      (await repository.findOneBy({ slug: seed.slug })) ??
-      repository.create({ slug: seed.slug });
+      (await repository.findOneBy({ slug })) ?? repository.create({ slug });
 
     if (row.name !== seed.name) {
       row.name = seed.name;
@@ -201,8 +207,9 @@ export class SubjectService implements SeedingService {
   }
 
   /**
-   * Makes `lookupEntity` hold `seeds` by name, writing only differences; never
-   * deletes. Returns rows by name; seeds state every link.
+   * Makes `lookupEntity` hold `seeds` by slug (derived from each name), writing
+   * only differences, a changed name included; never deletes. Returns rows by
+   * name; seeds state every link.
    */
   public async seedLookups<Lookup extends LookupBase>(
     entityManager: EntityManager,
@@ -213,21 +220,23 @@ export class SubjectService implements SeedingService {
     const rows = new Map<string, Lookup>();
 
     for (const seed of seeds) {
+      const slug = slugify(seed.name);
       const existingRow = await repository.findOne({
         loadRelationIds: true,
-        where: { name: seed.name },
+        where: { slug },
       });
       const row =
         existingRow instanceof lookupEntity
           ? existingRow
-          : Object.assign(new lookupEntity(), { name: seed.name });
+          : Object.assign(new lookupEntity(), { name: seed.name, slug });
 
       const values = seed.columns ?? {};
       const columnsChanged = differsFrom(row, values);
       const symbolsChanged = this.copySymbolicFields(row, seed);
+      const nameChanged = row.name !== seed.name;
 
-      if (columnsChanged || symbolsChanged) {
-        Object.assign(row, values);
+      if (columnsChanged || symbolsChanged || nameChanged) {
+        Object.assign(row, values, { name: seed.name });
         await repository.save(row);
       }
 
@@ -281,20 +290,17 @@ export class SubjectService implements SeedingService {
     const rows = new Map<string, Subject>();
 
     for (const seed of seeds) {
+      const slug = seed.slug ?? slugify(seed.name);
       const row =
         (await repository.findOneBy({
           category: { id: category.id },
-          slug: seed.slug,
-        })) ?? repository.create({ category, slug: seed.slug });
+          slug,
+        })) ?? repository.create({ category, slug });
       const symbolsChanged = this.copySymbolicFields(row, seed);
 
-      if (
-        symbolsChanged ||
-        row.name !== seed.name ||
-        row.order !== seed.order
-      ) {
+      if (symbolsChanged || row.name !== seed.name || row.rank !== seed.rank) {
         row.name = seed.name;
-        row.order = seed.order;
+        row.rank = seed.rank;
         await repository.save(row);
       }
 

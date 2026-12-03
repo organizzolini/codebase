@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical voice",
   name: "grammatical_voice_examples",
 })
-@Index(["parent", "position"], { unique: true })
+@Index(["parent", "rank"], { unique: true })
 export class GrammaticalVoiceExample extends GrammaticalExample {
   @JoinColumn({ name: "voice_id" })
   @ManyToOne("GrammaticalVoice", { nullable: false, onDelete: "CASCADE" })

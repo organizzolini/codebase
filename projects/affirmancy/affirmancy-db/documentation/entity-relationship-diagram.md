@@ -80,6 +80,7 @@ erDiagram
   hebrew_letters ||--|| subjects : subject
   kabbalah_worlds ||--|| subjects : subject
   lenormand_cards }o--|| astrology_asteroids : asteroid
+  lenormand_cards }o--|| card_ranks : cardRank
   lenormand_cards }o--|| chakras : chakra
   lenormand_cards }o--|| card_decks : deck
   lenormand_cards }o--|| elements : element
@@ -87,7 +88,6 @@ erDiagram
   lenormand_cards }o--|| astrology_planets : planet
   lenormand_cards }o--|| playing_card_suits : playingCardSuit
   lenormand_cards }o--|| polarities : polarity
-  lenormand_cards }o--|| card_ranks : rank
   lenormand_cards }o--|| sefirahs : sefirah
   lenormand_cards }o--|| astrology_signs : sign
   lenormand_cards ||--|| subjects : subject
@@ -107,6 +107,7 @@ erDiagram
   sins }o--|| virtues : virtue
   solfeggios ||--|| subjects : subject
   subjects }o--|| subject_categories : category
+  tarot_cards }o--|| card_ranks : cardRank
   tarot_cards }o--|| chakras : chakra
   tarot_cards }o--|| decans : decan
   tarot_cards }o--|| card_decks : deck
@@ -115,7 +116,6 @@ erDiagram
   tarot_cards }o--|| modalities : modality
   tarot_cards }o--|| astrology_planets : planet
   tarot_cards }o--|| polarities : polarity
-  tarot_cards }o--|| card_ranks : rank
   tarot_cards }o--|| astrology_signs : sign
   tarot_cards ||--|| subjects : subject
   tarot_cards }o--|| card_suits : suit
@@ -126,7 +126,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     string thread_id "not nullable"
     date updatedAt "not nullable"
@@ -148,6 +148,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -213,6 +214,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -227,6 +229,7 @@ erDiagram
     string meaning "nullable"
     string name "not nullable"
     string numeral "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -240,6 +243,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -261,6 +265,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -281,6 +286,7 @@ erDiagram
     string meaning "nullable"
     string name "not nullable"
     int position "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -293,6 +299,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -319,6 +326,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -335,8 +343,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -344,7 +353,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -353,8 +362,8 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string emoji "not nullable"
+    string note "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -362,7 +371,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -371,8 +380,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -380,7 +390,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -389,8 +399,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -398,7 +409,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -407,8 +418,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -416,7 +428,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -425,8 +437,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -434,7 +447,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -443,8 +456,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -452,7 +466,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -461,8 +475,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -470,7 +485,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -479,8 +494,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -488,7 +504,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -497,8 +513,9 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string description "not nullable"
     string name "not nullable"
+    string note "not nullable"
+    string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -506,7 +523,7 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string text "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -519,6 +536,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -556,6 +574,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -613,6 +632,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -640,6 +660,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -652,6 +673,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -695,7 +717,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
-    int order "not nullable"
+    int rank "not nullable"
     string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
@@ -726,6 +748,7 @@ erDiagram
     string link "nullable"
     string meaning "nullable"
     string name "not nullable"
+    string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"

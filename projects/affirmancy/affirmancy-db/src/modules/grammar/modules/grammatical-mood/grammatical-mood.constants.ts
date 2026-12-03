@@ -3,8 +3,6 @@ import type { GrammaticalAxisSeed } from "../../grammar.types";
 /** The 22 grammatical mood values, exported from `grammars.py`. */
 export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
   {
-    description:
-      "The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.",
     examples: [
       "I am {adjective}...",
       "I {verb}...",
@@ -13,11 +11,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I know my {noun}...",
       "I carry {noun} wherever I go...",
     ],
-    name: "INDICATIVE",
+    name: "Indicative",
+    note: "The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.",
   },
   {
-    description:
-      "Form using an irrealis marker expressing a wish or hypothetical. In English realized by: the bare-stem verb after 'if' or 'that' where agreement is usually expected ('if I were', 'that it be'), the periphrastic wish form 'I wish I were', or the optative-style 'may [base verb]' / 'might [base verb]' in wishing constructions. The morphological subjunctive ('were', 'be') occurs only in fixed patterns; the lexical forms are far more common.",
     examples: [
       "May I be {adjective}...",
       "Might I {verb} {noun}...",
@@ -26,11 +23,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I wish I were {adjective}...",
       "If I were to {verb}, all would be {adjective}...",
     ],
-    name: "SUBJUNCTIVE",
+    name: "Subjunctive",
+    note: "Form using an irrealis marker expressing a wish or hypothetical. In English realized by: the bare-stem verb after 'if' or 'that' where agreement is usually expected ('if I were', 'that it be'), the periphrastic wish form 'I wish I were', or the optative-style 'may [base verb]' / 'might [base verb]' in wishing constructions. The morphological subjunctive ('were', 'be') occurs only in fixed patterns; the lexical forms are far more common.",
   },
   {
-    description:
-      "Form using 'would' in the main clause paired with a conditional premise — either an explicit 'if' clause or an implied condition. In English realized by 'would [base verb]' (main clause) accompanied by a condition expressed with simple past or past perfect ('if I [past]', 'if I had [past participle]', 'if given', 'were I to').",
     examples: [
       "I would be {adjective} if I {verb-past}...",
       "I would {verb} {noun} if I {verb-past}...",
@@ -39,11 +35,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I would {verb} with {noun} if given the chance...",
       "Were I {adjective}, I would {verb} even more...",
     ],
-    name: "CONDITIONAL",
+    name: "Conditional",
+    note: "Form using 'would' in the main clause paired with a conditional premise — either an explicit 'if' clause or an implied condition. In English realized by 'would [base verb]' (main clause) accompanied by a condition expressed with simple past or past perfect ('if I [past]', 'if I had [past participle]', 'if given', 'were I to').",
   },
   {
-    description:
-      "CRITICAL: The sentence MUST be a QUESTION and MUST end with '?'. Required patterns: 'Am I not...?', 'Have I not...?', 'Can I not...?', 'Do I not...?'. The '?' at the very end of the sentence is MANDATORY — never omit it. Do NOT write a declarative statement. 'Can' and 'have' are valid finite auxiliaries.",
     examples: [
       "Am I not {adjective}?",
       "Have I not {verb-past} {noun}?",
@@ -52,11 +47,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "Is my {noun} not {adjective}?",
       "Shall I not {verb} my own {noun}?",
     ],
-    name: "INTERROGATIVE",
+    name: "Interrogative",
+    note: "CRITICAL: The sentence MUST be a QUESTION and MUST end with '?'. Required patterns: 'Am I not...?', 'Have I not...?', 'Can I not...?', 'Do I not...?'. The '?' at the very end of the sentence is MANDATORY — never omit it. Do NOT write a declarative statement. 'Can' and 'have' are valid finite auxiliaries.",
   },
   {
-    description:
-      "CRITICAL: The main predicate MUST begin with 'can', 'could', or 'am/is/are able to'. Valid structures: 'I can [verb]', 'I could [verb]', 'I am able to [verb]'. The verb that follows the auxiliary must be a simple action verb or adjective — keep it direct and simple. Do NOT use complex object clauses like 'I can see that...' or 'I can feel that...' — instead write 'I can see clearly', 'I can feel peace'. Do NOT use a bare indicative verb as the main predicate without a preceding potential auxiliary (e.g., do NOT write 'I trust...' or 'I believe...' as a standalone clause without 'can'/'could'/'able to').",
     examples: [
       "I can {verb}...",
       "I could {verb} {noun}...",
@@ -65,11 +59,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I am able to {verb} {adjective}...",
       "I could {verb} beyond all {noun}...",
     ],
-    name: "POTENTIAL",
+    name: "Potential",
+    note: "CRITICAL: The main predicate MUST begin with 'can', 'could', or 'am/is/are able to'. Valid structures: 'I can [verb]', 'I could [verb]', 'I am able to [verb]'. The verb that follows the auxiliary must be a simple action verb or adjective — keep it direct and simple. Do NOT use complex object clauses like 'I can see that...' or 'I can feel that...' — instead write 'I can see clearly', 'I can feel peace'. Do NOT use a bare indicative verb as the main predicate without a preceding potential auxiliary (e.g., do NOT write 'I trust...' or 'I believe...' as a standalone clause without 'can'/'could'/'able to').",
   },
   {
-    description:
-      "Form with an explicit grammatical marker of epistemic doubt — a verb or construction that expresses the speaker's active uncertainty or skepticism about whether the proposition is true. In English realized by 'wonder if', 'doubt', 'question whether', 'can hardly believe', 'uncertain whether', or 'could it be that'.",
     examples: [
       "I doubt I am {adjective}...",
       "I question whether I am {adjective}...",
@@ -78,11 +71,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "Could it be that I {verb} {noun}...",
       "I am uncertain whether I have {verb-past}...",
     ],
-    name: "DUBITATIVE",
+    name: "Dubitative",
+    note: "Form with an explicit grammatical marker of epistemic doubt — a verb or construction that expresses the speaker's active uncertainty or skepticism about whether the proposition is true. In English realized by 'wonder if', 'doubt', 'question whether', 'can hardly believe', 'uncertain whether', or 'could it be that'.",
   },
   {
-    description:
-      "Form using an epistemic modal of reasoned inference — the speaker presents the proposition as a logical conclusion drawn from evidence or reasoning. In English realized by 'must', 'should', 'I suppose', 'presumably', or 'it follows that'.",
     examples: [
       "I must be {adjective}...",
       "I should be {adjective} of {noun}...",
@@ -91,11 +83,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "It follows that I {verb} {noun}...",
       "Presumably I {verb} more than I realize...",
     ],
-    name: "PRESUMPTIVE",
+    name: "Presumptive",
+    note: "Form using an epistemic modal of reasoned inference — the speaker presents the proposition as a logical conclusion drawn from evidence or reasoning. In English realized by 'must', 'should', 'I suppose', 'presumably', or 'it follows that'.",
   },
   {
-    description:
-      "Form with an overt emphatic marker that asserts the proposition with greater force than a plain indicative. In English realized by emphatic do-support inserted before the main verb ('I do trust', 'I do carry') or by an overt intensifying adverb reinforcing the predicate ('indeed', 'truly', 'absolutely', 'without question', 'most certainly').",
     examples: [
       "I indeed am {adjective}...",
       "I truly do {verb} in {noun}...",
@@ -104,11 +95,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I most certainly am {adjective}...",
       "Without question, I {verb} {noun}...",
     ],
-    name: "ENERGETIC",
+    name: "Energetic",
+    note: "Form with an overt emphatic marker that asserts the proposition with greater force than a plain indicative. In English realized by emphatic do-support inserted before the main verb ('I do trust', 'I do carry') or by an overt intensifying adverb reinforcing the predicate ('indeed', 'truly', 'absolutely', 'without question', 'most certainly').",
   },
   {
-    description:
-      "Report something inferred from evidence rather than directly witnessed or asserted. In English realized by evidential adverbs or constructions: 'apparently', 'evidently', 'it seems', 'seem to', 'appear to be', or 'by all accounts'.",
     examples: [
       "I am apparently {verbing}...",
       "It seems I am {adjective}...",
@@ -117,11 +107,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I seem to {verb} with great {noun}...",
       "By all accounts, I am {adjective}...",
     ],
-    name: "INFERENTIAL",
+    name: "Inferential",
+    note: "Report something inferred from evidence rather than directly witnessed or asserted. In English realized by evidential adverbs or constructions: 'apparently', 'evidently', 'it seems', 'seem to', 'appear to be', or 'by all accounts'.",
   },
   {
-    description:
-      "Form using an epistemic possibility marker indicating that the proposition is possible but uncertain from the speaker's perspective. In English realized by 'might', 'perhaps', 'maybe', 'possibly', 'conceivably', or 'it could be that'.",
     examples: [
       "I might be {adjective}...",
       "Perhaps I am {adjective}...",
@@ -130,11 +119,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "It could be that I am {adjective}...",
       "Conceivably, I {verb} {noun}...",
     ],
-    name: "SPECULATIVE",
+    name: "Speculative",
+    note: "Form using an epistemic possibility marker indicating that the proposition is possible but uncertain from the speaker's perspective. In English realized by 'might', 'perhaps', 'maybe', 'possibly', 'conceivably', or 'it could be that'.",
   },
   {
-    description:
-      "Use the imperative mood: the main predicate is formed with the base (uninflected) form of the verb — identical to the infinitive without 'to' — with no explicit subject. The addressee ('you') is understood. CRITICAL: ANY sentence beginning with a base-form verb is a valid imperative — there are no restrictions on the verb itself or what follows it. 'Embrace', 'Know', 'Map', 'Honor', 'Manage', 'Share', 'Channel', 'Master', 'Release', 'Trust' are ALL valid imperative verbs. The sentence may optionally open with a single adverb before the main verb; the base verb form still drives the predicate. Multiple imperative verbs may be coordinated with 'and'. Subordinate clauses may use any voice, tense, or person — only the main predicate must be imperative. Do NOT use modal auxiliaries ('should', 'must') or an explicit subject.",
     examples: [
       "Be {adjective}",
       "{Verb} your {noun}",
@@ -143,11 +131,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "{Verb} {noun} and {verb} your {noun}",
       "{Verb} with {adjective} {noun}",
     ],
-    name: "IMPERATIVE",
+    name: "Imperative",
+    note: "Use the imperative mood: the main predicate is formed with the base (uninflected) form of the verb — identical to the infinitive without 'to' — with no explicit subject. The addressee ('you') is understood. CRITICAL: ANY sentence beginning with a base-form verb is a valid imperative — there are no restrictions on the verb itself or what follows it. 'Embrace', 'Know', 'Map', 'Honor', 'Manage', 'Share', 'Channel', 'Master', 'Release', 'Trust' are ALL valid imperative verbs. The sentence may optionally open with a single adverb before the main verb; the base verb form still drives the predicate. Multiple imperative verbs may be coordinated with 'and'. Subordinate clauses may use any voice, tense, or person — only the main predicate must be imperative. Do NOT use modal auxiliaries ('should', 'must') or an explicit subject.",
   },
   {
-    description:
-      "Form as a negated imperative with an implied second-person subject — the main predicate must be a negative command that explicitly prohibits an action, with no overt subject stated. In English realized by 'do not', 'don't', 'never', 'stop [verb]ing', or 'refuse to'.",
     examples: [
       "Do not {verb} yourself",
       "Never {verb}",
@@ -156,11 +143,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "Do not let {noun} {verb} you",
       "Never allow yourself to {verb}",
     ],
-    name: "PROHIBITIVE",
+    name: "Prohibitive",
+    note: "Form as a negated imperative with an implied second-person subject — the main predicate must be a negative command that explicitly prohibits an action, with no overt subject stated. In English realized by 'do not', 'don't', 'never', 'stop [verb]ing', or 'refuse to'.",
   },
   {
-    description:
-      "Form with a third-person directive construction: the main predicate directs a party other than the speaker or addressee to act. In English realized by 'let [third-person subject] [base verb]' (e.g., 'Let her grow', 'Let the light flow', 'Let them find').",
     examples: [
       "Let her {verb} {noun}...",
       "Let him be {adjective}...",
@@ -169,11 +155,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "Let each {noun} {verb} their own {noun}...",
       "Let all {noun} {verb} in {noun}...",
     ],
-    name: "JUSSIVE",
+    name: "Jussive",
+    note: "Form with a third-person directive construction: the main predicate directs a party other than the speaker or addressee to act. In English realized by 'let [third-person subject] [base verb]' (e.g., 'Let her grow', 'Let the light flow', 'Let them find').",
   },
   {
-    description:
-      "Form using a first-person inclusive exhortation. In English realized exclusively by 'let us [base verb]' or its contraction 'let's [base verb]' — the implicit subject is always 'we' encompassing the speaker and addressee together.",
     examples: [
       "Let us be {adjective}...",
       "Let us {verb} this {noun}...",
@@ -182,11 +167,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "Let us {verb} one another...",
       "Let us {verb} {adjective} into {noun}...",
     ],
-    name: "HORTATIVE",
+    name: "Hortative",
+    note: "Form using a first-person inclusive exhortation. In English realized exclusively by 'let us [base verb]' or its contraction 'let's [base verb]' — the implicit subject is always 'we' encompassing the speaker and addressee together.",
   },
   {
-    description:
-      "Express a deep wish, longing, or hope — NOT a request for permission. 'May I [verb]' here means 'I wish that I [verb]' (optative wish), NOT 'Am I allowed to [verb]'. 'If only I could [verb]', 'Would that I might [verb]', and 'May I [verb]' are all valid optative forms expressing yearning. The tone should be longing, aspiration, or heartfelt desire — not a yes/no question about permission.",
     examples: [
       "May I {verb} {noun}...",
       "If only I could {verb}...",
@@ -195,11 +179,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "How I wish I might {verb}...",
       "If only I were {adjective} enough to {verb}...",
     ],
-    name: "OPTATIVE",
+    name: "Optative",
+    note: "Express a deep wish, longing, or hope — NOT a request for permission. 'May I [verb]' here means 'I wish that I [verb]' (optative wish), NOT 'Am I allowed to [verb]'. 'If only I could [verb]', 'Would that I might [verb]', and 'May I [verb]' are all valid optative forms expressing yearning. The tone should be longing, aspiration, or heartfelt desire — not a yes/no question about permission.",
   },
   {
-    description:
-      "Form as a first-person speech act that constitutes the commitment through its utterance. In English realized by explicit performative verbs ('I commit', 'I pledge', 'I vow', 'I promise', 'I swear') or by 'I will' used as a solemn first-person promise rather than a mere prediction.",
     examples: [
       "I will be {adjective}...",
       "I commit to {verbing} every {time-unit}...",
@@ -208,11 +191,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I promise myself I will {verb}...",
       "I swear to {verb} with all my {noun}...",
     ],
-    name: "COMMISSIVE",
+    name: "Commissive",
+    note: "Form as a first-person speech act that constitutes the commitment through its utterance. In English realized by explicit performative verbs ('I commit', 'I pledge', 'I vow', 'I promise', 'I swear') or by 'I will' used as a solemn first-person promise rather than a mere prediction.",
   },
   {
-    description:
-      "Form as a benefactive optative addressed to a second person — the sentence must be structured as a blessing directed toward the addressee. In English realized by 'May you [verb]' or 'May [noun] be upon you'. Distinct from OPTATIVE (a wish for oneself) and JUSSIVE (a directive to a third party).",
     examples: [
       "May you be {verb-past} with {noun}...",
       "May you {verb} {noun}...",
@@ -221,11 +203,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "May {noun} {verb} through your {noun}...",
       "May your {noun} be {adjective}...",
     ],
-    name: "BENEDICTIVE",
+    name: "Benedictive",
+    note: "Form as a benefactive optative addressed to a second person — the sentence must be structured as a blessing directed toward the addressee. In English realized by 'May you [verb]' or 'May [noun] be upon you'. Distinct from OPTATIVE (a wish for oneself) and JUSSIVE (a directive to a third party).",
   },
   {
-    description:
-      "Form the main predicate in simple past tense to present a single discrete event as a bounded whole that occurred at a specific moment — the action is complete and viewed from the outside with no ongoing relevance to the present.",
     examples: [
       "I was {adjective} that day...",
       "I {verb-past} to the {noun}...",
@@ -234,11 +215,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "At that instant, I {verb-past} my {noun}...",
       "I {verb-past} {adverb} in one single act...",
     ],
-    name: "AORIST",
+    name: "Aorist",
+    note: "Form the main predicate in simple past tense to present a single discrete event as a bounded whole that occurred at a specific moment — the action is complete and viewed from the outside with no ongoing relevance to the present.",
   },
   {
-    description:
-      "Form using a deontic modal or construction of obligation — the action is required of the speaker by duty or moral debt, not merely desired. In English realized by 'must', 'ought to', 'owe it to myself to', 'it is my duty to', 'am bound to', or 'am obligated to'.",
     examples: [
       "I must be {adjective}...",
       "I ought to {verb} in {noun}...",
@@ -247,11 +227,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I am bound to {verb} with {noun}...",
       "I am obligated to {verb} my {noun}...",
     ],
-    name: "DEBITIVE",
+    name: "Debitive",
+    note: "Form using a deontic modal or construction of obligation — the action is required of the speaker by duty or moral debt, not merely desired. In English realized by 'must', 'ought to', 'owe it to myself to', 'it is my duty to', 'am bound to', or 'am obligated to'.",
   },
   {
-    description:
-      "Form as a petitionary speech act — the sentence must be structured as an earnest entreaty or prayer. In English realized by 'I pray', 'I beseech', 'I humbly ask', 'grant that', or 'may it be granted that'.",
     examples: [
       "I pray to {verb} {noun}...",
       "Grant that I may be {adjective}...",
@@ -260,11 +239,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I humbly ask to {verb} in {noun}...",
       "May it be granted that I {verb}...",
     ],
-    name: "PRECATIVE",
+    name: "Precative",
+    note: "Form as a petitionary speech act — the sentence must be structured as an earnest entreaty or prayer. In English realized by 'I pray', 'I beseech', 'I humbly ask', 'grant that', or 'may it be granted that'.",
   },
   {
-    description:
-      "Form using a deontic construction that explicitly licenses the right to act. In English realized by 'I am allowed to', 'I permit myself to', 'I give myself permission to', 'I am free to', or 'I grant myself the right to'.",
     examples: [
       "I am allowed to be {adjective}...",
       "I permit myself to {verb}...",
@@ -273,11 +251,10 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I grant myself the right to be {adjective}...",
       "I allow myself to {verb} {adjective}...",
     ],
-    name: "PERMISSIVE",
+    name: "Permissive",
+    note: "Form using a deontic construction that explicitly licenses the right to act. In English realized by 'I am allowed to', 'I permit myself to', 'I give myself permission to', 'I am free to', or 'I grant myself the right to'.",
   },
   {
-    description:
-      "Form using a deontic or alethic modal of necessity — the action is presented as required or unavoidable, not merely desired or intended. In English realized by 'must', 'need to', 'have to', 'it is necessary that', or 'it is essential that'.",
     examples: [
       "I need to {verb} in {noun}...",
       "It is necessary that I {verb}...",
@@ -286,6 +263,7 @@ export const GRAMMATICAL_MOOD_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I have to {verb} for my own {noun}...",
       "There is no choice but to {verb} {adjective}...",
     ],
-    name: "NECESSITATIVE",
+    name: "Necessitative",
+    note: "Form using a deontic or alethic modal of necessity — the action is presented as required or unavoidable, not merely desired or intended. In English realized by 'must', 'need to', 'have to', 'it is necessary that', or 'it is essential that'.",
   },
 ];

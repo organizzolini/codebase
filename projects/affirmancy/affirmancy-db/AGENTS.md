@@ -21,7 +21,9 @@ content between the PostgreSQL entity relationship diagram markers.
 
 `src/modules/grammar` holds the nine grammatical axis tables, each with an
 `<axis>_example` child table, and `grammatical_combinations`, which chooses one
-value or none on each axis. `GrammarService.seed(entityManager)` fills them from the
+value or none on each axis. An axis row has a Title Case `name` ("Future in the
+Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
+value means; an example is ranked from 1 within its value. `GrammarService.seed(entityManager)` fills them from the
 `*.constants.ts` seed modules, exported from the Python `grammars.py`. It runs
 in the caller's transaction and writes only what differs, so a second run changes
 nothing, and it never deletes.
@@ -32,13 +34,21 @@ statement timeouts squawk wants. Keep both edits when you regenerate a
 migration, and keep the `grammar.service.integration.test.ts` cases that prove
 them.
 
+The migrations are one fresh initial migration, generated from the entities. When
+the schema changes before anything has shipped, regenerate it (delete the files and
+their import in `data-source.constants.ts`, then run `affirmancy-db:migration:generate`
+against a scratch database, never `affirmancy_development`) and re-apply the hand edits
+above. `data-source.constants.integration.test.ts` runs it up and down and fails when
+the entities would change anything.
+
 ## Subjects
 
 `src/modules/subject` holds `subject_categories` and the `subjects` supertype: one
 row per subject of any category, so an affirmation needs a single subject id.
-The slug and the name are unique within a category, and so is the order,
-though the order is checked at commit (a deferrable constraint), so a seed in
-a transaction may shift or swap orders. `seedSubjects` throws on two seeds that
+The slug and the name are unique within a category, and so is the `rank`
+(`subject_category_rank`; it was `order`, a reserved word),
+though the rank is checked at commit (a deferrable constraint), so a seed in
+a transaction may shift or swap ranks. `seedSubjects` throws on two seeds that
 share a name or a slug, and `seedDetail` throws when the subject belongs to
 another category than the one `SUBJECT_DETAIL_CATEGORY_SLUGS` gives the entity.
 Each category later gets its
@@ -49,17 +59,23 @@ add only the category's own columns and links. Never extend `SubjectBase` there.
 - `SymbolicEntity` declares the four nullable columns `emoji`, `symbol`,
   `meaning` and `link`, once. `SubjectBase` (extended by `Subject` only) and
   `LookupBase` (extended by every lookup table: season, suit, rank and the
-  rest, which add nothing but a unique `name`) both extend it. Put the four
+  rest, which add nothing but a unique `name` and a unique kebab `slug`) both extend it. Put the four
   columns on those bases, never per table. Values are stored exactly as given,
   variation selectors included, and `link` is the full URL.
 - Seed through `SubjectService`, never with a second helper. A category's seed
   module builds typed rows and calls, inside the caller's transaction:
   - `seedSubjects(entityManager, categorySlug, seeds)` with `SubjectSeed` rows
-    (`name`, `slug`, `order`, optional `emoji`, `symbol`, `meaning`, `link`);
+    (`name`, `rank`, optional `slug`, `emoji`, `symbol`, `meaning`, `link`);
     returns the rows by name, so the category's own table can link to them.
   - `seedLookups(entityManager, LookupEntity, seeds)` with `LookupSeed` rows
     (`name`, same optional four); returns the rows by name.
-  Both match an existing row (subjects by category and slug, lookups by name),
+  A `name` is a Title Case display name (a, an, and, as, at, but, by, for, in, nor,
+  of, on, or, the, to and up stay lower case unless first or last), and the slug is
+  `slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
+  chakras, runes and sefirot do to keep a short slug. `toTitleCase` and `slugify`
+  live in `database.utilities.ts`; `full-seeding.service.integration.test.ts` fails
+  on a name that is not Title Case, unless the allow-list there gives a reason.
+  Both match an existing row (subjects by category and slug, lookups by slug),
   write only what differs, never delete, and treat an omitted symbolic field as
   null, so a seed states the whole row. A lookup that adds
   columns or links of its own states every one of them in each seed's
@@ -100,17 +116,17 @@ selectors included).
   to metal links point at rows `ElementService.seed` creates, so it must run first
   (see Seeding order).
 - Design call: the workbook's polarity names are Active and Passive, while
-  `subjects.py` names Positive (order 1) and Negative (order 0). The Python rows
+  `subjects.py` names Positive (rank 1) and Negative (rank 0). The Python rows
   stay, and Active maps to Positive, Passive to Negative: the seeds carry the
   workbook's emoji and meaning on those two rows.
 - An aspect holds `angle` (numeric, two places) and the fraction of a circle as
   numerator and denominator (checked positive; the angle is checked below 360).
-  `subjects.py` lists a second Tredecile (order 17, a duplicate slug, with the angle of a
-  3/7 aspect); it is dropped, and Decile and Undecile take orders 17 and 18.
+  `subjects.py` lists a second Tredecile (rank 17, a duplicate slug, with the angle of a
+  3/7 aspect); it is dropped, and Decile and Undecile take ranks 17 and 18.
 - Nodes come from `ASTROLOGY_NODES`, which `subjects.py` leaves out of its
   `SUBJECTS` list. The workbook's Rising and Falling points are not imported.
 - Each house keeps the name `subjects.py` gives it (such as "First House
-  (Ascendant)"); the workbook rows were matched by order.
+  (Ascendant)"); the workbook rows were matched by rank.
 - `seedDetail` reads an existing typed row with its links as ids and compares
   them to the seed, so a typed row's every link must be stated in its `values`.
 
@@ -129,11 +145,11 @@ keep emoji and symbols byte-exact.
   to a festival season (Energy, Time, Space and Matter) and has one
   `element_compositions` row: its two primaries and an operator. The operator
   lookup carries the sign (`*` strengthen, `-` weaken, `+` support, `/` neutral).
-- Design calls: the compound elements are orders 5 to 20, after the four
+- Design calls: the compound elements are ranks 5 to 20, after the four
   `subjects.py` elements; Aqua and Purple are colors 13 and 14, because the
   workbook's links use them, and the workbook's Grey is Gray; the number table
   is the class `NumberSubject`, so it does not shadow the global `Number`;
-  a gemstone's order is its birth month, and `month` is checked 1 to 12; the
+  a gemstone's rank is its birth month, and `month` is checked 1 to 12; the
   Sand symbol is stored as the workbook gives it (`🜁🜃`, with no operator).
 - Kabbalah worlds keep the `subjects.py` names ("Atziluth (Emanation)").
   Pink, Indigo, Violet, the gemstones and the numbers have no emoji in the
@@ -156,7 +172,7 @@ named for its largest part; it also owns chakras, Solfeggio and runes.
 - Subject names and slugs are the `subjects.py` ones ("Kether (Crown)",
   "Root Chakra (Muladhara)", "Fehu (Wealth)", and the letters He, Tet, Kaf,
   Tsadi, Qof, Tav); the workbook's spellings (Heh, Teth, Kaph, Tzaddi, Qoph, Tau)
-  were matched by order. The Hebrew letter glyph and the rune glyph are the
+  were matched by rank. The Hebrew letter glyph and the rune glyph are the
   subject's `symbol`.
 - A Sefirah links to a Kabbalah world, a color and a chakra (all not null).
   The Sefirah to chakra column is the owner's, with no authoritative source.
@@ -216,7 +232,7 @@ other module; the seed modules were generated from the specification's data
 elements, signs, planets, asteroids, modalities, polarities, chakras, Sefirot
 and Hebrew letters by name with `loadDetails` and never imports their modules.
 
-- Names, slugs and order are the `subjects.py` ones: majors 0 to 21, then the
+- Names, slugs and rank are the `subjects.py` ones: majors 0 to 21, then the
   minors 22 to 77 (Wands, Cups, Swords, Pentacles; "The Ace of Wands"), and the
   Lenormand cards 1 to 38 with the workbook's Way as "Crossroads" and the Man,
   Gentleman, Woman, Lady order of `subjects.py`. Judgment keeps that spelling.
@@ -241,7 +257,7 @@ and Hebrew letters by name with `loadDetails` and never imports their modules.
   three shapes: a major arcana has a Hebrew letter and no rank, decan, sign or
   planet; a pip card (two to ten) has a rank and a decan and no sign or planet;
   an ace or court card has a rank and its own sign and planet. A card's decan
-  and letter are each unique, and so is a suit and rank pair. The check cannot
+  and letter are each unique, and so is a suit and card rank pair. A card links its `CardRank` through `cardRank` (column `card_rank_id`), so a subject `rank` is never ambiguous. The check cannot
   read the rank, so the seed tests assert that the pips are exactly ranks two
   to ten.
 - A major arcana links to its Hebrew letter and its element, planet or sign is
@@ -253,7 +269,7 @@ and Hebrew letters by name with `loadDetails` and never imports their modules.
   chakra are stored as the workbook gives them. Golden Dawn sources: see
   "Kabbalah, chakras and runes".
 - A pip card links to a decan, and its sign and planet are the decan's. The 36
-  decans (three per sign, `position` 1 to 3, unique with the sign) are the
+  decans (three per sign, `position` 1 to 3, unique with the sign; the number is the decan itself, so it is not a `rank`) are the
   Golden Dawn ones and match the Chaldean order computation; every pip's
   workbook sign and planet equals its decan's. `decans` is a lookup named
   "First Decan of Aries" and so on, and its sign and planet are not null.
@@ -305,7 +321,7 @@ is any blank cell.
   the Side (the outer edge opposite the thumb, the Mount of Luna) has the Moon
   and no finger, and the Palm and the Back have neither. Standard palmistry
   guides give these mount planets; one disagrees on where Apollo sits. A
-  phalanx is a finger plus a `position` of 1 to 3 (checked, unique with the
+  phalanx is a finger plus a `position` of 1 to 3 (a joint along the finger, so not a `rank`) (checked, unique with the
   finger), named "First Pointer Phalanx". The thumb has two phalanges and is
   omitted, so no phalanx row names it (a test asserts that), and the workbook
   has no emoji for phalanges or palm lines. `HandService.seed` reads planets
@@ -318,7 +334,7 @@ is any blank cell.
   Wrath with Kindness; each emoji stays with its own sin or virtue (Envy keeps
   the eyes, Wrath the anger symbol) and the Latin names carry the three
   corrected spellings. A choir has a Latin name and a sphere, in
-  Pseudo-Dionysius order: the subject `order` runs 9 (Seraphim) down to 1
+  Pseudo-Dionysius order: the subject `rank` runs 9 (Seraphim) down to 1
   (Angels), three to a sphere (First 9 to 7, Second 6 to 4, Third 3 to 1). The
   workbook's Ophanim is the Thrones, so both names are kept ("Ophanim
   (Thrones)"), as are Authorities (Powers) and Principals (Principalities).
@@ -350,29 +366,21 @@ table with a repository.
   stores one combination's passing texts in a single statement, numbering them
   from 1 in the order given, and returns the new ids. An empty `texts` stores
   nothing. Call it once per combination and run: a second call for the same
-  thread and combination repeats positions 1 and fails on the unique constraint.
+  thread and combination repeats ranks 1 and fails on the unique constraint.
 - `findTexts(threadId, grammaticalCombinationId)` returns what a run stored for
-  a combination, in position order.
+  a combination, in rank order.
 - An affirmation has `subject_id` (RESTRICT, to the `subjects` supertype),
   `grammatical_combination_id` (RESTRICT) and `thread_id`, a plain `uuid` column
   with no foreign key because it names a checkpoint thread, not a row. Unique
-  `affirmation_position` is `(thread_id, grammatical_combination_id, position)`,
-  and `position` is checked `>= 1`. `subject_id` is indexed; the unique
+  `affirmation_rank` is `(thread_id, grammatical_combination_id, rank)`,
+  and `rank` is checked `>= 1`. `subject_id` is indexed; the unique
   constraint's index serves `thread_id`.
 - The earlier design stored runs, sources, documents, model calls, models and
-  verdicts in six tables with six enumerations. The migration
-  `1796256953485` backfilled `thread_id` from the old `run_id` and `subject_id`
-  from the run, deleted the affirmations that had no verdicts or a failed one
-  (only passing ones are kept now), and dropped the tables and enumerations. Its
-  `down` rebuilds them empty, with one succeeded run per thread and two valid
-  verdicts per stored affirmation. `affirmation.entity.integration.test.ts`
-  proves both directions by running the migrations up to the previous one,
-  inserting an old run, and then running the new one.
+  verdicts in six tables with six enumerations; they are gone, and only passing
+  texts are kept. `data-source.constants.integration.test.ts` checks the
+  `affirmations` columns and constraints.
 - Migration enum types are schema-qualified (`"affirmancy"."name"`), which is what
-  the TypeORM generator writes. TypeORM did not generate the new unique
-  constraint, the backfill or the NOT NULL steps: the migration is hand-written, with
-  the timeouts squawk wants, a validated `CHECK` before each `SET NOT NULL`, and
-  the unique constraint adopting a prebuilt index. Keep those if you regenerate.
+  the TypeORM generator writes.
 
 ## Seeding order
 

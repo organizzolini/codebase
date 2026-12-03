@@ -75,19 +75,19 @@ export const DIRECTION_SEEDS: readonly LookupSeed[] = [
 /** The four operators; the symbol is the compound element sign. */
 export const ELEMENT_OPERATOR_SEEDS: readonly LookupSeed[] = [
   {
-    name: "strengthen",
+    name: "Strengthen",
     symbol: "*",
   },
   {
-    name: "weaken",
+    name: "Weaken",
     symbol: "-",
   },
   {
-    name: "support",
+    name: "Support",
     symbol: "+",
   },
   {
-    name: "neutral",
+    name: "Neutral",
     symbol: "/",
   },
 ];

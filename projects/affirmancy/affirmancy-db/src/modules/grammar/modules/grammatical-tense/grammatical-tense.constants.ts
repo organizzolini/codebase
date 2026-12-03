@@ -3,8 +3,6 @@ import type { GrammaticalAxisSeed } from "../../grammar.types";
 /** The 12 grammatical tense values, exported from `grammars.py`. */
 export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
   {
-    description:
-      "Morphologically realized by the simple past form of the verb: regular verbs add -ed (walked, trusted, loved); irregular verbs use their distinct past forms (was, went, saw, knew, felt, grew, etc.). No temporal adverb is required; the past-tense form alone carries the tense.",
     examples: [
       "I was {adjective}...",
       "I {verb-past} {noun}...",
@@ -13,11 +11,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I once {verb-past} deeply...",
       "I {verb-past} everything I needed...",
     ],
-    name: "PAST",
+    name: "Past",
+    note: "Morphologically realized by the simple past form of the verb: regular verbs add -ed (walked, trusted, loved); irregular verbs use their distinct past forms (was, went, saw, knew, felt, grew, etc.). No temporal adverb is required; the past-tense form alone carries the tense.",
   },
   {
-    description:
-      "Place the event in the near past. English has no morphological recency marker, so recency must be signaled lexically. In English realized by temporal adverbs of very recent time: 'just', 'just now', 'moments ago', 'a moment ago', 'only just', or the present perfect with 'just' ('I have just [past participle]').",
     examples: [
       "I was just {adjective}...",
       "I have just {verb-past} to {verb}...",
@@ -26,11 +23,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "A moment ago, I was {adjective}...",
       "I have only just begun to {verb}...",
     ],
-    name: "RECENT_PAST",
+    name: "Recent Past",
+    note: "Place the event in the near past. English has no morphological recency marker, so recency must be signaled lexically. In English realized by temporal adverbs of very recent time: 'just', 'just now', 'moments ago', 'a moment ago', 'only just', or the present perfect with 'just' ('I have just [past participle]').",
   },
   {
-    description:
-      "Place the event in the distant past. English has no morphological remoteness marker, so remoteness must be signaled lexically. In English realized by temporal adverbs of distant time: 'long ago', 'ages ago', 'years back', 'in a distant past', 'once upon a time', or 'in the ancient past'.",
     examples: [
       "Long ago, I {verb-past} my {noun}...",
       "Years back, I {verb-past} {noun}...",
@@ -39,11 +35,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "Ages ago, I {verb-past} with {noun}...",
       "Once upon a time, I {verb-past} my {noun}...",
     ],
-    name: "REMOTE_PAST",
+    name: "Remote Past",
+    note: "Place the event in the distant past. English has no morphological remoteness marker, so remoteness must be signaled lexically. In English realized by temporal adverbs of distant time: 'long ago', 'ages ago', 'years back', 'in a distant past', 'once upon a time', or 'in the ancient past'.",
   },
   {
-    description:
-      "Use the past perfect: 'had + past participle' — the action was completed before another reference point in the past.",
     examples: [
       "I had already {verb-past} {adjective}...",
       "Before that moment, I had {verb-past}...",
@@ -52,11 +47,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I had already become {adjective}...",
       "Before I knew it, I had {verb-past}...",
     ],
-    name: "PLUPERFECT",
+    name: "Pluperfect",
+    note: "Use the past perfect: 'had + past participle' — the action was completed before another reference point in the past.",
   },
   {
-    description:
-      "Place the event in the present or future — do not use past-tense forms.",
     examples: [
       "I am {adjective}...",
       "I will {verb} my {noun}...",
@@ -65,11 +59,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I will soon {verb} {noun}...",
       "I {verb} and will continue to {verb}...",
     ],
-    name: "NONPAST",
+    name: "Nonpast",
+    note: "Place the event in the present or future — do not use past-tense forms.",
   },
   {
-    description:
-      "Place the event in the past or present — do not use future-tense forms such as 'will'.",
     examples: [
       "I am {adjective}...",
       "Yesterday I {verb-past} {noun}...",
@@ -78,11 +71,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "Even now, I {verb} {noun}...",
       "I {verb-past} once and still {verb}...",
     ],
-    name: "NONFUTURE",
+    name: "Nonfuture",
+    note: "Place the event in the past or present — do not use future-tense forms such as 'will'.",
   },
   {
-    description:
-      "Morphologically realized by the present simple form: first/second/plural person uses the bare stem (I trust, you carry, we grow); third-person singular adds -s (she flows, it knows, he carries). The be-verb present forms are 'am/is/are'. No progressive (-ing) or past (-ed) marking is used.",
     examples: [
       "I am {adjective}...",
       "I {verb} myself...",
@@ -91,11 +83,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I {verb} with {noun}...",
       "I am {adjective} and {adjective}...",
     ],
-    name: "PRESENT",
+    name: "Present",
+    note: "Morphologically realized by the present simple form: first/second/plural person uses the bare stem (I trust, you carry, we grow); third-person singular adds -s (she flows, it knows, he carries). The be-verb present forms are 'am/is/are'. No progressive (-ing) or past (-ed) marking is used.",
   },
   {
-    description:
-      "Use the future tense with 'will'. Keep the structure simple: 'I will [verb] [direct object/complement]'. Do NOT write complex object clauses like 'I will see my thoughts are...' — use 'I will recognize my thoughts' or 'I will see clearly' instead. Do NOT end the affirmation with 'now' — that word makes the sentence feel present tense, not future.",
     examples: [
       "I will be {adjective}...",
       "I will {verb} my {noun}...",
@@ -104,11 +95,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I will become {adjective}...",
       "I will {verb} with {adjective} {noun}...",
     ],
-    name: "FUTURE",
+    name: "Future",
+    note: "Use the future tense with 'will'. Keep the structure simple: 'I will [verb] [direct object/complement]'. Do NOT write complex object clauses like 'I will see my thoughts are...' — use 'I will recognize my thoughts' or 'I will see clearly' instead. Do NOT end the affirmation with 'now' — that word makes the sentence feel present tense, not future.",
   },
   {
-    description:
-      "Place the event in the imminent future. In English realized by periphrastic markers of imminent timing: 'am about to [verb]', 'am on the verge of [verb]ing', 'am just about to [verb]', 'am soon to [verb]', or 'any moment [will/shall verb]'.",
     examples: [
       "I am about to {verb} my {noun}...",
       "I am on the verge of {verbing}...",
@@ -117,11 +107,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I am just about to {verb} {noun}...",
       "I am about to {verb} into {noun}...",
     ],
-    name: "NEAR_FUTURE",
+    name: "Near Future",
+    note: "Place the event in the imminent future. In English realized by periphrastic markers of imminent timing: 'am about to [verb]', 'am on the verge of [verb]ing', 'am just about to [verb]', 'am soon to [verb]', or 'any moment [will/shall verb]'.",
   },
   {
-    description:
-      "Place the event in the distant future. English has no morphological remoteness marker, so it must be lexically expressed. In English realized by explicit temporal adverbs of far-future distance: 'someday', 'one day', 'far from now', 'in years to come', 'in ages to come', 'in the distant future', or 'eventually'.",
     examples: [
       "Someday I will {verb} {noun}...",
       "One day I will {verb}...",
@@ -130,11 +119,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "In ages to come, I will have {verb-past}...",
       "In the distant future, I will be {adjective}...",
     ],
-    name: "REMOTE_FUTURE",
+    name: "Remote Future",
+    note: "Place the event in the distant future. English has no morphological remoteness marker, so it must be lexically expressed. In English realized by explicit temporal adverbs of far-future distance: 'someday', 'one day', 'far from now', 'in years to come', 'in ages to come', 'in the distant future', or 'eventually'.",
   },
   {
-    description:
-      "Use FUTURE PERFECT tense: 'I will have [past participle]...'. This is DIFFERENT from present perfect ('I have [past participle]'). 'I will have become...', 'I will have achieved...', 'I will have created...' are all valid future perfect. The 'will have' structure is mandatory. Do NOT end the affirmation with 'now' — that word undercuts the future-looking perspective.",
     examples: [
       "I will have become {adjective}...",
       "I will have {verb-past} my {noun}...",
@@ -143,11 +131,10 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I will have grown beyond all {noun}...",
       "I will have {verb-past} with {adjective} {noun}...",
     ],
-    name: "FUTURE_PERFECT",
+    name: "Future Perfect",
+    note: "Use FUTURE PERFECT tense: 'I will have [past participle]...'. This is DIFFERENT from present perfect ('I have [past participle]'). 'I will have become...', 'I will have achieved...', 'I will have created...' are all valid future perfect. The 'will have' structure is mandatory. Do NOT end the affirmation with 'now' — that word undercuts the future-looking perspective.",
   },
   {
-    description:
-      "Express an event that was future relative to a past reference point. In English realized by: 'was going to [base verb]', 'was about to [base verb]', 'was meant to [base verb]', 'was to [base verb]', or the narrative past modal 'would [base verb]' in a context that establishes a preceding past moment.",
     examples: [
       "I was going to be {adjective}...",
       "I was about to {verb} my {noun}...",
@@ -156,6 +143,7 @@ export const GRAMMATICAL_TENSE_SEEDS: readonly GrammaticalAxisSeed[] = [
       "I was meant to be {adjective}...",
       "I was to {verb} my {noun} eventually...",
     ],
-    name: "FUTURE_IN_THE_PAST",
+    name: "Future in the Past",
+    note: "Express an event that was future relative to a past reference point. In English realized by: 'was going to [base verb]', 'was about to [base verb]', 'was meant to [base verb]', 'was to [base verb]', or the narrative past modal 'would [base verb]' in a context that establishes a preceding past moment.",
   },
 ];

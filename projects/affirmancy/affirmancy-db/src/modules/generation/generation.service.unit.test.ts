@@ -46,14 +46,14 @@ describe(GenerationService, () => {
     expect(save).toHaveBeenCalledWith([
       {
         grammaticalCombination: { id: "combination-1" },
-        position: 1,
+        rank: 1,
         subject: { id: "subject-1" },
         text: "I rest",
         threadId: "thread-1",
       },
       {
         grammaticalCombination: { id: "combination-1" },
-        position: 2,
+        rank: 2,
         subject: { id: "subject-1" },
         text: "I breathe",
         threadId: "thread-1",

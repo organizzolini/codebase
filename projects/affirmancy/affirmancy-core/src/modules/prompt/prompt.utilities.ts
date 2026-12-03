@@ -15,7 +15,7 @@ import type { GrammarDescription, PromptGrammar } from "./prompt.types";
  * combination's value rows, as the Python `Grammar` computed them.
  */
 export function describeGrammar(grammar: PromptGrammar): GrammarDescription {
-  const specifiers = GRAMMAR_SPECIFIER_ORDER.flatMap((axis) => {
+  const names = GRAMMAR_SPECIFIER_ORDER.flatMap((axis) => {
     const value = grammar[axis];
 
     return value ? [value.name] : [];
@@ -23,11 +23,11 @@ export function describeGrammar(grammar: PromptGrammar): GrammarDescription {
 
   return {
     examples: grammar.examples.join("; "),
-    name: `${grammar.emoji} ${specifiers.map((specifier) => titleCase(specifier)).join(" ")}`,
+    name: `${grammar.emoji} ${names.join(" ")}`,
     specifierDescriptions: grammarRules(grammar)
       .map((rule) => `- ${rule}`)
       .join("\n"),
-    specifiers,
+    specifiers: names.map((name) => toSpecifier(name)),
   };
 }
 
@@ -50,7 +50,7 @@ export function renderTemplate(
 /** The rules a grammar sets, then its person's: the Python `specifier_descriptions`. */
 function grammarRules(grammar: PromptGrammar): string[] {
   return [
-    ...GRAMMAR_RULE_ORDER.map((axis) => grammar[axis]?.description),
+    ...GRAMMAR_RULE_ORDER.map((axis) => grammar[axis]?.note),
     personRule(grammar),
   ].filter((rule): rule is string => rule !== undefined && rule !== "");
 }
@@ -60,22 +60,18 @@ function personRule(grammar: PromptGrammar): string | undefined {
   const person = grammar.person?.name;
   const number = grammar.number?.name;
 
-  if (person === "FIRST" && number === "SINGULAR") {
+  if (person === "First" && number === "Singular") {
     return FIRST_PERSON_SINGULAR_RULE;
   }
 
-  if (person === "FIRST" && number === "PLURAL") {
+  if (person === "First" && number === "Plural") {
     return FIRST_PERSON_PLURAL_RULE;
   }
 
-  return grammar.person?.description;
+  return grammar.person?.note;
 }
 
-/** Title-cases a name, replacing underscores: `NON_FINITE` becomes `Non Finite`. */
-function titleCase(name: string): string {
-  return name
-    .replaceAll("_", " ")
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(" ");
+/** The upper snake case specifier the prompts quote for a display name: `Non Finite` becomes `NON_FINITE`. */
+function toSpecifier(name: string): string {
+  return name.toUpperCase().replaceAll(" ", "_");
 }

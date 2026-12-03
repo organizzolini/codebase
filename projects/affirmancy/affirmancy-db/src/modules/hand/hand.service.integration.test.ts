@@ -195,7 +195,7 @@ describe(HandService, () => {
   describe("the regions", () => {
     it.each(REGIONS.map((region, index) => [index + 1, ...region] as const))(
       "region %i (%s) links finger %s and planet %s, with its emoji",
-      async (order, name, fingerName, planetName, emoji) => {
+      async (rank, name, fingerName, planetName, emoji) => {
         const region = await regionNamed(name);
 
         expect(region.finger?.name ?? null).toBe(fingerName);
@@ -204,7 +204,7 @@ describe(HandService, () => {
           emoji,
           link: null,
           meaning: null,
-          order,
+          rank,
           symbol: null,
         });
       },
@@ -262,7 +262,7 @@ describe(HandService, () => {
       ),
     )(
       "%s is phalanx %s of the %s, number %i",
-      async (name, finger, position, order) => {
+      async (name, finger, position, rank) => {
         const phalanx = await phalanxNamed(name);
 
         expect(phalanx.finger.name).toBe(finger);
@@ -271,7 +271,7 @@ describe(HandService, () => {
           emoji: null,
           link: null,
           meaning: null,
-          order,
+          rank,
           symbol: null,
         });
       },
@@ -292,7 +292,7 @@ describe(HandService, () => {
 
       expect(
         lines
-          .map(({ subject }) => [subject.order, subject.name, subject.emoji])
+          .map(({ subject }) => [subject.rank, subject.name, subject.emoji])
           .toSorted(),
       ).toStrictEqual([
         [1, "Life Line", null],

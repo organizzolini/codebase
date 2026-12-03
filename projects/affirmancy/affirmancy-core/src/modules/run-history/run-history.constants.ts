@@ -31,7 +31,7 @@ const verdictSchema = z.object({
 });
 
 const axisValueSchema = z
-  .object({ description: z.string(), name: z.string() })
+  .object({ name: z.string(), note: z.string() })
   .nullish();
 
 /** One model call as the graph state keeps it. */
@@ -52,12 +52,12 @@ export const runStateSchema = z.object({
       z.object({
         aspect: axisValueSchema,
         deixis: axisValueSchema,
-        description: z.string(),
         emoji: z.string(),
         examples: z.array(z.string()),
         form: axisValueSchema,
         id: z.string(),
         mood: axisValueSchema,
+        note: z.string(),
         number: axisValueSchema,
         person: axisValueSchema,
         polarity: axisValueSchema,

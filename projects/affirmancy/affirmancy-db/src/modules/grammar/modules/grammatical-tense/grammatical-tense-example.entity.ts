@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical tense",
   name: "grammatical_tense_examples",
 })
-@Index(["parent", "position"], { unique: true })
+@Index(["parent", "rank"], { unique: true })
 export class GrammaticalTenseExample extends GrammaticalExample {
   @JoinColumn({ name: "tense_id" })
   @ManyToOne("GrammaticalTense", { nullable: false, onDelete: "CASCADE" })

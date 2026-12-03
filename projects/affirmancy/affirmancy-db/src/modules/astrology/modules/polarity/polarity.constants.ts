@@ -7,15 +7,13 @@ export const POLARITY_SEEDS: readonly SubjectSeed[] = [
     meaning:
       "Adapts to environment, focuses energy inward, indirect, introverted, reactive",
     name: "Negative",
-    order: 0,
-    slug: "negative",
+    rank: 0,
   },
   {
     emoji: "➕",
     meaning:
       "Changes one’s environment, focuses energy outward, direct, extroverted, active",
     name: "Positive",
-    order: 1,
-    slug: "positive",
+    rank: 1,
   },
 ];

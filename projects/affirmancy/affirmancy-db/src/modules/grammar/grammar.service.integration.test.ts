@@ -36,13 +36,13 @@ async function countRows(
 async function projectSeededContent(): Promise<unknown[]> {
   return Promise.all([
     database.dataSource.query(
-      `SELECT name, description FROM "${SCHEMA_NAME}"."grammatical_tenses" ORDER BY name`,
+      `SELECT name, note, slug FROM "${SCHEMA_NAME}"."grammatical_tenses" ORDER BY name`,
     ),
     database.dataSource.query(
-      `SELECT position, text FROM "${SCHEMA_NAME}"."grammatical_tense_examples" ORDER BY position, text`,
+      `SELECT rank, text FROM "${SCHEMA_NAME}"."grammatical_tense_examples" ORDER BY rank, text`,
     ),
     database.dataSource.query(
-      `SELECT emoji, description FROM "${SCHEMA_NAME}"."grammatical_combinations" ORDER BY emoji`,
+      `SELECT emoji, note FROM "${SCHEMA_NAME}"."grammatical_combinations" ORDER BY emoji`,
     ),
   ]);
 }
@@ -126,27 +126,27 @@ describe(GrammarService, () => {
   });
 
   describe("combination uniqueness", () => {
-    const TEST_DESCRIPTION = "combination uniqueness test";
+    const TEST_NOTE = "combination uniqueness test";
 
     afterAll(async (): Promise<void> => {
       await database
         .repository(GrammaticalCombination)
-        .delete({ description: TEST_DESCRIPTION });
-      await database.repository(GrammaticalMood).delete({ name: "TEST_MOOD" });
+        .delete({ note: TEST_NOTE });
+      await database.repository(GrammaticalMood).delete({ slug: "test-mood" });
       await database
         .repository(GrammaticalVoice)
-        .delete({ name: "TEST_VOICE" });
+        .delete({ slug: "test-voice" });
     });
 
     it("allows two combinations that differ only by a null axis, and rejects an exact repeat", async () => {
       const repository = database.repository(GrammaticalCombination);
       const mood = await database
         .repository(GrammaticalMood)
-        .save({ description: "a mood", name: "TEST_MOOD" });
+        .save({ name: "Test Mood", note: "a mood", slug: "test-mood" });
       const voice = await database
         .repository(GrammaticalVoice)
-        .save({ description: "a voice", name: "TEST_VOICE" });
-      const base = { description: TEST_DESCRIPTION, emoji: "🧪" };
+        .save({ name: "Test Voice", note: "a voice", slug: "test-voice" });
+      const base = { emoji: "🧪", note: TEST_NOTE };
 
       await repository.save(repository.create({ ...base, mood, voice }));
       await repository.save(repository.create({ ...base, mood }));
@@ -161,7 +161,7 @@ describe(GrammarService, () => {
 
     it("rejects a second combination that leaves every axis unset", async () => {
       const repository = database.repository(GrammaticalCombination);
-      const base = { description: TEST_DESCRIPTION, emoji: "🧪" };
+      const base = { emoji: "🧪", note: TEST_NOTE };
 
       await repository.save(repository.create(base));
 
@@ -194,8 +194,8 @@ describe(GrammarService, () => {
           where: { emoji: "💡" },
         });
 
-      expect(gerund.form?.name).toBe("GERUND");
-      expect(gerund.voice?.name).toBe("ACTIVE");
+      expect(gerund.form?.name).toBe("Gerund");
+      expect(gerund.voice?.name).toBe("Active");
       expect(gerund.mood).toBeNull();
     });
 
@@ -209,29 +209,29 @@ describe(GrammarService, () => {
 
     it("keeps an example past the last seeded text, because a seed never deletes", async () => {
       await database.dataSource.query(
-        `INSERT INTO "${SCHEMA_NAME}"."grammatical_tense_examples" (tense_id, position, text) SELECT id, 99, 'a surplus example' FROM "${SCHEMA_NAME}"."grammatical_tenses" WHERE name = 'PAST'`,
+        `INSERT INTO "${SCHEMA_NAME}"."grammatical_tense_examples" (tense_id, rank, text) SELECT id, 99, 'a surplus example' FROM "${SCHEMA_NAME}"."grammatical_tenses" WHERE slug = 'past'`,
       );
       await seedInTransaction();
 
       const surplusRows = await database.dataSource.query<{ text: string }[]>(
-        `SELECT text FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE position = 99`,
+        `SELECT text FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE rank = 99`,
       );
 
       expect(surplusRows).toStrictEqual([{ text: "a surplus example" }]);
 
       await database.dataSource.query(
-        `DELETE FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE position = 99`,
+        `DELETE FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE rank = 99`,
       );
     });
 
-    it("repairs a changed description, a missing example and a changed grammar", async () => {
+    it("repairs a changed note, a missing example and a changed grammar", async () => {
       const before = await projectSeededContent();
 
       await database.dataSource.query(
-        `UPDATE "${SCHEMA_NAME}"."grammatical_tenses" SET description = 'drifted' WHERE name = 'PAST'`,
+        `UPDATE "${SCHEMA_NAME}"."grammatical_tenses" SET note = 'drifted' WHERE slug = 'past'`,
       );
       await database.dataSource.query(
-        `DELETE FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE position = 2`,
+        `DELETE FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE rank = 2`,
       );
       await database.dataSource.query(
         `UPDATE "${SCHEMA_NAME}"."grammatical_combinations" SET emoji = 'x' WHERE emoji = '💡'`,

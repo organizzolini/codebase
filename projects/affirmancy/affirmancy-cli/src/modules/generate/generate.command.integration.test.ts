@@ -145,7 +145,7 @@ async function seedFixtures(): Promise<void> {
 
       await subjects.seed(entityManager);
       await subjects.seedSubjects(entityManager, "rune", [
-        { name: "Fehu", order: 1, slug: "fehu" },
+        { name: "Fehu", rank: 1, slug: "fehu" },
       ]);
     });
     const [combination] = await dataSource
@@ -333,7 +333,7 @@ describe("affirmancy-cli generate", () => {
     }>(
       `SELECT a.text, a.thread_id::text AS "threadId", s.slug
        FROM affirmancy.affirmations AS a JOIN affirmancy.subjects AS s ON s.id = a.subject_id
-       ORDER BY a.position`,
+       ORDER BY a.rank`,
     );
     const [first] = stored;
     const threadId = first?.threadId ?? "";

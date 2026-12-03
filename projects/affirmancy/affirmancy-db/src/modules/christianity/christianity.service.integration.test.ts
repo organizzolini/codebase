@@ -196,7 +196,7 @@ describe(ChristianityService, () => {
     it.each(PAIRS.map((pair, index) => [index + 1, ...pair] as const))(
       "pairs sin %i, %s, with %s's opposite virtue %s, keeping each emoji and Latin name",
       async (
-        order,
+        rank,
         sinName,
         sinEmoji,
         sinLatin,
@@ -213,7 +213,7 @@ describe(ChristianityService, () => {
           emoji: sinEmoji,
           link: null,
           meaning: null,
-          order,
+          rank,
           symbol: null,
         });
         expect(virtue.latinName).toBe(virtueLatin);
@@ -221,7 +221,7 @@ describe(ChristianityService, () => {
           emoji: virtueEmoji,
           link: null,
           meaning: null,
-          order,
+          rank,
           symbol: null,
         });
       },
@@ -251,7 +251,7 @@ describe(ChristianityService, () => {
   describe("the angelic choirs", () => {
     it.each(CHOIRS)(
       "puts choir %i, %s (%s), in the %s sphere with its emoji",
-      async (order, name, latinName, sphereName, emoji) => {
+      async (rank, name, latinName, sphereName, emoji) => {
         const choir = await choirNamed(name);
 
         expect(choir.latinName).toBe(latinName);
@@ -260,7 +260,7 @@ describe(ChristianityService, () => {
           emoji,
           link: null,
           meaning: null,
-          order,
+          rank,
           symbol: null,
         });
       },
@@ -275,7 +275,7 @@ describe(ChristianityService, () => {
       for (const choir of choirs) {
         spheres.set(choir.sphere.name, [
           ...(spheres.get(choir.sphere.name) ?? []),
-          choir.subject.order,
+          choir.subject.rank,
         ]);
       }
 

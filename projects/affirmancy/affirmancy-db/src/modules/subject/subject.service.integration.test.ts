@@ -1,3 +1,4 @@
+import { In } from "typeorm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -5,6 +6,7 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
+import { slugify } from "../database/database.utilities";
 
 import { SubjectCategory } from "./modules/subject-category/subject-category.entity";
 import { SubjectDetail } from "./modules/subject-detail/subject-detail.entity";
@@ -31,11 +33,11 @@ const TEST_SUBJECTS: readonly SubjectSeed[] = [
     link: "https://labyrinthos.co/blogs/the-zodiac-sign-aries",
     meaning: "Brave, direct",
     name: "Aries",
-    order: 0,
+    rank: 0,
     slug: "aries",
     symbol: ARIES_SYMBOL,
   },
-  { name: "Taurus", order: 1, slug: "taurus" },
+  { name: "Taurus", rank: 1, slug: "taurus" },
 ];
 
 /** A typed table no category claims, so the registry check has something to refuse. */
@@ -56,10 +58,11 @@ async function inTransaction<Result>(
 /** Every row of the category and subject tables, so two snapshots can be compared. */
 async function snapshotTables(): Promise<unknown[]> {
   return Promise.all(
-    ["subject_categories", "subjects"].map(async (tableName) =>
-      database.dataSource.query(
-        `SELECT * FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
-      ),
+    ["subject_categories", "subjects"].map(
+      async (tableName): Promise<unknown[]> =>
+        database.dataSource.query(
+          `SELECT * FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
+        ),
     ),
   );
 }
@@ -107,9 +110,10 @@ describe(SubjectService, () => {
           .map(({ name, slug }) => ({ name, slug }))
           .toSorted((left, right) => left.slug.localeCompare(right.slug)),
       ).toStrictEqual(
-        [...SUBJECT_CATEGORY_SEEDS].toSorted((left, right) =>
-          left.slug.localeCompare(right.slug),
-        ),
+        SUBJECT_CATEGORY_SEEDS.map(({ name, slug }) => ({
+          name,
+          slug: slug ?? slugify(name),
+        })).toSorted((left, right) => left.slug.localeCompare(right.slug)),
       );
     });
 
@@ -165,7 +169,7 @@ describe(SubjectService, () => {
       expect(aries).toMatchObject({
         link: "https://labyrinthos.co/blogs/the-zodiac-sign-aries",
         meaning: "Brave, direct",
-        order: 0,
+        rank: 0,
       });
     });
 
@@ -194,10 +198,10 @@ describe(SubjectService, () => {
       await expect(snapshotTables()).resolves.toStrictEqual(before);
     });
 
-    it("repairs a changed meaning and a changed order", async () => {
+    it("repairs a changed meaning and a changed rank", async () => {
       await database
         .repository(Subject)
-        .update({ slug: "taurus" }, { meaning: "Wrong", order: 9 });
+        .update({ slug: "taurus" }, { meaning: "Wrong", rank: 9 });
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(
           entityManager,
@@ -208,13 +212,13 @@ describe(SubjectService, () => {
 
       await expect(
         database.repository(Subject).findOneByOrFail({ slug: "taurus" }),
-      ).resolves.toMatchObject({ meaning: null, order: 1 });
+      ).resolves.toMatchObject({ meaning: null, rank: 1 });
     });
 
     it("clears a field the seed no longer states", async () => {
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(entityManager, TEST_CATEGORY_SLUG, [
-          { name: "Aries", order: 0, slug: "aries" },
+          { name: "Aries", rank: 0, slug: "aries" },
         ]),
       );
 
@@ -246,7 +250,7 @@ describe(SubjectService, () => {
     it("rejects a repeated slug", async () => {
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(entityManager, "astrology-planet", [
-          { name: "Sun", order: 0, slug: "sun" },
+          { name: "Sun", rank: 0, slug: "sun" },
         ]),
       );
 
@@ -254,18 +258,18 @@ describe(SubjectService, () => {
         database.repository(Subject).insert({
           category: { id: await subjectCategoryId("astrology-planet") },
           name: "Other Sun",
-          order: 5,
+          rank: 5,
           slug: "sun",
         }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 
-    it("rejects a repeated order", async () => {
+    it("rejects a repeated rank", async () => {
       await expect(
         database.repository(Subject).insert({
           category: { id: await subjectCategoryId("astrology-planet") },
           name: "Another",
-          order: 0,
+          rank: 0,
           slug: "another",
         }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
@@ -276,7 +280,7 @@ describe(SubjectService, () => {
         database.repository(Subject).insert({
           category: { id: await subjectCategoryId("astrology-planet") },
           name: "Sun",
-          order: 6,
+          rank: 6,
           slug: "another-sun",
         }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
@@ -285,19 +289,19 @@ describe(SubjectService, () => {
     it("lets one transaction swap two orders, checking them at commit", async () => {
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(entityManager, "astrology-planet", [
-          { name: "Sun", order: 0, slug: "sun" },
-          { name: "Moon", order: 1, slug: "moon" },
+          { name: "Sun", rank: 0, slug: "sun" },
+          { name: "Moon", rank: 1, slug: "moon" },
         ]),
       );
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(entityManager, "astrology-planet", [
-          { name: "Moon", order: 0, slug: "moon" },
-          { name: "Sun", order: 1, slug: "sun" },
+          { name: "Moon", rank: 0, slug: "moon" },
+          { name: "Sun", rank: 1, slug: "sun" },
         ]),
       );
 
       const planets = await database.repository(Subject).find({
-        order: { order: "ASC" },
+        order: { rank: "ASC" },
         where: { category: { slug: "astrology-planet" } },
       });
 
@@ -314,23 +318,23 @@ describe(SubjectService, () => {
       };
 
       await seedBlock([
-        { name: "Alpha", order: 0, slug: "alpha" },
-        { name: "Beta", order: 1, slug: "beta" },
-        { name: "Gamma", order: 2, slug: "gamma" },
+        { name: "Alpha", rank: 0, slug: "alpha" },
+        { name: "Beta", rank: 1, slug: "beta" },
+        { name: "Gamma", rank: 2, slug: "gamma" },
       ]);
       await seedBlock([
-        { name: "Nova", order: 0, slug: "nova" },
-        { name: "Alpha", order: 1, slug: "alpha" },
-        { name: "Beta", order: 2, slug: "beta" },
-        { name: "Gamma", order: 3, slug: "gamma" },
+        { name: "Nova", rank: 0, slug: "nova" },
+        { name: "Alpha", rank: 1, slug: "alpha" },
+        { name: "Beta", rank: 2, slug: "beta" },
+        { name: "Gamma", rank: 3, slug: "gamma" },
       ]);
 
       const sins = await database.repository(Subject).find({
-        order: { order: "ASC" },
+        order: { rank: "ASC" },
         where: { category: { slug: "sin" } },
       });
 
-      expect(sins.map(({ order, slug }) => [slug, order])).toStrictEqual([
+      expect(sins.map(({ rank, slug }) => [slug, rank])).toStrictEqual([
         ["nova", 0],
         ["alpha", 1],
         ["beta", 2],
@@ -344,8 +348,8 @@ describe(SubjectService, () => {
       await expect(
         inTransaction(async (entityManager) =>
           subjectService.seedSubjects(entityManager, "astrology-planet", [
-            { name: "Sun", order: 0, slug: "sun" },
-            { name: "Sun", order: 1, slug: "star" },
+            { name: "Sun", rank: 0, slug: "sun" },
+            { name: "Sun", rank: 1, slug: "star" },
           ]),
         ),
       ).rejects.toThrow("The astrology-planet seeds repeat the name: Sun.");
@@ -356,19 +360,38 @@ describe(SubjectService, () => {
       await expect(
         inTransaction(async (entityManager) =>
           subjectService.seedSubjects(entityManager, "astrology-planet", [
-            { name: "Sun", order: 0, slug: "sun" },
-            { name: "Star", order: 1, slug: "sun" },
+            { name: "Sun", rank: 0, slug: "sun" },
+            { name: "Star", rank: 1, slug: "sun" },
           ]),
         ),
       ).rejects.toThrow("The astrology-planet seeds repeat the slug: sun.");
     });
 
-    it("allows the same slug and order in another category", async () => {
+    it("derives a seed's slug from its name unless the seed states one", async () => {
+      await inTransaction(async (entityManager) =>
+        subjectService.seedSubjects(entityManager, "color", [
+          { name: "Sea Green", rank: 20 },
+          { name: "Kether (Crown)", rank: 21, slug: "kether" },
+        ]),
+      );
+
+      const colors = await database.repository(Subject).find({
+        order: { rank: "ASC" },
+        where: { category: { slug: "color" }, rank: In([20, 21]) },
+      });
+
+      expect(colors.map(({ slug }) => slug)).toStrictEqual([
+        "sea-green",
+        "kether",
+      ]);
+    });
+
+    it("allows the same slug and rank in another category", async () => {
       await expect(
         database.repository(Subject).insert({
           category: { id: await subjectCategoryId("weekday") },
           name: "Sun",
-          order: 0,
+          rank: 0,
           slug: "sun",
         }),
       ).resolves.toBeDefined();

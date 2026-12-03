@@ -10,7 +10,7 @@ import type { Relation } from "typeorm";
   comment: "A usage example of a grammatical deixis",
   name: "grammatical_deixis_examples",
 })
-@Index(["parent", "position"], { unique: true })
+@Index(["parent", "rank"], { unique: true })
 export class GrammaticalDeixisExample extends GrammaticalExample {
   @JoinColumn({ name: "deixis_id" })
   @ManyToOne("GrammaticalDeixis", { nullable: false, onDelete: "CASCADE" })

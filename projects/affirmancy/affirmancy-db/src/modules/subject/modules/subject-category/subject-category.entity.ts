@@ -9,7 +9,7 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 })
 export class SubjectCategory extends PostgresqlUpdatableEntity {
   @Column("varchar", {
-    comment: "The category's display name (e.g. 'Tarot Card')",
+    comment: "The category's display name, in Title Case (e.g. 'Tarot Card')",
     length: 64,
     unique: true,
   })

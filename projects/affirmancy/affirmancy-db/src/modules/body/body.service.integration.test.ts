@@ -31,7 +31,7 @@ const REGIONS = [
   [4, "Chest", "Cancer", "\u{1F3CB}\u{FE0F}"],
   [5, "Heart", "Leo", "\u{1FAC0}"],
   [6, "Stomach", "Virgo", "\u{1F95A}"],
-  [7, "Lower back", "Libra", "\u{1FAD8}"],
+  [7, "Lower Back", "Libra", "\u{1FAD8}"],
   [8, "Genitals", "Scorpio", "\u{1F346}"],
   [9, "Thighs", "Sagittarius", "\u{1F9B5}"],
   [10, "Knees", "Capricorn", "\u{1F9CE}"],
@@ -152,8 +152,8 @@ describe(BodyService, () => {
 
   describe("the regions", () => {
     it.each(REGIONS)(
-      "puts region %i (%s) under %s with its emoji, order and slug, and no Latin name, meaning, symbol or link",
-      async (order, name, signName, emoji) => {
+      "puts region %i (%s) under %s with its emoji, rank and slug, and no Latin name, meaning, symbol or link",
+      async (rank, name, signName, emoji) => {
         const region = await regionNamed(name);
 
         expect(region.sign.subject.name).toBe(signName);
@@ -161,7 +161,7 @@ describe(BodyService, () => {
           emoji,
           link: null,
           meaning: null,
-          order,
+          rank,
           slug: name.toLowerCase().replaceAll(" ", "-"),
           symbol: null,
         });
@@ -183,11 +183,11 @@ describe(BodyService, () => {
     it("corrects the workbook's swap, so Leo is the heart and Virgo the stomach", async () => {
       await expect(regionNamed("Heart")).resolves.toMatchObject({
         sign: { subject: { name: "Leo" } },
-        subject: { order: 5 },
+        subject: { rank: 5 },
       });
       await expect(regionNamed("Stomach")).resolves.toMatchObject({
         sign: { subject: { name: "Virgo" } },
-        subject: { order: 6 },
+        subject: { rank: 6 },
       });
     });
   });

@@ -124,7 +124,7 @@ export class AffirmationGraphService {
     const examples = await this.dataSource
       .getRepository(GrammaticalCombinationExample)
       .find({
-        order: { position: "ASC" },
+        order: { rank: "ASC" },
         relations: { parent: true },
         where: { parent: { id: In(rows.map(({ id }) => id)) } },
       });

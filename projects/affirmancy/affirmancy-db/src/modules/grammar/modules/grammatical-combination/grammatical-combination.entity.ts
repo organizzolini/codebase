@@ -43,11 +43,6 @@ export class GrammaticalCombination extends PostgresqlUpdatableEntity {
   @ManyToOne("GrammaticalDeixis", { nullable: true, onDelete: "RESTRICT" })
   deixis?: null | Relation<GrammaticalDeixis>;
 
-  @Column("text", {
-    comment: "What this grammar asserts, in a sentence",
-  })
-  description!: string;
-
   @Column("varchar", {
     comment: "The emoji that prefixes the derived name",
     length: 16,
@@ -61,6 +56,11 @@ export class GrammaticalCombination extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "mood_id" })
   @ManyToOne("GrammaticalMood", { nullable: true, onDelete: "RESTRICT" })
   mood?: null | Relation<GrammaticalMood>;
+
+  @Column("text", {
+    comment: "What this grammar asserts, in a sentence",
+  })
+  note!: string;
 
   @JoinColumn({ name: "number_id" })
   @ManyToOne("GrammaticalNumber", { nullable: true, onDelete: "RESTRICT" })
