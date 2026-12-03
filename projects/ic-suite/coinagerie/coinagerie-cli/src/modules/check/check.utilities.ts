@@ -1,10 +1,10 @@
-// 🛠️ Utilities
-
 import path from "node:path";
 
 import { REPORT_MARK } from "./check.constants";
 
 import type { CheckVerdict, Difference, Written } from "./check.types";
+
+// 🌎 Public Functions
 
 /**
  * Judges a check: it passes when no destination has a missing or stale word,
@@ -45,3 +45,5 @@ export function reportWritten(args: {
       .join("\n"),
   };
 }
+
+// 🔏 Private Functions
