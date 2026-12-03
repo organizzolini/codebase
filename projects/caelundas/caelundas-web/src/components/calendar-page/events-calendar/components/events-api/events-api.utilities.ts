@@ -7,7 +7,6 @@ import {
   EventMetricCatalogDocument,
   EventMetricsDocument,
   EventPageDocument,
-  EventsDocument,
   FacetsDocument,
   ViewsDocument,
   WindowsDocument,
@@ -131,31 +130,6 @@ export async function findEventPage(
     groupOrder: eventPage.groups,
     page: { ...eventPage.page, total: eventPage.total },
   };
-}
-
-/**
- * Reads the events overlapping a period and matching a filter, each with its
- * group keys.
- */
-export async function findEvents(
-  query: EventsReadQuery,
-): Promise<CalendarEventRecord[]> {
-  const { events } = await queryApi(EventsDocument, {
-    filter: query.filter ?? null,
-    grouping: query.grouping ?? null,
-    period: toPeriodInput(query.period),
-    select: query.select ?? null,
-    sort: query.sort ?? null,
-  });
-
-  const records: CalendarEventRecord[] = [];
-
-  // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const event of events) {
-    records.push(toEventRecord(event));
-  }
-
-  return records;
 }
 
 /**

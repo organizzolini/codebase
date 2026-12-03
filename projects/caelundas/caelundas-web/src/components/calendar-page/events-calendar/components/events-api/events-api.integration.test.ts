@@ -6,6 +6,7 @@ import {
   mockDatasetQuery,
   mockEventGroupsQuery,
   mockEventMetricsQuery,
+  mockEventPageQuery,
   mockEventsQuery,
   mockFacetsQuery,
   mockSkyfieldQuery,
@@ -25,13 +26,14 @@ import {
   describeDataset,
   findEventGroups,
   findEventMetrics,
-  findEvents,
+  findEventPage,
   findFacets,
   findViews,
   findViewWindows,
   queryApi,
 } from "./events-api.utilities";
 
+const PAGE = { flat: true, number: 1, size: 10 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
 
 describe("events api", () => {
@@ -220,40 +222,49 @@ describe("events api", () => {
 
     let received: unknown;
     serveGraphqlApi(
-      mockEventsQuery(({ variables }) => {
+      mockEventPageQuery(({ variables }) => {
         received = variables;
 
         return HttpResponse.json({
           data: {
-            events: [
-              {
-                durationMinutes: 0,
-                end: period.start,
-                groups: [[{ key: "k", label: "L", path: null, rank: null }]],
-                id: "e1",
-                name: "s",
-                note: "d",
-                start: period.start,
-                startLocalDay: "2026-01-01",
-                startLocalHour: 0,
-                tags: [{ depth: 1, id: "t", name: "T", path: "R / T" }],
-                timezone: "UTC",
-              },
-            ],
+            eventPage: {
+              events: [
+                {
+                  durationMinutes: 0,
+                  end: period.start,
+                  groups: [[{ key: "k", label: "L", path: null, rank: null }]],
+                  id: "e1",
+                  name: "s",
+                  note: "d",
+                  start: period.start,
+                  startLocalDay: "2026-01-01",
+                  startLocalHour: 0,
+                  tags: [{ depth: 1, id: "t", name: "T", path: "R / T" }],
+                  timezone: "UTC",
+                },
+              ],
+              groups: [],
+              page: { count: 1, number: 1, size: 10 },
+              total: 1,
+            },
           },
         });
       }),
     );
 
-    const [event] = await findEvents({
+    const {
+      events: [event],
+    } = await findEventPage({
       filter: { combinator: "AND", rules: [] },
       grouping: { levels: [{ field: "month" }] },
+      page: PAGE,
       period: { end: new Date(period.end), start: new Date(period.start) },
     });
 
     expect(received).toStrictEqual({
       filter: { combinator: "AND", rules: [] },
       grouping: { levels: [{ field: "month" }] },
+      page: PAGE,
       period: {
         end: "2026-02-01T00:00:00.000Z",
         start: "2026-01-01T00:00:00.000Z",
@@ -272,32 +283,40 @@ describe("events api", () => {
 
     let received: unknown;
     serveGraphqlApi(
-      mockEventsQuery(({ variables }) => {
+      mockEventPageQuery(({ variables }) => {
         received = variables;
 
         return HttpResponse.json({
           data: {
-            events: [
-              {
-                durationMinutes: null,
-                end: period.start,
-                groups: [],
-                id: "e1",
-                name: null,
-                note: "d",
-                start: period.start,
-                startLocalDay: "2026-01-01",
-                startLocalHour: 0,
-                tags: [],
-                timezone: "UTC",
-              },
-            ],
+            eventPage: {
+              events: [
+                {
+                  durationMinutes: null,
+                  end: period.start,
+                  groups: [],
+                  id: "e1",
+                  name: null,
+                  note: "d",
+                  start: period.start,
+                  startLocalDay: "2026-01-01",
+                  startLocalHour: 0,
+                  tags: [],
+                  timezone: "UTC",
+                },
+              ],
+              groups: [],
+              page: { count: 1, number: 1, size: 10 },
+              total: 1,
+            },
           },
         });
       }),
     );
 
-    const [event] = await findEvents({
+    const {
+      events: [event],
+    } = await findEventPage({
+      page: PAGE,
       period: { end: new Date(period.end), start: new Date(period.start) },
       select: { columns: ["start"], tags: [] },
     });
@@ -314,10 +333,19 @@ describe("events api", () => {
     let events: unknown;
     let groups: unknown;
     serveGraphqlApi(
-      mockEventsQuery(({ variables }) => {
+      mockEventPageQuery(({ variables }) => {
         events = variables;
 
-        return HttpResponse.json({ data: { events: [] } });
+        return HttpResponse.json({
+          data: {
+            eventPage: {
+              events: [],
+              groups: [],
+              page: { count: 0, number: 1, size: 10 },
+              total: 0,
+            },
+          },
+        });
       }),
       mockEventGroupsQuery(({ variables }) => {
         groups = variables;
@@ -340,7 +368,7 @@ describe("events api", () => {
       sort: [{ direction: "desc" as const, key: "name" }],
     };
 
-    await findEvents(query);
+    await findEventPage({ ...query, page: PAGE });
     const order = await findEventGroups(query);
     const asked = {
       filter: null,
@@ -353,7 +381,7 @@ describe("events api", () => {
     };
 
     expect({ events, groups }).toStrictEqual({
-      events: { ...asked, select: null },
+      events: { ...asked, page: PAGE, select: null },
       groups: asked,
     });
     expect(order).toStrictEqual([
