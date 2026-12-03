@@ -171,9 +171,10 @@ export const SHARED_TAG_MAP: TagMap = {
   ...mapNone(["Lunar", "Solar"]),
 };
 
-/** An aspect's phase: only exact is stored, as forming and dissolving bound its span. */
+/** An aspect's phase: forming and dissolving bound its span, exact is the moment it peaks. */
 const ASPECT_PHASE_TAG_MAP: TagMap = {
-  ...mapNone(["Dissolving", "Forming"]),
+  Dissolving: one([TAG_ROOT.aspect, "Phase", "Dissolving"]),
+  Forming: one([TAG_ROOT.aspect, "Phase", "Forming"]),
   Perfective: one([TAG_ROOT.aspect, "Phase", "Exact"]),
 };
 
@@ -258,8 +259,12 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
 export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
   ...PLANETARY_PHASE_TAG_MAPS,
   "Compound Aspect": COMPOUND_ASPECT_TAG_MAP,
-  // Stations only build the periods, so none is stored and none is a tag.
-  Direction: mapNone(["Direct", "Direction", "Retrograde"]),
+  // A station is the instant a planet turns, under Station by the direction it turns to.
+  Direction: {
+    ...mapNone(["Direction"]),
+    Direct: one([...DIRECTION, "Station", "Prograde"]),
+    Retrograde: one([...DIRECTION, "Station", "Retrograde"]),
+  },
   Directs: {
     Directs: one([...DIRECTION, "Prograde"]),
   },
