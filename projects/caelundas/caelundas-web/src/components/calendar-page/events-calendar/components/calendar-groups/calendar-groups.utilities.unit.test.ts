@@ -203,6 +203,21 @@ describe("the calendar's groups", () => {
         ]);
       });
 
+      it("lets an earlier event sort win over a later count, and a count win over a later event sort", () => {
+        expect(
+          order([
+            { direction: "asc", key: "start" },
+            { direction: "desc", key: "count" },
+          ]),
+        ).toStrictEqual(["Sign", "Aspect", "Body"]);
+        expect(
+          order([
+            { direction: "desc", key: "count" },
+            { direction: "asc", key: "start" },
+          ]),
+        ).toStrictEqual(["Body", "Aspect", "Sign"]);
+      });
+
       it("keeps the order the events came in when the sort is by an event key", () => {
         expect(order([{ direction: "asc", key: "start" }])).toStrictEqual([
           "Sign",

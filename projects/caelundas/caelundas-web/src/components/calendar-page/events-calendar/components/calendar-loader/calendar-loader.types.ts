@@ -81,10 +81,24 @@ export type CalendarEmptiness =
   | { kind: "match" };
 
 /**
+ * What names empty days, besides the events.
+ */
+export interface EmptinessContext {
+  dataset: EventsDataset | null;
+  filtered: boolean;
+  period: Period;
+  visible: Period;
+}
+
+/**
  * What the later pages of a read need.
  */
 export interface FollowingPages {
   count: number;
   next: number;
   query: EventsReadQuery & { page: PageQuery };
+  /**
+   * Reads the empty notice once the pages are in.
+   */
+  settle: EmptinessContext;
 }

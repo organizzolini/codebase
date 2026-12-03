@@ -32,7 +32,6 @@ import {
   CACHED_READS,
   CALENDAR_PAGE_SIZE,
   CONSTANTS_CACHE,
-  EVENTS_CACHE,
   FACETS_CACHE,
   FIRST_PAINT_PAGES,
   GROUPS_CACHE,
@@ -51,6 +50,7 @@ import type {
 import type {
   CalendarData,
   CalendarEmptiness,
+  EmptinessContext,
   FollowingPages,
 } from "./calendar-loader.types";
 import type {
@@ -62,67 +62,15 @@ import type {
 } from "./calendar-records.types";
 
 /**
- * Reads the events in the view's period, plus a buffer, that pass the filter.
- * Reads are cached by period and filter.
- */
-export async function loadCalendar(
-  search: CalendarSearch,
-): Promise<CalendarData> {
-  const { anchor, read, visible } = await resolveWindows(search);
-  // The facets are read for the visible days, and the grouping is resolved
-  // against them, so a later load waits on nothing here.
-  const { dataset, defaultFilter, facets, views } = await readBasics(visible);
-  const effectiveFilter = search.filter ?? defaultFilter;
-  const filter = toEventFilterInput(effectiveFilter);
-  const grouping = resolveGrouping(search, facets);
-  const { events, following, groupOrder, page } = await readEvents(
-    search,
-    toQueries(search, { filter, grouping, read }),
-    { anchor, timeZone: readTimeZone(dataset), visible },
-  );
-  // Pages still to follow may hold what shows, so nothing is called empty yet.
-  const emptiness =
-    following === null
-      ? await describeEmptiness({
-          dataset,
-          events,
-          filtered: filter !== null,
-          period: read,
-          visible,
-        })
-      : null;
-
-  return {
-    anchor,
-    dataset,
-    emptiness,
-    events,
-    facets,
-    filter: effectiveFilter,
-    filtered: filter !== null,
-    following,
-    grouping,
-    groupOrder,
-    page,
-    period: read,
-    views,
-  };
-}
-
-/**
  * Explains why the view's days hold no events. A second query runs only when
  * a filter emptied them.
  */
-async function describeEmptiness(data: {
-  dataset: EventsDataset | null;
-  events: readonly CalendarEventRecord[];
-  filtered: boolean;
-  period: Period;
-  visible: Period;
-}): Promise<CalendarEmptiness | null> {
+export async function describeEmptiness(
+  data: EmptinessContext & { events: readonly CalendarEventRecord[] },
+): Promise<CalendarEmptiness | null> {
   const { dataset, events, filtered, period, visible } = data;
 
-  if (events.some((event) => isShown(event, visible))) {
+  if (hasShown(events, visible)) {
     return null;
   }
 
@@ -143,22 +91,84 @@ async function describeEmptiness(data: {
   }
 
   const everything = { period };
-  const unfiltered = await readCached(
-    EVENTS_CACHE,
-    JSON.stringify(everything),
-    async () => findEvents(everything),
+  const unfiltered = await findEvents(everything);
+
+  return hasShown(unfiltered, visible) ? { kind: "filter" } : { kind: "match" };
+}
+
+/**
+ * Reads the events in the view's period, plus a buffer, that pass the filter.
+ * Reads are cached by period and filter.
+ */
+export async function loadCalendar(
+  search: CalendarSearch,
+): Promise<CalendarData> {
+  const { anchor, read, visible } = await resolveWindows(search);
+  // The facets are read for the visible days, and the grouping is resolved
+  // against them, so a later load waits on nothing here.
+  const { dataset, defaultFilter, facets, views } = await readBasics(visible);
+  const effectiveFilter = search.filter ?? defaultFilter;
+  const filter = toEventFilterInput(effectiveFilter);
+  const grouping = resolveGrouping(search, facets);
+  const { events, following, groupOrder, page } = await readEvents(
+    search,
+    toQueries(search, { filter, grouping, read }),
+    { anchor, timeZone: readTimeZone(dataset), visible },
+  );
+  const settle = { dataset, filtered: filter !== null, period: read, visible };
+  const emptiness = await describeLoadedEmptiness(
+    { events, following, layout: search.layout },
+    settle,
   );
 
-  return unfiltered.some((event) => isShown(event, visible))
-    ? { kind: "filter" }
-    : { kind: "match" };
+  return {
+    anchor,
+    dataset,
+    emptiness,
+    events,
+    facets,
+    filter: effectiveFilter,
+    filtered: filter !== null,
+    following: following === null ? null : { ...following, settle },
+    grouping,
+    groupOrder,
+    page,
+    period: read,
+    views,
+  };
+}
+
+/**
+ * Explains empty days from the load alone, unless pages follow or the layout is a metric one.
+ */
+async function describeLoadedEmptiness(
+  loaded: Readonly<{
+    events: readonly CalendarEventRecord[];
+    following: unknown;
+    layout: CalendarSearch["layout"];
+  }>,
+  settle: EmptinessContext,
+): Promise<CalendarEmptiness | null> {
+  return loaded.following === null && !isMetricLayout(loaded.layout)
+    ? describeEmptiness({ ...settle, events: loaded.events })
+    : null;
 }
 
 /**
  * Whether an event overlaps the days a view shows.
  */
-function isShown(event: CalendarEventRecord, visible: Period): boolean {
-  return event.start < visible.end && event.end >= visible.start;
+function hasShown(
+  events: readonly CalendarEventRecord[],
+  visible: Period,
+): boolean {
+  // A loop rather than a callback keeps the call stacks shallow.
+  for (const event of events) {
+    if (event.start < visible.end && event.end >= visible.start) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /**
@@ -254,7 +264,7 @@ async function readEvents(
   context: Readonly<{ anchor: Date; timeZone: string; visible: Period }>,
 ): Promise<{
   events: CalendarEventRecord[];
-  following: FollowingPages | null;
+  following: null | Omit<FollowingPages, "settle">;
   groupOrder: GroupOrder[] | null;
   page: null | PageData;
 }> {
@@ -296,7 +306,11 @@ async function readEvents(
     following:
       read.next > first.page.count
         ? null
-        : { count: first.page.count, next: read.next, query: flat },
+        : {
+            count: first.page.count,
+            next: read.next,
+            query: flat,
+          },
     groupOrder,
     page: null,
   };
@@ -316,7 +330,7 @@ async function readUntilShown(
   while (
     next <= first.page.count &&
     next <= FIRST_PAINT_PAGES &&
-    !events.some((event) => isShown(event, visible))
+    !hasShown(events, visible)
   ) {
     const { events: more } = await findEventPage({
       ...query,

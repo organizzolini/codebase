@@ -117,9 +117,19 @@ export function toGroupSort(
   roots: ReadonlyMap<string, number> | undefined,
 ): CalendarGroupSort {
   const levels = sorts ?? [];
+  const aggregates: GroupSort[] = [];
+
+  // Only the levels before the first event sort count: an earlier level wins.
+  for (const level of levels) {
+    if (!AGGREGATE_SORT_KEYS.has(level.key)) {
+      break;
+    }
+
+    aggregates.push(level);
+  }
 
   return {
-    aggregates: levels.filter((level) => AGGREGATE_SORT_KEYS.has(level.key)),
+    aggregates,
     isSorted: levels.some((level) => EVENT_SORT_KEYS.has(level.key)),
     roots,
   };

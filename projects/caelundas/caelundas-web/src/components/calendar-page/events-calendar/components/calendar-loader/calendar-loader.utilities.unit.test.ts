@@ -4,6 +4,7 @@ import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-ap
 import { createBusyEvents } from "../../../../../../testing/calendar/calendar-fixture";
 import { EMPTY_EVENT_FILTER } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
+import { getViewWindows } from "../calendar-window/calendar-window.utilities";
 import { findEventPage } from "../events-api/events-api.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
@@ -545,6 +546,31 @@ describe(loadCalendar, () => {
         });
 
         expect(api.requests.eventPages).toHaveLength(1);
+      });
+
+      it("draws no empty notice on a metric layout whose first page holds only buffer events", async () => {
+        const { visible } = getViewWindows(
+          "charts",
+          new Date("2026-03-01T00:00:00.000Z"),
+        );
+        const hour = 3_600_000;
+
+        serveCalendarApi({
+          events: [
+            ...createBusyEvents(
+              new Date(visible.start.getTime() - 20 * hour).toISOString(),
+              600,
+            ),
+            ...createBusyEvents(
+              new Date(visible.start.getTime() + hour).toISOString(),
+              1,
+            ).map((one) => ({ ...one, id: "visible" })),
+          ],
+        });
+
+        const data = await loadCalendar({ ...BUSY, layout: "charts" });
+
+        expect(data.emptiness).toBeNull();
       });
 
       it("stops looking for a shown event after a few pages, and leaves the rest to follow", async () => {

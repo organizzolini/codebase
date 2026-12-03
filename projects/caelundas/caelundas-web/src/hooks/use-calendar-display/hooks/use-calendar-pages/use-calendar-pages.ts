@@ -1,11 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 
+import { describeEmptiness } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.utilities";
+
 import { NOTHING_FOLLOWED } from "./use-calendar-pages.constants";
-import { readFollowingPages } from "./use-calendar-pages.utilities";
+import {
+  pickEmptiness,
+  readFollowingPages,
+  toError,
+} from "./use-calendar-pages.utilities";
 
 import type {
   CalendarPagesSource,
   FollowedPages,
+  SettledEmptiness,
   UseCalendarPagesResult,
 } from "./use-calendar-pages.types";
 
@@ -19,6 +26,7 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
 
   // 🪝 Hooks
   const [followed, setFollowed] = useState<FollowedPages>(NOTHING_FOLLOWED);
+  const [settled, setSettled] = useState<null | SettledEmptiness>(null);
 
   // 🏗 Setup
   const current = followed.following === following ? followed : undefined;
@@ -61,7 +69,7 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
         .catch((error: unknown) => {
           if (!load.stale) {
             setFollowed({
-              error: error instanceof Error ? error : new Error(String(error)),
+              error: toError(error),
               events: [],
               following,
             });
@@ -74,6 +82,32 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
     };
   }, [following]);
 
+  // The days may hold nothing the first page shows and a later page does, so
+  // the notice is read only once every page is in.
+  const isDone = current?.isDone === true;
+
+  useEffect(() => {
+    const load = { stale: false };
+
+    if (following !== null && isDone) {
+      describeEmptiness({ ...following.settle, events })
+        .then((emptiness) => {
+          if (!load.stale) {
+            setSettled({ emptiness, following });
+          }
+        })
+        .catch((error: unknown) => {
+          if (!load.stale) {
+            setFollowed({ error: toError(error), events: [], following });
+          }
+        });
+    }
+
+    return () => {
+      load.stale = true;
+    };
+  }, [events, following, isDone]);
+
   if (current?.error !== undefined) {
     throw current.error;
   }
@@ -81,7 +115,8 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
   // 🎁 Result
   return {
     ...loaded,
+    emptiness: pickEmptiness(settled, loaded),
     events,
-    isLoadingMore: following !== null && current?.isDone !== true,
+    isLoadingMore: following !== null && !isDone,
   };
 }

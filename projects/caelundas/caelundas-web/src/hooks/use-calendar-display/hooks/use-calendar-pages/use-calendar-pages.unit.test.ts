@@ -21,13 +21,24 @@ function follow(first: number): FollowingPages {
     count: 4,
     next: first,
     query: { page: { flat: true, number: 1, size: 3 }, period: PERIOD },
+    settle: {
+      dataset: {
+        count: 10,
+        end: new Date("2026-03-30T00:00:00.000Z"),
+        start: new Date("2026-03-01T00:00:00.000Z"),
+        timezone: "UTC",
+      },
+      filtered: false,
+      period: PERIOD,
+      visible: PERIOD,
+    },
   };
 }
 
 describe(useCalendarPages, () => {
   it("returns the loaded events alone when no page follows", () => {
     const { result } = renderHook(() =>
-      useCalendarPages({ events: [], following: null }),
+      useCalendarPages({ emptiness: null, events: [], following: null }),
     );
 
     expect(result.current.events).toStrictEqual([]);
@@ -39,7 +50,7 @@ describe(useCalendarPages, () => {
     });
     const following = follow(2);
     const { result } = renderHook(() =>
-      useCalendarPages({ events: [], following }),
+      useCalendarPages({ emptiness: null, events: [], following }),
     );
 
     await waitFor(() => {
@@ -54,6 +65,40 @@ describe(useCalendarPages, () => {
     ).toStrictEqual(["event-busy-4", "event-busy-5"]);
   });
 
+  it("names why the days are empty once every page is in and none shows, not before", async () => {
+    serveCalendarApi({
+      events: createBusyEvents("2026-03-05T14:00:00.000Z", 10),
+    });
+
+    const following = follow(2);
+    const { result } = renderHook(() =>
+      useCalendarPages({ emptiness: null, events: [], following }),
+    );
+
+    expect(result.current.emptiness).toBeNull();
+
+    await waitFor(() => {
+      expect(result.current.emptiness).toStrictEqual({ kind: "match" });
+    });
+  });
+
+  it("draws no notice when a later page shows an event", async () => {
+    serveCalendarApi({
+      events: createBusyEvents("2026-03-12T14:00:00.000Z", 10),
+    });
+
+    const following = follow(2);
+    const { result } = renderHook(() =>
+      useCalendarPages({ emptiness: null, events: [], following }),
+    );
+
+    await waitFor(() => {
+      expect(result.current.isLoadingMore).toBe(false);
+    });
+
+    expect(result.current.emptiness).toBeNull();
+  });
+
   it("drops the pages of a load a new one replaced", async () => {
     serveCalendarApi({
       events: createBusyEvents("2026-03-12T14:00:00.000Z", 10),
@@ -63,7 +108,8 @@ describe(useCalendarPages, () => {
       following: follow(2),
     };
     const { rerender, result } = renderHook(
-      ({ following }) => useCalendarPages({ events: [], following }),
+      ({ following }) =>
+        useCalendarPages({ emptiness: null, events: [], following }),
       { initialProps: first },
     );
 
@@ -82,7 +128,7 @@ describe(useCalendarPages, () => {
     const following = follow(2);
     const { result } = renderHook(() => {
       try {
-        return useCalendarPages({ events: [], following });
+        return useCalendarPages({ emptiness: null, events: [], following });
       } catch (error) {
         return { error };
       }

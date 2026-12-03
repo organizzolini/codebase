@@ -9,7 +9,6 @@ import {
 
 import {
   CONSTANTS_CACHE,
-  EVENTS_CACHE,
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
@@ -65,7 +64,6 @@ afterEach(() => {
   // The constants files, not the loader's utilities, which would load the
   // whole filter and grouping model into every test file's setup.
   CONSTANTS_CACHE.clear();
-  EVENTS_CACHE.clear();
   FACETS_CACHE.clear();
   GROUPS_CACHE.clear();
   PAGES_CACHE.clear();
