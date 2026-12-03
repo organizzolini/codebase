@@ -1,9 +1,8 @@
 import { z } from "zod";
 
-import {
-  EVENTS_LOCAL_SQL,
-  TAG_INFO_SQL,
-} from "./modules/filtering/modules/query-building/event-filter-sql.constants";
+import { TAG_INFO_SQL } from "../tags/tags.constants";
+
+import { EVENTS_LOCAL_SQL } from "./modules/filtering/modules/query-building/event-filter-sql.constants";
 
 // ♟️ Constants
 
@@ -158,28 +157,3 @@ export const FACETS_SQL = `
   left join tag_counts c on c.tag_id = n.tag_id
   order by n.tag_path collate "C"
 `;
-
-/** One row of {@link FACETS_SQL}; Postgres answers counts as text. */
-export const facetRowSchema = z.object({
-  count: z.coerce.number(),
-  depth: z.coerce.number(),
-  icon: z.string().nullish().default(null),
-  id: z.string(),
-  is_default_group: z.boolean().default(true),
-  is_filterable: z.boolean().default(true),
-  is_groupable: z.boolean().default(true),
-  is_selectable: z.boolean().default(true),
-  is_sortable: z.boolean().default(true),
-  name: z.string(),
-  note: z.string().nullish().default(null),
-  parent_id: z.string().nullish().default(null),
-  parent_path: z.string().nullish().default(null),
-  path_below_root: z.string(),
-  rank: z.coerce.number().default(0),
-  root_id: z.string(),
-  slug: z.string(),
-  tag_rank: z.string(),
-});
-
-/** Compares text counting digits as numbers: "Harmonic 2" precedes "Harmonic 10". */
-export const NATURAL_COLLATOR = new Intl.Collator("en-US", { numeric: true });

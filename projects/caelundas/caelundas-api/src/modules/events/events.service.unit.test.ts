@@ -4,6 +4,8 @@ import { z } from "zod";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { TagsService } from "../tags/tags.service";
+
 import { EventsService } from "./events.service";
 import { EventFilterService } from "./modules/filtering/event-filter.service";
 import { EventFilterCalendarFieldsService } from "./modules/filtering/modules/query-building/event-filter-calendar-fields.service";
@@ -38,6 +40,7 @@ describe(EventsService, () => {
         EventFilterValuesService,
         EventGroupingService,
         PresetsService,
+        TagsService,
         WindowsService,
         { provide: getEntityManagerToken(), useValue: { query, transaction } },
       ],
@@ -54,6 +57,7 @@ describe(EventsService, () => {
         EventFilterValuesService,
         EventGroupingService,
         PresetsService,
+        TagsService,
         WindowsService,
         { provide: getEntityManagerToken(), useValue: { query } },
       ],

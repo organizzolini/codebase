@@ -1,8 +1,7 @@
 import { MetricExpression } from "@codebase/caelundas-db";
 
-import { buildCatalog } from "../src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities";
+import { buildCatalog } from "../src/modules/measures/measures.utilities";
 
-import type { EventMetricsQueryRequest } from "../src/modules/events/modules/metrics/event-metrics.types";
 import type {
   CatalogMetric,
   ExpressionRow,
@@ -10,7 +9,8 @@ import type {
   MetricCatalog,
   MetricCatalogRows,
   MetricRow,
-} from "../src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.types";
+} from "../src/modules/measures/measures.types";
+import type { EventMetricsQueryRequest } from "../src/modules/metrics/metrics.types";
 
 /** An expression tree as the fixture writes it. */
 type Tree = { m: string } | { o: string; operands: Tree[] } | { t: string };

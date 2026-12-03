@@ -12,8 +12,11 @@ import { environmentSchema } from "./caelundas-api.constants";
 import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
 import { HealthModule } from "./modules/health/health.module";
+import { MeasuresModule } from "./modules/measures/measures.module";
+import { MetricsModule } from "./modules/metrics/metrics.module";
 import { NightSkyModule } from "./modules/night-sky/night-sky.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
+import { TagsModule } from "./modules/tags/tags.module";
 
 import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
 
@@ -40,8 +43,11 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     LoggerModule,
     EventsModule,
     HealthModule,
+    MeasuresModule,
+    MetricsModule,
     NightSkyModule,
     SkyfieldModule,
+    TagsModule,
   ],
 })
 export class CaelundasApiModule implements NestModule {

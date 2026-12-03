@@ -1,6 +1,8 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
+import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
+
 import {
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
   EVENT_GROUPING_ARGUMENT_DESCRIPTION,
@@ -8,7 +10,6 @@ import {
 import { EventsDatasetEntity } from "./events.entities";
 import { EventsService } from "./events.service";
 import { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import { EventFacetEntity } from "./modules/facets/event-facet.entities";
 import { EventFilterService } from "./modules/filtering/event-filter.service";
 import { EventFilterGroupEntity } from "./modules/filtering/modules/rules/event-filter.entities";
 import { EventGroupingEntity } from "./modules/grouping/event-grouping.entities";

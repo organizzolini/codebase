@@ -5,7 +5,7 @@ import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-c
 
 import { PRESETS } from "./presets.constants";
 
-import type { EventFacetEntity } from "../facets/event-facet.entities";
+import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
 import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type {

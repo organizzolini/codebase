@@ -15,6 +15,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { environmentSchema } from "../src/caelundas-api.constants";
 import { EventsModule } from "../src/modules/events/events.module";
+import { MetricsModule } from "../src/modules/metrics/metrics.module";
 
 import { tagRepository } from "./tag-repository";
 
@@ -299,6 +300,7 @@ export async function startEventsApplication(): Promise<EventsApplication> {
         playground: false,
       }),
       EventsModule,
+      MetricsModule,
     ],
     migrations: [...CAELUNDAS_DATABASE_MIGRATIONS],
     project: CAELUNDAS_PROJECT,
