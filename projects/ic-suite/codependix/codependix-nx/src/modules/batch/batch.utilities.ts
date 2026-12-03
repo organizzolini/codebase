@@ -1,4 +1,4 @@
-// 🛠️ Utilities
+// 🌎 Public Functions
 
 /**
  * The text a task fails with: the error's message, or the value as text when something else was thrown.
@@ -78,6 +78,8 @@ export function splitProjects(
 
   return names.map((name) => [name]);
 }
+
+// 🔏 Private Functions
 
 /**
  * Picks the report out of standard output, from a bare `{` line to the next bare `}`; other
