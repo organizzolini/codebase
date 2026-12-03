@@ -3,14 +3,14 @@ import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MainModule } from "./compliance.module";
+import { ComplianceModule } from "./compliance.module";
 
 /** Starts the compliance command-line interface. */
 async function main(): Promise<void> {
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
-  await CommandFactory.run(MainModule, {
+  await CommandFactory.run(ComplianceModule, {
     bufferLogs: true,
     logger,
     serviceErrorHandler: (error: Error) => {

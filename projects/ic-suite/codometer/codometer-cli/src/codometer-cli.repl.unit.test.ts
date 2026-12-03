@@ -7,7 +7,7 @@ vi.mock("@nestjs/core", () => ({
 }));
 
 vi.mock("./codometer-cli.module.js", () => ({
-  MainModule: (): void => {},
+  CodometerCliModule: (): void => {},
 }));
 
 describe("repl bootstrap", () => {

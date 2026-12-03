@@ -7,7 +7,7 @@ import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MainModule } from "./codependix-cli.module";
+import { CodependixCliModule } from "./codependix-cli.module";
 
 /**
  * Bootstraps the CLI. Stdout belongs to the result, so every diagnostic goes to stderr, set before anything logs.
@@ -18,7 +18,7 @@ async function main(): Promise<void> {
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
-  await CommandFactory.run(MainModule, {
+  await CommandFactory.run(CodependixCliModule, {
     bufferLogs: true,
     logger,
     serviceErrorHandler: (error: Error) => {

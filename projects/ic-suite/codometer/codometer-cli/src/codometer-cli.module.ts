@@ -13,7 +13,7 @@ import { ConfigurationModule as CodometerCliConfigurationModule } from "./module
 import { MeasureModule } from "./modules/measure/measure.module";
 
 /**
- * Root NestJS application module.
+ * Root NestJS application module, named for the project: `CodometerCliModule`.
  */
 @Module({
   imports: [
@@ -34,4 +34,4 @@ import { MeasureModule } from "./modules/measure/measure.module";
     MarkdownModule,
   ],
 })
-export class MainModule {}
+export class CodometerCliModule {}

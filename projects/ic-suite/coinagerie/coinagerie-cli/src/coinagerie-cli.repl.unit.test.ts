@@ -7,7 +7,7 @@ vi.mock("@nestjs/core", () => ({
 }));
 
 vi.mock("./coinagerie-cli.module.js", () => ({
-  MainModule: (): void => {},
+  CoinagerieCliModule: (): void => {},
 }));
 
 describe("repl bootstrap", () => {

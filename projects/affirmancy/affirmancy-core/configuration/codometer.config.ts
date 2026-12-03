@@ -1,1 +1,5 @@
-export { codometerConfiguration as default } from "../../../../configuration/ic-suite/codometer.config.js";
+import { codometerConfiguration } from "../../../../configuration/ic-suite/codometer.config.js";
+
+export default {
+  ...codometerConfiguration,
+};

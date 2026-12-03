@@ -7,7 +7,7 @@ vi.mock("@nestjs/core", () => ({
 }));
 
 vi.mock("./codependix-cli.module.js", () => ({
-  MainModule: (): void => {},
+  CodependixCliModule: (): void => {},
 }));
 
 describe("repl bootstrap", () => {

@@ -7,7 +7,7 @@ vi.mock("@nestjs/core", () => ({
 }));
 
 vi.mock("./interface.module", () => ({
-  MainModule: (): void => {},
+  InterfaceModule: (): void => {},
 }));
 
 describe("repl bootstrap", () => {
