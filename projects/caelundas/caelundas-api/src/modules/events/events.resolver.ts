@@ -16,6 +16,7 @@ import { EventGroupingService } from "./modules/grouping/event-grouping.service"
 import { PresetEntity } from "./modules/presets/preset.entities";
 import { DEFAULT_PRESET_ID } from "./modules/presets/presets.constants";
 import { TagFlagsService } from "./modules/tag-flags/tag-flags.service";
+import { ViewEntity } from "./modules/views/view.entities";
 import { PeriodInput } from "./modules/windows/period-input.entities";
 import { WindowsArguments } from "./modules/windows/windows-arguments.entities";
 import { WindowsEntity } from "./modules/windows/windows.entities";
@@ -63,6 +64,19 @@ export class EventsResolver {
     const presets = await this.eventsService.findPresets();
 
     return presets.find(({ id }) => id === DEFAULT_PRESET_ID) ?? null;
+  }
+
+  /**
+   * The view the calendar opens on.
+   */
+  @Query(() => ViewEntity, {
+    description:
+      "The view the calendar opens on, or null when the data has none of the tags it names.",
+    name: "defaultView",
+    nullable: true,
+  })
+  public async defaultView(): Promise<null | ViewEntity> {
+    return this.defaultPreset();
   }
 
   /**
@@ -143,6 +157,18 @@ export class EventsResolver {
   })
   public async presets(): Promise<PresetEntity[]> {
     return this.eventsService.findPresets();
+  }
+
+  /**
+   * The saved named queries.
+   */
+  @Query(() => [ViewEntity], {
+    description:
+      "The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
+    name: "views",
+  })
+  public async views(): Promise<ViewEntity[]> {
+    return this.presets();
   }
 
   /**

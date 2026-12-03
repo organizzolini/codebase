@@ -608,6 +608,11 @@ type Query {
   defaultPreset: Preset
 
   """
+  The view the calendar opens on, or null when the data has none of the tags it names.
+  """
+  defaultView: View
+
+  """
   The metrics an eventMetrics query may name by slug, with each one's name, icon, note, unit and whether its groups add up to their parent, and the measures they are built from. Read from the metrics and measures tables.
   """
   eventMetricCatalog: EventMetricCatalog!
@@ -661,6 +666,11 @@ type Query {
   The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
   """
   skyfield(input: SkyfieldInput!): Skyfield!
+
+  """
+  The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.
+  """
+  views: [View!]!
 
   """
   The days a calendar view or a timeline scale shows around a day, and the period of events to read for them, a day wider either side: pass it to events and facets so only the span the view draws is read.
@@ -806,6 +816,20 @@ enum TimelineScale {
   QUARTER
   WEEK
   YEAR
+}
+
+type View {
+  """What the view keeps."""
+  description: String!
+
+  """
+  The view's conditions by the ids of the tags the data has, ready to be sent back as the filter of an events or facets query.
+  """
+  filter: EventFilterGroup!
+  id: ID!
+
+  """The view's label."""
+  name: String!
 }
 
 type Windows {

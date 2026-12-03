@@ -241,6 +241,31 @@ describe(EventsResolver, () => {
     await expect(resolver.defaultPreset()).resolves.toBe(preset);
   });
 
+  it("serves the views beside the presets, from the same resolution", async () => {
+    expect.hasAssertions();
+
+    const view: ResolvedPreset = {
+      description: "Everything notable",
+      filter: { combinator: EventFilterCombinator.AND, groups: [], rules: [] },
+      id: "highlights",
+      name: "Highlights",
+    };
+    const other = { ...view, id: "major-aspects" };
+
+    findPresets.mockResolvedValue([other, view]);
+
+    await expect(resolver.views()).resolves.toStrictEqual([other, view]);
+    await expect(resolver.defaultView()).resolves.toBe(view);
+  });
+
+  it("answers no default view when the data cannot serve it", async () => {
+    expect.hasAssertions();
+
+    findPresets.mockResolvedValue([]);
+
+    await expect(resolver.defaultView()).resolves.toBeNull();
+  });
+
   it("answers no default preset when the data cannot serve it", async () => {
     expect.hasAssertions();
 
