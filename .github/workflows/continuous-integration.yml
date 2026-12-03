@@ -410,11 +410,10 @@ jobs:
           pull-request-number: ${{ github.event.pull_request.number }}
           target: ${{ matrix.check.target }}
 
-      # The shared Vitest configuration writes repository-relative paths, so each
-      # report matches its own project's files. The Codecov upload does not expand
-      # a glob and falls back to a search that also finds the Nx cache's copies and
-      # the dependencies' reports, so this lists the project reports itself. A merge
-      # group runs on a temporary ref, so it uploads nothing.
+      # Vitest writes repository-relative paths, so each report matches its own
+      # project's files. The Codecov upload does not expand a glob and would also
+      # find the Nx cache's copies, so this lists the project reports itself. A merge
+      # group uploads nothing.
       - name: 🔎 Find Coverage Reports
         id: coverage-reports
         if: >-
