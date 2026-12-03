@@ -2,7 +2,6 @@
   "dependencies": {
     "@codebase/observability": "workspace:*",
     "@codebase/processes": "workspace:*",
-    "@codebase/testing": "workspace:*",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
     "@nestjs/core": "catalog:",
@@ -20,6 +19,7 @@
     "zod": "catalog:"
   },
   "devDependencies": {
+    "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@swc-node/register": "catalog:",
