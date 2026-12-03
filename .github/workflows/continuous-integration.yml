@@ -448,38 +448,21 @@ jobs:
           pull-request-number: ${{ github.event.pull_request.number }}
           target: ${{ matrix.check.target }}
 
-      # Codecov matches a report's files to the repository by path, and a project's
-      # lcov names them from the project's own root, so `src/index.ts` would match
-      # every project. Prefix each file with its project's path. A merge group runs
-      # on a temporary ref, so it uploads nothing.
-      - name: 🏷️ Prefix Coverage Paths
-        id: coverage-paths
+      # The shared Vitest configuration writes repository-relative paths, so each
+      # report matches its own project's files. A merge group runs on a temporary
+      # ref, so it uploads nothing, and an upload that fails only warns: coverage
+      # reporting never blocks a change.
+      - name: ☂️ Upload Coverage
         if: >-
           !cancelled() &&
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check.target == 'test-code' &&
           github.event_name != 'merge_group'
-        shell: bash
-        run: |
-          reports=$(find . \( -name node_modules -o -name .nx \) -prune -o \
-            -path '*/coverage/lcov.info' -print | sed 's#^\./##' | sort)
-          for report in $reports; do
-            root=${report%/coverage/lcov.info}
-            grep -q "^SF:${root}/" "$report" || sed -i "s#^SF:#SF:${root}/#" "$report"
-          done
-          echo "files=$(echo "$reports" | paste -sd, -)" >> "$GITHUB_OUTPUT"
-
-      # An upload that fails, as one does for a pull request that cannot read the
-      # secret, only warns: coverage reporting never blocks a change.
-      - name: ☂️ Upload Coverage
-        if: >-
-          !cancelled() &&
-          steps.coverage-paths.outputs.files != ''
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         with:
           disable_search: true
           fail_ci_if_error: false
-          files: ${{ steps.coverage-paths.outputs.files }}
+          files: "**/coverage/lcov.info"
           flags: ${{ matrix.check.shard }}
           token: ${{ secrets.CODECOV_TOKEN }}
 
