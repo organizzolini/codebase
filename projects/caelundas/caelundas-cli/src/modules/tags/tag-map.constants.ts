@@ -171,9 +171,10 @@ export const SHARED_TAG_MAP: TagMap = {
   ...mapNone(["Lunar", "Solar"]),
 };
 
-/** An aspect's phase: only exact is stored, as forming and dissolving bound its span. */
+/** An aspect's phase: forming and dissolving bound its span, exact is the moment it peaks. */
 const ASPECT_PHASE_TAG_MAP: TagMap = {
-  ...mapNone(["Dissolving", "Forming"]),
+  Dissolving: one([TAG_ROOT.aspect, "Phase", "Dissolving"]),
+  Forming: one([TAG_ROOT.aspect, "Phase", "Forming"]),
   Perfective: one([TAG_ROOT.aspect, "Phase", "Exact"]),
 };
 

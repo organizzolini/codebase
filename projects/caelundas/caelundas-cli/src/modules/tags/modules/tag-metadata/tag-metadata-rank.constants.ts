@@ -27,7 +27,7 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Focal Body",
   ],
   "Aspect / Nature": ["Hard", "Soft", "Neutral"],
-  "Aspect / Phase": ["Exact"],
+  "Aspect / Phase": ["Forming", "Exact", "Dissolving"],
   "Aspect / Simple": ["Major", "Minor", "Specialty"],
   "Aspect / Simple / Major": [
     "Conjunct",
