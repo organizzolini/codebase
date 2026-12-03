@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.23.1](https://github.com/organizzolini/codebase/compare/v6.23.0...v6.23.1) (2026-12-02)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ cut the moment overhead from aspect detection ([#2746](https://github.com/organizzolini/codebase/issues/2746)) ([d8a1e85](https://github.com/organizzolini/codebase/commit/d8a1e85bc2978b8b7e3fc4791cb884ca59213b74)), closes [#2745](https://github.com/organizzolini/codebase/issues/2745)
+
+### 📝 Documentation
+
+* **documentation:** 📝 write down how to find and fix slow tests ([#2750](https://github.com/organizzolini/codebase/issues/2750)) ([cc37eb0](https://github.com/organizzolini/codebase/commit/cc37eb02609a73932e6407484c2446f017133439)), closes [#2749](https://github.com/organizzolini/codebase/issues/2749)
+
 ## [6.23.0](https://github.com/organizzolini/codebase/compare/v6.22.4...v6.23.0) (2026-12-02)
 
 ### ✨ Features

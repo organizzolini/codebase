@@ -1,0 +1,36 @@
+# Keeping Tests Fast
+
+Read when a suite or a CI leg is slow, or before adding a heavy test. The rule behind all of it: **find where the time goes before changing anything, and change one thing at a time.**
+
+## Find the cost
+
+Time the suite per project and per file, not as a whole. A CI job's log prints each project's `Duration` with its split (`import`, `environment`, `setup`, `tests`), and the check-runs API gives each job's wall time. A cache hit hides a project's cost, so judge a change on a run where that project's own files changed, and read several runs: one runner can swing a leg by minutes.
+
+To see inside one test file, profile it and read the time by source module:
+
+```bash
+pnpm exec vitest run --config configuration/vitest.config.ts <file> \
+  --pool=forks --execArgv=--cpu-prof --execArgv=--cpu-prof-dir=<dir>
+```
+
+Read **inclusive** time for the project's own functions as well as self time. Self time points at one hot call; inclusive time points at a whole pass that should not run for this test, which is usually the larger cost.
+
+## Do only what the assertion reads
+
+- **Limit a sweep to the families it asserts on**, and pass that limit to every pass. A harness option that reaches only the first pass leaves the later passes doing everything.
+- **Compute only what a family reads.** Name each family's inputs in one table, so a sweep of some families asks for no more.
+- **Share one expensive sweep** among the tests that read it: cache it per request and per family set, as the caelundas `runPipelineWindow` does.
+- **Measure before and after on the same files and the same cores**, and report both numbers. A change that does not move the number is not an improvement.
+
+## Switches that look free
+
+None of these is a safe win on a jsdom suite with style assertions. Try one on the **whole suite** and count failures before keeping it.
+
+- **`isolate: false`** shares DOM, router, and module state between files, which breaks tests with "multiple elements" and null-router errors.
+- **`pool: "vmThreads"`** lacks globals such as `TransformStream`, so every file fails to load.
+- **`happy-dom` instead of `jsdom`** saves about 13% and fails tests that read modern CSS (`max()`, `color-mix()`, `inset()`), computed colors, and layout. Do not weaken those tests to pass; the environment is the wrong trade.
+- **A heavy import** is rarely the cause. Time `import()` of the suspect package on its own before blaming it.
+
+## Size a timeout from data
+
+A timeout guards against a hang, so it sits a margin above the slowest passing run, never a round number from a bad day. Probe a suite with `--testTimeout=5000`: the tests that fail on time alone are the ones that need their own limit. Give each such test an explicit timeout of about twice to three times its slowest CI time, and lower the project's default to match what is left. Size a job's `timeout-minutes` from a **cold** run, since a cache hit hides it. Never write "temporary" in a limit: size it, and say what it was sized from.
