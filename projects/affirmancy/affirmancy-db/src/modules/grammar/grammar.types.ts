@@ -13,6 +13,11 @@ export type GrammarSeed = Readonly<
   readonly note: string;
 };
 
+/** The chosen value name on each axis, or null. */
+export type GrammarValueNames = Readonly<
+  Record<GrammaticalAxisKey, null | string>
+>;
+
 /** The axis values a grammar chooses; null leaves one open. */
 export type GrammaticalAxisChoice = Readonly<
   Record<GrammaticalAxisKey, GrammaticalAxis | null>

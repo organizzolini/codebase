@@ -62,17 +62,17 @@ alter table hebrew_letters drop constraint "FK_c3f55a61780a46044e495fb07cd";
 
 alter table hebrew_letters drop constraint "FK_5fbdcabf617fe1a4851aa36ddc0";
 
-alter table hand_regions drop constraint "FK_3668e9f77ae52f74093a385d823";
-
-alter table hand_regions drop constraint "FK_340ed7a4c6df53ef7d4bb713448";
-
-alter table hand_phalanxes drop constraint "FK_ded7577fe9c2b022b48bccd0572";
-
 alter table chakras drop constraint "FK_e097bb9151b98d570e3a012d99e";
 
 alter table chakras drop constraint "FK_04bc34be446ff0135121aec92c6";
 
 alter table chakras drop constraint "FK_d4e733a5c754c6beeda948e7649";
+
+alter table hand_regions drop constraint "FK_3668e9f77ae52f74093a385d823";
+
+alter table hand_regions drop constraint "FK_340ed7a4c6df53ef7d4bb713448";
+
+alter table hand_phalanxes drop constraint "FK_ded7577fe9c2b022b48bccd0572";
 
 alter table gemstones drop constraint "FK_90020a8c81f8c28683f825b24ad";
 
@@ -304,13 +304,17 @@ comment on table runes is null;
 
 drop table runes;
 
-comment on table palm_lines is null;
-
-drop table palm_lines;
-
 comment on table hebrew_letters is null;
 
 drop table hebrew_letters;
+
+comment on table chakras is null;
+
+drop table chakras;
+
+comment on table palm_lines is null;
+
+drop table palm_lines;
 
 comment on table hand_regions is null;
 
@@ -319,10 +323,6 @@ drop table hand_regions;
 comment on table hand_phalanxes is null;
 
 drop table hand_phalanxes;
-
-comment on table chakras is null;
-
-drop table chakras;
 
 comment on table time_of_days is null;
 

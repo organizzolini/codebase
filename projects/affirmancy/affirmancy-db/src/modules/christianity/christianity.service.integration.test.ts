@@ -23,19 +23,12 @@ const TABLE_NAMES = ["angelic_choirs", "choir_spheres", "sins", "virtues"];
 
 /** Each sin with its emoji, Latin, and the virtue opposing it. */
 const PAIRS = [
-  ["Pride", "\u{1F624}", "Superbia", "Humility", "\u{1F64F}", "Humilitas"],
+  ["Pride", "\u{1F624}", "Superbia", "Humility", "\u{1F647}", "Humilitas"],
   ["Envy", "\u{1F440}", "Invidia", "Kindness", "\u{1F49D}", "Humanitas"],
   ["Wrath", "\u{1F4A2}", "Ira", "Patience", "\u{1F9D8}", "Patientia"],
-  ["Sloth", "\u{1F9A5}", "Acedia", "Diligence", "\u{1F4AA}", "Diligentia"],
+  ["Sloth", "\u{1F9A5}", "Acedia", "Diligence", "\u{1F41D}", "Diligentia"],
   ["Greed", "\u{1F4B0}", "Avaritia", "Charity", "\u{1F932}", "Caritas"],
-  [
-    "Gluttony",
-    "\u{1F356}",
-    "Gula",
-    "Temperance",
-    "\u{2696}\u{FE0F}",
-    "Temperantia",
-  ],
+  ["Gluttony", "\u{1F356}", "Gula", "Temperance", "\u{1F375}", "Temperantia"],
   ["Lust", "\u{1F48B}", "Luxuria", "Chastity", "\u{1F54A}\u{FE0F}", "Castitas"],
 ] as const;
 
@@ -166,7 +159,7 @@ describe(ChristianityService, () => {
           { id: await choirId("Seraphim") },
           { latinName: "X", sphere: third },
         );
-      await database.repository(Sin).update({ name: "Wrath" }, { emoji: null });
+      await database.repository(Sin).update({ name: "Wrath" }, { emoji: "🔥" });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
@@ -200,18 +193,18 @@ describe(ChristianityService, () => {
         expect(sin).toMatchObject({
           emoji: sinEmoji,
           link: null,
-          meaning: null,
           rank,
           symbol: null,
         });
+        expect(sin.note).toMatch(/\S/u);
         expect(virtue.latinName).toBe(virtueLatin);
         expect(virtue).toMatchObject({
           emoji: virtueEmoji,
           link: null,
-          meaning: null,
           rank,
           symbol: null,
         });
+        expect(virtue.note).toMatch(/\S/u);
       },
     );
 
@@ -247,10 +240,10 @@ describe(ChristianityService, () => {
         expect(choir).toMatchObject({
           emoji,
           link: null,
-          meaning: null,
           rank,
           symbol: null,
         });
+        expect(choir.note).toMatch(/\S/u);
       },
     );
 

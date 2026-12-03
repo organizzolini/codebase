@@ -39,6 +39,7 @@ const GRAMMAR = {
   examples: [],
   id: "grammar-1",
   mood: { name: "Indicative", note: "States a fact" },
+  name: "Present Indicative",
   note: "Asserts a present state",
 };
 

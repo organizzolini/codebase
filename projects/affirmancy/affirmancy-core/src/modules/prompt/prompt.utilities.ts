@@ -11,8 +11,8 @@ import type { GrammarDescription, PromptGrammar } from "./prompt.types";
 // 🌎 Utilities
 
 /**
- * Derives the name, specifiers and rules a grammar prompt quotes from a
- * grammar's value rows, as the Python `Grammar` computed them.
+ * Builds the name, specifiers and rules a grammar prompt quotes; the name is
+ * the emoji and the stored grammar name.
  */
 export function describeGrammar(grammar: PromptGrammar): GrammarDescription {
   const names = GRAMMAR_SPECIFIER_ORDER.flatMap((axis) => {
@@ -23,7 +23,7 @@ export function describeGrammar(grammar: PromptGrammar): GrammarDescription {
 
   return {
     examples: grammar.examples.join("; "),
-    name: `${grammar.emoji} ${names.join(" ")}`,
+    name: `${grammar.emoji} ${grammar.name}`,
     specifierDescriptions: grammarRules(grammar)
       .map((rule) => `- ${rule}`)
       .join("\n"),

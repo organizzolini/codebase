@@ -4,13 +4,19 @@ import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-tran
 import { SymbolicEntity } from "../symbolic/symbolic.entity";
 
 /**
- * The base of every kind of subject. It is not an entity: each kind is its own
- * table, with these columns and its own. Slug, name and rank are unique in the
- * table; the rank is checked at commit. A subclass names its type in the
- * static `subjectType`.
+ * The base of every subject kind, each its own table. Slug, name, rank and
+ * emoji are unique per table; rank and emoji are checked at commit. A test
+ * catches an emoji repeated across tables.
  */
 @Unique(["rank"], { deferrable: "INITIALLY DEFERRED" })
+@Unique(["emoji"], { deferrable: "INITIALLY DEFERRED" })
 export abstract class Subject extends SymbolicEntity {
+  @Column("varchar", {
+    comment: "The subject's emoji, with any variation selector kept",
+    length: 32,
+  })
+  emoji!: string;
+
   @Column("varchar", {
     comment: "The subject's display name, in Title Case (e.g. 'The Fool')",
     length: 128,

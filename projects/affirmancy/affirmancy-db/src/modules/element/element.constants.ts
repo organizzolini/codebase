@@ -7,9 +7,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: "North",
     emoji: "🪨",
-    meaning:
-      "physical, nature, health, stability, reliability, finances, practicality",
     name: "Earth",
+    note: "physical, nature, health, stability, reliability, finances, practicality",
     operator: "Support",
     rank: 1,
     season: "Winter",
@@ -20,9 +19,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: "East",
     emoji: "💨",
-    meaning:
-      "logic, ideas, intellect, communication, conflict, awareness, perception",
     name: "Air",
+    note: "logic, ideas, intellect, communication, conflict, awareness, perception",
     operator: "Weaken",
     rank: 2,
     season: "Spring",
@@ -33,8 +31,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: "South",
     emoji: "🔥",
-    meaning: "energy, passion, action, inspiration, drive, ambition, willpower",
     name: "Fire",
+    note: "energy, passion, action, inspiration, drive, ambition, willpower",
     operator: "Strengthen",
     rank: 3,
     season: "Summer",
@@ -45,9 +43,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: "West",
     emoji: "💧",
-    meaning:
-      "emotions, feelings, relationships, intuition, love, serenity, spirituality",
     name: "Water",
+    note: "emotions, feelings, relationships, intuition, love, serenity, spirituality",
     operator: "Neutral",
     rank: 4,
     season: "Autumn",
@@ -58,8 +55,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "🔋",
-    meaning: null,
     name: "Energy",
+    note: "A compound element made of Fire strengthened by Fire; it stands for raw drive and the capacity to do work.",
     operator: null,
     rank: 5,
     season: "Midsummer",
@@ -70,8 +67,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "⏳",
-    meaning: null,
     name: "Time",
+    note: "A compound element made of Water strengthened by Water; it stands for the flow of change and memory.",
     operator: null,
     rank: 6,
     season: "Mabon",
@@ -82,8 +79,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "🌌",
-    meaning: null,
     name: "Space",
+    note: "A compound element made of Air strengthened by Air; it stands for openness and room for everything else.",
     operator: null,
     rank: 7,
     season: "Ostara",
@@ -94,8 +91,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "⚛️",
-    meaning: null,
     name: "Matter",
+    note: "A compound element made of Earth strengthened by Earth; it stands for dense, tangible substance.",
     operator: null,
     rank: 8,
     season: "Yule",
@@ -106,8 +103,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "♨️",
-    meaning: null,
     name: "Steam",
+    note: "A compound element made of Fire and Water, with Fire weakening Water; it stands for water turned to vapor by heat.",
     operator: null,
     rank: 9,
     season: null,
@@ -117,9 +114,9 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   },
   {
     direction: null,
-    emoji: "💨",
-    meaning: null,
+    emoji: "🚬",
     name: "Smoke",
+    note: "A compound element made of Water and Fire, with Water weakening Fire; it stands for fire damped into haze.",
     operator: null,
     rank: 10,
     season: null,
@@ -129,9 +126,9 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   },
   {
     direction: null,
-    emoji: "🕯️",
-    meaning: null,
+    emoji: "💡",
     name: "Light",
+    note: "A compound element made of Fire and Air, with Fire supporting Air; it stands for radiance carried through open space.",
     operator: null,
     rank: 11,
     season: null,
@@ -142,8 +139,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "⚡",
-    meaning: null,
     name: "Electricity",
+    note: "A compound element made of Air and Fire, with Air supporting Fire; it stands for a charge that leaps and spreads.",
     operator: null,
     rank: 12,
     season: null,
@@ -153,9 +150,9 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   },
   {
     direction: null,
-    emoji: "💎",
-    meaning: null,
+    emoji: "💠",
     name: "Crystal",
+    note: "A compound element made of Fire and Earth held neutral; it stands for ordered, hardened structure.",
     operator: null,
     rank: 13,
     season: null,
@@ -166,8 +163,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "⚙️",
-    meaning: null,
     name: "Metal",
+    note: "A compound element made of Earth and Fire held neutral; it stands for ore worked by heat.",
     operator: null,
     rank: 14,
     season: null,
@@ -178,8 +175,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "❄️",
-    meaning: null,
     name: "Snow",
+    note: "A compound element made of Water and Air held neutral; it stands for moisture frozen out of the sky.",
     operator: null,
     rank: 15,
     season: null,
@@ -190,8 +187,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "🧊",
-    meaning: null,
     name: "Ice",
+    note: "A compound element made of Air and Water held neutral; it stands for water held still by cold.",
     operator: null,
     rank: 16,
     season: null,
@@ -202,8 +199,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "🪵",
-    meaning: null,
     name: "Wood",
+    note: "A compound element made of Water and Earth, with Water supporting Earth; it stands for living growth rooted in soil.",
     operator: null,
     rank: 17,
     season: null,
@@ -214,8 +211,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "🦴",
-    meaning: null,
     name: "Bone",
+    note: "A compound element made of Earth and Water, with Earth supporting Water; it stands for the hard frame of a living body.",
     operator: null,
     rank: 18,
     season: null,
@@ -226,8 +223,8 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   {
     direction: null,
     emoji: "🏜️",
-    meaning: null,
     name: "Sand",
+    note: "A compound element made of Air and Earth, with Air weakening Earth; it stands for stone worn into loose grains.",
     operator: null,
     rank: 19,
     season: null,
@@ -237,9 +234,9 @@ export const ELEMENT_SEEDS: readonly ElementSeed[] = [
   },
   {
     direction: null,
-    emoji: "🪞",
-    meaning: null,
+    emoji: "🥃",
     name: "Glass",
+    note: "A compound element made of Earth and Air, with Earth weakening Air; it stands for sand fused clear.",
     operator: null,
     rank: 20,
     season: null,

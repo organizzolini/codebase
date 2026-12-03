@@ -55,21 +55,16 @@ export class SubjectService {
     }
   }
 
-  /** Copies the seed's four symbolic fields onto `row`, reporting whether any changed. */
+  /** Copies the seed's three shared symbolic fields onto `row`, reporting whether any changed. */
   private copySymbolicFields(row: SymbolicEntity, seed: SymbolicSeed): boolean {
-    const emoji = seed.emoji ?? null;
     const link = seed.link ?? null;
-    const meaning = seed.meaning ?? null;
+    const note = seed.note ?? null;
     const symbol = seed.symbol ?? null;
     const changed =
-      row.emoji !== emoji ||
-      row.link !== link ||
-      row.meaning !== meaning ||
-      row.symbol !== symbol;
+      row.link !== link || row.note !== note || row.symbol !== symbol;
 
-    row.emoji = emoji;
     row.link = link;
-    row.meaning = meaning;
+    row.note = note;
     row.symbol = symbol;
 
     return changed;
@@ -86,11 +81,35 @@ export class SubjectService {
     const changed =
       columnsChanged ||
       symbolsChanged ||
+      row.emoji !== seed.emoji ||
       row.name !== seed.name ||
       row.rank !== seed.rank;
 
     if (changed) {
-      Object.assign(row, values, { name: seed.name, rank: seed.rank });
+      Object.assign(row, values, {
+        emoji: seed.emoji,
+        name: seed.name,
+        rank: seed.rank,
+      });
+    }
+
+    return changed;
+  }
+
+  /** Writes the lookup seed onto the row; true when any value changed. */
+  private updateLookup(row: LookupBase, seed: LookupSeed): boolean {
+    const values = seed.columns ?? {};
+    const emoji = seed.emoji ?? null;
+    const columnsChanged = differsFrom(row, values);
+    const symbolsChanged = this.copySymbolicFields(row, seed);
+    const changed =
+      columnsChanged ||
+      symbolsChanged ||
+      row.emoji !== emoji ||
+      row.name !== seed.name;
+
+    if (changed) {
+      Object.assign(row, values, { emoji, name: seed.name });
     }
 
     return changed;
@@ -135,13 +154,7 @@ export class SubjectService {
           ? existingRow
           : Object.assign(new lookupEntity(), { name: seed.name, slug });
 
-      const values = seed.columns ?? {};
-      const columnsChanged = differsFrom(row, values);
-      const symbolsChanged = this.copySymbolicFields(row, seed);
-      const nameChanged = row.name !== seed.name;
-
-      if (columnsChanged || symbolsChanged || nameChanged) {
-        Object.assign(row, values, { name: seed.name });
+      if (this.updateLookup(row, seed)) {
         await repository.save(row);
       }
 

@@ -14,10 +14,9 @@ import type { GrammaticalVoice } from "../grammatical-voice/grammatical-voice.en
 import type { Relation } from "typeorm";
 
 /**
- * One affirmation grammar: a value on each axis, an unset axis being left to
- * the model. Name, slug and instructions are derived, never stored. Two rows
- * may not choose the same values; the migration adds `NULLS NOT DISTINCT`,
- * which TypeORM cannot declare.
+ * One affirmation grammar: a value on each axis, or none. The seed builds its
+ * name and slug from the values. No two rows choose the same values; the
+ * migration adds `NULLS NOT DISTINCT`.
  */
 @Entity({
   comment: "An affirmation grammar: one value, or none, on each axis",
@@ -57,6 +56,14 @@ export class Grammar extends PostgresqlUpdatableEntity {
   @ManyToOne("GrammaticalMood", { nullable: true, onDelete: "RESTRICT" })
   mood?: null | Relation<GrammaticalMood>;
 
+  @Column("varchar", {
+    comment:
+      "The grammar's Title Case display name, built from its values (e.g. 'First Person Singular Present Simple Active Indicative')",
+    length: 128,
+    unique: true,
+  })
+  name!: string;
+
   @Column("text", {
     comment: "What this grammar asserts, in a sentence",
   })
@@ -73,6 +80,13 @@ export class Grammar extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "polarity_id" })
   @ManyToOne("GrammaticalPolarity", { nullable: true, onDelete: "RESTRICT" })
   polarity?: null | Relation<GrammaticalPolarity>;
+
+  @Column("varchar", {
+    comment: "The grammar's identifier, lower kebab case, built from its name",
+    length: 128,
+    unique: true,
+  })
+  slug!: string;
 
   @JoinColumn({ name: "tense_id" })
   @ManyToOne("GrammaticalTense", { nullable: true, onDelete: "RESTRICT" })

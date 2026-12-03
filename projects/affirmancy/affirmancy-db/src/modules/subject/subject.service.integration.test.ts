@@ -22,18 +22,19 @@ const UNIQUE_VIOLATION_CODE = "23505";
 /** A sign emoji carries U+FE0F, its symbol U+FE0E; both survive. */
 const ARIES_EMOJI = "♈️";
 const ARIES_SYMBOL = "♈︎";
+const TAURUS_EMOJI = "♉️";
 
 const TEST_SUBJECTS: readonly SubjectSeed[] = [
   {
     emoji: ARIES_EMOJI,
     link: "https://labyrinthos.co/blogs/the-zodiac-sign-aries",
-    meaning: "Brave, direct",
     name: "Aries",
+    note: "Brave, direct",
     rank: 0,
     slug: "aries",
     symbol: ARIES_SYMBOL,
   },
-  { name: "Taurus", rank: 1, slug: "taurus" },
+  { emoji: TAURUS_EMOJI, name: "Taurus", rank: 1, slug: "taurus" },
 ];
 
 let database: DatabaseTestingModule;
@@ -121,7 +122,7 @@ describe(SubjectService, () => {
       expect(aries.symbol?.codePointAt(1)).toBe(0xfe_0e);
       expect(aries).toMatchObject({
         link: "https://labyrinthos.co/blogs/the-zodiac-sign-aries",
-        meaning: "Brave, direct",
+        note: "Brave, direct",
         rank: 0,
       });
     });
@@ -130,9 +131,9 @@ describe(SubjectService, () => {
       await expect(
         database.repository(AstrologySign).findOneByOrFail({ slug: "taurus" }),
       ).resolves.toMatchObject({
-        emoji: null,
+        emoji: TAURUS_EMOJI,
         link: null,
-        meaning: null,
+        note: null,
         symbol: null,
       });
     });
@@ -151,10 +152,10 @@ describe(SubjectService, () => {
       await expect(snapshotSigns()).resolves.toStrictEqual(before);
     });
 
-    it("repairs a changed meaning and a changed rank", async () => {
+    it("repairs a changed note, a changed emoji and a changed rank", async () => {
       await database
         .repository(AstrologySign)
-        .update({ slug: "taurus" }, { meaning: "Wrong", rank: 9 });
+        .update({ slug: "taurus" }, { emoji: "🐃", note: "Wrong", rank: 9 });
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(
           entityManager,
@@ -165,19 +166,19 @@ describe(SubjectService, () => {
 
       await expect(
         database.repository(AstrologySign).findOneByOrFail({ slug: "taurus" }),
-      ).resolves.toMatchObject({ meaning: null, rank: 1 });
+      ).resolves.toMatchObject({ emoji: TAURUS_EMOJI, note: null, rank: 1 });
     });
 
     it("clears a field the seed no longer states", async () => {
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(entityManager, { entity: AstrologySign }, [
-          { name: "Aries", rank: 0, slug: "aries" },
+          { emoji: ARIES_EMOJI, name: "Aries", rank: 0, slug: "aries" },
         ]),
       );
 
       await expect(
         database.repository(AstrologySign).findOneByOrFail({ slug: "aries" }),
-      ).resolves.toMatchObject({ emoji: null, symbol: null });
+      ).resolves.toMatchObject({ link: null, note: null, symbol: null });
 
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(
@@ -199,12 +200,12 @@ describe(SubjectService, () => {
 
   describe("uniqueness within a table", () => {
     it("rejects a repeated slug", async () => {
-      await seedPlanets([{ name: "Sun", rank: 0, slug: "sun" }]);
+      await seedPlanets([{ emoji: "☀️", name: "Sun", rank: 0, slug: "sun" }]);
 
       await expect(
         database
           .repository(AstrologyPlanet)
-          .insert({ name: "Other Sun", rank: 5, slug: "sun" }),
+          .insert({ emoji: "🌞", name: "Other Sun", rank: 5, slug: "sun" }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 
@@ -212,7 +213,15 @@ describe(SubjectService, () => {
       await expect(
         database
           .repository(AstrologyPlanet)
-          .insert({ name: "Another", rank: 0, slug: "another" }),
+          .insert({ emoji: "🪐", name: "Another", rank: 0, slug: "another" }),
+      ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
+    });
+
+    it("rejects a repeated emoji", async () => {
+      await expect(
+        database
+          .repository(AstrologyPlanet)
+          .insert({ emoji: "☀️", name: "Twin", rank: 7, slug: "twin" }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 
@@ -220,25 +229,28 @@ describe(SubjectService, () => {
       await expect(
         database
           .repository(AstrologyPlanet)
-          .insert({ name: "Sun", rank: 6, slug: "another-sun" }),
+          .insert({ emoji: "🌠", name: "Sun", rank: 6, slug: "another-sun" }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 
-    it("lets one transaction swap two orders, checking them at commit", async () => {
+    it("lets one transaction swap two ranks and two emoji, checking them at commit", async () => {
       await seedPlanets([
-        { name: "Sun", rank: 0, slug: "sun" },
-        { name: "Moon", rank: 1, slug: "moon" },
+        { emoji: "☀️", name: "Sun", rank: 0, slug: "sun" },
+        { emoji: "🌙", name: "Moon", rank: 1, slug: "moon" },
       ]);
       await seedPlanets([
-        { name: "Moon", rank: 0, slug: "moon" },
-        { name: "Sun", rank: 1, slug: "sun" },
+        { emoji: "☀️", name: "Moon", rank: 0, slug: "moon" },
+        { emoji: "🌙", name: "Sun", rank: 1, slug: "sun" },
       ]);
 
       const planets = await database
         .repository(AstrologyPlanet)
         .find({ order: { rank: "ASC" } });
 
-      expect(planets.map(({ slug }) => slug)).toStrictEqual(["moon", "sun"]);
+      expect(planets.map(({ emoji, slug }) => [slug, emoji])).toStrictEqual([
+        ["moon", "☀️"],
+        ["sun", "🌙"],
+      ]);
     });
 
     it("lets a reseed shift a block of subjects to make room for a new one", async () => {
@@ -251,15 +263,15 @@ describe(SubjectService, () => {
       };
 
       await seedBlock([
-        { name: "Alpha", rank: 0, slug: "alpha" },
-        { name: "Beta", rank: 1, slug: "beta" },
-        { name: "Gamma", rank: 2, slug: "gamma" },
+        { emoji: "🅰️", name: "Alpha", rank: 0, slug: "alpha" },
+        { emoji: "🅱️", name: "Beta", rank: 1, slug: "beta" },
+        { emoji: "🇬", name: "Gamma", rank: 2, slug: "gamma" },
       ]);
       await seedBlock([
-        { name: "Nova", rank: 0, slug: "nova" },
-        { name: "Alpha", rank: 1, slug: "alpha" },
-        { name: "Beta", rank: 2, slug: "beta" },
-        { name: "Gamma", rank: 3, slug: "gamma" },
+        { emoji: "✨", name: "Nova", rank: 0, slug: "nova" },
+        { emoji: "🅰️", name: "Alpha", rank: 1, slug: "alpha" },
+        { emoji: "🅱️", name: "Beta", rank: 2, slug: "beta" },
+        { emoji: "🇬", name: "Gamma", rank: 3, slug: "gamma" },
       ]);
 
       const metals = await database
@@ -279,8 +291,8 @@ describe(SubjectService, () => {
 
       await expect(
         seedPlanets([
-          { name: "Sun", rank: 0, slug: "sun" },
-          { name: "Sun", rank: 1, slug: "star" },
+          { emoji: "☀️", name: "Sun", rank: 0, slug: "sun" },
+          { emoji: "🌞", name: "Sun", rank: 1, slug: "star" },
         ]),
       ).rejects.toThrow("The AstrologyPlanet seeds repeat the name: Sun.");
       await expect(
@@ -291,8 +303,8 @@ describe(SubjectService, () => {
     it("refuses two seeds that share a slug", async () => {
       await expect(
         seedPlanets([
-          { name: "Sun", rank: 0, slug: "sun" },
-          { name: "Star", rank: 1, slug: "sun" },
+          { emoji: "☀️", name: "Sun", rank: 0, slug: "sun" },
+          { emoji: "⭐", name: "Star", rank: 1, slug: "sun" },
         ]),
       ).rejects.toThrow("The AstrologyPlanet seeds repeat the slug: sun.");
     });
@@ -300,8 +312,8 @@ describe(SubjectService, () => {
     it("derives a seed's slug from its name unless the seed states one", async () => {
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(entityManager, { entity: Color }, [
-          { name: "Sea Green", rank: 20 },
-          { name: "Kether (Crown)", rank: 21, slug: "kether" },
+          { emoji: "🌊", name: "Sea Green", rank: 20 },
+          { emoji: "👑", name: "Kether (Crown)", rank: 21, slug: "kether" },
         ]),
       );
 
@@ -316,11 +328,11 @@ describe(SubjectService, () => {
       ]);
     });
 
-    it("allows the same slug and rank in another table", async () => {
+    it("allows the same slug, rank and emoji in another table", async () => {
       await expect(
         database
           .repository(Color)
-          .insert({ name: "Sun", rank: 0, slug: "sun" }),
+          .insert({ emoji: "☀️", name: "Sun", rank: 0, slug: "sun" }),
       ).resolves.toBeDefined();
     });
   });

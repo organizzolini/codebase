@@ -102,8 +102,8 @@ describe(AffirmancyThreadsService, () => {
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);
         await subjects.seedSubjects(entityManager, { entity: Color }, [
-          { name: "Head", rank: 1, slug: "head" },
-          { name: "Heart", rank: 2, slug: "heart" },
+          { emoji: "🙂", name: "Head", rank: 1, slug: "head" },
+          { emoji: "❤️", name: "Heart", rank: 2, slug: "heart" },
         ]);
       },
     );

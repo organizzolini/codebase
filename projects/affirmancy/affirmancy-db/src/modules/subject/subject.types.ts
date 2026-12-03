@@ -8,6 +8,7 @@ export interface LookupSeed<
   Lookup extends LookupBase = LookupBase,
 > extends SymbolicSeed {
   readonly columns?: Partial<Omit<Lookup, keyof LookupBase>>;
+  readonly emoji?: null | string;
   /** The display name in Title Case. */
   readonly name: string;
 }
@@ -26,6 +27,8 @@ export interface SubjectKind<Kind extends Subject, Seed extends SubjectSeed> {
 
 /** A subject, as seeded; it matches by slug within its table. */
 export interface SubjectSeed extends SymbolicSeed {
+  /** The subject's emoji; distinct across every subject table. */
+  readonly emoji: string;
   /** The display name in Title Case. */
   readonly name: string;
   /** The subject's rank within its type; unique there. */
@@ -34,11 +37,11 @@ export interface SubjectSeed extends SymbolicSeed {
   readonly slug?: string;
 }
 
-/** The four optional columns every subject and lookup row carries. */
+/** The optional columns of every subject and lookup row. */
 export interface SymbolicSeed {
-  readonly emoji?: null | string;
   /** The full URL; expand abbreviated links before seeding. */
   readonly link?: null | string;
-  readonly meaning?: null | string;
+  /** A short note on what the row is or stands for. */
+  readonly note?: null | string;
   readonly symbol?: null | string;
 }

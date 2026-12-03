@@ -264,7 +264,7 @@ describe(ElementService, () => {
         .update({ element: { id: steam.id } }, { secondElement: fire });
       await database
         .repository(Element)
-        .update({ name: "Fire" }, { emoji: null });
+        .update({ name: "Fire" }, { emoji: "🌋" });
       await database
         .repository(Element)
         .update({ id: steam.id }, { season: winter });
@@ -496,14 +496,13 @@ describe(ElementService, () => {
   });
 
   describe("symbols", () => {
-    it("stores Fire with its emoji, symbol and meaning", async () => {
+    it("stores Fire with its emoji, symbol and note", async () => {
       await expect(
         findSubjectNamed(database, "element", "Fire"),
       ).resolves.toMatchObject({
         emoji: "🔥",
         link: null,
-        meaning:
-          "energy, passion, action, inspiration, drive, ambition, willpower",
+        note: "energy, passion, action, inspiration, drive, ambition, willpower",
         symbol: "🜂",
       });
     });
@@ -513,7 +512,8 @@ describe(ElementService, () => {
       const steam = await findSubjectNamed(database, "element", "Steam");
       const sand = await findSubjectNamed(database, "element", "Sand");
 
-      expect(matter).toMatchObject({ emoji: "⚛️", meaning: null });
+      expect(matter.emoji).toBe("⚛️");
+      expect(matter.note).toContain("Earth strengthened");
       expect(matter.emoji).toHaveLength(2);
       expect(matter.symbol).toBe("🜃*🜃");
       expect(steam).toMatchObject({ emoji: "♨️", symbol: "🜂-🜄" });
@@ -562,17 +562,14 @@ describe(ElementService, () => {
       await expect(
         findSubjectNamed(database, "color", "Pink"),
       ).resolves.toMatchObject({
-        emoji: null,
+        emoji: "🩷",
       });
       await expect(
         findSubjectNamed(database, "gemstone", "Opal"),
-      ).resolves.toMatchObject({
-        emoji: null,
-        meaning: null,
-      });
+      ).resolves.toMatchObject({ emoji: "🌈" });
       await expect(
         findSubjectNamed(database, "number", "Thirty Two"),
-      ).resolves.toMatchObject({ emoji: null, rank: 32, slug: "thirty-two" });
+      ).resolves.toMatchObject({ emoji: "3️⃣2️⃣", rank: 32, slug: "thirty-two" });
     });
   });
 
@@ -581,7 +578,7 @@ describe(ElementService, () => {
       await expect(
         database
           .repository(Metal)
-          .insert({ name: "Gold", rank: 99, slug: "other-gold" }),
+          .insert({ emoji: "🧪", name: "Gold", rank: 99, slug: "other-gold" }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 

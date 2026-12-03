@@ -59,6 +59,9 @@ const PIPELINE_TABLE_NAMES = ["affirmations"];
 /** Names deliberately not in Title Case, each with its reason. */
 const UNTITLED_NAME_ALLOW_LIST: ReadonlyMap<string, string> = new Map();
 
+/** U+FE0F, which colors a character without making a new emoji. */
+const VARIATION_SELECTOR_SIXTEEN = "\uFE0F";
+
 /** The kebab-case form: lower-case ASCII words joined by single hyphens. */
 const KEBAB_CASE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -81,6 +84,30 @@ async function listNamesAndSlugs(): Promise<
       );
 
     rows.push(...tableRows.map((row) => ({ ...row, tableName })));
+  }
+
+  return rows;
+}
+
+/** Every subject of every type, with the emoji and note it stores. */
+async function listSubjectLabels(): Promise<
+  { emoji: string; name: string; note: null | string; subjectType: string }[]
+> {
+  const rows: Awaited<ReturnType<typeof listSubjectLabels>> = [];
+
+  for (const entity of SUBJECT_ENTITIES) {
+    const subjects = await database.dataSource
+      .getRepository(entity)
+      .find({ order: { rank: "ASC" } });
+
+    rows.push(
+      ...subjects.map(({ emoji, name, note }) => ({
+        emoji,
+        name,
+        note,
+        subjectType: entity.subjectType,
+      })),
+    );
   }
 
   return rows;
@@ -232,6 +259,63 @@ describe("seeding every module", () => {
       );
 
       expect(counts).toStrictEqual(SUBJECT_COUNTS);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "gives every subject a non-empty emoji and note",
+    async () => {
+      const labels = await listSubjectLabels();
+      const blank = labels.filter(
+        ({ emoji, note }) => emoji.trim() === "" || (note ?? "").trim() === "",
+      );
+
+      expect(labels).toHaveLength(
+        Object.values(SUBJECT_COUNTS).reduce((sum, count) => sum + count, 0),
+      );
+      expect(blank).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "never repeats an emoji across the subject tables, ignoring variation selectors",
+    async () => {
+      const namesByEmoji = new Map<string, string[]>();
+
+      for (const { emoji, name, subjectType } of await listSubjectLabels()) {
+        const key = emoji.replaceAll(VARIATION_SELECTOR_SIXTEEN, "");
+
+        namesByEmoji.set(key, [
+          ...(namesByEmoji.get(key) ?? []),
+          `${subjectType}/${name}`,
+        ]);
+      }
+
+      const repeated = [...namesByEmoji].filter(
+        ([, names]) => names.length > 1,
+      );
+
+      expect(repeated).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "gives every grammar a unique Title Case name and slug built from its values",
+    async () => {
+      const grammars: { name: string; slug: string }[] =
+        await database.dataSource.query(
+          `SELECT name, slug FROM "${SCHEMA_NAME}"."grammars" ORDER BY name`,
+        );
+
+      expect(grammars).toHaveLength(16);
+      expect(new Set(grammars.map(({ name }) => name)).size).toBe(16);
+      expect(new Set(grammars.map(({ slug }) => slug)).size).toBe(16);
+      expect(grammars.map(({ name }) => name)).toContain(
+        "First Person Singular Present Simple Active Indicative",
+      );
     },
     AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   );

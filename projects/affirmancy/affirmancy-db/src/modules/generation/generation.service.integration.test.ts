@@ -70,8 +70,8 @@ describe(GenerationService, () => {
         await database.module
           .get(SubjectService)
           .seedSubjects(entityManager, { entity: Color }, [
-            { name: "Red", rank: 1, slug: "red" },
-            { name: "Blue", rank: 2, slug: "blue" },
+            { emoji: "❤️", name: "Red", rank: 1, slug: "red" },
+            { emoji: "💙", name: "Blue", rank: 2, slug: "blue" },
           ]);
       },
     );

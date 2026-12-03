@@ -116,7 +116,7 @@ async function seedFixtures(): Promise<void> {
       await application
         .get(SubjectService, { strict: false })
         .seedSubjects(entityManager, { entity: Color }, [
-          { name: "Red", rank: 1 },
+          { emoji: "🔴", name: "Red", rank: 1 },
         ]);
     });
   } finally {

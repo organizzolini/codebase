@@ -28,6 +28,16 @@ value means; an example is ranked from 1 within its value. `GrammarService.seed(
 in the caller's transaction and writes only what differs, so a second run changes
 nothing, and it never deletes.
 
+A `grammars` row has a Title Case `name` and a unique kebab `slug` too, built at
+seed time by `describeGrammarName` in `grammar.utilities.ts` (a column cannot
+read other tables, so it is not a generated column). It joins the chosen values
+in the order of `GRAMMAR_NAME_ORDER` (person, number, polarity, deixis, tense,
+aspect, voice, mood, form), says "First Person" for the person, and drops
+"Finite" when a mood is set: "First Person Singular Present Simple Active
+Indicative". The example tables, `element_compositions` and `affirmations` have
+no name: each is identified by its parent and a rank or a position, and a name
+would only repeat them.
+
 TypeORM cannot declare `NULLS NOT DISTINCT`, so the grammar unique
 constraint in the migration carries it by hand, along with the lock and
 statement timeouts squawk wants. Keep both edits when you regenerate a
@@ -46,13 +56,20 @@ A subject is a thing the affirmations are about: a tarot card, a rune, a chakra.
 Every kind of subject is its own table (TypeORM concrete table inheritance):
 the abstract `Subject` in `src/modules/subject/modules/subject/subject.entity.ts`
 is not an entity, it only declares the shared columns (`name`, `rank`, `slug`,
-and the four symbolic ones), and each kind extends it with `@Entity` and adds
+and the symbolic ones, one of which, `emoji`, is required), and each kind extends it with `@Entity` and adds
 only its own columns and links. There is no `subjects` table and no categories
 table, so a link from one subject kind to another is a real foreign key to the
 target's own table, and shows in the diagram. In each table the slug and the name
 are unique, and so is the `rank` (a deferrable constraint, checked at commit, so
-a seed in a transaction may shift or swap ranks). `seedSubjects` throws on two
-seeds that share a name or a slug.
+a seed in a transaction may shift or swap ranks). The `emoji` is not null and
+unique in each table the same way. No emoji repeats across subject tables either:
+a database constraint cannot span tables, so
+`full-seeding.service.integration.test.ts` asserts it over every seeded subject
+(ignoring the variation selector U+FE0F), and that every subject has a non-empty
+emoji and `note`. Where Unicode has no spare emoji, a subject uses a pair (a
+keycap digit pair for numbers 11 to 32, a suit emoji and a keycap for the minor
+arcana, a finger and a keycap for the phalanges, a clock and a digit for the
+minor aspects). `seedSubjects` throws on two seeds that share a name or a slug.
 
 The list of subject types comes from the code: `SUBJECT_ENTITIES` in
 `subject.constants.ts` names every concrete class that extends `Subject`, and
@@ -65,20 +82,22 @@ class that extends `Subject`, listed in `SUBJECT_ENTITIES` and
 `DATABASE_ENTITIES`; `subject.constants.unit.test.ts` fails when the two lists
 disagree.
 
-- `SymbolicEntity` declares the four nullable columns `emoji`, `symbol`,
-  `meaning` and `link`, once. `Subject` and `LookupBase` (extended by every
+- `SymbolicEntity` declares the nullable columns `link`, `note` and `symbol`,
+  once. `Subject` adds a required `emoji` and `LookupBase` an optional one;
+  `Subject` and `LookupBase` (extended by every
   lookup table: season, suit, rank and the rest, which add nothing but a unique
-  `name` and a unique kebab `slug`) both extend it. Put the four columns on those
-  bases, never per table. Values are stored exactly as given, variation
+  `name` and a unique kebab `slug`) both extend it. Put these columns on those
+  bases, never per table. A subject's `note` is one or two short sentences saying
+  what the subject is, and every seeded subject states one. Values are stored exactly as given, variation
   selectors included, and `link` is the full URL.
 - Seed through `SubjectService`, never with a second helper. A module's seed
   builds its rows and calls, inside the caller's transaction:
   - `seedSubjects(entityManager, SubjectEntity, seeds, columnsOf)` with
-    `SubjectSeed` rows (`name`, `rank`, optional `slug`, `emoji`, `symbol`,
-    `meaning`, `link`); `columnsOf(seed)` states every column of the kind, links
+    `SubjectSeed` rows (`name`, `rank`, optional `slug`, required `emoji` and `note`,
+    optional `symbol`, `link`); `columnsOf(seed)` states every column of the kind, links
     included. It returns the rows by name, so a later seed can link to them.
   - `seedLookups(entityManager, LookupEntity, seeds)` with `LookupSeed` rows
-    (`name`, same optional four); returns the rows by name.
+    (`name`, optional `emoji`, `note`, `symbol` and `link`); returns the rows by name.
   - `loadSubjects(entityManager, SubjectEntity)` reads an earlier module's
     subjects by name, to link to. `requireRow` and `linkedRow` in
     `subject.utilities.ts` read a named row from the maps these return.
@@ -124,7 +143,7 @@ selectors included).
 - Design call: the workbook's polarity names are Active and Passive, while
   `subjects.py` names Positive (rank 1) and Negative (rank 0). The Python rows
   stay, and Active maps to Positive, Passive to Negative: the seeds carry the
-  workbook's emoji and meaning on those two rows.
+  workbook's emoji and note on those two rows.
 - An aspect holds `angle` (numeric, two places) and the fraction of a circle as
   numerator and denominator (checked positive; the angle is checked below 360).
   `subjects.py` lists a second Tredecile (rank 17, a duplicate slug, with the angle of a
@@ -157,7 +176,7 @@ keep emoji and symbols byte-exact.
   Sand symbol is stored as the workbook gives it (`🜁🜃`, with no operator).
 - Kabbalah worlds keep the `subjects.py` names ("Atziluth (Emanation)").
   Pink, Indigo, Violet, the gemstones and the numbers have no emoji in the
-  workbook, so they store none.
+  workbook, so the seeds choose one (every subject needs a distinct one).
 
 ## Kabbalah, chakras and runes
 
@@ -304,9 +323,9 @@ Three small modules hold the last seven kinds of subject, none of which is
 in `subjects.py`: the seed data (checked against the sources named below) is
 their whole source, and the seed modules were generated from it with a
 throwaway script (keep emoji and variation selectors byte-exact). Every
-subject row also has the four symbolic columns from `SymbolicEntity`; the
-workbook has no meanings or links for these sheets, so they are null, and so
-is any blank cell.
+subject row also has the symbolic columns from `SymbolicEntity`; the
+workbook has no links for these sheets, so they are null, and the notes and
+any missing emoji are written for this project.
 
 - `src/modules/body`: `body_regions` (12 regions of the zodiac man). A region
   links to the sign that rules it (not null, unique, RESTRICT): Aries head,
@@ -327,7 +346,7 @@ is any blank cell.
   phalanx is a finger plus a `position` of 1 to 3 (a joint along the finger, so not a `rank`) (checked, unique with the
   finger), named "First Pointer Phalanx". The thumb has two phalanges and is
   omitted, so no phalanx row names it (a test asserts that), and the workbook
-  has no emoji for phalanges or palm lines. `HandService.seed` reads planets
+  has no emoji for phalanges or palm lines, so the seeds choose them. `HandService.seed` reads planets
   with `loadSubjects`.
 - `src/modules/christianity`: `sins`, `virtues`, `angelic_choirs` and the
   `choir_spheres` lookup (First, Second, Third). A sin links to its virtue (not

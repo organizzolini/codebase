@@ -70,7 +70,7 @@ const ELEMENT_ATTRIBUTES: Record<string, readonly string[]> = {
   Water: ["Autumn", "Dusk", "West", "Briah (Creation)"],
 };
 
-/** Suit, Latin name, element, emoji and meaning. */
+/** Suit, Latin name, element, emoji and note. */
 const SUITS = [
   ["Major Arcana", "Arcana Maior", null, "🔮", "Major events, large changes"],
   ["Wands", "Eques", "Fire", "🪄", "Inspiration, drive, willpower, passion"],
@@ -1489,7 +1489,7 @@ describe(CardService, () => {
         .update({ name: "Tarot" }, { latinName: "X" });
       await database
         .repository(TarotCard)
-        .update({ name: "The Magician" }, { emoji: null });
+        .update({ name: "The Magician" }, { emoji: "🧙🧙" });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
@@ -1538,8 +1538,8 @@ describe(CardService, () => {
 
   describe("the lookups", () => {
     it.each(SUITS)(
-      "gives the suit %s the Latin name %s, element %s, emoji %s and meaning %s",
-      async (name, latinName, element, emoji, meaning) => {
+      "gives the suit %s the Latin name %s, element %s, emoji %s and note %s",
+      async (name, latinName, element, emoji, note) => {
         const suit = await database.repository(CardSuit).findOneOrFail({
           relations: { element: true },
           where: { name },
@@ -1549,8 +1549,8 @@ describe(CardService, () => {
           suit.latinName,
           suit.element?.name ?? null,
           suit.emoji,
-          suit.meaning,
-        ]).toStrictEqual([latinName, element, emoji, meaning]);
+          suit.note,
+        ]).toStrictEqual([latinName, element, emoji, note]);
       },
     );
 
@@ -1585,36 +1585,36 @@ describe(CardService, () => {
       },
     );
 
-    it("keeps the meaning of the number ranks and none for the Ten and the court ranks", async () => {
+    it("keeps the note of the number ranks and none for the Ten and the court ranks", async () => {
       await expect(
         database.repository(CardRank).findOneByOrFail({ name: "Ace" }),
       ).resolves.toMatchObject({
-        meaning: "Leadership, independence, pioneering",
+        note: "Leadership, independence, pioneering",
       });
       await expect(
         database.repository(CardRank).findOneByOrFail({ name: "Nine" }),
       ).resolves.toMatchObject({
-        meaning: "Completion, humanitarianism, universal love",
+        note: "Completion, humanitarianism, universal love",
       });
       await expect(
         database.repository(CardRank).findOneByOrFail({ name: "Ten" }),
-      ).resolves.toMatchObject({ meaning: null });
+      ).resolves.toMatchObject({ note: null });
       await expect(
         database.repository(CardRank).findOneByOrFail({ name: "King" }),
-      ).resolves.toMatchObject({ meaning: null });
+      ).resolves.toMatchObject({ note: null });
     });
 
-    it("gives the decks their Latin name, emoji and meaning", async () => {
+    it("gives the decks their Latin name, emoji and note", async () => {
       const decks = await database
         .repository(CardDeck)
         .find({ order: { name: "ASC" } });
 
       expect(
-        decks.map(({ emoji, latinName, meaning, name }) => [
+        decks.map(({ emoji, latinName, name, note }) => [
           name,
           latinName,
           emoji,
-          meaning,
+          note,
         ]),
       ).toStrictEqual([
         ["Lenormand", "Lenormandus", "🃏", "Practical"],
@@ -1734,13 +1734,12 @@ describe(CardService, () => {
       expect(subjects[77]?.name).toBe("The King of Pentacles");
     });
 
-    it("keeps the emoji, Latin name, meaning and link, variation selectors and joiners included", async () => {
+    it("keeps the emoji, Latin name, note and link, variation selectors and joiners included", async () => {
       await expect(tarotCardNamed("The Fool")).resolves.toMatchObject({
         emoji: "🧍",
         latinName: "Nugator",
         link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-fool-meaning-major-arcana-tarot-card-meanings",
-        meaning:
-          "Upright: innocence, new beginnings, free spirit Reversed: recklessness, taken advantage of, inconsideration",
+        note: "Upright: innocence, new beginnings, free spirit Reversed: recklessness, taken advantage of, inconsideration",
       });
 
       const lovers = await tarotCardNamed("The Lovers");
@@ -1751,8 +1750,8 @@ describe(CardService, () => {
 
       expect(lovers.emoji).toBe("\u{1F469}‍❤️‍\u{1F468}");
       expect(wheel.emoji).toBe("☸️");
-      expect(aceOfWands.emoji).toBe("1️⃣");
-      expect(tenOfCups.emoji).toBe("\u{1F51F}");
+      expect(aceOfWands.emoji).toBe("🪄1️⃣");
+      expect(tenOfCups.emoji).toBe("🍷\u{1F51F}");
       expect(tenOfCups.latinName).toBe("Decem");
       expect(aceOfSwords.link).toBe(
         "https://labyrinthos.co/blogs/tarot-card-meanings-list/ace-of-Swords-meaning-tarot-card-meanings",
@@ -2054,7 +2053,7 @@ describe(CardService, () => {
       expect(bear.playingCardSuit.tarotSuit.element?.name).toBe("Water");
     });
 
-    it("keeps the emoji, Latin name, meaning and link, variation selectors and joiners included", async () => {
+    it("keeps the emoji, Latin name, note and link, variation selectors and joiners included", async () => {
       const clouds = await lenormandCardNamed("Clouds");
       const gentleman = await lenormandCardNamed("Gentleman");
       const cross = await lenormandCardNamed("Cross");
@@ -2068,7 +2067,7 @@ describe(CardService, () => {
       expect(cross.latinName).toBe("Crucifix");
       expect(anchor.emoji).toBe("⚓️");
       expect(crossroads.latinName).toBe("Via");
-      expect(crossroads.meaning).toBe(
+      expect(crossroads.note).toBe(
         "Choices, Many Opportunities, Travel, Separation, Hesitation, Decisions",
       );
       expect(crossroads.link).toBe(

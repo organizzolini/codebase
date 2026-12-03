@@ -187,7 +187,7 @@ describe(AffirmationGraphService, () => {
         await database.module.get(GrammarService).seed(entityManager);
         const subjects = database.module.get(SubjectService);
         await subjects.seedSubjects(entityManager, { entity: Color }, [
-          { name: "Head", rank: 1, slug: "head" },
+          { emoji: "🙂", name: "Head", rank: 1, slug: "head" },
         ]);
       },
     );

@@ -4,7 +4,7 @@
 export interface GrammarDescription {
   /** The examples joined with `; `, as the prompts quote them. */
   readonly examples: string;
-  /** The emoji, then each axis value's display name. */
+  /** The emoji, then the grammar's name. */
   readonly name: string;
   /** One `- ` bullet per rule, in the order the prompts list them. */
   readonly specifierDescriptions: string;
@@ -34,6 +34,7 @@ export interface PromptGrammar {
   readonly examples: readonly string[];
   readonly form?: null | PromptGrammarValue | undefined;
   readonly mood?: null | PromptGrammarValue | undefined;
+  readonly name: string;
   readonly note: string;
   readonly number?: null | PromptGrammarValue | undefined;
   readonly person?: null | PromptGrammarValue | undefined;

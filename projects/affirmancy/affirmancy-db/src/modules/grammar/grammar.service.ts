@@ -4,6 +4,7 @@ import { IsNull } from "typeorm";
 import { slugify } from "../database/database.utilities";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
+import { describeGrammarName, describeGrammarSlug } from "./grammar.utilities";
 import { GrammarExample } from "./modules/grammar/grammar-example.entity";
 import { GRAMMAR_SEEDS } from "./modules/grammar/grammar.constants";
 import { Grammar } from "./modules/grammar/grammar.entity";
@@ -156,8 +157,17 @@ export class GrammarService implements SeedingService {
       voice: this.matchAxisRow(chosenRows.voice),
     });
     const row = existingRow ?? repository.create(chosenRows);
+    const name = describeGrammarName(seed);
+    const slug = describeGrammarSlug(name);
 
-    if (row.note !== seed.note || row.emoji !== seed.emoji) {
+    if (
+      row.name !== name ||
+      row.slug !== slug ||
+      row.note !== seed.note ||
+      row.emoji !== seed.emoji
+    ) {
+      row.name = name;
+      row.slug = slug;
       row.note = seed.note;
       row.emoji = seed.emoji;
       await repository.save(row);

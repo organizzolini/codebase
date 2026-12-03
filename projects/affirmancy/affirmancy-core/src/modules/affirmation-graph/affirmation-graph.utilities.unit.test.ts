@@ -45,21 +45,22 @@ describe("affirmation graph utilities", () => {
       emoji: "⭐",
       examples: [],
       mood: { name: "Indicative", note: "States a fact" },
+      name: "Present Indicative",
       note: "Asserts a present state",
     };
 
     it("names the grammar, the text and the reason", () => {
       expect(describeValidationFailure(grammar, "I am", "wrong tense")).toBe(
-        "[⭐ Indicative] 'I am': wrong tense",
+        "[⭐ Present Indicative] 'I am': wrong tense",
       );
     });
 
     it("says so when the validator gave no reason", () => {
       expect(describeValidationFailure(grammar, "I am", null)).toBe(
-        "[⭐ Indicative] 'I am': no reason given",
+        "[⭐ Present Indicative] 'I am': no reason given",
       );
       expect(describeValidationFailure(grammar, "I am", undefined)).toBe(
-        "[⭐ Indicative] 'I am': no reason given",
+        "[⭐ Present Indicative] 'I am': no reason given",
       );
     });
   });
@@ -73,8 +74,8 @@ describe("affirmation graph utilities", () => {
       documentAnalysis: "",
       grammarIndex: 1,
       grammars: [
-        { emoji: "1", examples: [], id: "one", note: "first" },
-        { emoji: "2", examples: [], id: "two", note: "second" },
+        { emoji: "1", examples: [], id: "one", name: "One", note: "first" },
+        { emoji: "2", examples: [], id: "two", name: "Two", note: "second" },
       ],
       keptTexts: [],
       modelCalls: [],
@@ -108,18 +109,19 @@ describe("affirmation graph utilities", () => {
       emoji: "⭐",
       examples: [],
       mood: { name: "Indicative", note: "States a fact" },
+      name: "Present Indicative",
       note: "Asserts a present state",
     };
 
     it("names the grammar that got nothing", () => {
       expect(describeMissingAffirmations(grammar, 0, 3)).toBe(
-        "[⭐ Indicative] no affirmations were written",
+        "[⭐ Present Indicative] no affirmations were written",
       );
     });
 
     it("says how many of the wanted affirmations were written", () => {
       expect(describeMissingAffirmations(grammar, 1, 2)).toBe(
-        "[⭐ Indicative] 1 of 2 wanted affirmations were written",
+        "[⭐ Present Indicative] 1 of 2 wanted affirmations were written",
       );
     });
   });
@@ -188,6 +190,7 @@ describe("affirmation graph utilities", () => {
         emoji: "⭐",
         id: "grammar-1",
         mood: { name: "Indicative", note: "States a fact" },
+        name: "Present Indicative",
         note: "Asserts a present state",
         tense: null,
       });
@@ -202,6 +205,7 @@ describe("affirmation graph utilities", () => {
         form: undefined,
         id: "grammar-1",
         mood: { name: "Indicative", note: "States a fact" },
+        name: "Present Indicative",
         note: "Asserts a present state",
         number: undefined,
         person: undefined,
@@ -221,6 +225,7 @@ describe("affirmation graph utilities", () => {
           name: "Indicative",
           note: "States a fact",
         },
+        name: "Present Indicative",
         note: "Asserts a present state",
       });
 

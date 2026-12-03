@@ -110,6 +110,7 @@ export function toIdentifiedGrammar(
     form: toGrammarValue(grammar.form),
     id: grammar.id,
     mood: toGrammarValue(grammar.mood),
+    name: grammar.name,
     note: grammar.note,
     number: toGrammarValue(grammar.number),
     person: toGrammarValue(grammar.person),

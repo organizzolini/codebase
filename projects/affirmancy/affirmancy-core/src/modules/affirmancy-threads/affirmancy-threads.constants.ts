@@ -59,6 +59,7 @@ export const threadStateSchema = z.object({
         form: axisValueSchema,
         id: z.string(),
         mood: axisValueSchema,
+        name: z.string(),
         note: z.string(),
         number: axisValueSchema,
         person: axisValueSchema,

@@ -4,16 +4,14 @@ import type { SubjectSeed } from "../../../subject/subject.types";
 export const POLARITY_SEEDS: readonly SubjectSeed[] = [
   {
     emoji: "➖",
-    meaning:
-      "Adapts to environment, focuses energy inward, indirect, introverted, reactive",
     name: "Negative",
+    note: "Adapts to environment, focuses energy inward, indirect, introverted, reactive",
     rank: 0,
   },
   {
     emoji: "➕",
-    meaning:
-      "Changes one’s environment, focuses energy outward, direct, extroverted, active",
     name: "Positive",
+    note: "Changes one’s environment, focuses energy outward, direct, extroverted, active",
     rank: 1,
   },
 ];

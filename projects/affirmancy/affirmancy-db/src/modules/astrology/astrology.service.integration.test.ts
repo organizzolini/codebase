@@ -263,7 +263,7 @@ describe(AstrologyService, () => {
         .update({ id: quincunx.id }, { fractionNumerator: 1 });
       await database
         .repository(AstrologySign)
-        .update({ name: "Aries" }, { emoji: null });
+        .update({ name: "Aries" }, { emoji: "🦁" });
       await seedAstrology();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
@@ -349,20 +349,19 @@ describe(AstrologyService, () => {
       expect(sign).toMatchObject({
         emoji: "⛎",
         link: null,
-        meaning: null,
         rank: 13,
         symbol: "⛎︎",
       });
+      expect(sign.note).toContain("thirteenth constellation");
     });
 
-    it("stores Aries with its emoji, symbol, meaning and full link", async () => {
+    it("stores Aries with its emoji, symbol, note and full link", async () => {
       const aries = signNamed(await loadSigns(), "Aries");
 
       expect(aries).toMatchObject({
         emoji: "♈️",
         link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/the-zodiac-sign-aries-symbol-personality-strengths-weaknesses",
-        meaning:
-          "Brave, powerful, direct, independent, innocent, assertive, fearless",
+        note: "Brave, powerful, direct, independent, innocent, assertive, fearless",
         slug: "aries",
         symbol: "♈︎",
       });
@@ -384,7 +383,7 @@ describe(AstrologyService, () => {
         ["Positive", 1, "➕"],
       ]);
       expect(
-        polarities.find((subject) => subject.name === "Positive")?.meaning,
+        polarities.find((subject) => subject.name === "Positive")?.note,
       ).toContain("focuses energy outward");
     });
 
@@ -421,7 +420,7 @@ describe(AstrologyService, () => {
         monday.rank,
         sunday.rank,
         monday.emoji,
-        sunday.meaning,
+        sunday.note,
       ]).toStrictEqual([1, 7, "🔵", "Rest"]);
     });
   });
@@ -477,6 +476,7 @@ describe(AstrologyService, () => {
         database.repository(AstrologyAspect).insert({
           angle,
           aspectClass,
+          emoji: "🧪",
           fractionDenominator: denominator,
           fractionNumerator: 1,
           name: "Extra",
@@ -529,14 +529,14 @@ describe(AstrologyService, () => {
       });
       expect(firstHouse).toMatchObject({
         emoji: "🪞",
-        meaning: "Self, Identity, Consciousness, Ego, Our Focus, Appearance",
+        note: "Self, Identity, Consciousness, Ego, Our Focus, Appearance",
       });
       expect(semisextile).toMatchObject({
         emoji: "🕐",
-        meaning: null,
         symbol: "⚺",
       });
-      expect(septile).toMatchObject({ emoji: null, symbol: "S" });
+      expect(semisextile.note).toContain("30 degrees");
+      expect(septile).toMatchObject({ emoji: "🕑7️⃣", symbol: "S" });
     });
 
     it("leaves the workbook's Rising and Falling points out", async () => {

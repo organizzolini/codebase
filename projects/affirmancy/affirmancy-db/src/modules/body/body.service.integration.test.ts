@@ -120,7 +120,7 @@ describe(BodyService, () => {
       await expect(snapshotTables()).resolves.toStrictEqual(before);
     });
 
-    it("repairs a wrong sign (to the sign no region uses) and a missing emoji, keeping every row", async () => {
+    it("repairs a wrong sign (to the sign no region uses) and a wrong emoji, keeping every row", async () => {
       const before = await snapshotTables("id");
       const ophiuchus = await database
         .repository(AstrologySign)
@@ -131,7 +131,7 @@ describe(BodyService, () => {
         .update({ id: await regionId("Head") }, { sign: ophiuchus });
       await database
         .repository(BodyRegion)
-        .update({ name: "Head" }, { emoji: null });
+        .update({ name: "Head" }, { emoji: "🧸" });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
@@ -144,7 +144,7 @@ describe(BodyService, () => {
 
   describe("the regions", () => {
     it.each(REGIONS)(
-      "puts region %i (%s) under %s with its emoji, rank and slug, and no Latin name, meaning, symbol or link",
+      "puts region %i (%s) under %s with its emoji, rank and slug, a note, and no Latin name, symbol or link",
       async (rank, name, signName, emoji) => {
         const region = await regionNamed(name);
 
@@ -152,11 +152,11 @@ describe(BodyService, () => {
         expect(region).toMatchObject({
           emoji,
           link: null,
-          meaning: null,
           rank,
           slug: name.toLowerCase().replaceAll(" ", "-"),
           symbol: null,
         });
+        expect(region.note).toMatch(/\S/u);
       },
     );
 

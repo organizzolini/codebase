@@ -151,27 +151,49 @@ describe(GrammarService, () => {
       const voice = await database
         .repository(GrammaticalVoice)
         .save({ name: "Test Voice", note: "a voice", slug: "test-voice" });
-      const base = { emoji: "🧪", note: TEST_NOTE };
+      const base = { note: TEST_NOTE };
+      const labelled = (label: string): Record<string, string> => ({
+        ...base,
+        emoji: `🧪${label}`,
+        name: `Test ${label}`,
+        slug: `test-${label}`,
+      });
 
-      await repository.save(repository.create({ ...base, mood, voice }));
-      await repository.save(repository.create({ ...base, mood }));
+      await repository.save(
+        repository.create({ ...labelled("one"), mood, voice }),
+      );
+      await repository.save(repository.create({ ...labelled("two"), mood }));
 
       await expect(
-        repository.save(repository.create({ ...base, mood, voice })),
+        repository.save(
+          repository.create({ ...labelled("three"), mood, voice }),
+        ),
       ).rejects.toMatchObject({ code: UNIQUE_VIOLATION_CODE });
       await expect(
-        repository.save(repository.create({ ...base, mood })),
+        repository.save(repository.create({ ...labelled("four"), mood })),
       ).rejects.toMatchObject({ code: UNIQUE_VIOLATION_CODE });
     });
 
     it("rejects a second grammar that leaves every axis unset", async () => {
       const repository = database.repository(Grammar);
-      const base = { emoji: "🧪", note: TEST_NOTE };
+      const first = {
+        emoji: "🧪",
+        name: "Test Empty One",
+        note: TEST_NOTE,
+        slug: "test-empty-one",
+      };
 
-      await repository.save(repository.create(base));
+      await repository.save(repository.create(first));
 
       await expect(
-        repository.save(repository.create(base)),
+        repository.save(
+          repository.create({
+            ...first,
+            emoji: "🧫",
+            name: "Test Empty Two",
+            slug: "test-empty-two",
+          }),
+        ),
       ).rejects.toMatchObject({ code: UNIQUE_VIOLATION_CODE });
     });
   });

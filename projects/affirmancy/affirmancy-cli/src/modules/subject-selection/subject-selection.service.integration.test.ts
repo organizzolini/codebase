@@ -47,15 +47,15 @@ describe(SubjectSelectionService, () => {
           entityManager,
           { entity: AstrologyPlanet },
           [
-            { name: "Venus", rank: 2, slug: "venus" },
-            { name: "Mercury", rank: 1, slug: "mercury" },
+            { emoji: "♀️", name: "Venus", rank: 2, slug: "venus" },
+            { emoji: "☿️", name: "Mercury", rank: 1, slug: "mercury" },
           ],
         );
         await subjects.seedSubjects(entityManager, { entity: Metal }, [
-          { name: "Mercury", rank: 1, slug: "mercury" },
+          { emoji: "☿️", name: "Mercury", rank: 1, slug: "mercury" },
         ]);
         await subjects.seedSubjects(entityManager, { entity: Color }, [
-          { name: "Red", rank: 1, slug: "red" },
+          { emoji: "🔴", name: "Red", rank: 1, slug: "red" },
         ]);
       },
     );

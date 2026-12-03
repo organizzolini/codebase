@@ -15,8 +15,9 @@ shaped like and the affirmations the graphs store).
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
   chat messages (`{ role, content }`), and the Zod schemas the answers are
   parsed with. Every method is pure and takes one typed input object.
-  `describeGrammar` derives a grammar's name, specifiers and rules from a
-  grammar's value rows, as the Python `Grammar` computed fields did.
+  `describeGrammar` builds a grammar's prompt name from its emoji and the
+  stored grammar `name`, and derives its specifiers and rules from the
+  grammar's value rows.
 - `searxng`: `SearxngService` checks at startup that SearxNG answers
   (`requireReachable`, which fails with an error naming
   `nx run infrastructure:searxng:up`) and returns the first 12 results of a

@@ -28,7 +28,10 @@ import { GrammaticalVoiceExample } from "./modules/grammatical-voice/grammatical
 import { GRAMMATICAL_VOICE_SEEDS } from "./modules/grammatical-voice/grammatical-voice.constants";
 import { GrammaticalVoice } from "./modules/grammatical-voice/grammatical-voice.entity";
 
-import type { GrammaticalAxisDefinition } from "./grammar.types";
+import type {
+  GrammaticalAxisDefinition,
+  GrammaticalAxisKey,
+} from "./grammar.types";
 
 /** The nine axes, in the order the Python `Grammar.specifiers` lists them. */
 export const GRAMMATICAL_AXES = [
@@ -87,3 +90,16 @@ export const GRAMMATICAL_AXES = [
     seeds: GRAMMATICAL_POLARITY_SEEDS,
   },
 ] as const satisfies readonly GrammaticalAxisDefinition[];
+
+/** The order a grammar name lists its axis values in. */
+export const GRAMMAR_NAME_ORDER: readonly GrammaticalAxisKey[] = [
+  "person",
+  "number",
+  "polarity",
+  "deixis",
+  "tense",
+  "aspect",
+  "voice",
+  "mood",
+  "form",
+];

@@ -26,7 +26,7 @@ class TestLookup extends LookupBase {
 const WINTER_EMOJI = "❄️";
 
 const TEST_LOOKUPS: readonly LookupSeed[] = [
-  { emoji: WINTER_EMOJI, meaning: "Cold", name: "Winter" },
+  { emoji: WINTER_EMOJI, name: "Winter", note: "Cold" },
   { name: "Summer", symbol: "☀︎" },
 ];
 
@@ -51,10 +51,10 @@ describe("subjectService lookups", () => {
         created_by uuid,
         updated_at timestamptz NOT NULL DEFAULT now(),
         updated_by uuid,
-        emoji varchar(32),
         link text,
-        meaning text,
+        note text,
         symbol varchar(32),
+        emoji varchar(32),
         name varchar(64) NOT NULL UNIQUE,
         slug varchar(64) NOT NULL UNIQUE,
         unused text
@@ -73,7 +73,7 @@ describe("subjectService lookups", () => {
     expect([...rows.keys()]).toStrictEqual(["Winter", "Summer"]);
     await expect(
       database.repository(TestLookup).findOneByOrFail({ name: "Winter" }),
-    ).resolves.toMatchObject({ emoji: WINTER_EMOJI, meaning: "Cold" });
+    ).resolves.toMatchObject({ emoji: WINTER_EMOJI, note: "Cold" });
     await expect(
       database.repository(TestLookup).findOneByOrFail({ name: "Summer" }),
     ).resolves.toMatchObject({ emoji: null, symbol: "☀︎" });
@@ -91,15 +91,15 @@ describe("subjectService lookups", () => {
     ).resolves.toStrictEqual(before);
   });
 
-  it("repairs a changed meaning", async () => {
+  it("repairs a changed note", async () => {
     await database
       .repository(TestLookup)
-      .update({ name: "Winter" }, { meaning: "Wrong" });
+      .update({ name: "Winter" }, { note: "Wrong" });
     await seedLookups(TEST_LOOKUPS);
 
     await expect(
       database.repository(TestLookup).findOneByOrFail({ name: "Winter" }),
-    ).resolves.toMatchObject({ meaning: "Cold" });
+    ).resolves.toMatchObject({ note: "Cold" });
   });
 
   it("derives each slug from the name", async () => {
@@ -115,7 +115,7 @@ describe("subjectService lookups", () => {
     const rowCountBefore = await database.repository(TestLookup).count();
 
     await seedLookups([
-      { emoji: WINTER_EMOJI, meaning: "Cold", name: "WINTER" },
+      { emoji: WINTER_EMOJI, name: "WINTER", note: "Cold" },
       { name: "Summer", symbol: "☀︎" },
     ]);
 

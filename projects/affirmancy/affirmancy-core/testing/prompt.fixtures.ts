@@ -30,6 +30,7 @@ export const GRAMMAR_INPUTS = {
       name: `Indicative`,
       note: `The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.`,
     },
+    name: `First Person Plural Present Simple Active Indicative`,
     note: `Affirms shared strength and collective identity — embracing connection and belonging with others.`,
     number: {
       name: `Plural`,
@@ -72,6 +73,7 @@ export const GRAMMAR_INPUTS = {
       name: `Indicative`,
       note: `The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.`,
     },
+    name: `First Person Singular Past Simple Active Indicative`,
     note: `Grounds the affirmation in a completed past action or state — celebrating past strength and achievement.`,
     number: {
       name: `Singular`,
@@ -114,6 +116,7 @@ export const GRAMMAR_INPUTS = {
       name: `Indicative`,
       note: `The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.`,
     },
+    name: `First Person Past Simple Active Indicative`,
     note: `Grounds the affirmation in a completed past action or state — celebrating past strength and achievement.`,
     number: null,
     person: {
@@ -150,6 +153,7 @@ export const GRAMMAR_INPUTS = {
       name: `Imperative`,
       note: `Use the imperative mood: the main predicate is formed with the base (uninflected) form of the verb — identical to the infinitive without 'to' — with no explicit subject. The addressee ('you') is understood. CRITICAL: ANY sentence beginning with a base-form verb is a valid imperative — there are no restrictions on the verb itself or what follows it. 'Embrace', 'Know', 'Map', 'Honor', 'Manage', 'Share', 'Channel', 'Master', 'Release', 'Trust' are ALL valid imperative verbs. The sentence may optionally open with a single adverb before the main verb; the base verb form still drives the predicate. Multiple imperative verbs may be coordinated with 'and'. Subordinate clauses may use any voice, tense, or person — only the main predicate must be imperative. Do NOT use modal auxiliaries ('should', 'must') or an explicit subject.`,
     },
+    name: `Second Person Singular Active Imperative`,
     note: `Commands the self or another to act — activating, direct, and rousing. Any base-form verb is valid.`,
     number: {
       name: `Singular`,
@@ -189,6 +193,7 @@ export const GRAMMAR_INPUTS = {
       name: `Indicative`,
       note: `The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.`,
     },
+    name: `Third Person Present Simple Active Indicative`,
     note: `Speaks a present truth about another entity — a person, force, or abstract concept — broadening perspective beyond the self.`,
     number: null,
     person: {
@@ -225,6 +230,7 @@ export const GRAMMAR_INPUTS = {
       note: `Start with the base infinitive: 'To [verb]...' — no subject or conjugation. Objects, complements, and prepositional phrases after 'To [verb]' are all allowed — 'To acknowledge support without doubt' and 'To create a nurturing space with care' are both VALID. The only requirement is that the sentence begins with 'To [infinitive verb]'.`,
     },
     mood: null,
+    name: `Simple Active Infinitive`,
     note: `Names a purpose or aspiration in its purest infinitive form — to be, to do, to become.`,
     number: null,
     person: null,
@@ -240,7 +246,7 @@ export const GRAMMAR_INPUTS = {
 export const GRAMMAR_EXPECTATIONS = {
   firstPlural: {
     examples: `We are {adjective} together...; We {verb} each other...; We {verb} {noun}...; We {verb} our {noun} with {noun}...; We are {adjective} in our {noun}...; We {verb} as one in {noun}...`,
-    name: `🤝 Finite Indicative Active Present Simple First Plural`,
+    name: `🤝 First Person Plural Present Simple Active Indicative`,
     specifierDescriptions: `- Use a fully conjugated (finite) verb that agrees with its subject.
 - The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.
 - Use ACTIVE voice: the subject ('I'/'we') performs the action.
@@ -259,7 +265,7 @@ export const GRAMMAR_EXPECTATIONS = {
   },
   firstSingular: {
     examples: `I was {adjective}...; I {verb-past}...; I {verb-past} {noun}...; I {verb-past} my {noun} with {noun}...; I {verb-past} through {noun}...; I {verb-past} {adjective} {noun}...`,
-    name: `✅ Finite Indicative Active Past Simple First Singular`,
+    name: `✅ First Person Singular Past Simple Active Indicative`,
     specifierDescriptions: `- Use a fully conjugated (finite) verb that agrees with its subject.
 - The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.
 - Use ACTIVE voice: the subject ('I'/'we') performs the action.
@@ -278,7 +284,7 @@ export const GRAMMAR_EXPECTATIONS = {
   },
   firstWithoutNumber: {
     examples: `I was {adjective}...; I {verb-past}...; I {verb-past} {noun}...; I {verb-past} my {noun} with {noun}...; I {verb-past} through {noun}...; I {verb-past} {adjective} {noun}...`,
-    name: `✅ Finite Indicative Active Past Simple First`,
+    name: `✅ First Person Past Simple Active Indicative`,
     specifierDescriptions: `- Use a fully conjugated (finite) verb that agrees with its subject.
 - The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.
 - Use ACTIVE voice: the subject ('I'/'we') performs the action.
@@ -289,7 +295,7 @@ export const GRAMMAR_EXPECTATIONS = {
   },
   second: {
     examples: `Be {adjective}; {Verb} your {noun}; Embrace your {adjective} {noun}; Know the {noun} within; Trust the {noun} of {noun}; {Verb} with {adjective} {noun}`,
-    name: `❗ Finite Imperative Active Second Singular`,
+    name: `❗ Second Person Singular Active Imperative`,
     specifierDescriptions: `- Use a fully conjugated (finite) verb that agrees with its subject.
 - Use the imperative mood: the main predicate is formed with the base (uninflected) form of the verb — identical to the infinitive without 'to' — with no explicit subject. The addressee ('you') is understood. CRITICAL: ANY sentence beginning with a base-form verb is a valid imperative — there are no restrictions on the verb itself or what follows it. 'Embrace', 'Know', 'Map', 'Honor', 'Manage', 'Share', 'Channel', 'Master', 'Release', 'Trust' are ALL valid imperative verbs. The sentence may optionally open with a single adverb before the main verb; the base verb form still drives the predicate. Multiple imperative verbs may be coordinated with 'and'. Subordinate clauses may use any voice, tense, or person — only the main predicate must be imperative. Do NOT use modal auxiliaries ('should', 'must') or an explicit subject.
 - Use ACTIVE voice: the subject ('I'/'we') performs the action.
@@ -298,7 +304,7 @@ export const GRAMMAR_EXPECTATIONS = {
   },
   third: {
     examples: `They {verb} in their own {noun}...; She {verbs} her {noun}...; Wisdom {verbs} through {noun}...; The soul {verbs} with {adjective} {noun}...; Growth {verbs} {noun} into {noun}...; Energy {verbs} {adjective} {noun}...`,
-    name: `👤 Finite Indicative Active Present Simple Third`,
+    name: `👤 Third Person Present Simple Active Indicative`,
     specifierDescriptions: `- Use a fully conjugated (finite) verb that agrees with its subject.
 - The default, unmarked mood in English — identified by the absence of any epistemic or deontic modal marker. Morphologically realized by a fully conjugated finite verb (present or past) asserting a proposition directly, with no 'would', 'might', 'if I were', or similar irrealis marker present.
 - Use ACTIVE voice: the subject ('I'/'we') performs the action.
@@ -316,7 +322,7 @@ export const GRAMMAR_EXPECTATIONS = {
   },
   unspecifiedPerson: {
     examples: `To {verb}...; To {verb} {adverb}...; To {verb} without {noun}...; To {verb} with {adjective} {noun}...; To {verb} each {noun} fully...; To be {adjective} is to {verb}...`,
-    name: `♾️ Infinitive Active Simple`,
+    name: `♾️ Simple Active Infinitive`,
     specifierDescriptions: `- Start with the base infinitive: 'To [verb]...' — no subject or conjugation. Objects, complements, and prepositional phrases after 'To [verb]' are all allowed — 'To acknowledge support without doubt' and 'To create a nurturing space with care' are both VALID. The only requirement is that the sentence begins with 'To [infinitive verb]'.
 - Use ACTIVE voice: the subject ('I'/'we') performs the action.
 - Express the action plainly without specifying duration or extent over time.`,
@@ -385,7 +391,7 @@ Do not end affirmations with a period.`,
       content: `Tarot card: The Fool
 Thematic brief: BRIEF TEXT
 
-Grammar: ✅ Finite Indicative Active Past Simple First Singular
+Grammar: ✅ First Person Singular Past Simple Active Indicative
 Grammar description: Grounds the affirmation in a completed past action or state — celebrating past strength and achievement.
 Example affirmations for this grammar: I was {adjective}...; I {verb-past}...; I {verb-past} {noun}...; I {verb-past} my {noun} with {noun}...; I {verb-past} through {noun}...; I {verb-past} {adjective} {noun}...
 Grammatical specifiers: FINITE, INDICATIVE, ACTIVE, PAST, SIMPLE, FIRST, SINGULAR
@@ -401,7 +407,7 @@ Grammar emoji: ✅
 ---
 
 Generate exactly 3 affirmations for "The Fool" that:
-1. Match the grammatical form: ✅ Finite Indicative Active Past Simple First Singular (FINITE, INDICATIVE, ACTIVE, PAST, SIMPLE, FIRST, SINGULAR)
+1. Match the grammatical form: ✅ First Person Singular Past Simple Active Indicative (FINITE, INDICATIVE, ACTIVE, PAST, SIMPLE, FIRST, SINGULAR)
 2. Follow every grammar rule listed above — these are hard requirements, not suggestions
 3. Are thematically connected to The Fool's meaning and symbolism
 4. Follow the style of the examples: I was {adjective}...; I {verb-past}...; I {verb-past} {noun}...; I {verb-past} my {noun} with {noun}...; I {verb-past} through {noun}...; I {verb-past} {adjective} {noun}...
@@ -480,7 +486,7 @@ If valid, return {"valid": true}. If invalid, return {"valid": false, "reason": 
     },
     {
       content: `Affirmation: "I am free {adjective}"
-Grammar name: ✅ Finite Indicative Active Past Simple First Singular
+Grammar name: ✅ First Person Singular Past Simple Active Indicative
 Grammar description: Grounds the affirmation in a completed past action or state — celebrating past strength and achievement.
 Grammatical specifiers: FINITE, INDICATIVE, ACTIVE, PAST, SIMPLE, FIRST, SINGULAR
 Specifier descriptions:

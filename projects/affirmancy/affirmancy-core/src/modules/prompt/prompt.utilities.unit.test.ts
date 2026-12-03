@@ -74,6 +74,7 @@ describe("the prompt utilities", () => {
           emoji: "⭐",
           examples: ["I am {adjective}..."],
           mood: { name: "Indicative", note: "Say it plainly." },
+          name: "Indicative",
           note: "A grammar.",
         }),
       ).toStrictEqual({
@@ -91,11 +92,12 @@ describe("the prompt utilities", () => {
           examples: [],
           form: { name: "Non Finite", note: "" },
           mood: { name: "Indicative", note: "Say it plainly." },
+          name: "Indicative Non Finite",
           note: "A grammar.",
         }),
       ).toStrictEqual({
         examples: "",
-        name: "⭐ Non Finite Indicative",
+        name: "⭐ Indicative Non Finite",
         specifierDescriptions: "- Say it plainly.",
         specifiers: ["NON_FINITE", "INDICATIVE"],
       });

@@ -42,7 +42,7 @@ const REGIONS = [
   ["Thumb Mount", "Thumb", "Venus", "\u{1F44D}"],
   ["Pointer Mount", "Pointer", "Jupiter", "\u{1F449}"],
   ["Middle Mount", "Middle", "Saturn", "\u{1F595}"],
-  ["Ring Mount", "Ring", "Sun", "\u{1F48D}"],
+  ["Ring Mount", "Ring", "Sun", "\u{1F590}\uFE0F\u{1F48D}"],
   ["Pinky Mount", "Pinky", "Mercury", "\u{1F380}"],
   ["Side", null, "Moon", "\u{1F94B}"],
   ["Palm", null, null, "\u{1FAF4}"],
@@ -155,7 +155,7 @@ describe(HandService, () => {
       await expect(snapshotTables()).resolves.toStrictEqual(before);
     });
 
-    it("repairs a wrong planet and a missing emoji, keeping every row", async () => {
+    it("repairs a wrong planet and a wrong emoji, keeping every row", async () => {
       const before = await snapshotTables("id");
       const mars = await database
         .repository(AstrologyPlanet)
@@ -165,7 +165,7 @@ describe(HandService, () => {
         .update({ id: await regionId("Side") }, { planet: mars });
       await database
         .repository(HandRegion)
-        .update({ name: "Palm" }, { emoji: null });
+        .update({ name: "Palm" }, { emoji: "🖐️" });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
@@ -199,10 +199,10 @@ describe(HandService, () => {
         expect(region).toMatchObject({
           emoji,
           link: null,
-          meaning: null,
           rank,
           symbol: null,
         });
+        expect(region.note).toMatch(/\S/u);
       },
     );
 
@@ -261,13 +261,9 @@ describe(HandService, () => {
 
         expect(phalanx.finger.name).toBe(finger);
         expect(phalanx.position).toBe(position);
-        expect(phalanx).toMatchObject({
-          emoji: null,
-          link: null,
-          meaning: null,
-          rank,
-          symbol: null,
-        });
+        expect(phalanx).toMatchObject({ link: null, rank, symbol: null });
+        expect(phalanx.emoji).toMatch(/\S/u);
+        expect(phalanx.note).toMatch(/\S/u);
       },
     );
 
@@ -279,7 +275,7 @@ describe(HandService, () => {
   });
 
   describe("the palm lines", () => {
-    it("holds the Life Line and the Love Line without emoji", async () => {
+    it("holds the Life Line and the Love Line, each with its own emoji", async () => {
       const lines = await database.repository(PalmLine).find();
 
       expect(
@@ -287,8 +283,8 @@ describe(HandService, () => {
           .map((subject) => [subject.rank, subject.name, subject.emoji])
           .toSorted(),
       ).toStrictEqual([
-        [1, "Life Line", null],
-        [2, "Love Line", null],
+        [1, "Life Line", "\u{1F9EC}"],
+        [2, "Love Line", "\u{1F49F}"],
       ]);
     });
   });

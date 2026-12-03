@@ -98,6 +98,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sefirot**: The plural of Sefirah: the ten emanations of the Tree of Life, joined by the 22 paths the Hebrew letters name.
 - **semisextile**: The aspect of 30 degrees, one twelfth of a circle, in `astrology-aspect.constants.ts`; the workbook files it as a major aspect.
 - **septile**: The aspect of about 51.43 degrees, one seventh of a circle, in `astrology-aspect.constants.ts`; a minor aspect, with its angle held to two decimals.
+- **sixteen**: The last word of `VARIATION_SELECTOR_SIXTEEN` (U+FE0F) in `full-seeding.service.integration.test.ts`, the character the emoji uniqueness test strips before comparing; also the number subject Sixteen.
 - **slugify**: The shared function in `database.utilities.ts` that turns a display name into its lower kebab case slug, so a seed derives the slug from the name.
 - **solar**: The first word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
 - **sphere**: One of the three triads of angelic choirs (First, Second, Third), held in `ChoirSphere` in `choir-sphere.entity.ts`; each choir links to one.
@@ -109,6 +110,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **svadhisthana**: The Sanskrit name of the Sacral chakra, in the subject name "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`.
 - **sword**: The Swords suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Gladii, Air); a playing-card Diamond maps to it.
 - **syllable**: The seed syllable (bija) of a chakra, held in `syllable` of `Chakra` in `chakra.entity.ts` (Lam for the Root); null for the Crown, which has none.
+- **taurus**: The astrology sign Taurus, the second sign of the zodiac, named in the tarot pip expectations in `card.service.integration.test.ts`.
 - **throat**: The fifth chakra, "Throat Chakra (Vishuddha)" in `chakra.constants.ts`; the chakra of the Swords pips.
 - **tonal**: Prefix of `tonalFunction` in `Solfeggio` in `solfeggio.entity.ts`: the tone's function in the scale (Tonic, Dominant and so on); `function` is a SQL keyword.
 - **untitled**: A seeded name that is not in Title Case, which `full-seeding.service.integration.test.ts` fails on unless its allow-list gives a reason.
