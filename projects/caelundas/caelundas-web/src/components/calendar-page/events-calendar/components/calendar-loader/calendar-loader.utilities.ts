@@ -333,8 +333,7 @@ function toQueriedSort(
   search: CalendarSearch,
 ): ReturnType<typeof toEventSortInput> | undefined {
   const isOrdered = search.layout === "timeline" || search.layout === "table";
+  const levels = isOrdered ? toEventSortInput(search.sort ?? []) : [];
 
-  return isOrdered && search.sort !== undefined && search.sort.length > 0
-    ? toEventSortInput(search.sort)
-    : undefined;
+  return levels.length > 0 ? levels : undefined;
 }

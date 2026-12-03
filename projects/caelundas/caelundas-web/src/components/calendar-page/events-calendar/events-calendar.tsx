@@ -84,10 +84,10 @@ export interface EventsCalendarProperties {
    * The filter controls the toolbar's second row carries.
    */
   filters?: ReactNode;
-  grouping: readonly EventGroupLevel[];
   /**
    * The levels the table and timeline are sectioned by; the first colors events.
    */
+  grouping: readonly EventGroupLevel[];
   /**
    * The order the API gave the table's and timeline's groups under the sort; as built when absent.
    */

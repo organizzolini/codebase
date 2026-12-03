@@ -198,7 +198,7 @@ function placeGroup(
   );
 }
 
-/** Where tags fall by a sort's tag: the lowest place of any beneath it, or past every one. */
+/** Where tags fall by a sort's tag: the lowest place of any beneath it, or past every one, so untagged ones come last ascending and first descending. */
 function placeTags(
   tags: readonly CalendarEventEntity["tags"][number][],
   prefix: string | undefined,

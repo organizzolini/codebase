@@ -235,9 +235,10 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       expect(
         keysOf(await groups(["day"], [{ direction: "desc", key: "order" }])),
       ).toStrictEqual(["2026-03-20", "2026-03-10", "2026-03-04"]);
+      // By the heading the web shows ("Wednesday, March 4, 2026"), not the raw key.
       expect(
         keysOf(await groups(["day"], [{ direction: "desc", key: "name" }])),
-      ).toStrictEqual(["2026-03-20", "2026-03-10", "2026-03-04"]);
+      ).toStrictEqual(["2026-03-04", "2026-03-10", "2026-03-20"]);
     });
 
     it("orders groups by when their events start and last", async () => {

@@ -256,6 +256,19 @@ describe(loadCalendar, () => {
       expect(data.groupOrder).toBeNull();
     });
 
+    it("asks for no order when the sort is by a metric alone, which the API does not order", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({
+        ...SORTED,
+        layout: "table",
+        sort: [{ direction: "asc", key: "metric", metric: "events" }],
+      });
+
+      expect(api.requests.events[0]?.sort).toBeNull();
+      expect(api.requests.eventGroups).toHaveLength(0);
+    });
+
     it("asks for no order when the sort has no levels", async () => {
       const api = serveCalendarApi();
 

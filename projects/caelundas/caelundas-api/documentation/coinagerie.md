@@ -48,6 +48,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lyra**: A constellation used as a fixture when no database is present.
 - **magnitude**: A star's brightness, where a lower number is brighter; `faintestMagnitude` limits which stars are drawn.
 - **median**:
+- **mercury**:
 - **mergeable**:
 - **midday**:
 - **moon**: The Moon, as a body named in sample events and tag paths.
@@ -68,6 +69,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **reddest**: Test name for the stars at the red end of the color ramp.
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.
 - **rotation**: The turning of the night sky around the pole, at Earth's rotation rate.
+- **saturn**:
 - **scorpius**: A constellation used as a fixture in the night-sky input tests.
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.

@@ -386,7 +386,7 @@ export function replaceSortAt(
 }
 
 /**
- * The sorts as the API's sort input, one level each, in order.
+ * The sorts as the API's sort input, in order; a metric sort has none, the metric layouts order it.
  */
 export function toEventSortInput(
   sorts: readonly GroupSort[],
@@ -395,6 +395,10 @@ export function toEventSortInput(
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
   for (const sort of sorts) {
+    if (sort.key === "metric") {
+      continue;
+    }
+
     levels.push({
       direction: sort.direction,
       key: sort.key,

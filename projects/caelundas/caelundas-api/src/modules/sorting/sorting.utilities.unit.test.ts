@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { buildGroupTree } from "../grouping/grouping-tree.utilities";
+
 import { createTagRanks, orderEvents, orderGroups } from "./sorting.utilities";
 
 import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
@@ -171,6 +173,23 @@ describe("sorting utilities", () => {
       ).toStrictEqual(["b", "a"]);
     });
 
+    it("puts the events with no tag first when descending, as ascending puts them last", () => {
+      expect.hasAssertions();
+
+      const tagged = event({
+        id: "t",
+        tags: [tag("mars", "Planet / Mars / Retrograde")],
+      });
+      const plain = event({ id: "p" });
+
+      expect(
+        names(orderEvents([tagged, plain], [asc("tag", "tag:planet")], RANKS)),
+      ).toStrictEqual(["t", "p"]);
+      expect(
+        names(orderEvents([tagged, plain], [desc("tag", "tag:planet")], RANKS)),
+      ).toStrictEqual(["p", "t"]);
+    });
+
     it("orders by the lowest place of a tag beneath the sort's tag, the rest last", () => {
       expect.hasAssertions();
 
@@ -273,6 +292,41 @@ describe("sorting utilities", () => {
       expect(
         keys(orderGroups([alpha, beta], [asc("tag", "unknown")], RANKS)),
       ).toStrictEqual(["alpha", "beta"]);
+    });
+
+    it("puts the groups with no tag first when descending, as ascending puts them last", () => {
+      expect.hasAssertions();
+
+      expect(
+        keys(
+          orderGroups([alpha, beta, gamma], [desc("tag", "tag:planet")], RANKS),
+        ),
+      ).toStrictEqual(["gamma", "alpha", "beta"]);
+    });
+
+    it("orders derived groups by the heading the web shows, not by their raw key", () => {
+      expect.hasAssertions();
+
+      const derived = (key: string): GroupNode["events"] => [
+        event({
+          groups: [[{ key, label: null, path: null, rank: null }]],
+          id: key,
+        }),
+      ];
+      const tree = buildGroupTree(
+        [...derived("2026-03"), ...derived("2026-04"), ...derived("2026-01")],
+        [{ field: "month", tags: [] }],
+        new Map(),
+      );
+
+      expect(tree.map(({ label }) => label)).toStrictEqual([
+        "January 2026",
+        "March 2026",
+        "April 2026",
+      ]);
+      expect(
+        orderGroups(tree, [asc("name")], RANKS).map(({ label }) => label),
+      ).toStrictEqual(["April 2026", "January 2026", "March 2026"]);
     });
 
     it("leaves the order of a metric sort to the metrics query", () => {

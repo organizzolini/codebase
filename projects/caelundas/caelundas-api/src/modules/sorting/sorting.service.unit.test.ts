@@ -137,6 +137,17 @@ describe(SortingService, () => {
       ).rejects.toThrow("orders by one of");
     });
 
+    it("rejects a sort by metric, which events and groups cannot yet be ordered by", async () => {
+      expect.hasAssertions();
+
+      const service = await create();
+
+      await expect(
+        service.sanitize([{ key: "metric", metric: "events" }]),
+      ).rejects.toThrow("metric");
+      expect(query).not.toHaveBeenCalled();
+    });
+
     it("rejects a sort by a tag, or a root, the isSortable flag keeps out", async () => {
       expect.hasAssertions();
 

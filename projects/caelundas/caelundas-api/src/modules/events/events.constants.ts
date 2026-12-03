@@ -15,7 +15,7 @@ export const EVENT_GROUPING_ARGUMENT_DESCRIPTION =
 
 /** What the sort argument orders, written once for both queries. */
 export const EVENT_SORT_ARGUMENT_DESCRIPTION =
-  "The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. A sort by a tag the isSortable flag keeps out is rejected.";
+  "The levels to order by, the first first and later ones breaking ties; none keeps the earliest first. Events come back in this order and groups are ordered by it too, by their own key or an aggregate such as their event count. Events or groups with no tag beneath the sort's tag come last ascending and first descending. A sort by a tag the isSortable flag keeps out, or by metric, is rejected.";
 
 /** Dataset span and its common zone; the app shows one place. */
 export const DATASET_SQL = `

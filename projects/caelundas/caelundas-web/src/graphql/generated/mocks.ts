@@ -70,7 +70,7 @@ export type EventMetricsInput = {
 export type EventSortLevelInput = {
   /** asc or desc; defaults to asc. */
   direction?: string | null | undefined;
-  /** What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which the metrics query orders. */
+  /** What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which is rejected for now. Group names are the headings the web shows. */
   key: string;
   /** For the metric key, the slug of the metric. */
   metric?: string | null | undefined;

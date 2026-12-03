@@ -1,5 +1,6 @@
 import { compareNaturalPaths } from "../tags/modules/natural-order/natural-order.utilities";
 
+import { formatDerivedKey } from "./grouping-labels.utilities";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
@@ -95,6 +96,21 @@ function collect(
     : [...buckets.values(), { events: lacking, groupKey: null }];
 }
 
+/** A group's heading: its "No ..." name, a tag's label, or a derived key as the web writes it. */
+function labelGroup(
+  groupKey: EventGroupKeyEntity | null,
+  context: GroupLevelContext,
+  named: string,
+): string {
+  if (groupKey === null) {
+    return `No ${named}`;
+  }
+
+  return groupKey.path === null
+    ? formatDerivedKey(context.level.field, groupKey.key)
+    : (groupKey.label ?? groupKey.key);
+}
+
 /** The keys an event has at a level, kept to those beneath a tag path when given one. */
 function listKeys(
   event: CalendarEventEntity,
@@ -180,7 +196,7 @@ function toNode(
     events,
     id: `${parent.id}/${String(context.index)}:${key ?? ""}`,
     key,
-    label: groupKey === null ? `No ${named}` : (groupKey.label ?? groupKey.key),
+    label: labelGroup(groupKey, context, named),
     rank:
       groupKey === null
         ? NO_GROUP_RANK

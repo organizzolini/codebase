@@ -15,7 +15,7 @@ export class EventSortLevelEntity {
 
   @Field(() => String, {
     description:
-      "What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which the metrics query orders.",
+      "What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which is rejected for now. Group names are the headings the web shows.",
   })
   key!: string;
 

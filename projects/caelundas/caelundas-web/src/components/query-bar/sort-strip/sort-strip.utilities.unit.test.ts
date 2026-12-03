@@ -416,7 +416,7 @@ describe("sort-strip utilities", () => {
   });
 
   describe(toEventSortInput, () => {
-    it("writes each sort as one level of the API's sort input, in order", () => {
+    it("writes each sort as one level of the API's sort input, in order, a metric sort having none", () => {
       expect(
         toEventSortInput([
           { direction: "asc", key: "name" },
@@ -426,7 +426,6 @@ describe("sort-strip utilities", () => {
       ).toStrictEqual([
         { direction: "asc", key: "name" },
         { direction: "desc", key: "tag", tag: "tag:body" },
-        { direction: "asc", key: "metric", metric: "events" },
       ]);
     });
 

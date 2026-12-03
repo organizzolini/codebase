@@ -18,6 +18,23 @@ export const ALL_TAGS_FIELD = "tag:*";
 /** What the "No ..." group of the all-tags field is named after. */
 export const DEFAULT_GROUP_LABEL = "Tags";
 
+/** The prefix that makes a derived field read an event's end, not its start. */
+export const END_FIELD_PREFIX = "end-";
+
+/** Hours on a twelve-hour clock. */
+export const HOURS_PER_HALF_DAY = 12;
+
+/** The weekdays from Sunday, the numbering of the weekday keys. */
+export const WEEKDAY_NAMES: readonly string[] = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
+
 /** Where events with no value at a level sort: last. */
 export const NO_GROUP_RANK = "￿";
 

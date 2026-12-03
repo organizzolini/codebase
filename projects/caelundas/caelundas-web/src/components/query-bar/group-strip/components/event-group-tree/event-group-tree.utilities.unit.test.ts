@@ -17,7 +17,10 @@ import {
   orderEventGroups,
 } from "./event-group-tree.utilities";
 
-import type { EventFacet } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type {
+  EventFacet,
+  GroupOrder,
+} from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGrouping,
   EventGroupNode,
@@ -49,6 +52,48 @@ async function group(grouping: EventGrouping): Promise<EventGroupNode[]> {
 }
 
 /**
+ * Every id of a tree, each group before its subgroups.
+ */
+function listIds(nodes: readonly EventGroupNode[]): string[] {
+  return nodes.flatMap((node) => [node.id, ...listIds(node.children)]);
+}
+
+/**
+ * The ids the API builds for the same grouping, pinned there too.
+ */
+const PINNED_GROUP_IDS = [
+  "/0:tag-simple",
+  "/0:tag-simple/1:tag-mars",
+  "/0:tag-simple/1:tag-saturn",
+  "/0:tag-simple/1:tag-venus",
+  "/0:",
+  "/0:/1:tag-mercury",
+  "/0:/1:tag-sun",
+  "/0:/1:tag-venus",
+];
+/**
+ * An order the API could give those groups.
+ */
+const PINNED_GROUP_ORDER: GroupOrder[] = [
+  {
+    children: [
+      { id: "/0:/1:tag-venus" },
+      { id: "/0:/1:tag-sun" },
+      { id: "/0:/1:tag-mercury" },
+    ],
+    id: "/0:",
+  },
+  {
+    children: [
+      { id: "/0:tag-simple/1:tag-venus" },
+      { id: "/0:tag-simple/1:tag-saturn" },
+      { id: "/0:tag-simple/1:tag-mars" },
+    ],
+    id: "/0:tag-simple",
+  },
+];
+
+/**
  * A tree's labels and counts, nested.
  */
 function summarize(nodes: readonly EventGroupNode[]): unknown[] {
@@ -75,6 +120,35 @@ describe("event group tree", () => {
         ["Element 2", ["Fire 2"]],
         ["Planetary 1", [["Direction 1", ["Retrograde Period 1"]]]],
         ["Sign 3", ["Aries 2", "Transit 3"]],
+      ]);
+    });
+
+    it("gives each group the id the API gives it, so the API's order finds every group", async () => {
+      const tree = await group([
+        { field: "tag:tag-aspect" },
+        { field: "tag:tag-body" },
+      ]);
+
+      // The same list the API's grouping tree test pins for the same grouping.
+      expect(listIds(tree)).toStrictEqual(PINNED_GROUP_IDS);
+    });
+
+    it("is ordered by the API's order of those very ids, none falling back to built order", async () => {
+      const tree = await group([
+        { field: "tag:tag-aspect" },
+        { field: "tag:tag-body" },
+      ]);
+      const ordered = orderEventGroups(tree, PINNED_GROUP_ORDER);
+
+      expect(listIds(ordered)).toStrictEqual([
+        "/0:",
+        "/0:/1:tag-venus",
+        "/0:/1:tag-sun",
+        "/0:/1:tag-mercury",
+        "/0:tag-simple",
+        "/0:tag-simple/1:tag-venus",
+        "/0:tag-simple/1:tag-saturn",
+        "/0:tag-simple/1:tag-mars",
       ]);
     });
 

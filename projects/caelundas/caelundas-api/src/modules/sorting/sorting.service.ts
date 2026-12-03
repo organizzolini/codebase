@@ -94,6 +94,12 @@ export class SortingService {
         );
       }
 
+      if (result.data.key === "metric") {
+        throw new BadRequestException(
+          "A sort by metric is not available on events and groups yet.",
+        );
+      }
+
       return {
         direction: result.data.direction ?? "asc",
         key: result.data.key,

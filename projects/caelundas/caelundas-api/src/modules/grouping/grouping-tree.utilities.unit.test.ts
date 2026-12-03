@@ -131,7 +131,7 @@ describe(buildGroupTree, () => {
       "/0:2026-03/1:2026-03-04",
     ]);
     expect(tree[0]?.children[0]).toMatchObject({
-      label: "2026-03-02",
+      label: "Monday, March 2, 2026",
       rank: "2026-03-02",
     });
   });
@@ -224,6 +224,41 @@ describe(buildGroupTree, () => {
 
     expect(lacking.map(({ label }) => label)).toStrictEqual(["No Planet"]);
     expect(scoped[0]?.children).toStrictEqual([]);
+  });
+
+  it("gives each group the id the web gives it, which the web's tree test pins to the same list", () => {
+    expect.hasAssertions();
+
+    const simple = tagKey("tag-simple", "Aspect / Simple");
+    const mars = tagKey("tag-mars", "Body / Mars");
+    const venus = tagKey("tag-venus", "Body / Venus");
+    const saturn = tagKey("tag-saturn", "Body / Saturn");
+    const mercury = tagKey("tag-mercury", "Body / Mercury");
+    const sun = tagKey("tag-sun", "Body / Sun");
+    const tree = buildGroupTree(
+      [
+        event("a", [[simple], [mars, venus]]),
+        event("b", [[simple], [saturn]]),
+        event("c", [[], [mercury]]),
+        event("d", [[], [sun]]),
+        event("e", [[], [venus]]),
+      ],
+      [level("tag:tag-aspect"), level("tag:tag-body")],
+      new Map([["tag-aspect", "Aspect"]]),
+    );
+    const flatten = (nodes: readonly GroupNode[]): string[] =>
+      nodes.flatMap((node) => [node.id, ...flatten(node.children)]);
+
+    expect(flatten(tree)).toStrictEqual([
+      "/0:tag-simple",
+      "/0:tag-simple/1:tag-mars",
+      "/0:tag-simple/1:tag-saturn",
+      "/0:tag-simple/1:tag-venus",
+      "/0:",
+      "/0:/1:tag-mercury",
+      "/0:/1:tag-sun",
+      "/0:/1:tag-venus",
+    ]);
   });
 
   it("returns no groups for no levels", () => {

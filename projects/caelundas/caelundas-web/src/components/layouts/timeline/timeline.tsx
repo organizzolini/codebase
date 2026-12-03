@@ -67,10 +67,10 @@ export interface TimelineProperties {
    * The colors of the groups by tag id, for the rows' names; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
-  grouping: readonly EventGroupLevel[];
   /**
    * The levels the rows nest by, which the events' `groups` were read for.
    */
+  grouping: readonly EventGroupLevel[];
   /**
    * The order the API gave the groups under the sort; as built when absent.
    */
