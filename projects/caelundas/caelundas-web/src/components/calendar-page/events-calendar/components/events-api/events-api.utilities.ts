@@ -97,6 +97,7 @@ export async function findEvents(
     filter: query.filter ?? null,
     grouping: query.grouping ?? null,
     period: toPeriodInput(query.period),
+    select: query.select ?? null,
     sort: query.sort ?? null,
   });
 
@@ -209,11 +210,11 @@ function toEventRecord(
 ): CalendarEventRecord {
   return {
     color: null,
-    durationMinutes: event.durationMinutes,
+    durationMinutes: event.durationMinutes ?? 0,
     end: new Date(event.end),
     groups: event.groups,
     id: event.id,
-    name: event.name,
+    name: event.name ?? "",
     note: event.note,
     start: new Date(event.start),
     tags: event.tags,

@@ -202,6 +202,22 @@ describe("sorting utilities", () => {
         names(orderEvents([early, tied, late], [asc("tag", "unknown")], RANKS)),
       ).toStrictEqual(["a", "c", "b"]);
     });
+
+    it("reads a name or duration the selection left out as empty or none", () => {
+      const unnamed = event({ durationMinutes: null, id: "a", name: null });
+      const named = event({ durationMinutes: 5, id: "b", name: "b" });
+
+      expect(
+        orderEvents([named, unnamed], [asc("name")], RANKS).map(
+          (one) => one.id,
+        ),
+      ).toStrictEqual(["a", "b"]);
+      expect(
+        orderEvents([named, unnamed], [asc("duration")], RANKS).map(
+          (one) => one.id,
+        ),
+      ).toStrictEqual(["a", "b"]);
+    });
   });
 
   describe(orderGroups, () => {
@@ -279,6 +295,19 @@ describe("sorting utilities", () => {
       expect(
         keys(orderGroups([alpha, beta], [desc("duration")], RANKS)),
       ).toStrictEqual(["beta", "alpha"]);
+    });
+
+    it("counts an event whose duration the selection left out as none", () => {
+      expect.hasAssertions();
+
+      const blank = node({
+        events: [event({ durationMinutes: null, id: "n" })],
+        id: "blank",
+      });
+
+      expect(
+        keys(orderGroups([alpha, blank], [asc("duration")], RANKS)),
+      ).toStrictEqual(["blank", "alpha"]);
     });
 
     it("orders by the lowest place of a tag its events carry beneath the sort's tag", () => {

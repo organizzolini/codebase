@@ -258,12 +258,54 @@ describe("events api", () => {
         end: "2026-02-01T00:00:00.000Z",
         start: "2026-01-01T00:00:00.000Z",
       },
+      select: null,
       sort: null,
     });
     expect(event?.start).toStrictEqual(new Date(period.start));
     expect(event?.groups).toStrictEqual([
       [{ key: "k", label: "L", path: null, rank: null }],
     ]);
+  });
+
+  it("sends the selection and reads an unselected name and duration as empty", async () => {
+    expect.hasAssertions();
+
+    let received: unknown;
+    serveGraphqlApi(
+      mockEventsQuery(({ variables }) => {
+        received = variables;
+
+        return HttpResponse.json({
+          data: {
+            events: [
+              {
+                durationMinutes: null,
+                end: period.start,
+                groups: [],
+                id: "e1",
+                name: null,
+                note: "d",
+                start: period.start,
+                startLocalDay: "2026-01-01",
+                startLocalHour: 0,
+                tags: [],
+                timezone: "UTC",
+              },
+            ],
+          },
+        });
+      }),
+    );
+
+    const [event] = await findEvents({
+      period: { end: new Date(period.end), start: new Date(period.start) },
+      select: { columns: ["start"], tags: [] },
+    });
+
+    expect(received).toMatchObject({
+      select: { columns: ["start"], tags: [] },
+    });
+    expect(event).toMatchObject({ durationMinutes: 0, name: "" });
   });
 
   it("asks for the events in the order of a sort, and for the order of their groups", async () => {
@@ -310,7 +352,10 @@ describe("events api", () => {
       sort: [{ direction: "desc", key: "name" }],
     };
 
-    expect({ events, groups }).toStrictEqual({ events: asked, groups: asked });
+    expect({ events, groups }).toStrictEqual({
+      events: { ...asked, select: null },
+      groups: asked,
+    });
     expect(order).toStrictEqual([
       { children: [{ children: [], id: "/0:a/1:b" }], id: "/0:a" },
     ]);

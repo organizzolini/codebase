@@ -6,6 +6,7 @@ import {
   resolveEventGrouping,
 } from "../../../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 import { toEventGroupingInput } from "../../../../query-bar/group-strip/components/event-group-model/event-group-input.utilities";
+import { toEventSelectInput } from "../../../../query-bar/select-strip/select-strip-scope.utilities";
 import { toEventSortInput } from "../../../../query-bar/sort-strip/sort-strip.utilities";
 import { toView } from "../../../../query-bar/view-strip/components/views/views.utilities";
 import { parseCalendarDate } from "../calendar-window/calendar-window.utilities";
@@ -239,9 +240,10 @@ async function readEvents(
     sort: toQueriedSort(search),
   };
   const ordered = toGroupQuery(query, context.visible, search);
+  const selected = { ...query, select: toQueriedSelect(search) };
   const [events, groupOrder] = await Promise.all([
-    readCached(EVENTS_CACHE, JSON.stringify(query), async () =>
-      findEvents(query),
+    readCached(EVENTS_CACHE, JSON.stringify(selected), async () =>
+      findEvents(selected),
     ),
     ordered === null
       ? null
@@ -324,6 +326,17 @@ function toQueriedGrouping(
       ? grouping.slice(0, 1)
       : grouping,
   );
+}
+
+/**
+ * The columns and tags the table shows, which the API returns of each event and no more; the other layouts take every one.
+ */
+function toQueriedSelect(
+  search: CalendarSearch,
+): ReturnType<typeof toEventSelectInput> | undefined {
+  return search.layout === "table"
+    ? toEventSelectInput(search["select.columns"])
+    : undefined;
 }
 
 /**

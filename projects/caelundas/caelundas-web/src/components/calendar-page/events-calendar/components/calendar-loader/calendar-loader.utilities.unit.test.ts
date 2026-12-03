@@ -279,6 +279,48 @@ describe(loadCalendar, () => {
     });
   });
 
+  describe("the selection", () => {
+    it("asks the table for the columns and tags it shows, and never for them on the group order", async () => {
+      const api = serveCalendarApi({
+        eventGroups: [{ children: [], id: "/0:tag-venus" }],
+      });
+
+      await loadCalendar({
+        ...MARCH,
+        filter: EMPTY_EVENT_FILTER,
+        group: [{ field: "tag:tag-body" }],
+        layout: "table",
+        "select.columns": ["name", "duration", "tag:tag-body"],
+        sort: [{ direction: "asc", key: "name" }],
+      });
+
+      expect(api.requests.events[0]?.select).toStrictEqual({
+        columns: ["name", "duration"],
+        tags: ["tag:tag-body"],
+      });
+      expect(api.requests.eventGroups[0]).not.toHaveProperty("select");
+    });
+
+    it("selects the default columns and no tag on a table whose link names none", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({ ...MARCH, layout: "table" });
+
+      expect(api.requests.events[0]?.select).toStrictEqual({
+        columns: ["name", "start", "end"],
+        tags: [],
+      });
+    });
+
+    it("selects nothing on a layout that is not the table, so every event comes whole", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({ ...MARCH, "select.columns": ["name"] });
+
+      expect(api.requests.events[0]?.select).toBeNull();
+    });
+  });
+
   it("falls back to every tag root when the link's grouping names only fields the data lacks, or none", async () => {
     serveCalendarApi();
 

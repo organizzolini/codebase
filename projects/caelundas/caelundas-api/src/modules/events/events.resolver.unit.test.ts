@@ -12,6 +12,7 @@ import { EventFilterValuesService } from "../filtering/modules/values/event-filt
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
 
 import { EventsResolver } from "./events.resolver";
@@ -43,6 +44,17 @@ const sanitizeSort = vi.fn<(levels: unknown) => Promise<unknown[]>>(
     return [];
   },
 );
+const selection = { columns: ["name"], tagPaths: null };
+const sanitizeSelection = vi.fn<(select: unknown) => Promise<unknown>>(
+  async () => {
+    await Promise.resolve();
+
+    return selection;
+  },
+);
+const applySelection = vi.fn<(events: unknown, chosen: unknown) => unknown>(
+  (events) => events,
+);
 const describeDataset = vi.fn<() => Promise<EventsDatasetEntity | null>>();
 const findFacets =
   vi.fn<(...parameters: unknown[]) => Promise<EventFacetEntity[]>>();
@@ -66,6 +78,10 @@ describe(EventsResolver, () => {
         EventFilterValuesService,
         GroupingService,
         { provide: SortingService, useValue: { sanitize: sanitizeSort } },
+        {
+          provide: SelectingService,
+          useValue: { apply: applySelection, sanitize: sanitizeSelection },
+        },
         {
           provide: FilterableService,
           useValue: { sanitize: sanitizeFilter },
@@ -98,6 +114,10 @@ describe(EventsResolver, () => {
         EventFilterValuesService,
         GroupingService,
         { provide: SortingService, useValue: { sanitize: sanitizeSort } },
+        {
+          provide: SelectingService,
+          useValue: { apply: applySelection, sanitize: sanitizeSelection },
+        },
         {
           provide: FilterableService,
           useValue: { sanitize: sanitizeFilter },
@@ -315,5 +335,55 @@ describe(EventsResolver, () => {
       grouping: [],
       sort: [],
     });
+  });
+
+  it("selects of each event what the select argument names, after the order", async () => {
+    expect.hasAssertions();
+
+    const period = {
+      end: new Date("2026-03-02T00:00:00Z"),
+      start: new Date("2026-03-01T00:00:00Z"),
+    };
+    const read = [{ id: "read" }] as CalendarEventEntity[];
+    const selected = [{ id: "selected" }] as CalendarEventEntity[];
+
+    findEvents.mockResolvedValue(read);
+    applySelection.mockReturnValueOnce(selected);
+
+    await expect(
+      resolver.events({ period, select: { columns: ["name"], tags: [] } }),
+    ).resolves.toBe(selected);
+    expect(sanitizeSelection).toHaveBeenLastCalledWith({
+      columns: ["name"],
+      tags: [],
+    });
+    expect(applySelection).toHaveBeenLastCalledWith(read, selection);
+  });
+
+  it("never lets the selection change the groups: eventGroups reads the same with or without it", async () => {
+    expect.hasAssertions();
+
+    const period = {
+      end: new Date("2026-03-02T00:00:00Z"),
+      start: new Date("2026-03-01T00:00:00Z"),
+    };
+    const grouping = { levels: [{ field: "year" }] };
+    const groups = [{ id: "g" }] as EventGroupNodeEntity[];
+
+    findGroups.mockResolvedValue(groups);
+    sanitizeSelection.mockClear();
+
+    await resolver.eventGroups({ grouping, period });
+
+    const without = findGroups.mock.lastCall;
+
+    await resolver.eventGroups({
+      grouping,
+      period,
+      select: { columns: ["name"], tags: [] },
+    });
+
+    expect(findGroups.mock.lastCall).toStrictEqual(without);
+    expect(sanitizeSelection).not.toHaveBeenCalled();
   });
 });

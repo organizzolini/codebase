@@ -1,7 +1,5 @@
 import { Module } from "@nestjs/common";
 
-import { TagsModule } from "../tags/tags.module";
-
 import { FilteringService } from "./filtering.service";
 import { FilterableService } from "./modules/filterable/filterable.service";
 import { EventFilterCalendarFieldsService } from "./modules/query-building/event-filter-calendar-fields.service";
@@ -17,7 +15,7 @@ import { EventFilterValuesService } from "./modules/values/event-filter-values.s
 @Module({
   controllers: [],
   exports: [EventFilterParametersService, FilterableService, FilteringService],
-  imports: [TagsModule],
+  imports: [],
   providers: [
     EventFilterCalendarFieldsService,
     EventFilterNumbersService,

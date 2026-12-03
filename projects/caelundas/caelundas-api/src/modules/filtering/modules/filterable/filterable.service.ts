@@ -1,8 +1,6 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 import { InjectEntityManager } from "@nestjs/typeorm";
 import { EntityManager } from "typeorm";
-
-import { TagsService } from "../../../tags/tags.service";
 
 import {
   BLOCKED_FILTER_TAGS_SQL,
@@ -11,21 +9,17 @@ import {
 import { sanitizeFilter } from "./filterable.utilities";
 import { hasBranchRule, splitByBranch } from "./tag-branches.utilities";
 
-import type { Facet, FacetRow } from "../../../tags/tags.types";
 import type { EventFilterGroupEntity } from "../rules/event-filter.entities";
 import type { TagBranches } from "./filterable.types";
 
 /**
- * Reads the isFilterable flag: it drops, silently, the tags the Filter menu leaves out, and offers the rest as filter facets. It also splits an any-of tag rule by branch, so the branches of one field all hold.
+ * Reads the isFilterable flag: it drops, silently, the tags the Filter menu leaves out. It also splits an any-of tag rule by branch, so the branches of one field all hold.
  */
 @Injectable()
 export class FilterableService {
   // 🏗 Dependency Injection
 
-  constructor(
-    @InjectEntityManager() private readonly manager: EntityManager,
-    @Inject(TagsService) private readonly tagsService: TagsService,
-  ) {}
+  constructor(@InjectEntityManager() private readonly manager: EntityManager) {}
 
   // 🔏 Private Methods
 
@@ -61,13 +55,6 @@ export class FilterableService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * The filter facets: the tag roots the flag offers, with the tags beneath them.
-   */
-  public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "filter", (row) => row.is_filterable);
-  }
 
   /**
    * The same filter without the tags a flag keeps out, its any-of rules split by branch; reads the flags only when there is a filter to clean.

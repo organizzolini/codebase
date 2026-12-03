@@ -10,6 +10,7 @@ import {
   restrictFilterFields,
   restrictGroupFields,
   restrictSortKeys,
+  toEventSelectInput,
 } from "./select-strip-scope.utilities";
 
 const FACETS = [
@@ -191,6 +192,24 @@ describe("column scope utilities", () => {
         "start",
         "duration",
       ]);
+    });
+  });
+
+  describe(toEventSelectInput, () => {
+    it("splits the columns shown into event columns and tags", () => {
+      expect(
+        toEventSelectInput(["name", "tag:body", "venus", "duration"]),
+      ).toStrictEqual({
+        columns: ["name", "duration"],
+        tags: ["tag:body", "venus"],
+      });
+    });
+
+    it("selects the default columns and no tag when the link names none", () => {
+      expect(toEventSelectInput(undefined)).toStrictEqual({
+        columns: ["name", "start", "end"],
+        tags: [],
+      });
     });
   });
 });

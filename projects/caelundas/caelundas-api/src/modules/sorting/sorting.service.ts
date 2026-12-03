@@ -1,8 +1,6 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
+import { BadRequestException, Injectable } from "@nestjs/common";
 import { InjectEntityManager } from "@nestjs/typeorm";
 import { EntityManager } from "typeorm";
-
-import { TagsService } from "../tags/tags.service";
 
 import {
   SORT_KEYS,
@@ -15,23 +13,18 @@ import { createTagRanks, orderEvents, orderGroups } from "./sorting.utilities";
 import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
-import type { Facet, FacetRow } from "../tags/tags.types";
 import type { EventSortLevelEntity } from "./event-sort-level.entities";
 import type { SortLevel, TagRanks } from "./sorting.types";
 
 /**
- * Reads the isSortable flag: it offers the tags the Sort strip may order by
- * as sort facets, rejects a sort by a tag it keeps out, and orders events and
+ * Reads the isSortable flag: it rejects a sort by a tag it keeps out, and orders events and
  * the groups they fall in.
  */
 @Injectable()
 export class SortingService {
   // 🏗 Dependency Injection
 
-  constructor(
-    @InjectEntityManager() private readonly manager: EntityManager,
-    @Inject(TagsService) private readonly tagsService: TagsService,
-  ) {}
+  constructor(@InjectEntityManager() private readonly manager: EntityManager) {}
 
   // 🔐 Private Fields
 
@@ -40,13 +33,6 @@ export class SortingService {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
-
-  /**
-   * The sort facets: the tag roots the flag offers, with the tags beneath them.
-   */
-  public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "sort", (row) => row.is_sortable);
-  }
 
   /**
    * The events ordered by the levels, ties kept in the order they came in.

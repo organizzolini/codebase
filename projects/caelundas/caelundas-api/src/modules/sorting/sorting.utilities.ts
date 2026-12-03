@@ -114,7 +114,7 @@ function compareEvents(
   const prefix = ranks.prefixes.get(level.tag ?? "");
 
   if (level.key === "name") {
-    return NATURAL_COLLATOR.compare(left.name, right.name);
+    return NATURAL_COLLATOR.compare(left.name ?? "", right.name ?? "");
   }
 
   if (level.key === "tag") {
@@ -124,7 +124,7 @@ function compareEvents(
   }
 
   if (level.key === "duration") {
-    return left.durationMinutes - right.durationMinutes;
+    return (left.durationMinutes ?? 0) - (right.durationMinutes ?? 0);
   }
 
   const [leftTime, rightTime] =
@@ -172,7 +172,7 @@ function measureGroup(key: SortLevel["key"], node: GroupNode): number {
   const measures: Partial<Record<SortLevel["key"], () => number>> = {
     count: () => node.count,
     duration: () =>
-      node.events.reduce((sum, event) => sum + event.durationMinutes, 0),
+      node.events.reduce((sum, event) => sum + (event.durationMinutes ?? 0), 0),
     end: () =>
       node.events.reduce(
         (least, event) => Math.min(least, new Date(event.end).getTime()),

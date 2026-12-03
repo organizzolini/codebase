@@ -1,7 +1,11 @@
-import { DEFAULT_COLUMN_IDS } from "../../layouts/table/table.constants";
+import {
+  BASE_COLUMNS,
+  DEFAULT_COLUMN_IDS,
+} from "../../layouts/table/table.constants";
 import { DERIVED_FIELD_IDS } from "../filter-strip/components/event-filter-model/event-filters.constants";
 import { SORT_OPTIONS } from "../sort-strip/sort-strip.constants";
 
+import type { EventSelectionInput } from "../../../graphql/generated/operations";
 import type { EventFilterField } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupField } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
@@ -143,6 +147,21 @@ export function restrictSortKeys(
   }
 
   return keys;
+}
+
+/**
+ * The selection the API reads for the table: the event columns shown, and the tags beneath the tag columns shown.
+ */
+export function toEventSelectInput(
+  columns: readonly string[] | undefined,
+): EventSelectionInput {
+  const selected = getSelectedColumnIds(columns);
+  const baseIds = new Set<string>(BASE_COLUMNS.map((column) => column.id));
+
+  return {
+    columns: selected.filter((id) => baseIds.has(id)),
+    tags: selected.filter((id) => !baseIds.has(id)),
+  };
 }
 
 /**

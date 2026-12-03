@@ -1,16 +1,15 @@
 import { Injectable } from "@nestjs/common";
 
 import { compareRankedPaths } from "./modules/natural-order/natural-order.utilities";
-import { ZODIAC_DIMENSIONS, ZODIAC_NAME } from "./tags.constants";
 
 import type { EventFacetValueEntity } from "./modules/facets/event-facet-value.entities";
 import type { EventFacetEntity } from "./modules/facets/event-facet.entities";
 import type { RankedName } from "./modules/natural-order/natural-order.types";
-import type { Facet, FacetOperation, FacetRow, FacetTag } from "./tags.types";
+import type { FacetRow } from "./tags.types";
 
 /**
  * Owns the tag DAG's reading: the roots and tags a statement's rows make,
- * in rank order with their icons, and the facet a tag and an operation make.
+ * in rank order with their icons.
  */
 @Injectable()
 export class TagsService {
@@ -48,33 +47,6 @@ export class TagsService {
   }
 
   /**
-   * Moves Element, Modality and Polarity, listed beside Zodiac, inside it after its signs; without Zodiac, unchanged.
-   */
-  private nestDimensions(facets: readonly Facet[]): Facet[] {
-    const kept: Facet[] = [];
-    const moved: Facet[] = [];
-
-    for (const facet of facets) {
-      if (ZODIAC_DIMENSIONS.includes(facet.tag.name)) {
-        moved.push(facet);
-      } else {
-        kept.push(facet);
-      }
-    }
-
-    const index = kept.findIndex((facet) => facet.tag.name === ZODIAC_NAME);
-    const zodiac = kept[index];
-
-    if (zodiac === undefined || moved.length === 0) {
-      return [...facets];
-    }
-
-    kept[index] = { ...zodiac, children: [...zodiac.children, ...moved] };
-
-    return kept;
-  }
-
-  /**
    * Roots in their rank, as the data orders them; one with no rank follows by name.
    */
   private rankRoots(roots: readonly FacetRow[]): FacetRow[] {
@@ -103,13 +75,6 @@ export class TagsService {
       slug: row.slug,
       values: [],
     };
-  }
-
-  /**
-   * The part of a tag a facet carries.
-   */
-  private toFacetTag(row: FacetRow): FacetTag {
-    return { icon: row.icon, id: row.id, name: row.name, slug: row.slug };
   }
 
   /**
@@ -159,67 +124,6 @@ export class TagsService {
   }
 
   // 🌎 Public Methods
-
-  /**
-   * The facets of one operation: each tag root a row offers, with the tags one step beneath it that a row offers, Element, Modality and Polarity inside Zodiac.
-   */
-  public offer(
-    rows: readonly FacetRow[],
-    operation: FacetOperation,
-    isOffered: (row: FacetRow) => boolean,
-  ): Facet[] {
-    const roots: FacetRow[] = [];
-    const steps = new Map<string, FacetRow[]>();
-
-    for (const row of rows) {
-      if (!isOffered(row)) {
-        continue;
-      }
-
-      if (row.depth === 0) {
-        roots.push(row);
-      } else if (row.depth === 1) {
-        steps.set(row.root_id, [...(steps.get(row.root_id) ?? []), row]);
-      }
-    }
-
-    const facets: Facet[] = [];
-
-    for (const root of this.rankRoots(roots)) {
-      const children: Facet[] = [];
-      const ranked = (steps.get(root.id) ?? []).toSorted((left, right) =>
-        compareRankedPaths(
-          this.toRankedLevels(left.tag_rank),
-          this.toRankedLevels(right.tag_rank),
-        ),
-      );
-
-      for (const step of ranked) {
-        children.push(this.pair(this.toFacetTag(step), operation));
-      }
-
-      facets.push(
-        this.pair(
-          this.toFacetTag(root),
-          operation,
-          this.nestDimensions(children),
-        ),
-      );
-    }
-
-    return facets;
-  }
-
-  /**
-   * Pairs a tag with an operation, the nested facets beneath it if any.
-   */
-  public pair(
-    tag: FacetTag,
-    operation: FacetOperation,
-    children: readonly Facet[] = [],
-  ): Facet {
-    return { children, operation, tag };
-  }
 
   /**
    * Assembles the tag roots, each with its tags, one value a path.

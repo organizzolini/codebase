@@ -16,9 +16,9 @@ export function orderFixtureEvents(
   sort: EventsQueryVariables["sort"],
 ): Row[] {
   const readers: Record<string, (row: Row) => number | string> = {
-    duration: (row) => row.durationMinutes,
+    duration: (row) => row.durationMinutes ?? 0,
     end: (row) => row.end,
-    name: (row) => row.name,
+    name: (row) => row.name ?? "",
     start: (row) => row.start,
   };
   const levels: { read: (row: Row) => number | string; sign: number }[] = [];

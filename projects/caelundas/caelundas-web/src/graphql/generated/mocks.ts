@@ -67,6 +67,13 @@ export type EventMetricsInput = {
   tagRoot?: string | null | undefined;
 };
 
+export type EventSelectionInput = {
+  /** The columns wanted, of name, start, end and duration; an event comes back without the name or duration left out. Every column when absent. */
+  columns?: Array<string> | null | undefined;
+  /** The tags wanted, each a tag id or tag:<root tag id>; an event keeps only the tags beneath them, and none when the list is empty. Tags whose isSelectable flag is off are left out. Every tag when absent. */
+  tags?: Array<string> | null | undefined;
+};
+
 export type EventSortLevelInput = {
   /** asc or desc; defaults to asc. */
   direction?: string | null | undefined;
@@ -199,10 +206,11 @@ export type EventsQueryVariables = Exact<{
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
   sort?: Array<EventSortLevelInput> | EventSortLevelInput | null | undefined;
+  select?: EventSelectionInput | null | undefined;
 }>;
 
 
-export type EventsQuery = { events: Array<{ note: string, durationMinutes: number, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> };
+export type EventsQuery = { events: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> };
 
 export type FacetsQueryVariables = Exact<{
   period?: PeriodInput | null | undefined;
@@ -332,7 +340,7 @@ export const mockEventMetricsQuery = (resolver: GraphQLResponseResolver<EventMet
  * @example
  * mockEventsQuery(
  *   ({ query, variables }) => {
- *     const { period, filter, grouping, sort } = variables;
+ *     const { period, filter, grouping, sort, select } = variables;
  *     return HttpResponse.json({
  *       data: { events }
  *     })

@@ -8,6 +8,7 @@ import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { PeriodInput } from "../layouts/modules/periods/period-input.entities";
+import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
 import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 
@@ -35,6 +36,8 @@ export class EventsResolver {
     @Inject(GroupableService)
     private readonly groupableService: GroupableService,
     @Inject(SortingService) private readonly sortingService: SortingService,
+    @Inject(SelectingService)
+    private readonly selectingService: SelectingService,
   ) {}
   // 🔎 Queries
 
@@ -79,7 +82,7 @@ export class EventsResolver {
   }
 
   /**
-   * The events that overlap a period and meet a filter.
+   * The events that overlap a period and meet a filter, with what is selected.
    */
   @Query(() => [CalendarEventEntity], {
     description:
@@ -90,6 +93,7 @@ export class EventsResolver {
     @Arguments() query: EventsArguments,
   ): Promise<CalendarEventEntity[]> {
     const levels = await this.sortingService.sanitize(query.sort);
+    const selection = await this.selectingService.sanitize(query.select);
     const cleanFilter = await this.filterableService.sanitize(query.filter);
     const cleanGrouping = await this.groupableService.sanitize(
       query.grouping?.levels,
@@ -101,9 +105,12 @@ export class EventsResolver {
       { grouping: this.groupingService.parse(cleanGrouping) },
     );
 
-    return levels.length === 0
-      ? events
-      : this.eventsService.orderEvents(events, levels);
+    return this.selectingService.apply(
+      levels.length === 0
+        ? events
+        : await this.eventsService.orderEvents(events, levels),
+      selection,
+    );
   }
 
   /**

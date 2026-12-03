@@ -13,16 +13,16 @@ Serves the astronomical events `caelundas-cli` writes to the Caelundas Postgres 
 
 - `cors/` — works out the CORS options the browser's preflight is answered with (`CorsService`).
 - `events/` — reads the calendar's events, tag facets, and dataset span (`EventsService`); the calendar-events module, its folder rename left to the docs pass. Its edges: `filtering`, `grouping`, `tags`, and `layouts` for `PeriodInput` at file level only.
-- `filtering/` — validates and compiles a query's filter to SQL (`FilteringService`) and reads the `isFilterable` flag (`FilterableService`: sanitizes the filter, returns the filter facets).
-- `grouping/` — validates and compiles a query's grouping to SQL (`GroupingService`) and reads the `isGroupable` and `isDefaultGroup` flags (`GroupableService`: sanitizes the levels, returns the group facets).
+- `filtering/` — validates and compiles a query's filter to SQL (`FilteringService`) and reads the `isFilterable` flag (`FilterableService`: sanitizes the filter).
+- `grouping/` — validates and compiles a query's grouping to SQL (`GroupingService`) and reads the `isGroupable` and `isDefaultGroup` flags (`GroupableService`: sanitizes the levels).
 - `health/` — the health check query every API here answers (`HealthService`).
 - `layouts/` — what a layout shows: the `windows` query (`LayoutsService`, `WindowsService`), the periods and the timeline scale.
 - `measures/` — what can be counted and its unit (`MeasuresService`): the catalog tables and the code registry of each aggregate.
 - `metrics/` — computes the metrics of events that meet a filter, as a whole and per group (`MetricsService`).
 - `night-sky/` — serves the night sky (`NightSkyService`). It holds the stars and constellation figures in memory, read once at startup from the rows `caelundas-cli night-sky` ingests into Postgres, so no request pays to query them. Its inner modules build the picture: `astronomy/` (ecliptic, projection, and sidereal time), `drawing/` (stars, lines, colors, SVG, and view), and `options/` (the input and measurements a request carries).
-- `sorting/` — reads the `isSortable` flag (`SortingService`: the sort facets).
-- `tags/` — the tag DAG read as facets, with ranks and icons (`TagsService`), and the one `Facet` type: a tag paired with an operation. Module edges run one way: `metrics` to `measures` to `tags`, and `metrics` reads the database itself rather than `events`; `views` reads `events`; `events` reads `filtering`, `grouping` and `tags`; `grouping` reads `filtering`; `filtering` reads `tags`. Each operation module returns the facets for its own operation, built by `TagsService.offer`, with Element, Modality and Polarity nested inside Zodiac.
-- `selecting/` — reads the `isSelectable` flag (`SelectingService`: the select facets).
+- `sorting/` — reads the `isSortable` flag (`SortingService`: sanitizes the sort, orders events and groups).
+- `tags/` — the tag DAG read as facets, with ranks and icons (`TagsService`) (the facets-by-operation code was dropped: nothing consumed it). Module edges run one way: `metrics` to `measures` to `tags`, and `metrics` reads the database itself rather than `events`; `views` reads `events`; `events` reads `filtering`, `grouping` and `tags`; `grouping` reads `filtering`; `filtering` reads `tags`.
+- `selecting/` — reads the `isSelectable` flag (`SelectingService`: checks the `select` argument of `events`, a list of columns and tags, and leaves the rest out of each event; `eventGroups` ignores it, so a selection never changes which groups exist. Metrics are selected by `eventMetrics`' own `metrics` list, so no `selecting` to `metrics` edge is needed).
 - `views/` — the saved named queries (was presets): the `views`, `defaultView`, `presets` and `defaultPreset` queries (`ViewsService`, `ViewsResolver`).
 - `skyfield/` — serves the `skyfield` query beside `nightSky`, with the same `Skyfield*` GraphQL types, from `NightSkyService` (expand step of the night-sky to skyfield rename). `NightSkyService` reads the `skyfield_*` tables, which database triggers keep in step with the night-sky tables.
 

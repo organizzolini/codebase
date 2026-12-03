@@ -13,9 +13,11 @@ import { CalendarEventTagEntity } from "./calendar-event-tag.entities";
 @ObjectType("CalendarEvent")
 export class CalendarEventEntity {
   @Field(() => Int, {
-    description: "Whole minutes from start to end, 0 for an instant.",
+    description:
+      "Whole minutes from start to end, 0 for an instant; null when the selection leaves out the duration column.",
+    nullable: true,
   })
-  durationMinutes!: number;
+  durationMinutes!: null | number;
 
   @Field(() => Date, { description: "When the event ends, as an instant." })
   end!: Date | string;
@@ -30,9 +32,11 @@ export class CalendarEventEntity {
   id!: string;
 
   @Field(() => String, {
-    description: "What the event is, such as Mars Retrograde.",
+    description:
+      "What the event is, such as Mars Retrograde; null when the selection leaves out the name column.",
+    nullable: true,
   })
-  name!: string;
+  name!: null | string;
 
   @Field(() => String, { description: "A sentence or so of detail about it." })
   note!: string;
@@ -52,7 +56,8 @@ export class CalendarEventEntity {
   startLocalHour!: number;
 
   @Field(() => [CalendarEventTagEntity], {
-    description: "The tags the event was given, in path order.",
+    description:
+      "The tags the event was given, in path order, those the selection keeps.",
   })
   tags!: CalendarEventTagEntity[];
 
