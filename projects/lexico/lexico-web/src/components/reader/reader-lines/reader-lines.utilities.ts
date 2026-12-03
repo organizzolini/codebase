@@ -12,7 +12,7 @@ import type {
   ReaderText,
 } from "./reader-lines.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Names a text for a history entry: its parent work, then its own title.
@@ -30,8 +30,6 @@ export function failNotFound(): never {
   notFound({ throw: true });
   throw new Error("notFound did not throw");
 }
-
-// 🌎 Public Functions
 
 /**
  * Finds a text and a page of its lines. Given a line, keeps loading forward
@@ -94,6 +92,8 @@ export function textDraft(text: Readonly<ReaderText>): TextDraft {
     title: describeOrigin(text),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether the loaded lines reach the given line index.

@@ -7,8 +7,6 @@ import {
 import type { LibraryGroupField } from "../../../graphql/generated/operations";
 import type { LibraryAuthorRow } from "../library-grid/library-grid.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /** The wording of a group attribute, falling back to the field. */
@@ -50,3 +48,5 @@ export function toggleGroup(
     ? groups.filter((_, index) => index !== groups.indexOf(field))
     : [...groups, field];
 }
+
+// 🔏 Private Functions

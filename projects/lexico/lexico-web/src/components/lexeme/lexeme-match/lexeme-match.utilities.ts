@@ -1,10 +1,6 @@
 import type { LexemeMatchInfo } from "./lexeme-match.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
-
-// 🛠 Utilities
 
 /**
  * Says how far a match is from the query: its edit distance when fuzzy, or the
@@ -19,3 +15,5 @@ export function describeExtent(match: LexemeMatchInfo): string {
   }
   return ` (+${String(match.extraLetters)} ${match.extraLetters === 1 ? "letter" : "letters"})`;
 }
+
+// 🔏 Private Functions

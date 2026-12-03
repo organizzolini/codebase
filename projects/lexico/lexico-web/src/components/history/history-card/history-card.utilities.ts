@@ -2,8 +2,6 @@ import { isLookupEntry } from "../../../hooks/use-lookup-history/use-lookup-hist
 
 import type { HistoryEntry } from "../../../hooks/use-lookup-history/use-lookup-history.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -33,3 +31,5 @@ export function formatRecordedAt(recordedAt: number): string {
     timeStyle: "short",
   });
 }
+
+// 🔏 Private Functions

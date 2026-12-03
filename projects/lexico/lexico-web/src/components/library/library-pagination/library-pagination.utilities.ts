@@ -1,5 +1,3 @@
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /** Whether a page number lies beyond the last page of a library that has authors. */
@@ -42,3 +40,5 @@ export function pastEndMessage(page: number, pageCount: number): string {
   const pages = `${String(pageCount)} ${pageCount === 1 ? "page" : "pages"}`;
   return `Page ${String(page)} does not exist; the library has ${pages}.`;
 }
+
+// 🔏 Private Functions

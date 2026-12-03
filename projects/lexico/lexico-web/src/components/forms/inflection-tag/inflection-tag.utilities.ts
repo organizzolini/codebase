@@ -6,8 +6,6 @@ import {
 
 import type { TagDescription } from "./inflection-tag.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -27,3 +25,5 @@ export function describeTag(value: string, selected = false): TagDescription {
           : CATEGORY_VARIANTS[tag.category],
       };
 }
+
+// 🔏 Private Functions

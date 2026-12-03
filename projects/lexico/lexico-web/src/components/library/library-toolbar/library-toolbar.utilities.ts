@@ -35,7 +35,7 @@ import type {
 } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The fields the Filter menu offers; a field already in use is disabled so each filter appears once.
@@ -101,8 +101,6 @@ export function toCascaderItems(
   }));
 }
 
-// 🌎 Public Functions
-
 /**
  * Reads the URL's filters from a filter tree, skipping chips still missing their condition or value.
  */
@@ -156,6 +154,8 @@ export function toFilterQuery(
 
   return createFilterQuery(rules);
 }
+
+// 🔏 Private Functions
 
 /** One bound of a range value, or undefined when it is empty. */
 function toBound(value: unknown, index: 0 | 1): number | undefined {

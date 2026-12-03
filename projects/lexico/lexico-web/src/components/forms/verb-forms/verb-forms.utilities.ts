@@ -18,7 +18,7 @@ import type {
   VerbFormRow,
 } from "./verb-forms.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Narrows a conjugation by the chosen voice, mood, and tense, falling back to the first option the rows still offer.
@@ -53,8 +53,6 @@ export function narrow(rows: VerbFormRow[], selection: Selection): Conjugation {
   };
 }
 
-// 🌎 Public Functions
-
 /**
  * Groups the forms without a person into tables: infinitives and participles by
  * tense and voice, gerund and supine by case.
@@ -84,6 +82,8 @@ export function nonFiniteSections(rows: VerbFormRow[]): NonFiniteSection[] {
     ),
   ].filter((section) => section !== undefined);
 }
+
+// 🔏 Private Functions
 
 /**
  * Keeps the selected option when the options still offer it, and otherwise

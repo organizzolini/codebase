@@ -5,8 +5,6 @@ import {
 
 import type { HistoryEntry } from "../../../hooks/use-lookup-history/use-lookup-history.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -51,3 +49,5 @@ export function entryTitle(entry: HistoryEntry): string {
 
   return isTextEntry(entry) ? entry.title : entry.query;
 }
+
+// 🔏 Private Functions

@@ -1,5 +1,3 @@
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /** The values with the one at an index moved by an offset, or unchanged when it would leave the list. */
@@ -23,3 +21,5 @@ export function moveValue(
     return position === target ? moved : value;
   });
 }
+
+// 🔏 Private Functions

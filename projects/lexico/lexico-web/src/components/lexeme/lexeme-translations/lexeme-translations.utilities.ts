@@ -1,5 +1,3 @@
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -14,3 +12,5 @@ export function countClipped(list: HTMLElement): number {
     (item) => item.getBoundingClientRect().bottom - top > limit + 0.5,
   ).length;
 }
+
+// 🔏 Private Functions

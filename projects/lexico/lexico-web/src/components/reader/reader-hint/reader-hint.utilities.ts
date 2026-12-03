@@ -1,7 +1,5 @@
 import { READER_HINT_KEY } from "./reader-hint.constants";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -25,3 +23,5 @@ export function markHintSeen(): void {
     // Storage is unavailable or full: the hint returns on the next visit.
   }
 }
+
+// 🔏 Private Functions

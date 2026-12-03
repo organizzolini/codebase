@@ -22,7 +22,7 @@ import type {
   LibraryTextsPage,
 } from "./library-text-tree.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /** Asks the API for one page of the Texts under a Text. */
 export async function fetchLibraryChildren(
@@ -92,8 +92,6 @@ export function numberedOf(row: LibraryTextRow): LibraryNumbered | null {
   };
 }
 
-// 🌎 Public Functions
-
 /**
  * Splits a level of Texts into rows and groups of numbered buttons. Numbered
  * leaves in numeric order form one group, or ranges of at most
@@ -128,6 +126,8 @@ export function splitLevel(
   }
   return { groups, rows: others };
 }
+
+// 🔏 Private Functions
 
 /**
  * The value of one numeral token. Arabic digits count; a Roman numeral counts

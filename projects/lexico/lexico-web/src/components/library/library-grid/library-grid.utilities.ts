@@ -17,7 +17,7 @@ import type {
   LibrarySection,
 } from "./library-grid.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Asks the API for one page of the library and returns what it answers.
@@ -79,12 +79,12 @@ export function toFilters(input: Readonly<GetLibraryInput>): LibraryFilters {
   };
 }
 
-// 🌎 Public Functions
-
 /** The sorts the URL names, in order, or null for the API's default order. */
 export function toSort(input: Readonly<GetLibraryInput>): LibrarySort[] | null {
   return input.sort ?? null;
 }
+
+// 🔏 Private Functions
 
 /** Null for an unset filter, which is how the API reads "no filter". */
 function orNull<T>(value: T | undefined): null | T {

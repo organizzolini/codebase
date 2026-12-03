@@ -13,3 +13,5 @@ export async function fetchLibraryFacets(): Promise<LibraryFacetsResult> {
 
   return libraryFacets;
 }
+
+// 🔏 Private Functions

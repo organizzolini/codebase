@@ -10,7 +10,7 @@ import type {
 } from "../library-grid/library-grid.types";
 import type { LibraryJoinedLine } from "./library-author-card.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * The inscription attributes a search matched, as one line. An attribute that
@@ -24,8 +24,6 @@ export function attributeLine(row: LibraryTextRow): LibraryJoinedLine {
     row.matches,
   );
 }
-
-// 🌎 Public Functions
 
 /** A Text's line and word counts as one string, empty when it has neither. */
 export function countsOf(text: LibraryTextRow["text"]): string {
@@ -57,6 +55,8 @@ export function previewOf(
   const remaining = workCount - works.length;
   return `${titles.join(" • ")}${remaining > 0 ? ` • +${String(remaining)} more` : ""}`;
 }
+
+// 🔏 Private Functions
 
 /** A year as the era labels it: BCE for negative years. */
 function formatYear(year: number): string {

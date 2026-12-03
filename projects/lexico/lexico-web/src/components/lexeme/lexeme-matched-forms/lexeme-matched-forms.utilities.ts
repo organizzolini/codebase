@@ -6,7 +6,7 @@ import {
 import type { LexemeFormRow } from "../lexeme-forms/lexeme-forms.types";
 import type { MatchedForm } from "./lexeme-matched-forms.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Folds readings beyond the maximum away, returning the matched forms that stay and the readings left out, each written as its form and values.
@@ -33,8 +33,6 @@ export function collapseMatches(
 
   return { hidden, shown };
 }
-
-// 🌎 Public Functions
 
 /**
  * Finds the written forms of a lexeme that a search matched, each with its distinct readings. A word matches ignoring case and accents, and the host of a word with a split-off enclitic matches too.
@@ -72,6 +70,8 @@ export function matchForms(
     text,
   }));
 }
+
+// 🔏 Private Functions
 
 /**
  * Lowercases a word and drops its macrons and other accents.

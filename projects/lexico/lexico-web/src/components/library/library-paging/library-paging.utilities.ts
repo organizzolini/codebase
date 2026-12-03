@@ -1,5 +1,3 @@
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -30,3 +28,5 @@ export function listPages(pageCount: number): number[] {
     (_, index) => index + 1,
   );
 }
+
+// 🔏 Private Functions

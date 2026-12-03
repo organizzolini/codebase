@@ -1,5 +1,3 @@
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -21,3 +19,5 @@ export function debounce<TArgument>(
   };
   return debounced;
 }
+
+// 🔏 Private Functions

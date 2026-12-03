@@ -11,8 +11,6 @@ import type {
   LibrarySortEntry,
 } from "./library-sort.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /** The icon and wording of a sort's attribute, wording falling back to the field. */
@@ -62,3 +60,5 @@ export function toggleSort(
     ? sorts.filter((entry) => entry.field !== field)
     : [...sorts, { direction: LibrarySortDirection.Asc, field }];
 }
+
+// 🔏 Private Functions

@@ -1,8 +1,6 @@
 import type { LibraryMatchRow } from "../library-grid/library-grid.types";
 import type { HighlightSegment } from "./library-highlight.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -40,3 +38,5 @@ export function highlightSegments(
 
   return segments;
 }
+
+// 🔏 Private Functions

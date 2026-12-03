@@ -4,8 +4,6 @@ import { formatYears } from "../../library/library-author-card/library-author-ca
 import type { ReaderText } from "../reader-lines/reader-lines.types";
 import type { ReaderFact } from "./reader-header.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -33,3 +31,5 @@ export function describeFacts(text: Readonly<ReaderText>): ReaderFact[] {
       : [{ label, value }],
   );
 }
+
+// 🔏 Private Functions

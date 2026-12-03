@@ -5,8 +5,6 @@ import {
 
 import type { LexemeInflection } from "./lexeme-header.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -84,6 +82,8 @@ export function describeVerb(
     ...notes,
   ];
 }
+
+// 🔏 Private Functions
 
 /**
  * What the entry notes about a part of speech that has no inflection of its

@@ -8,8 +8,6 @@ import type {
   WordCardStatus,
 } from "./word-card.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -124,3 +122,5 @@ export function summarizeLookup(
     lexemeId: null,
   };
 }
+
+// 🔏 Private Functions

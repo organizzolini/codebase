@@ -14,7 +14,7 @@ import type {
   TextEntry,
 } from "./use-lookup-history.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Whether a history entry is a word lookup, narrowing its type.
@@ -68,8 +68,6 @@ export function recordLookup(
 
   return capped([entry, ...entries.filter((kept) => !isSameWord(kept, draft))]);
 }
-
-// 🌎 Public Functions
 
 /**
  * Puts a search at the top, replacing an earlier identical search, and drops
@@ -129,6 +127,8 @@ export function writeLookupHistory(entries: readonly HistoryEntry[]): void {
     // Storage is unavailable or full: the history lasts while the reader is open.
   }
 }
+
+// 🔏 Private Functions
 
 /**
  * Keeps the newest entries up to the shared cap.

@@ -2,8 +2,6 @@ import { FONT_SIZE_KEY, FONT_SIZES } from "./font-size-control.constants";
 
 import type { FontSize } from "./font-size-control.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -38,3 +36,5 @@ export function writeFontSize(size: FontSize): void {
     // Storage is unavailable or full: the size lasts until reload.
   }
 }
+
+// 🔏 Private Functions
