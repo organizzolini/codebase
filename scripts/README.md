@@ -74,8 +74,8 @@ Everything after Node exists lives in [`installation`](../installation/AGENTS.md
   the other infrastructure tools, and squawk
 - `environment-files` — Creates `.env` from every `.env.default` (excluding
   the conformetry templates) and sets `LOCAL_WORKSPACE_FOLDER`
-- `dependencies` — Runs `pnpm install`, `nx reset`, `uv sync --project
-  configuration`, `terraform init`, and writes kubeconfig
+- `dependencies` — Runs `pnpm install`, `nx reset`, and `uv sync --project
+  configuration`
 
 ### VS Code extensions and settings
 

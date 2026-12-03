@@ -2,8 +2,8 @@ import { z } from "zod";
 
 // ♟️ Constants
 
-/** The bucket the shared Nx cache lives in, as `infrastructure/terraform/linode` names it. */
-export const REMOTE_CACHE_BUCKET = "organizzolini-codebase-nx-cache";
+/** The bucket the shared Nx cache lives in, as `infrastructure/terraform/organizzolini` names it. */
+export const REMOTE_CACHE_BUCKET = "organizzolini-nx-cache";
 
 /** The region a scoped Linode key files its bucket under. */
 export const REMOTE_CACHE_BUCKET_REGION = "us-iad-2";
