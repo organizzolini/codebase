@@ -146,7 +146,7 @@ jobs:
           - target: end-to-end
             name: End to End IC Suite
             emoji: 🤵
-          # Plans the four Terraform roots for a pull request and comments the result.
+          # Plans the Terraform root for a pull request and comments the result.
           # Nothing applies here: Continuous Deployment applies it on `main`. The leg
           # always reports, so it can be a required check; its steps run only for a
           # same-repository pull request, since forks get no secrets.
@@ -281,44 +281,17 @@ jobs:
           AWS_ENDPOINT_URL_S3: ${{ secrets.TERRAFORM_STATE_ENDPOINT }}
           TF_STATE_BUCKET: ${{ secrets.TERRAFORM_STATE_BUCKET }}
           TF_VAR_openrouter_management_key: ${{ secrets.OPENROUTER_MANAGEMENT_KEY }}
-          TF_VAR_state_bucket: ${{ secrets.TERRAFORM_STATE_BUCKET }}
           TF_VAR_github_token: ${{ secrets.GH_TOKEN }}
           TF_VAR_linode_token: ${{ secrets.LINODE_TOKEN }}
           TF_VAR_cloudflare_api_token: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           TF_VAR_cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           TF_VAR_cloudflare_zone_id: ${{ secrets.CLOUDFLARE_ZONE_ID }}
           TF_VAR_ghcr_pull_token: ${{ secrets.GHCR_PULL_TOKEN }}
-        run: |
-          pnpm exec nx run infrastructure:terraform-plan:openrouter
-          pnpm exec nx run infrastructure:terraform-plan:linode
-          pnpm exec nx run infrastructure:terraform-plan:organizzolini
-          pnpm exec nx run infrastructure:terraform-plan:github
+        run: pnpm exec nx run infrastructure:terraform-plan
 
-      # Posts each root's plan as one comment that every push updates. A
-      # failed plan fails the leg above and shows in its log instead.
-      - name: 📊 Report OpenRouter Plan
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.check.target == 'plan-terraform'
-        uses: borchero/terraform-plan-comment@f585438eda2fa77c6f275994b92aeccd86ef3542 # v3.2.0
-        with:
-          token: ${{ github.token }}
-          working-directory: infrastructure/terraform/openrouter
-          planfile: plan.tfplan
-          header: 🏗️ Terraform Plan (OpenRouter)
-
-      - name: 📊 Report Linode Plan
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.check.target == 'plan-terraform'
-        uses: borchero/terraform-plan-comment@f585438eda2fa77c6f275994b92aeccd86ef3542 # v3.2.0
-        with:
-          token: ${{ github.token }}
-          working-directory: infrastructure/terraform/linode
-          planfile: plan.tfplan
-          header: 🏗️ Terraform Plan (Linode)
-
-      - name: 📊 Report Organizzolini Plan
+      # Posts the plan as one comment that every push updates. A failed plan
+      # fails the leg above and shows in its log instead.
+      - name: 📊 Report Terraform Plan
         if: >-
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check.target == 'plan-terraform'
@@ -327,18 +300,7 @@ jobs:
           token: ${{ github.token }}
           working-directory: infrastructure/terraform/organizzolini
           planfile: plan.tfplan
-          header: 🏗️ Terraform Plan (Organizzolini)
-
-      - name: 📊 Report GitHub Plan
-        if: >-
-          steps.check-skip.outputs.skip != 'true' &&
-          matrix.check.target == 'plan-terraform'
-        uses: borchero/terraform-plan-comment@f585438eda2fa77c6f275994b92aeccd86ef3542 # v3.2.0
-        with:
-          token: ${{ github.token }}
-          working-directory: infrastructure/terraform/github
-          planfile: plan.tfplan
-          header: 🏗️ Terraform Plan (GitHub)
+          header: 🏗️ Terraform Plan
 
       - name: ${{ matrix.check.emoji }} ${{ matrix.check.name }}
         if: >-
@@ -448,6 +410,37 @@ jobs:
           run-outcome: ${{ steps.run-check.outcome }}
           pull-request-number: ${{ github.event.pull_request.number }}
           target: ${{ matrix.check.target }}
+
+      # Vitest writes repository-relative paths, so each report matches its own
+      # project's files. The Codecov upload does not expand a glob and would also
+      # find the Nx cache's copies, so this lists the project reports itself. A merge
+      # group uploads nothing.
+      - name: 🔎 Find Coverage Reports
+        id: coverage-reports
+        if: >-
+          !cancelled() &&
+          steps.check-skip.outputs.skip != 'true' &&
+          matrix.check.target == 'test-code' &&
+          github.event_name != 'merge_group'
+        shell: bash
+        run: |
+          reports=$(find . \( -name node_modules -o -name .nx \) -prune -o \
+            -path '*/coverage/lcov.info' -print | sed 's#^\./##' | sort | paste -sd, -)
+          echo "files=${reports}" >> "$GITHUB_OUTPUT"
+
+      # An upload that fails, as one does for a pull request that cannot read the
+      # secret, only warns: coverage reporting never blocks a change.
+      - name: ☂️ Upload Coverage
+        if: >-
+          !cancelled() &&
+          steps.coverage-reports.outputs.files != ''
+        uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
+        with:
+          disable_search: true
+          fail_ci_if_error: false
+          files: ${{ steps.coverage-reports.outputs.files }}
+          flags: ${{ matrix.check.shard }}
+          token: ${{ secrets.CODECOV_TOKEN }}
 
       # A merge group runs on its own ref, so its cache saves are read by no later run
       # and would evict `main`'s entries. It restores `main`'s caches, saves none, and

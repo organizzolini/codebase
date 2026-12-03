@@ -1,3 +1,17 @@
+## 0.0.15 (2026-12-03)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.14 (2026-12-03)
+
+### 🚀 Features
+
+- **caelundas:** ✨ write events as the run goes and store every instant ([#2834](https://github.com/organizzolini/codebase/pull/2834), [#2829](https://github.com/organizzolini/codebase/issues/2829))
+
+## 0.0.13 (2026-12-03)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
 ## 0.0.12 (2026-12-02)
 
 ### 🔥 Performance

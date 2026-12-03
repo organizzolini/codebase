@@ -18,6 +18,7 @@ callsites
 callidescopeignore
 capitalisation
 capitalised
+carryforward
 cascader
 categorise
 checkpointing

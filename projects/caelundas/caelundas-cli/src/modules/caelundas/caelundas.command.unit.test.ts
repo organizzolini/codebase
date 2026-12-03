@@ -12,6 +12,7 @@ import { PerfectiveService } from "../perfective/perfective.service";
 import { ProgressiveService } from "../progressive/progressive.service";
 
 import { CaelundasCommand } from "./caelundas.command";
+import { PROGRESSIVE_CHUNK_SIZE } from "./caelundas.constants";
 
 import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
 import type { Input } from "../input/input.types";
@@ -64,21 +65,21 @@ describe(CaelundasCommand, () => {
     vi.clearAllMocks();
     ephemerisService.verifyFiles.mockReset();
     inputService.parse.mockReturnValue(input);
-    perfectiveService.detect.mockImplementation(() => {
+    perfectiveService.detectByDay.mockImplementation(function* detectByDay() {
       callOrder.push("detect");
-      return [
-        detectedEvent("Later", "2026-01-20T00:00:00Z"),
-        detectedEvent("Earlier", "2026-01-10T00:00:00Z"),
-      ];
+      yield [detectedEvent("Earlier", "2026-01-10T00:00:00Z")];
+      yield [detectedEvent("Later", "2026-01-20T00:00:00Z")];
     });
-    progressiveService.detect.mockReturnValue([
-      detectedEvent("Middle", "2026-01-15T00:00:00Z"),
-    ]);
-    progressiveService.withoutSpanBoundaries.mockImplementation((events) => [
-      ...events,
-    ]);
+    progressiveService.detect.mockImplementation(() => {
+      callOrder.push("progressive");
+      return [detectedEvent("Middle", "2026-01-15T00:00:00Z")];
+    });
     calendarEventsService.upsert.mockImplementation(async () => {
       callOrder.push("upsert");
+      await Promise.resolve();
+    });
+    calendarEventsService.refreshMetrics.mockImplementation(async () => {
+      callOrder.push("refresh");
       await Promise.resolve();
     });
   });
@@ -115,68 +116,92 @@ describe(CaelundasCommand, () => {
         "Swiss Ephemeris files are missing",
       );
       expect(inputService.parse).not.toHaveBeenCalled();
-      expect(perfectiveService.detect).not.toHaveBeenCalled();
+      expect(perfectiveService.detectByDay).not.toHaveBeenCalled();
       expect(calendarEventsService.upsert).not.toHaveBeenCalled();
     });
 
-    it("detects, then upserts", async () => {
+    it("stores the perfective events, then the progressive ones, then refreshes once", async () => {
       await command.run();
 
-      expect(callOrder).toStrictEqual(["detect", "upsert"]);
+      expect(callOrder).toStrictEqual([
+        "detect",
+        "upsert",
+        "upsert",
+        "progressive",
+        "upsert",
+        "refresh",
+      ]);
     });
 
-    it("upserts every detected event, sorted by start, for the input observer", async () => {
+    it("writes each day's perfective events in their own upsert, without refreshing", async () => {
       await command.run();
 
-      const [events, observer] =
+      const [first, observer, options] =
         calendarEventsService.upsert.mock.calls[0] ?? [];
 
-      expect(events?.map((event) => event.summary)).toStrictEqual([
-        "Earlier",
-        "Middle",
-        "Later",
-      ]);
+      expect(first?.map((event) => event.summary)).toStrictEqual(["Earlier"]);
+      expect(
+        calendarEventsService.upsert.mock.calls[1]?.[0]?.map(
+          (event) => event.summary,
+        ),
+      ).toStrictEqual(["Later"]);
       expect(observer).toStrictEqual({
         latitude: input.latitude,
         longitude: input.longitude,
         timezone: input.timezone,
       });
+      expect(options).toStrictEqual({ refreshMetrics: false });
     });
 
-    it("stores the instants the progressive service keeps, and every span", async () => {
-      const station = detectedEvent("Station", "2026-01-12T00:00:00Z");
-      const earlier = detectedEvent("Earlier", "2026-01-10T00:00:00Z");
-      const span = detectedEvent("Retrograde", "2026-01-12T00:00:00Z");
-      perfectiveService.detect.mockReturnValue([station, earlier]);
-      progressiveService.detect.mockReturnValue([span]);
-      progressiveService.withoutSpanBoundaries.mockReturnValue([earlier]);
+    it("writes the progressive events in chunks", async () => {
+      perfectiveService.detectByDay.mockImplementation(function* none() {
+        yield [];
+      });
+      progressiveService.detect.mockReturnValue(
+        Array.from({ length: PROGRESSIVE_CHUNK_SIZE + 1 }, (_, index) =>
+          detectedEvent(`Span ${index}`, "2026-01-10T00:00:00Z"),
+        ),
+      );
 
       await command.run();
 
-      const [events] = calendarEventsService.upsert.mock.calls[0] ?? [];
-
-      expect(progressiveService.withoutSpanBoundaries).toHaveBeenCalledWith(
-        [station, earlier],
-        [span],
+      const sizes = calendarEventsService.upsert.mock.calls.map(
+        ([events]) => events.length,
       );
-      expect(events?.map((event) => event.summary)).toStrictEqual([
-        "Earlier",
-        "Retrograde",
+
+      expect(sizes).toStrictEqual([0, PROGRESSIVE_CHUNK_SIZE, 1]);
+    });
+
+    it("stores every progressive event, and every instant a span bounds", async () => {
+      const station = detectedEvent("Station", "2026-01-12T00:00:00Z");
+      const span = detectedEvent("Retrograde", "2026-01-12T00:00:00Z");
+      perfectiveService.detectByDay.mockImplementation(function* days() {
+        yield [station];
+      });
+      progressiveService.detect.mockReturnValue([span]);
+
+      await command.run();
+
+      expect(progressiveService.detect).toHaveBeenCalledWith([station], input);
+      expect(calendarEventsService.upsert.mock.calls[0]?.[0]).toStrictEqual([
+        station,
+      ]);
+      expect(calendarEventsService.upsert.mock.calls[1]?.[0]).toStrictEqual([
+        span,
       ]);
     });
 
-    it("upserts an empty batch when nothing is detected", async () => {
-      perfectiveService.detect.mockReturnValue([]);
+    it("writes empty batches and still refreshes when nothing is detected", async () => {
+      perfectiveService.detectByDay.mockImplementation(function* none() {
+        yield [];
+      });
       progressiveService.detect.mockReturnValue([]);
-      progressiveService.withoutSpanBoundaries.mockReturnValue([]);
 
       await command.run();
 
-      expect(calendarEventsService.upsert).toHaveBeenCalledExactlyOnceWith([], {
-        latitude: input.latitude,
-        longitude: input.longitude,
-        timezone: input.timezone,
-      });
+      expect(
+        calendarEventsService.refreshMetrics,
+      ).toHaveBeenCalledExactlyOnceWith();
     });
   });
 });
