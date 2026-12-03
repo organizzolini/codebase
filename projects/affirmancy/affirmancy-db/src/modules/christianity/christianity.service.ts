@@ -33,14 +33,16 @@ export class ChristianityService implements SeedingService {
   // 🔏 Private Methods
 
   /** Seeds the choir subjects with their Latin name and angelic choir sphere. */
-  private async seedChoirs(entityManager: EntityManager): Promise<void> {
+  private async seedChoirs(
+    entityManager: EntityManager,
+  ): Promise<ReadonlyMap<string, AngelicChoir>> {
     const spheres = await this.subjectService.seedLookups(
       entityManager,
       AngelicChoirSphere,
       ANGELIC_CHOIR_SPHERE_SEEDS,
     );
 
-    await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
@@ -54,16 +56,16 @@ export class ChristianityService implements SeedingService {
   }
 
   /** Seeds the virtues, then the sins that each link to one. */
-  private async seedSinsAndVirtues(
+  private async seedSins(
     entityManager: EntityManager,
-  ): Promise<void> {
+  ): Promise<ReadonlyMap<string, Sin>> {
     const virtues = await this.subjectService.seedSubjects(
       entityManager,
       { columnsOf: (seed) => ({ latinName: seed.latinName }), entity: Virtue },
       VIRTUE_SEEDS,
     );
 
-    await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
@@ -83,7 +85,7 @@ export class ChristianityService implements SeedingService {
    * transaction, after the elements. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
-    await this.seedSinsAndVirtues(entityManager);
+    await this.seedSins(entityManager);
     await this.seedChoirs(entityManager);
   }
 }

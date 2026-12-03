@@ -31,6 +31,7 @@ flowchart LR
   AstrologyModule
   BodyModule
   CardModule
+  ChakraModule
   ChristianityModule
   DatabaseModule
   ElementModule
@@ -38,28 +39,42 @@ flowchart LR
   GrammarModule
   HandModule
   KabbalahModule
+  KabbalahWorldModule
+  MusicModule
   PostgresqlModule
+  RuneModule
+  SolfeggioModule
   SubjectModule
   TypeOrmModule
   AstrologyModule --> SubjectModule
   BodyModule --> SubjectModule
   CardModule --> SubjectModule
+  ChakraModule --> SubjectModule
   ChristianityModule --> SubjectModule
   DatabaseModule --> AstrologyModule
   DatabaseModule --> BodyModule
   DatabaseModule --> CardModule
+  DatabaseModule --> ChakraModule
   DatabaseModule --> ChristianityModule
   DatabaseModule --> ElementModule
   DatabaseModule --> GenerationModule
   DatabaseModule --> GrammarModule
   DatabaseModule --> HandModule
   DatabaseModule --> KabbalahModule
+  DatabaseModule --> KabbalahWorldModule
+  DatabaseModule --> MusicModule
   DatabaseModule --> PostgresqlModule
+  DatabaseModule --> RuneModule
+  DatabaseModule --> SolfeggioModule
   DatabaseModule --> SubjectModule
   ElementModule --> SubjectModule
   HandModule --> SubjectModule
   KabbalahModule --> SubjectModule
+  KabbalahWorldModule --> SubjectModule
+  MusicModule --> SubjectModule
   PostgresqlModule --> TypeOrmModule
+  RuneModule --> SubjectModule
+  SolfeggioModule --> SubjectModule
 ```
 <!-- codependix:end name="codependix-nestjs-modules" -->
 
@@ -75,28 +90,8 @@ graph LR
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vite_config_ts["configuration/vite.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
-  file_migrations_1796187042525_migration_ts["migrations/1796187042525-migration.ts"]
-  file_migrations_1796187965183_migration_ts["migrations/1796187965183-migration.ts"]
-  file_migrations_1796188608617_migration_ts["migrations/1796188608617-migration.ts"]
-  file_migrations_1796189319779_migration_ts["migrations/1796189319779-migration.ts"]
-  file_migrations_1796189949773_migration_ts["migrations/1796189949773-migration.ts"]
-  file_migrations_1796190916445_migration_ts["migrations/1796190916445-migration.ts"]
-  file_migrations_1796191752973_migration_ts["migrations/1796191752973-migration.ts"]
-  file_migrations_1796193216719_migration_ts["migrations/1796193216719-migration.ts"]
+  file_migrations_1796320189463_migration_ts["migrations/1796320189463-migration.ts"]
   file_src_index_ts["src/index.ts"]
-  file_src_modules_astrology_aspect_class_entity_ts["src/modules/astrology/aspect-class.entity.ts"]
-  file_src_modules_astrology_astrology_aspect_constants_ts["src/modules/astrology/astrology-aspect.constants.ts"]
-  file_src_modules_astrology_astrology_aspect_entity_ts["src/modules/astrology/astrology-aspect.entity.ts"]
-  file_src_modules_astrology_astrology_asteroid_constants_ts["src/modules/astrology/astrology-asteroid.constants.ts"]
-  file_src_modules_astrology_astrology_asteroid_entity_ts["src/modules/astrology/astrology-asteroid.entity.ts"]
-  file_src_modules_astrology_astrology_house_constants_ts["src/modules/astrology/astrology-house.constants.ts"]
-  file_src_modules_astrology_astrology_house_entity_ts["src/modules/astrology/astrology-house.entity.ts"]
-  file_src_modules_astrology_astrology_node_constants_ts["src/modules/astrology/astrology-node.constants.ts"]
-  file_src_modules_astrology_astrology_node_entity_ts["src/modules/astrology/astrology-node.entity.ts"]
-  file_src_modules_astrology_astrology_planet_constants_ts["src/modules/astrology/astrology-planet.constants.ts"]
-  file_src_modules_astrology_astrology_planet_entity_ts["src/modules/astrology/astrology-planet.entity.ts"]
-  file_src_modules_astrology_astrology_sign_constants_ts["src/modules/astrology/astrology-sign.constants.ts"]
-  file_src_modules_astrology_astrology_sign_entity_ts["src/modules/astrology/astrology-sign.entity.ts"]
   file_src_modules_astrology_astrology_constants_ts["src/modules/astrology/astrology.constants.ts"]
   file_src_modules_astrology_astrology_constants_unit_test_ts["src/modules/astrology/astrology.constants.unit.test.ts"]
   file_src_modules_astrology_astrology_module_ts["src/modules/astrology/astrology.module.ts"]
@@ -104,12 +99,29 @@ graph LR
   file_src_modules_astrology_astrology_service_ts["src/modules/astrology/astrology.service.ts"]
   file_src_modules_astrology_astrology_service_unit_test_ts["src/modules/astrology/astrology.service.unit.test.ts"]
   file_src_modules_astrology_astrology_types_ts["src/modules/astrology/astrology.types.ts"]
-  file_src_modules_astrology_modality_constants_ts["src/modules/astrology/modality.constants.ts"]
-  file_src_modules_astrology_modality_entity_ts["src/modules/astrology/modality.entity.ts"]
-  file_src_modules_astrology_polarity_constants_ts["src/modules/astrology/polarity.constants.ts"]
-  file_src_modules_astrology_polarity_entity_ts["src/modules/astrology/polarity.entity.ts"]
-  file_src_modules_astrology_weekday_constants_ts["src/modules/astrology/weekday.constants.ts"]
-  file_src_modules_astrology_weekday_entity_ts["src/modules/astrology/weekday.entity.ts"]
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_constants_ts["src/modules/astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.constants.ts"]
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts["src/modules/astrology/modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entity.ts"]
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_constants_ts["src/modules/astrology/modules/celestial-body/modules/astrology-node/astrology-node.constants.ts"]
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_entity_ts["src/modules/astrology/modules/celestial-body/modules/astrology-node/astrology-node.entity.ts"]
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_constants_ts["src/modules/astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.constants.ts"]
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts["src/modules/astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity.ts"]
+  file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_constants_ts["src/modules/astrology/modules/celestial-body/modules/weekday/weekday.constants.ts"]
+  file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_entity_ts["src/modules/astrology/modules/celestial-body/modules/weekday/weekday.entity.ts"]
+  file_src_modules_astrology_modules_chart_modules_aspect_class_aspect_class_entity_ts["src/modules/astrology/modules/chart/modules/aspect-class/aspect-class.entity.ts"]
+  file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_constants_ts["src/modules/astrology/modules/chart/modules/astrology-aspect/astrology-aspect.constants.ts"]
+  file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts["src/modules/astrology/modules/chart/modules/astrology-aspect/astrology-aspect.entity.ts"]
+  file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_constants_ts["src/modules/astrology/modules/chart/modules/astrology-house/astrology-house.constants.ts"]
+  file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_entity_ts["src/modules/astrology/modules/chart/modules/astrology-house/astrology-house.entity.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_constants_ts["src/modules/astrology/modules/zodiac/modules/astrology-decan/astrology-decan.constants.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_entity_ts["src/modules/astrology/modules/zodiac/modules/astrology-decan/astrology-decan.entity.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_constants_ts["src/modules/astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.constants.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts["src/modules/astrology/modules/zodiac/modules/astrology-sign-decan/astrology-sign-decan.entity.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_constants_ts["src/modules/astrology/modules/zodiac/modules/astrology-sign/astrology-sign.constants.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts["src/modules/astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_modality_modality_constants_ts["src/modules/astrology/modules/zodiac/modules/modality/modality.constants.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts["src/modules/astrology/modules/zodiac/modules/modality/modality.entity.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_constants_ts["src/modules/astrology/modules/zodiac/modules/polarity/polarity.constants.ts"]
+  file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts["src/modules/astrology/modules/zodiac/modules/polarity/polarity.entity.ts"]
   file_src_modules_body_body_region_constants_ts["src/modules/body/body-region.constants.ts"]
   file_src_modules_body_body_region_entity_ts["src/modules/body/body-region.entity.ts"]
   file_src_modules_body_body_constants_ts["src/modules/body/body.constants.ts"]
@@ -118,10 +130,28 @@ graph LR
   file_src_modules_body_body_service_ts["src/modules/body/body.service.ts"]
   file_src_modules_body_body_service_unit_test_ts["src/modules/body/body.service.unit.test.ts"]
   file_src_modules_body_body_types_ts["src/modules/body/body.types.ts"]
-  file_src_modules_card_card_deck_entity_ts["src/modules/card/card-deck.entity.ts"]
-  file_src_modules_card_card_rank_entity_ts["src/modules/card/card-rank.entity.ts"]
+  file_src_modules_body_modules_chakra_chakra_constants_ts["src/modules/body/modules/chakra/chakra.constants.ts"]
+  file_src_modules_body_modules_chakra_chakra_constants_unit_test_ts["src/modules/body/modules/chakra/chakra.constants.unit.test.ts"]
+  file_src_modules_body_modules_chakra_chakra_entity_ts["src/modules/body/modules/chakra/chakra.entity.ts"]
+  file_src_modules_body_modules_chakra_chakra_module_ts["src/modules/body/modules/chakra/chakra.module.ts"]
+  file_src_modules_body_modules_chakra_chakra_service_integration_test_ts["src/modules/body/modules/chakra/chakra.service.integration.test.ts"]
+  file_src_modules_body_modules_chakra_chakra_service_ts["src/modules/body/modules/chakra/chakra.service.ts"]
+  file_src_modules_body_modules_chakra_chakra_service_unit_test_ts["src/modules/body/modules/chakra/chakra.service.unit.test.ts"]
+  file_src_modules_body_modules_chakra_chakra_types_ts["src/modules/body/modules/chakra/chakra.types.ts"]
+  file_src_modules_body_modules_hand_hand_constants_ts["src/modules/body/modules/hand/hand.constants.ts"]
+  file_src_modules_body_modules_hand_hand_module_ts["src/modules/body/modules/hand/hand.module.ts"]
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts["src/modules/body/modules/hand/hand.service.integration.test.ts"]
+  file_src_modules_body_modules_hand_hand_service_ts["src/modules/body/modules/hand/hand.service.ts"]
+  file_src_modules_body_modules_hand_hand_service_unit_test_ts["src/modules/body/modules/hand/hand.service.unit.test.ts"]
+  file_src_modules_body_modules_hand_hand_types_ts["src/modules/body/modules/hand/hand.types.ts"]
+  file_src_modules_body_modules_hand_modules_hand_finger_hand_finger_entity_ts["src/modules/body/modules/hand/modules/hand-finger/hand-finger.entity.ts"]
+  file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_constants_ts["src/modules/body/modules/hand/modules/hand-phalanx/hand-phalanx.constants.ts"]
+  file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts["src/modules/body/modules/hand/modules/hand-phalanx/hand-phalanx.entity.ts"]
+  file_src_modules_body_modules_hand_modules_hand_region_hand_region_constants_ts["src/modules/body/modules/hand/modules/hand-region/hand-region.constants.ts"]
+  file_src_modules_body_modules_hand_modules_hand_region_hand_region_entity_ts["src/modules/body/modules/hand/modules/hand-region/hand-region.entity.ts"]
+  file_src_modules_body_modules_hand_modules_palm_line_palm_line_constants_ts["src/modules/body/modules/hand/modules/palm-line/palm-line.constants.ts"]
+  file_src_modules_body_modules_hand_modules_palm_line_palm_line_entity_ts["src/modules/body/modules/hand/modules/palm-line/palm-line.entity.ts"]
   file_src_modules_card_card_seeding_order_service_integration_test_ts["src/modules/card/card-seeding-order.service.integration.test.ts"]
-  file_src_modules_card_card_suit_entity_ts["src/modules/card/card-suit.entity.ts"]
   file_src_modules_card_card_constants_ts["src/modules/card/card.constants.ts"]
   file_src_modules_card_card_constants_unit_test_ts["src/modules/card/card.constants.unit.test.ts"]
   file_src_modules_card_card_module_ts["src/modules/card/card.module.ts"]
@@ -129,35 +159,35 @@ graph LR
   file_src_modules_card_card_service_ts["src/modules/card/card.service.ts"]
   file_src_modules_card_card_service_unit_test_ts["src/modules/card/card.service.unit.test.ts"]
   file_src_modules_card_card_types_ts["src/modules/card/card.types.ts"]
-  file_src_modules_card_decan_entity_ts["src/modules/card/decan.entity.ts"]
-  file_src_modules_card_lenormand_card_constants_ts["src/modules/card/lenormand-card.constants.ts"]
-  file_src_modules_card_lenormand_card_entity_ts["src/modules/card/lenormand-card.entity.ts"]
-  file_src_modules_card_lenormand_first_constants_ts["src/modules/card/lenormand-first.constants.ts"]
-  file_src_modules_card_lenormand_second_constants_ts["src/modules/card/lenormand-second.constants.ts"]
-  file_src_modules_card_playing_card_suit_entity_ts["src/modules/card/playing-card-suit.entity.ts"]
-  file_src_modules_card_tarot_card_constants_ts["src/modules/card/tarot-card.constants.ts"]
-  file_src_modules_card_tarot_card_entity_ts["src/modules/card/tarot-card.entity.ts"]
-  file_src_modules_card_tarot_cups_constants_ts["src/modules/card/tarot-cups.constants.ts"]
-  file_src_modules_card_tarot_major_arcana_constants_ts["src/modules/card/tarot-major-arcana.constants.ts"]
-  file_src_modules_card_tarot_pentacles_constants_ts["src/modules/card/tarot-pentacles.constants.ts"]
-  file_src_modules_card_tarot_swords_constants_ts["src/modules/card/tarot-swords.constants.ts"]
-  file_src_modules_card_tarot_wands_constants_ts["src/modules/card/tarot-wands.constants.ts"]
-  file_src_modules_christianity_angelic_choir_constants_ts["src/modules/christianity/angelic-choir.constants.ts"]
-  file_src_modules_christianity_angelic_choir_entity_ts["src/modules/christianity/angelic-choir.entity.ts"]
-  file_src_modules_christianity_choir_sphere_entity_ts["src/modules/christianity/choir-sphere.entity.ts"]
+  file_src_modules_card_modules_card_deck_card_deck_entity_ts["src/modules/card/modules/card-deck/card-deck.entity.ts"]
+  file_src_modules_card_modules_card_rank_card_rank_entity_ts["src/modules/card/modules/card-rank/card-rank.entity.ts"]
+  file_src_modules_card_modules_card_suit_card_suit_entity_ts["src/modules/card/modules/card-suit/card-suit.entity.ts"]
+  file_src_modules_card_modules_lenormand_card_lenormand_card_constants_ts["src/modules/card/modules/lenormand-card/lenormand-card.constants.ts"]
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts["src/modules/card/modules/lenormand-card/lenormand-card.entity.ts"]
+  file_src_modules_card_modules_lenormand_card_lenormand_first_constants_ts["src/modules/card/modules/lenormand-card/lenormand-first.constants.ts"]
+  file_src_modules_card_modules_lenormand_card_lenormand_second_constants_ts["src/modules/card/modules/lenormand-card/lenormand-second.constants.ts"]
+  file_src_modules_card_modules_playing_card_suit_playing_card_suit_entity_ts["src/modules/card/modules/playing-card-suit/playing-card-suit.entity.ts"]
+  file_src_modules_card_modules_tarot_card_tarot_card_constants_ts["src/modules/card/modules/tarot-card/tarot-card.constants.ts"]
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts["src/modules/card/modules/tarot-card/tarot-card.entity.ts"]
+  file_src_modules_card_modules_tarot_card_tarot_cups_constants_ts["src/modules/card/modules/tarot-card/tarot-cups.constants.ts"]
+  file_src_modules_card_modules_tarot_card_tarot_major_arcana_constants_ts["src/modules/card/modules/tarot-card/tarot-major-arcana.constants.ts"]
+  file_src_modules_card_modules_tarot_card_tarot_pentacles_constants_ts["src/modules/card/modules/tarot-card/tarot-pentacles.constants.ts"]
+  file_src_modules_card_modules_tarot_card_tarot_swords_constants_ts["src/modules/card/modules/tarot-card/tarot-swords.constants.ts"]
+  file_src_modules_card_modules_tarot_card_tarot_wands_constants_ts["src/modules/card/modules/tarot-card/tarot-wands.constants.ts"]
   file_src_modules_christianity_christianity_constants_ts["src/modules/christianity/christianity.constants.ts"]
   file_src_modules_christianity_christianity_module_ts["src/modules/christianity/christianity.module.ts"]
   file_src_modules_christianity_christianity_service_integration_test_ts["src/modules/christianity/christianity.service.integration.test.ts"]
   file_src_modules_christianity_christianity_service_ts["src/modules/christianity/christianity.service.ts"]
   file_src_modules_christianity_christianity_service_unit_test_ts["src/modules/christianity/christianity.service.unit.test.ts"]
   file_src_modules_christianity_christianity_types_ts["src/modules/christianity/christianity.types.ts"]
-  file_src_modules_christianity_sin_constants_ts["src/modules/christianity/sin.constants.ts"]
-  file_src_modules_christianity_sin_entity_ts["src/modules/christianity/sin.entity.ts"]
-  file_src_modules_christianity_virtue_constants_ts["src/modules/christianity/virtue.constants.ts"]
-  file_src_modules_christianity_virtue_entity_ts["src/modules/christianity/virtue.entity.ts"]
-  file_src_modules_database_bigint_number_transformer_constants_ts["src/modules/database/bigint-number-transformer.constants.ts"]
+  file_src_modules_christianity_modules_angelic_choir_sphere_angelic_choir_sphere_entity_ts["src/modules/christianity/modules/angelic-choir-sphere/angelic-choir-sphere.entity.ts"]
+  file_src_modules_christianity_modules_angelic_choir_angelic_choir_constants_ts["src/modules/christianity/modules/angelic-choir/angelic-choir.constants.ts"]
+  file_src_modules_christianity_modules_angelic_choir_angelic_choir_entity_ts["src/modules/christianity/modules/angelic-choir/angelic-choir.entity.ts"]
+  file_src_modules_christianity_modules_sin_sin_constants_ts["src/modules/christianity/modules/sin/sin.constants.ts"]
+  file_src_modules_christianity_modules_sin_sin_entity_ts["src/modules/christianity/modules/sin/sin.entity.ts"]
+  file_src_modules_christianity_modules_virtue_virtue_constants_ts["src/modules/christianity/modules/virtue/virtue.constants.ts"]
+  file_src_modules_christianity_modules_virtue_virtue_entity_ts["src/modules/christianity/modules/virtue/virtue.entity.ts"]
   file_src_modules_database_data_source_constants_ts["src/modules/database/data-source.constants.ts"]
-  file_src_modules_database_data_source_constants_unit_test_ts["src/modules/database/data-source.constants.unit.test.ts"]
   file_src_modules_database_database_constants_ts["src/modules/database/database.constants.ts"]
   file_src_modules_database_database_constants_unit_test_ts["src/modules/database/database.constants.unit.test.ts"]
   file_src_modules_database_database_module_ts["src/modules/database/database.module.ts"]
@@ -165,46 +195,42 @@ graph LR
   file_src_modules_database_database_service_unit_test_ts["src/modules/database/database.service.unit.test.ts"]
   file_src_modules_database_database_types_ts["src/modules/database/database.types.ts"]
   file_src_modules_database_database_utilities_ts["src/modules/database/database.utilities.ts"]
-  file_src_modules_database_full_seeding_service_integration_test_ts["src/modules/database/full-seeding.service.integration.test.ts"]
-  file_src_modules_database_numeric_number_transformer_constants_ts["src/modules/database/numeric-number-transformer.constants.ts"]
-  file_src_modules_element_color_constants_ts["src/modules/element/color.constants.ts"]
-  file_src_modules_element_color_entity_ts["src/modules/element/color.entity.ts"]
-  file_src_modules_element_direction_entity_ts["src/modules/element/direction.entity.ts"]
-  file_src_modules_element_element_composition_entity_ts["src/modules/element/element-composition.entity.ts"]
-  file_src_modules_element_element_lookup_constants_ts["src/modules/element/element-lookup.constants.ts"]
-  file_src_modules_element_element_operator_entity_ts["src/modules/element/element-operator.entity.ts"]
+  file_src_modules_database_database_utilities_unit_test_ts["src/modules/database/database.utilities.unit.test.ts"]
+  file_src_modules_database_modules_data_source_data_source_constants_integration_test_ts["src/modules/database/modules/data-source/data-source.constants.integration.test.ts"]
+  file_src_modules_database_modules_data_source_data_source_constants_unit_test_ts["src/modules/database/modules/data-source/data-source.constants.unit.test.ts"]
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts["src/modules/database/modules/full-seeding/full-seeding.service.integration.test.ts"]
+  file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts["src/modules/database/modules/number-transformer/bigint-number-transformer.constants.ts"]
+  file_src_modules_database_modules_number_transformer_numeric_number_transformer_constants_ts["src/modules/database/modules/number-transformer/numeric-number-transformer.constants.ts"]
   file_src_modules_element_element_seeding_order_service_integration_test_ts["src/modules/element/element-seeding-order.service.integration.test.ts"]
   file_src_modules_element_element_constants_ts["src/modules/element/element.constants.ts"]
   file_src_modules_element_element_constants_unit_test_ts["src/modules/element/element.constants.unit.test.ts"]
-  file_src_modules_element_element_entity_ts["src/modules/element/element.entity.ts"]
   file_src_modules_element_element_module_ts["src/modules/element/element.module.ts"]
   file_src_modules_element_element_service_integration_test_ts["src/modules/element/element.service.integration.test.ts"]
   file_src_modules_element_element_service_ts["src/modules/element/element.service.ts"]
   file_src_modules_element_element_service_unit_test_ts["src/modules/element/element.service.unit.test.ts"]
   file_src_modules_element_element_types_ts["src/modules/element/element.types.ts"]
-  file_src_modules_element_gemstone_constants_ts["src/modules/element/gemstone.constants.ts"]
-  file_src_modules_element_gemstone_entity_ts["src/modules/element/gemstone.entity.ts"]
-  file_src_modules_element_kabbalah_world_constants_ts["src/modules/element/kabbalah-world.constants.ts"]
-  file_src_modules_element_kabbalah_world_entity_ts["src/modules/element/kabbalah-world.entity.ts"]
-  file_src_modules_element_metal_constants_ts["src/modules/element/metal.constants.ts"]
-  file_src_modules_element_metal_entity_ts["src/modules/element/metal.entity.ts"]
-  file_src_modules_element_number_subject_entity_ts["src/modules/element/number-subject.entity.ts"]
-  file_src_modules_element_number_constants_ts["src/modules/element/number.constants.ts"]
-  file_src_modules_element_season_entity_ts["src/modules/element/season.entity.ts"]
-  file_src_modules_element_time_of_day_entity_ts["src/modules/element/time-of-day.entity.ts"]
-  file_src_modules_generation_affirmation_validation_entity_ts["src/modules/generation/affirmation-validation.entity.ts"]
-  file_src_modules_generation_affirmation_entity_ts["src/modules/generation/affirmation.entity.ts"]
-  file_src_modules_generation_generation_run_entity_ts["src/modules/generation/generation-run.entity.ts"]
+  file_src_modules_element_modules_cycle_modules_direction_direction_entity_ts["src/modules/element/modules/cycle/modules/direction/direction.entity.ts"]
+  file_src_modules_element_modules_cycle_modules_season_season_entity_ts["src/modules/element/modules/cycle/modules/season/season.entity.ts"]
+  file_src_modules_element_modules_cycle_modules_time_of_day_time_of_day_entity_ts["src/modules/element/modules/cycle/modules/time-of-day/time-of-day.entity.ts"]
+  file_src_modules_element_modules_elemental_modules_element_composition_element_composition_entity_ts["src/modules/element/modules/elemental/modules/element-composition/element-composition.entity.ts"]
+  file_src_modules_element_modules_elemental_modules_element_operator_element_operator_entity_ts["src/modules/element/modules/elemental/modules/element-operator/element-operator.entity.ts"]
+  file_src_modules_element_modules_elemental_modules_element_element_lookup_constants_ts["src/modules/element/modules/elemental/modules/element/element-lookup.constants.ts"]
+  file_src_modules_element_modules_elemental_modules_element_element_entity_ts["src/modules/element/modules/elemental/modules/element/element.entity.ts"]
+  file_src_modules_element_modules_material_modules_color_color_constants_ts["src/modules/element/modules/material/modules/color/color.constants.ts"]
+  file_src_modules_element_modules_material_modules_color_color_entity_ts["src/modules/element/modules/material/modules/color/color.entity.ts"]
+  file_src_modules_element_modules_material_modules_gemstone_gemstone_constants_ts["src/modules/element/modules/material/modules/gemstone/gemstone.constants.ts"]
+  file_src_modules_element_modules_material_modules_gemstone_gemstone_entity_ts["src/modules/element/modules/material/modules/gemstone/gemstone.entity.ts"]
+  file_src_modules_element_modules_material_modules_metal_metal_constants_ts["src/modules/element/modules/material/modules/metal/metal.constants.ts"]
+  file_src_modules_element_modules_material_modules_metal_metal_entity_ts["src/modules/element/modules/material/modules/metal/metal.entity.ts"]
+  file_src_modules_element_modules_number_subject_number_subject_entity_ts["src/modules/element/modules/number-subject/number-subject.entity.ts"]
+  file_src_modules_element_modules_number_subject_number_constants_ts["src/modules/element/modules/number-subject/number.constants.ts"]
   file_src_modules_generation_generation_constants_ts["src/modules/generation/generation.constants.ts"]
   file_src_modules_generation_generation_module_ts["src/modules/generation/generation.module.ts"]
   file_src_modules_generation_generation_service_integration_test_ts["src/modules/generation/generation.service.integration.test.ts"]
   file_src_modules_generation_generation_service_ts["src/modules/generation/generation.service.ts"]
   file_src_modules_generation_generation_service_unit_test_ts["src/modules/generation/generation.service.unit.test.ts"]
   file_src_modules_generation_generation_types_ts["src/modules/generation/generation.types.ts"]
-  file_src_modules_generation_language_model_call_entity_ts["src/modules/generation/language-model-call.entity.ts"]
-  file_src_modules_generation_model_entity_ts["src/modules/generation/model.entity.ts"]
-  file_src_modules_generation_run_document_entity_ts["src/modules/generation/run-document.entity.ts"]
-  file_src_modules_generation_run_source_entity_ts["src/modules/generation/run-source.entity.ts"]
+  file_src_modules_generation_modules_affirmation_affirmation_entity_ts["src/modules/generation/modules/affirmation/affirmation.entity.ts"]
   file_src_modules_grammar_grammar_rollback_service_integration_test_ts["src/modules/grammar/grammar-rollback.service.integration.test.ts"]
   file_src_modules_grammar_grammar_constants_ts["src/modules/grammar/grammar.constants.ts"]
   file_src_modules_grammar_grammar_constants_unit_test_ts["src/modules/grammar/grammar.constants.unit.test.ts"]
@@ -213,56 +239,39 @@ graph LR
   file_src_modules_grammar_grammar_service_ts["src/modules/grammar/grammar.service.ts"]
   file_src_modules_grammar_grammar_service_unit_test_ts["src/modules/grammar/grammar.service.unit.test.ts"]
   file_src_modules_grammar_grammar_types_ts["src/modules/grammar/grammar.types.ts"]
-  file_src_modules_grammar_grammatical_aspect_example_entity_ts["src/modules/grammar/grammatical-aspect-example.entity.ts"]
-  file_src_modules_grammar_grammatical_aspect_constants_ts["src/modules/grammar/grammatical-aspect.constants.ts"]
-  file_src_modules_grammar_grammatical_aspect_entity_ts["src/modules/grammar/grammatical-aspect.entity.ts"]
-  file_src_modules_grammar_grammatical_axis_entity_ts["src/modules/grammar/grammatical-axis.entity.ts"]
-  file_src_modules_grammar_grammatical_combination_example_entity_ts["src/modules/grammar/grammatical-combination-example.entity.ts"]
-  file_src_modules_grammar_grammatical_combination_constants_ts["src/modules/grammar/grammatical-combination.constants.ts"]
-  file_src_modules_grammar_grammatical_combination_entity_ts["src/modules/grammar/grammatical-combination.entity.ts"]
-  file_src_modules_grammar_grammatical_deixis_example_entity_ts["src/modules/grammar/grammatical-deixis-example.entity.ts"]
-  file_src_modules_grammar_grammatical_deixis_constants_ts["src/modules/grammar/grammatical-deixis.constants.ts"]
-  file_src_modules_grammar_grammatical_deixis_entity_ts["src/modules/grammar/grammatical-deixis.entity.ts"]
-  file_src_modules_grammar_grammatical_example_entity_ts["src/modules/grammar/grammatical-example.entity.ts"]
-  file_src_modules_grammar_grammatical_form_example_entity_ts["src/modules/grammar/grammatical-form-example.entity.ts"]
-  file_src_modules_grammar_grammatical_form_constants_ts["src/modules/grammar/grammatical-form.constants.ts"]
-  file_src_modules_grammar_grammatical_form_entity_ts["src/modules/grammar/grammatical-form.entity.ts"]
-  file_src_modules_grammar_grammatical_mood_example_entity_ts["src/modules/grammar/grammatical-mood-example.entity.ts"]
-  file_src_modules_grammar_grammatical_mood_constants_ts["src/modules/grammar/grammatical-mood.constants.ts"]
-  file_src_modules_grammar_grammatical_mood_entity_ts["src/modules/grammar/grammatical-mood.entity.ts"]
-  file_src_modules_grammar_grammatical_number_example_entity_ts["src/modules/grammar/grammatical-number-example.entity.ts"]
-  file_src_modules_grammar_grammatical_number_constants_ts["src/modules/grammar/grammatical-number.constants.ts"]
-  file_src_modules_grammar_grammatical_number_entity_ts["src/modules/grammar/grammatical-number.entity.ts"]
-  file_src_modules_grammar_grammatical_person_example_entity_ts["src/modules/grammar/grammatical-person-example.entity.ts"]
-  file_src_modules_grammar_grammatical_person_constants_ts["src/modules/grammar/grammatical-person.constants.ts"]
-  file_src_modules_grammar_grammatical_person_entity_ts["src/modules/grammar/grammatical-person.entity.ts"]
-  file_src_modules_grammar_grammatical_polarity_example_entity_ts["src/modules/grammar/grammatical-polarity-example.entity.ts"]
-  file_src_modules_grammar_grammatical_polarity_constants_ts["src/modules/grammar/grammatical-polarity.constants.ts"]
-  file_src_modules_grammar_grammatical_polarity_entity_ts["src/modules/grammar/grammatical-polarity.entity.ts"]
-  file_src_modules_grammar_grammatical_tense_example_entity_ts["src/modules/grammar/grammatical-tense-example.entity.ts"]
-  file_src_modules_grammar_grammatical_tense_constants_ts["src/modules/grammar/grammatical-tense.constants.ts"]
-  file_src_modules_grammar_grammatical_tense_entity_ts["src/modules/grammar/grammatical-tense.entity.ts"]
-  file_src_modules_grammar_grammatical_voice_example_entity_ts["src/modules/grammar/grammatical-voice-example.entity.ts"]
-  file_src_modules_grammar_grammatical_voice_constants_ts["src/modules/grammar/grammatical-voice.constants.ts"]
-  file_src_modules_grammar_grammatical_voice_entity_ts["src/modules/grammar/grammatical-voice.entity.ts"]
-  file_src_modules_hand_hand_finger_entity_ts["src/modules/hand/hand-finger.entity.ts"]
-  file_src_modules_hand_hand_phalanx_constants_ts["src/modules/hand/hand-phalanx.constants.ts"]
-  file_src_modules_hand_hand_phalanx_entity_ts["src/modules/hand/hand-phalanx.entity.ts"]
-  file_src_modules_hand_hand_region_constants_ts["src/modules/hand/hand-region.constants.ts"]
-  file_src_modules_hand_hand_region_entity_ts["src/modules/hand/hand-region.entity.ts"]
-  file_src_modules_hand_hand_constants_ts["src/modules/hand/hand.constants.ts"]
-  file_src_modules_hand_hand_module_ts["src/modules/hand/hand.module.ts"]
-  file_src_modules_hand_hand_service_integration_test_ts["src/modules/hand/hand.service.integration.test.ts"]
-  file_src_modules_hand_hand_service_ts["src/modules/hand/hand.service.ts"]
-  file_src_modules_hand_hand_service_unit_test_ts["src/modules/hand/hand.service.unit.test.ts"]
-  file_src_modules_hand_hand_types_ts["src/modules/hand/hand.types.ts"]
-  file_src_modules_hand_palm_line_constants_ts["src/modules/hand/palm-line.constants.ts"]
-  file_src_modules_hand_palm_line_entity_ts["src/modules/hand/palm-line.entity.ts"]
-  file_src_modules_kabbalah_chakra_constants_ts["src/modules/kabbalah/chakra.constants.ts"]
-  file_src_modules_kabbalah_chakra_entity_ts["src/modules/kabbalah/chakra.entity.ts"]
-  file_src_modules_kabbalah_hebrew_letter_class_entity_ts["src/modules/kabbalah/hebrew-letter-class.entity.ts"]
-  file_src_modules_kabbalah_hebrew_letter_constants_ts["src/modules/kabbalah/hebrew-letter.constants.ts"]
-  file_src_modules_kabbalah_hebrew_letter_entity_ts["src/modules/kabbalah/hebrew-letter.entity.ts"]
+  file_src_modules_grammar_grammar_utilities_ts["src/modules/grammar/grammar.utilities.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_example_entity_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis-example.entity.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_constants_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis.constants.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_entity_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis.entity.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_example_entity_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-number/grammatical-number-example.entity.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_constants_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-number/grammatical-number.constants.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_entity_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-number/grammatical-number.entity.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_example_entity_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-person/grammatical-person-example.entity.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_constants_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-person/grammatical-person.constants.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_entity_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-person/grammatical-person.entity.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_example_entity_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-polarity/grammatical-polarity-example.entity.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_constants_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-polarity/grammatical-polarity.constants.ts"]
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_entity_ts["src/modules/grammar/modules/clausal-axes/modules/grammatical-polarity/grammatical-polarity.entity.ts"]
+  file_src_modules_grammar_modules_grammar_grammar_example_entity_ts["src/modules/grammar/modules/grammar/grammar-example.entity.ts"]
+  file_src_modules_grammar_modules_grammar_grammar_constants_ts["src/modules/grammar/modules/grammar/grammar.constants.ts"]
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts["src/modules/grammar/modules/grammar/grammar.entity.ts"]
+  file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts["src/modules/grammar/modules/grammatical-axis/grammatical-axis.entity.ts"]
+  file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts["src/modules/grammar/modules/grammatical-axis/grammatical-example.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_example_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-aspect/grammatical-aspect-example.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_constants_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-aspect/grammatical-aspect.constants.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-aspect/grammatical-aspect.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_example_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-form/grammatical-form-example.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_constants_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-form/grammatical-form.constants.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-form/grammatical-form.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_example_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-mood/grammatical-mood-example.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_constants_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-mood/grammatical-mood.constants.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-mood/grammatical-mood.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_example_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-tense/grammatical-tense-example.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_constants_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-tense/grammatical-tense.constants.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-tense/grammatical-tense.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_example_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-voice/grammatical-voice-example.entity.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_constants_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-voice/grammatical-voice.constants.ts"]
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_entity_ts["src/modules/grammar/modules/verbal-axes/modules/grammatical-voice/grammatical-voice.entity.ts"]
   file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts["src/modules/kabbalah/kabbalah-seeding-order.service.integration.test.ts"]
   file_src_modules_kabbalah_kabbalah_constants_ts["src/modules/kabbalah/kabbalah.constants.ts"]
   file_src_modules_kabbalah_kabbalah_constants_unit_test_ts["src/modules/kabbalah/kabbalah.constants.unit.test.ts"]
@@ -271,387 +280,512 @@ graph LR
   file_src_modules_kabbalah_kabbalah_service_ts["src/modules/kabbalah/kabbalah.service.ts"]
   file_src_modules_kabbalah_kabbalah_service_unit_test_ts["src/modules/kabbalah/kabbalah.service.unit.test.ts"]
   file_src_modules_kabbalah_kabbalah_types_ts["src/modules/kabbalah/kabbalah.types.ts"]
-  file_src_modules_kabbalah_rune_aett_entity_ts["src/modules/kabbalah/rune-aett.entity.ts"]
-  file_src_modules_kabbalah_rune_constants_ts["src/modules/kabbalah/rune.constants.ts"]
-  file_src_modules_kabbalah_rune_entity_ts["src/modules/kabbalah/rune.entity.ts"]
-  file_src_modules_kabbalah_sefirah_constants_ts["src/modules/kabbalah/sefirah.constants.ts"]
-  file_src_modules_kabbalah_sefirah_entity_ts["src/modules/kabbalah/sefirah.entity.ts"]
-  file_src_modules_kabbalah_solfeggio_constants_ts["src/modules/kabbalah/solfeggio.constants.ts"]
-  file_src_modules_kabbalah_solfeggio_entity_ts["src/modules/kabbalah/solfeggio.entity.ts"]
-  file_src_modules_subject_lookup_base_entity_ts["src/modules/subject/lookup-base.entity.ts"]
-  file_src_modules_subject_subject_base_entity_ts["src/modules/subject/subject-base.entity.ts"]
-  file_src_modules_subject_subject_category_entity_ts["src/modules/subject/subject-category.entity.ts"]
-  file_src_modules_subject_subject_detail_entity_ts["src/modules/subject/subject-detail.entity.ts"]
-  file_src_modules_subject_subject_lookup_service_integration_test_ts["src/modules/subject/subject-lookup.service.integration.test.ts"]
+  file_src_modules_kabbalah_modules_hebrew_letter_class_hebrew_letter_class_entity_ts["src/modules/kabbalah/modules/hebrew-letter-class/hebrew-letter-class.entity.ts"]
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_constants_ts["src/modules/kabbalah/modules/hebrew-letter/hebrew-letter.constants.ts"]
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts["src/modules/kabbalah/modules/hebrew-letter/hebrew-letter.entity.ts"]
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_constants_ts["src/modules/kabbalah/modules/kabbalah-world/kabbalah-world.constants.ts"]
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts["src/modules/kabbalah/modules/kabbalah-world/kabbalah-world.entity.ts"]
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_module_ts["src/modules/kabbalah/modules/kabbalah-world/kabbalah-world.module.ts"]
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_integration_test_ts["src/modules/kabbalah/modules/kabbalah-world/kabbalah-world.service.integration.test.ts"]
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts["src/modules/kabbalah/modules/kabbalah-world/kabbalah-world.service.ts"]
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_unit_test_ts["src/modules/kabbalah/modules/kabbalah-world/kabbalah-world.service.unit.test.ts"]
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_types_ts["src/modules/kabbalah/modules/kabbalah-world/kabbalah-world.types.ts"]
+  file_src_modules_kabbalah_modules_sefirah_sefirah_constants_ts["src/modules/kabbalah/modules/sefirah/sefirah.constants.ts"]
+  file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts["src/modules/kabbalah/modules/sefirah/sefirah.entity.ts"]
+  file_src_modules_music_modules_guidonian_hand_position_syllable_guidonian_hand_position_syllable_entity_ts["src/modules/music/modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entity.ts"]
+  file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_constants_ts["src/modules/music/modules/guidonian-hand-position/guidonian-hand-position.constants.ts"]
+  file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts["src/modules/music/modules/guidonian-hand-position/guidonian-hand-position.entity.ts"]
+  file_src_modules_music_modules_hexachord_hexachord_constants_ts["src/modules/music/modules/hexachord/hexachord.constants.ts"]
+  file_src_modules_music_modules_hexachord_hexachord_entity_ts["src/modules/music/modules/hexachord/hexachord.entity.ts"]
+  file_src_modules_music_modules_pitch_pitch_constants_ts["src/modules/music/modules/pitch/pitch.constants.ts"]
+  file_src_modules_music_modules_pitch_pitch_entity_ts["src/modules/music/modules/pitch/pitch.entity.ts"]
+  file_src_modules_music_modules_solfeggio_solfeggio_constants_ts["src/modules/music/modules/solfeggio/solfeggio.constants.ts"]
+  file_src_modules_music_modules_solfeggio_solfeggio_constants_unit_test_ts["src/modules/music/modules/solfeggio/solfeggio.constants.unit.test.ts"]
+  file_src_modules_music_modules_solfeggio_solfeggio_entity_ts["src/modules/music/modules/solfeggio/solfeggio.entity.ts"]
+  file_src_modules_music_modules_solfeggio_solfeggio_module_ts["src/modules/music/modules/solfeggio/solfeggio.module.ts"]
+  file_src_modules_music_modules_solfeggio_solfeggio_service_integration_test_ts["src/modules/music/modules/solfeggio/solfeggio.service.integration.test.ts"]
+  file_src_modules_music_modules_solfeggio_solfeggio_service_ts["src/modules/music/modules/solfeggio/solfeggio.service.ts"]
+  file_src_modules_music_modules_solfeggio_solfeggio_service_unit_test_ts["src/modules/music/modules/solfeggio/solfeggio.service.unit.test.ts"]
+  file_src_modules_music_modules_solfeggio_solfeggio_types_ts["src/modules/music/modules/solfeggio/solfeggio.types.ts"]
+  file_src_modules_music_music_constants_ts["src/modules/music/music.constants.ts"]
+  file_src_modules_music_music_module_ts["src/modules/music/music.module.ts"]
+  file_src_modules_music_music_service_integration_test_ts["src/modules/music/music.service.integration.test.ts"]
+  file_src_modules_music_music_service_ts["src/modules/music/music.service.ts"]
+  file_src_modules_music_music_service_unit_test_ts["src/modules/music/music.service.unit.test.ts"]
+  file_src_modules_music_music_types_ts["src/modules/music/music.types.ts"]
+  file_src_modules_music_music_utilities_ts["src/modules/music/music.utilities.ts"]
+  file_src_modules_music_music_utilities_unit_test_ts["src/modules/music/music.utilities.unit.test.ts"]
+  file_src_modules_rune_modules_rune_aett_rune_aett_entity_ts["src/modules/rune/modules/rune-aett/rune-aett.entity.ts"]
+  file_src_modules_rune_modules_rune_rune_constants_ts["src/modules/rune/modules/rune/rune.constants.ts"]
+  file_src_modules_rune_modules_rune_rune_entity_ts["src/modules/rune/modules/rune/rune.entity.ts"]
+  file_src_modules_rune_rune_constants_ts["src/modules/rune/rune.constants.ts"]
+  file_src_modules_rune_rune_constants_unit_test_ts["src/modules/rune/rune.constants.unit.test.ts"]
+  file_src_modules_rune_rune_module_ts["src/modules/rune/rune.module.ts"]
+  file_src_modules_rune_rune_service_integration_test_ts["src/modules/rune/rune.service.integration.test.ts"]
+  file_src_modules_rune_rune_service_ts["src/modules/rune/rune.service.ts"]
+  file_src_modules_rune_rune_service_unit_test_ts["src/modules/rune/rune.service.unit.test.ts"]
+  file_src_modules_rune_rune_types_ts["src/modules/rune/rune.types.ts"]
+  file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts["src/modules/subject/modules/lookup-base/lookup-base.entity.ts"]
+  file_src_modules_subject_modules_lookup_base_subject_lookup_service_integration_test_ts["src/modules/subject/modules/lookup-base/subject-lookup.service.integration.test.ts"]
+  file_src_modules_subject_modules_subject_subject_type_types_ts["src/modules/subject/modules/subject/subject-type.types.ts"]
+  file_src_modules_subject_modules_subject_subject_entity_ts["src/modules/subject/modules/subject/subject.entity.ts"]
+  file_src_modules_subject_modules_symbolic_symbolic_entity_integration_test_ts["src/modules/subject/modules/symbolic/symbolic.entity.integration.test.ts"]
+  file_src_modules_subject_modules_symbolic_symbolic_entity_ts["src/modules/subject/modules/symbolic/symbolic.entity.ts"]
   file_src_modules_subject_subject_constants_ts["src/modules/subject/subject.constants.ts"]
   file_src_modules_subject_subject_constants_unit_test_ts["src/modules/subject/subject.constants.unit.test.ts"]
-  file_src_modules_subject_subject_entity_ts["src/modules/subject/subject.entity.ts"]
   file_src_modules_subject_subject_module_ts["src/modules/subject/subject.module.ts"]
   file_src_modules_subject_subject_service_integration_test_ts["src/modules/subject/subject.service.integration.test.ts"]
   file_src_modules_subject_subject_service_ts["src/modules/subject/subject.service.ts"]
   file_src_modules_subject_subject_service_unit_test_ts["src/modules/subject/subject.service.unit.test.ts"]
   file_src_modules_subject_subject_types_ts["src/modules/subject/subject.types.ts"]
   file_src_modules_subject_subject_utilities_ts["src/modules/subject/subject.utilities.ts"]
-  file_src_modules_subject_symbolic_entity_ts["src/modules/subject/symbolic.entity.ts"]
+  file_src_modules_subject_subject_utilities_unit_test_ts["src/modules/subject/subject.utilities.unit.test.ts"]
   file_testing_affirmancy_database_fixture_ts["testing/affirmancy-database.fixture.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
-  file_src_modules_astrology_aspect_class_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_astrology_astrology_aspect_constants_ts --> file_src_modules_astrology_astrology_types_ts
-  file_src_modules_astrology_astrology_aspect_entity_ts --> file_src_modules_astrology_aspect_class_entity_ts
-  file_src_modules_astrology_astrology_aspect_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_astrology_astrology_aspect_entity_ts --> file_src_modules_database_numeric_number_transformer_constants_ts
-  file_src_modules_astrology_astrology_aspect_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_astrology_astrology_asteroid_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_astrology_astrology_asteroid_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_astrology_astrology_house_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_astrology_astrology_house_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_astrology_astrology_node_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_astrology_astrology_node_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_astrology_astrology_planet_constants_ts --> file_src_modules_astrology_astrology_types_ts
-  file_src_modules_astrology_astrology_planet_entity_ts --> file_src_modules_element_metal_entity_ts
-  file_src_modules_astrology_astrology_planet_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_astrology_astrology_sign_constants_ts --> file_src_modules_astrology_astrology_types_ts
-  file_src_modules_astrology_astrology_sign_entity_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_astrology_astrology_sign_entity_ts --> file_src_modules_astrology_modality_entity_ts
-  file_src_modules_astrology_astrology_sign_entity_ts --> file_src_modules_astrology_polarity_entity_ts
-  file_src_modules_astrology_astrology_sign_entity_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_astrology_astrology_sign_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
+  file_testing_stating_columns_ts["testing/stating-columns.ts"]
   file_src_modules_astrology_astrology_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_astrology_aspect_constants_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_astrology_asteroid_constants_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_astrology_house_constants_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_astrology_node_constants_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_astrology_planet_constants_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_astrology_sign_constants_ts
   file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_astrology_constants_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modality_constants_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_polarity_constants_ts
-  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_weekday_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_constants_ts
+  file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_database_database_utilities_ts
   file_src_modules_astrology_astrology_constants_unit_test_ts --> file_src_modules_subject_subject_types_ts
   file_src_modules_astrology_astrology_module_ts --> file_src_modules_astrology_astrology_service_ts
   file_src_modules_astrology_astrology_module_ts --> file_src_modules_subject_subject_module_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_aspect_class_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_astrology_aspect_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_astrology_asteroid_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_astrology_house_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_astrology_node_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_astrology_sign_entity_ts
   file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modality_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_polarity_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_weekday_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_chart_modules_aspect_class_aspect_class_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
   file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_element_element_service_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_astrology_astrology_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
   file_src_modules_astrology_astrology_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_aspect_class_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_aspect_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_aspect_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_asteroid_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_asteroid_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_house_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_house_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_node_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_node_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_planet_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_sign_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_sign_entity_ts
   file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_astrology_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modality_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modality_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_polarity_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_polarity_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_weekday_constants_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_weekday_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_astrology_astrology_service_ts --> file_src_modules_element_metal_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_chart_modules_aspect_class_aspect_class_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_constants_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_astrology_astrology_service_ts --> file_src_modules_element_modules_material_modules_metal_metal_entity_ts
   file_src_modules_astrology_astrology_service_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_astrology_astrology_service_ts --> file_src_modules_subject_subject_utilities_ts
   file_src_modules_astrology_astrology_service_unit_test_ts --> file_src_modules_astrology_astrology_service_ts
   file_src_modules_astrology_astrology_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_astrology_astrology_service_unit_test_ts --> file_testing_stating_columns_ts
   file_src_modules_astrology_astrology_types_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_astrology_modality_constants_ts --> file_src_modules_astrology_astrology_types_ts
-  file_src_modules_astrology_modality_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_astrology_polarity_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_astrology_polarity_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_astrology_weekday_constants_ts --> file_src_modules_astrology_astrology_types_ts
-  file_src_modules_astrology_weekday_entity_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_astrology_weekday_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_constants_ts --> file_src_modules_astrology_astrology_types_ts
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts --> file_src_modules_element_modules_material_modules_metal_metal_entity_ts
+  file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_constants_ts --> file_src_modules_astrology_astrology_types_ts
+  file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_chart_modules_aspect_class_aspect_class_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_constants_ts --> file_src_modules_astrology_astrology_types_ts
+  file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts --> file_src_modules_astrology_modules_chart_modules_aspect_class_aspect_class_entity_ts
+  file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts --> file_src_modules_database_modules_number_transformer_numeric_number_transformer_constants_ts
+  file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_constants_ts --> file_src_modules_astrology_astrology_types_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_constants_ts --> file_src_modules_astrology_astrology_types_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_modality_modality_constants_ts --> file_src_modules_astrology_astrology_types_ts
+  file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
   file_src_modules_body_body_region_constants_ts --> file_src_modules_body_body_types_ts
-  file_src_modules_body_body_region_entity_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_body_body_region_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
+  file_src_modules_body_body_region_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_body_body_region_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
   file_src_modules_body_body_module_ts --> file_src_modules_body_body_service_ts
   file_src_modules_body_body_module_ts --> file_src_modules_subject_subject_module_ts
-  file_src_modules_body_body_service_integration_test_ts --> file_src_modules_astrology_astrology_sign_entity_ts
   file_src_modules_body_body_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
+  file_src_modules_body_body_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
   file_src_modules_body_body_service_integration_test_ts --> file_src_modules_body_body_region_entity_ts
   file_src_modules_body_body_service_integration_test_ts --> file_src_modules_body_body_service_ts
   file_src_modules_body_body_service_integration_test_ts --> file_src_modules_element_element_service_ts
-  file_src_modules_body_body_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_body_body_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_body_body_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
   file_src_modules_body_body_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_body_body_service_ts --> file_src_modules_astrology_astrology_sign_entity_ts
+  file_src_modules_body_body_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
   file_src_modules_body_body_service_ts --> file_src_modules_body_body_region_constants_ts
   file_src_modules_body_body_service_ts --> file_src_modules_body_body_region_entity_ts
+  file_src_modules_body_body_service_ts --> file_src_modules_database_database_types_ts
   file_src_modules_body_body_service_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_body_body_service_ts --> file_src_modules_subject_subject_utilities_ts
   file_src_modules_body_body_service_unit_test_ts --> file_src_modules_body_body_region_constants_ts
   file_src_modules_body_body_service_unit_test_ts --> file_src_modules_body_body_service_ts
   file_src_modules_body_body_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_body_body_service_unit_test_ts --> file_testing_stating_columns_ts
   file_src_modules_body_body_types_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_card_card_deck_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_card_card_rank_entity_ts --> file_src_modules_kabbalah_sefirah_entity_ts
-  file_src_modules_card_card_rank_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
+  file_src_modules_body_modules_chakra_chakra_constants_ts --> file_src_modules_body_modules_chakra_chakra_types_ts
+  file_src_modules_body_modules_chakra_chakra_constants_unit_test_ts --> file_src_modules_body_modules_chakra_chakra_constants_ts
+  file_src_modules_body_modules_chakra_chakra_constants_unit_test_ts --> file_src_modules_database_database_utilities_ts
+  file_src_modules_body_modules_chakra_chakra_constants_unit_test_ts --> file_src_modules_element_element_constants_ts
+  file_src_modules_body_modules_chakra_chakra_constants_unit_test_ts --> file_src_modules_element_modules_material_modules_color_color_constants_ts
+  file_src_modules_body_modules_chakra_chakra_constants_unit_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_constants_ts
+  file_src_modules_body_modules_chakra_chakra_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_body_modules_chakra_chakra_entity_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_body_modules_chakra_chakra_entity_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_body_modules_chakra_chakra_entity_ts --> file_src_modules_music_modules_solfeggio_solfeggio_entity_ts
+  file_src_modules_body_modules_chakra_chakra_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_body_modules_chakra_chakra_module_ts --> file_src_modules_body_modules_chakra_chakra_service_ts
+  file_src_modules_body_modules_chakra_chakra_module_ts --> file_src_modules_subject_subject_module_ts
+  file_src_modules_body_modules_chakra_chakra_service_integration_test_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_body_modules_chakra_chakra_service_integration_test_ts --> file_src_modules_body_modules_chakra_chakra_service_ts
+  file_src_modules_body_modules_chakra_chakra_service_integration_test_ts --> file_src_modules_element_element_service_ts
+  file_src_modules_body_modules_chakra_chakra_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_body_modules_chakra_chakra_service_integration_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
+  file_src_modules_body_modules_chakra_chakra_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_body_modules_chakra_chakra_service_ts --> file_src_modules_body_modules_chakra_chakra_constants_ts
+  file_src_modules_body_modules_chakra_chakra_service_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_body_modules_chakra_chakra_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_body_modules_chakra_chakra_service_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_body_modules_chakra_chakra_service_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_body_modules_chakra_chakra_service_ts --> file_src_modules_music_modules_solfeggio_solfeggio_entity_ts
+  file_src_modules_body_modules_chakra_chakra_service_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_body_modules_chakra_chakra_service_ts --> file_src_modules_subject_subject_utilities_ts
+  file_src_modules_body_modules_chakra_chakra_service_unit_test_ts --> file_src_modules_body_modules_chakra_chakra_service_ts
+  file_src_modules_body_modules_chakra_chakra_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_body_modules_chakra_chakra_service_unit_test_ts --> file_testing_stating_columns_ts
+  file_src_modules_body_modules_chakra_chakra_types_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_body_modules_hand_hand_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_body_modules_hand_hand_module_ts --> file_src_modules_body_modules_hand_hand_service_ts
+  file_src_modules_body_modules_hand_hand_module_ts --> file_src_modules_subject_subject_module_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_body_modules_hand_hand_service_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_body_modules_hand_modules_hand_finger_hand_finger_entity_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_body_modules_hand_modules_hand_region_hand_region_entity_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_body_modules_hand_modules_palm_line_palm_line_entity_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_element_element_service_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_body_modules_hand_hand_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_body_modules_hand_hand_constants_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_body_modules_hand_modules_hand_finger_hand_finger_entity_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_constants_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_body_modules_hand_modules_hand_region_hand_region_constants_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_body_modules_hand_modules_hand_region_hand_region_entity_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_body_modules_hand_modules_palm_line_palm_line_constants_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_body_modules_hand_modules_palm_line_palm_line_entity_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_body_modules_hand_hand_service_ts --> file_src_modules_subject_subject_utilities_ts
+  file_src_modules_body_modules_hand_hand_service_unit_test_ts --> file_src_modules_body_modules_hand_hand_constants_ts
+  file_src_modules_body_modules_hand_hand_service_unit_test_ts --> file_src_modules_body_modules_hand_hand_service_ts
+  file_src_modules_body_modules_hand_hand_service_unit_test_ts --> file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_constants_ts
+  file_src_modules_body_modules_hand_hand_service_unit_test_ts --> file_src_modules_body_modules_hand_modules_hand_region_hand_region_constants_ts
+  file_src_modules_body_modules_hand_hand_service_unit_test_ts --> file_src_modules_body_modules_hand_modules_palm_line_palm_line_constants_ts
+  file_src_modules_body_modules_hand_hand_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_body_modules_hand_hand_service_unit_test_ts --> file_testing_stating_columns_ts
+  file_src_modules_body_modules_hand_hand_types_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_body_modules_hand_modules_hand_finger_hand_finger_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_constants_ts --> file_src_modules_body_modules_hand_hand_types_ts
+  file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts --> file_src_modules_body_modules_hand_modules_hand_finger_hand_finger_entity_ts
+  file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_body_modules_hand_modules_hand_region_hand_region_constants_ts --> file_src_modules_body_modules_hand_hand_types_ts
+  file_src_modules_body_modules_hand_modules_hand_region_hand_region_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_body_modules_hand_modules_hand_region_hand_region_entity_ts --> file_src_modules_body_modules_hand_modules_hand_finger_hand_finger_entity_ts
+  file_src_modules_body_modules_hand_modules_hand_region_hand_region_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_body_modules_hand_modules_palm_line_palm_line_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_body_modules_hand_modules_palm_line_palm_line_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
   file_src_modules_card_card_seeding_order_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
   file_src_modules_card_card_seeding_order_service_integration_test_ts --> file_src_modules_card_card_service_ts
   file_src_modules_card_card_seeding_order_service_integration_test_ts --> file_src_modules_element_element_service_ts
-  file_src_modules_card_card_seeding_order_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_card_card_seeding_order_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
   file_src_modules_card_card_seeding_order_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_card_card_suit_entity_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_card_card_suit_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
   file_src_modules_card_card_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_astrology_asteroid_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_astrology_planet_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_astrology_sign_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_modality_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_polarity_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_body_modules_chakra_chakra_constants_ts
   file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_card_card_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_card_lenormand_card_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_card_tarot_card_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_card_modules_lenormand_card_lenormand_card_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_card_modules_tarot_card_tarot_card_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_database_database_utilities_ts
   file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_element_element_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_kabbalah_chakra_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_kabbalah_hebrew_letter_constants_ts
-  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_kabbalah_sefirah_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_constants_ts
+  file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_constants_ts
   file_src_modules_card_card_constants_unit_test_ts --> file_src_modules_subject_subject_types_ts
   file_src_modules_card_card_module_ts --> file_src_modules_card_card_service_ts
   file_src_modules_card_card_module_ts --> file_src_modules_subject_subject_module_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_astrology_astrology_planet_entity_ts
   file_src_modules_card_card_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_card_deck_entity_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_card_rank_entity_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_card_suit_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_body_modules_chakra_chakra_service_ts
   file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_card_service_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_decan_entity_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_lenormand_card_entity_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_playing_card_suit_entity_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_tarot_card_entity_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_element_element_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_modules_card_deck_card_deck_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_modules_card_rank_card_rank_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_modules_card_suit_card_suit_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_modules_playing_card_suit_playing_card_suit_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_card_modules_tarot_card_tarot_card_entity_ts
   file_src_modules_card_card_service_integration_test_ts --> file_src_modules_element_element_service_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
   file_src_modules_card_card_service_integration_test_ts --> file_src_modules_kabbalah_kabbalah_service_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_kabbalah_sefirah_entity_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
+  file_src_modules_card_card_service_integration_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
   file_src_modules_card_card_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_astrology_astrology_asteroid_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_astrology_modality_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_astrology_polarity_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_card_deck_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_card_rank_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_card_suit_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
   file_src_modules_card_card_service_ts --> file_src_modules_card_card_constants_ts
   file_src_modules_card_card_service_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_decan_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_lenormand_card_constants_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_lenormand_card_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_playing_card_suit_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_tarot_card_constants_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_card_tarot_card_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_kabbalah_chakra_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_kabbalah_hebrew_letter_entity_ts
-  file_src_modules_card_card_service_ts --> file_src_modules_kabbalah_sefirah_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_card_modules_card_deck_card_deck_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_card_modules_card_rank_card_rank_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_card_modules_card_suit_card_suit_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_card_modules_lenormand_card_lenormand_card_constants_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_card_modules_playing_card_suit_playing_card_suit_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_card_modules_tarot_card_tarot_card_constants_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_card_modules_tarot_card_tarot_card_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts
+  file_src_modules_card_card_service_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
   file_src_modules_card_card_service_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_card_card_service_ts --> file_src_modules_subject_subject_utilities_ts
   file_src_modules_card_card_service_unit_test_ts --> file_src_modules_card_card_service_ts
   file_src_modules_card_card_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_astrology_astrology_asteroid_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_astrology_modality_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_astrology_polarity_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_card_card_deck_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_card_card_rank_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_card_card_suit_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_card_decan_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_card_playing_card_suit_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_kabbalah_chakra_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_kabbalah_hebrew_letter_entity_ts
-  file_src_modules_card_card_types_ts --> file_src_modules_kabbalah_sefirah_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_card_modules_card_deck_card_deck_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_card_modules_card_rank_card_rank_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_card_modules_card_suit_card_suit_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_card_modules_playing_card_suit_playing_card_suit_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts
+  file_src_modules_card_card_types_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
   file_src_modules_card_card_types_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_card_decan_entity_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_card_decan_entity_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_card_decan_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_card_decan_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_card_lenormand_card_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_lenormand_card_constants_ts --> file_src_modules_card_lenormand_first_constants_ts
-  file_src_modules_card_lenormand_card_constants_ts --> file_src_modules_card_lenormand_second_constants_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_astrology_astrology_asteroid_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_astrology_modality_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_astrology_polarity_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_card_card_deck_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_card_card_rank_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_card_playing_card_suit_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_kabbalah_chakra_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_kabbalah_sefirah_entity_ts
-  file_src_modules_card_lenormand_card_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_card_lenormand_first_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_lenormand_second_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_playing_card_suit_entity_ts --> file_src_modules_card_card_suit_entity_ts
-  file_src_modules_card_playing_card_suit_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_card_tarot_card_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_tarot_card_constants_ts --> file_src_modules_card_tarot_cups_constants_ts
-  file_src_modules_card_tarot_card_constants_ts --> file_src_modules_card_tarot_major_arcana_constants_ts
-  file_src_modules_card_tarot_card_constants_ts --> file_src_modules_card_tarot_pentacles_constants_ts
-  file_src_modules_card_tarot_card_constants_ts --> file_src_modules_card_tarot_swords_constants_ts
-  file_src_modules_card_tarot_card_constants_ts --> file_src_modules_card_tarot_wands_constants_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_astrology_modality_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_astrology_polarity_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_card_card_deck_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_card_card_rank_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_card_card_suit_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_card_decan_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_kabbalah_chakra_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_kabbalah_hebrew_letter_entity_ts
-  file_src_modules_card_tarot_card_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_card_tarot_cups_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_tarot_major_arcana_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_tarot_pentacles_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_tarot_swords_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_card_tarot_wands_constants_ts --> file_src_modules_card_card_types_ts
-  file_src_modules_christianity_angelic_choir_constants_ts --> file_src_modules_christianity_christianity_types_ts
-  file_src_modules_christianity_angelic_choir_entity_ts --> file_src_modules_christianity_choir_sphere_entity_ts
-  file_src_modules_christianity_angelic_choir_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_christianity_choir_sphere_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
+  file_src_modules_card_modules_card_deck_card_deck_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_card_modules_card_rank_card_rank_entity_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
+  file_src_modules_card_modules_card_rank_card_rank_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_card_modules_card_suit_card_suit_entity_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_card_modules_card_suit_card_suit_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_constants_ts --> file_src_modules_card_card_types_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_constants_ts --> file_src_modules_card_modules_lenormand_card_lenormand_first_constants_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_constants_ts --> file_src_modules_card_modules_lenormand_card_lenormand_second_constants_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_card_modules_card_deck_card_deck_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_card_modules_card_rank_card_rank_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_card_modules_playing_card_suit_playing_card_suit_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_first_constants_ts --> file_src_modules_card_card_types_ts
+  file_src_modules_card_modules_lenormand_card_lenormand_second_constants_ts --> file_src_modules_card_card_types_ts
+  file_src_modules_card_modules_playing_card_suit_playing_card_suit_entity_ts --> file_src_modules_card_modules_card_suit_card_suit_entity_ts
+  file_src_modules_card_modules_playing_card_suit_playing_card_suit_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_constants_ts --> file_src_modules_card_card_types_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_constants_ts --> file_src_modules_card_modules_tarot_card_tarot_cups_constants_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_constants_ts --> file_src_modules_card_modules_tarot_card_tarot_major_arcana_constants_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_constants_ts --> file_src_modules_card_modules_tarot_card_tarot_pentacles_constants_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_constants_ts --> file_src_modules_card_modules_tarot_card_tarot_swords_constants_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_constants_ts --> file_src_modules_card_modules_tarot_card_tarot_wands_constants_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_card_modules_card_deck_card_deck_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_card_modules_card_rank_card_rank_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_card_modules_card_suit_card_suit_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_card_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_card_modules_tarot_card_tarot_cups_constants_ts --> file_src_modules_card_card_types_ts
+  file_src_modules_card_modules_tarot_card_tarot_major_arcana_constants_ts --> file_src_modules_card_card_types_ts
+  file_src_modules_card_modules_tarot_card_tarot_pentacles_constants_ts --> file_src_modules_card_card_types_ts
+  file_src_modules_card_modules_tarot_card_tarot_swords_constants_ts --> file_src_modules_card_card_types_ts
+  file_src_modules_card_modules_tarot_card_tarot_wands_constants_ts --> file_src_modules_card_card_types_ts
   file_src_modules_christianity_christianity_constants_ts --> file_src_modules_subject_subject_types_ts
   file_src_modules_christianity_christianity_module_ts --> file_src_modules_christianity_christianity_service_ts
   file_src_modules_christianity_christianity_module_ts --> file_src_modules_subject_subject_module_ts
-  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_angelic_choir_entity_ts
-  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_choir_sphere_entity_ts
   file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_christianity_service_ts
-  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_sin_entity_ts
-  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_virtue_entity_ts
-  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_modules_angelic_choir_sphere_angelic_choir_sphere_entity_ts
+  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_modules_angelic_choir_angelic_choir_entity_ts
+  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_modules_sin_sin_entity_ts
+  file_src_modules_christianity_christianity_service_integration_test_ts --> file_src_modules_christianity_modules_virtue_virtue_entity_ts
   file_src_modules_christianity_christianity_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_angelic_choir_constants_ts
-  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_angelic_choir_entity_ts
-  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_choir_sphere_entity_ts
   file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_christianity_constants_ts
-  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_sin_constants_ts
-  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_sin_entity_ts
-  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_virtue_constants_ts
-  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_virtue_entity_ts
+  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_modules_angelic_choir_sphere_angelic_choir_sphere_entity_ts
+  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_modules_angelic_choir_angelic_choir_constants_ts
+  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_modules_angelic_choir_angelic_choir_entity_ts
+  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_modules_sin_sin_constants_ts
+  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_modules_sin_sin_entity_ts
+  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_modules_virtue_virtue_constants_ts
+  file_src_modules_christianity_christianity_service_ts --> file_src_modules_christianity_modules_virtue_virtue_entity_ts
+  file_src_modules_christianity_christianity_service_ts --> file_src_modules_database_database_types_ts
   file_src_modules_christianity_christianity_service_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_christianity_christianity_service_ts --> file_src_modules_subject_subject_utilities_ts
-  file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_christianity_angelic_choir_constants_ts
   file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_christianity_christianity_constants_ts
   file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_christianity_christianity_service_ts
-  file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_christianity_sin_constants_ts
-  file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_christianity_virtue_constants_ts
+  file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_christianity_modules_angelic_choir_angelic_choir_constants_ts
+  file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_christianity_modules_sin_sin_constants_ts
+  file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_christianity_modules_virtue_virtue_constants_ts
   file_src_modules_christianity_christianity_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_christianity_christianity_service_unit_test_ts --> file_testing_stating_columns_ts
   file_src_modules_christianity_christianity_types_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_christianity_sin_constants_ts --> file_src_modules_christianity_christianity_types_ts
-  file_src_modules_christianity_sin_entity_ts --> file_src_modules_christianity_virtue_entity_ts
-  file_src_modules_christianity_sin_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_christianity_virtue_constants_ts --> file_src_modules_christianity_christianity_types_ts
-  file_src_modules_christianity_virtue_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_migrations_1796187042525_migration_ts
-  file_src_modules_database_data_source_constants_ts --> file_migrations_1796187965183_migration_ts
-  file_src_modules_database_data_source_constants_ts --> file_migrations_1796188608617_migration_ts
-  file_src_modules_database_data_source_constants_ts --> file_migrations_1796189319779_migration_ts
-  file_src_modules_database_data_source_constants_ts --> file_migrations_1796189949773_migration_ts
-  file_src_modules_database_data_source_constants_ts --> file_migrations_1796190916445_migration_ts
-  file_src_modules_database_data_source_constants_ts --> file_migrations_1796191752973_migration_ts
-  file_src_modules_database_data_source_constants_ts --> file_migrations_1796193216719_migration_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_aspect_class_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_astrology_aspect_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_astrology_asteroid_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_astrology_house_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_astrology_node_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modality_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_polarity_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_weekday_entity_ts
+  file_src_modules_christianity_modules_angelic_choir_sphere_angelic_choir_sphere_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_christianity_modules_angelic_choir_angelic_choir_constants_ts --> file_src_modules_christianity_christianity_types_ts
+  file_src_modules_christianity_modules_angelic_choir_angelic_choir_entity_ts --> file_src_modules_christianity_modules_angelic_choir_sphere_angelic_choir_sphere_entity_ts
+  file_src_modules_christianity_modules_angelic_choir_angelic_choir_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_christianity_modules_sin_sin_constants_ts --> file_src_modules_christianity_christianity_types_ts
+  file_src_modules_christianity_modules_sin_sin_entity_ts --> file_src_modules_christianity_modules_virtue_virtue_entity_ts
+  file_src_modules_christianity_modules_sin_sin_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_christianity_modules_virtue_virtue_constants_ts --> file_src_modules_christianity_christianity_types_ts
+  file_src_modules_christianity_modules_virtue_virtue_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_migrations_1796320189463_migration_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_chart_modules_aspect_class_aspect_class_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_body_body_region_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_card_deck_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_card_rank_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_card_suit_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_decan_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_lenormand_card_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_playing_card_suit_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_tarot_card_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_christianity_angelic_choir_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_christianity_choir_sphere_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_christianity_sin_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_christianity_virtue_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_body_modules_hand_modules_hand_finger_hand_finger_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_body_modules_hand_modules_hand_region_hand_region_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_body_modules_hand_modules_palm_line_palm_line_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_modules_card_deck_card_deck_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_modules_card_rank_card_rank_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_modules_card_suit_card_suit_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_modules_playing_card_suit_playing_card_suit_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_card_modules_tarot_card_tarot_card_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_christianity_modules_angelic_choir_sphere_angelic_choir_sphere_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_christianity_modules_angelic_choir_angelic_choir_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_christianity_modules_sin_sin_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_christianity_modules_virtue_virtue_entity_ts
   file_src_modules_database_data_source_constants_ts --> file_src_modules_database_database_constants_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_color_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_direction_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_element_composition_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_element_operator_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_gemstone_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_kabbalah_world_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_metal_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_number_subject_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_season_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_time_of_day_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_generation_affirmation_validation_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_generation_affirmation_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_generation_generation_run_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_generation_language_model_call_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_generation_model_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_generation_run_document_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_generation_run_source_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_aspect_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_aspect_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_combination_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_combination_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_deixis_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_deixis_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_form_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_form_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_mood_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_mood_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_number_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_number_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_person_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_person_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_polarity_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_polarity_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_tense_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_tense_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_voice_example_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_grammatical_voice_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_hand_hand_finger_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_hand_hand_phalanx_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_hand_hand_region_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_hand_palm_line_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_chakra_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_hebrew_letter_class_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_hebrew_letter_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_rune_aett_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_rune_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_sefirah_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_solfeggio_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_subject_subject_category_entity_ts
-  file_src_modules_database_data_source_constants_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_database_data_source_constants_unit_test_ts --> file_src_modules_database_data_source_constants_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_cycle_modules_direction_direction_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_cycle_modules_season_season_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_cycle_modules_time_of_day_time_of_day_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_elemental_modules_element_composition_element_composition_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_elemental_modules_element_operator_element_operator_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_material_modules_gemstone_gemstone_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_material_modules_metal_metal_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_element_modules_number_subject_number_subject_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_generation_modules_affirmation_affirmation_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_grammar_grammar_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_grammar_grammar_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_example_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_modules_hebrew_letter_class_hebrew_letter_class_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_music_modules_guidonian_hand_position_syllable_guidonian_hand_position_syllable_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_music_modules_hexachord_hexachord_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_music_modules_pitch_pitch_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_music_modules_solfeggio_solfeggio_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_rune_modules_rune_aett_rune_aett_entity_ts
+  file_src_modules_database_data_source_constants_ts --> file_src_modules_rune_modules_rune_rune_entity_ts
   file_src_modules_database_database_constants_unit_test_ts --> file_src_modules_database_database_constants_ts
   file_src_modules_database_database_module_ts --> file_src_modules_astrology_astrology_module_ts
   file_src_modules_database_database_module_ts --> file_src_modules_body_body_module_ts
+  file_src_modules_database_database_module_ts --> file_src_modules_body_modules_chakra_chakra_module_ts
+  file_src_modules_database_database_module_ts --> file_src_modules_body_modules_hand_hand_module_ts
   file_src_modules_database_database_module_ts --> file_src_modules_card_card_module_ts
   file_src_modules_database_database_module_ts --> file_src_modules_christianity_christianity_module_ts
   file_src_modules_database_database_module_ts --> file_src_modules_database_data_source_constants_ts
@@ -660,408 +794,494 @@ graph LR
   file_src_modules_database_database_module_ts --> file_src_modules_element_element_module_ts
   file_src_modules_database_database_module_ts --> file_src_modules_generation_generation_module_ts
   file_src_modules_database_database_module_ts --> file_src_modules_grammar_grammar_module_ts
-  file_src_modules_database_database_module_ts --> file_src_modules_hand_hand_module_ts
   file_src_modules_database_database_module_ts --> file_src_modules_kabbalah_kabbalah_module_ts
+  file_src_modules_database_database_module_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_module_ts
+  file_src_modules_database_database_module_ts --> file_src_modules_music_modules_solfeggio_solfeggio_module_ts
+  file_src_modules_database_database_module_ts --> file_src_modules_music_music_module_ts
+  file_src_modules_database_database_module_ts --> file_src_modules_rune_rune_module_ts
   file_src_modules_database_database_module_ts --> file_src_modules_subject_subject_module_ts
   file_src_modules_database_database_service_unit_test_ts --> file_src_modules_database_database_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_body_body_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_card_card_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_christianity_christianity_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_element_element_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_grammar_grammar_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_hand_hand_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_kabbalah_kabbalah_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
-  file_src_modules_database_full_seeding_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_element_color_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_element_color_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_element_direction_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_element_element_composition_entity_ts --> file_src_modules_element_element_operator_entity_ts
-  file_src_modules_element_element_composition_entity_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_element_element_lookup_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_element_element_operator_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
+  file_src_modules_database_database_utilities_ts --> file_src_modules_database_database_constants_ts
+  file_src_modules_database_database_utilities_unit_test_ts --> file_src_modules_database_database_utilities_ts
+  file_src_modules_database_modules_data_source_data_source_constants_integration_test_ts --> file_migrations_1796320189463_migration_ts
+  file_src_modules_database_modules_data_source_data_source_constants_integration_test_ts --> file_src_modules_database_data_source_constants_ts
+  file_src_modules_database_modules_data_source_data_source_constants_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_database_modules_data_source_data_source_constants_unit_test_ts --> file_src_modules_database_data_source_constants_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_body_body_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_body_modules_chakra_chakra_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_body_modules_hand_hand_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_card_card_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_christianity_christianity_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_database_database_utilities_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_element_element_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_grammar_grammar_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_kabbalah_kabbalah_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_music_music_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_rune_rune_service_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_subject_modules_subject_subject_type_types_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_src_modules_subject_subject_constants_ts
+  file_src_modules_database_modules_full_seeding_full_seeding_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
   file_src_modules_element_element_seeding_order_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
-  file_src_modules_element_element_seeding_order_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_element_element_seeding_order_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
   file_src_modules_element_element_constants_ts --> file_src_modules_element_element_types_ts
-  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_color_constants_ts
-  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_element_lookup_constants_ts
+  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_database_database_utilities_ts
   file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_element_constants_ts
-  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_gemstone_constants_ts
-  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_kabbalah_world_constants_ts
-  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_metal_constants_ts
-  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_number_constants_ts
+  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_modules_elemental_modules_element_element_lookup_constants_ts
+  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_modules_material_modules_color_color_constants_ts
+  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_modules_material_modules_gemstone_gemstone_constants_ts
+  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_modules_material_modules_metal_metal_constants_ts
+  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_element_modules_number_subject_number_constants_ts
+  file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_constants_ts
   file_src_modules_element_element_constants_unit_test_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_element_element_entity_ts --> file_src_modules_element_direction_entity_ts
-  file_src_modules_element_element_entity_ts --> file_src_modules_element_element_operator_entity_ts
-  file_src_modules_element_element_entity_ts --> file_src_modules_element_kabbalah_world_entity_ts
-  file_src_modules_element_element_entity_ts --> file_src_modules_element_season_entity_ts
-  file_src_modules_element_element_entity_ts --> file_src_modules_element_time_of_day_entity_ts
-  file_src_modules_element_element_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
   file_src_modules_element_element_module_ts --> file_src_modules_element_element_service_ts
   file_src_modules_element_element_module_ts --> file_src_modules_subject_subject_module_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_astrology_astrology_sign_entity_ts
   file_src_modules_element_element_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_color_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_direction_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_element_composition_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_element_operator_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_element_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
   file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_element_service_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_gemstone_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_kabbalah_world_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_metal_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_number_subject_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_season_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_time_of_day_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_cycle_modules_direction_direction_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_cycle_modules_season_season_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_cycle_modules_time_of_day_time_of_day_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_elemental_modules_element_composition_element_composition_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_elemental_modules_element_operator_element_operator_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_material_modules_gemstone_gemstone_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_material_modules_metal_metal_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_element_modules_number_subject_number_subject_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_element_element_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
   file_src_modules_element_element_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_color_constants_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_color_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_direction_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_element_composition_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_element_lookup_constants_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_element_operator_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_database_database_types_ts
   file_src_modules_element_element_service_ts --> file_src_modules_element_element_constants_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_gemstone_constants_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_gemstone_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_kabbalah_world_constants_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_kabbalah_world_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_metal_constants_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_metal_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_number_subject_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_number_constants_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_season_entity_ts
-  file_src_modules_element_element_service_ts --> file_src_modules_element_time_of_day_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_cycle_modules_direction_direction_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_cycle_modules_season_season_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_cycle_modules_time_of_day_time_of_day_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_elemental_modules_element_composition_element_composition_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_elemental_modules_element_operator_element_operator_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_elemental_modules_element_element_lookup_constants_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_material_modules_color_color_constants_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_material_modules_gemstone_gemstone_constants_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_material_modules_gemstone_gemstone_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_material_modules_metal_metal_constants_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_material_modules_metal_metal_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_number_subject_number_subject_entity_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_element_modules_number_subject_number_constants_ts
+  file_src_modules_element_element_service_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
   file_src_modules_element_element_service_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_element_element_service_ts --> file_src_modules_subject_subject_utilities_ts
   file_src_modules_element_element_service_unit_test_ts --> file_src_modules_element_element_service_ts
   file_src_modules_element_element_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_element_element_service_unit_test_ts --> file_testing_stating_columns_ts
   file_src_modules_element_element_types_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_element_gemstone_constants_ts --> file_src_modules_element_element_types_ts
-  file_src_modules_element_gemstone_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_element_gemstone_entity_ts --> file_src_modules_element_color_entity_ts
-  file_src_modules_element_gemstone_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_element_kabbalah_world_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_element_kabbalah_world_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_element_metal_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_element_metal_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_element_number_subject_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_element_number_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_element_season_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_element_time_of_day_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_generation_affirmation_validation_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_generation_affirmation_validation_entity_ts --> file_src_modules_generation_affirmation_entity_ts
-  file_src_modules_generation_affirmation_validation_entity_ts --> file_src_modules_generation_generation_constants_ts
-  file_src_modules_generation_affirmation_validation_entity_ts --> file_src_modules_generation_generation_types_ts
-  file_src_modules_generation_affirmation_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_generation_affirmation_entity_ts --> file_src_modules_generation_generation_run_entity_ts
-  file_src_modules_generation_affirmation_entity_ts --> file_src_modules_grammar_grammatical_combination_entity_ts
-  file_src_modules_generation_generation_run_entity_ts --> file_src_modules_generation_generation_constants_ts
-  file_src_modules_generation_generation_run_entity_ts --> file_src_modules_generation_generation_types_ts
-  file_src_modules_generation_generation_run_entity_ts --> file_src_modules_subject_subject_entity_ts
+  file_src_modules_element_modules_cycle_modules_direction_direction_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_element_modules_cycle_modules_season_season_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_element_modules_cycle_modules_time_of_day_time_of_day_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_composition_element_composition_entity_ts --> file_src_modules_element_modules_elemental_modules_element_operator_element_operator_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_composition_element_composition_entity_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_operator_element_operator_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_element_lookup_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_element_modules_elemental_modules_element_element_entity_ts --> file_src_modules_element_modules_cycle_modules_direction_direction_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_element_entity_ts --> file_src_modules_element_modules_cycle_modules_season_season_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_element_entity_ts --> file_src_modules_element_modules_cycle_modules_time_of_day_time_of_day_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_element_entity_ts --> file_src_modules_element_modules_elemental_modules_element_operator_element_operator_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_element_entity_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_element_modules_elemental_modules_element_element_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_element_modules_material_modules_color_color_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_element_modules_material_modules_color_color_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_element_modules_material_modules_gemstone_gemstone_constants_ts --> file_src_modules_element_element_types_ts
+  file_src_modules_element_modules_material_modules_gemstone_gemstone_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_element_modules_material_modules_gemstone_gemstone_entity_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_element_modules_material_modules_gemstone_gemstone_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_element_modules_material_modules_metal_metal_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_element_modules_material_modules_metal_metal_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_element_modules_number_subject_number_subject_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_element_modules_number_subject_number_constants_ts --> file_src_modules_subject_subject_types_ts
   file_src_modules_generation_generation_module_ts --> file_src_modules_generation_generation_service_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_affirmation_validation_entity_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_affirmation_entity_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_generation_run_entity_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_generation_constants_ts
+  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
   file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_generation_service_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_language_model_call_entity_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_model_entity_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_run_document_entity_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_run_source_entity_ts
+  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_generation_modules_affirmation_affirmation_entity_ts
   file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_grammar_grammar_service_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_grammar_grammatical_combination_entity_ts
-  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
+  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_grammar_modules_grammar_grammar_entity_ts
+  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_subject_modules_subject_subject_type_types_ts
+  file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_subject_subject_constants_ts
   file_src_modules_generation_generation_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_generation_generation_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_generation_generation_service_ts --> file_src_modules_generation_affirmation_validation_entity_ts
-  file_src_modules_generation_generation_service_ts --> file_src_modules_generation_affirmation_entity_ts
-  file_src_modules_generation_generation_service_ts --> file_src_modules_generation_generation_run_entity_ts
   file_src_modules_generation_generation_service_ts --> file_src_modules_generation_generation_types_ts
-  file_src_modules_generation_generation_service_ts --> file_src_modules_generation_language_model_call_entity_ts
-  file_src_modules_generation_generation_service_ts --> file_src_modules_generation_model_entity_ts
-  file_src_modules_generation_generation_service_ts --> file_src_modules_generation_run_document_entity_ts
-  file_src_modules_generation_generation_service_ts --> file_src_modules_generation_run_source_entity_ts
-  file_src_modules_generation_generation_service_unit_test_ts --> file_src_modules_generation_generation_run_entity_ts
+  file_src_modules_generation_generation_service_ts --> file_src_modules_generation_modules_affirmation_affirmation_entity_ts
+  file_src_modules_generation_generation_service_ts --> file_src_modules_subject_modules_subject_subject_type_types_ts
+  file_src_modules_generation_generation_service_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_generation_generation_service_ts --> file_src_modules_subject_subject_utilities_ts
   file_src_modules_generation_generation_service_unit_test_ts --> file_src_modules_generation_generation_service_ts
-  file_src_modules_generation_generation_types_ts --> file_src_modules_generation_generation_constants_ts
-  file_src_modules_generation_language_model_call_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_generation_language_model_call_entity_ts --> file_src_modules_database_numeric_number_transformer_constants_ts
-  file_src_modules_generation_language_model_call_entity_ts --> file_src_modules_generation_generation_run_entity_ts
-  file_src_modules_generation_language_model_call_entity_ts --> file_src_modules_generation_generation_constants_ts
-  file_src_modules_generation_language_model_call_entity_ts --> file_src_modules_generation_generation_types_ts
-  file_src_modules_generation_language_model_call_entity_ts --> file_src_modules_generation_model_entity_ts
-  file_src_modules_generation_run_document_entity_ts --> file_src_modules_generation_generation_run_entity_ts
-  file_src_modules_generation_run_document_entity_ts --> file_src_modules_generation_generation_constants_ts
-  file_src_modules_generation_run_document_entity_ts --> file_src_modules_generation_generation_types_ts
-  file_src_modules_generation_run_source_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_generation_run_source_entity_ts --> file_src_modules_generation_generation_run_entity_ts
+  file_src_modules_generation_generation_service_unit_test_ts --> file_src_modules_generation_modules_affirmation_affirmation_entity_ts
+  file_src_modules_generation_modules_affirmation_affirmation_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_generation_modules_affirmation_affirmation_entity_ts --> file_src_modules_grammar_modules_grammar_grammar_entity_ts
+  file_src_modules_generation_modules_affirmation_affirmation_entity_ts --> file_src_modules_subject_modules_subject_subject_type_types_ts
+  file_src_modules_generation_modules_affirmation_affirmation_entity_ts --> file_src_modules_subject_subject_constants_ts
   file_src_modules_grammar_grammar_rollback_service_integration_test_ts --> file_src_modules_database_data_source_constants_ts
   file_src_modules_grammar_grammar_rollback_service_integration_test_ts --> file_src_modules_grammar_grammar_service_ts
-  file_src_modules_grammar_grammar_rollback_service_integration_test_ts --> file_src_modules_grammar_grammatical_mood_entity_ts
+  file_src_modules_grammar_grammar_rollback_service_integration_test_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_entity_ts
   file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_aspect_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_aspect_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_aspect_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_deixis_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_deixis_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_deixis_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_form_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_form_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_form_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_mood_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_mood_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_mood_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_number_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_number_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_number_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_person_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_person_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_person_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_polarity_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_polarity_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_polarity_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_tense_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_tense_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_tense_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_voice_example_entity_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_voice_constants_ts
-  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammatical_voice_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_example_entity_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_constants_ts
+  file_src_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_entity_ts
   file_src_modules_grammar_grammar_constants_unit_test_ts --> file_src_modules_grammar_grammar_constants_ts
-  file_src_modules_grammar_grammar_constants_unit_test_ts --> file_src_modules_grammar_grammatical_combination_constants_ts
+  file_src_modules_grammar_grammar_constants_unit_test_ts --> file_src_modules_grammar_modules_grammar_grammar_constants_ts
   file_src_modules_grammar_grammar_module_ts --> file_src_modules_grammar_grammar_service_ts
   file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_database_data_source_constants_ts
   file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_grammar_constants_ts
   file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_grammar_service_ts
-  file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_grammatical_combination_example_entity_ts
-  file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_grammatical_combination_entity_ts
-  file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_grammatical_mood_entity_ts
-  file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_grammatical_voice_entity_ts
+  file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_modules_grammar_grammar_example_entity_ts
+  file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_modules_grammar_grammar_entity_ts
+  file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_entity_ts
+  file_src_modules_grammar_grammar_service_integration_test_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_entity_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_database_database_utilities_ts
   file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_grammar_constants_ts
   file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_grammatical_combination_example_entity_ts
-  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_grammatical_combination_constants_ts
-  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_grammatical_combination_entity_ts
-  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_grammatical_example_entity_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_grammar_utilities_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_modules_grammar_grammar_example_entity_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_modules_grammar_grammar_constants_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_modules_grammar_grammar_entity_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_grammar_service_ts --> file_src_modules_subject_subject_utilities_ts
   file_src_modules_grammar_grammar_service_unit_test_ts --> file_src_modules_grammar_grammar_service_ts
-  file_src_modules_grammar_grammar_types_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammar_types_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_aspect_example_entity_ts --> file_src_modules_grammar_grammatical_aspect_entity_ts
-  file_src_modules_grammar_grammatical_aspect_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_aspect_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_aspect_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammatical_combination_example_entity_ts --> file_src_modules_grammar_grammatical_combination_entity_ts
-  file_src_modules_grammar_grammatical_combination_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_combination_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_aspect_entity_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_deixis_entity_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_form_entity_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_mood_entity_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_number_entity_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_person_entity_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_polarity_entity_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_tense_entity_ts
-  file_src_modules_grammar_grammatical_combination_entity_ts --> file_src_modules_grammar_grammatical_voice_entity_ts
-  file_src_modules_grammar_grammatical_deixis_example_entity_ts --> file_src_modules_grammar_grammatical_deixis_entity_ts
-  file_src_modules_grammar_grammatical_deixis_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_deixis_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_deixis_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammatical_example_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_grammar_grammatical_form_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_form_example_entity_ts --> file_src_modules_grammar_grammatical_form_entity_ts
-  file_src_modules_grammar_grammatical_form_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_form_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammatical_mood_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_mood_example_entity_ts --> file_src_modules_grammar_grammatical_mood_entity_ts
-  file_src_modules_grammar_grammatical_mood_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_mood_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammatical_number_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_number_example_entity_ts --> file_src_modules_grammar_grammatical_number_entity_ts
-  file_src_modules_grammar_grammatical_number_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_number_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammatical_person_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_person_example_entity_ts --> file_src_modules_grammar_grammatical_person_entity_ts
-  file_src_modules_grammar_grammatical_person_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_person_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammatical_polarity_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_polarity_example_entity_ts --> file_src_modules_grammar_grammatical_polarity_entity_ts
-  file_src_modules_grammar_grammatical_polarity_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_polarity_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammatical_tense_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_tense_example_entity_ts --> file_src_modules_grammar_grammatical_tense_entity_ts
-  file_src_modules_grammar_grammatical_tense_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_tense_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_grammar_grammatical_voice_example_entity_ts --> file_src_modules_grammar_grammatical_example_entity_ts
-  file_src_modules_grammar_grammatical_voice_example_entity_ts --> file_src_modules_grammar_grammatical_voice_entity_ts
-  file_src_modules_grammar_grammatical_voice_constants_ts --> file_src_modules_grammar_grammar_types_ts
-  file_src_modules_grammar_grammatical_voice_entity_ts --> file_src_modules_grammar_grammatical_axis_entity_ts
-  file_src_modules_hand_hand_finger_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_hand_hand_phalanx_constants_ts --> file_src_modules_hand_hand_types_ts
-  file_src_modules_hand_hand_phalanx_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_hand_hand_phalanx_entity_ts --> file_src_modules_hand_hand_finger_entity_ts
-  file_src_modules_hand_hand_phalanx_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_hand_hand_region_constants_ts --> file_src_modules_hand_hand_types_ts
-  file_src_modules_hand_hand_region_entity_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_hand_hand_region_entity_ts --> file_src_modules_hand_hand_finger_entity_ts
-  file_src_modules_hand_hand_region_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_hand_hand_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_hand_hand_module_ts --> file_src_modules_hand_hand_service_ts
-  file_src_modules_hand_hand_module_ts --> file_src_modules_subject_subject_module_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_element_element_service_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_hand_hand_finger_entity_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_hand_hand_phalanx_entity_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_hand_hand_region_entity_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_hand_hand_service_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_hand_palm_line_entity_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
-  file_src_modules_hand_hand_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_hand_hand_finger_entity_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_hand_hand_phalanx_constants_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_hand_hand_phalanx_entity_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_hand_hand_region_constants_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_hand_hand_region_entity_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_hand_hand_constants_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_hand_palm_line_constants_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_hand_palm_line_entity_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_subject_subject_service_ts
-  file_src_modules_hand_hand_service_ts --> file_src_modules_subject_subject_utilities_ts
-  file_src_modules_hand_hand_service_unit_test_ts --> file_src_modules_hand_hand_phalanx_constants_ts
-  file_src_modules_hand_hand_service_unit_test_ts --> file_src_modules_hand_hand_region_constants_ts
-  file_src_modules_hand_hand_service_unit_test_ts --> file_src_modules_hand_hand_constants_ts
-  file_src_modules_hand_hand_service_unit_test_ts --> file_src_modules_hand_hand_service_ts
-  file_src_modules_hand_hand_service_unit_test_ts --> file_src_modules_hand_palm_line_constants_ts
-  file_src_modules_hand_hand_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
-  file_src_modules_hand_hand_types_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_hand_palm_line_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_hand_palm_line_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_kabbalah_chakra_constants_ts --> file_src_modules_kabbalah_kabbalah_types_ts
-  file_src_modules_kabbalah_chakra_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_kabbalah_chakra_entity_ts --> file_src_modules_element_color_entity_ts
-  file_src_modules_kabbalah_chakra_entity_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_kabbalah_chakra_entity_ts --> file_src_modules_kabbalah_solfeggio_entity_ts
-  file_src_modules_kabbalah_chakra_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_kabbalah_hebrew_letter_class_entity_ts --> file_src_modules_kabbalah_kabbalah_types_ts
-  file_src_modules_kabbalah_hebrew_letter_class_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_kabbalah_hebrew_letter_constants_ts --> file_src_modules_kabbalah_kabbalah_types_ts
-  file_src_modules_kabbalah_hebrew_letter_entity_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_kabbalah_hebrew_letter_entity_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_kabbalah_hebrew_letter_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_kabbalah_hebrew_letter_entity_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_kabbalah_hebrew_letter_entity_ts --> file_src_modules_kabbalah_hebrew_letter_class_entity_ts
-  file_src_modules_kabbalah_hebrew_letter_entity_ts --> file_src_modules_kabbalah_kabbalah_types_ts
-  file_src_modules_kabbalah_hebrew_letter_entity_ts --> file_src_modules_kabbalah_sefirah_entity_ts
-  file_src_modules_kabbalah_hebrew_letter_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
+  file_src_modules_grammar_grammar_types_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_grammar_types_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_grammar_utilities_ts --> file_src_modules_database_database_utilities_ts
+  file_src_modules_grammar_grammar_utilities_ts --> file_src_modules_grammar_grammar_constants_ts
+  file_src_modules_grammar_grammar_utilities_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_example_entity_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_example_entity_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_example_entity_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_example_entity_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_example_entity_ts --> file_src_modules_grammar_modules_grammar_grammar_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_deixis_grammatical_deixis_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_number_grammatical_number_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_person_grammatical_person_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_clausal_axes_modules_grammatical_polarity_grammatical_polarity_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_entity_ts
+  file_src_modules_grammar_modules_grammar_grammar_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_entity_ts
+  file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_example_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_aspect_grammatical_aspect_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_example_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_form_grammatical_form_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_example_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_mood_grammatical_mood_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_example_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_tense_grammatical_tense_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_example_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_example_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_example_entity_ts --> file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_entity_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_constants_ts --> file_src_modules_grammar_grammar_types_ts
+  file_src_modules_grammar_modules_verbal_axes_modules_grammatical_voice_grammatical_voice_entity_ts --> file_src_modules_grammar_modules_grammatical_axis_grammatical_axis_entity_ts
+  file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts --> file_src_modules_body_modules_chakra_chakra_service_ts
   file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts --> file_src_modules_element_element_service_ts
   file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts --> file_src_modules_kabbalah_kabbalah_service_ts
-  file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
   file_src_modules_kabbalah_kabbalah_seeding_order_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_kabbalah_kabbalah_constants_ts --> file_src_modules_kabbalah_hebrew_letter_class_entity_ts
+  file_src_modules_kabbalah_kabbalah_constants_ts --> file_src_modules_kabbalah_modules_hebrew_letter_class_hebrew_letter_class_entity_ts
   file_src_modules_kabbalah_kabbalah_constants_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_astrology_astrology_planet_constants_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_astrology_astrology_sign_constants_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_element_color_constants_ts
+  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_constants_ts
+  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_constants_ts
+  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_body_modules_chakra_chakra_constants_ts
+  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_database_database_utilities_ts
   file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_element_element_constants_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_element_kabbalah_world_constants_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_chakra_constants_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_hebrew_letter_constants_ts
+  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_element_modules_material_modules_color_color_constants_ts
   file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_kabbalah_constants_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_rune_constants_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_sefirah_constants_ts
-  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_solfeggio_constants_ts
+  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_constants_ts
+  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_constants_ts
+  file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_constants_ts
   file_src_modules_kabbalah_kabbalah_constants_unit_test_ts --> file_src_modules_subject_subject_types_ts
   file_src_modules_kabbalah_kabbalah_module_ts --> file_src_modules_kabbalah_kabbalah_service_ts
   file_src_modules_kabbalah_kabbalah_module_ts --> file_src_modules_subject_subject_module_ts
   file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
+  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_body_modules_chakra_chakra_service_ts
   file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_element_element_service_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_chakra_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_hebrew_letter_class_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_hebrew_letter_entity_ts
   file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_kabbalah_service_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_rune_aett_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_rune_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_sefirah_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_solfeggio_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_modules_hebrew_letter_class_hebrew_letter_class_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
   file_src_modules_kabbalah_kabbalah_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_astrology_astrology_planet_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_astrology_astrology_sign_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_element_color_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_element_element_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_element_kabbalah_world_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_chakra_constants_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_chakra_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_hebrew_letter_class_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_hebrew_letter_constants_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_hebrew_letter_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
   file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_kabbalah_constants_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_rune_aett_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_rune_constants_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_rune_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_sefirah_constants_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_sefirah_entity_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_solfeggio_constants_ts
-  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_solfeggio_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_modules_hebrew_letter_class_hebrew_letter_class_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_constants_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_constants_ts
+  file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
   file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_kabbalah_kabbalah_service_ts --> file_src_modules_subject_subject_utilities_ts
   file_src_modules_kabbalah_kabbalah_service_unit_test_ts --> file_src_modules_kabbalah_kabbalah_service_ts
   file_src_modules_kabbalah_kabbalah_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_kabbalah_kabbalah_service_unit_test_ts --> file_testing_stating_columns_ts
   file_src_modules_kabbalah_kabbalah_types_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_kabbalah_rune_aett_entity_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_kabbalah_rune_constants_ts --> file_src_modules_kabbalah_kabbalah_types_ts
-  file_src_modules_kabbalah_rune_entity_ts --> file_src_modules_kabbalah_rune_aett_entity_ts
-  file_src_modules_kabbalah_rune_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_kabbalah_sefirah_constants_ts --> file_src_modules_kabbalah_kabbalah_types_ts
-  file_src_modules_kabbalah_sefirah_entity_ts --> file_src_modules_element_color_entity_ts
-  file_src_modules_kabbalah_sefirah_entity_ts --> file_src_modules_element_kabbalah_world_entity_ts
-  file_src_modules_kabbalah_sefirah_entity_ts --> file_src_modules_kabbalah_chakra_entity_ts
-  file_src_modules_kabbalah_sefirah_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_kabbalah_solfeggio_constants_ts --> file_src_modules_kabbalah_kabbalah_types_ts
-  file_src_modules_kabbalah_solfeggio_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_kabbalah_solfeggio_entity_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_subject_lookup_base_entity_ts --> file_src_modules_subject_symbolic_entity_ts
-  file_src_modules_subject_subject_base_entity_ts --> file_src_modules_database_bigint_number_transformer_constants_ts
-  file_src_modules_subject_subject_base_entity_ts --> file_src_modules_subject_symbolic_entity_ts
-  file_src_modules_subject_subject_detail_entity_ts --> file_src_modules_subject_subject_entity_ts
-  file_src_modules_subject_subject_lookup_service_integration_test_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_subject_subject_lookup_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
-  file_src_modules_subject_subject_lookup_service_integration_test_ts --> file_src_modules_subject_subject_types_ts
-  file_src_modules_subject_subject_lookup_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_subject_subject_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_class_hebrew_letter_class_entity_ts --> file_src_modules_kabbalah_kabbalah_types_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_class_hebrew_letter_class_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_constants_ts --> file_src_modules_kabbalah_kabbalah_types_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts --> file_src_modules_kabbalah_kabbalah_types_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts --> file_src_modules_kabbalah_modules_hebrew_letter_class_hebrew_letter_class_entity_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
+  file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_module_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_module_ts --> file_src_modules_subject_subject_module_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_constants_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_unit_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_constants_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_unit_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_unit_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_kabbalah_modules_sefirah_sefirah_constants_ts --> file_src_modules_kabbalah_kabbalah_types_ts
+  file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_music_modules_guidonian_hand_position_syllable_guidonian_hand_position_syllable_entity_ts --> file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts
+  file_src_modules_music_modules_guidonian_hand_position_syllable_guidonian_hand_position_syllable_entity_ts --> file_src_modules_music_modules_hexachord_hexachord_entity_ts
+  file_src_modules_music_modules_guidonian_hand_position_syllable_guidonian_hand_position_syllable_entity_ts --> file_src_modules_music_modules_solfeggio_solfeggio_entity_ts
+  file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_constants_ts --> file_src_modules_music_music_types_ts
+  file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts --> file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts
+  file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts --> file_src_modules_music_modules_pitch_pitch_entity_ts
+  file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_music_modules_hexachord_hexachord_constants_ts --> file_src_modules_music_music_types_ts
+  file_src_modules_music_modules_hexachord_hexachord_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_music_modules_pitch_pitch_constants_ts --> file_src_modules_music_music_types_ts
+  file_src_modules_music_modules_pitch_pitch_constants_ts --> file_src_modules_music_music_utilities_ts
+  file_src_modules_music_modules_pitch_pitch_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_music_modules_pitch_pitch_entity_ts --> file_src_modules_database_modules_number_transformer_numeric_number_transformer_constants_ts
+  file_src_modules_music_modules_pitch_pitch_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_constants_ts --> file_src_modules_music_modules_solfeggio_solfeggio_types_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_constants_unit_test_ts --> file_src_modules_database_database_utilities_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_constants_unit_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_constants_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_entity_ts --> file_src_modules_database_modules_number_transformer_bigint_number_transformer_constants_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_module_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_module_ts --> file_src_modules_subject_subject_module_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_integration_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_entity_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_integration_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_ts --> file_src_modules_music_modules_solfeggio_solfeggio_constants_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_ts --> file_src_modules_music_modules_solfeggio_solfeggio_entity_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_unit_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_service_unit_test_ts --> file_testing_stating_columns_ts
+  file_src_modules_music_modules_solfeggio_solfeggio_types_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_music_music_module_ts --> file_src_modules_music_music_service_ts
+  file_src_modules_music_music_module_ts --> file_src_modules_subject_subject_module_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_astrology_astrology_service_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_body_modules_hand_hand_service_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_element_element_service_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_service_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_music_modules_guidonian_hand_position_syllable_guidonian_hand_position_syllable_entity_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_music_modules_hexachord_hexachord_entity_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_music_modules_pitch_pitch_entity_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_music_modules_solfeggio_solfeggio_service_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_src_modules_music_music_service_ts
+  file_src_modules_music_music_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_modules_guidonian_hand_position_syllable_guidonian_hand_position_syllable_entity_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_constants_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_modules_hexachord_hexachord_constants_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_modules_hexachord_hexachord_entity_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_modules_pitch_pitch_constants_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_modules_pitch_pitch_entity_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_modules_solfeggio_solfeggio_entity_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_music_music_utilities_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_music_music_service_ts --> file_src_modules_subject_subject_utilities_ts
+  file_src_modules_music_music_service_unit_test_ts --> file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_constants_ts
+  file_src_modules_music_music_service_unit_test_ts --> file_src_modules_music_modules_hexachord_hexachord_constants_ts
+  file_src_modules_music_music_service_unit_test_ts --> file_src_modules_music_modules_pitch_pitch_constants_ts
+  file_src_modules_music_music_service_unit_test_ts --> file_src_modules_music_music_service_ts
+  file_src_modules_music_music_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_music_music_service_unit_test_ts --> file_testing_stating_columns_ts
+  file_src_modules_music_music_types_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_music_music_utilities_ts --> file_src_modules_music_music_constants_ts
+  file_src_modules_music_music_utilities_ts --> file_src_modules_music_music_types_ts
+  file_src_modules_music_music_utilities_unit_test_ts --> file_src_modules_music_modules_hexachord_hexachord_constants_ts
+  file_src_modules_music_music_utilities_unit_test_ts --> file_src_modules_music_modules_pitch_pitch_constants_ts
+  file_src_modules_music_music_utilities_unit_test_ts --> file_src_modules_music_music_utilities_ts
+  file_src_modules_rune_modules_rune_aett_rune_aett_entity_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_rune_modules_rune_rune_constants_ts --> file_src_modules_rune_rune_types_ts
+  file_src_modules_rune_modules_rune_rune_entity_ts --> file_src_modules_rune_modules_rune_aett_rune_aett_entity_ts
+  file_src_modules_rune_modules_rune_rune_entity_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_rune_rune_constants_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_rune_rune_constants_unit_test_ts --> file_src_modules_database_database_utilities_ts
+  file_src_modules_rune_rune_constants_unit_test_ts --> file_src_modules_rune_modules_rune_rune_constants_ts
+  file_src_modules_rune_rune_constants_unit_test_ts --> file_src_modules_rune_rune_constants_ts
+  file_src_modules_rune_rune_module_ts --> file_src_modules_rune_rune_service_ts
+  file_src_modules_rune_rune_module_ts --> file_src_modules_subject_subject_module_ts
+  file_src_modules_rune_rune_service_integration_test_ts --> file_src_modules_rune_modules_rune_aett_rune_aett_entity_ts
+  file_src_modules_rune_rune_service_integration_test_ts --> file_src_modules_rune_modules_rune_rune_entity_ts
+  file_src_modules_rune_rune_service_integration_test_ts --> file_src_modules_rune_rune_service_ts
+  file_src_modules_rune_rune_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_rune_rune_service_ts --> file_src_modules_database_database_types_ts
+  file_src_modules_rune_rune_service_ts --> file_src_modules_rune_modules_rune_aett_rune_aett_entity_ts
+  file_src_modules_rune_rune_service_ts --> file_src_modules_rune_modules_rune_rune_constants_ts
+  file_src_modules_rune_rune_service_ts --> file_src_modules_rune_modules_rune_rune_entity_ts
+  file_src_modules_rune_rune_service_ts --> file_src_modules_rune_rune_constants_ts
+  file_src_modules_rune_rune_service_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_rune_rune_service_ts --> file_src_modules_subject_subject_utilities_ts
+  file_src_modules_rune_rune_service_unit_test_ts --> file_src_modules_rune_rune_service_ts
+  file_src_modules_rune_rune_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_rune_rune_service_unit_test_ts --> file_testing_stating_columns_ts
+  file_src_modules_rune_rune_types_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts --> file_src_modules_subject_modules_symbolic_symbolic_entity_ts
+  file_src_modules_subject_modules_lookup_base_subject_lookup_service_integration_test_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_subject_modules_lookup_base_subject_lookup_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
+  file_src_modules_subject_modules_lookup_base_subject_lookup_service_integration_test_ts --> file_src_modules_subject_subject_types_ts
+  file_src_modules_subject_modules_lookup_base_subject_lookup_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_subject_modules_subject_subject_type_types_ts --> file_src_modules_subject_subject_constants_ts
+  file_src_modules_subject_modules_subject_subject_entity_ts --> file_src_modules_subject_modules_symbolic_symbolic_entity_ts
+  file_src_modules_subject_modules_symbolic_symbolic_entity_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_asteroid_astrology_asteroid_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_node_astrology_node_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_celestial_body_modules_weekday_weekday_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_chart_modules_astrology_aspect_astrology_aspect_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_chart_modules_astrology_house_astrology_house_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_decan_astrology_decan_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_decan_astrology_sign_decan_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_modality_modality_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_astrology_modules_zodiac_modules_polarity_polarity_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_body_body_region_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_body_modules_chakra_chakra_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_body_modules_hand_modules_hand_phalanx_hand_phalanx_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_body_modules_hand_modules_hand_region_hand_region_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_body_modules_hand_modules_palm_line_palm_line_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_card_modules_lenormand_card_lenormand_card_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_card_modules_tarot_card_tarot_card_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_christianity_modules_angelic_choir_angelic_choir_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_christianity_modules_sin_sin_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_christianity_modules_virtue_virtue_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_element_modules_elemental_modules_element_element_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_element_modules_material_modules_gemstone_gemstone_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_element_modules_material_modules_metal_metal_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_element_modules_number_subject_number_subject_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_kabbalah_modules_hebrew_letter_hebrew_letter_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_kabbalah_modules_kabbalah_world_kabbalah_world_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_kabbalah_modules_sefirah_sefirah_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_music_modules_guidonian_hand_position_guidonian_hand_position_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_music_modules_hexachord_hexachord_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_music_modules_pitch_pitch_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_music_modules_solfeggio_solfeggio_entity_ts
+  file_src_modules_subject_subject_constants_ts --> file_src_modules_rune_modules_rune_rune_entity_ts
+  file_src_modules_subject_subject_constants_unit_test_ts --> file_src_modules_database_data_source_constants_ts
+  file_src_modules_subject_subject_constants_unit_test_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
   file_src_modules_subject_subject_constants_unit_test_ts --> file_src_modules_subject_subject_constants_ts
-  file_src_modules_subject_subject_entity_ts --> file_src_modules_subject_subject_base_entity_ts
-  file_src_modules_subject_subject_entity_ts --> file_src_modules_subject_subject_category_entity_ts
   file_src_modules_subject_subject_module_ts --> file_src_modules_subject_subject_service_ts
-  file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_subject_subject_category_entity_ts
-  file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_subject_subject_constants_ts
-  file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_subject_subject_entity_ts
+  file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_astrology_modules_celestial_body_modules_astrology_planet_astrology_planet_entity_ts
+  file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_astrology_modules_zodiac_modules_astrology_sign_astrology_sign_entity_ts
+  file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_element_modules_material_modules_metal_metal_entity_ts
   file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_subject_subject_service_ts
   file_src_modules_subject_subject_service_integration_test_ts --> file_src_modules_subject_subject_types_ts
   file_src_modules_subject_subject_service_integration_test_ts --> file_testing_affirmancy_database_fixture_ts
-  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_subject_category_entity_ts
-  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_subject_constants_ts
-  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_subject_entity_ts
+  file_src_modules_subject_subject_service_ts --> file_src_modules_database_database_utilities_ts
+  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_modules_symbolic_symbolic_entity_ts
   file_src_modules_subject_subject_service_ts --> file_src_modules_subject_subject_types_ts
   file_src_modules_subject_subject_service_ts --> file_src_modules_subject_subject_utilities_ts
-  file_src_modules_subject_subject_service_ts --> file_src_modules_subject_symbolic_entity_ts
   file_src_modules_subject_subject_service_unit_test_ts --> file_src_modules_subject_subject_service_ts
-  file_src_modules_subject_subject_types_ts --> file_src_modules_subject_lookup_base_entity_ts
-  file_src_modules_subject_subject_types_ts --> file_src_modules_subject_subject_detail_entity_ts
-  file_src_modules_subject_subject_types_ts --> file_src_modules_subject_subject_entity_ts
+  file_src_modules_subject_subject_types_ts --> file_src_modules_subject_modules_lookup_base_lookup_base_entity_ts
+  file_src_modules_subject_subject_types_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_subject_subject_utilities_ts --> file_src_modules_database_database_utilities_ts
+  file_src_modules_subject_subject_utilities_ts --> file_src_modules_subject_modules_subject_subject_type_types_ts
+  file_src_modules_subject_subject_utilities_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_subject_subject_utilities_ts --> file_src_modules_subject_subject_constants_ts
+  file_src_modules_subject_subject_utilities_unit_test_ts --> file_src_modules_element_modules_material_modules_color_color_entity_ts
+  file_src_modules_subject_subject_utilities_unit_test_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
+  file_src_modules_subject_subject_utilities_unit_test_ts --> file_src_modules_subject_subject_utilities_ts
   file_testing_affirmancy_database_fixture_ts --> file_src_modules_database_data_source_constants_ts
+  file_testing_affirmancy_database_fixture_ts --> file_src_modules_subject_modules_subject_subject_type_types_ts
+  file_testing_affirmancy_database_fixture_ts --> file_src_modules_subject_modules_subject_subject_entity_ts
   file_testing_affirmancy_database_fixture_ts --> file_src_modules_subject_subject_service_ts
+  file_testing_affirmancy_database_fixture_ts --> file_src_modules_subject_subject_utilities_ts
+  file_testing_stating_columns_ts --> file_src_modules_subject_subject_types_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

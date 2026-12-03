@@ -24,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **bda**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
+- **briah**:
 - **celestial**: A folder under astrology that groups the planet, asteroid, node and weekday entities, which are the bodies and days of the sky.
 - **chemical**: The alchemical element (Sulfur, Salt, Mercury) paired with a modality, held in `chemical` of `Modality` in `modality.entity.ts`; unrelated to modern chemistry.
 - **chesed**: The fourth Sefirah in `sefirah.constants.ts`, Mercy, in the world Briah with the color Blue and the Throat chakra.
@@ -45,12 +46,14 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **deferrable**: A Postgres constraint attribute that lets the check wait until commit, held on the unique `rank` constraint that `Subject` gives every subject table so a seed can swap orders inside one transaction.
 - **degree**: A unit of angle, one 360th of a circle, in which an aspect's `angle` is stated.
 - **denominator**: The bottom of the fraction of a circle an aspect spans, held in `fractionDenominator` of `AstrologyAspect`; checked to be above zero.
+- **describable**:
 - **detriment**: The sign position where a planet is weakest because it opposes its domicile, held as the `detrimentPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. Everyday "detriment" means harm; here it is one of the four dignity cells of a sign.
 - **df**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **dignity**: One of the four traditional strengths of a planet in a sign (domicile, exaltation, detriment, fall), held as four planet links on `AstrologySign` in `astrology-sign.entity.ts`. Everyday "dignity" means poise; here it is a planet-in-sign rating.
 - **domicile**: The sign a planet rules, where it is strongest, held as the `domicilePlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. Everyday "domicile" means a home; here it is one of the four dignity cells of a sign.
 - **earth**: The element of the Pentacles suit, held in `Element` in `element.entity.ts`; it links to Winter, North, Midnight and Assiah.
 - **elemental**: A folder under element that groups the element, element composition and element operator entities.
+- **emotable**:
 - **emperor**: The fourth major arcana, whose Hebrew letter is Heh (named He in `hebrew-letter.constants.ts`); through it the card derives the sign Aries.
 - **enumlabel**: The `enumlabel` column of the Postgres catalog table `pg_enum`, which `generation.service.integration.test.ts` reads to check that the labels of `affirmation_subject_type` equal `SUBJECT_TYPES`.
 - **exaltation**: The sign where a planet is honored, a strength just below its domicile, held as the `exaltationPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. The workbook swapped this column with detriment; the seeds hold the corrected table.
@@ -92,6 +95,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **monday**: The weekday whose subject has order 1 in `weekday.constants.ts`, ruled by the Moon; the week starts here, as it does in `subjects.py`, not on Sunday.
 - **muladhara**: The Sanskrit name of the Root chakra, in the subject name "Root Chakra (Muladhara)" in `chakra.constants.ts`.
 - **music**: The module in `src/modules/music` that owns the pitch, hexachord and Guidonian hand position subjects and the join of their syllables, and `MusicService`, the seeding step that fills them.
+- **nameable**:
 - **north**: A compass direction, held in `Direction` in `direction.entity.ts` and linked from Earth; also the first word of the North Node subject in `astrology-node.constants.ts`.
 - **numerator**: The top of the fraction of a circle an aspect spans, held in `fractionNumerator` of `AstrologyAspect`; checked to be above zero.
 - **octave**: The octave of a pitch in scientific pitch notation, from -1 to 9, held in `octave` of `Pitch` in `pitch.entity.ts`; middle C is C4.
@@ -124,6 +128,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **septile**: The aspect of about 51.43 degrees, one seventh of a circle, in `astrology-aspect.constants.ts`; a minor aspect, with its angle held to two decimals.
 - **sharp**: The accidental that raises a note a semitone, written in `sharpName` of `Pitch` in `pitch.entity.ts` (C♯4) beside the flat spelling of the same key.
 - **sixteen**: The last word of `VARIATION_SELECTOR_SIXTEEN` (U+FE0F) in `full-seeding.service.integration.test.ts`, the character the emoji uniqueness test strips before comparing; also the number subject Sixteen.
+- **sluggable**:
 - **slugify**: The shared function in `database.utilities.ts` that turns a display name into its lower kebab case slug, so a seed derives the slug from the name.
 - **solar**: The first word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
 - **spade**: The word in `PLAYING_CARD_ACE_OF_SPADES` (U+1F0A1) in `symbolic.entity.integration.test.ts`, a playing card, which is a text glyph a `symbol` may use; the Spades suit itself is a row of `PlayingCardSuit`.
@@ -137,6 +142,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **svadhisthana**: The Sanskrit name of the Sacral chakra, in the subject name "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`.
 - **sword**: The Swords suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Gladii, Air); a playing-card Diamond maps to it.
 - **syllable**: The seed syllable (bija) of a chakra, held in `syllable` of `Chakra` in `chakra.entity.ts` (Lam for the Root); null for the Crown, which has none.
+- **symbolizable**:
 - **taurus**: The astrology sign Taurus, the second sign of the zodiac, named in the tarot pip expectations in `card.service.integration.test.ts`.
 - **throat**: The fifth chakra, "Throat Chakra (Vishuddha)" in `chakra.constants.ts`; the chakra of the Swords pips.
 - **tonal**: Prefix of `tonalFunction` in `Solfeggio` in `solfeggio.entity.ts`: the tone's function in the scale (Tonic, Dominant and so on); `function` is a SQL keyword.

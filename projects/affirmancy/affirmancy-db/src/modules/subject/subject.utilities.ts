@@ -1,5 +1,7 @@
 // 🔧 Utilities
 
+import { slugify } from "../database/database.utilities";
+
 import { SUBJECT_ENTITIES } from "./subject.constants";
 
 import type {
@@ -9,6 +11,29 @@ import type {
 } from "./modules/subject/subject-type.types";
 import type { Subject } from "./modules/subject/subject.entity";
 import type { DataSource } from "typeorm";
+
+/** Throws, naming the repeats, when two seeds of one table share a name or a slug. */
+export function assertDistinct(
+  entityName: string,
+  seeds: readonly { readonly name: string; readonly slug?: string }[],
+): void {
+  const fields = {
+    name: seeds.map((seed) => seed.name),
+    slug: seeds.map((seed) => seed.slug ?? slugify(seed.name)),
+  };
+
+  for (const [field, values] of Object.entries(fields)) {
+    const repeated = [
+      ...new Set(values.filter((value, at) => values.indexOf(value) !== at)),
+    ];
+
+    if (repeated.length > 0) {
+      throw new Error(
+        `The ${entityName} seeds repeat the ${field}: ${repeated.join(", ")}.`,
+      );
+    }
+  }
+}
 
 /** Whether any field in `values` differs from the same field of `existing`. */
 export function differsFrom(existing: object, values: object): boolean {

@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { slugify } from "../database/database.utilities";
 
-import { differsFrom } from "./subject.utilities";
+import { assertDistinct, differsFrom } from "./subject.utilities";
 
 import type { LookupBase } from "./modules/lookup-base/lookup-base.entity";
 import type { Subject } from "./modules/subject/subject.entity";
@@ -31,29 +31,6 @@ export class SubjectService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
-
-  /** Throws, naming the repeats, when two seeds of one table share a name or a slug. */
-  private assertDistinct(
-    entityName: string,
-    seeds: readonly SubjectSeed[],
-  ): void {
-    const fields = {
-      name: seeds.map((seed) => seed.name),
-      slug: seeds.map((seed) => seed.slug ?? slugify(seed.name)),
-    };
-
-    for (const [field, values] of Object.entries(fields)) {
-      const repeated = [
-        ...new Set(values.filter((value, at) => values.indexOf(value) !== at)),
-      ];
-
-      if (repeated.length > 0) {
-        throw new Error(
-          `The ${entityName} seeds repeat the ${field}: ${repeated.join(", ")}.`,
-        );
-      }
-    }
-  }
 
   /** Copies the seed's two shared symbolic fields onto `row`, reporting whether any changed. */
   private copySymbolicFields(row: SymbolicEntity, seed: SymbolicSeed): boolean {
@@ -170,7 +147,7 @@ export class SubjectService {
     { columnsOf = () => ({}), entity }: SubjectKind<Kind, Seed>,
     seeds: readonly Seed[],
   ): Promise<ReadonlyMap<string, Kind>> {
-    this.assertDistinct(entity.name, seeds);
+    assertDistinct(entity.name, seeds);
 
     const repository = entityManager.getRepository<Subject>(entity);
     const rows = new Map<string, Kind>();

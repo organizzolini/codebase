@@ -103,6 +103,18 @@ function buildSeedingProviders(
   }));
 }
 
+/** The two log lines one seeding step writes: its start, then the rows it added. */
+function seededLogs(
+  name: string,
+  count: number,
+  total: number,
+): [string, ...unknown[]][] {
+  return [
+    [`🌱 Seeding ${name}`],
+    [`✅ Seeded ${name}`, undefined, { count, total }],
+  ];
+}
+
 describe(SeedCommand, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SeedCommand, {
@@ -134,9 +146,13 @@ describe(SeedCommand, () => {
 
       expect(recording.events).toStrictEqual([
         "begin",
+        "Kabbalah worlds",
         "elements, colors and materials",
         "astrology",
-        "Kabbalah, chakras and runes",
+        "Solfeggio tones",
+        "chakras",
+        "Sefirot and Hebrew letters",
+        "runes",
         "tarot and Lenormand cards",
         "body regions",
         "hand regions",
@@ -165,46 +181,25 @@ describe(SeedCommand, () => {
       // One count before the first step, then one after each step.
       const { instance, logger } = await build(
         undefined,
-        [0, 0, 15, 15, 30, 30, 30, 45, 45, 50],
+        [0, 0, 0, 15, 15, 15, 15, 15, 30, 30, 30, 45, 45, 50],
       );
 
       await instance.run();
 
       expect(logger.info.mock.calls).toStrictEqual([
-        ["🌱 Seeding elements, colors and materials"],
-        [
-          "✅ Seeded elements, colors and materials",
-          undefined,
-          { count: 0, total: 0 },
-        ],
-        ["🌱 Seeding astrology"],
-        ["✅ Seeded astrology", undefined, { count: 15, total: 15 }],
-        ["🌱 Seeding Kabbalah, chakras and runes"],
-        [
-          "✅ Seeded Kabbalah, chakras and runes",
-          undefined,
-          { count: 0, total: 15 },
-        ],
-        ["🌱 Seeding tarot and Lenormand cards"],
-        [
-          "✅ Seeded tarot and Lenormand cards",
-          undefined,
-          { count: 15, total: 30 },
-        ],
-        ["🌱 Seeding body regions"],
-        ["✅ Seeded body regions", undefined, { count: 0, total: 30 }],
-        ["🌱 Seeding hand regions"],
-        ["✅ Seeded hand regions", undefined, { count: 0, total: 30 }],
-        ["🌱 Seeding Christianity"],
-        ["✅ Seeded Christianity", undefined, { count: 15, total: 45 }],
-        ["🌱 Seeding pitches and the Guidonian hand"],
-        [
-          "✅ Seeded pitches and the Guidonian hand",
-          undefined,
-          { count: 0, total: 45 },
-        ],
-        ["🌱 Seeding grammar"],
-        ["✅ Seeded grammar", undefined, { count: 5, total: 50 }],
+        ...seededLogs("Kabbalah worlds", 0, 0),
+        ...seededLogs("elements, colors and materials", 0, 0),
+        ...seededLogs("astrology", 15, 15),
+        ...seededLogs("Solfeggio tones", 0, 15),
+        ...seededLogs("chakras", 0, 15),
+        ...seededLogs("Sefirot and Hebrew letters", 0, 15),
+        ...seededLogs("runes", 0, 15),
+        ...seededLogs("tarot and Lenormand cards", 15, 30),
+        ...seededLogs("body regions", 0, 30),
+        ...seededLogs("hand regions", 0, 30),
+        ...seededLogs("Christianity", 15, 45),
+        ...seededLogs("pitches and the Guidonian hand", 0, 45),
+        ...seededLogs("grammar", 5, 50),
         ["🌳 Seeded every module", undefined, { count: 50, total: 50 }],
       ]);
     });
@@ -218,6 +213,7 @@ describe(SeedCommand, () => {
 
       expect(recording.events).toStrictEqual([
         "begin",
+        "Kabbalah worlds",
         "elements, colors and materials",
         "astrology",
         "rollback",

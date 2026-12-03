@@ -7,12 +7,13 @@ import {
 import { AstrologyService } from "../astrology/astrology.service";
 import { HandService } from "../body/modules/hand/hand.service";
 import { ElementService } from "../element/element.service";
-import { KabbalahService } from "../kabbalah/kabbalah.service";
+import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { GuidonianHandPositionSyllable } from "./modules/guidonian-hand-position-syllable/guidonian-hand-position-syllable.entity";
 import { GuidonianHandPosition } from "./modules/guidonian-hand-position/guidonian-hand-position.entity";
 import { Hexachord } from "./modules/hexachord/hexachord.entity";
 import { Pitch } from "./modules/pitch/pitch.entity";
+import { SolfeggioService } from "./modules/solfeggio/solfeggio.service";
 import { MusicService } from "./music.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -50,9 +51,10 @@ async function pitchNamed(name: string): Promise<Pitch> {
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
+      await database.module.get(KabbalahWorldService).seed(entityManager);
       await database.module.get(ElementService).seed(entityManager);
       await database.module.get(AstrologyService).seed(entityManager);
-      await database.module.get(KabbalahService).seed(entityManager);
+      await database.module.get(SolfeggioService).seed(entityManager);
       await database.module.get(HandService).seed(entityManager);
       await database.module.get(MusicService).seed(entityManager);
     },
@@ -84,8 +86,9 @@ describe(MusicService, () => {
         AstrologyService,
         ElementService,
         HandService,
-        KabbalahService,
+        KabbalahWorldService,
         MusicService,
+        SolfeggioService,
       ],
     });
     await seedAll();

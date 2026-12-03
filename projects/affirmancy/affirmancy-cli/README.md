@@ -34,8 +34,8 @@ fails validation.
 nx run affirmancy-cli:start --args="seed"
 ```
 
-`seed` loads the grammar and every subject table (astrology, elements, Kabbalah,
-tarot and Lenormand, body, hand, Christianity, pitches and the Guidonian hand, and the grammars) into
+`seed` loads the grammar and every subject table (Kabbalah worlds, elements,
+astrology, Solfeggio, chakras, Sefirot and Hebrew letters, runes, tarot and Lenormand, body, hand, Christianity, pitches and the Guidonian hand, and the grammars) into
 the database in one transaction, in dependency order. It logs each module with the rows
 it added and the database's total. It is idempotent: against a seeded database every
 module adds 0 rows and no row changes. If any module fails, the whole run rolls back and

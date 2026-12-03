@@ -6,16 +6,16 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
+import { Chakra } from "../body/modules/chakra/chakra.entity";
+import { ChakraService } from "../body/modules/chakra/chakra.service";
 import { ElementService } from "../element/element.service";
+import { SolfeggioService } from "../music/modules/solfeggio/solfeggio.service";
 
 import { KabbalahService } from "./kabbalah.service";
-import { Chakra } from "./modules/chakra/chakra.entity";
 import { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entity";
 import { HebrewLetter } from "./modules/hebrew-letter/hebrew-letter.entity";
-import { RuneAett } from "./modules/rune-aett/rune-aett.entity";
-import { Rune } from "./modules/rune/rune.entity";
+import { KabbalahWorldService } from "./modules/kabbalah-world/kabbalah-world.service";
 import { Sefirah } from "./modules/sefirah/sefirah.entity";
-import { Solfeggio } from "./modules/solfeggio/solfeggio.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
@@ -27,15 +27,7 @@ const FOREIGN_KEY_VIOLATION_CODE = "23503";
 const RESTRICT_VIOLATION_CODE = "23001";
 const CHECK_VIOLATION_CODE = "23514";
 
-const TABLE_NAMES = [
-  "chakras",
-  "hebrew_letter_classes",
-  "hebrew_letters",
-  "rune_aetts",
-  "runes",
-  "sefirahs",
-  "solfeggios",
-];
+const TABLE_NAMES = ["hebrew_letter_classes", "hebrew_letters", "sefirahs"];
 
 /** Sefirah, world, color and chakra, as the workbook gives them. */
 const SEFIROT = [
@@ -89,28 +81,6 @@ const SEFIROT = [
     "Sacral Chakra (Svadhisthana)",
   ],
   ["Malkuth (Kingdom)", "Assiah (Action)", "Brown", "Root Chakra (Muladhara)"],
-] as const;
-
-/** Chakra, syllable, petals, color, element and Solfeggio tone. */
-const CHAKRAS = [
-  ["Root Chakra (Muladhara)", "Lam", 4, "Red", "Earth", "Do"],
-  ["Sacral Chakra (Svadhisthana)", "Vam", 6, "Orange", "Water", "Re"],
-  ["Solar Plexus Chakra (Manipura)", "Ram", 10, "Yellow", "Fire", "Mi"],
-  ["Heart Chakra (Anahata)", "Yam", 12, "Green", "Air", "Fa"],
-  ["Throat Chakra (Vishuddha)", "Ham", 16, "Blue", "Space", "Sol"],
-  ["Third Eye Chakra (Ajna)", "Om", 2, "Purple", "Energy", "La"],
-  ["Crown Chakra (Sahasrara)", null, 1000, "White", "Time", "Ti"],
-] as const;
-
-/** Tone, pitch, interval, ratio numerator and denominator, mode and function. */
-const SOLFEGGIOS = [
-  ["Do", "C", "Unison", 1, 1, "Ionian", "Tonic"],
-  ["Re", "D", "Major 2nd", 9, 8, "Dorian", "Supertonic"],
-  ["Mi", "E", "Major 3rd", 5, 4, "Phrygian", "Mediant"],
-  ["Fa", "F", "Perfect 4th", 4, 3, "Lydian", "Subdominant"],
-  ["Sol", "G", "Perfect 5th", 3, 2, "Mixolydian", "Dominant"],
-  ["La", "A", "Major 6th", 5, 3, "Aeolian", "Submediant"],
-  ["Ti", "B", "Major 7th", 15, 8, "Locrian", "Leading tone"],
 ] as const;
 
 /** Letter, path number, class, what it governs, and its Sefirot. */
@@ -174,44 +144,7 @@ const LETTERS = [
   ["Tav", 32, "Double", "Saturn", "Yesod (Foundation)", "Malkuth (Kingdom)"],
 ] as const;
 
-/** Rune, glyph, letter and aett. */
-const RUNES = [
-  ["Fehu (Wealth)", "ᚠ", "F", "First"],
-  ["Uruz (Strength)", "ᚢ", "U", "First"],
-  ["Thurisaz (Protection)", "ᚦ", "Th", "First"],
-  ["Ansuz (Wisdom)", "ᚨ", "A", "First"],
-  ["Raidho (Journey)", "ᚱ", "R", "First"],
-  ["Kenaz (Knowledge)", "ᚲ", "K", "First"],
-  ["Gebo (Partnership)", "ᚷ", "G", "First"],
-  ["Wunjo (Joy)", "ᚹ", "W", "First"],
-  ["Hagalaz (Transformation)", "ᚺ", "H", "Second"],
-  ["Nauthiz (Need)", "ᚾ", "N", "Second"],
-  ["Isa (Stillness)", "ᛁ", "I", "Second"],
-  ["Jera (Harvest)", "ᛃ", "J/Y", "Second"],
-  ["Eihwaz (Connection)", "ᛇ", "Ei", "Second"],
-  ["Perth (Mystery)", "ᛈ", "P", "Second"],
-  ["Algiz (Protection)", "ᛉ", "Z", "Second"],
-  ["Sowilo (Success)", "ᛊ", "S", "Second"],
-  ["Tiwaz (Victory)", "ᛏ", "T", "Third"],
-  ["Berkano (Growth)", "ᛒ", "B", "Third"],
-  ["Ehwaz (Movement)", "ᛖ", "E", "Third"],
-  ["Mannaz (Humanity)", "ᛗ", "M", "Third"],
-  ["Laguz (Flow)", "ᛚ", "L", "Third"],
-  ["Ingwaz (Potential)", "ᛜ", "Ng", "Third"],
-  ["Dagaz (Breakthrough)", "ᛞ", "D", "Third"],
-  ["Othala (Heritage)", "ᛟ", "O", "Third"],
-] as const;
-
-const AETT_NAMES = {
-  First: "First: Creation (Frey and Freja)",
-  Second: "Second: Transformation (Heimdall and Mordgrud)",
-  Third: "Third: Divinity (Tyr and Zisa)",
-} as const;
-
 let database: DatabaseTestingModule;
-let astrologyService: AstrologyService;
-let elementService: ElementService;
-let kabbalahService: KabbalahService;
 
 /** Runs one statement on the schema's tables and returns the error it raised. */
 async function failureOf(statement: string): Promise<unknown> {
@@ -249,9 +182,12 @@ async function letterNamed(name: string): Promise<HebrewLetter> {
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await elementService.seed(entityManager);
-      await astrologyService.seed(entityManager);
-      await kabbalahService.seed(entityManager);
+      await database.module.get(KabbalahWorldService).seed(entityManager);
+      await database.module.get(ElementService).seed(entityManager);
+      await database.module.get(AstrologyService).seed(entityManager);
+      await database.module.get(SolfeggioService).seed(entityManager);
+      await database.module.get(ChakraService).seed(entityManager);
+      await database.module.get(KabbalahService).seed(entityManager);
     },
   );
 }
@@ -272,11 +208,15 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
 describe(KabbalahService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
-      extraProviders: [AstrologyService, ElementService, KabbalahService],
+      extraProviders: [
+        AstrologyService,
+        ChakraService,
+        ElementService,
+        KabbalahService,
+        KabbalahWorldService,
+        SolfeggioService,
+      ],
     });
-    astrologyService = database.module.get(AstrologyService);
-    elementService = database.module.get(ElementService);
-    kabbalahService = database.module.get(KabbalahService);
     await seedAll();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -307,13 +247,9 @@ describe(KabbalahService, () => {
     it("holds every subject and lookup", async () => {
       await expect(database.repository(Sefirah).count()).resolves.toBe(10);
       await expect(database.repository(HebrewLetter).count()).resolves.toBe(22);
-      await expect(database.repository(Chakra).count()).resolves.toBe(7);
-      await expect(database.repository(Solfeggio).count()).resolves.toBe(7);
-      await expect(database.repository(Rune).count()).resolves.toBe(24);
       await expect(
         database.repository(HebrewLetterClass).count(),
       ).resolves.toBe(3);
-      await expect(database.repository(RuneAett).count()).resolves.toBe(3);
     });
 
     it("seeds twice and leaves every row identical", async () => {
@@ -337,28 +273,10 @@ describe(KabbalahService, () => {
       const chesed = await database
         .repository(Sefirah)
         .findOneByOrFail({ name: "Chesed (Mercy)" });
-      const secondAett = await database
-        .repository(RuneAett)
-        .findOneByOrFail({ name: AETT_NAMES.Second });
 
       await database
         .repository(Sefirah)
         .update({ id: kether.id }, { chakra: root });
-      await database
-        .repository(Solfeggio)
-        .update(
-          { id: await idOf("solfeggios", "Sol") },
-          { pitch: "X", ratioNumerator: 7 },
-        );
-      await database
-        .repository(Chakra)
-        .update({ id: root.id }, { petals: 5, syllable: null });
-      await database
-        .repository(Rune)
-        .update(
-          { id: await idOf("runes", "Fehu (Wealth)") },
-          { aett: secondAett },
-        );
       await database
         .repository(HebrewLetter)
         .update(
@@ -380,21 +298,9 @@ describe(KabbalahService, () => {
           })
           .then(({ chakra }) => chakra.name),
       ).resolves.toBe("Crown Chakra (Sahasrara)");
-      await expect(
-        database.repository(Solfeggio).findOneByOrFail({ name: "Sol" }),
-      ).resolves.toMatchObject({ pitch: "G", ratioNumerator: 3 });
-      await expect(
-        database.repository(Chakra).findOneByOrFail({ id: root.id }),
-      ).resolves.toMatchObject({ petals: 4, syllable: "Lam" });
       await expect(letterNamed("Beth")).resolves.toMatchObject({
         secondSefirah: { name: "Binah (Understanding)" },
       });
-      await expect(
-        database.repository(Rune).findOneOrFail({
-          relations: { aett: true },
-          where: { name: "Fehu (Wealth)" },
-        }),
-      ).resolves.toMatchObject({ aett: { name: AETT_NAMES.First } });
       await expect(
         findSubjectNamed(database, "sefirah", "Kether (Crown)"),
       ).resolves.toMatchObject({
@@ -479,110 +385,6 @@ describe(KabbalahService, () => {
       ).rejects.toMatchObject({
         driverError: { code: RESTRICT_VIOLATION_CODE },
       });
-    });
-  });
-
-  describe("the chakras", () => {
-    it.each(CHAKRAS)(
-      "gives %s the syllable %s, %s petals, color %s, element %s and tone %s",
-      async (name, syllable, petals, color, element, tone) => {
-        const chakra = await database.repository(Chakra).findOneOrFail({
-          relations: {
-            color: true,
-            element: true,
-            solfeggio: true,
-          },
-          where: { name },
-        });
-
-        expect([
-          chakra.syllable,
-          chakra.petals,
-          chakra.color.name,
-          chakra.element.name,
-          chakra.solfeggio.name,
-        ]).toStrictEqual([syllable, petals, color, element, tone]);
-      },
-    );
-
-    it("keeps the Throat chakra's emoji and note", async () => {
-      await expect(
-        findSubjectNamed(database, "chakra", "Throat Chakra (Vishuddha)"),
-      ).resolves.toMatchObject({
-        emoji: "🗣️",
-        note: "The fifth chakra, at the throat, associated with communication, self-expression and truth.",
-      });
-    });
-
-    it("rejects zero petals", async () => {
-      await expect(
-        database
-          .repository(Chakra)
-          .update(
-            { id: await idOf("chakras", "Root Chakra (Muladhara)") },
-            { petals: 0 },
-          ),
-      ).rejects.toMatchObject({ driverError: { code: CHECK_VIOLATION_CODE } });
-    });
-  });
-
-  describe("the Solfeggio tones", () => {
-    it.each(SOLFEGGIOS)(
-      "gives %s the pitch %s, interval %s, ratio %s/%s, mode %s and function %s",
-      async (
-        name,
-        pitch,
-        interval,
-        numerator,
-        denominator,
-        mode,
-        tonalFunction,
-      ) => {
-        const tone = await database
-          .repository(Solfeggio)
-          .findOneByOrFail({ name });
-
-        expect([
-          tone.pitch,
-          tone.intervalName,
-          tone.ratioNumerator,
-          tone.ratioDenominator,
-          tone.modeName,
-          tone.tonalFunction,
-        ]).toStrictEqual([
-          pitch,
-          interval,
-          numerator,
-          denominator,
-          mode,
-          tonalFunction,
-        ]);
-      },
-    );
-
-    it("keeps the tone emoji and the interval emoji", async () => {
-      await expect(
-        findSubjectNamed(database, "solfeggio", "Do"),
-      ).resolves.toMatchObject({
-        emoji: "🤛",
-      });
-      await expect(
-        database.repository(Solfeggio).findOneByOrFail({ name: "Do" }),
-      ).resolves.toMatchObject({ intervalEmoji: "🪞" });
-      await expect(
-        database.repository(Solfeggio).findOneByOrFail({ name: "Ti" }),
-      ).resolves.toMatchObject({ intervalEmoji: "⚡" });
-    });
-
-    it("rejects a ratio with a zero part", async () => {
-      await expect(
-        database
-          .repository(Solfeggio)
-          .update(
-            { id: await idOf("solfeggios", "Re") },
-            { ratioDenominator: 0 },
-          ),
-      ).rejects.toMatchObject({ driverError: { code: CHECK_VIOLATION_CODE } });
     });
   });
 
@@ -783,49 +585,6 @@ describe(KabbalahService, () => {
           },
         ),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
-    });
-  });
-
-  describe("the runes", () => {
-    it.each(RUNES)(
-      "gives %s the glyph %s, letter %s and the %s aett",
-      async (name, glyph, letter, aett) => {
-        const rune = await database.repository(Rune).findOneOrFail({
-          relations: { aett: true },
-          where: { name },
-        });
-
-        expect([rune.symbol, rune.letter, rune.aett.name]).toStrictEqual([
-          glyph,
-          letter,
-          AETT_NAMES[aett],
-        ]);
-      },
-    );
-
-    it("puts eight runes in each aett", async () => {
-      for (const aettName of Object.values(AETT_NAMES)) {
-        await expect(
-          database.repository(Rune).countBy({ aett: { name: aettName } }),
-        ).resolves.toBe(8);
-      }
-    });
-
-    it("keeps the note, and orders Dagaz 23 before Othala 24", async () => {
-      await expect(
-        findSubjectNamed(database, "rune", "Perth (Mystery)"),
-      ).resolves.toMatchObject({
-        note: "Perth stands for mystery, fate, secrets, chance and destiny.",
-        rank: 14,
-      });
-      await expect(
-        findSubjectNamed(database, "rune", "Dagaz (Breakthrough)"),
-      ).resolves.toMatchObject({ rank: 23 });
-      await expect(
-        findSubjectNamed(database, "rune", "Othala (Heritage)"),
-      ).resolves.toMatchObject({
-        rank: 24,
-      });
     });
   });
 

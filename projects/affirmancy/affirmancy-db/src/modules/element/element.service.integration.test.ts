@@ -8,6 +8,8 @@ import {
 import { AstrologyService } from "../astrology/astrology.service";
 import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
 import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { KabbalahWorld } from "../kabbalah/modules/kabbalah-world/kabbalah-world.entity";
+import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { ElementService } from "./element.service";
 import { Direction } from "./modules/cycle/modules/direction/direction.entity";
@@ -16,7 +18,6 @@ import { TimeOfDay } from "./modules/cycle/modules/time-of-day/time-of-day.entit
 import { ElementComposition } from "./modules/elemental/modules/element-composition/element-composition.entity";
 import { ElementOperator } from "./modules/elemental/modules/element-operator/element-operator.entity";
 import { Element } from "./modules/elemental/modules/element/element.entity";
-import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entity";
 import { Color } from "./modules/material/modules/color/color.entity";
 import { Gemstone } from "./modules/material/modules/gemstone/gemstone.entity";
 import { Metal } from "./modules/material/modules/metal/metal.entity";
@@ -151,6 +152,7 @@ async function loadElements(): Promise<Element[]> {
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
+      await database.module.get(KabbalahWorldService).seed(entityManager);
       await elementService.seed(entityManager);
       await astrologyService.seed(entityManager);
     },
@@ -173,7 +175,7 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
 describe(ElementService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
-      extraProviders: [AstrologyService, ElementService],
+      extraProviders: [AstrologyService, ElementService, KabbalahWorldService],
     });
     astrologyService = database.module.get(AstrologyService);
     elementService = database.module.get(ElementService);

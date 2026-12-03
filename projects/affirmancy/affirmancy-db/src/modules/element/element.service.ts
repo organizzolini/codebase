@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
+import { KabbalahWorld } from "../kabbalah/modules/kabbalah-world/kabbalah-world.entity";
 import { SubjectService } from "../subject/subject.service";
 import {
   differsFrom,
@@ -20,8 +21,6 @@ import {
   TIME_OF_DAY_SEEDS,
 } from "./modules/elemental/modules/element/element-lookup.constants";
 import { Element } from "./modules/elemental/modules/element/element.entity";
-import { KABBALAH_WORLD_SEEDS } from "./modules/kabbalah-world/kabbalah-world.constants";
-import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entity";
 import { COLOR_SEEDS } from "./modules/material/modules/color/color.constants";
 import { Color } from "./modules/material/modules/color/color.entity";
 import { GEMSTONE_SEEDS } from "./modules/material/modules/gemstone/gemstone.constants";
@@ -35,10 +34,11 @@ import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";
 
 /**
- * Seeds the element, color, metal, gemstone, number and Kabbalah world
- * subjects with their lookups (season, time of day, direction, element
- * operator). It runs before `AstrologyService.seed`, whose signs and planets
- * link to the elements and metals seeded here.
+ * Seeds the element, color, metal, gemstone and number subjects with their
+ * lookups (season, time of day, direction, element operator). It runs after
+ * `KabbalahWorldService.seed`, whose worlds it reads by name, and before
+ * `AstrologyService.seed`, whose signs and planets link to the elements and
+ * metals seeded here.
  */
 @Injectable()
 export class ElementService implements SeedingService {
@@ -115,13 +115,13 @@ export class ElementService implements SeedingService {
   /** Seeds the gemstone subjects with their color and birth month. */
   private async seedGemstones(
     entityManager: EntityManager,
-    colors: ReadonlyMap<string, Color>,
-  ): Promise<void> {
-    await this.subjectService.seedSubjects(
+    links: { readonly colors: ReadonlyMap<string, Color> },
+  ): Promise<ReadonlyMap<string, Gemstone>> {
+    return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
-          color: requireRow(colors, seed.color),
+          color: requireRow(links.colors, seed.color),
           month: seed.month,
         }),
         entity: Gemstone,
@@ -133,9 +133,9 @@ export class ElementService implements SeedingService {
   // 🌎 Public Methods
 
   /**
-   * Loads the lookups and element, color, metal, gemstone, number and world
-   * subjects in the caller's transaction, first of the seeds. Idempotent;
-   * never deletes.
+   * Loads the lookups and element, color, metal, gemstone and number subjects
+   * in the caller's transaction, after the Kabbalah worlds. Idempotent; never
+   * deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const seasons = await this.subjectService.seedLookups(
@@ -158,10 +158,9 @@ export class ElementService implements SeedingService {
       ElementOperator,
       ELEMENT_OPERATOR_SEEDS,
     );
-    const worlds = await this.subjectService.seedSubjects(
+    const worlds = await this.subjectService.loadSubjects(
       entityManager,
-      { entity: KabbalahWorld },
-      KABBALAH_WORLD_SEEDS,
+      KabbalahWorld,
     );
     const colors = await this.subjectService.seedSubjects(
       entityManager,
@@ -179,7 +178,7 @@ export class ElementService implements SeedingService {
       { entity: NumberSubject },
       NUMBER_SEEDS,
     );
-    await this.seedGemstones(entityManager, colors);
+    await this.seedGemstones(entityManager, { colors });
 
     const elements = await this.seedElements(entityManager, {
       directions,

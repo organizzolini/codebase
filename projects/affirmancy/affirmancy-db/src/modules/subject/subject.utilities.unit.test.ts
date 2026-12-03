@@ -3,7 +3,11 @@ import { describe, expect, it, vi } from "vitest";
 
 import { Color } from "../element/modules/material/modules/color/color.entity";
 
-import { findSubject, subjectEntityOf } from "./subject.utilities";
+import {
+  assertDistinct,
+  findSubject,
+  subjectEntityOf,
+} from "./subject.utilities";
 
 import type { Subject } from "./modules/subject/subject.entity";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -58,6 +62,38 @@ describe("subject utilities", () => {
       await expect(
         findSubject(source, { subjectId: SUBJECT_ID, subjectType: "color" }),
       ).rejects.toThrow(`There is no color with the id ${SUBJECT_ID}.`);
+    });
+  });
+
+  describe(assertDistinct, () => {
+    it("accepts seeds whose names and slugs are all different", () => {
+      expect(() => {
+        assertDistinct("Season", [{ name: "Spring" }, { name: "Summer" }]);
+      }).not.toThrow();
+    });
+
+    it("names the repeated name", () => {
+      expect(() => {
+        assertDistinct("Season", [{ name: "Spring" }, { name: "Spring" }]);
+      }).toThrow("The Season seeds repeat the name: Spring.");
+    });
+
+    it("names the repeated slug, derived from the name when none is given", () => {
+      expect(() => {
+        assertDistinct("Season", [
+          { name: "Late Spring" },
+          { name: "Late-Spring" },
+        ]);
+      }).toThrow("The Season seeds repeat the slug: late-spring.");
+    });
+
+    it("reads a stated slug before deriving one", () => {
+      expect(() => {
+        assertDistinct("Season", [
+          { name: "Spring", slug: "first" },
+          { name: "Summer", slug: "first" },
+        ]);
+      }).toThrow("The Season seeds repeat the slug: first.");
     });
   });
 });

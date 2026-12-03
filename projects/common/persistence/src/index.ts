@@ -16,6 +16,33 @@ export { PostgresqlCreatableEntity } from "./modules/postgresql/modules/base-ent
 export { PostgresqlDeletableEntity } from "./modules/postgresql/modules/base-entities/deletable.entity";
 export { PostgresqlIdentifiableEntity } from "./modules/postgresql/modules/base-entities/identifiable.entity";
 export { PostgresqlUpdatableEntity } from "./modules/postgresql/modules/base-entities/updatable.entity";
+export { Describable } from "./modules/postgresql/modules/shared-columns/describable.entity";
+export { Emotable } from "./modules/postgresql/modules/shared-columns/emotable.entity";
+export { Nameable } from "./modules/postgresql/modules/shared-columns/nameable.entity";
+export {
+  EMOJI_CHECK_EXPRESSION,
+  EMOJI_CHECK_NAME,
+  EMOJI_CHECK_PATTERN,
+  SLUG_CHECK_EXPRESSION,
+  SLUG_CHECK_NAME,
+  SLUG_CHECK_PATTERN,
+  SYMBOL_CHECK_EXPRESSION,
+  SYMBOL_CHECK_NAME,
+  SYMBOL_CHECK_PATTERN,
+} from "./modules/postgresql/modules/shared-columns/shared-columns.constants";
+export type {
+  AbstractConstructor,
+  DescribableColumns,
+  EmotableColumns,
+  InstanceOf,
+  NameableColumns,
+  SluggableColumns,
+  SortableColumns,
+  SymbolizableColumns,
+} from "./modules/postgresql/modules/shared-columns/shared-columns.types";
+export { Sluggable } from "./modules/postgresql/modules/shared-columns/sluggable.entity";
+export { Sortable } from "./modules/postgresql/modules/shared-columns/sortable.entity";
+export { Symbolizable } from "./modules/postgresql/modules/shared-columns/symbolizable.entity";
 // 📤 Exports
 export {
   DEFAULT_POSTGRES_HOST,

@@ -24,21 +24,28 @@ domains are:
 
 - `astrology`: its entities grouped as `zodiac` (signs, decans, modality,
   polarity), `celestial-body` (planets, asteroids, nodes, weekdays) and `chart`
-  (houses, aspects, aspect classes), plus the nested `card` domain, because the
-  pip cards link to the astrology sign decans.
-- `body`, with the nested `hand` domain.
+  (houses, aspects, aspect classes).
+- `body`, with the nested `hand` and `chakra` domains.
+- `card`: the tarot and Lenormand cards and their lookups. It sits at the top,
+  not under astrology, because it links to astrology, Kabbalah and the chakras
+  and is none of their parts.
 - `christianity`: sins, virtues and the angelic choirs.
 - `database`: the data source, the number transformers and the full seeding
   test; its data source tests sit under `database/modules/data-source`.
 - `element`: the elements grouped as `elemental`, `material` and `cycle`, plus
-  the Kabbalah world and the number subject.
-- `generation`: the affirmations, with the nested `grammar` domain, because an
-  affirmation is generated in one grammar (its axes are grouped as
-  `verbal-axes` and `clausal-axes`).
-- `kabbalah`, which also holds the Solfeggio table, because the chakras link to
-  it and the Kabbalah seed runs before the music seed.
-- `music`: pitches, hexachords and the Guidonian hand.
+  the number subject.
+- `grammar`: the nine grammatical axes and the grammars (the axes are grouped
+  as `verbal-axes` and `clausal-axes`), with the nested `generation` domain,
+  the affirmations, because an affirmation is generated in one grammar.
+- `kabbalah`: the Sefirot, the Hebrew letters and their classes, with the
+  nested `kabbalah-world` domain, because the elements link to the worlds.
+- `music`: pitches, hexachords and the Guidonian hand, with the nested
+  `solfeggio` domain, because the Solfeggio tones are musical.
+- `rune`: the runes, with the nested `rune` and `rune-aett` domains.
 - `subject`: the `Subject` base, the subject type list and the lookup base.
+
+`src/modules` holds these eleven folders and its `.gitkeep`, which is the limit of
+12, so a twelfth domain nests under one of them.
 
 ## Entity relationship diagram
 
@@ -49,7 +56,7 @@ content between the PostgreSQL entity relationship diagram markers.
 
 ## Grammar
 
-`src/modules/generation/modules/grammar` holds the nine grammatical axis tables, each with an
+`src/modules/grammar` holds the nine grammatical axis tables, each with an
 `<axis>_example` child table, and `grammars`, which chooses one
 value or none on each axis. An axis row has a Title Case `name` ("Future in the
 Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
@@ -215,7 +222,7 @@ selectors included).
 ## Elements, colors and materials
 
 `src/modules/element` holds the tables of the element, color, metal,
-gemstone, number and Kabbalah world subjects, the lookups `seasons`,
+gemstone and number subjects, the lookups `seasons`,
 `time_of_days` (the naming strategy pluralizes `time_of_day`), `directions` and
 `element_operators`, and `element_compositions`.
 `ElementService.seed(entityManager)` goes through `SubjectService` like every
@@ -237,15 +244,22 @@ keep emoji and symbols byte-exact.
   Pink, Indigo, Violet, the gemstones and the numbers have no emoji in the
   workbook, so the seeds choose one (every subject needs a distinct one).
 
-## Kabbalah, chakras and runes
+## Kabbalah, chakras, Solfeggio and runes
 
-`src/modules/kabbalah` holds the tables of the Solfeggio, chakra,
-Sefirah, Hebrew letter and rune subjects, and the lookups
-`hebrew_letter_classes` (Mother, Double, Simple) and `rune_aetts`.
-`KabbalahService.seed(entityManager)` goes through `SubjectService` like every
-other module, and the seed modules were generated from the specification's
-data (keep emoji, Hebrew letters and rune glyphs byte-exact). The module is
-named for its largest part; it also owns chakras, Solfeggio and runes.
+Five domains hold these tables, each with its own service and the same
+`seed(entityManager)` that goes through `SubjectService` like every other
+module; the seed modules were generated from the specification's data (keep
+emoji, Hebrew letters and rune glyphs byte-exact):
+
+- `src/modules/kabbalah` holds the Sefirah and Hebrew letter subjects and the
+  lookup `hebrew_letter_classes` (Mother, Double, Simple), and nests
+  `kabbalah-world` (`KabbalahWorldService`), whose four worlds the elements
+  link to, so it seeds first.
+- `src/modules/body/modules/chakra` holds the chakras (`ChakraService`).
+- `src/modules/music/modules/solfeggio` holds the Solfeggio tones
+  (`SolfeggioService`); the chakras link to them.
+- `src/modules/rune` holds the runes and the lookup `rune_aetts`
+  (`RuneService`), nested as `rune` and `rune-aett`.
 
 - Table names come from the naming strategy, which pluralizes every name:
   `sefirahs` (not `sefirot`), `solfeggios`, `chakras`, `hebrew_letters`, `runes`.
@@ -304,7 +318,7 @@ named for its largest part; it also owns chakras, Solfeggio and runes.
 
 ## Tarot and Lenormand cards
 
-`src/modules/astrology/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
+`src/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
 and the lookups `card_decks`, `card_suits` (the four suits and the Major
 Arcana), `playing_card_suits` and `card_ranks`; the decan subjects
 they link to live in the astrology module (see "Astrology").
@@ -349,7 +363,7 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
   letter link replaces them, so the Fool maps to Aleph, which is Air, and no
   outer-planet sign is stored. The card's own element, modality, polarity and
   chakra are stored as the workbook gives them. Golden Dawn sources: see
-  "Kabbalah, chakras and runes".
+  "Kabbalah, chakras, Solfeggio and runes".
 - A pip card links to an astrology sign decan (`astrology_sign_decan_id`), and its
   sign and planet are the sign decan's. There are only three astrology decans: the
   First, Second and Third Decan (`astrology_decans`, ranked 1 to 3, roughly days 1
@@ -485,7 +499,7 @@ any missing emoji are written for this project.
 
 ## Affirmations and runs
 
-`src/modules/generation` holds the only table the pipeline writes:
+`src/modules/grammar/modules/generation` holds the only table the pipeline writes:
 `affirmations`, the sentences that passed validation. Nothing else about a run is
 stored in a table. A run is one LangGraph thread, and its sources, documents, model
 messages, failed attempts, verdicts and token usage live in the LangGraph
@@ -525,44 +539,69 @@ table with a repository.
 
 ## Seeding order
 
-Foreign keys point backwards, but the astrology tables gained links to
-elements and metals later, so the seed order is not the module order. Every
-module's service has a public `seed(entityManager)`, and the CLI seed command
-runs all nine in one transaction, in this order (the full-database test
+Foreign keys point backwards, but the elements link to the Kabbalah worlds, the
+astrology tables link to elements and metals, and the chakras link to the
+Solfeggio tones, so the seed order is not the module order. Every module's
+service has a public `seed(entityManager)`, and the CLI seed command runs all
+thirteen in one transaction, in this order (the full-database test
 `full-seeding.service.integration.test.ts` runs exactly this twice and
 compares every table):
 
-1. `ElementService.seed` (lookups, worlds, colors, metals, numbers, gemstones,
-   elements and their compositions).
-2. `AstrologyService.seed` (planets with their metal, signs with their element,
+1. `KabbalahWorldService.seed` (the four worlds; reads nothing).
+2. `ElementService.seed` (lookups, colors, metals, numbers, gemstones,
+   elements and their compositions; reads the worlds from step 1).
+3. `AstrologyService.seed` (planets with their metal, signs with their element,
    astrology decans and sign decans).
-3. `KabbalahService.seed` (Solfeggio, chakras, Sefirot, Hebrew letters, runes;
-   reads colors, elements and worlds from step 1 and planets and signs from
-   step 2).
-4. `CardService.seed` (suits, ranks, tarot and Lenormand cards; reads
-   elements from step 1, signs, planets, asteroids, modalities and polarities
-   from step 2, and chakras, Sefirot and Hebrew letters from step 3).
-5. `BodyService.seed` (body regions; reads signs from step 2).
-6. `HandService.seed` (fingers, hand regions, phalanges, palm lines; reads
-   planets from step 2).
-7. `ChristianityService.seed` (angelic choir spheres, sins, virtues, angelic
-   choirs; reads nothing outside its own tables).
-8. `MusicService.seed` (pitches, hexachords, Guidonian hand positions and their
-   syllables; reads the Solfeggio from step 3 and the phalanges from step 6).
-9. `GrammarService.seed` (independent of every other module).
+4. `SolfeggioService.seed` (the tones; reads nothing).
+5. `ChakraService.seed` (chakras; reads colors and elements from step 2 and the
+   tones from step 4).
+6. `KabbalahService.seed` (Sefirot and Hebrew letters; reads colors and
+   elements from step 2, planets and signs from step 3 and chakras from step 5).
+7. `RuneService.seed` (rune aetts and runes; reads nothing).
+8. `CardService.seed` (suits, ranks, tarot and Lenormand cards; reads
+   elements from step 2, signs, planets, asteroids, modalities and polarities
+   from step 3, and chakras, Sefirot and Hebrew letters from steps 5 and 6).
+9. `BodyService.seed` (body regions; reads signs from step 3).
+10. `HandService.seed` (fingers, hand regions, phalanges, palm lines; reads
+    planets from step 3).
+11. `ChristianityService.seed` (angelic choir spheres, sins, virtues, angelic
+    choirs; reads nothing outside its own tables).
+12. `MusicService.seed` (pitches, hexachords, Guidonian hand positions and
+    their syllables; reads the tones from step 4 and the phalanges from
+    step 10).
+13. `GrammarService.seed` (independent of every other module).
 
-Steps 5 to 9 need only the steps they read, so their relative order is free
-except that step 8 follows 3 and 6; steps 1 to 4 must stay as listed.
+Steps 7 and 9 to 13 need only the steps they read, so their relative order is
+free except that step 12 follows 4 and 10; steps 1 to 6 and 8 must stay as
+listed.
 
 `AstrologyService` reads elements and metals by name with
 `SubjectService.loadSubjects` and never imports `ElementModule`, so there is no
 module cycle; seeding it first fails naming the missing row
 (`element-seeding-order.service.integration.test.ts`). A later module whose
 table links to an earlier module's rows follows the same rule: seed the target
-first, read it with `loadSubjects`, and add the module to this list.
+first, read it with `loadSubjects`, and add the module to this list
+(`kabbalah-seeding-order.service.integration.test.ts` covers seeding the
+Sefirot before the elements and before astrology).
 
-Inside `KabbalahService.seed` the order is explicit and has no cycle: Solfeggio
-tones, then chakras (which link to a tone), then Sefirot (which link to a
-chakra), then Hebrew letters (which link to two Sefirot), then runes
-(`kabbalah-seeding-order.service.integration.test.ts` covers seeding it before
-the elements and before astrology).
+## The seeding contract
+
+Every seeding service, and `GrammarService` with them, has the same shape:
+
+- One public `seed(entityManager): Promise<void>`, which runs in the caller's
+  transaction, adds and updates but never deletes, and writes only what
+  differs, so a second run changes nothing.
+- One private method per table, named `seed<Plural>` after the table (a lookup
+  or a subject alike), that takes `(entityManager, links)`. `links` is one
+  object of the `ReadonlyMap`s of rows by name that the table links to, named
+  for them, and is left out when the table links to nothing. The method
+  returns the rows it seeded by name, for whatever links to them next; a
+  join table nothing links to returns nothing.
+- Rows another domain seeded are read with `SubjectService.loadSubjects`,
+  never by importing that domain's module.
+- Seeds go through `SubjectService.seedSubjects` and `seedLookups`, which
+  compare with `differsFrom` and check the seeds with `assertDistinct` (no two
+  share a name or a slug). A table that is neither a subject nor a lookup (the
+  grammar axes, the grammars, the join tables) uses the same two helpers.
+- A missing link fails with `requireRow` (or `linkedRow` for a nullable one),
+  naming the row.

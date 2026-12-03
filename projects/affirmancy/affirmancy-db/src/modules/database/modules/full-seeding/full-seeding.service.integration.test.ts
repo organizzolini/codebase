@@ -5,14 +5,18 @@ import {
   startAffirmancyDatabase,
 } from "../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../../../astrology/astrology.service";
-import { CardService } from "../../../astrology/modules/card/card.service";
 import { BodyService } from "../../../body/body.service";
+import { ChakraService } from "../../../body/modules/chakra/chakra.service";
 import { HandService } from "../../../body/modules/hand/hand.service";
+import { CardService } from "../../../card/card.service";
 import { ChristianityService } from "../../../christianity/christianity.service";
 import { ElementService } from "../../../element/element.service";
-import { GrammarService } from "../../../generation/modules/grammar/grammar.service";
+import { GrammarService } from "../../../grammar/grammar.service";
 import { KabbalahService } from "../../../kabbalah/kabbalah.service";
+import { KabbalahWorldService } from "../../../kabbalah/modules/kabbalah-world/kabbalah-world.service";
+import { SolfeggioService } from "../../../music/modules/solfeggio/solfeggio.service";
 import { MusicService } from "../../../music/music.service";
+import { RuneService } from "../../../rune/rune.service";
 import { SUBJECT_ENTITIES } from "../../../subject/subject.constants";
 import { slugify, toTitleCase } from "../../database.utilities";
 
@@ -39,9 +43,13 @@ async function countSubjects(): Promise<number> {
 async function seedEveryModule(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
+      await database.module.get(KabbalahWorldService).seed(entityManager);
       await database.module.get(ElementService).seed(entityManager);
       await database.module.get(AstrologyService).seed(entityManager);
+      await database.module.get(SolfeggioService).seed(entityManager);
+      await database.module.get(ChakraService).seed(entityManager);
       await database.module.get(KabbalahService).seed(entityManager);
+      await database.module.get(RuneService).seed(entityManager);
       await database.module.get(CardService).seed(entityManager);
       await database.module.get(BodyService).seed(entityManager);
       await database.module.get(HandService).seed(entityManager);
@@ -219,12 +227,16 @@ describe("seeding every module", () => {
         AstrologyService,
         BodyService,
         CardService,
+        ChakraService,
         ChristianityService,
         ElementService,
         GrammarService,
         HandService,
         KabbalahService,
+        KabbalahWorldService,
         MusicService,
+        RuneService,
+        SolfeggioService,
       ],
     });
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);

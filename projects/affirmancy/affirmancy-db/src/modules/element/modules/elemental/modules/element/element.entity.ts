@@ -2,10 +2,10 @@ import { Entity, JoinColumn, ManyToOne } from "typeorm";
 
 import { Subject } from "../../../../../subject/modules/subject/subject.entity";
 
+import type { KabbalahWorld } from "../../../../../kabbalah/modules/kabbalah-world/kabbalah-world.entity";
 import type { Direction } from "../../../cycle/modules/direction/direction.entity";
 import type { Season } from "../../../cycle/modules/season/season.entity";
 import type { TimeOfDay } from "../../../cycle/modules/time-of-day/time-of-day.entity";
-import type { KabbalahWorld } from "../../../kabbalah-world/kabbalah-world.entity";
 import type { ElementOperator } from "../element-operator/element-operator.entity";
 import type { Relation } from "typeorm";
 

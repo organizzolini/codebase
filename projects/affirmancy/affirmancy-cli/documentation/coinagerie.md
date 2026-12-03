@@ -14,5 +14,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **music**: The `MusicService` seeding step in `seed.constants.ts`, which loads the pitches, hexachords and Guidonian hand after Christianity and reads rows from the Kabbalah and hand steps.
 - **planet**: A classical astrology body, the `astrology-planet` subject type that the unit tests select by type.
 - **qualifier**: The `<type>/<subject>` form of a subject slug, which names the subject type when another type shares the slug.
+- **world**:
 
 <!-- coinagerie:end -->

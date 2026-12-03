@@ -38,8 +38,8 @@ export class HandService implements SeedingService {
   /** Seeds the phalanx subjects: a finger, a position, a planet and a sign. */
   private async seedPhalanges(
     entityManager: EntityManager,
-    fingers: ReadonlyMap<string, HandFinger>,
-  ): Promise<void> {
+    links: { readonly fingers: ReadonlyMap<string, HandFinger> },
+  ): Promise<ReadonlyMap<string, HandPhalanx>> {
     const planets = await this.subjectService.loadSubjects(
       entityManager,
       AstrologyPlanet,
@@ -49,11 +49,11 @@ export class HandService implements SeedingService {
       AstrologySign,
     );
 
-    await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
-          finger: requireRow(fingers, seed.finger),
+          finger: requireRow(links.fingers, seed.finger),
           planet: requireRow(planets, seed.planet),
           position: seed.position,
           sign: linkedRow(signs, seed.sign),
@@ -67,18 +67,18 @@ export class HandService implements SeedingService {
   /** Seeds the region subjects with their finger and planet. */
   private async seedRegions(
     entityManager: EntityManager,
-    fingers: ReadonlyMap<string, HandFinger>,
-  ): Promise<void> {
+    links: { readonly fingers: ReadonlyMap<string, HandFinger> },
+  ): Promise<ReadonlyMap<string, HandRegion>> {
     const planets = await this.subjectService.loadSubjects(
       entityManager,
       AstrologyPlanet,
     );
 
-    await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
-          finger: linkedRow(fingers, seed.finger),
+          finger: linkedRow(links.fingers, seed.finger),
           planet: linkedRow(planets, seed.planet),
         }),
         entity: HandRegion,
@@ -100,8 +100,8 @@ export class HandService implements SeedingService {
       HAND_FINGER_SEEDS,
     );
 
-    await this.seedRegions(entityManager, fingers);
-    await this.seedPhalanges(entityManager, fingers);
+    await this.seedRegions(entityManager, { fingers });
+    await this.seedPhalanges(entityManager, { fingers });
     await this.subjectService.seedSubjects(
       entityManager,
       { entity: PalmLine },

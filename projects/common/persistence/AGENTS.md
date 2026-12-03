@@ -42,6 +42,7 @@ src/
       postgresql.types.ts
       postgresql.utilities.ts         # postgresEnvironmentSchema, postgresDataSourceOptions, createDataSource, variable names
       modules/base-entities/        # identifiable → creatable → updatable → deletable
+      modules/shared-columns/       # Nameable, Sluggable, Emotable, Describable, Sortable, Symbolizable: column mixins and their check constants
       postgresql-container.*.ts       # startPostgresContainer, the testing entry's harness
     postgresql-export/              # The postgresql-export command: options, plan, dry run, atomic write
     postgresql-import/              # The postgresql-import command: options, plan, --clean (no prompt), dry run

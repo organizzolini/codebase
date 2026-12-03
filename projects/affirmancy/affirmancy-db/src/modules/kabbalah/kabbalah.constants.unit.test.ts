@@ -2,20 +2,15 @@ import { describe, expect, it } from "vitest";
 
 import { ASTROLOGY_PLANET_SEEDS } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.constants";
 import { ASTROLOGY_SIGN_SEEDS } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.constants";
+import { CHAKRA_SEEDS } from "../body/modules/chakra/chakra.constants";
 import { slugify } from "../database/database.utilities";
 import { ELEMENT_SEEDS } from "../element/element.constants";
-import { KABBALAH_WORLD_SEEDS } from "../element/modules/kabbalah-world/kabbalah-world.constants";
 import { COLOR_SEEDS } from "../element/modules/material/modules/color/color.constants";
 
-import {
-  HEBREW_LETTER_CLASS_SEEDS,
-  RUNE_AETT_SEEDS,
-} from "./kabbalah.constants";
-import { CHAKRA_SEEDS } from "./modules/chakra/chakra.constants";
+import { HEBREW_LETTER_CLASS_SEEDS } from "./kabbalah.constants";
 import { HEBREW_LETTER_SEEDS } from "./modules/hebrew-letter/hebrew-letter.constants";
-import { RUNE_SEEDS } from "./modules/rune/rune.constants";
+import { KABBALAH_WORLD_SEEDS } from "./modules/kabbalah-world/kabbalah-world.constants";
 import { SEFIRAH_SEEDS } from "./modules/sefirah/sefirah.constants";
-import { SOLFEGGIO_SEEDS } from "./modules/solfeggio/solfeggio.constants";
 
 import type { SubjectSeed } from "../subject/subject.types";
 
@@ -25,11 +20,8 @@ const SUBJECT_TYPE_SEEDS: readonly (readonly [
   readonly SubjectSeed[],
   number,
 ])[] = [
-  ["chakras", CHAKRA_SEEDS, 7],
   ["Hebrew letters", HEBREW_LETTER_SEEDS, 22],
-  ["runes", RUNE_SEEDS, 24],
   ["Sefirot", SEFIRAH_SEEDS, 10],
-  ["Solfeggio tones", SOLFEGGIO_SEEDS, 7],
 ];
 
 /** The names a link may point to. */
@@ -52,30 +44,15 @@ describe("kabbalah seeds", () => {
     },
   );
 
-  it("links every chakra and Sefirah to a color, element, tone, world and chakra that exists", () => {
+  it("links every Sefirah to a color, world and chakra that exists", () => {
     const colors = namesOf(COLOR_SEEDS);
-    const elements = namesOf(ELEMENT_SEEDS);
-    const solfeggios = namesOf(SOLFEGGIO_SEEDS);
     const worlds = namesOf(KABBALAH_WORLD_SEEDS);
     const chakras = namesOf(CHAKRA_SEEDS);
-
-    for (const chakra of CHAKRA_SEEDS) {
-      expect(colors.has(chakra.color)).toBe(true);
-      expect(elements.has(chakra.element)).toBe(true);
-      expect(solfeggios.has(chakra.solfeggio)).toBe(true);
-    }
 
     for (const sefirah of SEFIRAH_SEEDS) {
       expect(colors.has(sefirah.color)).toBe(true);
       expect(worlds.has(sefirah.world)).toBe(true);
       expect(chakras.has(sefirah.chakra)).toBe(true);
-    }
-  });
-
-  it("gives each Solfeggio tone a positive ratio", () => {
-    for (const tone of SOLFEGGIO_SEEDS) {
-      expect(tone.ratioNumerator).toBeGreaterThan(0);
-      expect(tone.ratioDenominator).toBeGreaterThan(0);
     }
   });
 
@@ -123,16 +100,6 @@ describe("kabbalah seeds", () => {
         )?.columns?.governs,
       );
       expect(links[0]?.[2].has(links[0][1] ?? "")).toBe(true);
-    }
-  });
-
-  it("puts eight runes in each of the three aettir", () => {
-    const aetts = namesOf(RUNE_AETT_SEEDS);
-
-    expect(aetts.size).toBe(3);
-
-    for (const aett of aetts) {
-      expect(RUNE_SEEDS.filter((rune) => rune.aett === aett)).toHaveLength(8);
     }
   });
 });

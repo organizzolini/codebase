@@ -1,14 +1,15 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
-  AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
-  startAffirmancyDatabase,
-} from "../../../../../testing/affirmancy-database.fixture";
-import {
   EMOJI_CHECK_NAME,
   SLUG_CHECK_NAME,
   SYMBOL_CHECK_NAME,
-} from "../../../database/database.constants";
+} from "@codebase/persistence";
+
+import {
+  AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  startAffirmancyDatabase,
+} from "../../../../../testing/affirmancy-database.fixture";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 

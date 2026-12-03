@@ -1,7 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
 import { HandPhalanx } from "../body/modules/hand/modules/hand-phalanx/hand-phalanx.entity";
-import { Solfeggio } from "../kabbalah/modules/solfeggio/solfeggio.entity";
 import { SubjectService } from "../subject/subject.service";
 import {
   differsFrom,
@@ -16,6 +15,7 @@ import { HEXACHORD_SEEDS } from "./modules/hexachord/hexachord.constants";
 import { Hexachord } from "./modules/hexachord/hexachord.entity";
 import { PITCH_SEEDS } from "./modules/pitch/pitch.constants";
 import { Pitch } from "./modules/pitch/pitch.entity";
+import { Solfeggio } from "./modules/solfeggio/solfeggio.entity";
 import { deriveHexachordSyllables } from "./music.utilities";
 
 import type { SeedingService } from "../database/database.types";
@@ -23,9 +23,9 @@ import type { EntityManager } from "typeorm";
 
 /**
  * Seeds the pitch, hexachord and Guidonian hand position subjects and the
- * syllable each position takes in each hexachord. It runs after the kabbalah
- * seed (Solfeggio) and the hand seed (phalanges), reads their rows by name
- * and never imports their modules.
+ * syllable each position takes in each hexachord. It runs after the Solfeggio
+ * seed and the hand seed (phalanges), reads their rows by name and never
+ * imports their modules.
  */
 @Injectable()
 export class MusicService implements SeedingService {
@@ -42,9 +42,11 @@ export class MusicService implements SeedingService {
   /** Seeds the positions, then the syllables each takes in each hexachord. */
   private async seedGuidonianHand(
     entityManager: EntityManager,
-    pitches: ReadonlyMap<string, Pitch>,
-    hexachords: ReadonlyMap<string, Hexachord>,
-  ): Promise<void> {
+    links: {
+      readonly hexachords: ReadonlyMap<string, Hexachord>;
+      readonly pitches: ReadonlyMap<string, Pitch>;
+    },
+  ): Promise<ReadonlyMap<string, GuidonianHandPosition>> {
     const phalanges = await this.subjectService.loadSubjects(
       entityManager,
       HandPhalanx,
@@ -57,10 +59,10 @@ export class MusicService implements SeedingService {
       entityManager,
       {
         columnsOf: (seed) => ({
-          alternatePitch: linkedRow(pitches, seed.alternatePitch),
+          alternatePitch: linkedRow(links.pitches, seed.alternatePitch),
           handPhalanx: requireRow(phalanges, seed.handPhalanx),
           noteName: seed.noteName,
-          pitch: requireRow(pitches, seed.pitch),
+          pitch: requireRow(links.pitches, seed.pitch),
           position: seed.position,
         }),
         entity: GuidonianHandPosition,
@@ -69,21 +71,23 @@ export class MusicService implements SeedingService {
     );
 
     await this.seedSyllables(entityManager, {
-      hexachords,
-      pitches,
+      hexachords: links.hexachords,
+      pitches: links.pitches,
       positions,
       solfeggios,
     });
+
+    return positions;
   }
 
   /** Seeds the syllable each position takes in each hexachord, derived from the hexachord definitions. */
   private async seedSyllables(
     entityManager: EntityManager,
-    rows: {
-      hexachords: ReadonlyMap<string, Hexachord>;
-      pitches: ReadonlyMap<string, Pitch>;
-      positions: ReadonlyMap<string, GuidonianHandPosition>;
-      solfeggios: ReadonlyMap<string, Solfeggio>;
+    links: {
+      readonly hexachords: ReadonlyMap<string, Hexachord>;
+      readonly pitches: ReadonlyMap<string, Pitch>;
+      readonly positions: ReadonlyMap<string, GuidonianHandPosition>;
+      readonly solfeggios: ReadonlyMap<string, Solfeggio>;
     },
   ): Promise<void> {
     const repository = entityManager.getRepository(
@@ -91,12 +95,12 @@ export class MusicService implements SeedingService {
     );
 
     for (const seed of GUIDONIAN_HAND_POSITION_SEEDS) {
-      const guidonianHandPosition = requireRow(rows.positions, seed.name);
+      const guidonianHandPosition = requireRow(links.positions, seed.name);
       const midiNoteNumbers = [seed.pitch, seed.alternatePitch].flatMap(
         (pitchName) =>
           pitchName === null
             ? []
-            : [requireRow(rows.pitches, pitchName).midiNoteNumber],
+            : [requireRow(links.pitches, pitchName).midiNoteNumber],
       );
 
       for (const midiNoteNumber of midiNoteNumbers) {
@@ -104,9 +108,9 @@ export class MusicService implements SeedingService {
           midiNoteNumber,
           HEXACHORD_SEEDS,
         )) {
-          const hexachord = requireRow(rows.hexachords, hexachordName);
+          const hexachord = requireRow(links.hexachords, hexachordName);
           const values = {
-            solfeggio: requireRow(rows.solfeggios, solfeggioName),
+            solfeggio: requireRow(links.solfeggios, solfeggioName),
           };
           const existingRow = await repository.findOne({
             loadRelationIds: true,
@@ -132,7 +136,7 @@ export class MusicService implements SeedingService {
   // 🌎 Public Methods
 
   /**
-   * Loads the music subjects in the caller's transaction, after the kabbalah
+   * Loads the music subjects in the caller's transaction, after the Solfeggio
    * and hand seeds. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
@@ -164,6 +168,6 @@ export class MusicService implements SeedingService {
       HEXACHORD_SEEDS,
     );
 
-    await this.seedGuidonianHand(entityManager, pitches, hexachords);
+    await this.seedGuidonianHand(entityManager, { hexachords, pitches });
   }
 }

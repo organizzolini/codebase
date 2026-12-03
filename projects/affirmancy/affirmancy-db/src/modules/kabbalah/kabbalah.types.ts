@@ -2,17 +2,6 @@
 
 import type { SubjectSeed } from "../subject/subject.types";
 
-/** A chakra, as seeded; links are row names. */
-export interface ChakraSeed extends SubjectSeed {
-  readonly color: string;
-  readonly element: string;
-  readonly petals: number;
-  /** The name of the chakra's Solfeggio tone. */
-  readonly solfeggio: string;
-  /** The seed syllable, null for the Crown. */
-  readonly syllable: null | string;
-}
-
 /** What a Hebrew letter class's letters govern. */
 export type GovernedKind = "element" | "planet" | "sign";
 
@@ -29,13 +18,6 @@ export interface HebrewLetterSeed extends SubjectSeed {
   readonly sign: null | string;
 }
 
-/** A rune, as seeded; `symbol` is the glyph. */
-export interface RuneSeed extends SubjectSeed {
-  /** The name of the rune's aett. */
-  readonly aett: string;
-  readonly letter: string;
-}
-
 /** A Sefirah, as seeded; links are row names. */
 export interface SefirahSeed extends SubjectSeed {
   readonly chakra: string;
@@ -43,15 +25,4 @@ export interface SefirahSeed extends SubjectSeed {
   readonly hebrewName: string;
   readonly latinName: string;
   readonly world: string;
-}
-
-/** A Solfeggio tone, as seeded. */
-export interface SolfeggioSeed extends SubjectSeed {
-  readonly intervalEmoji: string;
-  readonly intervalName: string;
-  readonly modeName: string;
-  readonly pitch: string;
-  readonly ratioDenominator: number;
-  readonly ratioNumerator: number;
-  readonly tonalFunction: string;
 }

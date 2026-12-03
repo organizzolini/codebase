@@ -2,9 +2,9 @@ import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import type { Solfeggio } from "../../../kabbalah/modules/solfeggio/solfeggio.entity";
 import type { GuidonianHandPosition } from "../guidonian-hand-position/guidonian-hand-position.entity";
 import type { Hexachord } from "../hexachord/hexachord.entity";
+import type { Solfeggio } from "../solfeggio/solfeggio.entity";
 import type { Relation } from "typeorm";
 
 /**

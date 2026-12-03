@@ -54,14 +54,14 @@ export class AstrologyService implements SeedingService {
   /** Seeds the aspect subjects with their angle, fraction and class. */
   private async seedAspects(
     entityManager: EntityManager,
-    aspectClasses: ReadonlyMap<string, AspectClass>,
-  ): Promise<void> {
-    await this.subjectService.seedSubjects(
+    links: { readonly aspectClasses: ReadonlyMap<string, AspectClass> },
+  ): Promise<ReadonlyMap<string, AstrologyAspect>> {
+    return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
           angle: seed.angle,
-          aspectClass: requireRow(aspectClasses, seed.aspectClass),
+          aspectClass: requireRow(links.aspectClasses, seed.aspectClass),
           fractionDenominator: seed.fractionDenominator,
           fractionNumerator: seed.fractionNumerator,
         }),
@@ -85,12 +85,12 @@ export class AstrologyService implements SeedingService {
   /** Seeds the planet subjects with their metal, where they have one. */
   private async seedPlanets(
     entityManager: EntityManager,
-    metals: ReadonlyMap<string, Metal>,
+    links: { readonly metals: ReadonlyMap<string, Metal> },
   ): Promise<ReadonlyMap<string, AstrologyPlanet>> {
     return this.subjectService.seedSubjects(
       entityManager,
       {
-        columnsOf: (seed) => ({ metal: linkedRow(metals, seed.metal) }),
+        columnsOf: (seed) => ({ metal: linkedRow(links.metals, seed.metal) }),
         entity: AstrologyPlanet,
       },
       ASTROLOGY_PLANET_SEEDS,
@@ -100,22 +100,24 @@ export class AstrologyService implements SeedingService {
   /** Seeds the three decans, then the 36 sign decans with their decan, sign and ruling planet. */
   private async seedSignDecans(
     entityManager: EntityManager,
-    planets: ReadonlyMap<string, AstrologyPlanet>,
-    signs: ReadonlyMap<string, AstrologySign>,
-  ): Promise<void> {
+    links: {
+      readonly planets: ReadonlyMap<string, AstrologyPlanet>;
+      readonly signs: ReadonlyMap<string, AstrologySign>;
+    },
+  ): Promise<ReadonlyMap<string, AstrologySignDecan>> {
     const decans = await this.subjectService.seedSubjects(
       entityManager,
       { entity: AstrologyDecan },
       ASTROLOGY_DECAN_SEEDS,
     );
 
-    await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
       {
         columnsOf: (seed) => ({
           astrologyDecan: requireRow(decans, seed.astrologyDecan),
-          planet: requireRow(planets, seed.planet),
-          sign: requireRow(signs, seed.sign),
+          planet: requireRow(links.planets, seed.planet),
+          sign: requireRow(links.signs, seed.sign),
         }),
         entity: AstrologySignDecan,
       },
@@ -154,12 +156,14 @@ export class AstrologyService implements SeedingService {
   /** Seeds the weekday subjects with the planet that rules each. */
   private async seedWeekdays(
     entityManager: EntityManager,
-    planets: ReadonlyMap<string, AstrologyPlanet>,
-  ): Promise<void> {
-    await this.subjectService.seedSubjects(
+    links: { readonly planets: ReadonlyMap<string, AstrologyPlanet> },
+  ): Promise<ReadonlyMap<string, Weekday>> {
+    return this.subjectService.seedSubjects(
       entityManager,
       {
-        columnsOf: (seed) => ({ planet: requireRow(planets, seed.planet) }),
+        columnsOf: (seed) => ({
+          planet: requireRow(links.planets, seed.planet),
+        }),
         entity: Weekday,
       },
       WEEKDAY_SEEDS,
@@ -183,7 +187,7 @@ export class AstrologyService implements SeedingService {
       Element,
     );
     const metals = await this.subjectService.loadSubjects(entityManager, Metal);
-    const planets = await this.seedPlanets(entityManager, metals);
+    const planets = await this.seedPlanets(entityManager, { metals });
     const modalities = await this.seedModalities(entityManager);
     const polarities = await this.subjectService.seedSubjects(
       entityManager,
@@ -198,7 +202,7 @@ export class AstrologyService implements SeedingService {
       polarities,
     });
 
-    await this.seedSignDecans(entityManager, planets, signs);
+    await this.seedSignDecans(entityManager, { planets, signs });
     await this.subjectService.seedSubjects(
       entityManager,
       { entity: AstrologyNode },
@@ -214,7 +218,7 @@ export class AstrologyService implements SeedingService {
       { entity: AstrologyHouse },
       ASTROLOGY_HOUSE_SEEDS,
     );
-    await this.seedAspects(entityManager, aspectClasses);
-    await this.seedWeekdays(entityManager, planets);
+    await this.seedAspects(entityManager, { aspectClasses });
+    await this.seedWeekdays(entityManager, { planets });
   }
 }

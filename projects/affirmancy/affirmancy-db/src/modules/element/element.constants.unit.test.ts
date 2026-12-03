@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { slugify } from "../database/database.utilities";
+import { KABBALAH_WORLD_SEEDS } from "../kabbalah/modules/kabbalah-world/kabbalah-world.constants";
 
 import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
 import {
@@ -9,7 +10,6 @@ import {
   SEASON_SEEDS,
   TIME_OF_DAY_SEEDS,
 } from "./modules/elemental/modules/element/element-lookup.constants";
-import { KABBALAH_WORLD_SEEDS } from "./modules/kabbalah-world/kabbalah-world.constants";
 import { COLOR_SEEDS } from "./modules/material/modules/color/color.constants";
 import { GEMSTONE_SEEDS } from "./modules/material/modules/gemstone/gemstone.constants";
 import { METAL_SEEDS } from "./modules/material/modules/metal/metal.constants";

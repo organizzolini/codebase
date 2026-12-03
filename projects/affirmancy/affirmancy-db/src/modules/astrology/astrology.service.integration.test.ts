@@ -6,6 +6,7 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { ElementService } from "../element/element.service";
+import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { AstrologyService } from "./astrology.service";
 import { AstrologyAsteroid } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entity";
@@ -127,6 +128,7 @@ async function loadSigns(): Promise<AstrologySign[]> {
 async function seedAstrology(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
+      await database.module.get(KabbalahWorldService).seed(entityManager);
       await elementService.seed(entityManager);
       await astrologyService.seed(entityManager);
     },
@@ -163,7 +165,7 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
 describe(AstrologyService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
-      extraProviders: [AstrologyService, ElementService],
+      extraProviders: [AstrologyService, ElementService, KabbalahWorldService],
     });
     astrologyService = database.module.get(AstrologyService);
     elementService = database.module.get(ElementService);

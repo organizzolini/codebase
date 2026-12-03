@@ -8,6 +8,7 @@ import { AstrologyService } from "../../../astrology/astrology.service";
 import { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
 import { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
 import { ElementService } from "../../../element/element.service";
+import { KabbalahWorldService } from "../../../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { HandService } from "./hand.service";
 import { HandFinger } from "./modules/hand-finger/hand-finger.entity";
@@ -95,6 +96,7 @@ async function regionNamed(name: string): Promise<HandRegion> {
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
+      await database.module.get(KabbalahWorldService).seed(entityManager);
       await database.module.get(ElementService).seed(entityManager);
       await database.module.get(AstrologyService).seed(entityManager);
       await database.module.get(HandService).seed(entityManager);
@@ -118,7 +120,12 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
 describe(HandService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
-      extraProviders: [AstrologyService, ElementService, HandService],
+      extraProviders: [
+        AstrologyService,
+        ElementService,
+        HandService,
+        KabbalahWorldService,
+      ],
     });
     await seedAll();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);

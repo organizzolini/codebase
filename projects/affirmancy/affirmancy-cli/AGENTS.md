@@ -17,11 +17,12 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 
 - `SeedCommand` opens ONE transaction on the `DataSource` and runs every seeding
   service of `affirmancy-db` through it, in the order `SEED_STEPS`
-  (`seed.constants.ts`) lists: elements, astrology, Kabbalah, cards,
-  body, hand, Christianity, music (pitches and the Guidonian hand), grammar. That is the order
+  (`seed.constants.ts`) lists: Kabbalah worlds, elements, astrology, Solfeggio,
+  chakras, Sefirot and Hebrew letters, runes, cards, body, hand, Christianity,
+  music (pitches and the Guidonian hand), grammar. That is the order
   `affirmancy-db` documents under "Seeding order", and
   `full-seeding.service.integration.test.ts` there runs the same sequence. Steps
-  1 to 4 must stay in that order, since each reads rows an earlier step wrote.
+  1 to 6 and 8 must stay in that order, since each reads rows an earlier step wrote.
 - `affirmancy-db` has no aggregate entry point, so the orchestration lives in
   the command and `affirmancy-db` was not changed. Each service has a public
   `seed(entityManager)` and the command resolves it by class through

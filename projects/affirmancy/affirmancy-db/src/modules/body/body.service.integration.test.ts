@@ -7,6 +7,7 @@ import {
 import { AstrologyService } from "../astrology/astrology.service";
 import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
 import { ElementService } from "../element/element.service";
+import { KabbalahWorldService } from "../kabbalah/modules/kabbalah-world/kabbalah-world.service";
 
 import { BodyRegion } from "./body-region.entity";
 import { BodyService } from "./body.service";
@@ -56,6 +57,7 @@ async function regionNamed(name: string): Promise<BodyRegion> {
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
+      await database.module.get(KabbalahWorldService).seed(entityManager);
       await database.module.get(ElementService).seed(entityManager);
       await database.module.get(AstrologyService).seed(entityManager);
       await database.module.get(BodyService).seed(entityManager);
@@ -79,7 +81,12 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
 describe(BodyService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
-      extraProviders: [AstrologyService, BodyService, ElementService],
+      extraProviders: [
+        AstrologyService,
+        BodyService,
+        ElementService,
+        KabbalahWorldService,
+      ],
     });
     await seedAll();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);

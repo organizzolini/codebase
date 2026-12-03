@@ -3,15 +3,19 @@ import { Module } from "@nestjs/common";
 import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persistence";
 
 import { AstrologyModule } from "../astrology/astrology.module";
-import { CardModule } from "../astrology/modules/card/card.module";
 import { BodyModule } from "../body/body.module";
+import { ChakraModule } from "../body/modules/chakra/chakra.module";
 import { HandModule } from "../body/modules/hand/hand.module";
+import { CardModule } from "../card/card.module";
 import { ChristianityModule } from "../christianity/christianity.module";
 import { ElementModule } from "../element/element.module";
-import { GenerationModule } from "../generation/generation.module";
-import { GrammarModule } from "../generation/modules/grammar/grammar.module";
+import { GrammarModule } from "../grammar/grammar.module";
+import { GenerationModule } from "../grammar/modules/generation/generation.module";
 import { KabbalahModule } from "../kabbalah/kabbalah.module";
+import { KabbalahWorldModule } from "../kabbalah/modules/kabbalah-world/kabbalah-world.module";
+import { SolfeggioModule } from "../music/modules/solfeggio/solfeggio.module";
 import { MusicModule } from "../music/music.module";
+import { RuneModule } from "../rune/rune.module";
 import { SubjectModule } from "../subject/subject.module";
 
 import { DATABASE_ENTITIES } from "./data-source.constants";
@@ -28,6 +32,7 @@ import { DatabaseService } from "./database.service";
     AstrologyModule,
     BodyModule,
     CardModule,
+    ChakraModule,
     ChristianityModule,
     DatabaseService,
     ElementModule,
@@ -35,20 +40,27 @@ import { DatabaseService } from "./database.service";
     GrammarModule,
     HandModule,
     KabbalahModule,
+    KabbalahWorldModule,
     MusicModule,
+    RuneModule,
+    SolfeggioModule,
     SubjectModule,
   ],
   imports: [
     AstrologyModule,
     BodyModule,
     CardModule,
+    ChakraModule,
     ChristianityModule,
     ElementModule,
     GenerationModule,
     GrammarModule,
     HandModule,
     KabbalahModule,
+    KabbalahWorldModule,
     MusicModule,
+    RuneModule,
+    SolfeggioModule,
     SubjectModule,
     PersistenceDatabaseModule.forRoot({
       entities: [...DATABASE_ENTITIES],

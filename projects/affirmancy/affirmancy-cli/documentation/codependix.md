@@ -37,6 +37,7 @@ flowchart LR
   AstrologyModule
   BodyModule
   CardModule
+  ChakraModule
   CheckpointerModule([CheckpointerModule])
   ChristianityModule
   DatabaseModule
@@ -48,6 +49,7 @@ flowchart LR
   HandModule
   InferenceModule
   KabbalahModule
+  KabbalahWorldModule
   LoggerModule([LoggerModule])
   MainModule
   MusicModule
@@ -56,8 +58,10 @@ flowchart LR
   PromptModule
   ResearchGraphModule
   ResearchModule
+  RuneModule
   SearxngModule
   SeedModule
+  SolfeggioModule
   SourceDownloadModule
   SourceExtractionModule
   SubjectModule
@@ -65,6 +69,7 @@ flowchart LR
   ThreadModule
   ThreadsModule
   TypeOrmModule
+  AffirmancyThreadsModule --> ThreadModule
   AffirmationGraphModule --> DatabaseModule
   AffirmationGraphModule --> InferenceModule
   AffirmationGraphModule --> PromptModule
@@ -72,18 +77,23 @@ flowchart LR
   AstrologyModule --> SubjectModule
   BodyModule --> SubjectModule
   CardModule --> SubjectModule
+  ChakraModule --> SubjectModule
   ChristianityModule --> SubjectModule
   DatabaseModule --> AstrologyModule
   DatabaseModule --> BodyModule
   DatabaseModule --> CardModule
+  DatabaseModule --> ChakraModule
   DatabaseModule --> ChristianityModule
   DatabaseModule --> ElementModule
   DatabaseModule --> GenerationModule
   DatabaseModule --> GrammarModule
   DatabaseModule --> HandModule
   DatabaseModule --> KabbalahModule
+  DatabaseModule --> KabbalahWorldModule
   DatabaseModule --> MusicModule
   DatabaseModule --> PostgresqlModule
+  DatabaseModule --> RuneModule
+  DatabaseModule --> SolfeggioModule
   DatabaseModule --> SubjectModule
   ElementModule --> SubjectModule
   GenerateAffirmationsModule --> AffirmationGraphModule
@@ -91,6 +101,7 @@ flowchart LR
   GenerateAffirmationsModule --> SubjectSelectionModule
   HandModule --> SubjectModule
   KabbalahModule --> SubjectModule
+  KabbalahWorldModule --> SubjectModule
   MainModule --> DiscoveryModule
   MainModule --> GenerateAffirmationsModule
   MainModule --> SeedModule
@@ -105,7 +116,9 @@ flowchart LR
   ResearchModule --> SearxngModule
   ResearchModule --> SourceDownloadModule
   ResearchModule --> SourceExtractionModule
+  RuneModule --> SubjectModule
   SeedModule --> DatabaseModule
+  SolfeggioModule --> SubjectModule
   SubjectSelectionModule --> DatabaseModule
   ThreadModule --> AffirmancyThreadsModule
   ThreadsModule --> AffirmancyThreadsModule
@@ -172,8 +185,6 @@ graph LR
   file_src_modules_thread_thread_constants_ts["src/modules/thread/thread.constants.ts"]
   file_src_modules_thread_thread_module_ts["src/modules/thread/thread.module.ts"]
   file_src_modules_thread_thread_types_ts["src/modules/thread/thread.types.ts"]
-  file_src_modules_thread_thread_utilities_ts["src/modules/thread/thread.utilities.ts"]
-  file_src_modules_thread_thread_utilities_unit_test_ts["src/modules/thread/thread.utilities.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
   file_testing_run_command_ts["testing/run-command.ts"]
   file_testing_standard_output_ts["testing/standard-output.ts"]
@@ -233,14 +244,10 @@ graph LR
   file_src_modules_thread_thread_command_integration_test_ts --> file_testing_run_command_ts
   file_src_modules_thread_thread_command_ts --> file_src_modules_thread_thread_constants_ts
   file_src_modules_thread_thread_command_ts --> file_src_modules_thread_thread_types_ts
-  file_src_modules_thread_thread_command_ts --> file_src_modules_thread_thread_utilities_ts
   file_src_modules_thread_thread_command_unit_test_ts --> file_src_modules_thread_thread_command_ts
   file_src_modules_thread_thread_command_unit_test_ts --> file_src_modules_thread_thread_constants_ts
   file_src_modules_thread_thread_command_unit_test_ts --> file_testing_standard_output_ts
   file_src_modules_thread_thread_module_ts --> file_src_modules_thread_thread_command_ts
-  file_src_modules_thread_thread_utilities_ts --> file_src_modules_thread_modules_threads_threads_utilities_ts
-  file_src_modules_thread_thread_utilities_ts --> file_src_modules_thread_thread_constants_ts
-  file_src_modules_thread_thread_utilities_unit_test_ts --> file_src_modules_thread_thread_utilities_ts
   file_testing_run_command_ts --> file_testing_standard_output_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

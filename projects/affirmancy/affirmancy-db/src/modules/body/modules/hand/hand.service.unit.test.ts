@@ -42,7 +42,7 @@ describe(HandService, () => {
 
   it("loads while the subject service module is still undefined, as when two modules import each other", async () => {
     vi.resetModules();
-    vi.doMock("../subject/subject.service", () => ({
+    vi.doMock("../../../subject/subject.service", () => ({
       SubjectService: undefined,
     }));
 
@@ -50,7 +50,7 @@ describe(HandService, () => {
 
     expect(LoadedHandService).toBeDefined();
 
-    vi.doUnmock("../subject/subject.service");
+    vi.doUnmock("../../../subject/subject.service");
     vi.resetModules();
   });
 
