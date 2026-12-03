@@ -282,38 +282,11 @@ describe("table-groups-provider utilities", () => {
       expect([...more.limits]).toStrictEqual([["a", 200]]);
     });
 
-    it("starts every list's own loading over when the page size or the pages change", () => {
-      const more = reduceTableGroups(state, {
-        listId: "a",
-        shown: 100,
-        type: "more",
-      });
-
-      expect(
-        reduceTableGroups(more, { limit: 10, type: "set-limit" }),
-      ).toMatchObject({ limit: 10, pages: 1 });
-      expect(
-        reduceTableGroups(more, { limit: 10, type: "set-limit" }).limits.size,
-      ).toBe(0);
-      expect(
-        reduceTableGroups(more, { pages: 3, type: "set-pages" }).limits.size,
-      ).toBe(0);
-    });
-
-    it("keeps at least the first page", () => {
-      expect(
-        reduceTableGroups(state, { pages: 0, type: "set-pages" }).pages,
-      ).toBe(1);
-    });
-
     it("opens only the first path again when the data is reset", () => {
       const reset = reduceTableGroups(
         reduceTableGroups(
           reduceTableGroups(state, { levels: [0, 1], type: "expand-all" }),
-          {
-            pages: 4,
-            type: "set-pages",
-          },
+          { listId: "a", shown: 100, type: "more" },
         ),
         {
           firstPath: ["a"],
@@ -324,7 +297,6 @@ describe("table-groups-provider utilities", () => {
       );
 
       expect([...reset.expanded]).toStrictEqual(["a"]);
-      expect(reset.pages).toBe(1);
       expect(reset.limits.size).toBe(0);
     });
 
@@ -426,14 +398,6 @@ describe("table-groups-provider utilities", () => {
           type: "reset",
         }),
       ).toBe(first);
-
-      const stats = { longest: 3, shown: 2, total: 5 };
-      const measured = reduceTableGroups(first, { stats, type: "set-stats" });
-
-      expect(measured.stats).toStrictEqual(stats);
-      expect(
-        reduceTableGroups(measured, { stats: { ...stats }, type: "set-stats" }),
-      ).toBe(measured);
     });
   });
 });

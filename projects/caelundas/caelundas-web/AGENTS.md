@@ -317,6 +317,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   (`getViewWindows` in `src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
   keyed by window and filter. The table lists 30 days from the one it opens on, or
   as many as the `layout.days` search parameter holds, up to 366.
+- The table loads one page at a time: `layout=table` sends `eventPage` a `page` (`page` from 1 and `page.size`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside View, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table's rows come from that page's events; the page's groups carry only the ids and order (`keepListedGroups`), and a group's own Show more row still loads its events 100 at a time.
 - The route reads its search from the location and reloads with
   `shouldReload: true`, rather than through loader dependencies, so a later
   load runs in the background and the page it replaces stays on screen.

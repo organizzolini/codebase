@@ -6,6 +6,7 @@ import {
   mockEventGroupsQuery,
   mockEventMetricCatalogQuery,
   mockEventMetricsQuery,
+  mockEventPageQuery,
   mockEventsQuery,
   mockFacetsQuery,
   mockSkyfieldQuery,
@@ -30,6 +31,7 @@ import type {
   EventGroupsQuery,
   EventGroupsQueryVariables,
   EventMetricsInput,
+  EventPageQueryVariables,
   EventsQuery,
   EventsQueryVariables,
   FacetsQuery,
@@ -53,6 +55,7 @@ export interface CalendarApi {
   requests: {
     catalog: number;
     eventGroups: EventGroupsQueryVariables[];
+    eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
     facets: FacetsQueryVariables[];
     metrics: EventMetricsInput[];
@@ -188,6 +191,7 @@ export function serveCalendarApi(
     requests: {
       catalog: 0,
       eventGroups: [],
+      eventPages: [],
       events: [],
       facets: [],
       metrics: [],
@@ -223,6 +227,28 @@ export function serveCalendarApi(
       return answer(() => ({
         events: findEvents(events, tree, variables),
       }));
+    }),
+    mockEventPageQuery(async ({ variables }) => {
+      api.requests.eventPages.push(variables);
+
+      return answer(() => {
+        const found = findEvents(events, tree, variables);
+        const { number, size } = variables.page ?? { number: 1, size: 100 };
+        const groups = options.eventGroups ?? [];
+        const rows = groups.length > 0 ? groups : found;
+        const count = Math.max(1, Math.ceil(rows.length / size));
+        const place = Math.min(number, count);
+        const from = (place - 1) * size;
+
+        return {
+          eventPage: {
+            events: groups.length > 0 ? found : found.slice(from, from + size),
+            groups: groups.slice(from, from + size),
+            page: { count, number: place, size },
+            total: rows.length,
+          },
+        };
+      });
     }),
     mockEventGroupsQuery(async ({ variables }) => {
       api.requests.eventGroups.push(variables);

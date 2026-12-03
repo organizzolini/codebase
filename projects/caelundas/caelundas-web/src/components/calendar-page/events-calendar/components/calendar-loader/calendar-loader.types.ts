@@ -1,6 +1,7 @@
 import type { EventFilterQuery } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { ResolvedView } from "../../../../query-bar/view-strip/components/views/views.types";
+import type { PageData } from "../events-api/events-api.types";
 import type {
   CalendarEventRecord,
   EventFacet,
@@ -42,6 +43,10 @@ export interface CalendarData {
    * sort; null when the layout or the link gives none.
    */
   groupOrder: GroupOrder[] | null;
+  /**
+   * Where the table's page sits among its pages; null on every other layout, which are not paged.
+   */
+  page: null | PageData;
   period: Period;
   /**
    * The named filters the calendar offers, resolved against the data's tags

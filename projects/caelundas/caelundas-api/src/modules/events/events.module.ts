@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { FilteringModule } from "../filtering/filtering.module";
 import { GroupingModule } from "../grouping/grouping.module";
+import { PagingModule } from "../paging/paging.module";
 import { SelectingModule } from "../selecting/selecting.module";
 import { SortingModule } from "../sorting/sorting.module";
 import { TagsModule } from "../tags/tags.module";
@@ -20,6 +21,7 @@ import { EventsService } from "./events.service";
   imports: [
     FilteringModule,
     GroupingModule,
+    PagingModule,
     SelectingModule,
     SortingModule,
     TagsModule,

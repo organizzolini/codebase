@@ -58,13 +58,10 @@ export type TableGroupsAction =
       groupLevels: readonly number[];
       type: "reset";
     }
-  | { limit: number; type: "set-limit" }
-  | { listId: string; shown: number; type: "more" }
-  | { pages: number; type: "set-pages" }
-  | { stats: TableListStats; type: "set-stats" };
+  | { listId: string; shown: number; type: "more" };
 
 /**
- * What the toolbar and table share: open groups, pages, list loading.
+ * What the toolbar and table share: open groups and list loading.
  */
 export interface TableGroupsState {
   /**
@@ -77,17 +74,9 @@ export interface TableGroupsState {
    */
   groupLevels: readonly number[];
   /**
-   * How many events a page holds.
-   */
-  limit: number;
-  /**
    * How far a list has been loaded by its own Show more row, by the list's id.
    */
   limits: ReadonlyMap<string, number>;
-  /**
-   * How many pages, from the first, every list shows.
-   */
-  pages: number;
   /**
    * The groups opened by name, in the order they were, while they stay open.
    */
@@ -96,7 +85,6 @@ export interface TableGroupsState {
    * Every group any layout has registered since the data last changed, so a group seen once keeps its state across layouts.
    */
   seen: ReadonlySet<string>;
-  stats: TableListStats;
   /**
    * Whether anyone has opened or closed a group since the data last changed; until then `expanded` is the lazy default.
    */
@@ -126,13 +114,4 @@ export interface TableGroupsValue {
    */
   provided: boolean;
   state: TableGroupsState;
-}
-
-/**
- * How big the table's lists are and how much shows.
- */
-export interface TableListStats {
-  longest: number;
-  shown: number;
-  total: number;
 }

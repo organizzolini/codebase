@@ -162,20 +162,22 @@ describe("calendar views", () => {
       start: "2026-03-03",
     },
     {
-      end: "2026-04-04",
+      end: "2026-04-03",
       link: "table&layout.date=2026-03-04",
-      start: "2026-03-03",
+      start: "2026-03-04",
     },
     {
-      end: "2026-06-03",
+      end: "2026-06-02",
       link: "table&layout.date=2026-03-04&layout.days=90",
-      start: "2026-03-03",
+      start: "2026-03-04",
     },
   ])("reads only the days the $link view shows", async (expected) => {
     await renderCalendarRoute(`/?layout=${expected.link}`);
     const api = readServedApi();
 
-    expect(api.requests.events.map(({ period }) => period)).toStrictEqual([
+    const reads = [...api.requests.events, ...api.requests.eventPages];
+
+    expect(reads.map(({ period }) => period)).toStrictEqual([
       {
         end: `${expected.end}T00:00:00.000Z`,
         start: `${expected.start}T00:00:00.000Z`,
@@ -189,7 +191,9 @@ describe("calendar views", () => {
     );
     const api = readServedApi();
 
-    expect(api.requests.events[0]?.period.end).toBe("2026-04-04T00:00:00.000Z");
+    expect(api.requests.eventPages[0]?.period.end).toBe(
+      "2026-04-03T00:00:00.000Z",
+    );
   });
 
   it("keeps the calendar on screen while a slow move reloads", async () => {

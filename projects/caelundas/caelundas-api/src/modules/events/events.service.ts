@@ -159,22 +159,10 @@ export class EventsService {
       return [];
     }
 
-    const events = await this.findEvents(period, filter, { grouping });
-    const facets = await this.findFacets();
-    const names = new Map<string, string>();
-
-    for (const facet of facets) {
-      names.set(facet.id, facet.name);
-
-      for (const value of facet.values) {
-        names.set(value.id, value.name);
-      }
-    }
-
-    return this.sortingService.orderGroups(
-      this.groupingService.tree(events, grouping, names),
+    return this.orderGroups(
+      await this.findEvents(period, filter, { grouping }),
+      grouping,
       sort,
-      this.sortingService.rank(facets),
     );
   }
 
@@ -192,6 +180,37 @@ export class EventsService {
 
     return this.sortingService.orderEvents(
       events,
+      sort,
+      this.sortingService.rank(facets),
+    );
+  }
+
+  /**
+   * The groups the events fall in, as a tree a level each, every level
+   * ordered by the sort; each group counts its distinct events.
+   */
+  public async orderGroups(
+    events: readonly CalendarEventEntity[],
+    grouping: readonly EventGroupLevel[],
+    sort: readonly SortLevel[],
+  ): Promise<GroupNode[]> {
+    if (grouping.length === 0) {
+      return [];
+    }
+
+    const facets = await this.findFacets();
+    const names = new Map<string, string>();
+
+    for (const facet of facets) {
+      names.set(facet.id, facet.name);
+
+      for (const value of facet.values) {
+        names.set(value.id, value.name);
+      }
+    }
+
+    return this.sortingService.orderGroups(
+      this.groupingService.tree(events, grouping, names),
       sort,
       this.sortingService.rank(facets),
     );

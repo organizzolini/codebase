@@ -56,7 +56,7 @@ describe("event grouping", () => {
 
     await waitFor(() => {
       expect(
-        api.requests.events
+        api.requests.eventPages
           .at(-1)
           ?.grouping?.levels?.map((level) => level.depth),
       ).toStrictEqual([undefined, 1, 2, 3]);
@@ -87,13 +87,13 @@ describe("event grouping", () => {
     // The tags picked also own a filter rule, which reads the events once more.
     await waitFor(() => {
       expect(
-        api.requests.events.some(
+        api.requests.eventPages.some(
           (request) => request.grouping?.levels?.length === 2,
         ),
       ).toBe(true);
     });
 
-    const grouped = api.requests.events.find(
+    const grouped = api.requests.eventPages.find(
       (request) => request.grouping?.levels?.length === 2,
     );
 

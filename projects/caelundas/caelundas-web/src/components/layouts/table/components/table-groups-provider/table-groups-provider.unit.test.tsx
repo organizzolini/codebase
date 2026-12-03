@@ -42,8 +42,7 @@ describe(TableGroupsProvider, () => {
     expect(shared.current).toMatchObject({ provided: true });
     expect(shared.current?.canCollapse([0])).toBe(false);
     expect(shared.current?.canExpand([0])).toBe(false);
-    expect(shared.current?.state.limit).toBe(100);
-    expect(shared.current?.state.pages).toBe(1);
+    expect(shared.current?.state.limits.size).toBe(0);
   });
 
   it("opens only the first path at first, and opens every group, or none, on request", () => {
@@ -116,19 +115,15 @@ describe(TableGroupsProvider, () => {
     expect(shared.current?.state.expanded.has("a")).toBe(false);
   });
 
-  it("shares the page size and the pages loaded", () => {
+  it("shares how far a group's list has loaded", () => {
     const shared = renderShared();
 
     act(() => {
-      shared.current?.dispatch({ pages: 3, type: "set-pages" });
+      shared.current?.dispatch({ listId: "a", shown: 100, type: "more" });
     });
 
-    expect(shared.current?.state.pages).toBe(3);
-
-    act(() => {
-      shared.current?.dispatch({ limit: 50, type: "set-limit" });
-    });
-
-    expect(shared.current?.state).toMatchObject({ limit: 50, pages: 1 });
+    expect([...(shared.current?.state.limits ?? [])]).toStrictEqual([
+      ["a", 200],
+    ]);
   });
 });

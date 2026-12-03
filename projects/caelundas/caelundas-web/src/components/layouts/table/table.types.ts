@@ -53,12 +53,14 @@ export interface TableColumn {
 }
 
 /**
- * How much of each list shows: page size and pages loaded.
+ * How much of each group's list shows, and where the table starts.
  */
 export interface TablePaging {
-  limit?: number | undefined;
+  /**
+   * The place of the first event of the table's page when it is not grouped, from 1.
+   */
+  firstPosition?: number | undefined;
   limits?: ReadonlyMap<string, number> | undefined;
-  pages?: number | undefined;
 }
 
 /**
@@ -74,7 +76,7 @@ export type TableRowModel =
       id: string;
       kind: "more";
       /**
-       * How many events the next page adds: a page, or what is left of the list.
+       * How many events loading more adds: a page, or what is left of the list.
        */
       next: number;
       /**
@@ -102,7 +104,7 @@ export type TableRowModel =
       id: string;
       kind: "event";
       /**
-       * Its place in its list, from 1, counting the pages loaded before it.
+       * Its place in its list, from 1; in an ungrouped table, in the whole list across pages.
        */
       position: number;
       record: CalendarEventRecord;

@@ -8,10 +8,25 @@ describe(readQueryParameters, () => {
       filter: undefined,
       fold: undefined,
       group: undefined,
+      page: undefined,
+      "page.size": undefined,
       "select.columns": undefined,
       "select.metrics": undefined,
       sort: undefined,
     });
+  });
+
+  it("reads the page and its size as whole numbers of at least one, from a number or its text", () => {
+    expect(readQueryParameters({ page: "3", "page.size": 250 })).toMatchObject({
+      page: 3,
+      "page.size": 250,
+    });
+
+    for (const bad of [0, -1, 1.5, "x", null, [2]]) {
+      expect(
+        readQueryParameters({ page: bad, "page.size": bad }),
+      ).toMatchObject({ page: undefined, "page.size": undefined });
+    }
   });
 
   it("reads the sorts as a list, or as the one an older link holds, and forgets the rest", () => {

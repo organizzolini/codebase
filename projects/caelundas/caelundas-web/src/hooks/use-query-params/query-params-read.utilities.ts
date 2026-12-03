@@ -32,6 +32,8 @@ export function readQueryParameters(
     filter: filter === undefined ? undefined : normalizeEventFilter(filter),
     fold: toFoldSearch(parseFoldedStrips(search["fold"])),
     group: parseGrouping(search["group"]),
+    page: parsePositiveInteger(search["page"]),
+    "page.size": parsePositiveInteger(search["page.size"]),
     "select.columns": parseColumns(search["select.columns"]),
     "select.metrics": parseMetrics(search["select.metrics"]),
     sort: parseSorts(search["sort"]),
@@ -59,6 +61,17 @@ function parseGrouping(value: unknown): EventGrouping | undefined {
     .slice(0, MAXIMUM_GROUP_LEVELS);
 
   return levels === undefined || levels.length === 0 ? undefined : levels;
+}
+
+/**
+ * Reads a whole number of at least one from the link, a number or its text; none otherwise.
+ */
+function parsePositiveInteger(value: unknown): number | undefined {
+  const number = typeof value === "string" ? Number(value) : value;
+
+  return typeof number === "number" && Number.isInteger(number) && number >= 1
+    ? number
+    : undefined;
 }
 
 // 🌎 Public Functions

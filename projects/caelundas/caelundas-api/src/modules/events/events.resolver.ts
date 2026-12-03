@@ -8,10 +8,13 @@ import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { PeriodInput } from "../layouts/modules/periods/period-input.entities";
+import { EventPageEntity } from "../paging/event-page.entities";
+import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
 import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 
+import { EventPageArguments } from "./event-page-arguments.entities";
 import { EventsArguments } from "./events-arguments.entities";
 import { EVENT_FILTER_ARGUMENT_DESCRIPTION } from "./events.constants";
 import { EventsDatasetEntity } from "./events.entities";
@@ -38,6 +41,7 @@ export class EventsResolver {
     @Inject(SortingService) private readonly sortingService: SortingService,
     @Inject(SelectingService)
     private readonly selectingService: SelectingService,
+    @Inject(PagingService) private readonly pagingService: PagingService,
   ) {}
   // 🔎 Queries
 
@@ -79,6 +83,50 @@ export class EventsResolver {
         sort: levels,
       },
     );
+  }
+
+  /**
+   * One page of the list, counting its top-level rows.
+   */
+  @Query(() => EventPageEntity, {
+    description:
+      "One page of the events that overlap a period and meet the filter, after the sort and grouping: a page counts top-level rows, the groups when grouped and the events otherwise. Answers the total, the page, the page's groups with their counts, and the events in them.",
+    name: "eventPage",
+  })
+  public async eventPage(
+    @Arguments() query: EventPageArguments,
+  ): Promise<EventPageEntity> {
+    const levels = await this.sortingService.sanitize(query.sort);
+    const selection = await this.selectingService.sanitize(query.select);
+    const cleanFilter = await this.filterableService.sanitize(query.filter);
+    const cleanGrouping = await this.groupableService.sanitize(
+      query.grouping?.levels,
+      query.grouping?.colorBy,
+    );
+    const page = this.pagingService.sanitize(query.page);
+    const grouping = this.groupingService.parse(cleanGrouping);
+    const found = await this.eventsService.findEvents(
+      query.period,
+      this.filterService.parse(cleanFilter),
+      { grouping },
+    );
+    const events =
+      levels.length === 0
+        ? found
+        : await this.eventsService.orderEvents(found, levels);
+    const groups = await this.eventsService.orderGroups(
+      events,
+      this.groupingService.parse({ levels: cleanGrouping.levels }),
+      levels,
+    );
+    const paged = this.pagingService.apply(events, groups, page);
+
+    return {
+      events: this.selectingService.apply(paged.events, selection),
+      groups: paged.groups,
+      page: { count: paged.count, number: paged.number, size: paged.size },
+      total: paged.total,
+    };
   }
 
   /**

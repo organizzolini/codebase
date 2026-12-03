@@ -47,12 +47,16 @@ export interface TableProperties {
   events: readonly CalendarEventRecord[];
   facets: readonly EventFacet[];
   /**
+   * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
+   */
+  firstPosition?: number | undefined;
+  /**
    * Colors by tag key for the group pills; none when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping: readonly EventGroupLevel[];
   /**
-   * The order the API gave the groups under the sort; as built when absent.
+   * The groups the API put on the page, in their order under the sort; every group, as built, when absent.
    */
   groupOrder?: null | readonly GroupOrder[] | undefined;
   onColumnsChange?:
@@ -78,6 +82,7 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
     columns: columnIds = NO_COLUMNS,
     events,
     facets,
+    firstPosition,
     groupColors,
     grouping,
     groupOrder,
@@ -105,6 +110,7 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
     dayCount: agendaDays,
     events,
     fields,
+    firstPosition,
     grouping,
     groupOrder,
     sort,

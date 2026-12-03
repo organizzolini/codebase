@@ -67,6 +67,13 @@ export type EventMetricsInput = {
   tagRoot?: string | null | undefined;
 };
 
+export type EventPageInput = {
+  /** The page's place among the pages, from 1; one past the last is read as the last. */
+  number: number;
+  /** How many top-level rows a page holds, 1 to 1000: groups when grouped, events otherwise. */
+  size: number;
+};
+
 export type EventSelectionInput = {
   /** The columns wanted, of name, start, end and duration; an event comes back without the name or duration left out, and always with its start and end. Every column when absent. */
   columns?: Array<string> | null | undefined;
@@ -212,6 +219,20 @@ export type EventsQueryVariables = Exact<{
 
 export type EventsQuery = { events: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> };
 
+export type EventPageQueryVariables = Exact<{
+  period: PeriodInput;
+  filter?: EventFilterGroupInput | null | undefined;
+  grouping?: EventGroupingInput | null | undefined;
+  sort?: Array<EventSortLevelInput> | EventSortLevelInput | null | undefined;
+  select?: EventSelectionInput | null | undefined;
+  page?: EventPageInput | null | undefined;
+}>;
+
+
+export type EventPageQuery = { eventPage: { total: number, page: { count: number, number: number, size: number }, groups: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string }> }> }> }> }>, events: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
+
+export type CalendarEventFieldsFragment = { note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> };
+
 export type FacetsQueryVariables = Exact<{
   period?: PeriodInput | null | undefined;
   filter?: EventFilterGroupInput | null | undefined;
@@ -351,6 +372,28 @@ export const mockEventMetricsQuery = (resolver: GraphQLResponseResolver<EventMet
 export const mockEventsQuery = (resolver: GraphQLResponseResolver<EventsQuery, EventsQueryVariables>, options?: RequestHandlerOptions) =>
   graphql.query<EventsQuery, EventsQueryVariables>(
     'Events',
+    resolver,
+    options
+  )
+
+/**
+ * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
+ * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
+ * @see https://mswjs.io/docs/basics/response-resolver
+ * @example
+ * mockEventPageQuery(
+ *   ({ query, variables }) => {
+ *     const { period, filter, grouping, sort, select, page } = variables;
+ *     return HttpResponse.json({
+ *       data: { eventPage }
+ *     })
+ *   },
+ *   requestOptions
+ * )
+ */
+export const mockEventPageQuery = (resolver: GraphQLResponseResolver<EventPageQuery, EventPageQueryVariables>, options?: RequestHandlerOptions) =>
+  graphql.query<EventPageQuery, EventPageQueryVariables>(
+    'EventPage',
     resolver,
     options
   )

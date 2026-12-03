@@ -79,7 +79,10 @@ export function useQueryParams(
       // A group-owned rule edited or removed here moves its Group level too.
       void navigate({
         replace: true,
-        search: (previous) => toFilterSearch(previous, filter, effectiveFilter),
+        search: (previous) => ({
+          ...toFilterSearch(previous, filter, effectiveFilter),
+          page: undefined,
+        }),
       });
     },
     handleFoldChange: (fold) => {
@@ -89,8 +92,10 @@ export function useQueryParams(
       // The tags a level picks are mirrored as filter rules in the same entry.
       void navigate({
         replace: false,
-        search: (previous) =>
-          toGroupSearch(previous, group, { effectiveFilter, fields }),
+        search: (previous) => ({
+          ...toGroupSearch(previous, group, { effectiveFilter, fields }),
+          page: undefined,
+        }),
       });
     },
     handleMetricsChange: (metrics) => {
@@ -99,13 +104,23 @@ export function useQueryParams(
         "select.metrics": metrics?.length === 0 ? undefined : metrics,
       });
     },
+    handlePageChange: (page) => {
+      updateSearch({ page: page <= 1 ? undefined : page });
+    },
+    handlePageSizeChange: (size) => {
+      // A new size starts over at the first page.
+      updateSearch({ page: undefined, "page.size": size });
+    },
     handleSortChange: (sort) => {
-      // No sort is the default, so the link drops an empty list.
-      updateSearch({ sort: sort?.length === 0 ? undefined : sort });
+      // No sort is the default, so the link drops an empty list; the sort decides which rows each page holds, so it starts over.
+      updateSearch({
+        page: undefined,
+        sort: sort?.length === 0 ? undefined : sort,
+      });
     },
     handleViewSelect: ({ filter, group, sort }) => {
       // A view sets the filter, group and sort alone: the days, layout and display stay.
-      updateSearch({ filter, group, sort });
+      updateSearch({ filter, group, page: undefined, sort });
     },
   };
 }

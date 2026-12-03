@@ -19,9 +19,13 @@ export interface UseTableRowsOptions {
   dayCount: number;
   events: readonly CalendarEventRecord[];
   fields: readonly EventGroupField[];
+  /**
+   * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
+   */
+  firstPosition?: number | undefined;
   grouping: readonly EventGroupLevel[];
   /**
-   * The order the API gave the groups under the sort; as built when null.
+   * The groups the API put on the page, in their order under the sort; every group, as built, when null.
    */
   groupOrder?: null | readonly GroupOrder[] | undefined;
   sort: readonly GroupSort[] | undefined;

@@ -1,5 +1,4 @@
-import { Layers } from "lucide-react";
-import { use } from "react";
+import { ChevronLeft, ChevronRight, Layers } from "lucide-react";
 
 import {
   Button,
@@ -11,41 +10,51 @@ import {
 
 import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
-import { TableGroupsContext } from "../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 
 import { PageMenu } from "./components/page-menu/page-menu";
 import { TITLE } from "./page-strip.constants";
-import { clampPages, getPageCount } from "./page-strip.utilities";
+import { getShownRange } from "./page-strip.utilities";
 
 import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { PageData } from "../../calendar-page/events-calendar/components/events-api/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The layout, which has pages only in the table. */
+/** The layout, the page answered and the handlers that move it. */
 export interface PageStripProperties {
   className?: string;
   layout: LayoutName;
+  onPageChange: (page: number) => void;
+  onSizeChange: (size: number) => void;
+  /** Where the page sits; the strip draws nothing without it. */
+  page: null | PageData | undefined;
 }
 
 // 🧩 Component
 
-/** Renders the Page button, opening page sizes and a checkbox per page, beside the range of events shown. */
+/** Renders the Page button, the range of rows shown, and buttons to step between pages. */
 export function PageStrip(
   properties: Readonly<PageStripProperties>,
 ): ReactNode {
-  const { className, layout } = properties;
+  const { className, layout, onPageChange, onSizeChange, page } = properties;
 
   // 🪝 Hooks
   const { reference } = useStripLines(layout === "table");
-  const { dispatch, state } = use(TableGroupsContext);
 
   // 🏗 Setup
-  const { limit, stats } = state;
-  const count = getPageCount(stats.longest, limit);
-  const pages = clampPages(state.pages, count);
 
-  const range = `${stats.shown === 0 ? 0 : 1} to ${stats.shown} of ${stats.total}`;
+  // 💪 Handlers
+
+  // ♻️ Lifecycle
+
+  // 🏁 Early Returns
+  if (layout !== "table" || page === null || page === undefined) {
+    return null;
+  }
+
+  // 🎨 Markup
+  const range = getShownRange(page);
   const content = (
     <PopoverContent
       align="start"
@@ -53,30 +62,13 @@ export function PageStrip(
       className="w-64 max-w-[90vw] p-3"
     >
       <PageMenu
-        count={count}
-        limit={limit}
-        longest={stats.longest}
-        onLimitChange={(next) => {
-          dispatch({ limit: next, type: "set-limit" });
-        }}
-        onPagesChange={(next) => {
-          dispatch({ pages: next, type: "set-pages" });
-        }}
-        pages={pages}
+        onPageChange={onPageChange}
+        onSizeChange={onSizeChange}
+        page={page}
       />
     </PopoverContent>
   );
 
-  // 💪 Handlers
-
-  // ♻️ Lifecycle
-
-  // 🏁 Early Returns
-  if (layout !== "table") {
-    return null;
-  }
-
-  // 🎨 Markup
   return (
     <div
       className={className}
@@ -102,6 +94,17 @@ export function PageStrip(
           />
           {content}
         </Popover>
+        <Button
+          aria-label="Previous page"
+          disabled={page.number <= 1}
+          onClick={() => {
+            onPageChange(page.number - 1);
+          }}
+          size="icon-sm"
+          variant="outline"
+        >
+          <ChevronLeft aria-hidden="true" />
+        </Button>
         <Popover>
           <PopoverTrigger
             render={
@@ -116,6 +119,17 @@ export function PageStrip(
           />
           {content}
         </Popover>
+        <Button
+          aria-label="Next page"
+          disabled={page.number >= page.count}
+          onClick={() => {
+            onPageChange(page.number + 1);
+          }}
+          size="icon-sm"
+          variant="outline"
+        >
+          <ChevronRight aria-hidden="true" />
+        </Button>
       </ButtonGroup>
     </div>
   );

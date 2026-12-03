@@ -18,6 +18,7 @@ import { LayoutsModule } from "./modules/layouts/layouts.module";
 import { MeasuresModule } from "./modules/measures/measures.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
 import { NightSkyModule } from "./modules/night-sky/night-sky.module";
+import { PagingModule } from "./modules/paging/paging.module";
 import { SelectingModule } from "./modules/selecting/selecting.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
 import { SortingModule } from "./modules/sorting/sorting.module";
@@ -55,6 +56,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     MeasuresModule,
     MetricsModule,
     NightSkyModule,
+    PagingModule,
     SelectingModule,
     SkyfieldModule,
     SortingModule,

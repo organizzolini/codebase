@@ -1,7 +1,5 @@
 import { createContext } from "react";
 
-import { PAGE_SIZE } from "../../table.constants";
-
 import type {
   TableGroupsState,
   TableGroupsValue,
@@ -10,18 +8,15 @@ import type {
 // ♟️ Constants
 
 /**
- * Nothing known yet: no groups, none open, first page.
+ * Nothing known yet: no groups, none open, no list loaded further.
  */
 export const INITIAL_TABLE_GROUPS: TableGroupsState = {
   expanded: new Set(),
   groupIds: [],
   groupLevels: [],
-  limit: PAGE_SIZE,
   limits: new Map(),
-  pages: 1,
   picked: [],
   seen: new Set(),
-  stats: { longest: 0, shown: 0, total: 0 },
   touched: false,
 };
 
@@ -44,8 +39,3 @@ export const UNPROVIDED_TABLE_GROUPS: TableGroupsValue = {
 export const TableGroupsContext = createContext<TableGroupsValue>(
   UNPROVIDED_TABLE_GROUPS,
 );
-
-/**
- * The page sizes the Page strip offers.
- */
-export const PAGE_LIMITS: readonly number[] = [100, 250, 500, 1000];

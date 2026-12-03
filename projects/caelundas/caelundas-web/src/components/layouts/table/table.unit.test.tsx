@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -177,7 +177,7 @@ describe(Table, () => {
     expect(screen.queryByRole("button", { name: "Show later" })).toBeNull();
   });
 
-  describe("paging with the toolbar's shared state", () => {
+  describe("a page the API cut", () => {
     const many = Array.from({ length: 250 }, (_value, index) =>
       event(`m${String(index)}`, { id: "aspect", name: "Aspect" }),
     );
@@ -191,7 +191,10 @@ describe(Table, () => {
       return null;
     }
 
-    function tree(events: readonly CalendarEventRecord[]): ReactNode {
+    function tree(
+      events: readonly CalendarEventRecord[],
+      extra: Partial<Parameters<typeof Table>[0]> = {},
+    ): ReactNode {
       return (
         <TableGroupsProvider>
           <Reader />
@@ -203,76 +206,92 @@ describe(Table, () => {
             onDateChange={() => {}}
             onNavigationChange={() => {}}
             timeZone="UTC"
+            {...extra}
           />
         </TableGroupsProvider>
       );
     }
 
-    it("renders more rows when pages are loaded, a page of each list's events at a time", () => {
-      render(tree(many));
-
-      expect(screen.getAllByTestId("table-event-row")).toHaveLength(100);
-
-      act(() => {
-        shared.current?.dispatch({ pages: 2, type: "set-pages" });
-      });
-
-      expect(screen.getAllByTestId("table-event-row")).toHaveLength(200);
-
-      act(() => {
-        shared.current?.dispatch({ pages: 3, type: "set-pages" });
-      });
+    it("shows every event of an ungrouped page, numbered from where the page starts", () => {
+      render(tree(many, { firstPosition: 301 }));
 
       expect(screen.getAllByTestId("table-event-row")).toHaveLength(250);
+      expect(screen.queryByTestId("table-more-row")).toBeNull();
+      expect(positions().slice(0, 2)).toStrictEqual(["301", "302"]);
+      expect(positions().at(-1)).toBe("550");
     });
 
-    it("numbers the events from 1 in each list, continuing across the pages loaded", () => {
+    it("numbers an ungrouped page from 1 without a first position", () => {
       render(tree(many));
 
       expect(positions().slice(0, 2)).toStrictEqual(["1", "2"]);
-      expect(positions().at(-1)).toBe("100");
-
-      act(() => {
-        shared.current?.dispatch({ pages: 2, type: "set-pages" });
-      });
-
-      expect(positions().at(-1)).toBe("200");
-      expect(positions()[100]).toBe("101");
     });
 
-    it("keeps the pages loaded when it draws again with the same data made anew", () => {
-      const { rerender } = render(tree(many));
+    it("shows a page of a group's events and loads a page more when pressed", () => {
+      render(tree(many, { grouping: [{ field: "tag:type" }] }));
 
-      act(() => {
-        shared.current?.dispatch({ pages: 2, type: "set-pages" });
-      });
-      rerender(tree([...many]));
-      rerender(tree(many.map((record) => ({ ...record }))));
+      expect(screen.getAllByTestId("table-event-row")).toHaveLength(100);
 
-      expect(shared.current?.state.pages).toBe(2);
+      fireEvent.click(
+        screen
+          .getByTestId("table-more-row")
+          .querySelector("button") as HTMLElement,
+      );
+
       expect(screen.getAllByTestId("table-event-row")).toHaveLength(200);
     });
 
-    it("starts over at the first page when the events really change", () => {
-      const { rerender } = render(tree(many));
+    it("keeps what a group loaded when it draws again with the same data made anew", () => {
+      const grouping = [{ field: "tag:type" }];
+      const { rerender } = render(tree(many, { grouping }));
 
-      act(() => {
-        shared.current?.dispatch({ pages: 2, type: "set-pages" });
-      });
-      rerender(tree(many.slice(0, 150)));
+      fireEvent.click(
+        screen
+          .getByTestId("table-more-row")
+          .querySelector("button") as HTMLElement,
+      );
+      rerender(tree([...many], { grouping }));
+      rerender(
+        tree(
+          many.map((record) => ({ ...record })),
+          { grouping },
+        ),
+      );
 
-      expect(shared.current?.state.pages).toBe(1);
+      expect(screen.getAllByTestId("table-event-row")).toHaveLength(200);
+    });
+
+    it("starts over when the events really change", () => {
+      const grouping = [{ field: "tag:type" }];
+      const { rerender } = render(tree(many, { grouping }));
+
+      fireEvent.click(
+        screen
+          .getByTestId("table-more-row")
+          .querySelector("button") as HTMLElement,
+      );
+      rerender(tree(many.slice(0, 150), { grouping }));
+
       expect(screen.getAllByTestId("table-event-row")).toHaveLength(100);
     });
 
-    it("tells the toolbar how big the lists are and how much shows", () => {
-      render(tree(many));
+    it("keeps only the groups the API put on the page", () => {
+      render(
+        tree(
+          [
+            event("a", { id: "ingress", name: "Ingress" }),
+            event("b", { id: "aspect", name: "Aspect" }),
+          ],
+          {
+            grouping: [{ field: "tag:type" }],
+            groupOrder: [{ id: "/0:aspect" }],
+          },
+        ),
+      );
 
-      expect(shared.current?.state.stats).toStrictEqual({
-        longest: 250,
-        shown: 100,
-        total: 250,
-      });
+      expect(
+        screen.getAllByRole("button", { name: /Aspect|Ingress/u }),
+      ).toHaveLength(1);
     });
   });
 });

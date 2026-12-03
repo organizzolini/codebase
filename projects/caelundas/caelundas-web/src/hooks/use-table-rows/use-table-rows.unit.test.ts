@@ -3,7 +3,6 @@ import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  INITIAL_TABLE_GROUPS,
   TableGroupsContext,
   UNPROVIDED_TABLE_GROUPS,
 } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
@@ -87,47 +86,17 @@ describe(useTableRows, () => {
     });
   });
 
-  it("shows a page of events and a row to show the rest", () => {
-    const { result } = renderHook(() => useTableRows(OPTIONS));
-
-    expect(result.current.rows).toHaveLength(101);
-    expect(result.current.rows.at(-1)).toStrictEqual({
-      depth: 0,
-      groupId: "flat",
-      id: "flat|more",
-      kind: "more",
-      next: 100,
-      remaining: 150,
-      shown: 100,
-      total: 250,
-    });
-  });
-
-  it("shows another page when more is asked of the list", () => {
-    const { result } = renderHook(() => useTableRows(OPTIONS));
-
-    act(() => {
-      result.current.more("flat", 100);
-    });
-
-    expect(result.current.rows).toHaveLength(201);
-  });
-
-  it("starts the pages over when the events change", () => {
-    const { rerender, result } = renderHook(
-      (options: UseTableRowsOptions) => useTableRows(options),
-      { initialProps: OPTIONS },
+  it("shows every event of the page the API cut, numbered from where it starts", () => {
+    const { result } = renderHook(() =>
+      useTableRows({ ...OPTIONS, firstPosition: 301 }),
     );
+    const events = result.current.rows.filter((row) => row.kind === "event");
 
-    act(() => {
-      result.current.more("flat", 100);
-    });
-    rerender({ ...OPTIONS, events: EVENTS.slice(0, 150) });
-
-    expect(result.current.rows).toHaveLength(101);
+    expect(events).toHaveLength(250);
+    expect(events[0]).toMatchObject({ position: 301 });
   });
 
-  it("leaves the state to a provider, and tells it the groups and what shows", () => {
+  it("leaves the state to a provider, and tells it the groups", () => {
     const dispatch = vi.fn<(action: TableGroupsAction) => void>();
     const { result } = renderHook(() => useTableRows(OPTIONS), {
       wrapper: ({ children }: { children: ReactNode }) =>
@@ -151,10 +120,6 @@ describe(useTableRows, () => {
       groupIds: [],
       groupLevels: [],
       type: "register",
-    });
-    expect(dispatch).toHaveBeenCalledWith({
-      stats: { longest: 250, shown: 100, total: 250 },
-      type: "set-stats",
     });
   });
 
@@ -182,27 +147,6 @@ describe(useTableRows, () => {
       .filter((type) => type === "register" || type === "reset");
 
     expect(types).toStrictEqual(["register", "reset"]);
-  });
-
-  it("shows the pages and the page size a provider holds", () => {
-    const { result } = renderHook(() => useTableRows(OPTIONS), {
-      wrapper: ({ children }: { children: ReactNode }) =>
-        createElement(
-          TableGroupsContext,
-          {
-            value: {
-              ...UNPROVIDED_TABLE_GROUPS,
-              provided: true,
-              state: { ...INITIAL_TABLE_GROUPS, limit: 10, pages: 2 },
-            },
-          },
-          children,
-        ),
-    });
-
-    expect(
-      result.current.rows.filter((row) => row.kind === "event"),
-    ).toHaveLength(20);
   });
 
   describe("hiding empty groups", () => {

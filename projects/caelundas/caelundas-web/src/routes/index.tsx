@@ -35,6 +35,7 @@ import { parseAllDayMode } from "../components/layouts/week/components/calendar-
 import { EMPTY_EVENT_FILTER } from "../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 import { LayoutStrip } from "../components/query-bar/layout-strip/layout-strip";
+import { getFirstPosition } from "../components/query-bar/page-strip/page-strip.utilities";
 import { QueryBar } from "../components/query-bar/query-bar/query-bar";
 import {
   AGENDA_DAY_COUNT,
@@ -46,6 +47,7 @@ import { dropUnofferedTags } from "../hooks/use-query-params/query-params-flags.
 import { useQueryParams } from "../hooks/use-query-params/use-query-params";
 
 import type { EventFacet } from "../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { PageData } from "../components/calendar-page/events-calendar/components/events-api/events-api.types";
 import type { ResolvedView } from "../components/query-bar/view-strip/components/views/views.types";
 import type { LayoutName } from "../hooks/use-layout-params/layout-names.types";
 import type { UseLayoutParamsResult as UseLayoutParamsResult } from "../hooks/use-layout-params/use-layout-params.types";
@@ -118,7 +120,7 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 // The calendar fills the viewport in the data's zone; the view the link names wins, else a phone opens on the table, wider on month.
 function IndexPage(): ReactNode {
   // 🪝 Hooks
-  const { dataset, emptiness, events, facets, filter, grouping, views } =
+  const { dataset, emptiness, events, facets, filter, grouping, page, views } =
     Route.useLoaderData();
   // The calendar's own search only: structural sharing hands back the same
   // object when a sky key alone changed, so the page is not rendered again.
@@ -200,11 +202,13 @@ function IndexPage(): ReactNode {
                       facets={facets}
                       handlers={handlers}
                       menu={menu}
+                      page={page}
                       search={search}
                       view={view}
                       views={views}
                     />
                   }
+                  firstPosition={getFirstPosition(page)}
                   grouping={grouping}
                   groupOrder={Route.useLoaderData().groupOrder}
                   metrics={search["select.metrics"]}
@@ -256,12 +260,13 @@ function IndexQueryControls(
     facets: readonly EventFacet[];
     handlers: UseLayoutParamsResult & UseQueryParamsResult;
     menu: { className: string; timeZone: string; view: LayoutName };
+    page: null | PageData;
     search: ReturnType<typeof readCalendarSearch>;
     view: LayoutName;
     views: readonly ResolvedView[];
   }>,
 ): ReactNode {
-  const { facets, handlers, menu, search, view, views } = properties;
+  const { facets, handlers, menu, page, search, view, views } = properties;
 
   return (
     <QueryBar
@@ -287,8 +292,11 @@ function IndexQueryControls(
       onFoldChange={handlers.handleFoldChange}
       onGroupingChange={handlers.handleGroupingChange}
       onMetricsChange={handlers.handleMetricsChange}
+      onPageChange={handlers.handlePageChange}
+      onPageSizeChange={handlers.handlePageSizeChange}
       onSortChange={handlers.handleSortChange}
       onViewChange={handlers.handleViewSelect}
+      page={page}
       sort={search.sort}
       views={views}
     />

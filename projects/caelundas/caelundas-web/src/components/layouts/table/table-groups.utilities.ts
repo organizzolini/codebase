@@ -6,9 +6,12 @@ import {
   isPositionColumn,
 } from "./table.utilities";
 
-import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type {
+  CalendarEventRecord,
+  GroupOrder,
+} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
-import type { TableColumn, TableRowModel } from "./table.types";
+import type { TableColumn } from "./table.types";
 
 // 🔏 Private Functions
 
@@ -74,6 +77,34 @@ export function getLevelIcons(levelsKey: string): (string | undefined)[] {
 }
 
 /**
+ * The groups the API listed on the page, by id; one its list lacks belongs to another page.
+ */
+export function keepListedGroups(
+  groups: readonly EventGroupNode[],
+  listed: null | readonly GroupOrder[] | undefined,
+): EventGroupNode[] {
+  if (listed === null || listed === undefined) {
+    return [...groups];
+  }
+
+  const ids = new Set<string>();
+
+  for (const entry of listed) {
+    ids.add(entry.id);
+  }
+
+  const kept: EventGroupNode[] = [];
+
+  for (const node of groups) {
+    if (ids.has(node.id)) {
+      kept.push(node);
+    }
+  }
+
+  return kept;
+}
+
+/**
  * The ids of the first path through the groups: the first group at each level, down its first branch to the first leaf group.
  */
 export function listFirstPath(groups: readonly EventGroupNode[]): string[] {
@@ -98,37 +129,6 @@ export function listGroupIds(groups: readonly EventGroupNode[]): string[] {
  */
 export function listGroupLevels(groups: readonly EventGroupNode[]): number[] {
   return listGroupEntries(groups).map((entry) => entry.level);
-}
-
-/**
- * The most events in one list, the events in all lists, and the rows shown; a list is a leaf group's events.
- */
-export function toListStats(
-  groups: readonly EventGroupNode[],
-  events: readonly CalendarEventRecord[],
-  rows: readonly TableRowModel[],
-): { longest: number; shown: number; total: number } {
-  let longest = groups.length === 0 ? events.length : 0;
-  let total = groups.length === 0 ? events.length : 0;
-  let shown = 0;
-  const pending = [...groups];
-
-  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-    if (node.children.length === 0) {
-      longest = Math.max(longest, node.events.length);
-      total += node.events.length;
-    }
-
-    pending.push(...node.children);
-  }
-
-  for (const row of rows) {
-    if (row.kind === "event") {
-      shown += 1;
-    }
-  }
-
-  return { longest, shown, total };
 }
 
 /**

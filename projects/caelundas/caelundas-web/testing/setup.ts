@@ -11,6 +11,8 @@ import {
   CONSTANTS_CACHE,
   EVENTS_CACHE,
   FACETS_CACHE,
+  GROUPS_CACHE,
+  PAGES_CACHE,
 } from "../src/components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.constants";
 import { CATALOG_CACHE } from "../src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
 import { METRICS_CACHE } from "../src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.constants";
@@ -65,6 +67,8 @@ afterEach(() => {
   CONSTANTS_CACHE.clear();
   EVENTS_CACHE.clear();
   FACETS_CACHE.clear();
+  GROUPS_CACHE.clear();
+  PAGES_CACHE.clear();
   METRICS_CACHE.clear();
   CATALOG_CACHE.clear();
   resetGraphqlMockServer();

@@ -1,38 +1,36 @@
+import type { PageData } from "../../calendar-page/events-calendar/components/events-api/events-api.types";
+
 // 🔏 Private Functions
 
 // 🌎 Public Functions
 
 /**
- * The pages loaded, kept within the pages there are, since fewer exist at a larger page size.
+ * The place of the page's first row in the whole list, from 1; none without a page.
  */
-export function clampPages(pages: number, count: number): number {
-  return Math.min(Math.max(1, pages), count);
+export function getFirstPosition(page: null | PageData): number | undefined {
+  return page === null ? undefined : (page.number - 1) * page.size + 1;
 }
 
 /**
- * How many pages the longest list takes at a page size: at least one.
- */
-export function getPageCount(longest: number, limit: number): number {
-  return Math.max(1, Math.ceil(longest / limit));
-}
-
-/**
- * The events a page covers in the longest list, such as "26–50"; the last page ends where the list does.
+ * The rows a page covers in the whole list, such as "26–50"; the last page ends where the list does.
  */
 export function getPageRange(
   page: number,
-  limit: number,
-  longest: number,
+  size: number,
+  total: number,
 ): string {
-  const start = (page - 1) * limit + 1;
-  const end = Math.max(start, Math.min(page * limit, longest));
+  const start = (page - 1) * size + 1;
+  const end = Math.max(start, Math.min(page * size, total));
 
   return `${String(start)}–${String(end)}`;
 }
 
 /**
- * The pages loaded after a page is checked or unchecked: pages load from the first on, which stays.
+ * The rows the page shows, as "1 to 25 of 130"; "0 to 0 of 0" for an empty list.
  */
-export function toLoadedPages(page: number, checked: boolean): number {
-  return checked ? page : Math.max(1, page - 1);
+export function getShownRange(page: PageData): string {
+  const first = page.total === 0 ? 0 : (page.number - 1) * page.size + 1;
+  const last = Math.min(page.number * page.size, page.total);
+
+  return `${String(first)} to ${String(last)} of ${String(page.total)}`;
 }

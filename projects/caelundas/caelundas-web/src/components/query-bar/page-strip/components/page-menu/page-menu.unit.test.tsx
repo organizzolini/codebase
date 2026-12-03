@@ -3,28 +3,24 @@ import { describe, expect, it, vi } from "vitest";
 
 import { PageMenu } from "./page-menu";
 
-function renderMenu(
-  pages = 2,
-  limit = 25,
-): {
-  onLimitChange: ReturnType<typeof vi.fn<(limit: number) => void>>;
-  onPagesChange: ReturnType<typeof vi.fn<(pages: number) => void>>;
+const PAGE = { count: 4, number: 2, size: 25, total: 90 };
+
+function renderMenu(page = PAGE): {
+  onPageChange: ReturnType<typeof vi.fn<(page: number) => void>>;
+  onSizeChange: ReturnType<typeof vi.fn<(size: number) => void>>;
 } {
-  const onLimitChange = vi.fn<(limit: number) => void>();
-  const onPagesChange = vi.fn<(pages: number) => void>();
+  const onPageChange = vi.fn<(page: number) => void>();
+  const onSizeChange = vi.fn<(size: number) => void>();
 
   render(
     <PageMenu
-      count={4}
-      limit={limit}
-      longest={90}
-      onLimitChange={onLimitChange}
-      onPagesChange={onPagesChange}
-      pages={pages}
+      onPageChange={onPageChange}
+      onSizeChange={onSizeChange}
+      page={page}
     />,
   );
 
-  return { onLimitChange, onPagesChange };
+  return { onPageChange, onSizeChange };
 }
 
 describe(PageMenu, () => {
@@ -32,12 +28,9 @@ describe(PageMenu, () => {
     render(
       <PageMenu
         className="page-menu"
-        count={1}
-        limit={25}
-        longest={0}
-        onLimitChange={() => {}}
-        onPagesChange={() => {}}
-        pages={1}
+        onPageChange={() => {}}
+        onSizeChange={() => {}}
+        page={PAGE}
       />,
     );
 
@@ -45,7 +38,7 @@ describe(PageMenu, () => {
   });
 
   it("offers only the larger page sizes, and marks the current one", () => {
-    renderMenu(2, 250);
+    renderMenu({ ...PAGE, size: 250 });
 
     expect(
       ["100", "250", "500", "1000"].map((name) =>
@@ -59,14 +52,14 @@ describe(PageMenu, () => {
   });
 
   it("changes the page size", () => {
-    const { onLimitChange } = renderMenu();
+    const { onSizeChange } = renderMenu();
 
     fireEvent.click(screen.getByRole("button", { name: "100" }));
 
-    expect(onLimitChange).toHaveBeenCalledWith(100);
+    expect(onSizeChange).toHaveBeenCalledWith(100);
   });
 
-  it("lists each page with the events it covers, the last ending where the list does", () => {
+  it("lists each page with the rows it covers, the last ending where the list does", () => {
     renderMenu();
 
     expect(screen.getByText("1–25")).toBeDefined();
@@ -74,33 +67,22 @@ describe(PageMenu, () => {
     expect(screen.getByText("76–90")).toBeDefined();
   });
 
-  it("checks the pages loaded, and keeps the first from being unchecked", () => {
-    renderMenu(2);
+  it("marks the current page and goes to the one pressed", () => {
+    const { onPageChange } = renderMenu();
 
-    const checked = [1, 2, 3, 4].map((page) =>
-      screen
-        .getByRole("checkbox", { name: `Page ${String(page)}` })
-        .getAttribute("aria-checked"),
-    );
-
-    expect(checked).toStrictEqual(["true", "true", "false", "false"]);
     expect(
       screen
-        .getByRole("checkbox", { name: "Page 1" })
-        .hasAttribute("disabled") ||
-        screen
-          .getByRole("checkbox", { name: "Page 1" })
-          .getAttribute("aria-disabled") === "true",
-    ).toBe(true);
-  });
+        .getByRole("button", { name: "Page 2" })
+        .getAttribute("aria-current"),
+    ).toBe("page");
+    expect(
+      screen
+        .getByRole("button", { name: "Page 1" })
+        .hasAttribute("aria-current"),
+    ).toBe(false);
 
-  it("loads through a page that is checked, and trims to the page before one that is unchecked", () => {
-    const { onPagesChange } = renderMenu(3);
+    fireEvent.click(screen.getByRole("button", { name: "Page 4" }));
 
-    fireEvent.click(screen.getByRole("checkbox", { name: "Page 4" }));
-    fireEvent.click(screen.getByRole("checkbox", { name: "Page 3" }));
-
-    expect(onPagesChange).toHaveBeenNthCalledWith(1, 4);
-    expect(onPagesChange).toHaveBeenNthCalledWith(2, 2);
+    expect(onPageChange).toHaveBeenCalledWith(4);
   });
 });

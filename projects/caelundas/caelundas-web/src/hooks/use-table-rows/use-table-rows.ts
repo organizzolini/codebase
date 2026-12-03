@@ -13,10 +13,10 @@ import {
 import { reduceTableGroups } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
 import {
   getLevelIcons,
+  keepListedGroups,
   listFirstPath,
   listGroupIds,
   listGroupLevels,
-  toListStats,
   toResetKey,
 } from "../../components/layouts/table/table-groups.utilities";
 import {
@@ -38,7 +38,7 @@ import type {
 // 🧩 Hook
 
 /**
- * The table's rows, grouped, sorted and paged, with handlers to open, close and load more; only the first path starts open.
+ * The table's rows, grouped and sorted, with handlers to open, close and load more of a group.
  */
 export function useTableRows(
   options: Readonly<UseTableRowsOptions>,
@@ -48,6 +48,7 @@ export function useTableRows(
     dayCount,
     events,
     fields,
+    firstPosition,
     grouping,
     groupOrder,
     sort,
@@ -65,8 +66,12 @@ export function useTableRows(
     const inRange = listTableEvents({ anchor, dayCount, events, timeZone });
 
     return {
+      // An event may belong to a group on another page: only the page's groups stay.
       groups: orderEventGroups(
-        buildEventGroups(inRange, grouping, fields),
+        keepListedGroups(
+          buildEventGroups(inRange, grouping, fields),
+          groupOrder,
+        ),
         groupOrder,
       ),
       // The API orders the events, by the sort when the link has one.
@@ -112,12 +117,11 @@ export function useTableRows(
     () =>
       toTableRows(groups, listed, {
         expanded: state.expanded,
+        firstPosition,
         isOrdered: true,
-        limit: state.limit,
         limits: state.limits,
-        pages: state.pages,
       }),
-    [groups, listed, state.expanded, state.limit, state.limits, state.pages],
+    [firstPosition, groups, listed, state.expanded, state.limits],
   );
 
   // 💪 Handlers
@@ -147,9 +151,6 @@ export function useTableRows(
     });
     // The key is the data by value; the ids come from the same data.
   }, [dispatch, firstPath, groupIds, groupLevels, resetKey, seenKey]);
-  useEffect(() => {
-    dispatch({ stats: toListStats(groups, listed, rows), type: "set-stats" });
-  }, [dispatch, groups, listed, rows]);
 
   // 🎁 Result
   return { levelIcons, more: handlers.more, rows, toggle: handlers.toggle };

@@ -12,6 +12,7 @@ import { EventFilterValuesService } from "../filtering/modules/values/event-filt
 import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
 
@@ -19,6 +20,7 @@ import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
 
 import type { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
+import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
@@ -64,6 +66,7 @@ const orderEvents =
   vi.fn<(...parameters: unknown[]) => Promise<CalendarEventEntity[]>>();
 const findEvents =
   vi.fn<(...parameters: unknown[]) => Promise<CalendarEventEntity[]>>();
+const orderGroups = vi.fn<(...parameters: unknown[]) => Promise<GroupNode[]>>();
 
 describe(EventsResolver, () => {
   let resolver: EventsResolver;
@@ -77,6 +80,7 @@ describe(EventsResolver, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingService,
+        PagingService,
         { provide: SortingService, useValue: { sanitize: sanitizeSort } },
         {
           provide: SelectingService,
@@ -98,6 +102,7 @@ describe(EventsResolver, () => {
             findFacets,
             findGroups,
             orderEvents,
+            orderGroups,
           },
         },
       ],
@@ -113,6 +118,7 @@ describe(EventsResolver, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingService,
+        PagingService,
         { provide: SortingService, useValue: { sanitize: sanitizeSort } },
         {
           provide: SelectingService,
@@ -385,5 +391,94 @@ describe(EventsResolver, () => {
 
     expect(findGroups.mock.lastCall).toStrictEqual(without);
     expect(sanitizeSelection).not.toHaveBeenCalled();
+  });
+
+  describe("eventPage", () => {
+    const period = {
+      end: new Date("2026-03-02T00:00:00Z"),
+      start: new Date("2026-03-01T00:00:00Z"),
+    };
+    const toEvent = (id: string): CalendarEventEntity =>
+      ({ id }) as CalendarEventEntity;
+    const toNode = (id: string, events: CalendarEventEntity[]): GroupNode => ({
+      children: [],
+      count: events.length,
+      events,
+      id,
+      key: id,
+      label: id,
+      rank: id,
+    });
+
+    it("pages the events one by one without a grouping, selecting after the page", async () => {
+      expect.hasAssertions();
+
+      findEvents.mockResolvedValueOnce(
+        ["a", "b", "c"].map((id) => toEvent(id)),
+      );
+      orderGroups.mockResolvedValueOnce([]);
+      applySelection.mockClear();
+
+      const result = await resolver.eventPage({
+        page: { number: 2, size: 2 },
+        period,
+      });
+
+      expect(result).toStrictEqual({
+        events: [toEvent("c")],
+        groups: [],
+        page: { count: 2, number: 2, size: 2 },
+        total: 3,
+      });
+      expect(applySelection).toHaveBeenCalledWith([toEvent("c")], selection);
+    });
+
+    it("pages the groups of the sort's order and returns the events in them", async () => {
+      expect.hasAssertions();
+
+      const a = toEvent("a");
+      const b = toEvent("b");
+      const c = toEvent("c");
+      const levels = [{ direction: "desc", key: "name" }];
+
+      sanitizeSort.mockResolvedValueOnce(levels);
+      findEvents.mockResolvedValueOnce([a, b, c] as CalendarEventEntity[]);
+      orderEvents.mockResolvedValueOnce([c, b, a] as CalendarEventEntity[]);
+      orderGroups.mockResolvedValueOnce([
+        toNode("y", [c]),
+        toNode("x", [a, b]),
+      ]);
+
+      const result = await resolver.eventPage({
+        grouping: { levels: [{ field: "year" }] },
+        page: { number: 1, size: 1 },
+        period,
+        sort: levels,
+      });
+
+      expect(result.groups.map((group) => group.id)).toStrictEqual(["y"]);
+      expect(result.events).toStrictEqual([c]);
+      expect(result).toMatchObject({
+        page: { count: 2, number: 1, size: 1 },
+        total: 2,
+      });
+      expect(orderGroups).toHaveBeenLastCalledWith(
+        [c, b, a],
+        [{ field: "year", tags: [] }],
+        levels,
+      );
+    });
+
+    it("reads the first page of a hundred when no page is named", async () => {
+      expect.hasAssertions();
+
+      findEvents.mockResolvedValueOnce([]);
+      orderGroups.mockResolvedValueOnce([]);
+
+      await expect(resolver.eventPage({ period })).resolves.toMatchObject({
+        page: { count: 1, number: 1, size: 100 },
+        total: 0,
+      });
+    });
   });
 });

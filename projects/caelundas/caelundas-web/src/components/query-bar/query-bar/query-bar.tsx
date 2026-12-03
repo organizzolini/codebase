@@ -29,6 +29,7 @@ import {
 
 import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type { EventFacet } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { PageData } from "../../calendar-page/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
@@ -73,9 +74,13 @@ export interface QueryBarProperties {
   onMetricsChange?:
     | ((metrics: readonly string[] | undefined) => void)
     | undefined;
+  onPageChange: (page: number) => void;
+  onPageSizeChange: (size: number) => void;
   onSortChange: (sort: readonly GroupSort[] | undefined) => void;
   /** Writes a view's filter, group and sort to the link in one step. */
   onViewChange: (selection: ViewSelection) => void;
+  /** Where the table's page sits; no Page strip without it. */
+  page?: null | PageData | undefined;
   sort: readonly GroupSort[] | undefined;
   views: readonly ResolvedView[];
 }
@@ -120,7 +125,6 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
           : all,
     };
   }, [columns, facets, layout]);
-
   const grouping = useMemo(
     () => resolveEventGrouping(linked, createEventGroupFields(facets)),
     [facets, linked],
@@ -159,6 +163,9 @@ export function QueryBar(properties: Readonly<QueryBarProperties>): ReactNode {
       <PageStrip
         className="contents"
         layout={layout}
+        onPageChange={properties.onPageChange}
+        onSizeChange={properties.onPageSizeChange}
+        page={properties.page}
       />
       {isMetricLayout(layout) ? (
         <MetricSelectStrip

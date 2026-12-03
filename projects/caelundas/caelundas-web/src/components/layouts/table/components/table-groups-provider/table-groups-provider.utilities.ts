@@ -1,10 +1,10 @@
+import { PAGE_SIZE } from "../../table.constants";
 import { toggleExpanded } from "../../table.utilities";
 
 import type {
   PickedGroup,
   TableGroupsAction,
   TableGroupsState,
-  TableListStats,
 } from "./table-groups-provider.types";
 
 // 🔏 Private Functions
@@ -60,18 +60,14 @@ export function reduceTableGroups(
     return reduceGroupActions(state, action);
   }
 
-  return reducePageActions(state, action);
-}
-
-/**
- * Whether two lists' sizes are the same.
- */
-function areSameStats(left: TableListStats, right: TableListStats): boolean {
-  return (
-    left.longest === right.longest &&
-    left.shown === right.shown &&
-    left.total === right.total
-  );
+  // A list's own Show more row loads a page of its events more.
+  return {
+    ...state,
+    limits: new Map([
+      ...state.limits,
+      [action.listId, action.shown + PAGE_SIZE],
+    ]),
+  };
 }
 
 /**
@@ -159,39 +155,6 @@ function reduceGroupActions(
 }
 
 /**
- * The state after a change to the page size, the pages loaded, a list's own loading, or the lists' sizes.
- */
-function reducePageActions(
-  state: TableGroupsState,
-  action: Extract<
-    TableGroupsAction,
-    { type: "more" | "set-limit" | "set-pages" | "set-stats" }
-  >,
-): TableGroupsState {
-  if (action.type === "more") {
-    return {
-      ...state,
-      limits: new Map([
-        ...state.limits,
-        [action.listId, action.shown + state.limit],
-      ]),
-    };
-  }
-
-  if (action.type === "set-limit") {
-    return { ...state, limit: action.limit, limits: new Map(), pages: 1 };
-  }
-
-  if (action.type === "set-pages") {
-    return { ...state, limits: new Map(), pages: Math.max(1, action.pages) };
-  }
-
-  return areSameStats(state.stats, action.stats)
-    ? state
-    : { ...state, stats: action.stats };
-}
-
-/**
  * The state once a layout shows its groups: seen ones keep their state, and the first path of unseen ones opens.
  */
 function registerTableGroups(
@@ -250,8 +213,7 @@ function resetTableGroups(
     hasSameMembers(state.expanded, data.firstPath) &&
     hasSameMembers(state.seen, data.groupIds) &&
     !state.touched &&
-    state.picked.length + state.limits.size === 0 &&
-    state.pages === 1
+    state.picked.length + state.limits.size === 0
   ) {
     return state;
   }
@@ -262,7 +224,6 @@ function resetTableGroups(
     groupIds: data.groupIds,
     groupLevels: data.groupLevels,
     limits: new Map(),
-    pages: 1,
     picked: [],
     seen: new Set(data.groupIds),
     touched: false,

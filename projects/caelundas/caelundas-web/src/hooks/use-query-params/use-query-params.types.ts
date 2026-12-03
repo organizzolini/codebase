@@ -23,6 +23,14 @@ export interface QueryParameters {
    */
   group?: EventGrouping | undefined;
   /**
+   * The page of the table's top-level rows, counting from 1; the first when absent.
+   */
+  page?: number | undefined;
+  /**
+   * How many top-level rows a page holds; 100 when absent.
+   */
+  "page.size"?: number | undefined;
+  /**
    * The columns the table shows, first first: `name`, `start`, `end`, or a tag's id; its default columns when absent.
    */
   "select.columns"?: readonly string[] | undefined;
@@ -45,6 +53,8 @@ export interface UseQueryParamsResult {
   handleFoldChange: (fold: string | undefined) => void;
   handleGroupingChange: (grouping: EventGrouping) => void;
   handleMetricsChange: (metrics: readonly string[] | undefined) => void;
+  handlePageChange: (page: number) => void;
+  handlePageSizeChange: (size: number) => void;
   handleSortChange: (sort: readonly GroupSort[] | undefined) => void;
   handleViewSelect: (selection: ViewSelection) => void;
 }

@@ -27,6 +27,8 @@ describe(QueryBar, () => {
         onColumnsChange={() => {}}
         onFilterChange={() => {}}
         onGroupingChange={() => {}}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
         onSortChange={() => {}}
         onViewChange={() => {}}
         sort={undefined}
@@ -47,6 +49,8 @@ describe(QueryBar, () => {
         onColumnsChange={() => {}}
         onFilterChange={() => {}}
         onGroupingChange={() => {}}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
         onSortChange={() => {}}
         onViewChange={() => {}}
         sort={undefined}
@@ -71,6 +75,8 @@ describe(QueryBar, () => {
         onColumnsChange={() => {}}
         onFilterChange={() => {}}
         onGroupingChange={() => {}}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
         onSortChange={() => {}}
         onViewChange={() => {}}
         sort={undefined}
@@ -91,6 +97,8 @@ describe(QueryBar, () => {
         onColumnsChange={() => {}}
         onFilterChange={() => {}}
         onGroupingChange={() => {}}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
         onSortChange={() => {}}
         onViewChange={() => {}}
         sort={undefined}
@@ -113,6 +121,8 @@ describe(QueryBar, () => {
           onColumnsChange={() => {}}
           onFilterChange={() => {}}
           onGroupingChange={() => {}}
+          onPageChange={() => {}}
+          onPageSizeChange={() => {}}
           onSortChange={() => {}}
           onViewChange={() => {}}
           sort={undefined}
@@ -154,6 +164,8 @@ describe(QueryBar, () => {
         onFilterChange={() => {}}
         onGroupingChange={() => {}}
         onMetricsChange={onMetricsChange}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
         onSortChange={() => {}}
         onViewChange={() => {}}
         sort={undefined}
@@ -190,8 +202,11 @@ describe(QueryBar, () => {
         onColumnsChange={() => {}}
         onFilterChange={() => {}}
         onGroupingChange={() => {}}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
         onSortChange={() => {}}
         onViewChange={() => {}}
+        page={{ count: 2, number: 1, size: 100, total: 150 }}
         sort={undefined}
         views={[]}
       />,
@@ -225,8 +240,11 @@ describe(QueryBar, () => {
         onColumnsChange={() => {}}
         onFilterChange={() => {}}
         onGroupingChange={() => {}}
+        onPageChange={() => {}}
+        onPageSizeChange={() => {}}
         onSortChange={() => {}}
         onViewChange={() => {}}
+        page={{ count: 2, number: 1, size: 100, total: 150 }}
         sort={undefined}
         views={[]}
       />,
@@ -257,6 +275,8 @@ describe(QueryBar, () => {
           onFilterChange={() => {}}
           onFoldChange={onFoldChange}
           onGroupingChange={() => {}}
+          onPageChange={() => {}}
+          onPageSizeChange={() => {}}
           onSortChange={() => {}}
           onViewChange={() => {}}
           sort={undefined}

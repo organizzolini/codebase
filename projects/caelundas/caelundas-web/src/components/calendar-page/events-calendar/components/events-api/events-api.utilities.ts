@@ -6,6 +6,7 @@ import {
   EventGroupsDocument,
   EventMetricCatalogDocument,
   EventMetricsDocument,
+  EventPageDocument,
   EventsDocument,
   FacetsDocument,
   ViewsDocument,
@@ -20,9 +21,9 @@ import {
 } from "./events-api.constants";
 
 import type {
+  CalendarEventFieldsFragment,
   EventMetricCatalogQuery,
   EventMetricsInput,
-  EventsQuery,
   FacetsQuery,
   ViewsQuery,
 } from "../../../../../graphql/generated/operations";
@@ -38,7 +39,11 @@ import type {
   ViewWindows,
   ViewWindowSearch,
 } from "../calendar-window/calendar-window.types";
-import type { EventsReadQuery } from "./events-api.types";
+import type {
+  EventPageRead,
+  EventsReadQuery,
+  PageQuery,
+} from "./events-api.types";
 import type { TypedDocumentNode } from "@graphql-typed-document-node/core";
 
 // 🌎 Public Functions
@@ -84,6 +89,34 @@ export async function findEventMetrics(
   const { eventMetrics } = await queryApi(EventMetricsDocument, { input });
 
   return eventMetrics;
+}
+
+/**
+ * Reads one page of the matching events: the events, the page's groups in order, and its place.
+ */
+export async function findEventPage(
+  query: EventsReadQuery & { page: PageQuery },
+): Promise<EventPageRead> {
+  const { eventPage } = await queryApi(EventPageDocument, {
+    filter: query.filter ?? null,
+    grouping: query.grouping ?? null,
+    page: query.page,
+    period: toPeriodInput(query.period),
+    select: query.select ?? null,
+    sort: query.sort ?? null,
+  });
+  const events: CalendarEventRecord[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const event of eventPage.events) {
+    events.push(toEventRecord(event));
+  }
+
+  return {
+    events,
+    groupOrder: eventPage.groups.length === 0 ? null : eventPage.groups,
+    page: { ...eventPage.page, total: eventPage.total },
+  };
 }
 
 /**
@@ -206,7 +239,7 @@ export async function queryApi<
  * instants as dates.
  */
 function toEventRecord(
-  event: EventsQuery["events"][number],
+  event: CalendarEventFieldsFragment,
 ): CalendarEventRecord {
   return {
     color: null,

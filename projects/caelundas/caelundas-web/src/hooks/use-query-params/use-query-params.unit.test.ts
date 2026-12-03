@@ -44,6 +44,8 @@ describe(useQueryParams, () => {
       handleFoldChange: expect.any(Function),
       handleGroupingChange: expect.any(Function),
       handleMetricsChange: expect.any(Function),
+      handlePageChange: expect.any(Function),
+      handlePageSizeChange: expect.any(Function),
       handleSortChange: expect.any(Function),
       handleViewSelect: expect.any(Function),
     });
@@ -104,6 +106,7 @@ describe(useQueryParams, () => {
     ).toStrictEqual({
       filter: empty,
       group: [{ field: "tag:type" }],
+      page: undefined,
     });
   });
 
@@ -128,8 +131,45 @@ describe(useQueryParams, () => {
         filter,
         fold: "group",
         group: [{ field: "tag:type" }],
+        page: undefined,
         sort: undefined,
       },
+    });
+  });
+
+  it("goes to a page, dropping the first, which the link leaves to its default", () => {
+    const { result } = renderHook(() => useQueryParams());
+
+    result.current.handlePageChange(3);
+
+    expect(readWritten({ fold: "group" }).search).toStrictEqual({
+      fold: "group",
+      page: 3,
+    });
+
+    result.current.handlePageChange(1);
+
+    expect(readWritten({ page: 3 }).search.page).toBeUndefined();
+  });
+
+  it("starts over at the first page with a new page size", () => {
+    const { result } = renderHook(() => useQueryParams());
+
+    result.current.handlePageSizeChange(500);
+
+    expect(readWritten({ page: 4 }).search).toStrictEqual({
+      page: undefined,
+      "page.size": 500,
+    });
+  });
+
+  it("starts over at the first page when the sort changes, as it decides which rows each page holds", () => {
+    const { result } = renderHook(() => useQueryParams());
+
+    result.current.handleSortChange([{ direction: "asc", key: "name" }]);
+
+    expect(readWritten({ page: 4 }).search).toMatchObject({
+      page: undefined,
     });
   });
 

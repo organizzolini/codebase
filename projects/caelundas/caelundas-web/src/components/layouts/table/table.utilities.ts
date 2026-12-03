@@ -284,7 +284,7 @@ export function toggleExpanded(
 }
 
 /**
- * The table's rows, depth first: each group, then what is open beneath it, a page of each list.
+ * The table's rows, depth first: each group, then what is open beneath it, a page of each group's events.
  */
 export function toTableRows(
   groups: readonly EventGroupNode[],
@@ -352,23 +352,16 @@ function appendEvents(
     paging: Readonly<TablePaging>;
   }>,
 ): void {
-  const {
-    limit: pageSize = PAGE_SIZE,
-    limits = NO_LIMITS,
-    pages = 1,
-  } = list.paging;
-  // A list shows the pages loaded for the whole table, or as many as its own Show more row has loaded, whichever is more.
-  const limit = Math.max(pageSize * pages, limits.get(list.listId) ?? 0);
+  const { firstPosition = 1, limits = NO_LIMITS } = list.paging;
+  const isFlat = list.listId === FLAT_LIST_ID;
+  const limit = getListLimit(list.listId, list.events.length, limits);
 
   for (const [index, record] of list.events.slice(0, limit).entries()) {
     rows.push({
       depth: list.depth,
-      id:
-        list.listId === FLAT_LIST_ID
-          ? record.id
-          : `${list.listId}|${record.id}`,
+      id: isFlat ? record.id : `${list.listId}|${record.id}`,
       kind: "event",
-      position: index + 1,
+      position: (isFlat ? firstPosition : 1) + index,
       record,
     });
   }
@@ -379,7 +372,7 @@ function appendEvents(
       groupId: list.listId,
       id: `${list.listId}|more`,
       kind: "more",
-      next: Math.min(pageSize, list.events.length - limit),
+      next: Math.min(PAGE_SIZE, list.events.length - limit),
       remaining: list.events.length - limit,
       shown: limit,
       total: list.events.length,
@@ -420,6 +413,19 @@ function findColumn(
   }
 
   return undefined;
+}
+
+/**
+ * How many events a list shows: all of the table's own page, a group's loaded pages.
+ */
+function getListLimit(
+  listId: string,
+  count: number,
+  limits: ReadonlyMap<string, number>,
+): number {
+  return listId === FLAT_LIST_ID
+    ? count
+    : Math.max(PAGE_SIZE, limits.get(listId) ?? 0);
 }
 
 /**

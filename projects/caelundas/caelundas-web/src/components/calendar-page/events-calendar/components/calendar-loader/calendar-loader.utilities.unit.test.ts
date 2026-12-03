@@ -205,31 +205,43 @@ describe(loadCalendar, () => {
     } as const;
     const LEVELS = [{ direction: "desc", key: "name" }];
 
-    it.each(["table", "timeline"] as const)(
-      "sends the link's sort with the %s's events and asks for the order of its groups",
-      async (layout) => {
-        const api = serveCalendarApi({
-          eventGroups: [{ children: [], id: "/0:tag-venus" }],
-        });
-        const data = await loadCalendar({ ...SORTED, layout });
+    it("sends the link's sort with the timeline's events and asks for the order of its groups", async () => {
+      const api = serveCalendarApi({
+        eventGroups: [{ children: [], id: "/0:tag-venus" }],
+      });
+      const data = await loadCalendar({ ...SORTED, layout: "timeline" });
 
-        expect(api.requests.events[0]?.sort).toStrictEqual(LEVELS);
-        expect(api.requests.eventGroups).toHaveLength(1);
-        expect(api.requests.eventGroups[0]?.sort).toStrictEqual(LEVELS);
-        expect(data.groupOrder).toStrictEqual([
-          { children: [], id: "/0:tag-venus" },
-        ]);
-      },
-    );
+      expect(api.requests.events[0]?.sort).toStrictEqual(LEVELS);
+      expect(api.requests.eventGroups).toHaveLength(1);
+      expect(api.requests.eventGroups[0]?.sort).toStrictEqual(LEVELS);
+      expect(data.groupOrder).toStrictEqual([
+        { children: [], id: "/0:tag-venus" },
+      ]);
+    });
 
-    it("orders the table's groups over the days it lists, not the days it reads", async () => {
+    it("sends the link's sort with the table's page, which answers the order of its groups itself", async () => {
+      const api = serveCalendarApi({
+        eventGroups: [{ children: [], id: "/0:tag-venus" }],
+      });
+      const data = await loadCalendar({ ...SORTED, layout: "table" });
+
+      expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
+      expect(api.requests.events).toHaveLength(0);
+      expect(api.requests.eventGroups).toHaveLength(0);
+      expect(data.groupOrder).toStrictEqual([
+        { children: [], id: "/0:tag-venus" },
+      ]);
+    });
+
+    it("reads the table's page over the days it lists, not the days it reads", async () => {
       const api = serveCalendarApi();
+      const data = await loadCalendar({ ...SORTED, layout: "table" });
+      const period = api.requests.eventPages[0]?.period;
 
-      await loadCalendar({ ...SORTED, layout: "table" });
-
-      expect(api.requests.eventGroups[0]?.period).not.toStrictEqual(
-        api.requests.events[0]?.period,
-      );
+      expect(period).not.toStrictEqual({
+        end: data.period.end.toISOString(),
+        start: data.period.start.toISOString(),
+      });
     });
 
     it.each(["month", "week", "day"] as const)(
@@ -246,15 +258,14 @@ describe(loadCalendar, () => {
 
     it("asks for no order when the link holds no sort", async () => {
       const api = serveCalendarApi();
-      const data = await loadCalendar({
+      await loadCalendar({
         ...SORTED,
         layout: "table",
         sort: undefined,
       });
 
-      expect(api.requests.events[0]?.sort).toBeNull();
+      expect(api.requests.eventPages[0]?.sort).toBeNull();
       expect(api.requests.eventGroups).toHaveLength(0);
-      expect(data.groupOrder).toBeNull();
     });
 
     it("asks for no order when the sort is by a metric alone, which the API does not order", async () => {
@@ -266,7 +277,7 @@ describe(loadCalendar, () => {
         sort: [{ direction: "asc", key: "metric", metric: "events" }],
       });
 
-      expect(api.requests.events[0]?.sort).toBeNull();
+      expect(api.requests.eventPages[0]?.sort).toBeNull();
       expect(api.requests.eventGroups).toHaveLength(0);
     });
 
@@ -281,7 +292,7 @@ describe(loadCalendar, () => {
   });
 
   describe("the selection", () => {
-    it("asks the table for the columns and tags it shows, and never for them on the group order", async () => {
+    it("asks the table for the columns and tags it shows, and no group order is asked for", async () => {
       const api = serveCalendarApi({
         eventGroups: [{ children: [], id: "/0:tag-venus" }],
       });
@@ -296,11 +307,11 @@ describe(loadCalendar, () => {
         sort: [{ direction: "asc", key: "name" }],
       });
 
-      expect(api.requests.events[0]?.select).toStrictEqual({
+      expect(api.requests.eventPages[0]?.select).toStrictEqual({
         columns: ["name", "duration"],
         tags: ["tag:tag-body"],
       });
-      expect(api.requests.eventGroups[0]).not.toHaveProperty("select");
+      expect(api.requests.eventGroups).toHaveLength(0);
     });
 
     it("selects the default columns and no tag on a table whose link names none", async () => {
@@ -308,7 +319,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...MARCH, layout: "table", "layout.colors": false });
 
-      expect(api.requests.events[0]?.select).toStrictEqual({
+      expect(api.requests.eventPages[0]?.select).toStrictEqual({
         columns: ["name", "start", "end"],
         tags: [],
       });
@@ -319,7 +330,7 @@ describe(loadCalendar, () => {
       const data = await loadCalendar({ ...MARCH, layout: "table" });
       const colors = data.events.map((event) => getEventColor(event));
 
-      expect(api.requests.events[0]?.select).toStrictEqual({
+      expect(api.requests.eventPages[0]?.select).toStrictEqual({
         columns: ["name", "start", "end"],
       });
       expect(data.events.some((event) => event.tags.length > 0)).toBe(true);
@@ -375,6 +386,45 @@ describe(loadCalendar, () => {
     expect(month.grouping.length).toBeGreaterThan(1);
     expect(api.requests.events[0]?.grouping?.levels?.length).toBeGreaterThan(1);
     expect(api.requests.events[1]?.grouping?.levels).toHaveLength(1);
+  });
+
+  describe("the page", () => {
+    it("reads the table's first page of a hundred rows when the link names none", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({ ...MARCH, layout: "table" });
+
+      expect(api.requests.eventPages[0]?.page).toStrictEqual({
+        number: 1,
+        size: 100,
+      });
+      expect(data.page).toMatchObject({ count: 1, number: 1, size: 100 });
+      expect(data.page?.total).toBe(data.events.length);
+    });
+
+    it("reads the page and size the link names, and answers where the page sits", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({
+        ...MARCH,
+        layout: "table",
+        page: 2,
+        "page.size": 1,
+      });
+
+      expect(api.requests.eventPages[0]?.page).toStrictEqual({
+        number: 2,
+        size: 1,
+      });
+      expect(data.events).toHaveLength(1);
+      expect(data.page).toMatchObject({ number: 2, size: 1 });
+    });
+
+    it("reads every other layout whole, without a page", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({ ...MARCH, page: 2 });
+
+      expect(api.requests.eventPages).toHaveLength(0);
+      expect(data.page).toBeNull();
+    });
   });
 
   it("asks the API for the window the view shows around the day", async () => {

@@ -85,6 +85,10 @@ export interface EventsCalendarProperties {
    */
   filters?: ReactNode;
   /**
+   * The place of the table's first event when it is not grouped, from 1; the first when absent.
+   */
+  firstPosition?: number | undefined;
+  /**
    * The levels the table and timeline are sectioned by; the first colors events.
    */
   grouping: readonly EventGroupLevel[];
@@ -195,7 +199,6 @@ export function EventsCalendar(
     groupOrder: properties.groupOrder,
     sort,
   };
-  // What every layout is handed alike.
   const shared = {
     anchor,
     className: "min-h-0 flex-1",
@@ -231,6 +234,7 @@ export function EventsCalendar(
             agendaDays={agendaDays}
             columns={columns}
             events={events}
+            firstPosition={properties.firstPosition}
             {...groups}
             onColumnsChange={onColumnsChange}
             onSortChange={onSortChange}

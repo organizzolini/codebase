@@ -4,6 +4,7 @@ import { toWindowSearch } from "../../components/calendar-controls/calendar-date
 import { formatCalendarDate } from "../../components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 import { toAllDaySearch } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 
+import type { QueryParameters as QueryParameters } from "../use-query-params/use-query-params.types";
 import type {
   LayoutParameters as LayoutParameters,
   UseLayoutParamsResult as UseLayoutParamsResult,
@@ -22,7 +23,7 @@ export function useLayoutParams(timeZone: string): UseLayoutParamsResult {
 
   // 💪 Handlers
   const updateSearch = (
-    change: Partial<LayoutParameters>,
+    change: Partial<LayoutParameters & Pick<QueryParameters, "page">>,
     replace = false,
   ): void => {
     void navigate({
@@ -45,15 +46,24 @@ export function useLayoutParams(timeZone: string): UseLayoutParamsResult {
       updateSearch({ "layout.compare": enabled ? true : undefined }, true);
     },
     handleDateChange: (date) => {
-      updateSearch({ "layout.date": formatCalendarDate(date, timeZone) });
+      // A new day is a new list, so its pages start over.
+      updateSearch({
+        "layout.date": formatCalendarDate(date, timeZone),
+        page: undefined,
+      });
     },
     handleDayOpen: (layout, day) => {
       // A new history entry, so back returns to the layout above; everything else in the link stays.
-      updateSearch({ layout, "layout.date": day, "layout.days": undefined });
+      updateSearch({
+        layout,
+        "layout.date": day,
+        "layout.days": undefined,
+        page: undefined,
+      });
     },
     handleLayoutChange: (layout) => {
       // The table's extra days stay behind with a layout change.
-      updateSearch({ layout, "layout.days": undefined });
+      updateSearch({ layout, "layout.days": undefined, page: undefined });
     },
     handleRangeChange: (layout, range) => {
       // The table's days and the timeline's scale are the layout's own; the other

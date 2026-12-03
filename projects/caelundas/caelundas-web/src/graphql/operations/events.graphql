@@ -12,26 +12,73 @@ query Events(
     sort: $sort
     select: $select
   ) {
-    note
-    durationMinutes
-    end
-    id
-    start
-    startLocalDay
-    startLocalHour
-    name
-    timezone
+    ...CalendarEventFields
+  }
+}
+
+query EventPage(
+  $period: PeriodInput!
+  $filter: EventFilterGroupInput
+  $grouping: EventGroupingInput
+  $sort: [EventSortLevelInput!]
+  $select: EventSelectionInput
+  $page: EventPageInput
+) {
+  eventPage(
+    period: $period
+    filter: $filter
+    grouping: $grouping
+    sort: $sort
+    select: $select
+    page: $page
+  ) {
+    total
+    page {
+      count
+      number
+      size
+    }
     groups {
-      key
-      label
-      rank
-      path
+      ...GroupOrderNode
+      children {
+        ...GroupOrderNode
+        children {
+          ...GroupOrderNode
+          children {
+            ...GroupOrderNode
+            children {
+              ...GroupOrderNode
+            }
+          }
+        }
+      }
     }
-    tags {
-      depth
-      id
-      name
-      path
+    events {
+      ...CalendarEventFields
     }
+  }
+}
+
+fragment CalendarEventFields on CalendarEvent {
+  note
+  durationMinutes
+  end
+  id
+  start
+  startLocalDay
+  startLocalHour
+  name
+  timezone
+  groups {
+    key
+    label
+    rank
+    path
+  }
+  tags {
+    depth
+    id
+    name
+    path
   }
 }

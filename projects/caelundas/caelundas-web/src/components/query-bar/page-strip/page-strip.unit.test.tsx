@@ -1,41 +1,30 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
-  UNPROVIDED_TABLE_GROUPS,
-} from "../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
-
 import { PageStrip } from "./page-strip";
 
-import type { TableGroupsAction } from "../../layouts/table/components/table-groups-provider/table-groups-provider.types";
+import type { PageStripProperties } from "./page-strip";
 
-function renderStrip(
-  state: Partial<typeof INITIAL_TABLE_GROUPS> = {},
-  layout: "table" | "timeline" = "table",
-  stats?: { longest: number; shown: number; total: number },
-): ReturnType<typeof vi.fn<(action: TableGroupsAction) => void>> {
-  const dispatch = vi.fn<(action: TableGroupsAction) => void>();
+const PAGE = { count: 6, number: 2, size: 25, total: 130 };
+
+function renderStrip(properties: Partial<PageStripProperties> = {}): {
+  onPageChange: ReturnType<typeof vi.fn<(page: number) => void>>;
+  onSizeChange: ReturnType<typeof vi.fn<(size: number) => void>>;
+} {
+  const onPageChange = vi.fn<(page: number) => void>();
+  const onSizeChange = vi.fn<(size: number) => void>();
 
   render(
-    <TableGroupsContext
-      value={{
-        ...UNPROVIDED_TABLE_GROUPS,
-        dispatch,
-        provided: true,
-        state: {
-          ...INITIAL_TABLE_GROUPS,
-          stats: stats ?? { longest: 100, shown: 25, total: 130 },
-          ...state,
-        },
-      }}
-    >
-      <PageStrip layout={layout} />
-    </TableGroupsContext>,
+    <PageStrip
+      layout="table"
+      onPageChange={onPageChange}
+      onSizeChange={onSizeChange}
+      page={PAGE}
+      {...properties}
+    />,
   );
 
-  return dispatch;
+  return { onPageChange, onSizeChange };
 }
 
 describe(PageStrip, () => {
@@ -54,92 +43,88 @@ describe(PageStrip, () => {
       <PageStrip
         className="page-strip"
         layout="table"
+        onPageChange={vi.fn<(page: number) => void>()}
+        onSizeChange={vi.fn<(size: number) => void>()}
+        page={PAGE}
       />,
     );
 
     expect(screen.getByTestId("page-strip").className).toBe("page-strip");
   });
 
-  it("draws nothing outside the table, the only view with pages", () => {
-    renderStrip({}, "timeline");
+  it("draws nothing outside the table, the only layout with pages", () => {
+    renderStrip({ layout: "timeline" });
 
     expect(screen.queryByTestId("page-strip")).toBeNull();
   });
 
-  it("says which events show: the first, how many, and out of how many", () => {
+  it("draws nothing before the API has answered with a page", () => {
+    renderStrip({ page: null });
+
+    expect(screen.queryByTestId("page-strip")).toBeNull();
+  });
+
+  it("says which rows show: the first, the last, and out of how many", () => {
     renderStrip();
 
-    expect(screen.getByText("1 to 25 of 130")).toBeDefined();
+    const range = screen.getByRole("button", { name: "Page 26 to 50 of 130" });
+
+    expect(range.textContent).toBe("26 to 50 of 130");
   });
 
-  it("starts at 0 when no event shows, such as when every group is collapsed", () => {
-    renderStrip({ stats: { longest: 100, shown: 0, total: 572 } });
+  it("starts at 0 for an empty list", () => {
+    renderStrip({ page: { count: 1, number: 1, size: 25, total: 0 } });
 
-    expect(screen.getByText("0 to 0 of 572")).toBeDefined();
+    expect(screen.getByText("0 to 0 of 0")).toBeDefined();
   });
 
-  it("has no arrow buttons stepping between pages", () => {
-    renderStrip({ limit: 100 });
+  it("steps to the page before and the page after", () => {
+    const { onPageChange } = renderStrip();
 
-    for (const name of [
-      "First page",
-      "Previous page",
-      "Next page",
-      "Last page",
-    ]) {
-      expect(screen.queryByRole("button", { name })).toBeNull();
-    }
+    fireEvent.click(screen.getByRole("button", { name: "Previous page" }));
+    fireEvent.click(screen.getByRole("button", { name: "Next page" }));
+
+    expect(onPageChange).toHaveBeenNthCalledWith(1, 1);
+    expect(onPageChange).toHaveBeenNthCalledWith(2, 3);
   });
 
-  it("keeps two or more buttons in the strip", () => {
-    renderStrip();
+  it("cannot step before the first page or past the last", () => {
+    renderStrip({ page: { ...PAGE, number: 1 } });
 
     expect(
-      screen.getByRole("group", { name: "Page" }).children.length,
-    ).toBeGreaterThanOrEqual(2);
+      screen
+        .getByRole("button", { name: "Previous page" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
   });
 
-  it("shows the range as one button reading x to y of z, named after the Page", () => {
-    renderStrip();
+  it("cannot step past the last page", () => {
+    renderStrip({ page: { ...PAGE, number: 6 } });
 
-    const range = screen.getByRole("button", { name: "Page 1 to 25 of 130" });
-
-    expect(range.textContent).toBe("1 to 25 of 130");
-    expect(range.className).toBe(
-      screen.getByRole("button", { name: "Page" }).className,
-    );
+    expect(
+      screen
+        .getByRole("button", { name: "Next page" })
+        .hasAttribute("disabled"),
+    ).toBe(true);
   });
 
-  it("opens the same Page menu from the range button", async () => {
-    const dispatch = renderStrip();
+  it("opens the same Page menu from the range button, and changes the size", async () => {
+    const { onSizeChange } = renderStrip();
 
     fireEvent.click(
-      screen.getByRole("button", { name: "Page 1 to 25 of 130" }),
+      screen.getByRole("button", { name: "Page 26 to 50 of 130" }),
     );
     fireEvent.click(await screen.findByRole("button", { name: "500" }));
 
-    expect(dispatch).toHaveBeenCalledWith({ limit: 500, type: "set-limit" });
+    expect(onSizeChange).toHaveBeenCalledWith(500);
   });
 
-  it("loads more pages from the checkboxes in the Page menu", async () => {
-    const dispatch = renderStrip({ limit: 100 }, "table", {
-      longest: 300,
-      shown: 100,
-      total: 300,
-    });
+  it("goes to a page picked in the Page menu", async () => {
+    const { onPageChange } = renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Page" }));
-    fireEvent.click(await screen.findByRole("checkbox", { name: "Page 3" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Page 5" }));
 
-    expect(dispatch).toHaveBeenCalledWith({ pages: 3, type: "set-pages" });
-  });
-
-  it("opens the page sizes and the pages, and changes the page size", async () => {
-    const dispatch = renderStrip();
-
-    fireEvent.click(screen.getByRole("button", { name: "Page" }));
-    fireEvent.click(await screen.findByRole("button", { name: "500" }));
-
-    expect(dispatch).toHaveBeenCalledWith({ limit: 500, type: "set-limit" });
+    expect(onPageChange).toHaveBeenCalledWith(5);
   });
 });

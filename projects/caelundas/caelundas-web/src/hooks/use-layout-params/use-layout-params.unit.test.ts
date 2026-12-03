@@ -58,7 +58,7 @@ describe(useLayoutParams, () => {
 
     expect(readWritten()).toStrictEqual({
       replace: false,
-      search: { "layout.date": "2026-03-04" },
+      search: { "layout.date": "2026-03-04", page: undefined },
     });
   });
 
@@ -73,6 +73,7 @@ describe(useLayoutParams, () => {
         layout: "week",
         "layout.date": "2026-03-12",
         "layout.days": undefined,
+        page: undefined,
       },
     });
   });
@@ -84,7 +85,7 @@ describe(useLayoutParams, () => {
 
     expect(readWritten({ "layout.days": 90 })).toStrictEqual({
       replace: false,
-      search: { layout: "timeline", "layout.days": undefined },
+      search: { layout: "timeline", "layout.days": undefined, page: undefined },
     });
   });
 

@@ -1,38 +1,28 @@
-import { Button, ButtonGroup, Checkbox } from "@codebase/presentation";
+import { Button, ButtonGroup } from "@codebase/presentation";
 
-import { PAGE_LIMITS } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { getPageRange, toLoadedPages } from "../../page-strip.utilities";
+import { PAGE_SIZES } from "../../page-strip.constants";
+import { getPageRange } from "../../page-strip.utilities";
 
+import type { PageData } from "../../../../calendar-page/events-calendar/components/events-api/events-api.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The page size, pages loaded, page count, longest list, and handlers. */
+/** The page answered and the handlers that change it. */
 export interface PageMenuProperties {
   className?: string;
-  count: number;
-  limit: number;
-  longest: number;
-  onLimitChange: (limit: number) => void;
-  onPagesChange: (pages: number) => void;
-  pages: number;
+  onPageChange: (page: number) => void;
+  onSizeChange: (size: number) => void;
+  page: PageData;
 }
 
 // 🧩 Component
 
 /**
- * Renders what the Page button opens: the page sizes, then a checkbox per page with the events it covers.
+ * Renders what the Page button opens: the page sizes, then a button per page with the rows it covers.
  */
 export function PageMenu(properties: Readonly<PageMenuProperties>): ReactNode {
-  const {
-    className,
-    count,
-    limit,
-    longest,
-    onLimitChange,
-    onPagesChange,
-    pages,
-  } = properties;
+  const { className, onPageChange, onSizeChange, page } = properties;
 
   // 🪝 Hooks
 
@@ -54,15 +44,15 @@ export function PageMenu(properties: Readonly<PageMenuProperties>): ReactNode {
         aria-label="Per page"
         className="flex-wrap"
       >
-        {PAGE_LIMITS.map((option) => (
+        {PAGE_SIZES.map((option) => (
           <Button
             key={option}
-            aria-pressed={option === limit}
+            aria-pressed={option === page.size}
             onClick={() => {
-              onLimitChange(option);
+              onSizeChange(option);
             }}
             size="sm"
-            variant={option === limit ? "default" : "outline"}
+            variant={option === page.size ? "default" : "outline"}
           >
             {option}
           </Button>
@@ -72,23 +62,24 @@ export function PageMenu(properties: Readonly<PageMenuProperties>): ReactNode {
         aria-label="Pages"
         className="mt-3 flex max-h-64 flex-col gap-1 overflow-auto"
       >
-        {Array.from({ length: count }, (_value, index) => index + 1).map(
-          (page) => (
-            <li key={page}>
-              <label className="flex items-center gap-2 text-sm">
-                <Checkbox
-                  aria-label={`Page ${String(page)}`}
-                  checked={page <= pages}
-                  disabled={page === 1}
-                  onCheckedChange={(checked) => {
-                    onPagesChange(toLoadedPages(page, checked));
-                  }}
-                />
-                <span>Page {page}</span>
+        {Array.from({ length: page.count }, (_value, index) => index + 1).map(
+          (number) => (
+            <li key={number}>
+              <Button
+                aria-current={number === page.number ? "page" : undefined}
+                aria-label={`Page ${String(number)}`}
+                className="w-full justify-start"
+                onClick={() => {
+                  onPageChange(number);
+                }}
+                size="sm"
+                variant={number === page.number ? "secondary" : "ghost"}
+              >
+                <span>Page {number}</span>
                 <span className="text-muted-foreground ml-auto text-xs tabular-nums">
-                  {getPageRange(page, limit, longest)}
+                  {getPageRange(number, page.size, page.total)}
                 </span>
-              </label>
+              </Button>
             </li>
           ),
         )}
