@@ -7,7 +7,10 @@ export {
 export { DATABASE_PROJECT as CAELUNDAS_PROJECT } from "./modules/database/database.constants";
 export { DatabaseModule as CaelundasDatabaseModule } from "./modules/database/database.module";
 export { DatabaseService as CaelundasDatabaseService } from "./modules/database/database.service";
-export { createMomentTransformer } from "./modules/database/database.utilities";
+export {
+  createMomentTransformer,
+  selectRows,
+} from "./modules/database/database.utilities";
 export { CalendarEventTag } from "./modules/database/modules/calendar-events/calendar-event-tag.entity";
 export { CalendarEvent } from "./modules/database/modules/calendar-events/calendar-event.entity";
 export { Measure } from "./modules/database/modules/measures/measure.entity";

@@ -1,6 +1,8 @@
 import { Inject, Injectable } from "@nestjs/common";
 import { InjectEntityManager } from "@nestjs/typeorm";
 
+import { selectRows } from "@codebase/caelundas-db";
+
 import { FilteringService } from "../filtering/filtering.service";
 import { TAG_FIELD_PREFIX } from "../filtering/modules/query-building/event-filter-fields.constants";
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
@@ -294,8 +296,6 @@ export class MetricsService {
     parameters: readonly unknown[],
     schema: z.ZodType<Row>,
   ): Promise<Row[]> {
-    const rows = await this.manager.query<unknown[]>(sql, [...parameters]);
-
-    return rows.map((row) => schema.parse(row));
+    return selectRows(this.manager, { parameters, schema, sql });
   }
 }

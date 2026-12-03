@@ -2,8 +2,9 @@ import moment from "moment-timezone";
 
 import { COORDINATE_SCALE } from "./database.constants";
 
+import type { Statement } from "./database.types";
 import type { Moment } from "moment-timezone";
-import type { ValueTransformer } from "typeorm";
+import type { EntityManager, ValueTransformer } from "typeorm";
 
 // 🌎 Utilities
 
@@ -43,4 +44,16 @@ export function createMomentTransformer(): ValueTransformer {
           ? value.toDate()
           : value,
   };
+}
+
+/**
+ * Runs one statement and parses each row with its schema, failing on unexpected shapes.
+ */
+export async function selectRows<Row>(
+  manager: EntityManager,
+  { parameters, schema, sql }: Statement<Row>,
+): Promise<Row[]> {
+  const rows = await manager.query<unknown[]>(sql, [...parameters]);
+
+  return rows.map((row) => schema.parse(row));
 }
