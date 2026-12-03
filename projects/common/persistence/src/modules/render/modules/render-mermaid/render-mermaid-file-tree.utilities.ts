@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   findNeighborhoods,
   packNeighborhoods,
@@ -24,6 +22,8 @@ import type {
   GraphNeighborhood,
   GraphNode,
 } from "./render-mermaid.types";
+
+// 🌎 Public Functions
 
 /**
  * Draws `graph` as a text tree, one line per node.
@@ -54,6 +54,8 @@ export function renderGraphFileTree(
     warnings: [...graph.warnings],
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Draws one node's line, then those of the nodes placed under it, each under

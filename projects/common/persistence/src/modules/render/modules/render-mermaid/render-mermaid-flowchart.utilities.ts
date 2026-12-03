@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   RENDER_MERMAID_CLASS_STYLES,
   RENDER_MERMAID_GRID_COLUMNS,
@@ -21,6 +19,8 @@ import type {
   GraphNeighborhood,
   GraphNode,
 } from "./render-mermaid.types";
+
+// 🌎 Public Functions
 
 /**
  * Draws neighborhoods as one flowchart, each node declared once, edges chained.
@@ -86,6 +86,8 @@ export function flowchartContext(
     shared: graph.directed ? sharedNodes(graph.edges) : new Set(),
   };
 }
+
+// 🔏 Private Functions
 
 /** Declares each node by short id and escaped label, with any icon and note beneath. */
 function declareNodes(nodes: readonly GraphNode[]): Map<string, FlowchartNode> {

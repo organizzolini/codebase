@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   maskPostgresCredentials,
   parsePostgresUri,
@@ -29,6 +27,8 @@ import type {
   GraphSort,
   GraphTreeFields,
 } from "./render-options.types";
+
+// 🌎 Public Functions
 
 /**
  * `error` again, with its message's password masked, so a connection failure
@@ -232,6 +232,8 @@ export function requireGraphOptions({
   }
   return { entities, schema, sourceUri };
 }
+
+// 🔏 Private Functions
 
 /**
  * A field name, trimmed, or its default when it is absent or blank.

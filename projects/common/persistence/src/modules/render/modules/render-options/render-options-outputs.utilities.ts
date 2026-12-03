@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
@@ -18,6 +16,8 @@ import type {
   GraphOutputRequest,
   GraphOutputs,
 } from "./render-options.types";
+
+// 🌎 Public Functions
 
 /** Dry-run lines naming each output file and whether it is created or replaced. */
 export function graphOutputDryRunMessages(outputs: GraphOutputs): string[] {
@@ -102,6 +102,8 @@ export function writeGraphOutputs(
     throw error;
   }
 }
+
+// 🔏 Private Functions
 
 /**
  * Refuses a directory, an existing file without `--overwrite`, and a parent

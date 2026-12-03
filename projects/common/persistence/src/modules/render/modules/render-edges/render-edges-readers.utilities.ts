@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { RenderEntitiesEdgeError } from "../render-entities/render-entities.constants";
 import {
   filterClause,
@@ -23,6 +21,8 @@ import type { GraphView } from "../render-options/render-options.types";
 import type { GraphEdgesEdge, GraphEdgesTable } from "./render-edges.types";
 import type { DataSource, EntityMetadata } from "typeorm";
 import type { z } from "zod";
+
+// 🌎 Public Functions
 
 /**
  * The edge table `metadata` describes, each declared column resolved and escaped.
@@ -105,6 +105,8 @@ export async function loadEdgesGraph(
     warnings: [renderEdgesIgnoredMessage(ignored), ...graph.warnings],
   };
 }
+
+// 🔏 Private Functions
 
 /** The columns an edge is read by; a weight that is not finite reads as NULL. */
 function edgeColumnsSql(table: GraphEdgesTable): string {

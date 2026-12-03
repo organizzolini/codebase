@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { singleEdgeProperty } from "../render-entities/render-entities-records.utilities";
 import { RenderEntitiesEdgeError } from "../render-entities/render-entities.constants";
 import { escapeName } from "../render-options/render-options-reads.utilities";
@@ -18,6 +16,8 @@ import type {
 } from "../render-mermaid/render-mermaid.types";
 import type { RenderNodesLabels } from "./render-nodes.types";
 import type { DataSource, EntityMetadata } from "typeorm";
+
+// 🌎 Public Functions
 
 /** The distinct edge labels, each the key of the row that titles its neighborhood. */
 export function edgeLabels(graph: GraphModel): string[] {
@@ -121,6 +121,8 @@ export function relabelGraph(
   }
   return { ...graph, edges: relabelledEdges, nodes: relabelledNodes };
 }
+
+// 🔏 Private Functions
 
 /** Whether `value` is an entity class. */
 function isEntityClass(value: unknown): value is GraphEntity {

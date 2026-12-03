@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   generatedEdgeOf,
   isGraphEntity,
@@ -16,6 +14,8 @@ import type {
   GraphTreeTable,
 } from "./render-trees.types";
 import type { DataSource, EntityMetadata } from "typeorm";
+
+// 🌎 Public Functions
 
 /** The SQL that reads `table`'s rows by their parents, roots, and columns. */
 export function treeSql(
@@ -91,6 +91,8 @@ export function treeTable(
     note: fieldColumn(fields?.note),
   };
 }
+
+// 🔏 Private Functions
 
 /** The SQL giving a row's first parent id of a graph as text: the lowest, so the choice is stable. */
 function firstParentSql(table: GraphTreeTable, edge: GraphTreeEdge): string {

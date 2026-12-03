@@ -15,7 +15,7 @@ import type {
   PostgresUriConnection,
 } from "./postgresql-utilities.types";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /** Names `content` for a log line: `data`, `DDL`, or `data and DDL`. */
 export function describePostgresContent({
@@ -131,6 +131,8 @@ export function qualifyTableNames(
     table.includes(".") ? table : `${schema ?? ""}.${table}`,
   );
 }
+
+// 🔏 Private Functions
 
 /** Why `url` cannot name a database to connect to, or `undefined` when it can. */
 function postgresUriProblem(url: URL): string | undefined {

@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { findEdgesCycles } from "./render-edges-cycles.utilities";
 import { renderEdgesCycleMessage } from "./render-edges.constants";
 
@@ -10,6 +8,8 @@ import type {
   GraphNode,
 } from "../render-mermaid/render-mermaid.types";
 import type { GraphEdgesEdge, GraphLinks } from "./render-edges.types";
+
+// 🌎 Public Functions
 
 /**
  * Builds nodes in first-seen order; a directed graph's roots are unpointed-at
@@ -104,6 +104,8 @@ export function reachableFrom(
   }
   return reached;
 }
+
+// 🔏 Private Functions
 
 /** An undirected link's first row in sort order; a row naming the same link from its other end is dropped. */
 function distinctLinks(rows: readonly GraphEdgesEdge[]): GraphEdgesEdge[] {

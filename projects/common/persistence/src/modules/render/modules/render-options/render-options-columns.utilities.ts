@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   RENDER_DATE_TYPE,
   RENDER_NUMBER_TYPE,
@@ -21,6 +19,8 @@ import type {
   GraphSort,
   GraphView,
 } from "./render-options.types";
+
+// 🌎 Public Functions
 
 /**
  * Passes when every `--filter` or `--sort` column is one of `names`, before
@@ -97,6 +97,8 @@ export function sortClause(orders: readonly GraphOrder[]): string {
   }
   return terms.join(", ");
 }
+
+// 🔏 Private Functions
 
 /**
  * Passes when a `<` or `>` filter fits its column's kind.

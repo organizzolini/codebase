@@ -12,7 +12,7 @@ import type {
   PostgresDumpEntryKind,
 } from "./postgresql-utilities.types";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * The schema-qualified tables whose definitions (`table`) or rows (`data`)
@@ -101,6 +101,8 @@ export function selectPostgresDumpEntries(
 
   return [...selected];
 }
+
+// 🔏 Private Functions
 
 /** The ids listed after `depends on:`. */
 function dependencyIds(list: string): number[] {

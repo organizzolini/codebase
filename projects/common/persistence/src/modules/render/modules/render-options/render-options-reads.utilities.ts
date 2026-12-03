@@ -1,10 +1,10 @@
-// 🌎 Utilities
-
 import { graphColumnKind } from "./render-options-columns.utilities";
 
 import type { GraphColumn } from "./render-options.types";
 import type { DataSource, EntityMetadata } from "typeorm";
 import type { z } from "zod";
+
+// 🌎 Public Functions
 
 /** Escapes a name for SQL, the way the connection's driver quotes it. */
 export function escapeName(dataSource: DataSource, name: string): string {
@@ -56,3 +56,5 @@ export async function selectPages<Schema extends z.ZodType>(
     if (page.length < batchSize) return rows;
   }
 }
+
+// 🔏 Private Functions

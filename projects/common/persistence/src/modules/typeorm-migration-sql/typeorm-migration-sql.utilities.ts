@@ -1,6 +1,6 @@
 import { SINGLE_QUOTED_LITERAL } from "./typeorm-migration-sql.constants";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Normalizes SQL so raw and lint-formatted files compare equal. Literals stay
@@ -21,3 +21,5 @@ export function normalizeSql(sql: string): string {
   }
   return normalized.trim().replace(/;$/u, "");
 }
+
+// 🔏 Private Functions

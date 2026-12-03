@@ -1,11 +1,11 @@
-// 🌎 Utilities
-
 import type {
   GraphEdgesCycleFrame,
   GraphEdgesCycleSearch,
   GraphEdgesEdge,
   GraphEdgesVertex,
 } from "./render-edges.types";
+
+// 🌎 Public Functions
 
 /**
  * The cycles among `edges`, each as its sorted node names, ordered by first node.
@@ -57,6 +57,8 @@ export function findEdgesCycles(
       compareText(first.join("\u0000"), second.join("\u0000")),
     );
 }
+
+// 🔏 Private Functions
 
 /** Orders two strings by code unit, the order `toSorted()` gives without a comparator. */
 function compareText(first: string, second: string): number {

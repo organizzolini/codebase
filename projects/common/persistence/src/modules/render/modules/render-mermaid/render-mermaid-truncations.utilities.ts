@@ -1,10 +1,10 @@
-// 🌎 Utilities
-
 import type {
   GraphEdge,
   GraphNode,
   GraphTreeTruncation,
 } from "./render-mermaid.types";
+
+// 🌎 Public Functions
 
 /**
  * The truncation nodes, edges, and warnings drawn for `truncations`, each node
@@ -33,6 +33,8 @@ export function truncationParts(
 
   return { edges, nodes, warnings };
 }
+
+// 🔏 Private Functions
 
 /** A truncation node's id under `parent`, unused by any node in `taken`. */
 function truncationId(parent: string, taken: Set<string>): string {

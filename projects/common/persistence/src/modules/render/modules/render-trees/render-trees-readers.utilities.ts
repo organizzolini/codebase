@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   filterClause,
   sortClause,
@@ -28,6 +26,8 @@ import type {
 } from "../render-options/render-options.types";
 import type { GraphTreeRow, GraphTreeTable } from "./render-trees.types";
 import type { DataSource, EntityMetadata } from "typeorm";
+
+// 🌎 Public Functions
 
 /**
  * Reads `metadata`'s tree as a graph model: filtered, sorted, then cut to `paging`.
@@ -76,6 +76,8 @@ export async function loadTreeGraph(
   if (paged.warning === undefined) return graph;
   return { ...graph, warnings: [...graph.warnings, paged.warning] };
 }
+
+// 🔏 Private Functions
 
 /** The rows a filter keeps: each match, with its ancestors and subtree. */
 async function keepMatchingRows(

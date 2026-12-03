@@ -11,6 +11,8 @@ import type {
   PostgresqlErdModel,
 } from "./postgresql-erd.types";
 
+// 🌎 Public Functions
+
 /** One fenced diagram, or an index and a diagram per group of related tables. */
 export function renderPostgresqlErdSections(
   model: PostgresqlErdModel,
@@ -32,6 +34,8 @@ export function renderPostgresqlErdSections(
   }
   return [links.join(" · "), ...sections];
 }
+
+// 🔏 Private Functions
 
 /**
  * Joins the tables each relation connects: the table that represents a

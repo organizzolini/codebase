@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { RENDER_MERMAID_TITLE_LABELS } from "./render-mermaid.constants";
 
 import type {
@@ -11,6 +9,8 @@ import type {
   GraphNeighborhood,
   GraphNode,
 } from "./render-mermaid.types";
+
+// 🌎 Public Functions
 
 /**
  * A fenced block of `diagram` in `language`, the fence one backtick longer
@@ -140,6 +140,8 @@ export function warningLines(
   }
   return lines.length === 0 ? lines : ["", ...lines];
 }
+
+// 🔏 Private Functions
 
 /** The representative of the group `id` is in, shortening the path on the way. */
 function findGroup(parents: Map<string, string>, id: string): string {

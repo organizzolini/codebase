@@ -28,6 +28,8 @@ import type {
   PostgresqlErdModel,
 } from "./postgresql-erd.types";
 
+// 🌎 Public Functions
+
 /** Returns whether the current markdown exactly matches the generated block. */
 export function isPostgresqlErdMarkdownCurrent(
   content: string,
@@ -147,6 +149,8 @@ export function splicePostgresqlErdMarkdown(
 
   return replaceAnchoredBlock(segments, anchorRange, block);
 }
+
+// 🔏 Private Functions
 
 /** Appends the marker block after existing prose using its line endings. */
 function appendAnchoredBlock(

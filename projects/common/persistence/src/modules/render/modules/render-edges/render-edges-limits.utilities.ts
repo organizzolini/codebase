@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { truncationParts } from "../render-mermaid/render-mermaid-truncations.utilities";
 
 import { renderEdgesPageMessage } from "./render-edges.constants";
@@ -14,6 +12,8 @@ import type {
   GraphPaging,
 } from "../render-options/render-options.types";
 import type { GraphEdgesWalk, GraphLinks } from "./render-edges.types";
+
+// 🌎 Public Functions
 
 /**
  * Caps depth and breadth, depth being a node's shortest distance from a root;
@@ -74,6 +74,8 @@ export function pageEdgesGraph(
     warnings: graph.warnings,
   };
 }
+
+// 🔏 Private Functions
 
 /** Whether a cap leaves `edge` drawn: removed ends drop it, and reachable ends keep it only if the walk drew it. */
 function keepEdge(

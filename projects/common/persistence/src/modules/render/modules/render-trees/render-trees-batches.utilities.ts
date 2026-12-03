@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { selectPages } from "../render-options/render-options-reads.utilities";
 
 import {
@@ -16,6 +14,8 @@ import type {
 } from "./render-trees.types";
 import type { DataSource } from "typeorm";
 import type { z } from "zod";
+
+// 🌎 Public Functions
 
 /**
  * Splits `values` into consecutive batches of at most `size`, keeping their order.
@@ -53,6 +53,8 @@ export async function loadTreeRows(
   const loaded = await readLevels(read, order);
   return orderRowsByRank([...loaded.values()], order);
 }
+
+// 🔏 Private Functions
 
 /** Adds each row not yet loaded, returning the ids it added. */
 function admitRows(

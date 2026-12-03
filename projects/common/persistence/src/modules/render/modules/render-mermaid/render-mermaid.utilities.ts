@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   drawFlowchart,
   flowchartContext,
@@ -26,6 +24,8 @@ import type {
   GraphMermaidSection,
   GraphModel,
 } from "./render-mermaid.types";
+
+// 🌎 Public Functions
 
 /** Warnings for an edge count or diagram length nearing or past Mermaid's limits. */
 export function limitWarnings(edges: number, characters: number): string[] {
@@ -94,6 +94,8 @@ export function renderGraphPagesMarkdown(
   }
   return pages.join("\n");
 }
+
+// 🔏 Private Functions
 
 /** The limit warnings of one drawn group, each named by the titles when it is a section. */
 function groupWarnings(

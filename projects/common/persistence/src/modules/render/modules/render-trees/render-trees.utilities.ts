@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { truncationParts } from "../render-mermaid/render-mermaid-truncations.utilities";
 
 import { renderTreesPageMessage } from "./render-trees.constants";
@@ -16,6 +14,8 @@ import type {
   GraphTreeRow,
   GraphTreeWalk,
 } from "./render-trees.types";
+
+// 🌎 Public Functions
 
 /**
  * Builds the directed graph a tree's rows describe. A row whose parent no row
@@ -212,6 +212,8 @@ export function requireTreeMetadata<Value>(
   if (value === undefined) throw new Error(message);
   return value;
 }
+
+// 🔏 Private Functions
 
 /**
  * The ids a cap removes: those reachable from a root that its walk does not

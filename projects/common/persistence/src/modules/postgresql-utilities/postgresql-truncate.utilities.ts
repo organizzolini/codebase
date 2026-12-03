@@ -7,7 +7,7 @@ import {
 
 import type { PostgresQuery } from "./postgresql-utilities.types";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Quotes a schema-qualified `table` as `"schema"."table"`, doubling any
@@ -45,6 +45,8 @@ export async function truncatePostgresTables(
     throw new PostgresReferencedTablesError(referencing);
   }
 }
+
+// 🔏 Private Functions
 
 /**
  * The Postgres error code `error` carries. A TypeORM `QueryFailedError`

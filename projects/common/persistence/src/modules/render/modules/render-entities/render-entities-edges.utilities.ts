@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import { generatedEdgeOf } from "./render-entities-generated.utilities";
 import {
   COMMAND_OF_KIND,
@@ -22,6 +20,8 @@ import type {
   GraphEntity,
 } from "./render-entities.types";
 import type { NamingStrategyInterface } from "typeorm";
+
+// 🌎 Public Functions
 
 /** The graph entities among `entities`, each with kind and table; a generated edge is listed under its graph's table. */
 export function edgeCandidates(
@@ -57,6 +57,8 @@ export function pickEdgeCandidate(
   const named = namedEdges(candidates, table, globs);
   return drawnEdge(named, command, kinds);
 }
+
+// 🔏 Private Functions
 
 /**
  * The one of `named` of one of `kinds`.

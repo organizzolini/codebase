@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   DataSource,
   getMetadataArgsStorage as getMetadataArgumentsStorage,
@@ -18,6 +16,8 @@ import type {
   PostgresqlErdEntityDetails,
 } from "./postgresql-erd.types";
 import type { EntityMetadata } from "typeorm";
+
+// 🌎 Public Functions
 
 /**
  * The closure and join tables TypeORM creates for the entities, with foreign
@@ -48,6 +48,8 @@ export async function readPostgresqlErdDerivedTables(
     .map((metadata) => derivedTable(metadata, drawnNames))
     .toSorted((left, right) => left.tableName.localeCompare(right.tableName));
 }
+
+// 🔏 Private Functions
 
 /** One derived table's columns, and a many-to-one relation per foreign key. */
 function derivedTable(
