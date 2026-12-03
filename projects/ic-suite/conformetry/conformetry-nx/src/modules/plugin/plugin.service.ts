@@ -28,9 +28,9 @@ import { ProjectsService } from "../projects/projects.service";
 
 import {
   PROJECT_CONFIGURATION_FILENAME,
+  TEMPLATE_HASH_SOURCE,
   WORKSPACE_PROJECT_ROOT,
 } from "./plugin.constants";
-import { buildTemplateHashCommand } from "./plugin.utilities";
 
 import type { ConformetryPluginOptions } from "../options/options.types";
 import type {
@@ -270,7 +270,7 @@ export class PluginService {
       ...templatePaths.map(
         (templatePath) => `{workspaceRoot}/${templatePath}/**/*`,
       ),
-      { runtime: buildTemplateHashCommand(templatePaths) },
+      { runtime: this.buildTemplateHashCommand(templatePaths) },
     ];
   }
 
@@ -294,6 +294,22 @@ export class PluginService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * Builds the command that digests the template folders.
+   *
+   * A Node program, not `find` and `shasum`, so it behaves the same everywhere.
+   */
+  public buildTemplateHashCommand(templatePaths: string[]): string {
+    const program = TEMPLATE_HASH_SOURCE.replace(
+      "DIRECTORIES",
+      JSON.stringify(templatePaths),
+    )
+      .replaceAll(/\s*\n\s*/g, " ")
+      .trim();
+
+    return `node -e '${program.replaceAll("'", String.raw`'\''`)}'`;
+  }
 
   /**
    * Infers a validation target onto each project with instances.
