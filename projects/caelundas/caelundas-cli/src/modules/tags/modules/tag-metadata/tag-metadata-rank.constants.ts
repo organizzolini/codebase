@@ -29,7 +29,7 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Focal Body",
   ],
   "Aspect / Nature": ["Hard", "Soft", "Neutral"],
-  "Aspect / Phase": ["Exact"],
+  "Aspect / Phase": ["Forming", "Exact", "Dissolving"],
   "Aspect / Simple": ["Major", "Minor", "Specialty"],
   "Aspect / Simple / Major": [
     "Conjunct",
@@ -130,7 +130,8 @@ export const TAG_CHILD_RANKS: Readonly<Record<string, readonly string[]>> = {
     "Waning Crescent",
   ],
   Planetary: ["Direction", "Synodic", "Synodic Stage"],
-  "Planetary / Direction": ["Retrograde", "Prograde"],
+  "Planetary / Direction": ["Retrograde", "Prograde", "Station"],
+  "Planetary / Direction / Station": ["Retrograde", "Prograde"],
   "Planetary / Synodic": ["Mercurian", "Venusian", "Martian"],
   "Planetary / Synodic Stage": ["Mercury", "Venus", "Mars"],
   Sign: ["Transit", "Zodiac", "Element", "Modality", "Polarity", "Dignity"],

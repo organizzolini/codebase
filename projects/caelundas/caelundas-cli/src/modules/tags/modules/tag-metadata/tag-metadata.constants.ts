@@ -33,9 +33,17 @@ export const TAG_METADATA: Readonly<
   "Aspect / Nature / Soft": ["waves", "Easy aspects, such as trines."],
   "Aspect / Phase": [
     "hourglass",
-    "Whether an aspect is the moment it is exact.",
+    "Whether an aspect is forming, exact or dissolving.",
+  ],
+  "Aspect / Phase / Dissolving": [
+    "arrow-up-right",
+    "The moment the aspect leaves orb.",
   ],
   "Aspect / Phase / Exact": ["circle-dot", "The moment the aspect is exact."],
+  "Aspect / Phase / Forming": [
+    "arrow-down-left",
+    "The moment the aspect enters orb.",
+  ],
   "Aspect / Simple": ["triangle", "Aspects between two bodies."],
   "Aspect / Simple / Major": ["star", "The five classical aspects."],
   "Aspect / Simple / Minor": ["sparkle", "Aspects of the second rank."],
@@ -123,6 +131,18 @@ export const TAG_METADATA: Readonly<
   "Planetary / Direction / Retrograde": [
     "rotate-ccw",
     "The span a planet moves backward.",
+  ],
+  "Planetary / Direction / Station": [
+    "circle-dot",
+    "The instant a planet turns from one direction to the other.",
+  ],
+  "Planetary / Direction / Station / Prograde": [
+    "rotate-cw",
+    "The planet turns to move forward.",
+  ],
+  "Planetary / Direction / Station / Retrograde": [
+    "rotate-ccw",
+    "The planet turns to move backward.",
   ],
   "Planetary / Synodic": [
     "refresh-cw",

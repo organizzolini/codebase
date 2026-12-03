@@ -242,11 +242,22 @@ export class PerfectiveService {
     input: Input,
     options: PerfectiveOptions = {},
   ): DetectedCalendarEvent[] {
+    return [...this.detectByDay(input, options)].flat();
+  }
+
+  /**
+   * Detects the perfective events one local day at a time, so a caller can
+   * store each day's events before the next day is computed.
+   */
+  *detectByDay(
+    input: Input,
+    options: PerfectiveOptions = {},
+  ): Generator<DetectedCalendarEvent[]> {
     const { families = new Set(detectorFamilies) } = options;
     const { end, latitude, longitude, start, timezone } = input;
     const coordinates: Coordinates = [longitude, latitude];
     let previousAspectBodies: AspectBodies[] | undefined;
-    const perfectiveEvents: DetectedCalendarEvent[] = [];
+    let events = 0;
     for (const date of this.datetimeService.generateDates(
       start,
       end,
@@ -260,11 +271,9 @@ export class PerfectiveService {
         timezone,
       });
       previousAspectBodies = result.previousAspectBodies;
-      perfectiveEvents.push(...result.events);
+      events += result.events.length;
+      yield result.events;
     }
-    this.logger.info("🔭 Finished a perfective sweep", undefined, {
-      events: perfectiveEvents.length,
-    });
-    return perfectiveEvents;
+    this.logger.info("🔭 Finished a perfective sweep", undefined, { events });
   }
 }

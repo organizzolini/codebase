@@ -259,7 +259,7 @@ The composite targets pick whichever set a project's `language:*` tag selects, s
 
 ### The Gates
 
-Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and 🦹 Continuous Compliance, and each check below is one job of one of them. GitHub shows each with its emoji prefix. All of them are required on `main`: the ruleset in [infrastructure/terraform/github/main.tf](../infrastructure/terraform/github/main.tf) (`local.required_checks`) is the list, and the merge queue runs them again on the merge result. Each maps to targets you can run locally before pushing.
+Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and 🦹 Continuous Compliance, and each check below is one job of one of them. GitHub shows each with its emoji prefix. All of them are required on `main`: the ruleset in [infrastructure/terraform/organizzolini/github.tf](../infrastructure/terraform/organizzolini/github.tf) (`local.required_checks`) is the list, and the merge queue runs them again on the merge result. Each maps to targets you can run locally before pushing.
 
 | Check                    | Runs                                                                                                                                                           | Local equivalent                                                                                 |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
@@ -279,6 +279,8 @@ Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and �
 | 👮 Enforce               | CODEOWNERS rules and workflow security                                                                                                                         | `compliance/src/compliance.main.ts audit-files`                                                  |
 
 The End to End IC Suite check runs the CLIs through a tarball sandbox and the plugins through a local Verdaccio registry. A draft pull request skips Continuous Integration entirely, so it shows none of these until it is marked ready. CodeQL's `Analyze` jobs are not in the list; a code-scanning rule on the ruleset covers them.
+
+Every Test leg also uploads its projects' coverage to [Codecov](https://app.codecov.io/gh/organizzolini/codebase), flagged by leg, on a push to `main` and on a pull request. It signs in with the `CODECOV_TOKEN` Actions secret, which an organization admin copies from Codecov, and a failed upload only warns. `.github/codecov.yml` holds its settings. Coverage appears under each project's `coverage/lcov.info` after `nx run <project>:vitest:coverage`.
 
 🚀 Continuous Deployment runs post-merge on `main` to release the workspace and to build and verify the dev container image. Builds are verified before merge, in the merge queue, and a pull request that changes the dev container builds and tests it there too.
 
@@ -372,7 +374,7 @@ If a hook fails, the git operation is blocked until you fix the error. `pre-comm
 
 Everything else the full gate checks (`eslint`, `knip`, `fallow`, `dependency-cruiser`, `type-coverage`, spelling, markdown, `helm-lint`, `compose-config`, `callidescope-gate`, `codependix-gate`, `conformetry-validate`) runs only in the CI workflows and in the `validate-code` skill, so a commit stays fast. Run `pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=check --base=main` before you push to see it early. The release commit made in CI runs the same fast set. `helm` and `docker compose` must be on your `PATH` for that run (both dev containers install them); `compose-config` creates the gitignored root `.env` from `.env.default` when it is missing and never overwrites an existing one.
 
-Each worktree has its own Nx cache, so a new one starts cold. The `pre-commit` hook and the `seed-session-nx-cache` session hook point Nx at a shared cache server on `127.0.0.1` (the `installation` project's `shared-nx-cache` command), which holds every task output any worktree on the machine has computed. To use it in your own terminal, run `eval "$(scripts/git/seed-session-nx-cache.sh env)"`. The server also reads through to a Linode Object Storage bucket, so a fresh worktree replays what CI already ran on `main`: `setup` creates a key for your machine with `linode-cli` (scoped to the bucket with `read_only`, because the CI secrets cannot be read back) and keeps it in `~/.config/codebase/nx-shared-cache-remote.env` with mode 600; run `nx run installation:start:remote-cache` to do just that step. Stop the running server once so the next session starts it with that file. The script reads the file and forces the server read-only whatever it says. A local machine never writes to the bucket, because its code has not been reviewed. In CI, `setup-codebase` starts the same server in every job: trusted runs (`main` and the merge queue) use the read-write key and `NX_SHARED_CACHE_REMOTE_WRITABLE`, pull requests use the read-only key. The bucket and both keys are declared in `infrastructure/terraform/linode`, and their GitHub secrets in `infrastructure/terraform/github`; the key's permission, not the server's flag, is what keeps a pull request from writing.
+Each worktree has its own Nx cache, so a new one starts cold. The `pre-commit` hook and the `seed-session-nx-cache` session hook point Nx at a shared cache server on `127.0.0.1` (the `installation` project's `shared-nx-cache` command), which holds every task output any worktree on the machine has computed. To use it in your own terminal, run `eval "$(scripts/git/seed-session-nx-cache.sh env)"`. The server also reads through to a Linode Object Storage bucket, so a fresh worktree replays what CI already ran on `main`: `setup` creates a key for your machine with `linode-cli` (scoped to the bucket with `read_only`, because the CI secrets cannot be read back) and keeps it in `~/.config/codebase/nx-shared-cache-remote.env` with mode 600; run `nx run installation:start:remote-cache` to do just that step. Stop the running server once so the next session starts it with that file. The script reads the file and forces the server read-only whatever it says. A local machine never writes to the bucket, because its code has not been reviewed. In CI, `setup-codebase` starts the same server in every job: trusted runs (`main` and the merge queue) use the read-write key and `NX_SHARED_CACHE_REMOTE_WRITABLE`, pull requests use the read-only key. The bucket and both keys are declared in `infrastructure/terraform/organizzolini/linode.tf`, and their GitHub secrets in `github.tf`; the key's permission, not the server's flag, is what keeps a pull request from writing.
 
 Both signing checks are run by Husky already — do not invoke `scripts/git/` signing scripts by hand in a normal commit or push.
 
@@ -593,21 +595,20 @@ Each project ships a `.env.default` template with safe placeholder values. The i
 
 ### Root (`.env.default`)
 
-| Variable                                     | Purpose                                                             |
-| -------------------------------------------- | ------------------------------------------------------------------- |
-| `GH_TOKEN` / `GITHUB_TOKEN`                  | GitHub token for `gh`, release automation, and agent sessions       |
-| `CODEBASE_ENVIRONMENT`                       | Environment: `local`, `devcontainer-local`, or `devcontainer-cloud` |
-| `LOCAL_WORKSPACE_FOLDER`                     | Workspace path, appended by setup for `docker-compose` mounts       |
-| `OLLAMA_HOST`                                | Ollama server URL (default: `http://localhost:11434`)               |
-| `SEARXNG_HOST`                               | SearxNG server URL (default: `http://localhost:8889`)               |
-| `POSTGRES_HOST` / `POSTGRES_PORT`            | Local PostgreSQL connection target (`localhost`, `5432`)            |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD`        | Local PostgreSQL credentials (`postgres` / `postgres`)              |
-| `POSTGRES_DB`                                | Local PostgreSQL database name (`postgres`)                         |
-| `GEMINI_API_KEY`                             | Gemini key used by OpenWiki documentation generation                |
-| `OPENWIKI_PROVIDER` / `OPENWIKI_MODEL`       | OpenWiki model selection                                            |
-| `OPENWIKI_TELEMETRY_DISABLED`                | Opts OpenWiki out of telemetry                                      |
-| `TF_VAR_linode_token`                        | Linode API token for Terraform provisioning                         |
-| `TF_VAR_linode_kubernetes_engine_cluster_id` | Linode Kubernetes Engine cluster ID for deployments                 |
+| Variable                               | Purpose                                                             |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| `GH_TOKEN` / `GITHUB_TOKEN`            | GitHub token for `gh`, release automation, and agent sessions       |
+| `CODEBASE_ENVIRONMENT`                 | Environment: `local`, `devcontainer-local`, or `devcontainer-cloud` |
+| `LOCAL_WORKSPACE_FOLDER`               | Workspace path, appended by setup for `docker-compose` mounts       |
+| `OLLAMA_HOST`                          | Ollama server URL (default: `http://localhost:11434`)               |
+| `SEARXNG_HOST`                         | SearxNG server URL (default: `http://localhost:8889`)               |
+| `POSTGRES_HOST` / `POSTGRES_PORT`      | Local PostgreSQL connection target (`localhost`, `5432`)            |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD`  | Local PostgreSQL credentials (`postgres` / `postgres`)              |
+| `POSTGRES_DB`                          | Local PostgreSQL database name (`postgres`)                         |
+| `GEMINI_API_KEY`                       | Gemini key used by OpenWiki documentation generation                |
+| `OPENWIKI_PROVIDER` / `OPENWIKI_MODEL` | OpenWiki model selection                                            |
+| `OPENWIKI_TELEMETRY_DISABLED`          | Opts OpenWiki out of telemetry                                      |
+| `TF_VAR_linode_token`                  | Linode API token for Terraform provisioning                         |
 
 ### caelundas-cli (`projects/caelundas/caelundas-cli/.env.default`)
 

@@ -19,7 +19,7 @@ import type { FakeMachine } from "../../../../../testing/fake-process-runner";
 import type { TemporaryWorkspace } from "../../../../../testing/temporary-workspace";
 
 const KEY_LINE =
-  "linode-cli object-storage keys-create --label my-mac-local-nx-cache-read-only --bucket_access.bucket_name organizzolini-codebase-nx-cache --bucket_access.region us-iad-2 --bucket_access.permissions read_only --json";
+  "linode-cli object-storage keys-create --label my-mac-local-nx-cache-read-only --bucket_access.bucket_name organizzolini-nx-cache --bucket_access.region us-iad-2 --bucket_access.permissions read_only --json";
 
 const KEY_RESPONSE = JSON.stringify([
   { access_key: "ACCESS123", id: 42, secret_key: "SECRET456" },
@@ -86,7 +86,7 @@ describe(RemoteCacheService, () => {
       expect(fs.readFileSync(environmentFile, "utf8")).toBe(
         [
           "NX_SHARED_CACHE_REMOTE_ENDPOINT=https://us-iad-18.linodeobjects.com",
-          "NX_SHARED_CACHE_REMOTE_BUCKET=organizzolini-codebase-nx-cache",
+          "NX_SHARED_CACHE_REMOTE_BUCKET=organizzolini-nx-cache",
           "NX_SHARED_CACHE_REMOTE_REGION=us-east-1",
           "NX_SHARED_CACHE_REMOTE_ACCESS_KEY_ID=ACCESS123",
           "NX_SHARED_CACHE_REMOTE_SECRET_ACCESS_KEY=SECRET456",
