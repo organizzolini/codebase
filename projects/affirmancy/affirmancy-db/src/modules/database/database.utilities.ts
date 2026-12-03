@@ -1,4 +1,4 @@
-import { TITLE_CASE_MINOR_WORDS } from "../../database.constants";
+import { TITLE_CASE_MINOR_WORDS } from "./database.constants";
 
 // 🌎 Utilities
 

@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { slugify } from "../database/modules/name-format/database.utilities";
+import { slugify } from "../database/database.utilities";
 
 import { SubjectCategory } from "./modules/subject-category/subject-category.entity";
 import { Subject } from "./modules/subject/subject.entity";

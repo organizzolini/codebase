@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { slugify } from "../database/modules/name-format/database.utilities";
+import { slugify } from "../database/database.utilities";
 
 import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
 import { COLOR_SEEDS } from "./modules/color/color.constants";

@@ -3,18 +3,18 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
-} from "../../../testing/affirmancy-database.fixture";
-import { AstrologyService } from "../astrology/astrology.service";
-import { BodyService } from "../body/body.service";
-import { CardService } from "../card/card.service";
-import { ChristianityService } from "../christianity/christianity.service";
-import { ElementService } from "../element/element.service";
-import { GrammarService } from "../grammar/grammar.service";
-import { HandService } from "../hand/hand.service";
-import { KabbalahService } from "../kabbalah/kabbalah.service";
-import { SubjectService } from "../subject/subject.service";
+} from "../../../../../testing/affirmancy-database.fixture";
+import { AstrologyService } from "../../../astrology/astrology.service";
+import { BodyService } from "../../../body/body.service";
+import { CardService } from "../../../card/card.service";
+import { ChristianityService } from "../../../christianity/christianity.service";
+import { ElementService } from "../../../element/element.service";
+import { GrammarService } from "../../../grammar/grammar.service";
+import { HandService } from "../../../hand/hand.service";
+import { KabbalahService } from "../../../kabbalah/kabbalah.service";
+import { SubjectService } from "../../../subject/subject.service";
 
-import { slugify, toTitleCase } from "./modules/name-format/database.utilities";
+import { slugify, toTitleCase } from "../../database.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { slugify } from "../database/modules/name-format/database.utilities";
+import { slugify } from "../database/database.utilities";
 
 import {
   SUBJECT_CATEGORY_SEEDS,

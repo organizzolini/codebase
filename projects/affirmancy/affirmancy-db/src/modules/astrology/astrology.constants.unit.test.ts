@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { slugify } from "../database/modules/name-format/database.utilities";
+import { slugify } from "../database/database.utilities";
 
 import { ASPECT_CLASS_SEEDS } from "./astrology.constants";
 import { ASTROLOGY_ASPECT_SEEDS } from "./modules/astrology-aspect/astrology-aspect.constants";
