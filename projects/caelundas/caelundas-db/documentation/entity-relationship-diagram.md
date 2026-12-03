@@ -2,7 +2,7 @@
 
 <!-- postgresql-erd:start -->
 
-[MetricExpression (14 tables)](#metricexpression-14-tables) · [ConstellationEdge (3 tables)](#constellationedge-3-tables) · [Standalone tables](#standalone-tables)
+[MetricExpression (14 tables)](#metricexpression-14-tables) · [ConstellationEdge (3 tables)](#constellationedge-3-tables) · [SkyfieldConstellationEdge (3 tables)](#skyfieldconstellationedge-3-tables) · [Standalone tables](#standalone-tables)
 
 ## MetricExpression (14 tables)
 
@@ -190,6 +190,36 @@ erDiagram
     int targetNode PK "not nullable"
   }
   Star {
+    int hipparcosNumber PK "not nullable"
+    float colorIndex "not nullable"
+    float declinationDegrees "not nullable"
+    float magnitude "not nullable"
+    float rightAscensionHours "not nullable"
+  }
+```
+
+## SkyfieldConstellationEdge (3 tables)
+
+```mermaid
+erDiagram
+  direction LR
+  SkyfieldConstellation ||--o{ SkyfieldConstellationEdge : edges
+  SkyfieldConstellationEdge }o--|| SkyfieldConstellation : constellation
+  SkyfieldConstellationEdge }o--|| SkyfieldStar : source
+  SkyfieldConstellationEdge }o--|| SkyfieldStar : target
+  SkyfieldStar ||--o{ SkyfieldConstellationEdge : incomingEdges
+  SkyfieldStar ||--o{ SkyfieldConstellationEdge : outgoingEdges
+  SkyfieldConstellation {
+    string designation PK "not nullable"
+    boolean isZodiac "not nullable"
+    string name "not nullable"
+  }
+  SkyfieldConstellationEdge {
+    string constellationId PK "not nullable"
+    int sourceNode PK "not nullable"
+    int targetNode PK "not nullable"
+  }
+  SkyfieldStar {
     int hipparcosNumber PK "not nullable"
     float colorIndex "not nullable"
     float declinationDegrees "not nullable"

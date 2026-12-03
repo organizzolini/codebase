@@ -21,7 +21,7 @@ src/caelundas-cli.main.ts
 src/modules/
   input/                               # Zod environmentSchema and config parsing
   calendar/                            # Building the instant events detectors report
-  skyfield/                           # The skyfield command: HYG stars and d3-celestial figures
+  skyfield/                            # The skyfield command: HYG stars and d3-celestial figures
   refresh-metrics/                     # The refresh-metrics command: refreshes the metrics materialized view
     modules/metric-expressions/        # The metric-expressions command: draws each metric's expression tree as Mermaid in a Markdown file
   calendar-events/                     # Upsert over the calendar_events table

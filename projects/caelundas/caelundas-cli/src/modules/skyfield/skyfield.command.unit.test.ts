@@ -37,7 +37,7 @@ describe(SkyfieldCommand, () => {
     await expectLoggerContext(SkyfieldCommand, testingModuleOptions);
   });
 
-  it("is the skyfield command, and still answers to skyfield", () => {
+  it("is the skyfield command, and still answers to night-sky", () => {
     expect(
       Reflect.getMetadata("CommandBuilder:Command:Meta", SkyfieldCommand),
     ).toMatchObject({ aliases: ["night-sky"], name: "skyfield" });
