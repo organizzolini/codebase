@@ -5,16 +5,12 @@ import {
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
 
-import { measureGroup, sortGroupEvents } from "./event-group-sort.utilities";
-import {
-  NO_GROUP_RANK,
-  PATH_SEPARATOR,
-  SORT_SIGNS,
-} from "./event-group-tree.constants";
+import { NO_GROUP_RANK, PATH_SEPARATOR } from "./event-group-tree.constants";
 
 import type {
   CalendarEventGroupKey,
   CalendarEventRecord,
+  GroupOrder,
 } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
@@ -27,10 +23,8 @@ import type {
   GroupBucket,
   GroupDescription,
   GroupParent,
-  GroupSort,
   LevelContext,
   RankedGroupNode,
-  TagRanks,
 } from "./event-group-tree.types";
 
 /**
@@ -70,39 +64,35 @@ export function buildEventGroups(
   return roots;
 }
 
-/** Orders every level of a group tree by sorts, the first first and later ones breaking ties; as built when none. */
-export function sortEventGroups(
+/**
+ * Orders each level of a group tree by the API's order, by id; unlisted groups go last.
+ */
+export function orderEventGroups(
   nodes: EventGroupNode[],
-  sorts: readonly GroupSort[] | undefined,
-  ranks?: TagRanks,
+  order: null | readonly GroupOrder[] | undefined,
 ): EventGroupNode[] {
-  if (sorts === undefined || sorts.length === 0) {
+  if (order === undefined || order === null) {
     return nodes;
   }
 
-  const compare = (left: EventGroupNode, right: EventGroupNode): number => {
-    for (const sort of sorts) {
-      const result = compareBy(sort, [left, right], ranks);
+  const places = new Map<string, number>();
+  const queue = [...order];
 
-      if (result !== 0) {
-        return result;
-      }
-    }
-
-    return 0;
-  };
-  const sorted = nodes.toSorted(compare);
   // A loop rather than recursion keeps the stack flat however deep it goes.
+  for (let entry = queue.shift(); entry !== undefined; entry = queue.shift()) {
+    places.set(entry.id, places.size);
+    queue.push(...(entry.children ?? []));
+  }
+
+  const compare = (left: EventGroupNode, right: EventGroupNode): number =>
+    (places.get(left.id) ?? Number.MAX_SAFE_INTEGER) -
+    (places.get(right.id) ?? Number.MAX_SAFE_INTEGER);
+  const sorted = nodes.toSorted(compare);
   const pending = [...sorted];
 
   for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
     node.children = node.children.toSorted(compare);
     pending.push(...node.children);
-
-    // Only the groups with no subgroup list their events, so only theirs are ordered.
-    if (node.children.length === 0) {
-      node.events = sortGroupEvents(node.events, sorts, ranks);
-    }
   }
 
   return sorted;
@@ -142,39 +132,6 @@ function collectGroups(
   return lacking.length === 0
     ? [...buckets.values()]
     : [...buckets.values(), { events: lacking, groupKey: null }];
-}
-
-/**
- * How two groups order under one sort.
- */
-function compareBy(
-  sort: GroupSort,
-  pair: readonly [EventGroupNode, EventGroupNode],
-  ranks: TagRanks | undefined,
-): number {
-  const [left, right] = pair;
-  const sign = SORT_SIGNS[sort.direction];
-
-  if (sort.key === "tag") {
-    const prefix = ranks?.prefixes.get(sort.tag ?? "");
-
-    return (
-      sign * (rankGroup(left, prefix, ranks) - rankGroup(right, prefix, ranks))
-    );
-  }
-
-  if (sort.key === "order") {
-    return (
-      sign * compareNatural(left.rank ?? left.label, right.rank ?? right.label)
-    );
-  }
-
-  if (sort.key === "name") {
-    return sign * compareNatural(left.label, right.label);
-  }
-
-  // A metric orders the metric layouts' groups; events have none to measure.
-  return sign * (measureGroup(sort.key, left) - measureGroup(sort.key, right));
 }
 
 /**
@@ -293,32 +250,6 @@ function promoteGroups(
       tagPath,
     });
   }
-}
-
-/**
- * Where a group falls when sorted by a tag: the lowest place of any tag its events carry beneath it.
- */
-function rankGroup(
-  node: EventGroupNode,
-  prefix: string | undefined,
-  ranks: TagRanks | undefined,
-): number {
-  let lowest = Number.POSITIVE_INFINITY;
-
-  if (prefix === undefined || ranks === undefined) {
-    return lowest;
-  }
-
-  // Loops rather than callbacks, which would count as frames on every sort.
-  for (const event of node.events) {
-    for (const eventTag of event.tags) {
-      if (eventTag.path.startsWith(prefix)) {
-        lowest = Math.min(lowest, ranks.ranks.get(eventTag.id) ?? lowest);
-      }
-    }
-  }
-
-  return lowest;
 }
 
 /**

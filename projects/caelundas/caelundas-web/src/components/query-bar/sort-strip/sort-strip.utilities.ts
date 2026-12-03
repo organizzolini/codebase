@@ -24,6 +24,7 @@ import {
   TAG_SORT_PREFIX,
 } from "./sort-strip.constants";
 
+import type { EventSortLevelInput } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type {
   MetricCatalog,
@@ -382,6 +383,27 @@ export function replaceSortAt(
   }
 
   return next;
+}
+
+/**
+ * The sorts as the API's sort input, one level each, in order.
+ */
+export function toEventSortInput(
+  sorts: readonly GroupSort[],
+): EventSortLevelInput[] {
+  const levels: EventSortLevelInput[] = [];
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const sort of sorts) {
+    levels.push({
+      direction: sort.direction,
+      key: sort.key,
+      ...(sort.metric === undefined ? {} : { metric: sort.metric }),
+      ...(sort.tag === undefined ? {} : { tag: sort.tag }),
+    });
+  }
+
+  return levels;
 }
 
 /** The sorts after a list click: sorts still ticked keep their place and direction, newly ticked ones follow, ascending; none means the default. */

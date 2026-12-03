@@ -4,6 +4,7 @@ import type {
   CalendarEventRecord,
   EventFacet,
   EventsDataset,
+  GroupOrder,
 } from "./calendar-records.types";
 
 export const CONSTANTS_CACHE = new Map<
@@ -16,6 +17,8 @@ export const CONSTANTS_CACHE = new Map<
 >();
 
 export const FACETS_CACHE = new Map<string, Promise<EventFacet[]>>();
+
+export const GROUPS_CACHE = new Map<string, Promise<GroupOrder[]>>();
 
 export const EVENTS_CACHE = new Map<string, Promise<CalendarEventRecord[]>>();
 

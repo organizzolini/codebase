@@ -206,6 +206,7 @@ function IndexPage(): ReactNode {
                     />
                   }
                   grouping={grouping}
+                  groupOrder={Route.useLoaderData().groupOrder}
                   metrics={search["select.metrics"]}
                   onAllDayModeChange={handlers.handleAllDayModeChange}
                   onColumnsChange={handlers.handleColumnsChange}

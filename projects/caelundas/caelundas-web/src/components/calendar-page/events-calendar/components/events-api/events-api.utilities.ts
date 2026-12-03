@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import {
   DatasetDocument,
+  EventGroupsDocument,
   EventMetricCatalogDocument,
   EventMetricsDocument,
   EventsDocument,
@@ -30,6 +31,7 @@ import type {
   CalendarEventRecord,
   EventFacet,
   EventsDataset,
+  GroupOrder,
   Period,
 } from "../calendar-loader/calendar-records.types";
 import type {
@@ -58,6 +60,22 @@ export async function describeDataset(): Promise<EventsDataset | null> {
 }
 
 /**
+ * Reads the ids of the groups of a grouping, in the order a sort gives them.
+ */
+export async function findEventGroups(
+  query: EventsReadQuery,
+): Promise<GroupOrder[]> {
+  const { eventGroups } = await queryApi(EventGroupsDocument, {
+    filter: query.filter ?? null,
+    grouping: query.grouping ?? null,
+    period: toPeriodInput(query.period),
+    sort: query.sort ?? null,
+  });
+
+  return eventGroups;
+}
+
+/**
  * Reads a period's event metrics, for the whole set and each group, with the previous period's when asked.
  */
 export async function findEventMetrics(
@@ -79,6 +97,7 @@ export async function findEvents(
     filter: query.filter ?? null,
     grouping: query.grouping ?? null,
     period: toPeriodInput(query.period),
+    sort: query.sort ?? null,
   });
 
   const records: CalendarEventRecord[] = [];

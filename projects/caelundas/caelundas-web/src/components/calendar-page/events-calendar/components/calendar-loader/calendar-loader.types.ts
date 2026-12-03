@@ -5,6 +5,7 @@ import type {
   CalendarEventRecord,
   EventFacet,
   EventsDataset,
+  GroupOrder,
   Period,
 } from "./calendar-records.types";
 
@@ -36,6 +37,11 @@ export interface CalendarData {
    * The levels each event's `groups` were read for; the first colors events.
    */
   grouping: EventGroupLevel[];
+  /**
+   * The order the API gives the groups of the table and timeline under the
+   * sort; null when the layout or the link gives none.
+   */
+  groupOrder: GroupOrder[] | null;
   period: Period;
   /**
    * The named filters the calendar offers, resolved against the data's tags

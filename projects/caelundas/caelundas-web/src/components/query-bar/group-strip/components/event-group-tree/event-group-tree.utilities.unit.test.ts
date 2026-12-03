@@ -14,7 +14,7 @@ import {
 import { createTagRanks } from "./event-group-sort.utilities";
 import {
   buildEventGroups,
-  sortEventGroups,
+  orderEventGroups,
 } from "./event-group-tree.utilities";
 
 import type { EventFacet } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
@@ -211,160 +211,70 @@ describe("event group tree", () => {
     );
   });
 
-  describe(sortEventGroups, () => {
-    function node(
-      label: string,
-      count: number,
-      first: string,
-      children: EventGroupNode[] = [],
-    ): EventGroupNode {
+  describe(orderEventGroups, () => {
+    function node(id: string, children: EventGroupNode[] = []): EventGroupNode {
       return {
         children,
-        count,
-        events: [
-          { start: new Date(first) } as EventGroupNode["events"][number],
-        ],
-        id: label,
-        key: label,
-        label,
+        count: 1,
+        events: [],
+        id,
+        key: id,
+        label: id,
         level: 0,
-        path: [label],
+        path: [id],
       };
     }
 
-    const labels = (nodes: EventGroupNode[]): string[] =>
-      nodes.map((current) => current.label);
+    const ids = (nodes: readonly EventGroupNode[]): string[] =>
+      nodes.map((current) => current.id);
     const nodes = (): EventGroupNode[] => [
-      node("Mars", 5, "2026-03-01"),
-      node("Venus", 9, "2026-01-01"),
-      node("Moon", 2, "2026-02-01"),
+      node("/0:mars", [node("/0:mars/1:b"), node("/0:mars/1:a")]),
+      node("/0:venus"),
+      node("/0:moon"),
     ];
 
-    it("orders the events inside each group that lists them, and the groups by the same sort", () => {
-      const event = (
-        name: string,
-        start: string,
-        minutes: number,
-      ): EventGroupNode["events"][number] =>
-        ({
-          durationMinutes: minutes,
-          end: new Date(new Date(start).getTime() + minutes * 60_000),
-          name,
-          start: new Date(start),
-          tags: [],
-        }) as unknown as EventGroupNode["events"][number];
-      const long = event("long", "2026-03-01T10:00:00.000Z", 300);
-      const short = event("short", "2026-03-02T10:00:00.000Z", 30);
-      const parent = {
-        ...node("Parent", 2, "2026-03-01"),
-        children: [{ ...node("Leaf", 2, "2026-03-01"), events: [long, short] }],
-        events: [long, short],
-      };
-      const [sorted] = sortEventGroups(
-        [parent],
-        [{ direction: "asc", key: "duration" }],
+    it("leaves the groups as built when the API gave no order", () => {
+      expect(ids(orderEventGroups(nodes(), undefined))).toStrictEqual([
+        "/0:mars",
+        "/0:venus",
+        "/0:moon",
+      ]);
+      expect(ids(orderEventGroups(nodes(), null))).toStrictEqual([
+        "/0:mars",
+        "/0:venus",
+        "/0:moon",
+      ]);
+    });
+
+    it("orders every level as the API listed its groups", () => {
+      const [mars, ...rest] = orderEventGroups(nodes(), [
+        { id: "/0:venus" },
+        {
+          children: [{ id: "/0:mars/1:a" }, { id: "/0:mars/1:b" }],
+          id: "/0:mars",
+        },
+        { id: "/0:moon" },
+      ]).toReversed();
+
+      expect(ids(rest.toReversed())).toStrictEqual(["/0:venus", "/0:mars"]);
+      expect(mars?.id).toBe("/0:moon");
+      expect(
+        ids(
+          orderEventGroups(nodes(), [
+            { id: "/0:venus" },
+            {
+              children: [{ id: "/0:mars/1:a" }, { id: "/0:mars/1:b" }],
+              id: "/0:mars",
+            },
+          ])[1]?.children ?? [],
+        ),
+      ).toStrictEqual(["/0:mars/1:a", "/0:mars/1:b"]);
+    });
+
+    it("puts a group the API did not list last, keeping built order among those", () => {
+      expect(ids(orderEventGroups(nodes(), [{ id: "/0:moon" }]))).toStrictEqual(
+        ["/0:moon", "/0:mars", "/0:venus"],
       );
-
-      expect(sorted?.children[0]?.events.map((one) => one.name)).toStrictEqual([
-        "short",
-        "long",
-      ]);
-      // Only the groups with no subgroup list events, so a parent keeps its own order.
-      expect(sorted?.events.map((one) => one.name)).toStrictEqual([
-        "long",
-        "short",
-      ]);
-    });
-
-    it("leaves the groups as built when there is no sort", () => {
-      expect(labels(sortEventGroups(nodes(), undefined))).toStrictEqual([
-        "Mars",
-        "Venus",
-        "Moon",
-      ]);
-    });
-
-    it.each([
-      [{ direction: "asc", key: "name" }, ["Mars", "Moon", "Venus"]],
-      [{ direction: "desc", key: "name" }, ["Venus", "Moon", "Mars"]],
-      [{ direction: "desc", key: "count" }, ["Venus", "Mars", "Moon"]],
-      [{ direction: "asc", key: "first" }, ["Venus", "Moon", "Mars"]],
-    ] as const)("orders by %j", (sort, expected) => {
-      expect(labels(sortEventGroups(nodes(), [sort]))).toStrictEqual(expected);
-    });
-
-    it("orders by the tag rank a group carries, or its name without one", () => {
-      const ordered = [
-        { ...node("Late", 1, "2026-01-01"), rank: "b" },
-        { ...node("Early", 1, "2026-01-01"), rank: "a" },
-        node("Zed", 1, "2026-01-01"),
-      ];
-
-      expect(
-        labels(sortEventGroups(ordered, [{ direction: "asc", key: "order" }])),
-      ).toStrictEqual(["Early", "Late", "Zed"]);
-    });
-
-    it("puts a group with no events first when ordering by first event", () => {
-      const empty = { ...node("Empty", 0, "2026-01-01"), events: [] };
-
-      expect(
-        labels(
-          sortEventGroups(
-            [node("Mars", 5, "2026-03-01"), empty],
-            [{ direction: "asc", key: "first" }],
-          ),
-        ),
-      ).toStrictEqual(["Empty", "Mars"]);
-    });
-
-    it("breaks the ties of one sort with the next", () => {
-      const tied = [
-        node("Mars", 5, "2026-03-01"),
-        node("Moon", 5, "2026-02-01"),
-        node("Venus", 9, "2026-01-01"),
-      ];
-
-      expect(
-        labels(
-          sortEventGroups(tied, [
-            { direction: "asc", key: "count" },
-            { direction: "desc", key: "name" },
-          ]),
-        ),
-      ).toStrictEqual(["Moon", "Mars", "Venus"]);
-    });
-
-    it("leaves the groups as built for a metric, which only the metric layouts measure", () => {
-      expect(
-        labels(
-          sortEventGroups(nodes(), [
-            { direction: "desc", key: "metric", metric: "events" },
-          ]),
-        ),
-      ).toStrictEqual(["Mars", "Venus", "Moon"]);
-    });
-
-    it("leaves the groups as built for an empty list of sorts", () => {
-      expect(labels(sortEventGroups(nodes(), []))).toStrictEqual([
-        "Mars",
-        "Venus",
-        "Moon",
-      ]);
-    });
-
-    it("orders the groups under each group too", () => {
-      const [parent] = sortEventGroups(
-        [
-          node("Aspect", 3, "2026-01-01", [
-            node("Z", 1, "2026-01-01"),
-            node("A", 2, "2026-01-02"),
-          ]),
-        ],
-        [{ direction: "asc", key: "name" }],
-      );
-
-      expect(labels(parent?.children ?? [])).toStrictEqual(["A", "Z"]);
     });
   });
 
@@ -407,127 +317,6 @@ describe("event group tree", () => {
       expect(prefixes.get("tag:aspect")).toBe("Aspect / ");
       expect(prefixes.get("simple")).toBe("Aspect / Simple / ");
       expect(prefixes.get("sun")).toBe("Body / Sun / ");
-    });
-  });
-
-  describe("sorting by a tag", () => {
-    const { prefixes, ranks } = createTagRanks([
-      {
-        id: "body",
-        name: "Body",
-        values: [
-          { count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" },
-          { count: 1, depth: 1, id: "moon", name: "Moon", path: "Moon" },
-          { count: 1, depth: 1, id: "mars", name: "Mars", path: "Mars" },
-        ],
-      },
-    ]);
-    const tagRanks = { prefixes, ranks };
-
-    function holding(
-      label: string,
-      tags: { id: string; path: string }[],
-    ): EventGroupNode {
-      return {
-        children: [],
-        count: 1,
-        events: [
-          {
-            start: new Date("2026-01-01"),
-            tags: tags.map(({ id, path }) => ({
-              depth: 1,
-              id,
-              name: id,
-              path,
-            })),
-          } as unknown as EventGroupNode["events"][number],
-        ],
-        id: label,
-        key: label,
-        label,
-        level: 0,
-        path: [label],
-      };
-    }
-
-    function tagged(label: string, ...tagIds: string[]): EventGroupNode {
-      return holding(
-        label,
-        tagIds.map((id) => ({
-          id,
-          path: `Body / ${id[0]?.toUpperCase() ?? ""}${id.slice(1)}`,
-        })),
-      );
-    }
-
-    const groups = (): EventGroupNode[] => [
-      tagged("Late", "mars"),
-      tagged("Both", "moon", "mars"),
-      tagged("None"),
-      tagged("Early", "sun"),
-    ];
-    const names = (nodes: EventGroupNode[]): string[] =>
-      nodes.map((current) => current.label);
-
-    it("ranks a group by the lowest place of its events' tags, groups with none last", () => {
-      expect(
-        names(
-          sortEventGroups(
-            groups(),
-            [{ direction: "asc", key: "tag", tag: "tag:body" }],
-            tagRanks,
-          ),
-        ),
-      ).toStrictEqual(["Early", "Both", "Late", "None"]);
-    });
-
-    it("reverses the ranking when descending", () => {
-      expect(
-        names(
-          sortEventGroups(
-            groups(),
-            [{ direction: "desc", key: "tag", tag: "tag:body" }],
-            tagRanks,
-          ),
-        ),
-      ).toStrictEqual(["None", "Late", "Both", "Early"]);
-    });
-
-    it("ignores tags beneath another root, or with no place in the ranks", () => {
-      const other = holding("Other", [{ id: "mars", path: "Sign / Mars" }]);
-      const absent = holding("Absent", [{ id: "ghost", path: "Body / Ghost" }]);
-
-      expect(
-        names(
-          sortEventGroups(
-            [other, absent, tagged("Ranked", "moon")],
-            [{ direction: "asc", key: "tag", tag: "tag:body" }],
-            tagRanks,
-          ),
-        ),
-      ).toStrictEqual(["Ranked", "Other", "Absent"]);
-    });
-
-    it("ranks nothing for a tag sort that names no tag", () => {
-      expect(
-        names(
-          sortEventGroups(
-            groups(),
-            [{ direction: "asc", key: "tag" }],
-            tagRanks,
-          ),
-        ),
-      ).toStrictEqual(["Late", "Both", "None", "Early"]);
-    });
-
-    it("leaves every group tied without ranks", () => {
-      expect(
-        names(
-          sortEventGroups(groups(), [
-            { direction: "asc", key: "tag", tag: "tag:body" },
-          ]),
-        ),
-      ).toStrictEqual(["Late", "Both", "None", "Early"]);
     });
   });
 });

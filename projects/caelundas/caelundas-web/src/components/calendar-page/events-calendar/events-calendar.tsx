@@ -34,6 +34,7 @@ import type { GroupSort } from "../../query-bar/group-strip/components/event-gro
 import type {
   CalendarEventRecord,
   EventFacet,
+  GroupOrder,
 } from "./components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
@@ -83,10 +84,14 @@ export interface EventsCalendarProperties {
    * The filter controls the toolbar's second row carries.
    */
   filters?: ReactNode;
+  grouping: readonly EventGroupLevel[];
   /**
    * The levels the table and timeline are sectioned by; the first colors events.
    */
-  grouping: readonly EventGroupLevel[];
+  /**
+   * The order the API gave the table's and timeline's groups under the sort; as built when absent.
+   */
+  groupOrder?: null | readonly GroupOrder[] | undefined;
   /**
    * The metrics the metric layouts measure, first first; the Charts defaults when absent.
    */
@@ -187,6 +192,7 @@ export function EventsCalendar(
     facets,
     groupColors,
     grouping,
+    groupOrder: properties.groupOrder,
     sort,
   };
   // What every layout is handed alike.

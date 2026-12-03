@@ -195,6 +195,77 @@ describe(loadCalendar, () => {
     ).toStrictEqual(["tag-mars", "tag-venus"]);
   });
 
+  describe("the sort", () => {
+    const SORTED = {
+      ...MARCH,
+      filter: EMPTY_EVENT_FILTER,
+      group: [{ field: "tag:tag-body" }],
+      sort: [{ direction: "desc", key: "name" }],
+    } as const;
+    const LEVELS = [{ direction: "desc", key: "name" }];
+
+    it.each(["table", "timeline"] as const)(
+      "sends the link's sort with the %s's events and asks for the order of its groups",
+      async (layout) => {
+        const api = serveCalendarApi({
+          eventGroups: [{ children: [], id: "/0:tag-venus" }],
+        });
+        const data = await loadCalendar({ ...SORTED, layout });
+
+        expect(api.requests.events[0]?.sort).toStrictEqual(LEVELS);
+        expect(api.requests.eventGroups).toHaveLength(1);
+        expect(api.requests.eventGroups[0]?.sort).toStrictEqual(LEVELS);
+        expect(data.groupOrder).toStrictEqual([
+          { children: [], id: "/0:tag-venus" },
+        ]);
+      },
+    );
+
+    it("orders the table's groups over the days it lists, not the days it reads", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({ ...SORTED, layout: "table" });
+
+      expect(api.requests.eventGroups[0]?.period).not.toStrictEqual(
+        api.requests.events[0]?.period,
+      );
+    });
+
+    it.each(["month", "week", "day"] as const)(
+      "leaves the %s's events and groups to its own cells",
+      async (layout) => {
+        const api = serveCalendarApi();
+        const data = await loadCalendar({ ...SORTED, layout });
+
+        expect(api.requests.events[0]?.sort).toBeNull();
+        expect(api.requests.eventGroups).toHaveLength(0);
+        expect(data.groupOrder).toBeNull();
+      },
+    );
+
+    it("asks for no order when the link holds no sort", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({
+        ...SORTED,
+        layout: "table",
+        sort: undefined,
+      });
+
+      expect(api.requests.events[0]?.sort).toBeNull();
+      expect(api.requests.eventGroups).toHaveLength(0);
+      expect(data.groupOrder).toBeNull();
+    });
+
+    it("asks for no order when the sort has no levels", async () => {
+      const api = serveCalendarApi();
+
+      await loadCalendar({ ...SORTED, layout: "timeline", sort: [] });
+
+      expect(api.requests.events[0]?.sort).toBeNull();
+      expect(api.requests.eventGroups).toHaveLength(0);
+    });
+  });
+
   it("falls back to every tag root when the link's grouping names only fields the data lacks, or none", async () => {
     serveCalendarApi();
 

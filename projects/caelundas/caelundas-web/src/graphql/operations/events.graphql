@@ -2,8 +2,9 @@ query Events(
   $period: PeriodInput!
   $filter: EventFilterGroupInput
   $grouping: EventGroupingInput
+  $sort: [EventSortLevelInput!]
 ) {
-  events(period: $period, filter: $filter, grouping: $grouping) {
+  events(period: $period, filter: $filter, grouping: $grouping, sort: $sort) {
     note
     durationMinutes
     end

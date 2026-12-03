@@ -3,6 +3,7 @@ import { HttpResponse } from "msw";
 import { getViewWindows } from "../../src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 import {
   mockDatasetQuery,
+  mockEventGroupsQuery,
   mockEventMetricCatalogQuery,
   mockEventMetricsQuery,
   mockEventsQuery,
@@ -20,11 +21,14 @@ import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
 
 import { FIXTURE_EVENTS, FIXTURE_TAGS } from "./calendar-fixture";
+import { orderFixtureEvents } from "./calendar-sort";
 
 import type {
   EventFilterGroupInput,
   EventFilterRuleInput,
   EventGroupLevelInput,
+  EventGroupsQuery,
+  EventGroupsQueryVariables,
   EventMetricsInput,
   EventsQuery,
   EventsQueryVariables,
@@ -48,6 +52,7 @@ export interface CalendarApi {
   recover: () => void;
   requests: {
     catalog: number;
+    eventGroups: EventGroupsQueryVariables[];
     events: EventsQueryVariables[];
     facets: FacetsQueryVariables[];
     metrics: EventMetricsInput[];
@@ -77,6 +82,11 @@ export interface CalendarApiOptions {
    * period's groups are when compared.
    */
   emptyGroups?: boolean;
+  /**
+   * The order the API gives the groups under a sort: the groups' ids, a
+   * tree; none, so the groups stay as built, by default.
+   */
+  eventGroups?: EventGroupsQuery["eventGroups"];
   events?: readonly FixtureEvent[];
   /**
    * Answers no read at all, like an API that is never reached.
@@ -177,6 +187,7 @@ export function serveCalendarApi(
     },
     requests: {
       catalog: 0,
+      eventGroups: [],
       events: [],
       facets: [],
       metrics: [],
@@ -212,6 +223,11 @@ export function serveCalendarApi(
       return answer(() => ({
         events: findEvents(events, tree, variables),
       }));
+    }),
+    mockEventGroupsQuery(async ({ variables }) => {
+      api.requests.eventGroups.push(variables);
+
+      return answer(() => ({ eventGroups: options.eventGroups ?? [] }));
     }),
     mockEventMetricCatalogQuery(async () => {
       api.requests.catalog += 1;
@@ -367,7 +383,7 @@ function findEvents(
       : [variables.grouping.colorBy]),
   ];
 
-  return events
+  const found = events
     .filter(
       (event) =>
         overlaps(event, variables.period) &&
@@ -407,6 +423,8 @@ function findEvents(
         timezone: event.timezone,
       };
     });
+
+  return orderFixtureEvents(found, variables.sort);
 }
 
 /**

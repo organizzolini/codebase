@@ -135,6 +135,14 @@ export interface EventsDataset {
 }
 
 /**
+ * A group the API ordered, by id, with its subgroups.
+ */
+export interface GroupOrder {
+  children?: readonly GroupOrder[];
+  id: string;
+}
+
+/**
  * A tag a menu lists, and whether it is only a folder.
  */
 export interface OfferedValue {

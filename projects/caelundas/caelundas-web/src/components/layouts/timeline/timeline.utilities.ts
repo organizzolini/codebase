@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { getEventLabel } from "../../calendar-events/event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import {
   buildEventGroups,
-  sortEventGroups,
+  orderEventGroups,
 } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { createNodeColors } from "../table/components/table-group-row/table-group-row.utilities";
 
@@ -16,16 +16,15 @@ import {
   TIMELINE_VIEWPORT,
 } from "./timeline.constants";
 
-import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type {
+  CalendarEventRecord,
+  GroupOrder,
+} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGrouping,
   EventGroupNode,
 } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
-import type {
-  GroupSort,
-  TagRanks,
-} from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TimelineRowBox } from "./components/timeline-window/calendar-timeline-window.types";
 import type {
   PendingGroup,
@@ -105,24 +104,25 @@ export function toTimelineRows(
   grouping: EventGrouping,
   options: Readonly<{
     fields: readonly EventGroupField[];
-    ranks?: TagRanks | undefined;
-    sort?: readonly GroupSort[] | undefined;
+    /**
+     * The order the API gave the groups; as built when absent.
+     */
+    groupOrder?: null | readonly GroupOrder[] | undefined;
     /**
      * Colors by tag id; absent when colors are off.
      */
     tagColors?: ReadonlyMap<string, string> | undefined;
   }>,
 ): TimelineRows {
-  const { fields, ranks, sort, tagColors } = options;
+  const { fields, groupOrder, tagColors } = options;
 
   if (grouping.length === 0) {
     return toUngroupedRows(events);
   }
 
-  const sorted = sortEventGroups(
+  const sorted = orderEventGroups(
     buildEventGroups(events, grouping, fields),
-    sort,
-    ranks,
+    groupOrder,
   );
   const layout: RowLayout = {
     children: new Map(),

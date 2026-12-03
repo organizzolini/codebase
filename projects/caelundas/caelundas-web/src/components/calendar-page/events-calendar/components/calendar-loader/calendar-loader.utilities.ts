@@ -6,10 +6,12 @@ import {
   resolveEventGrouping,
 } from "../../../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 import { toEventGroupingInput } from "../../../../query-bar/group-strip/components/event-group-model/event-group-input.utilities";
+import { toEventSortInput } from "../../../../query-bar/sort-strip/sort-strip.utilities";
 import { toView } from "../../../../query-bar/view-strip/components/views/views.utilities";
 import { parseCalendarDate } from "../calendar-window/calendar-window.utilities";
 import {
   describeDataset,
+  findEventGroups,
   findEvents,
   findFacets,
   findViews,
@@ -21,17 +23,20 @@ import {
   CONSTANTS_CACHE,
   EVENTS_CACHE,
   FACETS_CACHE,
+  GROUPS_CACHE,
 } from "./calendar-loader.constants";
 
 import type { EventFilterQuery } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { ResolvedView } from "../../../../query-bar/view-strip/components/views/views.types";
 import type { CalendarSearch } from "../../calendar-search.types";
+import type { EventsReadQuery } from "../events-api/events-api.types";
 import type { CalendarData, CalendarEmptiness } from "./calendar-loader.types";
 import type {
   CalendarEventRecord,
   EventFacet,
   EventsDataset,
+  GroupOrder,
   Period,
 } from "./calendar-records.types";
 
@@ -49,16 +54,12 @@ export async function loadCalendar(
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
   const grouping = resolveGrouping(search, facets);
-  const query = {
+  const { events, groupOrder } = await readEvents(search, {
     filter,
-    grouping: toQueriedGrouping(search, grouping),
-    period: read,
-  };
-  const events = await readCached(
-    EVENTS_CACHE,
-    JSON.stringify(query),
-    async () => findEvents(query),
-  );
+    grouping,
+    read,
+    visible,
+  });
   const emptiness = await describeEmptiness({
     dataset,
     events,
@@ -76,6 +77,7 @@ export async function loadCalendar(
     filter: effectiveFilter,
     filtered: filter !== null,
     grouping,
+    groupOrder,
     period: read,
     views,
   };
@@ -218,6 +220,40 @@ async function readConstants(): Promise<{
 }
 
 /**
+ * Reads the events of the period the load reads and, with a sort on the table
+ * or timeline, the order of their groups, together.
+ */
+async function readEvents(
+  search: CalendarSearch,
+  context: Readonly<{
+    filter: EventsReadQuery["filter"];
+    grouping: readonly EventGroupLevel[];
+    read: Period;
+    visible: Period;
+  }>,
+): Promise<{ events: CalendarEventRecord[]; groupOrder: GroupOrder[] | null }> {
+  const query = {
+    filter: context.filter,
+    grouping: toQueriedGrouping(search, context.grouping),
+    period: context.read,
+    sort: toQueriedSort(search),
+  };
+  const ordered = toGroupQuery(query, context.visible, search);
+  const [events, groupOrder] = await Promise.all([
+    readCached(EVENTS_CACHE, JSON.stringify(query), async () =>
+      findEvents(query),
+    ),
+    ordered === null
+      ? null
+      : readCached(GROUPS_CACHE, JSON.stringify(ordered), async () =>
+          findEventGroups(ordered),
+        ),
+  ]);
+
+  return { events, groupOrder };
+}
+
+/**
  * The grouping for any view, kept to the fields the data has, the default's
  * every tag root when the link leaves none.
  */
@@ -254,6 +290,24 @@ async function resolveWindows(search: CalendarSearch): Promise<{
 }
 
 /**
+ * The query for the API's group order: the table's days under a sort and grouping; none otherwise.
+ */
+function toGroupQuery(
+  query: EventsReadQuery,
+  visible: Period,
+  search: CalendarSearch,
+): EventsReadQuery | null {
+  if (query.sort === undefined || query.grouping === null) {
+    return null;
+  }
+
+  return {
+    ...query,
+    period: search.layout === "table" ? visible : query.period,
+  };
+}
+
+/**
  * The grouping the API reads: the default's first root alone on the month, week and day, which only color by it.
  */
 function toQueriedGrouping(
@@ -270,4 +324,17 @@ function toQueriedGrouping(
       ? grouping.slice(0, 1)
       : grouping,
   );
+}
+
+/**
+ * The link's sort for the table and timeline, whose events and groups the API orders; none for the rest.
+ */
+function toQueriedSort(
+  search: CalendarSearch,
+): ReturnType<typeof toEventSortInput> | undefined {
+  const isOrdered = search.layout === "timeline" || search.layout === "table";
+
+  return isOrdered && search.sort !== undefined && search.sort.length > 0
+    ? toEventSortInput(search.sort)
+    : undefined;
 }

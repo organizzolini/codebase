@@ -1,0 +1,31 @@
+query EventGroups(
+  $period: PeriodInput!
+  $filter: EventFilterGroupInput
+  $grouping: EventGroupingInput
+  $sort: [EventSortLevelInput!]
+) {
+  eventGroups(
+    period: $period
+    filter: $filter
+    grouping: $grouping
+    sort: $sort
+  ) {
+    ...GroupOrderNode
+    children {
+      ...GroupOrderNode
+      children {
+        ...GroupOrderNode
+        children {
+          ...GroupOrderNode
+          children {
+            ...GroupOrderNode
+          }
+        }
+      }
+    }
+  }
+}
+
+fragment GroupOrderNode on EventGroupNode {
+  id
+}

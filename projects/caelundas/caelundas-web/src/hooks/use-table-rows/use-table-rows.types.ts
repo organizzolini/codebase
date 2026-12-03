@@ -2,7 +2,7 @@
 
 import type {
   CalendarEventRecord,
-  EventFacet,
+  GroupOrder,
 } from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableRowModel } from "../../components/layouts/table/table.types";
 import type {
@@ -18,9 +18,12 @@ export interface UseTableRowsOptions {
   anchor: Date;
   dayCount: number;
   events: readonly CalendarEventRecord[];
-  facets: readonly EventFacet[];
   fields: readonly EventGroupField[];
   grouping: readonly EventGroupLevel[];
+  /**
+   * The order the API gave the groups under the sort; as built when null.
+   */
+  groupOrder?: null | readonly GroupOrder[] | undefined;
   sort: readonly GroupSort[] | undefined;
   timeZone: string;
 }

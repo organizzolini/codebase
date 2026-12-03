@@ -69,7 +69,6 @@ const OPTIONS: UseTableRowsOptions = {
   anchor: new Date("2026-03-01T12:00:00.000Z"),
   dayCount: 30,
   events: EVENTS,
-  facets: [],
   fields: [],
   grouping: [],
   sort: undefined,

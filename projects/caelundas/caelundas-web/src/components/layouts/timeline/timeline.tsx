@@ -7,8 +7,6 @@ import { useTimelineGroups } from "../../../hooks/use-timeline-tree/hooks/use-ti
 import { useTimelineTree } from "../../../hooks/use-timeline-tree/use-timeline-tree";
 import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar-page/events-calendar/calendar-surfaces.constants";
 import { createEventGroupFields } from "../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
-import { createTagRanks } from "../../query-bar/group-strip/components/event-group-tree/event-group-sort.utilities";
-import { DEFAULT_SORTS } from "../../query-bar/sort-strip/sort-strip.constants";
 
 import { createTimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.utilities";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
@@ -40,9 +38,9 @@ import type { CalendarNavigation } from "../../calendar-controls/calendar-naviga
 import type {
   CalendarEventRecord,
   EventFacet,
+  GroupOrder,
 } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupLevel } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.types";
 import type { TimelineBar } from "./timeline.types";
 import type { GanttScale } from "@codebase/presentation";
@@ -69,10 +67,14 @@ export interface TimelineProperties {
    * The colors of the groups by tag id, for the rows' names; absent when colors are off.
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
+  grouping: readonly EventGroupLevel[];
   /**
    * The levels the rows nest by, which the events' `groups` were read for.
    */
-  grouping: readonly EventGroupLevel[];
+  /**
+   * The order the API gave the groups under the sort; as built when absent.
+   */
+  groupOrder?: null | readonly GroupOrder[] | undefined;
   /**
    * Called with the new day when the toolbar moves the timeline.
    */
@@ -87,10 +89,6 @@ export interface TimelineProperties {
    * to a year in months; a month when absent.
    */
   scale?: GanttScale;
-  /**
-   * How the rows are ordered, at every level; as built when absent.
-   */
-  sort?: readonly GroupSort[] | undefined;
   timeZone: string;
 }
 
@@ -108,10 +106,10 @@ export function Timeline(properties: Readonly<TimelineProperties>): ReactNode {
     facets,
     groupColors,
     grouping,
+    groupOrder,
     onDateChange,
     onNavigationChange,
     scale = "month",
-    sort,
     timeZone,
   } = properties;
 
@@ -131,11 +129,10 @@ export function Timeline(properties: Readonly<TimelineProperties>): ReactNode {
     () =>
       toTimelineRows(events, grouping, {
         fields: createEventGroupFields(facets),
-        ranks: createTagRanks(facets),
-        sort: sort ?? DEFAULT_SORTS,
+        groupOrder,
         tagColors: groupColors,
       }),
-    [events, facets, groupColors, grouping, sort],
+    [events, facets, groupColors, groupOrder, grouping],
   );
   const groups = useTimelineGroups(rows, grouping);
   // Overlapping bars are moved into lanes, so nothing is drawn over anything.

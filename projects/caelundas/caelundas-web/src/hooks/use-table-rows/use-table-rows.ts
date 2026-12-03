@@ -24,12 +24,8 @@ import {
   toTableRows,
 } from "../../components/layouts/table/table.utilities";
 import {
-  createTagRanks,
-  sortListedEvents,
-} from "../../components/query-bar/group-strip/components/event-group-tree/event-group-sort.utilities";
-import {
   buildEventGroups,
-  sortEventGroups,
+  orderEventGroups,
 } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import { ID_SEPARATOR } from "./use-table-rows.constants";
@@ -47,8 +43,16 @@ import type {
 export function useTableRows(
   options: Readonly<UseTableRowsOptions>,
 ): UseTableRowsResult {
-  const { anchor, dayCount, events, facets, fields, grouping, sort, timeZone } =
-    options;
+  const {
+    anchor,
+    dayCount,
+    events,
+    fields,
+    grouping,
+    groupOrder,
+    sort,
+    timeZone,
+  } = options;
 
   // 🪝 Hooks
   const shared = use(TableGroupsContext);
@@ -59,18 +63,16 @@ export function useTableRows(
   );
   const { groups, listed } = useMemo(() => {
     const inRange = listTableEvents({ anchor, dayCount, events, timeZone });
-    const ranks = createTagRanks(facets);
-    const sorted = sortEventGroups(
-      buildEventGroups(inRange, grouping, fields),
-      sort,
-      ranks,
-    );
 
     return {
-      groups: sorted,
-      listed: sortListedEvents(inRange, sort, ranks),
+      groups: orderEventGroups(
+        buildEventGroups(inRange, grouping, fields),
+        groupOrder,
+      ),
+      // The API orders the events, by the sort when the link has one.
+      listed: inRange,
     };
-  }, [anchor, dayCount, events, facets, fields, grouping, sort, timeZone]);
+  }, [anchor, dayCount, events, fields, groupOrder, grouping, timeZone]);
   const { idsKey, levelsKey, pathKey, resetKey, tiersKey } = useMemo(() => {
     const ids = listGroupIds(groups).join(ID_SEPARATOR);
 

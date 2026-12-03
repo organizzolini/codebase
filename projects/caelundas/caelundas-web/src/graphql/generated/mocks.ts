@@ -67,6 +67,17 @@ export type EventMetricsInput = {
   tagRoot?: string | null | undefined;
 };
 
+export type EventSortLevelInput = {
+  /** asc or desc; defaults to asc. */
+  direction?: string | null | undefined;
+  /** What to order by: order (tag order), name, count, first, start, end, duration, tag or metric. Events are ordered by name, start, end, duration and tag; groups by every key but metric, which the metrics query orders. */
+  key: string;
+  /** For the metric key, the slug of the metric. */
+  metric?: string | null | undefined;
+  /** For the tag key, tag:<root tag id> or the id of the tag whose children's order ranks the events; it must be sortable. */
+  tag?: string | null | undefined;
+};
+
 /** A layout the calendar offers. */
 export type Layout =
   | 'AGENDA'
@@ -143,6 +154,18 @@ export type DatasetQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type DatasetQuery = { dataset: { count: number, end: string, start: string, timezone: string } | null };
 
+export type EventGroupsQueryVariables = Exact<{
+  period: PeriodInput;
+  filter?: EventFilterGroupInput | null | undefined;
+  grouping?: EventGroupingInput | null | undefined;
+  sort?: Array<EventSortLevelInput> | EventSortLevelInput | null | undefined;
+}>;
+
+
+export type EventGroupsQuery = { eventGroups: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string }> }> }> }> }> };
+
+export type GroupOrderNodeFragment = { id: string };
+
 export type EventMetricCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
 
@@ -175,6 +198,7 @@ export type EventsQueryVariables = Exact<{
   period: PeriodInput;
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
+  sort?: Array<EventSortLevelInput> | EventSortLevelInput | null | undefined;
 }>;
 
 
@@ -241,6 +265,28 @@ export const mockDatasetQuery = (resolver: GraphQLResponseResolver<DatasetQuery,
  * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
  * @see https://mswjs.io/docs/basics/response-resolver
  * @example
+ * mockEventGroupsQuery(
+ *   ({ query, variables }) => {
+ *     const { period, filter, grouping, sort } = variables;
+ *     return HttpResponse.json({
+ *       data: { eventGroups }
+ *     })
+ *   },
+ *   requestOptions
+ * )
+ */
+export const mockEventGroupsQuery = (resolver: GraphQLResponseResolver<EventGroupsQuery, EventGroupsQueryVariables>, options?: RequestHandlerOptions) =>
+  graphql.query<EventGroupsQuery, EventGroupsQueryVariables>(
+    'EventGroups',
+    resolver,
+    options
+  )
+
+/**
+ * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
+ * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
+ * @see https://mswjs.io/docs/basics/response-resolver
+ * @example
  * mockEventMetricCatalogQuery(
  *   ({ query, variables }) => {
  *     return HttpResponse.json({
@@ -286,7 +332,7 @@ export const mockEventMetricsQuery = (resolver: GraphQLResponseResolver<EventMet
  * @example
  * mockEventsQuery(
  *   ({ query, variables }) => {
- *     const { period, filter, grouping } = variables;
+ *     const { period, filter, grouping, sort } = variables;
  *     return HttpResponse.json({
  *       data: { events }
  *     })

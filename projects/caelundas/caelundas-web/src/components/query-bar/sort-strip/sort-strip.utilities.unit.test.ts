@@ -18,6 +18,7 @@ import {
   listSortNames,
   pathSort,
   replaceSortAt,
+  toEventSortInput,
   toSorts,
   toSortValue,
 } from "./sort-strip.utilities";
@@ -411,6 +412,26 @@ describe("sort-strip utilities", () => {
       expect(flipSortAt([NAME_ASC], 0)).toStrictEqual([
         { direction: "desc", key: "name" },
       ]);
+    });
+  });
+
+  describe(toEventSortInput, () => {
+    it("writes each sort as one level of the API's sort input, in order", () => {
+      expect(
+        toEventSortInput([
+          { direction: "asc", key: "name" },
+          { direction: "desc", key: "tag", tag: "tag:body" },
+          { direction: "asc", key: "metric", metric: "events" },
+        ]),
+      ).toStrictEqual([
+        { direction: "asc", key: "name" },
+        { direction: "desc", key: "tag", tag: "tag:body" },
+        { direction: "asc", key: "metric", metric: "events" },
+      ]);
+    });
+
+    it("writes no levels for no sorts", () => {
+      expect(toEventSortInput([])).toStrictEqual([]);
     });
   });
 

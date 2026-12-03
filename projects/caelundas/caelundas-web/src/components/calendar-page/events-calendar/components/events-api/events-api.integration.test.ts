@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { serveGraphqlApi } from "../../../../../../testing/graphql-api";
 import {
   mockDatasetQuery,
+  mockEventGroupsQuery,
   mockEventMetricsQuery,
   mockEventsQuery,
   mockFacetsQuery,
@@ -22,6 +23,7 @@ import {
 
 import {
   describeDataset,
+  findEventGroups,
   findEventMetrics,
   findEvents,
   findFacets,
@@ -256,10 +258,61 @@ describe("events api", () => {
         end: "2026-02-01T00:00:00.000Z",
         start: "2026-01-01T00:00:00.000Z",
       },
+      sort: null,
     });
     expect(event?.start).toStrictEqual(new Date(period.start));
     expect(event?.groups).toStrictEqual([
       [{ key: "k", label: "L", path: null, rank: null }],
+    ]);
+  });
+
+  it("asks for the events in the order of a sort, and for the order of their groups", async () => {
+    expect.hasAssertions();
+
+    let events: unknown;
+    let groups: unknown;
+    serveGraphqlApi(
+      mockEventsQuery(({ variables }) => {
+        events = variables;
+
+        return HttpResponse.json({ data: { events: [] } });
+      }),
+      mockEventGroupsQuery(({ variables }) => {
+        groups = variables;
+
+        return HttpResponse.json({
+          data: {
+            eventGroups: [
+              {
+                children: [{ children: [], id: "/0:a/1:b" }],
+                id: "/0:a",
+              },
+            ],
+          },
+        });
+      }),
+    );
+    const query = {
+      grouping: { levels: [{ field: "month" }] },
+      period: { end: new Date(period.end), start: new Date(period.start) },
+      sort: [{ direction: "desc" as const, key: "name" }],
+    };
+
+    await findEvents(query);
+    const order = await findEventGroups(query);
+    const asked = {
+      filter: null,
+      grouping: { levels: [{ field: "month" }] },
+      period: {
+        end: "2026-02-01T00:00:00.000Z",
+        start: "2026-01-01T00:00:00.000Z",
+      },
+      sort: [{ direction: "desc", key: "name" }],
+    };
+
+    expect({ events, groups }).toStrictEqual({ events: asked, groups: asked });
+    expect(order).toStrictEqual([
+      { children: [{ children: [], id: "/0:a/1:b" }], id: "/0:a" },
     ]);
   });
 

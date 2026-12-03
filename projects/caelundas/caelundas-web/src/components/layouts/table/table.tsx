@@ -27,6 +27,7 @@ import type { CalendarNavigation } from "../../calendar-controls/calendar-naviga
 import type {
   CalendarEventRecord,
   EventFacet,
+  GroupOrder,
 } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupLevel } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
@@ -50,6 +51,10 @@ export interface TableProperties {
    */
   groupColors?: ReadonlyMap<string, string> | undefined;
   grouping: readonly EventGroupLevel[];
+  /**
+   * The order the API gave the groups under the sort; as built when absent.
+   */
+  groupOrder?: null | readonly GroupOrder[] | undefined;
   onColumnsChange?:
     | ((columns: readonly string[] | undefined) => void)
     | undefined;
@@ -75,6 +80,7 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
     facets,
     groupColors,
     grouping,
+    groupOrder,
     onColumnsChange,
     onDateChange,
     onNavigationChange,
@@ -98,9 +104,9 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
     anchor,
     dayCount: agendaDays,
     events,
-    facets,
     fields,
     grouping,
+    groupOrder,
     sort,
     timeZone,
   });
