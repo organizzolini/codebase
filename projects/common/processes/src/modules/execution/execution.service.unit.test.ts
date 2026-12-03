@@ -1,7 +1,16 @@
+import { ChildProcess } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  beforeEach,
+  describe,
+  expect,
+  it,
+  vi,
+} from "vitest";
 
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -238,6 +247,113 @@ describe(ExecutionService, () => {
       await service.executeAsync(node("console.log('out')"));
 
       expect(standardOutput).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("executeAsync settling", () => {
+    const children: ChildProcess[] = [];
+    let afterKill = (_child: ChildProcess): void => {};
+
+    beforeEach(() => {
+      vi.spyOn(ChildProcess.prototype, "kill").mockImplementation(function (
+        this: ChildProcess,
+        signal?: NodeJS.Signals | number,
+      ): boolean {
+        children.push(this);
+        afterKill(this);
+
+        if (this.pid !== undefined) {
+          process.kill(this.pid, signal);
+        }
+
+        return true;
+      });
+    });
+
+    afterEach(() => {
+      afterKill = () => {};
+      children.length = 0;
+      vi.restoreAllMocks();
+    });
+
+    it("keeps the timeout as the failure when a later child error arrives", async () => {
+      expect.hasAssertions();
+
+      afterKill = (child) => {
+        child.emit("error", new Error("kill failed"));
+      };
+
+      const result = await service.executeAsync(
+        node("setTimeout(()=>{},60000)"),
+        { timeout: 100 },
+      );
+
+      expect(result.timedOut).toBe(true);
+      expect(result.failure?.code).toBe("ETIMEDOUT");
+    });
+
+    it("leaves no process running and keeps listening for a late child error", async () => {
+      expect.hasAssertions();
+
+      const standardOutput = vi.spyOn(process.stdout, "write");
+
+      standardOutput.mockImplementation(() => {
+        throw new Error("write failed");
+      });
+
+      const result = await service.executeAsync(
+        node("console.log('x');setTimeout(()=>{},60000)"),
+        { output: "tee" },
+      );
+
+      standardOutput.mockRestore();
+
+      expect(result.status).toBe(1);
+      expect(result.failure?.message).toBe("write failed");
+      expect(children).toHaveLength(1);
+      expect(children[0]?.signalCode).toBe("SIGKILL");
+      expect(() => children[0]?.emit("error", new Error("late"))).not.toThrow();
+    });
+
+    it("keeps listening for a child error after the run settles", async () => {
+      expect.hasAssertions();
+
+      await service.executeAsync(node("setTimeout(()=>{},60000)"), {
+        timeout: 100,
+      });
+
+      expect(children).toHaveLength(1);
+      expect(() => children[0]?.emit("error", new Error("late"))).not.toThrow();
+    });
+
+    it("stops a process that prints past the cap while relaying it", async () => {
+      expect.hasAssertions();
+
+      const standardOutput = vi
+        .spyOn(process.stdout, "write")
+        .mockReturnValue(true);
+      const result = await service.executeAsync(
+        node("console.log('x'.repeat(10000));setTimeout(()=>{},60000)"),
+        { maxBuffer: 100, output: "tee" },
+      );
+
+      expect(result.status).toBe(1);
+      expect(result.failure?.code).toBe("ENOBUFS");
+      expect(standardOutput).toHaveBeenCalledWith(
+        expect.stringContaining("xxxx"),
+      );
+    });
+  });
+
+  describe("execute tee", () => {
+    it("rejects tee, which only executeAsync relays, without throwing", () => {
+      const result = service.execute(node("console.log('out')"), {
+        output: "tee",
+      });
+
+      expect(result.status).toBe(1);
+      expect(result.failure?.message).toMatch(/executeAsync/v);
+      expect(result.stdout).toBe("");
     });
   });
 

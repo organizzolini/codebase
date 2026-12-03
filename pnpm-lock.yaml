@@ -2060,13 +2060,13 @@ importers:
 
   projects/common/processes:
     dependencies:
+      '@codebase/testing':
+        specifier: workspace:*
+        version: link:../testing
       '@nestjs/common':
         specifier: 'catalog:'
         version: 12.1.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1)
     devDependencies:
-      '@codebase/testing':
-        specifier: workspace:*
-        version: link:../testing
       '@golevelup/ts-vitest':
         specifier: 'catalog:'
         version: 4.0.0

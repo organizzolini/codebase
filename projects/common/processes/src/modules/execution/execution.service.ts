@@ -106,6 +106,25 @@ export class ExecutionService {
       : undefined;
   }
 
+  /** Kills a child that is still running and waits for it to close, so no process outlives the run. */
+  private async settle(child: ChildProcess | undefined): Promise<void> {
+    if (
+      child?.pid === undefined ||
+      child.exitCode !== null ||
+      child.signalCode !== null
+    ) {
+      return;
+    }
+
+    child.kill("SIGKILL");
+
+    try {
+      await once(child, "close");
+    } catch {
+      // A child that reports an error is already reported by the failure that brought us here.
+    }
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -118,6 +137,18 @@ export class ExecutionService {
   ): ExecutionResult {
     const [executable, ...args] = command;
     const inherited = options.output === "inherit";
+
+    if (options.output === "tee") {
+      // Only `executeAsync` relays output as it prints, so a blocking run cannot honor it.
+      return {
+        failure: { message: 'output "tee" needs executeAsync' },
+        status: ABNORMAL_EXIT_STATUS,
+        stderr: "",
+        stdout: "",
+        timedOut: false,
+      };
+    }
+
     // Typed as strings, but null when not piped or never started.
     let completion: Pick<
       SpawnSyncReturns<string>,
@@ -207,17 +238,20 @@ export class ExecutionService {
       stdout: "",
       timedOut: false,
     };
+    let child: ChildProcess | undefined;
     let descriptor: number | undefined;
     let timer: NodeJS.Timeout | undefined;
 
     try {
       descriptor = this.openOutput(options);
-
-      const child = spawn(executable, args, {
+      child = spawn(executable, args, {
         cwd: options.cwd,
         env: resolveEnvironment(options),
         stdio: resolveStdio(options, descriptor),
       });
+
+      // Stays after the run settles, so a late error on the child is never unhandled.
+      child.on("error", () => {});
 
       timer =
         options.timeout === undefined
@@ -225,7 +259,7 @@ export class ExecutionService {
           : setTimeout(() => {
               progress.timedOut = true;
               progress.failure = { code: "ETIMEDOUT", message: "timed out" };
-              child.kill("SIGKILL");
+              child?.kill("SIGKILL");
             }, options.timeout);
 
       // A process that never starts rejects `once` with its spawn error.
@@ -242,9 +276,11 @@ export class ExecutionService {
         status: child.exitCode,
       });
     } catch (error: unknown) {
+      await this.settle(child);
+
       return buildResult({
         ...progress,
-        failure: describeThrown(error),
+        failure: progress.failure ?? describeThrown(error),
         status: null,
       });
     } finally {

@@ -31,7 +31,8 @@ export interface ExecutionOptions {
 /**
  * Where a child process's standard output goes: back to the caller, to this
  * process's own streams, to a file, or both to the caller and, as it prints, to
- * this process's streams (`tee`, which `executeAsync` alone relays).
+ * this process's streams (`tee`, which only `executeAsync` relays: `execute`
+ * refuses it with status 1).
  */
 export type ExecutionOutput =
   | "capture"

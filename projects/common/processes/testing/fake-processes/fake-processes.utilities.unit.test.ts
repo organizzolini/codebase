@@ -53,6 +53,26 @@ describe(createProcessesFake, () => {
     ]);
   });
 
+  it("records the options each command was run with, across the supervisor too", async () => {
+    expect.hasAssertions();
+
+    const fake = createProcessesFake();
+
+    fake.execution.execute(["git", "status"], { cwd: "/repo" });
+    await fake.execution.executeAsync(["git", "log"], { input: "text" });
+    fake.execution.executeOrThrow(["git", "add"], { output: "inherit" });
+    fake.execution.startDetached(["server"]);
+    fake.supervisor.sequence([["make"]], { maxBuffer: 5 });
+
+    expect(fake.calls).toStrictEqual([
+      { command: ["git", "status"], options: { cwd: "/repo" } },
+      { command: ["git", "log"], options: { input: "text" } },
+      { command: ["git", "add"], options: { output: "inherit" } },
+      { command: ["server"], options: undefined },
+      { command: ["make"], options: { maxBuffer: 5 } },
+    ]);
+  });
+
   it("answers an unscripted command with success", () => {
     expect.hasAssertions();
 
