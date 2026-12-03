@@ -1,20 +1,13 @@
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
-import {
-  AffirmancyThreadsService,
-  THREAD_KINDS,
-} from "@codebase/affirmancy-core";
+import { THREAD_KINDS, ThreadsService } from "@codebase/affirmancy-core";
 import { LoggerService } from "@codebase/observability";
 
-import {
-  DEFAULT_THREAD_LIMIT,
-  InvalidThreadOptionError,
-} from "./threads.constants";
-import { formatThreadTable } from "./threads.utilities";
+import { DEFAULT_THREAD_LIMIT } from "../../../input/input.constants";
+import { InputService } from "../../../input/input.service";
 
-import type { ThreadsCommandOptions } from "./threads.types";
-import type { ThreadKind } from "@codebase/affirmancy-core";
+import type { ThreadsFlags } from "../../../input/input.types";
 
 /**
  * Lists earlier threads, newest first, read from the LangGraph checkpoints. It
@@ -31,7 +24,8 @@ export class ThreadsCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly affirmancyThreads: AffirmancyThreadsService,
+    private readonly input: InputService,
+    private readonly threads: ThreadsService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -46,43 +40,28 @@ export class ThreadsCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Reads `--kind`, which must be one of the thread kinds. */
+  /** Reads `--kind`; the input service checks it is one of the thread kinds. */
   @Option({
-    description: `Only threads of this kind: ${THREAD_KINDS.join(", ")}`,
+    description: `Only threads of this kind: ${THREAD_KINDS.join(", ")} (or AFFIRMANCY_KIND)`,
     flags: "-k, --kind <kind>",
   })
-  parseKind(value: string): ThreadKind {
-    const kind = THREAD_KINDS.find((candidate) => candidate === value);
-
-    if (kind === undefined) {
-      throw new InvalidThreadOptionError(
-        `--kind must be one of ${THREAD_KINDS.join(", ")}, not "${value}"`,
-      );
-    }
-
-    return kind;
+  parseKind(value: string): string {
+    return value;
   }
 
-  /** Reads `--limit`, which must be a whole number of at least 1. */
+  /** Reads `--limit`; the input service checks it is a whole number of at least 1. */
   @Option({
-    description: `How many threads to show at most (default ${DEFAULT_THREAD_LIMIT})`,
+    description: `How many threads to show at most (default ${DEFAULT_THREAD_LIMIT}; or AFFIRMANCY_LIMIT)`,
     flags: "-l, --limit <count>",
   })
-  parseLimit(value: string): number {
-    const limit = Number(value);
-
-    if (!Number.isInteger(limit) || limit < 1) {
-      throw new InvalidThreadOptionError(
-        `--limit must be a whole number of at least 1, not "${value}"`,
-      );
-    }
-
-    return limit;
+  parseLimit(value: string): string {
+    return value;
   }
 
   /** Reads `--subject`, a subject slug. */
   @Option({
-    description: "Only threads of the subject with this slug",
+    description:
+      "Only threads of the subject with this slug (or AFFIRMANCY_SUBJECT)",
     flags: "-s, --subject <slug>",
   })
   parseSubject(value: string): string {
@@ -90,24 +69,11 @@ export class ThreadsCommand extends CommandRunner {
   }
 
   /** Prints the matching threads as an aligned table, or says there are none. */
-  async run(
-    _passedParameters: string[],
-    options: ThreadsCommandOptions,
-  ): Promise<void> {
-    this.logger.debug("🔎 Listing threads", undefined, { ...options });
+  async run(_passedParameters: string[], options: ThreadsFlags): Promise<void> {
+    const input = this.input.threadsInput(options);
 
-    const threads = await this.affirmancyThreads.listThreads({
-      limit: options.limit ?? DEFAULT_THREAD_LIMIT,
-      ...(options.kind === undefined ? {} : { kind: options.kind }),
-      ...(options.subject === undefined
-        ? {}
-        : { subjectSlug: options.subject }),
-    });
+    this.logger.debug("🔎 Listing threads", undefined, { ...input });
 
-    process.stdout.write(
-      threads.length === 0
-        ? "No threads match.\n"
-        : `${formatThreadTable(threads).join("\n")}\n`,
-    );
+    process.stdout.write(`${await this.threads.renderThreads(input)}\n`);
   }
 }

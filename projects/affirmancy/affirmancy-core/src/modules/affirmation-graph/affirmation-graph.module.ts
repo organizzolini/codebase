@@ -1,11 +1,16 @@
 import { Module } from "@nestjs/common";
 
-import { DatabaseModule } from "@codebase/affirmancy-db";
+import {
+  DatabaseModule,
+  Grammar,
+  GrammarExample,
+  TypeOrmModule,
+} from "@codebase/affirmancy-db";
 import { InferenceModule } from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
 
-import { PromptModule } from "../../../prompt/prompt.module";
-import { ResearchGraphModule } from "../../research-graph.module";
+import { PromptModule } from "../prompt/prompt.module";
+import { ResearchGraphModule } from "../research-graph/research-graph.module";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
@@ -26,6 +31,7 @@ import { sleep } from "./affirmation-graph.utilities";
     LoggerModule,
     PromptModule,
     ResearchGraphModule,
+    TypeOrmModule.forFeature([Grammar, GrammarExample]),
   ],
   providers: [
     AffirmationGraphService,

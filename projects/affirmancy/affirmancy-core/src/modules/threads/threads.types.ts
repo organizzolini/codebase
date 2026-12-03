@@ -1,8 +1,5 @@
 import type { ThreadKind } from "../research-graph/research-graph.types";
-import type {
-  modelCallSchema,
-  threadStateSchema,
-} from "./affirmancy-threads.constants";
+import type { modelCallSchema, threadStateSchema } from "./threads.constants";
 import type {
   ThreadFormat,
   ThreadStatus,
@@ -59,6 +56,13 @@ export interface ThreadRow {
 
 /** The final state a viewer reads. */
 export type ThreadState = z.infer<typeof threadStateSchema>;
+
+/** One column of the thread table. */
+export interface ThreadTableColumn {
+  readonly cell: (thread: ThreadRow) => string;
+  readonly heading: string;
+  readonly numeric: boolean;
+}
 
 /** A thread read back from its checkpoints. */
 export interface ThreadView extends ThreadRow {

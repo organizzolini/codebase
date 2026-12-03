@@ -1,5 +1,5 @@
-import { describeGrammar } from "../../../prompt/prompt.utilities";
-import { NO_TOKEN_USAGE } from "../../research-graph.constants";
+import { describeGrammar } from "../prompt/prompt.utilities";
+import { NO_TOKEN_USAGE } from "../research-graph/research-graph.constants";
 
 import {
   AFFIRMATION_MAXIMUM_ATTEMPTS,
@@ -7,10 +7,7 @@ import {
   AFFIRMATION_MINIMUM_DELAY_MILLISECONDS,
 } from "./affirmation-graph.constants";
 
-import type {
-  PromptGrammar,
-  PromptGrammarValue,
-} from "../../../prompt/prompt.types";
+import type { PromptGrammar, PromptGrammarValue } from "../prompt/prompt.types";
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
 import type { IdentifiedGrammar } from "./affirmation-graph.types";
 import type { Grammar } from "@codebase/affirmancy-db";

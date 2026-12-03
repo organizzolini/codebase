@@ -30,4 +30,4 @@ import { ThreadModule } from "./modules/thread/thread.module";
     ThreadModule,
   ],
 })
-export class MainModule {}
+export class AffirmancyCliModule {}

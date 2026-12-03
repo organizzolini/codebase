@@ -1,11 +1,12 @@
 import { END, START, StateGraph } from "@langchain/langgraph";
 import { Inject, Injectable } from "@nestjs/common";
-import { DataSource, In } from "typeorm";
+import { In } from "typeorm";
 
 import {
   GenerationService,
   Grammar,
   GrammarExample,
+  InjectRepository,
 } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
@@ -13,11 +14,11 @@ import { LoggerService } from "@codebase/observability";
 import {
   generatedAffirmationsSchema,
   validationResultSchema,
-} from "../../../prompt/prompt.constants";
-import { PromptService } from "../../../prompt/prompt.service";
-import { SEARCH_SOURCES_NODE } from "../../research-graph.constants";
-import { ResearchGraphService } from "../../research-graph.service";
-import { invokeThread } from "../../research-graph.utilities";
+} from "../prompt/prompt.constants";
+import { PromptService } from "../prompt/prompt.service";
+import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
+import { ResearchGraphService } from "../research-graph/research-graph.service";
+import { invokeThread } from "../research-graph/research-graph.utilities";
 
 import {
   AFFIRMATION_GRAPH_NODES,
@@ -53,6 +54,7 @@ import type {
   Verdict,
 } from "./affirmation-graph.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
+import type { Repository } from "typeorm";
 
 /**
  * The whole affirmation pipeline as one LangGraph graph, from source search through per-grammar generation and validation with retries. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
@@ -62,7 +64,10 @@ export class AffirmationGraphService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly dataSource: DataSource,
+    @InjectRepository(Grammar)
+    private readonly grammars: Repository<Grammar>,
+    @InjectRepository(GrammarExample)
+    private readonly grammarExamples: Repository<GrammarExample>,
     private readonly generation: GenerationService,
     private readonly inference: InferenceService,
     private readonly prompts: PromptService,
@@ -88,7 +93,7 @@ export class AffirmationGraphService {
       throw new Error("No grammar was chosen to write for");
     }
 
-    const rows = await this.dataSource.getRepository(Grammar).find({
+    const rows = await this.grammars.find({
       order: { id: "ASC" },
       relations: {
         aspect: true,
@@ -114,7 +119,7 @@ export class AffirmationGraphService {
       );
     }
 
-    const examples = await this.dataSource.getRepository(GrammarExample).find({
+    const examples = await this.grammarExamples.find({
       order: { rank: "ASC" },
       relations: { parent: true },
       where: { parent: { id: In(rows.map(({ id }) => id)) } },

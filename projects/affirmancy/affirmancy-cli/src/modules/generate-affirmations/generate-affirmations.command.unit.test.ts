@@ -7,20 +7,20 @@ import {
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { InputService } from "../input/input.service";
 import { PreflightService } from "../preflight/preflight.service";
-import { SubjectSelectionService } from "../subject-selection/subject-selection.service";
 
 import { GenerateAffirmationsCommand } from "./generate-affirmations.command";
 import { GenerationFailedError } from "./generate-affirmations.constants";
 
-import type { SelectedSubject } from "../subject-selection/subject-selection.types";
+import type { SelectedSubject } from "../input/input.types";
 import type { AffirmationGraphRun } from "@codebase/affirmancy-core";
 import type { SubjectType } from "@codebase/affirmancy-db";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const moduleOptions = {
-  mocks: [AffirmationGraphService, PreflightService, SubjectSelectionService],
+  mocks: [AffirmationGraphService, InputService, PreflightService],
 };
 
 /** A finished thread over two grammars that kept 4 and 3 affirmations; the first `exhausted` of them used every attempt. */
@@ -53,7 +53,7 @@ describe(GenerateAffirmationsCommand, () => {
   let command: GenerateAffirmationsCommand;
   let graph: DeepMocked<AffirmationGraphService>;
   let preflight: DeepMocked<PreflightService>;
-  let selection: DeepMocked<SubjectSelectionService>;
+  let input: DeepMocked<InputService>;
   const mercury = subjectOf("astrology-planet", "Mercury", "mercury");
   const venus = subjectOf("astrology-planet", "Venus", "venus");
   const fehu = subjectOf("rune", "Fehu", "fehu");
@@ -66,7 +66,7 @@ describe(GenerateAffirmationsCommand, () => {
     command = built.instance;
     graph = built.mock(AffirmationGraphService);
     preflight = built.mock(PreflightService);
-    selection = built.mock(SubjectSelectionService);
+    input = built.mock(InputService);
   });
 
   beforeEach(() => {
@@ -74,9 +74,12 @@ describe(GenerateAffirmationsCommand, () => {
     graph.run.mockReset();
     preflight.requireInferenceSettings.mockReset();
     preflight.requireSearxng.mockReset();
-    selection.select.mockReset();
+    input.generateAffirmationsInput.mockReset();
+    input.collectValues.mockReset();
     preflight.requireSearxng.mockResolvedValue(undefined);
-    selection.select.mockResolvedValue([mercury, venus]);
+    input.generateAffirmationsInput.mockResolvedValue({
+      subjects: [mercury, venus],
+    });
   });
 
   it("resolves with its dependencies", async () => {
@@ -89,24 +92,22 @@ describe(GenerateAffirmationsCommand, () => {
   });
 
   describe("options", () => {
-    it("collects --type values, repeated or comma separated", () => {
-      expect(command.parseType("rune,chakra", ["tarot-card"])).toStrictEqual([
-        "tarot-card",
-        "rune",
-        "chakra",
-      ]);
-    });
+    it.each([
+      ["parseType", "rune,chakra", ["tarot-card"]],
+      ["parseSubject", "venus,metal/mercury", undefined],
+      ["parseGrammar", "a", ["b"]],
+    ] as const)(
+      "collects %s values through the input service",
+      (method, value, previous) => {
+        input.collectValues.mockReturnValue(["collected"]);
 
-    it("collects --subject values, repeated or comma separated", () => {
-      expect(command.parseSubject("venus,metal/mercury")).toStrictEqual([
-        "venus",
-        "metal/mercury",
-      ]);
-    });
-
-    it("collects --grammar values, repeated or comma separated", () => {
-      expect(command.parseGrammar("a", ["b"])).toStrictEqual(["b", "a"]);
-    });
+        expect(command[method](value, previous)).toStrictEqual(["collected"]);
+        expect(input.collectValues).toHaveBeenCalledExactlyOnceWith(
+          value,
+          previous,
+        );
+      },
+    );
   });
 
   describe("run", () => {
@@ -114,6 +115,10 @@ describe(GenerateAffirmationsCommand, () => {
       expect.hasAssertions();
 
       graph.run.mockResolvedValue(resultOf("thread", 0));
+      input.generateAffirmationsInput.mockResolvedValue({
+        grammarIds: ["one"],
+        subjects: [mercury, venus],
+      });
 
       await command.run([], {
         grammar: ["one"],
@@ -121,12 +126,13 @@ describe(GenerateAffirmationsCommand, () => {
         type: ["astrology-planet"],
       });
 
-      expect(selection.select).toHaveBeenCalledWith({
-        subjectSlugs: ["fehu"],
-        typeNames: ["astrology-planet"],
+      expect(input.generateAffirmationsInput).toHaveBeenCalledWith({
+        grammar: ["one"],
+        subject: ["fehu"],
+        type: ["astrology-planet"],
       });
 
-      expect(selection.select).toHaveBeenCalledBefore(
+      expect(input.generateAffirmationsInput).toHaveBeenCalledBefore(
         preflight.requireInferenceSettings,
       );
       expect(preflight.requireInferenceSettings).toHaveBeenCalledBefore(
@@ -172,7 +178,9 @@ describe(GenerateAffirmationsCommand, () => {
     it("counts several exhausted grammars in the plural", async () => {
       expect.hasAssertions();
 
-      selection.select.mockResolvedValue([mercury]);
+      input.generateAffirmationsInput.mockResolvedValue({
+        subjects: [mercury],
+      });
       graph.run.mockResolvedValue(resultOf("thread-1", 2));
 
       await command.run([], { subject: ["mercury"] });
@@ -187,7 +195,9 @@ describe(GenerateAffirmationsCommand, () => {
     it("finishes the remaining subjects after a failure, then fails once, naming each", async () => {
       expect.hasAssertions();
 
-      selection.select.mockResolvedValue([mercury, fehu, venus]);
+      input.generateAffirmationsInput.mockResolvedValue({
+        subjects: [mercury, fehu, venus],
+      });
       graph.run
         .mockRejectedValueOnce(
           new ThreadFailedError("thread-1", new Error("model said no")),
@@ -237,7 +247,9 @@ describe(GenerateAffirmationsCommand, () => {
     it("runs nothing when the selection is refused", async () => {
       expect.hasAssertions();
 
-      selection.select.mockRejectedValue(new Error('Unknown subject "x"'));
+      input.generateAffirmationsInput.mockRejectedValue(
+        new Error('Unknown subject "x"'),
+      );
 
       await expect(command.run([], { subject: ["x"] })).rejects.toThrow(
         'Unknown subject "x"',
@@ -280,7 +292,9 @@ describe(GenerateAffirmationsCommand, () => {
     it("generates for every grammar when none is named", async () => {
       expect.hasAssertions();
 
-      selection.select.mockResolvedValue([mercury]);
+      input.generateAffirmationsInput.mockResolvedValue({
+        subjects: [mercury],
+      });
       graph.run.mockResolvedValue(resultOf("thread-1", 0));
 
       await command.run([], { subject: ["mercury"] });

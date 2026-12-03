@@ -1,8 +1,5 @@
 // ♟️ Constants
 
-/** Injection token for the `SourceExtractor` the research module uses. */
-export const SOURCE_EXTRACTOR = Symbol("SOURCE_EXTRACTOR");
-
 /** Elements that start and end a line of text. */
 export const BLOCK_ELEMENT_NAMES: ReadonlySet<string> = new Set([
   "ADDRESS",

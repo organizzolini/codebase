@@ -68,24 +68,27 @@ interface Stubs {
 }
 
 /** The application module, imported after the environment is set. */
-let MainModule: Type<unknown>;
+let AffirmancyCliModule: Type<unknown>;
 let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
 let grammarId: string;
 
 /** Fails unless `threads` finds no thread at all. */
 async function expectNoRuns(): Promise<void> {
-  const { output } = await runCommand(MainModule, ["threads"]);
+  const { output } = await runCommand(AffirmancyCliModule, ["threads"]);
 
   expect(output).toBe("No threads match.\n");
 }
 
 /** Rows of a query against the container's database. */
 async function rows<Row>(query: string): Promise<Row[]> {
-  const application = await CommandFactory.createWithoutRunning(MainModule, {
-    abortOnError: false,
-    logger: false,
-  });
+  const application = await CommandFactory.createWithoutRunning(
+    AffirmancyCliModule,
+    {
+      abortOnError: false,
+      logger: false,
+    },
+  );
 
   try {
     return await application.get(DataSource).query(query);
@@ -103,13 +106,16 @@ async function runGenerate(
   prepare: (stubs: Stubs) => void = succeedingStubs,
 ): Promise<GenerateRun> {
   const failures: Error[] = [];
-  const application = await CommandFactory.createWithoutRunning(MainModule, {
-    abortOnError: false,
-    logger: false,
-    serviceErrorHandler: (error) => {
-      failures.push(error);
+  const application = await CommandFactory.createWithoutRunning(
+    AffirmancyCliModule,
+    {
+      abortOnError: false,
+      logger: false,
+      serviceErrorHandler: (error) => {
+        failures.push(error);
+      },
     },
-  });
+  );
 
   try {
     prepare({
@@ -135,7 +141,7 @@ async function runGenerate(
 /** Seeds the grammar and one subject, through an application of its own. */
 async function seedFixtures(): Promise<void> {
   const application: INestApplicationContext =
-    await CommandFactory.createWithoutRunning(MainModule, {
+    await CommandFactory.createWithoutRunning(AffirmancyCliModule, {
       abortOnError: false,
       logger: false,
     });
@@ -209,7 +215,7 @@ describe("affirmancy-cli generate-affirmations", () => {
       project: "affirmancy",
     });
     Object.assign(process.env, container.environment);
-    ({ MainModule } = await import("../../affirmancy-cli.module"));
+    ({ AffirmancyCliModule } = await import("../../affirmancy-cli.module"));
 
     await seedFixtures();
   }, STARTUP_TIMEOUT_MILLISECONDS);
@@ -238,7 +244,7 @@ describe("affirmancy-cli generate-affirmations", () => {
     const { failures } = await runGenerate([]);
 
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      "Choose the subjects with --type <type> and/or --subject <slug>",
+      "Choose the subjects with --type <type> and/or --subject <slug> (or AFFIRMANCY_TYPE and AFFIRMANCY_SUBJECT)",
     ]);
 
     await expectNoRuns();
@@ -250,6 +256,22 @@ describe("affirmancy-cli generate-affirmations", () => {
     expect(failures[0]?.message).toMatch(/^Unknown subject type "nonsense"\./u);
 
     await expectNoRuns();
+  });
+
+  it("reads the subject types from AFFIRMANCY_TYPE when no flag is given", async () => {
+    vi.stubEnv("AFFIRMANCY_TYPE", "nonsense");
+
+    try {
+      const { failures } = await runGenerate([]);
+
+      expect(failures[0]?.message).toMatch(
+        /^Unknown subject type "nonsense"\./u,
+      );
+
+      await expectNoRuns();
+    } finally {
+      vi.unstubAllEnvs();
+    }
   });
 
   it("fails before creating a thread when the OpenRouter key is not set", async () => {
@@ -297,7 +319,7 @@ describe("affirmancy-cli generate-affirmations", () => {
         );
       },
     );
-    const listing = await runCommand(MainModule, ["threads"]);
+    const listing = await runCommand(AffirmancyCliModule, ["threads"]);
     const [threadId] = threadIdsIn(listing.output);
 
     expect(threadIdsIn(listing.output)).toHaveLength(1);
@@ -309,7 +331,10 @@ describe("affirmancy-cli generate-affirmations", () => {
       rows("SELECT id FROM affirmancy.affirmations"),
     ).resolves.toStrictEqual([]);
 
-    const view = await runCommand(MainModule, ["thread", threadId ?? ""]);
+    const view = await runCommand(AffirmancyCliModule, [
+      "thread",
+      threadId ?? "",
+    ]);
 
     expect(view.output).toContain("- **Status:** failed\n");
     expect(view.output).toContain("- **Error:** model said no\n");
@@ -342,10 +367,14 @@ describe("affirmancy-cli generate-affirmations", () => {
         "I welcome what I have",
         "I am grateful for today",
         "I trust the path",
-      ].map((text) => ({ slug: "red", text, threadId })),
+      ].map((text) => ({
+        slug: "red",
+        text,
+        threadId,
+      })),
     );
 
-    const listing = await runCommand(MainModule, [
+    const listing = await runCommand(AffirmancyCliModule, [
       "threads",
       "--kind",
       "affirmations",
@@ -360,7 +389,7 @@ describe("affirmancy-cli generate-affirmations", () => {
       ),
     );
 
-    const view = await runCommand(MainModule, [
+    const view = await runCommand(AffirmancyCliModule, [
       "thread",
       threadId,
       "--messages",
@@ -379,7 +408,7 @@ describe("affirmancy-cli generate-affirmations", () => {
     expect(view.output).toContain("6860 tokens (5600 input, 1260 output)");
     expect(view.output).toContain("## Messages\n");
 
-    const json = await runCommand(MainModule, [
+    const json = await runCommand(AffirmancyCliModule, [
       "thread",
       threadId,
       "--format",
@@ -396,7 +425,7 @@ describe("affirmancy-cli generate-affirmations", () => {
   it("starts a new thread each time it is invoked", async () => {
     await runGenerate(["--subject", "color/red", "--grammar", grammarId]);
 
-    const { output } = await runCommand(MainModule, [
+    const { output } = await runCommand(AffirmancyCliModule, [
       "threads",
       "--kind",
       "affirmations",

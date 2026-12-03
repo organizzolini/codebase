@@ -3,8 +3,8 @@ import { Module } from "@nestjs/common";
 import { AffirmationGraphModule } from "@codebase/affirmancy-core";
 import { LoggerModule } from "@codebase/observability";
 
+import { InputModule } from "../input/input.module";
 import { PreflightModule } from "../preflight/preflight.module";
-import { SubjectSelectionModule } from "../subject-selection/subject-selection.module";
 
 import { GenerateAffirmationsCommand } from "./generate-affirmations.command";
 
@@ -15,12 +15,7 @@ import { GenerateAffirmationsCommand } from "./generate-affirmations.command";
 @Module({
   controllers: [],
   exports: [GenerateAffirmationsCommand],
-  imports: [
-    AffirmationGraphModule,
-    LoggerModule,
-    PreflightModule,
-    SubjectSelectionModule,
-  ],
+  imports: [AffirmationGraphModule, LoggerModule, PreflightModule, InputModule],
   providers: [GenerateAffirmationsCommand],
 })
 export class GenerateAffirmationsModule {}

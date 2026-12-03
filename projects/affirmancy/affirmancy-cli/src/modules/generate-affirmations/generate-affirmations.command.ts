@@ -4,9 +4,8 @@ import { Command, CommandRunner, Option } from "nest-commander";
 import { AffirmationGraphService } from "@codebase/affirmancy-core";
 import { LoggerService } from "@codebase/observability";
 
+import { InputService } from "../input/input.service";
 import { PreflightService } from "../preflight/preflight.service";
-import { SubjectSelectionService } from "../subject-selection/subject-selection.service";
-import { collectValues } from "../subject-selection/subject-selection.utilities";
 
 import { GenerationFailedError } from "./generate-affirmations.constants";
 import {
@@ -15,17 +14,15 @@ import {
   summarizeResult,
 } from "./generate-affirmations.utilities";
 
-import type { SelectedSubject } from "../subject-selection/subject-selection.types";
 import type {
-  FailedSubject,
-  GenerateAffirmationsCommandOptions,
-} from "./generate-affirmations.types";
+  GenerateAffirmationsFlags,
+  SelectedSubject,
+} from "../input/input.types";
+import type { FailedSubject } from "./generate-affirmations.types";
 
 /**
- * Researches each chosen subject and writes validated affirmations, one at a
- * time, each as a new thread saved in LangGraph checkpoints. Choose with
- * `--type <type>` or `--subject <slug>` (`<type>/<subject>` when
- * shared). A failed subject is logged; the rest run, then the command fails once.
+ * Researches each chosen subject and writes validated affirmations as a new
+ * thread. A failed subject is logged; the rest run, then the command fails.
  */
 @Command({
   description:
@@ -39,7 +36,7 @@ export class GenerateAffirmationsCommand extends CommandRunner {
   constructor(
     private readonly affirmationGraph: AffirmationGraphService,
     private readonly preflight: PreflightService,
-    private readonly selection: SubjectSelectionService,
+    private readonly input: InputService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -111,7 +108,7 @@ export class GenerateAffirmationsCommand extends CommandRunner {
     flags: "--grammar <id>",
   })
   parseGrammar(value: string, previous?: readonly string[]): string[] {
-    return collectValues(value, previous);
+    return this.input.collectValues(value, previous);
   }
 
   /** Collects `--subject`, which may repeat or hold a comma list. */
@@ -121,7 +118,7 @@ export class GenerateAffirmationsCommand extends CommandRunner {
     flags: "-s, --subject <slug>",
   })
   parseSubject(value: string, previous?: readonly string[]): string[] {
-    return collectValues(value, previous);
+    return this.input.collectValues(value, previous);
   }
 
   /** Collects `--type`, which may repeat or hold a comma list. */
@@ -131,7 +128,7 @@ export class GenerateAffirmationsCommand extends CommandRunner {
     flags: "-t, --type <type>",
   })
   parseType(value: string, previous?: readonly string[]): string[] {
-    return collectValues(value, previous);
+    return this.input.collectValues(value, previous);
   }
 
   /**
@@ -140,12 +137,10 @@ export class GenerateAffirmationsCommand extends CommandRunner {
    */
   async run(
     _passedParameters: string[],
-    options: GenerateAffirmationsCommandOptions,
+    options: GenerateAffirmationsFlags,
   ): Promise<void> {
-    const subjects = await this.selection.select({
-      subjectSlugs: options.subject ?? [],
-      typeNames: options.type ?? [],
-    });
+    const { grammarIds, subjects } =
+      await this.input.generateAffirmationsInput(options);
 
     this.preflight.requireInferenceSettings();
     await this.preflight.requireSearxng();
@@ -153,7 +148,7 @@ export class GenerateAffirmationsCommand extends CommandRunner {
     const failures: FailedSubject[] = [];
 
     for (const subject of subjects) {
-      const failure = await this.generateFor(subject, options.grammar);
+      const failure = await this.generateFor(subject, grammarIds);
 
       if (failure !== undefined) {
         failures.push(failure);

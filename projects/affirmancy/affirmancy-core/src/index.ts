@@ -1,20 +1,27 @@
 // 📤 Exports
 
-export { AffirmancyThreadsModule } from "./modules/affirmancy-threads/affirmancy-threads.module";
-export { AffirmancyThreadsService } from "./modules/affirmancy-threads/affirmancy-threads.service";
 export type {
-  ThreadDocument,
-  ThreadGrammar,
-  ThreadListOptions,
-  ThreadModelCall,
-  ThreadRenderOptions,
-  ThreadRow,
-  ThreadState,
-  ThreadView,
-  ThreadViewFormat,
-  ThreadViewOptions,
-  ThreadViewStep,
-} from "./modules/affirmancy-threads/affirmancy-threads.types";
+  AffirmationGraphState,
+  AffirmationGraphUpdate,
+} from "./modules/affirmation-graph/affirmation-graph-node.types";
+export {
+  AFFIRMATION_GRAPH_NODES,
+  AFFIRMATION_GRAPH_STATE,
+  AFFIRMATION_MAXIMUM_ATTEMPTS,
+  AFFIRMATION_RETRY_DELAY,
+} from "./modules/affirmation-graph/affirmation-graph.constants";
+export { AffirmationGraphModule } from "./modules/affirmation-graph/affirmation-graph.module";
+export { AffirmationGraphService } from "./modules/affirmation-graph/affirmation-graph.service";
+export type {
+  AffirmationGraphOptions,
+  AffirmationGraphRun,
+  AffirmationReview,
+  GrammarOutcome,
+  IdentifiedGrammar,
+  RetryDelay,
+  ReviewVerdict,
+  ValidationCriterion,
+} from "./modules/affirmation-graph/affirmation-graph.types";
 export {
   affirmationSchema,
   generatedAffirmationsSchema,
@@ -52,28 +59,6 @@ export type {
   ReferenceDocumentState,
   ReferenceDocumentUpdate,
 } from "./modules/reference-document/reference-document.types";
-export type {
-  AffirmationGraphState,
-  AffirmationGraphUpdate,
-} from "./modules/research-graph/modules/affirmation-graph/affirmation-graph-node.types";
-export {
-  AFFIRMATION_GRAPH_NODES,
-  AFFIRMATION_GRAPH_STATE,
-  AFFIRMATION_MAXIMUM_ATTEMPTS,
-  AFFIRMATION_RETRY_DELAY,
-} from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.constants";
-export { AffirmationGraphModule } from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.module";
-export { AffirmationGraphService } from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.service";
-export type {
-  AffirmationGraphOptions,
-  AffirmationGraphRun,
-  AffirmationReview,
-  GrammarOutcome,
-  IdentifiedGrammar,
-  RetryDelay,
-  ReviewVerdict,
-  ValidationCriterion,
-} from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.types";
 export type { ModelCall } from "./modules/research-graph/research-graph-call.types";
 export {
   NO_TOKEN_USAGE,
@@ -102,7 +87,6 @@ export { SearxngService } from "./modules/research/modules/searxng/searxng.servi
 export type { SearxngResult } from "./modules/research/modules/searxng/searxng.types";
 export { SourceDownloadModule } from "./modules/research/modules/source-download/source-download.module";
 export { SourceDownloadService } from "./modules/research/modules/source-download/source-download.service";
-export { SOURCE_EXTRACTOR } from "./modules/research/modules/source-extraction/source-extraction.constants";
 export { SourceExtractionModule } from "./modules/research/modules/source-extraction/source-extraction.module";
 export { SourceExtractionService } from "./modules/research/modules/source-extraction/source-extraction.service";
 export type {
@@ -123,4 +107,19 @@ export {
 export { ResearchModule } from "./modules/research/research.module";
 export { ResearchService } from "./modules/research/research.service";
 export type { ResearchSource } from "./modules/research/research.types";
+export { ThreadsModule } from "./modules/threads/threads.module";
+export { ThreadsService } from "./modules/threads/threads.service";
+export type {
+  ThreadDocument,
+  ThreadGrammar,
+  ThreadListOptions,
+  ThreadModelCall,
+  ThreadRenderOptions,
+  ThreadRow,
+  ThreadState,
+  ThreadView,
+  ThreadViewFormat,
+  ThreadViewOptions,
+  ThreadViewStep,
+} from "./modules/threads/threads.types";
 export { THREAD_FORMATS as THREAD_VIEW_FORMATS } from "@codebase/inference";

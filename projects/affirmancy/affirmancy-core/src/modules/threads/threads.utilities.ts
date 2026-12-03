@@ -7,7 +7,7 @@ import {
   modelCallSchema,
   threadMetadataSchema,
   threadStateSchema,
-} from "./affirmancy-threads.constants";
+} from "./threads.constants";
 
 import type { ThreadKind } from "../research-graph/research-graph.types";
 import type {
@@ -18,7 +18,7 @@ import type {
   ThreadState,
   ThreadView,
   ThreadViewStep,
-} from "./affirmancy-threads.types";
+} from "./threads.types";
 import type {
   ThreadStep,
   ThreadSummary,

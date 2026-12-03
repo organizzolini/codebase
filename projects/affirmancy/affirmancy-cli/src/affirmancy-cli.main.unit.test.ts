@@ -11,7 +11,7 @@ const errorMock =
   >();
 
 vi.mock("./affirmancy-cli.module", () => ({
-  MainModule: function MainModule() {
+  AffirmancyCliModule: function AffirmancyCliModule() {
     return undefined;
   },
 }));
@@ -78,7 +78,9 @@ describe("main bootstrap", () => {
     expect(errorMock).toHaveBeenCalledWith(
       "💥 Failed running command",
       error.stack,
-      { message: error.message },
+      {
+        message: error.message,
+      },
     );
   }, 15_000);
 });

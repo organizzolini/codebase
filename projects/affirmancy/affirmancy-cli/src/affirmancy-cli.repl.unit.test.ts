@@ -7,7 +7,7 @@ vi.mock("@nestjs/core", () => ({
 }));
 
 vi.mock("./affirmancy-cli.module", () => ({
-  MainModule: function MainModule() {
+  AffirmancyCliModule: function AffirmancyCliModule() {
     return undefined;
   },
 }));

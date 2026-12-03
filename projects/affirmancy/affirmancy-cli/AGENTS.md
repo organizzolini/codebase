@@ -39,11 +39,11 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   `process.exitCode = 1`; nest-commander's default handler would exit 0.
 - Tests: the unit test records the transaction (begin, steps, commit or
   rollback) and the logs against stub services; the integration test boots the
-  real `MainModule` against a Postgres 18 test container migrated by
+  real `AffirmancyCliModule` against a Postgres 18 test container migrated by
   `AFFIRMANCY_DATABASE_MIGRATIONS`, runs `seed` through nest-commander's real
   runner, and compares every table (ids and timestamps included) between the
   first and second run. It also breaks `GrammarService` to prove an earlier
-  step's rows roll back. The integration test imports `MainModule` only after
+  step's rows roll back. The integration test imports `AffirmancyCliModule` only after
   setting the environment, because `ConfigModule.forRoot` validates when the
   module file loads, and passes `abortOnError: false` because Nest otherwise
   aborts the process on a failed start.
@@ -76,41 +76,51 @@ thread <thread id>, N affirmations kept[, M grammars exhausted], T tokens (I inp
   with the numbers also as structured fields. The logger requires a message to begin
   with a verb, after the emoji, which is why failures read `Failed <subject>: ...`.
 
-### Shared subject selection
+### Shared input
 
-- `SubjectSelectionModule` / `SubjectSelectionService.select({ typeNames,
-subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjectType`,
-  `name`, `slug`): types first in the order given, each by `rank`, then the named
-  subjects, deduplicated by type and id. The known types are `SUBJECT_TYPES`, derived in
-  `affirmancy-db` from the concrete entities that extend the abstract `Subject`.
-  Fails with `SubjectSelectionError` for no flag, an unknown type (listing the known
-  types), a type with no subjects (it would do nothing and exit 0), an unknown
-  subject, a malformed selector (more than one slash, or an empty part), or a slug
-  shared by several types (listing `type/slug` choices). A subject slug is unique only per type table, hence the
+- `InputModule` / `InputService` resolves what every command was asked to do. The order is
+  the command line, then the environment variable, then the default. A variable is
+  `AFFIRMANCY_<FLAG>`, the long flag name in upper snake case (`--limit` is `AFFIRMANCY_LIMIT`;
+  `variableName(flag)` builds it, `INPUT_VARIABLE_PREFIX` and `COMMAND_FLAGS` in
+  `affirmancy-cli.constants.ts` hold the prefix and each command's flags). A list variable is
+  comma separated, a switch takes `1`, `true`, `0` or `false`, and an empty variable counts as
+  unset. Because two commands each have a `--subject`, `AFFIRMANCY_SUBJECT` serves both.
+- Every `@Option` method hands the flag's text straight on; the service checks it, so a wrong
+  value fails with `InputError` naming both the flag and the variable (`--limit
+  (or AFFIRMANCY_LIMIT) must be a whole number of at least 1, not "0"`), whichever of the two
+  supplied it. The generic readers are `list`, `text`, `choice`, `wholeNumber` and `switchOn`;
+  `generateAffirmationsInput`, `threadInput` and `threadsInput` apply them to one command's flags.
+- `selectSubjects({ typeNames, subjectSlugs })` turns the type and subject input into
+  `SelectedSubject` values (`subjectId`, `subjectType`, `name`, `slug`): types first in the
+  order given, each by `rank`, then the named subjects, deduplicated by type and id. The known
+  types are `SUBJECT_TYPES`, derived in `affirmancy-db` from the concrete entities that extend
+  the abstract `Subject`. It fails with `InputError` for no input, an unknown type (listing the
+  known types), a type with no subjects (it would do nothing and exit 0), an unknown subject, a
+  malformed selector (more than one slash, or an empty part), or a slug shared by several types
+  (listing `type/slug` choices). A subject slug is unique only per type table, hence the
   `<type>/<subject>` form.
-- `collectValues(value, previous)` (`subject-selection.utilities.ts`) is the parser for a
-  repeatable, comma-separated flag; each `@Option` method returns it.
+- `collectValues(value, previous)` is the parser for a repeatable, comma-separated flag; each
+  list `@Option` method returns it.
 - `PreflightModule` / `PreflightService`: `requireInferenceSettings()` and
   `requireSearxng()`. `generate-affirmations`, the command that calls a model, uses them.
 
 ## Thread commands
 
-- `ThreadsCommand` and `ThreadCommand` call core's `AffirmancyThreadsService.listThreads` and `renderThread`; each
-  module imports `AffirmancyThreadsModule` and `LoggerModule` only, so they need Postgres and nothing else
+- `ThreadsCommand` and `ThreadCommand` call core's `ThreadsService.renderThreads` and `renderThread`; each
+  module imports `ThreadsModule`, `InputModule` and `LoggerModule`, so they need Postgres and nothing else
   (no OpenRouter, no SearxNG, no preflight).
 - Their result is data, so it goes to standard output with `process.stdout.write`, not the logger,
   whose messages must begin with an emoji and a verb and carry a prefix. The logger is injected for
   the project's command shape and writes only debug lines.
-- `threads` options: `--kind` (one of core's `THREAD_KINDS`), `--subject <slug>`, `--limit` (a whole
-  number of at least 1, default 20). A bad `--kind` or `--limit` throws `InvalidThreadOptionError`.
-  `formatThreadTable` aligns the columns (numbers to the right); the table is the one formatting
-  piece that stays here, because it is the command's own presentation of a list.
+- `threads` options: `--kind` (one of core's `THREAD_KINDS`, or `AFFIRMANCY_KIND`), `--subject <slug>`
+  (`AFFIRMANCY_SUBJECT`), `--limit` (a whole number of at least 1, default 20, `AFFIRMANCY_LIMIT`). A
+  bad value throws `InputError`. The aligned table is core's `ThreadsService.renderThreads`.
 - `thread <thread id>` rejects an id that is not a UUID with `InvalidThreadIdError` before any query;
-  an unknown id is inference's `ThreadNotFoundError`, naming the id. `--messages` sets `includeMessages`.
-  `--format json|markdown` (default markdown; anything else throws `InvalidThreadFormatError`) picks the
-  text. The command only calls `AffirmancyThreadsService.renderThread`: the formatting lives in core
+  an unknown id is inference's `ThreadNotFoundError`, naming the id. `--messages`
+  (`AFFIRMANCY_MESSAGES`) sets `includeMessages`. `--format json|markdown` (`AFFIRMANCY_FORMAT`, default
+  markdown; anything else throws `InputError`) picks the text. The command only calls `ThreadsService.renderThread`: the formatting lives in core
   (`formatThreadView`), which leaves out each section that has nothing.
-- Tests: unit tests per command and per utilities file, plus integration tests against a Postgres
+- Tests: unit tests per command and per service, plus integration tests against a Postgres
   container. `testing/run-command.ts` runs a command through the real runner and captures standard
   output; the `generate-affirmations` integration test uses it to check `threads` and `thread`
   after a command. The OpenRouter-key test makes `ConfigService.get` return nothing for the key, because
@@ -139,8 +149,8 @@ still fails validation, which is why `.env.default` leaves them commented out.
    own module: `generate-affirmations` imports `DatabaseModule` from
    `@codebase/affirmancy-db` and the graph modules from
    `@codebase/affirmancy-core` (`AffirmationGraphModule`, `ResearchGraphModule`), which bring `InferenceModule`, `ResearchModule` and
-   `LoggerModule` with them. `MainModule` does not import them itself.
-3. Import the module in `MainModule` (`src/affirmancy-cli.module.ts`).
+   `LoggerModule` with them. `AffirmancyCliModule` does not import them itself.
+3. Import the module in `AffirmancyCliModule` (`src/affirmancy-cli.module.ts`).
 4. Add a configuration under `start` in `project.json`, as `seed` has.
 
 ## Generator output corrected by hand

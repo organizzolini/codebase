@@ -1,10 +1,10 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
 import { SearxngService } from "./modules/searxng/searxng.service";
 import { SourceDownloadService } from "./modules/source-download/source-download.service";
-import { SOURCE_EXTRACTOR } from "./modules/source-extraction/source-extraction.constants";
+import { SourceExtractionService } from "./modules/source-extraction/source-extraction.service";
 import {
   NoSourcesError,
   RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
@@ -14,10 +14,7 @@ import {
 import { normalizeAddress } from "./research.utilities";
 
 import type { SearxngResult } from "./modules/searxng/searxng.types";
-import type {
-  ExtractedSource,
-  SourceExtractor,
-} from "./modules/source-extraction/source-extraction.types";
+import type { ExtractedSource } from "./modules/source-extraction/source-extraction.types";
 import type { ResearchSource } from "./research.types";
 
 /**
@@ -32,7 +29,7 @@ export class ResearchService {
   constructor(
     private readonly searxng: SearxngService,
     private readonly sourceDownload: SourceDownloadService,
-    @Inject(SOURCE_EXTRACTOR) private readonly extractor: SourceExtractor,
+    private readonly extractor: SourceExtractionService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(ResearchService.name);

@@ -34,7 +34,7 @@ interface SeedRun {
 }
 
 /** The application module, imported after the environment is set. */
-let MainModule: Type<unknown>;
+let AffirmancyCliModule: Type<unknown>;
 let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
 
@@ -46,13 +46,16 @@ async function runSeed(
   beforeSeeding: (application: INestApplicationContext) => void = () => {},
 ): Promise<SeedRun> {
   const failures: Error[] = [];
-  const application = await CommandFactory.createWithoutRunning(MainModule, {
-    abortOnError: false,
-    logger: false,
-    serviceErrorHandler: (error) => {
-      failures.push(error);
+  const application = await CommandFactory.createWithoutRunning(
+    AffirmancyCliModule,
+    {
+      abortOnError: false,
+      logger: false,
+      serviceErrorHandler: (error) => {
+        failures.push(error);
+      },
     },
-  });
+  );
 
   try {
     beforeSeeding(application);
@@ -93,7 +96,7 @@ describe("affirmancy-cli seed", () => {
     });
     // No OpenRouter variables: `seed` calls no model, so it starts without them.
     Object.assign(process.env, container.environment);
-    ({ MainModule } = await import("../../affirmancy-cli.module"));
+    ({ AffirmancyCliModule } = await import("../../affirmancy-cli.module"));
   });
 
   afterAll(async () => {

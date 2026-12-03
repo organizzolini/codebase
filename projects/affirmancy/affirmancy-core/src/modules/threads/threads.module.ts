@@ -4,7 +4,7 @@ import { ThreadModule } from "@codebase/inference";
 
 import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
 
-import { AffirmancyThreadsService } from "./affirmancy-threads.service";
+import { ThreadsService } from "./threads.service";
 
 /**
  * Owns the history of the threads: which were made, how each ended and what each
@@ -12,8 +12,8 @@ import { AffirmancyThreadsService } from "./affirmancy-threads.service";
  */
 @Module({
   controllers: [],
-  exports: [AffirmancyThreadsService],
+  exports: [ThreadsService],
   imports: [ThreadModule.forRoot({ project: THREAD_APPLICATION })],
-  providers: [AffirmancyThreadsService],
+  providers: [ThreadsService],
 })
-export class AffirmancyThreadsModule {}
+export class ThreadsModule {}

@@ -1,5 +1,1 @@
-import { codometerConfiguration } from "@codebase/configuration/codometer.config";
-
-export default {
-  ...codometerConfiguration,
-};
+export { codometerConfiguration as default } from "@codebase/configuration/codometer.config";

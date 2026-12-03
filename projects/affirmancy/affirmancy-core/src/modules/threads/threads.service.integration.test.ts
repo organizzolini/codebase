@@ -25,7 +25,7 @@ import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
 
-import { AffirmancyThreadsService } from "./affirmancy-threads.service";
+import { ThreadsService } from "./threads.service";
 
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -37,7 +37,7 @@ const USAGE = { inputTokens: 10, outputTokens: 5, totalTokens: 15 };
 
 let checkpointer: CheckpointerService;
 let database: DatabaseTestingModule;
-let history: AffirmancyThreadsService;
+let history: ThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let reference: ReferenceDocumentService;
@@ -70,7 +70,7 @@ async function leaveIncompleteRun(subject: SubjectReference): Promise<string> {
   return threadId;
 }
 
-describe(AffirmancyThreadsService, () => {
+describe(ThreadsService, () => {
   beforeAll(async (): Promise<void> => {
     inference = createMock<InferenceService>();
     research = createMock<ResearchService>();
@@ -87,14 +87,14 @@ describe(AffirmancyThreadsService, () => {
         PromptService,
         ReferenceDocumentService,
         ResearchGraphService,
-        AffirmancyThreadsService,
+        ThreadsService,
         SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
       ],
     });
     checkpointer = database.module.get(CheckpointerService);
-    history = database.module.get(AffirmancyThreadsService);
+    history = database.module.get(ThreadsService);
     reference = database.module.get(ReferenceDocumentService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {

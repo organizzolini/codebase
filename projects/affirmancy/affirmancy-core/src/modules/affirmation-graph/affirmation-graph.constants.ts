@@ -1,6 +1,6 @@
 import { Annotation } from "@langchain/langgraph";
 
-import { RESEARCH_STATE } from "../../research-graph.constants";
+import { RESEARCH_STATE } from "../research-graph/research-graph.constants";
 
 import type {
   AffirmationReview,

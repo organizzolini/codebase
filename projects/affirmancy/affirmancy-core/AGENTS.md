@@ -15,9 +15,10 @@ shaped like and the affirmations the graphs store).
 Every folder under `src/modules` is a module, and a module nests the modules
 that belong to it under its own `modules` folder. `research` nests the web
 research toolchain (`searxng`, `source-download` and `source-extraction`).
-`research-graph` nests the graph that begins with its research
-(`affirmation-graph`). `prompt`, `reference-document` and
-`affirmancy-threads` stay at the top. The names below are module names, not
+`research-graph`, `affirmation-graph`, `prompt`, `reference-document` and
+`threads` are siblings at the top: `research-graph` holds the pieces both
+`reference-document` and `affirmation-graph` build on, so those two depend on it,
+and nothing it holds depends on either. The names below are module names, not
 folder paths.
 
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
@@ -45,9 +46,10 @@ folder paths.
   DNS rebinding between the lookup and the request; it closes the redirect and
   literal-address routes into the local network. A response the downloader
   rejects has its body cancelled.
-- `source-extraction`: the `SourceExtractor` interface (injected through the
-  `SOURCE_EXTRACTOR` token) and `SourceExtractionService`, its
-  `@mozilla/readability`-on-jsdom implementation.
+- `source-extraction`: the `SourceExtractor` interface and `SourceExtractionService`,
+  its `@mozilla/readability`-on-jsdom implementation, which `ResearchService` injects
+  by class. Its decoding, address and challenge checks are methods of
+  `SourceDownloadService`, not loose functions.
 - `research`: `ResearchService` runs search, download and extraction, then
   applies the dedupe and context-budget rules. It also owns the environment:
   `searxngEnvironmentSchema` (`SEARXNG_HOST`, default `http://localhost:8889`,
@@ -60,8 +62,10 @@ folder paths.
 - `reference-document`: `ReferenceDocumentService.run(subjectReference)` runs the graph
   `search_sources` then `generate_document` as one thread.
 - `affirmation-graph`: `AffirmationGraphService.run(subjectReference, options?)` runs the
-  whole affirmation pipeline as one thread (see "Affirmation graph").
-- `affirmancy-threads`: `AffirmancyThreadsService.listThreads` and `viewThread` read the threads
+  whole affirmation pipeline as one thread (see "Affirmation graph"). It reads the grammars
+  through injected `Repository<Grammar>` and `Repository<GrammarExample>`, which its module
+  registers with `TypeOrmModule.forFeature`.
+- `threads`: `ThreadsService.listThreads`, `renderThreads`, `viewThread` and `renderThread` read the threads
   back from their checkpoints (see "Affirmancy threads").
 
 A subject is named by a `SubjectReference` (`{ subjectId, subjectType }`, from
@@ -133,7 +137,7 @@ the same pipeline in the one thread.
 
 ## Affirmancy threads
 
-`AffirmancyThreadsService` (`AffirmancyThreadsModule`) reads the threads back. It is a thin typed
+`ThreadsService` (`ThreadsModule`) reads the threads back. It is a thin typed
 layer over `ThreadService` (`ThreadModule`) in `@codebase/inference`, which knows threads
 and checkpoints but nothing about what a graph put in them.
 
@@ -146,6 +150,8 @@ totalTokens }`. It only lists threads whose metadata names this application.
   grammar ended, `validationFailures`, the failed step's `errorMessage`, and
   with `includeMessages` the nodes and model calls of each step that made a call (`steps`). An id that is
   not a thread of this application throws `ThreadNotFoundError` (from `@codebase/inference`), naming it.
+- `renderThreads({ kind?, subjectSlug?, limit })` resolves the matching threads as an aligned
+  text table (numbers to the right), or `No threads match.`; it is what the `threads` command prints.
 - `renderThread(threadId, { format, includeMessages? })` resolves the same view as text: `json` is
   the view serialized, `markdown` (`formatThreadView`) has a header and one section per part that
   has content. This is what the CLI's `thread` command prints.

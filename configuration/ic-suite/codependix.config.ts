@@ -180,7 +180,7 @@ const codependixConfiguration: CodependixConfiguration = {
         message:
           "A root module composes an application; nothing inside one may import it back. This is the one rule at this level, and the level had no gate of any kind before — neither this repository nor the ESLint ecosystem enforces anything about a NestJS container's shape, because a module edge is what the container resolved rather than what a file declared.",
         name: "nothing-imports-a-root-module",
-        to: { id: ["MainModule"] },
+        to: { id: ["MainModule", "AffirmancyCliModule"] },
       },
     ],
     nxProjects: [

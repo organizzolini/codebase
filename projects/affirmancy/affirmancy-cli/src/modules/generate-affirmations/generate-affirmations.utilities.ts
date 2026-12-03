@@ -3,7 +3,7 @@ import {
   ThreadFailedError,
 } from "@codebase/affirmancy-core";
 
-import type { SelectedSubject } from "../subject-selection/subject-selection.types";
+import type { SelectedSubject } from "../input/input.types";
 import type { FailedSubject } from "./generate-affirmations.types";
 import type { AffirmationGraphRun } from "@codebase/affirmancy-core";
 

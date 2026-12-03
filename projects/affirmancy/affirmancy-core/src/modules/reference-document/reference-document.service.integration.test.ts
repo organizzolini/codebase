@@ -15,11 +15,11 @@ import {
 import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { AffirmancyThreadsService } from "../affirmancy-threads/affirmancy-threads.service";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
+import { ThreadsService } from "../threads/threads.service";
 
 import { ReferenceDocumentService } from "./reference-document.service";
 
@@ -51,7 +51,7 @@ const SOURCES: ResearchSource[] = [
 ];
 
 let database: DatabaseTestingModule;
-let history: AffirmancyThreadsService;
+let history: ThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let service: ReferenceDocumentService;
@@ -74,14 +74,14 @@ describe(ReferenceDocumentService, () => {
         PromptService,
         ReferenceDocumentService,
         ResearchGraphService,
-        AffirmancyThreadsService,
+        ThreadsService,
         SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
       ],
     });
     service = database.module.get(ReferenceDocumentService);
-    history = database.module.get(AffirmancyThreadsService);
+    history = database.module.get(ThreadsService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);

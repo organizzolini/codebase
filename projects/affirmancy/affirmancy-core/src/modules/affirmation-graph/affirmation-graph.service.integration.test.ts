@@ -26,20 +26,20 @@ import {
 import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { AffirmancyThreadsService } from "../../../affirmancy-threads/affirmancy-threads.service";
 import {
   generatedAffirmationsSchema,
   validationResultSchema,
-} from "../../../prompt/prompt.constants";
-import { PromptService } from "../../../prompt/prompt.service";
-import { NoSourcesError } from "../../../research/research.constants";
-import { ResearchService } from "../../../research/research.service";
-import { ResearchGraphService } from "../../research-graph.service";
+} from "../prompt/prompt.constants";
+import { PromptService } from "../prompt/prompt.service";
+import { ResearchGraphService } from "../research-graph/research-graph.service";
+import { NoSourcesError } from "../research/research.constants";
+import { ResearchService } from "../research/research.service";
+import { ThreadsService } from "../threads/threads.service";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
 
-import type { ResearchSource } from "../../../research/research.types";
+import type { ResearchSource } from "../research/research.types";
 import type { RetryDelay } from "./affirmation-graph.types";
 import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -81,7 +81,7 @@ interface StoredAffirmation {
 }
 
 let database: DatabaseTestingModule;
-let history: AffirmancyThreadsService;
+let history: ThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let service: AffirmationGraphService;
@@ -175,7 +175,7 @@ describe(AffirmationGraphService, () => {
         GrammarService,
         PromptService,
         ResearchGraphService,
-        AffirmancyThreadsService,
+        ThreadsService,
         SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
@@ -186,7 +186,7 @@ describe(AffirmationGraphService, () => {
       ],
     });
     service = database.module.get(AffirmationGraphService);
-    history = database.module.get(AffirmancyThreadsService);
+    history = database.module.get(ThreadsService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         await database.module.get(GrammarService).seed(entityManager);

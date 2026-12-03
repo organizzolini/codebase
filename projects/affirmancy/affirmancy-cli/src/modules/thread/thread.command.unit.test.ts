@@ -1,22 +1,20 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { AffirmancyThreadsService } from "@codebase/affirmancy-core";
+import { ThreadsService } from "@codebase/affirmancy-core";
 import { ThreadNotFoundError } from "@codebase/inference";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { captureStandardOutput } from "../../../testing/standard-output";
+import { InputService } from "../input/input.service";
 
 import { ThreadCommand } from "./thread.command";
-import {
-  InvalidThreadFormatError,
-  InvalidThreadIdError,
-} from "./thread.constants";
+import { InvalidThreadIdError } from "./thread.constants";
 
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const moduleOptions = { mocks: [AffirmancyThreadsService] };
+const moduleOptions = { mocks: [InputService, ThreadsService] };
 
 const THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
 
@@ -25,16 +23,23 @@ const TEXT = `# Thread ${THREAD_ID}\n\n- **Kind:** reference`;
 describe(ThreadCommand, () => {
   let built: BuiltTestingModule<ThreadCommand>;
   let command: ThreadCommand;
-  let history: DeepMocked<AffirmancyThreadsService>;
+  let history: DeepMocked<ThreadsService>;
+  let input: DeepMocked<InputService>;
 
   beforeAll(async () => {
     built = await buildTestingModule(ThreadCommand, moduleOptions);
     command = built.instance;
-    history = built.mock(AffirmancyThreadsService);
+    history = built.mock(ThreadsService);
+    input = built.mock(InputService);
   });
 
   beforeEach(() => {
     history.renderThread.mockReset();
+    input.threadInput.mockReset();
+    input.threadInput.mockReturnValue({
+      format: "markdown",
+      includeMessages: false,
+    });
   });
 
   it("resolves with its dependencies", async () => {
@@ -49,15 +54,8 @@ describe(ThreadCommand, () => {
     await expectLoggerContext(ThreadCommand, moduleOptions);
   });
 
-  it("reads --format, which must be json or markdown", () => {
+  it("hands --format on as text, for the input service to check", () => {
     expect(command.parseFormat("json")).toBe("json");
-    expect(command.parseFormat("markdown")).toBe("markdown");
-    expect(() => command.parseFormat("yaml")).toThrow(
-      new InvalidThreadFormatError("yaml"),
-    );
-    expect(() => command.parseFormat("yaml")).toThrow(
-      '--format must be one of json, markdown, not "yaml"',
-    );
   });
 
   it("turns --messages on", () => {
@@ -65,7 +63,31 @@ describe(ThreadCommand, () => {
   });
 
   describe("run", () => {
-    it("prints the thread without the messages by default", async () => {
+    it("prints the thread as the resolved input asks", async () => {
+      expect.hasAssertions();
+
+      input.threadInput.mockReturnValue({
+        format: "json",
+        includeMessages: true,
+      });
+      history.renderThread.mockResolvedValue("{}");
+
+      const output = await captureStandardOutput(async () =>
+        command.run([THREAD_ID], { format: "json", messages: true }),
+      );
+
+      expect(input.threadInput).toHaveBeenCalledExactlyOnceWith({
+        format: "json",
+        messages: true,
+      });
+      expect(history.renderThread).toHaveBeenCalledExactlyOnceWith(THREAD_ID, {
+        format: "json",
+        includeMessages: true,
+      });
+      expect(output).toBe("{}\n");
+    });
+
+    it("prints markdown without the messages when the input says so", async () => {
       expect.hasAssertions();
 
       history.renderThread.mockResolvedValue(TEXT);
@@ -81,35 +103,18 @@ describe(ThreadCommand, () => {
       expect(output).toBe(`${TEXT}\n`);
     });
 
-    it("asks for the messages when --messages is given", async () => {
+    it("lets an input error through before any query", async () => {
       expect.hasAssertions();
 
-      history.renderThread.mockResolvedValue(TEXT);
-
-      await captureStandardOutput(async () =>
-        command.run([THREAD_ID], { messages: true }),
-      );
-
-      expect(history.renderThread).toHaveBeenCalledExactlyOnceWith(THREAD_ID, {
-        format: "markdown",
-        includeMessages: true,
+      input.threadInput.mockImplementation(() => {
+        throw new Error("--format (or AFFIRMANCY_FORMAT) must be one of json");
       });
-    });
 
-    it("prints JSON when --format json is given", async () => {
-      expect.hasAssertions();
+      await expect(
+        command.run([THREAD_ID], { format: "yaml" }),
+      ).rejects.toThrow("--format (or AFFIRMANCY_FORMAT)");
 
-      history.renderThread.mockResolvedValue("{}");
-
-      const output = await captureStandardOutput(async () =>
-        command.run([THREAD_ID], { format: "json" }),
-      );
-
-      expect(history.renderThread).toHaveBeenCalledExactlyOnceWith(THREAD_ID, {
-        format: "json",
-        includeMessages: false,
-      });
-      expect(output).toBe("{}\n");
+      expect(history.renderThread).not.toHaveBeenCalled();
     });
 
     it.each(["not-a-uuid", "4b1f6f0e-6a53-4c43-a1c1", `${THREAD_ID}0`])(

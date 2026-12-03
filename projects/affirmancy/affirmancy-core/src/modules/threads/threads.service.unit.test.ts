@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ThreadNotFoundError, ThreadService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { AffirmancyThreadsService } from "./affirmancy-threads.service";
+import { ThreadsService } from "./threads.service";
 
 import type { ThreadDetails, ThreadSummary } from "@codebase/inference";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -24,15 +24,12 @@ const CALL = {
 };
 
 async function build(): Promise<{
-  service: AffirmancyThreadsService;
+  service: ThreadsService;
   threads: DeepMocked<ThreadService>;
 }> {
-  const { instance, mock } = await buildTestingModule(
-    AffirmancyThreadsService,
-    {
-      mocks: [ThreadService],
-    },
-  );
+  const { instance, mock } = await buildTestingModule(ThreadsService, {
+    mocks: [ThreadService],
+  });
 
   return { service: instance, threads: mock(ThreadService) };
 }
@@ -53,15 +50,15 @@ function threadOf(overrides: Partial<ThreadDetails> = {}): ThreadDetails {
   return { ...summaryOf(), steps: [], ...overrides };
 }
 
-describe(AffirmancyThreadsService, () => {
+describe(ThreadsService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(AffirmancyThreadsService, {
+    const { instance } = await buildTestingModule(ThreadsService, {
       mocks: [ThreadService],
     });
 
-    expect(instance).toBeInstanceOf(AffirmancyThreadsService);
+    expect(instance).toBeInstanceOf(ThreadsService);
   });
 
   describe("listThreads", () => {
@@ -107,6 +104,58 @@ describe(AffirmancyThreadsService, () => {
         limit: 20,
         metadata: { application: "affirmancy" },
       });
+    });
+  });
+
+  describe("renderThreads", () => {
+    it("lines up the headings and every thread, numbers to the right", async () => {
+      expect.hasAssertions();
+
+      const { service, threads } = await build();
+
+      threads.listThreads.mockResolvedValue([
+        summaryOf({
+          metadata: {
+            ...METADATA,
+            kind: "affirmations",
+            subjectSlug: "fehu",
+            subjectType: "rune",
+          },
+          stepCount: 12,
+          threadId: "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11",
+          values: {
+            tokenUsage: { inputTokens: 1, outputTokens: 1, totalTokens: 6860 },
+          },
+        }),
+        summaryOf({
+          status: "failed",
+          stepCount: 1,
+          threadId: "9d3c2b1a-0000-4000-8000-000000000001",
+          values: {
+            tokenUsage: { inputTokens: 1, outputTokens: 1, totalTokens: 15 },
+          },
+        }),
+      ]);
+
+      await expect(service.renderThreads({ limit: 20 })).resolves.toBe(
+        [
+          "THREAD ID                             KIND          SUBJECT     STATUS     STARTED               STEPS  TOKENS",
+          "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11  affirmations  rune/fehu   completed  2026-12-02T10:00:00Z     12    6860",
+          "9d3c2b1a-0000-4000-8000-000000000001  reference     color/head  failed     2026-12-02T10:00:00Z      1      15",
+        ].join("\n"),
+      );
+    });
+
+    it("says so when no thread matches", async () => {
+      expect.hasAssertions();
+
+      const { service, threads } = await build();
+
+      threads.listThreads.mockResolvedValue([]);
+
+      await expect(service.renderThreads({ limit: 20 })).resolves.toBe(
+        "No threads match.",
+      );
     });
   });
 

@@ -1,10 +1,18 @@
 import { lookup } from "node:dns/promises";
+import { BlockList, isIP } from "node:net";
 
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
 import {
+  CHALLENGE_INSPECTED_CHARACTERS,
+  CHALLENGE_MAXIMUM_TEXT_CHARACTERS,
+  CHALLENGE_TEXT_PATTERN,
+  CHALLENGE_TITLE_PATTERN,
+  CHARSET_PATTERN,
+  DEFAULT_CHARSET,
+  FORBIDDEN_ADDRESS_RANGES,
   REDIRECT_STATUSES,
   SOURCE_DOWNLOAD_CONTENT_TYPE_PATTERN,
   SOURCE_DOWNLOAD_MAXIMUM_BYTES,
@@ -13,13 +21,8 @@ import {
   SOURCE_DOWNLOAD_USER_AGENT,
   SourceDownloadSkip,
   WEB_URL_PATTERN,
+  WHITESPACE_PATTERN,
 } from "./source-download.constants";
-import {
-  decodeBody,
-  isBotChallenge,
-  isForbiddenAddress,
-  raceAgainstSignal,
-} from "./source-download.utilities";
 
 /**
  * Downloads a page with a timeout, user agent and size cap. Every address,
@@ -54,12 +57,12 @@ export class SourceDownloadService {
 
     // A literal IPv6 host keeps its brackets in `hostname`.
     const host = new URL(address).hostname.replaceAll(/^\[|\]$/gu, "");
-    const resolved = await raceAgainstSignal(
+    const resolved = await this.raceAgainstSignal(
       lookup(host, { all: true }),
       signal,
     );
     const forbidden = resolved.find(({ address: resolvedAddress }) =>
-      isForbiddenAddress(resolvedAddress),
+      this.isForbiddenAddress(resolvedAddress),
     );
 
     if (resolved.length === 0 || forbidden) {
@@ -116,6 +119,16 @@ export class SourceDownloadService {
       : message;
   }
 
+  /** Whether the character after a tag name ends the name (`<title>`, not `<titles>`). */
+  private endsTagName(character: string | undefined): boolean {
+    return (
+      character === undefined ||
+      character === ">" ||
+      character === "/" ||
+      /\s/u.test(character)
+    );
+  }
+
   /** Returns the page's markup, or throws the reason it is not worth keeping. */
   private async fetchMarkup(url: string): Promise<string> {
     const response = await this.fetchPage(
@@ -126,13 +139,13 @@ export class SourceDownloadService {
     await this.assertUsable(response);
 
     const contentType = response.headers.get("content-type");
-    const markup = decodeBody(await this.readBody(response), contentType);
+    const markup = this.decodeBody(await this.readBody(response), contentType);
 
     if (markup.trim() === "") {
       throw new SourceDownloadSkip("the page is empty");
     }
 
-    if (isBotChallenge(markup)) {
+    if (this.isBotChallenge(markup)) {
       throw new SourceDownloadSkip("the site served a bot-challenge page");
     }
 
@@ -180,6 +193,40 @@ export class SourceDownloadService {
     );
   }
 
+  /**
+   * Where the hidden element opened at `open` ends, or `undefined`; names that
+   * never close go in `unclosed`.
+   */
+  private hiddenElementEnd(
+    lowerCaseHtml: string,
+    open: number,
+    unclosed: Set<string>,
+  ): number | undefined {
+    const name = ["script", "style"].find(
+      (hidden) =>
+        lowerCaseHtml.startsWith(hidden, open + 1) &&
+        this.endsTagName(lowerCaseHtml[open + 1 + hidden.length]) &&
+        !unclosed.has(hidden),
+    );
+
+    if (name === undefined) {
+      return undefined;
+    }
+
+    const end = lowerCaseHtml.indexOf(
+      `</${name}>`,
+      lowerCaseHtml.indexOf(">", open) + 1,
+    );
+
+    if (end === -1) {
+      unclosed.add(name);
+
+      return undefined;
+    }
+
+    return end + name.length + "</>".length;
+  }
+
   /** Reads the body up to the cap, stopping the download when it passes it. */
   private async readBody(response: Response): Promise<Uint8Array> {
     const chunks: Uint8Array[] = [];
@@ -200,7 +247,65 @@ export class SourceDownloadService {
     return Buffer.concat(chunks);
   }
 
+  /** The text of the first `<title>`, found by scanning once from the left. */
+  private titleOf(lowerCaseHtml: string, html: string): string {
+    let start = lowerCaseHtml.indexOf("<title");
+
+    while (
+      start !== -1 &&
+      !this.endsTagName(lowerCaseHtml[start + "<title".length])
+    ) {
+      start = lowerCaseHtml.indexOf("<title", start + 1);
+    }
+
+    const openEnd = start === -1 ? -1 : lowerCaseHtml.indexOf(">", start);
+    const close =
+      openEnd === -1 ? -1 : lowerCaseHtml.indexOf("</title>", openEnd);
+
+    return close === -1 ? "" : html.slice(openEnd + 1, close);
+  }
+
+  /**
+   * The text outside tags, `script` and `style`, in one forward pass so hostile
+   * pages cannot make it backtrack.
+   */
+  private visibleTextOf(lowerCaseHtml: string, html: string): string {
+    const unclosed = new Set<string>();
+    const pieces: string[] = [];
+    let position = 0;
+
+    while (position < html.length) {
+      const open = html.indexOf("<", position);
+      const close = open === -1 ? -1 : html.indexOf(">", open);
+
+      if (close === -1) {
+        pieces.push(html.slice(position));
+        break;
+      }
+
+      pieces.push(html.slice(position, open), " ");
+      position =
+        this.hiddenElementEnd(lowerCaseHtml, open, unclosed) ?? close + 1;
+    }
+
+    return pieces.join("");
+  }
+
   // 🌎 Public Methods
+
+  /**
+   * Decodes a page's bytes in the charset its `content-type` header declares,
+   * UTF-8 when it declares none or one that is not known.
+   */
+  decodeBody(bytes: Uint8Array, contentType: null | string): string {
+    const declared = CHARSET_PATTERN.exec(contentType ?? "")?.[1];
+
+    try {
+      return new TextDecoder(declared ?? DEFAULT_CHARSET).decode(bytes);
+    } catch {
+      return new TextDecoder(DEFAULT_CHARSET).decode(bytes);
+    }
+  }
 
   /**
    * Returns the page's markup, or `undefined` after logging why the page was
@@ -218,6 +323,82 @@ export class SourceDownloadService {
       this.logger.warn(`⚠️ Skipped ${url}: ${reason}`);
 
       return undefined;
+    }
+  }
+
+  /**
+   * Whether the page is a bot-protection page: a known title decides it,
+   * challenge phrases only on short text.
+   */
+  isBotChallenge(page: string): boolean {
+    const html = page.slice(0, CHALLENGE_INSPECTED_CHARACTERS);
+    // ASCII-only, so every index into the copy is an index into the page.
+    const lowerCaseHtml = html.replaceAll(/[A-Z]/gu, (letter) =>
+      letter.toLowerCase(),
+    );
+
+    if (CHALLENGE_TITLE_PATTERN.test(this.titleOf(lowerCaseHtml, html))) {
+      return true;
+    }
+
+    const visibleText = this.visibleTextOf(lowerCaseHtml, html)
+      .replaceAll(WHITESPACE_PATTERN, " ")
+      .trim();
+
+    return (
+      visibleText.length <= CHALLENGE_MAXIMUM_TEXT_CHARACTERS &&
+      CHALLENGE_TEXT_PATTERN.test(visibleText)
+    );
+  }
+
+  /**
+   * Whether an IP address reaches the machine or a private network; non-addresses
+   * are refused.
+   */
+  isForbiddenAddress(address: string): boolean {
+    const family = isIP(address);
+
+    if (family === 0) {
+      return true;
+    }
+
+    const forbidden = new BlockList();
+
+    for (const [network, prefixLength, type] of FORBIDDEN_ADDRESS_RANGES) {
+      forbidden.addSubnet(network, prefixLength, type);
+    }
+
+    return forbidden.check(address, family === 4 ? "ipv4" : "ipv6");
+  }
+
+  /**
+   * Settles like `pending`, or rejects with the signal's reason once it aborts.
+   */
+  async raceAgainstSignal<Value>(
+    pending: Promise<Value>,
+    signal: AbortSignal,
+  ): Promise<Value> {
+    signal.throwIfAborted();
+
+    const listening = new AbortController();
+    const aborted = new Promise<never>((_resolve, reject) => {
+      signal.addEventListener(
+        "abort",
+        () => {
+          try {
+            signal.throwIfAborted();
+          } catch (error: unknown) {
+            reject(error instanceof Error ? error : new Error(String(error)));
+          }
+        },
+        { once: true, signal: listening.signal },
+      );
+    });
+
+    try {
+      return await Promise.race([pending, aborted]);
+    } finally {
+      listening.abort();
     }
   }
 }

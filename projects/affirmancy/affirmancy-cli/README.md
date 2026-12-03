@@ -28,6 +28,26 @@ first command.
 Set the OpenRouter variables to a real value or leave them out of `.env`: an empty value
 fails validation.
 
+### Flags as variables
+
+Every command flag may also be given as an environment variable named `AFFIRMANCY_` and the
+long flag name in upper snake case. The command line wins, then the variable, then the default.
+A list takes commas, a switch takes `1`, `true`, `0` or `false`, and a wrong value fails naming
+both the flag and the variable.
+
+| Variable              | Flag         | Command                            |
+| --------------------- | ------------ | ---------------------------------- |
+| `AFFIRMANCY_TYPE`     | `--type`     | `generate-affirmations`            |
+| `AFFIRMANCY_SUBJECT`  | `--subject`  | `generate-affirmations`, `threads` |
+| `AFFIRMANCY_GRAMMAR`  | `--grammar`  | `generate-affirmations`            |
+| `AFFIRMANCY_KIND`     | `--kind`     | `threads`                          |
+| `AFFIRMANCY_LIMIT`    | `--limit`    | `threads`                          |
+| `AFFIRMANCY_FORMAT`   | `--format`   | `thread`                           |
+| `AFFIRMANCY_MESSAGES` | `--messages` | `thread`                           |
+
+For example, `AFFIRMANCY_TYPE=rune nx run affirmancy-cli:start:generate-affirmations` is the
+same as `--type rune`.
+
 ## 🌱 Seed
 
 ```bash

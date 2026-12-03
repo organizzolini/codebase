@@ -1,3 +1,4 @@
+import { ConfigModule } from "@nestjs/config";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
@@ -11,33 +12,36 @@ import {
 import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { SubjectSelectionError } from "./subject-selection.constants";
-import { SubjectSelectionService } from "./subject-selection.service";
+import { InputError } from "./input.constants";
+import { InputService } from "./input.service";
 
-import type { SelectedSubject } from "./subject-selection.types";
+import type { SelectedSubject } from "./input.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
 const STARTUP_TIMEOUT_MILLISECONDS = 120_000;
 
 let database: DatabaseTestingModule;
-let service: SubjectSelectionService;
+let service: InputService;
 
 /** The type and slug of each subject, as `type/slug`. */
 function labels(subjects: readonly SelectedSubject[]): string[] {
   return subjects.map((subject) => `${subject.subjectType}/${subject.slug}`);
 }
 
-describe(SubjectSelectionService, () => {
+describe(InputService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startDatabaseTestingModule({
       entities: [...DATABASE_ENTITIES],
-      imports: [LoggerModule],
+      imports: [
+        ConfigModule.forRoot({ ignoreEnvFile: true, isGlobal: true }),
+        LoggerModule,
+      ],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",
-      providers: [SubjectSelectionService, SubjectService],
+      providers: [InputService, SubjectService],
     });
-    service = database.module.get(SubjectSelectionService);
+    service = database.module.get(InputService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);
@@ -65,11 +69,11 @@ describe(SubjectSelectionService, () => {
     await database.close();
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
-  describe("select", () => {
+  describe("selectSubjects", () => {
     it("selects every subject of a type, ordered by their rank", async () => {
       expect.hasAssertions();
 
-      const subjects = await service.select({
+      const subjects = await service.selectSubjects({
         subjectSlugs: [],
         typeNames: ["astrology-planet"],
       });
@@ -83,7 +87,7 @@ describe(SubjectSelectionService, () => {
     it("selects types in the order given, then subjects by slug, without repeating one", async () => {
       expect.hasAssertions();
 
-      const subjects = await service.select({
+      const subjects = await service.selectSubjects({
         subjectSlugs: ["red", "astrology-planet/venus"],
         typeNames: ["color", "astrology-planet"],
       });
@@ -98,7 +102,7 @@ describe(SubjectSelectionService, () => {
     it("selects a subject by a slug no other type uses", async () => {
       expect.hasAssertions();
 
-      const subjects = await service.select({
+      const subjects = await service.selectSubjects({
         subjectSlugs: ["venus"],
         typeNames: [],
       });
@@ -109,7 +113,7 @@ describe(SubjectSelectionService, () => {
     it("selects a subject whose slug is ambiguous when the type qualifies it", async () => {
       expect.hasAssertions();
 
-      const subjects = await service.select({
+      const subjects = await service.selectSubjects({
         subjectSlugs: ["metal/mercury"],
         typeNames: [],
       });
@@ -121,7 +125,7 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ subjectSlugs: ["mercury"], typeNames: [] }),
+        service.selectSubjects({ subjectSlugs: ["mercury"], typeNames: [] }),
       ).rejects.toThrow(
         'The subject slug "mercury" matches more than one subject: astrology-planet/mercury, metal/mercury. Qualify it as <type>/<subject>.',
       );
@@ -131,7 +135,7 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ subjectSlugs: [], typeNames: ["nonsense"] }),
+        service.selectSubjects({ subjectSlugs: [], typeNames: ["nonsense"] }),
       ).rejects.toThrow(
         /^Unknown subject type "nonsense"\. Known types: .*astrology-planet/u,
       );
@@ -141,7 +145,10 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ subjectSlugs: ["nonsense/mercury"], typeNames: [] }),
+        service.selectSubjects({
+          subjectSlugs: ["nonsense/mercury"],
+          typeNames: [],
+        }),
       ).rejects.toThrow(
         /^Unknown subject type "nonsense"\. Known types: .*astrology-planet/u,
       );
@@ -151,7 +158,7 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ subjectSlugs: ["nonsense"], typeNames: [] }),
+        service.selectSubjects({ subjectSlugs: ["nonsense"], typeNames: [] }),
       ).rejects.toThrow('Unknown subject "nonsense"');
     });
 
@@ -159,7 +166,10 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ subjectSlugs: ["color/venus"], typeNames: [] }),
+        service.selectSubjects({
+          subjectSlugs: ["color/venus"],
+          typeNames: [],
+        }),
       ).rejects.toThrow('Unknown subject "color/venus"');
     });
 
@@ -167,14 +177,14 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ subjectSlugs: [], typeNames: ["chakra"] }),
+        service.selectSubjects({ subjectSlugs: [], typeNames: ["chakra"] }),
       ).rejects.toThrow('The subject type "chakra" has no subjects');
       await expect(
-        service.select({
+        service.selectSubjects({
           subjectSlugs: [],
           typeNames: ["color", "chakra"],
         }),
-      ).rejects.toThrow(SubjectSelectionError);
+      ).rejects.toThrow(InputError);
     });
 
     it.each([
@@ -189,7 +199,7 @@ describe(SubjectSelectionService, () => {
         expect.hasAssertions();
 
         await expect(
-          service.select({ subjectSlugs: [selector], typeNames: [] }),
+          service.selectSubjects({ subjectSlugs: [selector], typeNames: [] }),
         ).rejects.toThrow(`Malformed subject "${selector}"`);
       },
     );
@@ -198,7 +208,7 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ subjectSlugs: [], typeNames: [] }),
+        service.selectSubjects({ subjectSlugs: [], typeNames: [] }),
       ).rejects.toThrow(
         "Choose the subjects with --type <type> and/or --subject <slug>",
       );

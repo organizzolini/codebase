@@ -1,47 +1,35 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { AffirmancyThreadsService } from "@codebase/affirmancy-core";
+import { ThreadsService } from "@codebase/affirmancy-core";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { captureStandardOutput } from "../../../../../testing/standard-output";
+import { InputService } from "../../../input/input.service";
 
 import { ThreadsCommand } from "./threads.command";
-import {
-  DEFAULT_THREAD_LIMIT,
-  InvalidThreadOptionError,
-} from "./threads.constants";
 
-import type { ThreadRow } from "@codebase/affirmancy-core";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const moduleOptions = { mocks: [AffirmancyThreadsService] };
-
-const THREAD: ThreadRow = {
-  kind: "affirmations",
-  startedAt: new Date("2026-12-02T14:03:11Z"),
-  status: "completed",
-  stepCount: 12,
-  subjectSlug: "fehu",
-  subjectType: "rune",
-  threadId: "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11",
-  totalTokens: 6860,
-};
+const moduleOptions = { mocks: [InputService, ThreadsService] };
 
 describe(ThreadsCommand, () => {
   let built: BuiltTestingModule<ThreadsCommand>;
   let command: ThreadsCommand;
-  let history: DeepMocked<AffirmancyThreadsService>;
+  let input: DeepMocked<InputService>;
+  let threads: DeepMocked<ThreadsService>;
 
   beforeAll(async () => {
     built = await buildTestingModule(ThreadsCommand, moduleOptions);
     command = built.instance;
-    history = built.mock(AffirmancyThreadsService);
+    input = built.mock(InputService);
+    threads = built.mock(ThreadsService);
   });
 
   beforeEach(() => {
-    history.listThreads.mockReset();
+    input.threadsInput.mockReset();
+    threads.renderThreads.mockReset();
   });
 
   it("resolves with its dependencies", async () => {
@@ -60,79 +48,47 @@ describe(ThreadsCommand, () => {
   });
 
   describe("options", () => {
-    it("accepts each thread kind", () => {
-      expect(command.parseKind("affirmations")).toBe("affirmations");
+    it("hands each flag's text on, for the input service to check", () => {
       expect(command.parseKind("reference")).toBe("reference");
-      expect(command.parseKind("reference")).toBe("reference");
-    });
-
-    it("refuses another kind, naming the choices", () => {
-      expect(() => command.parseKind("poem")).toThrow(
-        new InvalidThreadOptionError(
-          '--kind must be one of affirmations, reference, not "poem"',
-        ),
-      );
-    });
-
-    it("reads --limit as a whole number", () => {
-      expect(command.parseLimit("5")).toBe(5);
-    });
-
-    it.each(["0", "-3", "2.5", "many", ""])("refuses --limit %j", (value) => {
-      expect(() => command.parseLimit(value)).toThrow(InvalidThreadOptionError);
-    });
-
-    it("reads --subject as it is", () => {
+      expect(command.parseLimit("5")).toBe("5");
       expect(command.parseSubject("fehu")).toBe("fehu");
     });
   });
 
   describe("run", () => {
-    it("asks for the default number of threads and prints them as a table", async () => {
+    it("resolves the flags, then prints the rendered threads", async () => {
       expect.hasAssertions();
 
-      history.listThreads.mockResolvedValue([THREAD]);
+      const resolved = { kind: "reference", limit: 3, subjectSlug: "fehu" };
+
+      input.threadsInput.mockReturnValue(resolved as never);
+      threads.renderThreads.mockResolvedValue("THREAD ID  KIND");
 
       const output = await captureStandardOutput(async () =>
-        command.run([], {}),
+        command.run([], { kind: "reference", limit: "3", subject: "fehu" }),
       );
 
-      expect(history.listThreads).toHaveBeenCalledExactlyOnceWith({
-        limit: DEFAULT_THREAD_LIMIT,
-      });
-      expect(output).toBe(
-        [
-          "THREAD ID                             KIND          SUBJECT    STATUS     STARTED               STEPS  TOKENS",
-          "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11  affirmations  rune/fehu  completed  2026-12-02T14:03:11Z     12    6860",
-          "",
-        ].join("\n"),
-      );
-    });
-
-    it("passes the kind, subject and limit on", async () => {
-      expect.hasAssertions();
-
-      history.listThreads.mockResolvedValue([THREAD]);
-
-      await captureStandardOutput(async () =>
-        command.run([], { kind: "reference", limit: 3, subject: "fehu" }),
-      );
-
-      expect(history.listThreads).toHaveBeenCalledExactlyOnceWith({
+      expect(input.threadsInput).toHaveBeenCalledExactlyOnceWith({
         kind: "reference",
-        limit: 3,
-        subjectSlug: "fehu",
+        limit: "3",
+        subject: "fehu",
       });
+      expect(threads.renderThreads).toHaveBeenCalledExactlyOnceWith(resolved);
+      expect(output).toBe("THREAD ID  KIND\n");
     });
 
-    it("says so when no thread matches", async () => {
+    it("lets an input error through before any query", async () => {
       expect.hasAssertions();
 
-      history.listThreads.mockResolvedValue([]);
+      input.threadsInput.mockImplementation(() => {
+        throw new Error("--limit (or AFFIRMANCY_LIMIT) must be a whole number");
+      });
 
-      await expect(
-        captureStandardOutput(async () => command.run([], {})),
-      ).resolves.toBe("No threads match.\n");
+      await expect(command.run([], { limit: "many" })).rejects.toThrow(
+        "--limit (or AFFIRMANCY_LIMIT)",
+      );
+
+      expect(threads.renderThreads).not.toHaveBeenCalled();
     });
   });
 });

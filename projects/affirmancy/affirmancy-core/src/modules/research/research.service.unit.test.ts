@@ -1,4 +1,3 @@
-import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -7,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { SEARXNG_RESULT_COUNT } from "./modules/searxng/searxng.constants";
 import { SearxngService } from "./modules/searxng/searxng.service";
 import { SourceDownloadService } from "./modules/source-download/source-download.service";
-import { SOURCE_EXTRACTOR } from "./modules/source-extraction/source-extraction.constants";
+import { SourceExtractionService } from "./modules/source-extraction/source-extraction.service";
 import {
   RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
   RESEARCH_MINIMUM_CHARACTERS_PER_SOURCE,
@@ -15,14 +14,17 @@ import {
 } from "./research.constants";
 import { ResearchService } from "./research.service";
 
-import type { SourceExtractor } from "./modules/source-extraction/source-extraction.types";
 import type { ResearchSource } from "./research.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
+
+const moduleOptions = {
+  mocks: [SearxngService, SourceDownloadService, SourceExtractionService],
+};
 
 const QUERY = '"The Fool" tarot card meaning';
 
 interface Built {
-  extractor: DeepMocked<SourceExtractor>;
+  extractor: DeepMocked<SourceExtractionService>;
   logger: Awaited<ReturnType<typeof buildTestingModule>>["logger"];
   searxng: DeepMocked<SearxngService>;
   service: ResearchService;
@@ -41,10 +43,12 @@ interface StagedPage {
 }
 
 async function build(): Promise<Built> {
-  const extractor = createMock<SourceExtractor>({ name: "readability" });
-  const { instance, logger, mock } = await buildTestingModule(ResearchService, {
-    mocks: [SearxngService, SourceDownloadService],
-    providers: [{ provide: SOURCE_EXTRACTOR, useValue: extractor }],
+  const { instance, logger, mock } = await buildTestingModule(
+    ResearchService,
+    moduleOptions,
+  );
+  const extractor = Object.assign(mock(SourceExtractionService), {
+    name: "readability",
   });
 
   return {
@@ -95,12 +99,10 @@ function stagePages(built: Built, pages: readonly StagedPage[]): void {
 
 describe(ResearchService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(ResearchService, {
-      mocks: [SearxngService, SourceDownloadService],
-      providers: [
-        { provide: SOURCE_EXTRACTOR, useValue: createMock<SourceExtractor>() },
-      ],
-    });
+    const { instance } = await buildTestingModule(
+      ResearchService,
+      moduleOptions,
+    );
 
     expect(instance).toBeInstanceOf(ResearchService);
   });
@@ -406,11 +408,6 @@ describe(ResearchService, () => {
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(ResearchService, {
-      mocks: [SearxngService, SourceDownloadService],
-      providers: [
-        { provide: SOURCE_EXTRACTOR, useValue: createMock<SourceExtractor>() },
-      ],
-    });
+    await expectLoggerContext(ResearchService, moduleOptions);
   });
 });

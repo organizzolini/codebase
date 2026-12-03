@@ -1,5 +1,5 @@
-import type { PromptMessage } from "../../../prompt/prompt.types";
-import type { ModelCall } from "../../research-graph-call.types";
+import type { PromptMessage } from "../prompt/prompt.types";
+import type { ModelCall } from "../research-graph/research-graph-call.types";
 import type { AFFIRMATION_GRAPH_STATE } from "./affirmation-graph.constants";
 import type {
   IdentifiedGrammar,

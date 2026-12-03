@@ -1,7 +1,9 @@
 import { Module } from "@nestjs/common";
 
-import { AffirmancyThreadsModule } from "@codebase/affirmancy-core";
+import { ThreadsModule } from "@codebase/affirmancy-core";
 import { LoggerModule } from "@codebase/observability";
+
+import { InputModule } from "../input/input.module";
 
 import { ThreadCommand } from "./thread.command";
 
@@ -9,7 +11,7 @@ import { ThreadCommand } from "./thread.command";
 @Module({
   controllers: [],
   exports: [ThreadCommand],
-  imports: [LoggerModule, AffirmancyThreadsModule],
+  imports: [InputModule, LoggerModule, ThreadsModule],
   providers: [ThreadCommand],
 })
 export class ThreadModule {}

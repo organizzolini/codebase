@@ -1,14 +1,18 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { DataSource } from "typeorm";
 import { describe, expect, it } from "vitest";
 
-import { GenerationService } from "@codebase/affirmancy-db";
+import {
+  GenerationService,
+  getRepositoryToken,
+  Grammar,
+  GrammarExample,
+} from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { PromptService } from "../../../prompt/prompt.service";
-import { ResearchGraphService } from "../../research-graph.service";
+import { PromptService } from "../prompt/prompt.service";
+import { ResearchGraphService } from "../research-graph/research-graph.service";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
@@ -21,7 +25,8 @@ const moduleOptions = {
     ResearchGraphService,
   ],
   providers: [
-    { provide: DataSource, useValue: createMock<DataSource>() },
+    { provide: getRepositoryToken(Grammar), useValue: createMock() },
+    { provide: getRepositoryToken(GrammarExample), useValue: createMock() },
     {
       provide: AFFIRMATION_RETRY_DELAY,
       useValue: async (): Promise<void> => {},

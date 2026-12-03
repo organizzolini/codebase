@@ -120,4 +120,8 @@ export {
   subjectEntityOf,
 } from "./modules/subject/subject.utilities";
 // 📤 Exports
-export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";
+export {
+  getRepositoryToken,
+  InjectRepository,
+  TypeOrmModule,
+} from "@nestjs/typeorm";

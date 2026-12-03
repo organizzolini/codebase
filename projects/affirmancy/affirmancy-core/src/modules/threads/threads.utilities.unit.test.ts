@@ -10,9 +10,9 @@ import {
   threadViewExtrasOf,
   tokenUsageOf,
   toThreadRow,
-} from "./affirmancy-threads.utilities";
+} from "./threads.utilities";
 
-import type { ThreadState, ThreadView } from "./affirmancy-threads.types";
+import type { ThreadState, ThreadView } from "./threads.types";
 import type { ThreadSummary } from "@codebase/inference";
 
 const METADATA = {

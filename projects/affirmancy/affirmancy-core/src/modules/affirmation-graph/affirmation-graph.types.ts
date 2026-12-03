@@ -1,5 +1,5 @@
-import type { PromptGrammar } from "../../../prompt/prompt.types";
-import type { ModelCall } from "../../research-graph-call.types";
+import type { PromptGrammar } from "../prompt/prompt.types";
+import type { ModelCall } from "../research-graph/research-graph-call.types";
 import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
