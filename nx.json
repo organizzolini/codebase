@@ -601,7 +601,7 @@
           "{workspaceRoot}/configuration/typescript/knip.config.ts",
           "{workspaceRoot}/integration/executors.json",
           "{workspaceRoot}/integration/src/executors/knip/**/!(*.test.*|*.spec.*)",
-          "{workspaceRoot}/integration/src/modules/process-runner/process-runner.service.ts",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "default",
           {
             "externalDependencies": ["knip", "typescript"]
@@ -1080,7 +1080,7 @@
           "{workspaceRoot}/configuration/lint/cspell.config.yaml",
           "{workspaceRoot}/integration/executors.json",
           "{workspaceRoot}/integration/src/executors/spell-check/**/!(*.test.*|*.spec.*)",
-          "{workspaceRoot}/integration/src/modules/process-runner/process-runner.service.ts",
+          "{workspaceRoot}/projects/common/processes/src/**/!(*.test.*|*.spec.*)",
           "shared-globals",
           {
             "externalDependencies": ["cspell"]
