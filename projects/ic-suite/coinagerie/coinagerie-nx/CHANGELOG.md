@@ -1,3 +1,9 @@
+## 0.0.49 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.49
+
 ## 0.0.48 (2026-12-03)
 
 ### 🧱 Updated Dependencies

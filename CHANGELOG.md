@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.24.1](https://github.com/organizzolini/codebase/compare/v6.24.0...v6.24.1) (2026-12-03)
+
+### ♻️ Code Refactoring
+
+* **infrastructure,installation,deployments:** ♻️ merge the terraform roots into one organizzolini root ([#2687](https://github.com/organizzolini/codebase/issues/2687)) ([0a0f925](https://github.com/organizzolini/codebase/commit/0a0f92559ef9e42c29b816f52b334f0da086b1d7)), closes [#2619](https://github.com/organizzolini/codebase/issues/2619) [#2611](https://github.com/organizzolini/codebase/issues/2611) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+
 ## [6.24.0](https://github.com/organizzolini/codebase/compare/v6.23.4...v6.24.0) (2026-12-03)
 
 ### ✨ Features
