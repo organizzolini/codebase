@@ -572,10 +572,25 @@ describe("tags utilities", () => {
       ).toStrictEqual([["Daily", "Twilight", "Astronomical Twilight"]]);
     });
 
-    it("gives a station no tag, as stations only build the periods", () => {
+    it("files an aspect's forming and dissolving instants under their phase", () => {
+      for (const phase of ["Forming", "Dissolving"]) {
+        expect(
+          classify(["Simple Aspect", "Major Aspect", "Sun", "Moon", phase]),
+        ).toContainEqual(["Aspect", "Phase", phase]);
+      }
+    });
+
+    it("files a station under the direction the planet turns to", () => {
       expect(classify(["Direction", "Retrograde", "Mars"])).toStrictEqual([
         ["Body", "Planet", "Inner", "Personal", "Mars"],
+        ["Planetary", "Direction", "Station", "Retrograde"],
         ["Temporality", "Perfective"],
+      ]);
+      expect(classify(["Direction", "Direct", "Mars"])).toContainEqual([
+        "Planetary",
+        "Direction",
+        "Station",
+        "Prograde",
       ]);
     });
 

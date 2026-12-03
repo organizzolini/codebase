@@ -67,21 +67,19 @@ export async function runCalendarCommand(
       {
         provide: PerfectiveService,
         useValue: {
-          detect: (input: Input): DetectedCalendarEvent[] =>
-            detectableEvents.filter(
+          *detectByDay(input: Input): Generator<DetectedCalendarEvent[]> {
+            yield detectableEvents.filter(
               (event) =>
                 event.start.isSameOrAfter(input.start) &&
                 event.start.isBefore(input.end.clone().add(1, "day")),
-            ),
+            );
+          },
         },
       },
       {
         provide: ProgressiveService,
         useValue: {
           detect: (): DetectedCalendarEvent[] => [],
-          withoutSpanBoundaries: (
-            events: DetectedCalendarEvent[],
-          ): DetectedCalendarEvent[] => events,
         },
       },
     ],

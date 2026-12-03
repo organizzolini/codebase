@@ -124,6 +124,19 @@ describe(PerfectiveService, () => {
     expect(instance).toBeInstanceOf(PerfectiveService);
   });
 
+  describe("detectByDay", () => {
+    it("yields one array of events for each day", () => {
+      datetimeMock.generateDates.mockReturnValue([
+        moment.tz("2025-06-15", "America/New_York"),
+        moment.tz("2025-06-16", "America/New_York"),
+      ]);
+      ephemerisAggMock.getEphemerides.mockReturnValue(emptyEphemerides);
+      datetimeMock.generateMinutes.mockReturnValue([]);
+
+      expect([...service.detectByDay(baseInput)]).toStrictEqual([[], []]);
+    });
+  });
+
   describe("detect", () => {
     it("returns an empty array when no dates are generated", () => {
       datetimeMock.generateDates.mockReturnValue([]);
