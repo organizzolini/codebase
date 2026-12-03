@@ -455,6 +455,16 @@ type EventsDataset {
   timezone: String!
 }
 
+"""A layout the calendar offers."""
+enum Layout {
+  AGENDA
+  DAY
+  MONTH
+  THREE_DAY
+  TIMELINE
+  WEEK
+}
+
 type NightSky {
   """
   What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
@@ -685,6 +695,9 @@ type Query {
     An instant on the day the view opens on, read as its UTC day; noon UTC falls on that same day in every zone from UTC-11 to UTC+11.
     """
     anchor: DateTime!
+
+    """The calendar layout, read in place of window when both are given."""
+    layout: Layout
 
     """The span the timeline shows; month by default."""
     scale: TimelineScale

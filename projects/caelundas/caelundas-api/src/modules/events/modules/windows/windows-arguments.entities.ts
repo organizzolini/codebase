@@ -1,5 +1,7 @@
 import { ArgsType as ArgumentsType, Field, Int } from "@nestjs/graphql";
 
+import { Layout } from "../layouts/layout.entities";
+
 import { CalendarWindow } from "./calendar-window.entities";
 import { TimelineScale } from "./timeline-scale.entities";
 
@@ -22,6 +24,13 @@ export class WindowsArguments {
       "An instant on the day the view opens on, read as its UTC day; noon UTC falls on that same day in every zone from UTC-11 to UTC+11.",
   })
   anchor!: Date | string;
+
+  @Field(() => Layout, {
+    description:
+      "The calendar layout, read in place of window when both are given.",
+    nullable: true,
+  })
+  layout?: Layout | null;
 
   @Field(() => TimelineScale, {
     description: "The span the timeline shows; month by default.",

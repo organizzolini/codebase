@@ -15,6 +15,7 @@ import { EventFilterService } from "./modules/filtering/event-filter.service";
 import { EventGroupingService } from "./modules/grouping/event-grouping.service";
 import { compareRankedPaths } from "./modules/natural-order/natural-order.utilities";
 import { PresetsService } from "./modules/presets/presets.service";
+import { LAYOUT_WINDOWS } from "./modules/windows/windows.constants";
 import { WindowsService } from "./modules/windows/windows.service";
 
 import type { EventsDatasetEntity } from "./events.entities";
@@ -290,7 +291,9 @@ export class EventsService {
    * period of events to read for them.
    */
   public findWindows(args: WindowsArguments): Windows {
-    return this.windowsService.getWindows(args.window, new Date(args.anchor), {
+    const window = args.layout ? LAYOUT_WINDOWS[args.layout] : args.window;
+
+    return this.windowsService.getWindows(window, new Date(args.anchor), {
       agendaDays: args.agendaDays,
       scale: args.scale,
     });

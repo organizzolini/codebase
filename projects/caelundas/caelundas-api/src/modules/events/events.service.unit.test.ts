@@ -11,6 +11,7 @@ import { EventFilterParametersService } from "./modules/filtering/modules/query-
 import { EventFilterNumbersService } from "./modules/filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "./modules/filtering/modules/values/event-filter-values.service";
 import { EventGroupingService } from "./modules/grouping/event-grouping.service";
+import { Layout } from "./modules/layouts/layout.entities";
 import { PresetsService } from "./modules/presets/presets.service";
 import { CalendarWindow } from "./modules/windows/calendar-window.entities";
 import { TimelineScale } from "./modules/windows/timeline-scale.entities";
@@ -89,6 +90,23 @@ describe(EventsService, () => {
       service.findWindows({ anchor: new Date("2026-10-22T12:00:00Z") })
         .columnMinutes,
     ).toBeNull();
+  });
+
+  it("reads a layout as the window it names, ahead of the window", () => {
+    expect.hasAssertions();
+
+    expect(
+      service.findWindows({
+        anchor: "2026-10-22T12:00:00.000Z",
+        layout: Layout.WEEK,
+        window: CalendarWindow.MONTH,
+      }).visible,
+    ).toStrictEqual(
+      service.findWindows({
+        anchor: "2026-10-22T12:00:00.000Z",
+        window: CalendarWindow.WEEK,
+      }).visible,
+    );
   });
 
   it("describes the dataset from its single row", async () => {

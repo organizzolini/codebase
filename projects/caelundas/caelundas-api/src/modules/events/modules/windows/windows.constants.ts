@@ -1,6 +1,21 @@
+import { Layout } from "../layouts/layout.entities";
+
+import { CalendarWindow } from "./calendar-window.entities";
 import { TimelineScale } from "./timeline-scale.entities";
 
 // ♟️ Constants
+
+/**
+ * The calendar window each layout reads as.
+ */
+export const LAYOUT_WINDOWS: Readonly<Record<Layout, CalendarWindow>> = {
+  [Layout.AGENDA]: CalendarWindow.AGENDA,
+  [Layout.DAY]: CalendarWindow.DAY,
+  [Layout.MONTH]: CalendarWindow.MONTH,
+  [Layout.THREE_DAY]: CalendarWindow.THREE_DAY,
+  [Layout.TIMELINE]: CalendarWindow.TIMELINE,
+  [Layout.WEEK]: CalendarWindow.WEEK,
+};
 
 /**
  * How many days the agenda lists from the day it opens on.
