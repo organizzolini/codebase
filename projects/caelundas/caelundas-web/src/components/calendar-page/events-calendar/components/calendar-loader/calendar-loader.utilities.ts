@@ -22,7 +22,6 @@ import {
   describeDataset,
   findEventGroups,
   findEventPage,
-  findEvents,
   findFacets,
   findViews,
   findViewWindows,
@@ -62,13 +61,13 @@ import type {
 } from "./calendar-records.types";
 
 /**
- * Explains why the view's days hold no events. A second query runs only when
+ * Explains why the view's days hold no events. A one-row probe runs only when
  * a filter emptied them.
  */
 export async function describeEmptiness(
   data: EmptinessContext & { events: readonly CalendarEventRecord[] },
 ): Promise<CalendarEmptiness | null> {
-  const { dataset, events, filtered, period, visible } = data;
+  const { dataset, events, filtered, visible } = data;
 
   if (hasShown(events, visible)) {
     return null;
@@ -90,10 +89,15 @@ export async function describeEmptiness(
     return { kind: "match" };
   }
 
-  const everything = { period };
-  const unfiltered = await findEvents(everything);
+  // One unfiltered event in the shown days is all the notice asks of the API.
+  const probe = await findEventPage({
+    page: { flat: true, number: 1, size: 1 },
+    period: visible,
+  });
 
-  return hasShown(unfiltered, visible) ? { kind: "filter" } : { kind: "match" };
+  return hasShown(probe.events, visible)
+    ? { kind: "filter" }
+    : { kind: "match" };
 }
 
 /**
@@ -115,7 +119,7 @@ export async function loadCalendar(
     toQueries(search, { filter, grouping, read }),
     { anchor, timeZone: readTimeZone(dataset), visible },
   );
-  const settle = { dataset, filtered: filter !== null, period: read, visible };
+  const settle = { dataset, filtered: filter !== null, visible };
   const emptiness = await describeLoadedEmptiness(
     { events, following, layout: search.layout },
     settle,

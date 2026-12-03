@@ -86,7 +86,6 @@ export type CalendarEmptiness =
 export interface EmptinessContext {
   dataset: EventsDataset | null;
   filtered: boolean;
-  period: Period;
   visible: Period;
 }
 

@@ -29,7 +29,6 @@ function follow(first: number): FollowingPages {
         timezone: "UTC",
       },
       filtered: false,
-      period: PERIOD,
       visible: PERIOD,
     },
   };

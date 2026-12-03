@@ -12,7 +12,7 @@ const FOLLOWING: FollowingPages = {
   count: 2,
   next: 2,
   query: { page: { flat: true, number: 1, size: 3 }, period: PERIOD },
-  settle: { dataset: null, filtered: false, period: PERIOD, visible: PERIOD },
+  settle: { dataset: null, filtered: false, visible: PERIOD },
 };
 
 describe("the pages' helpers", () => {

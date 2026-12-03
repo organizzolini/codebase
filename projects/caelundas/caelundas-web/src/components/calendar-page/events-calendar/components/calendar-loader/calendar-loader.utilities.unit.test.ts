@@ -4,7 +4,10 @@ import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-ap
 import { createBusyEvents } from "../../../../../../testing/calendar/calendar-fixture";
 import { EMPTY_EVENT_FILTER } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
-import { getViewWindows } from "../calendar-window/calendar-window.utilities";
+import {
+  getViewWindows,
+  parseCalendarDate,
+} from "../calendar-window/calendar-window.utilities";
 import { findEventPage } from "../events-api/events-api.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
@@ -592,6 +595,74 @@ describe(loadCalendar, () => {
         expect(data.following).toMatchObject({ count: 4, next: 4 });
         expect(data.emptiness).toBeNull();
       });
+    });
+  });
+
+  describe("the empty notice", () => {
+    const DAY = { layout: "day", "layout.date": "2026-03-12" } as const;
+    const VENUS = {
+      combinator: "and" as const,
+      id: "group",
+      rules: [
+        {
+          id: "rule",
+          operator: "is_any_of",
+          path: ["tag:tag-body"],
+          type: "rule" as const,
+          value: ["tag-venus"],
+        },
+      ],
+      type: "group" as const,
+    };
+
+    it("probes the unfiltered events with a one-row page over the shown days alone", async () => {
+      const api = serveCalendarApi({
+        events: createBusyEvents("2026-03-12T14:00:00.000Z", 3),
+      });
+      const data = await loadCalendar({ ...DAY, filter: VENUS });
+      const { visible } = getViewWindows(
+        "day",
+        parseCalendarDate("2026-03-12", new Date()),
+      );
+      const probe = api.requests.eventPages.at(-1);
+
+      expect(data.emptiness).toStrictEqual({ kind: "filter" });
+      expect(api.requests.events).toHaveLength(0);
+      expect(probe?.page).toStrictEqual({ flat: true, number: 1, size: 1 });
+      expect(probe?.filter).toBeNull();
+      expect(probe?.period).toStrictEqual({
+        end: visible.end.toISOString(),
+        start: visible.start.toISOString(),
+      });
+    });
+
+    it("names no match when no event of any kind is in the shown days", async () => {
+      serveCalendarApi({
+        events: [
+          ...createBusyEvents("2026-03-01T14:00:00.000Z", 1),
+          ...createBusyEvents("2026-03-20T14:00:00.000Z", 1).map((one) => ({
+            ...one,
+            id: "later",
+          })),
+        ],
+      });
+
+      const data = await loadCalendar({ ...DAY, filter: VENUS });
+
+      expect(data.emptiness).toStrictEqual({ kind: "match" });
+    });
+
+    it("sends the day outside the data to its nearest covered day", async () => {
+      serveCalendarApi({
+        events: createBusyEvents("2026-03-12T14:00:00.000Z", 3),
+      });
+
+      const data = await loadCalendar({
+        ...DAY,
+        "layout.date": "2026-06-12",
+      });
+
+      expect(data.emptiness).toMatchObject({ kind: "range" });
     });
   });
 
