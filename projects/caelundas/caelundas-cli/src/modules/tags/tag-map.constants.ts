@@ -258,8 +258,12 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
 export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
   ...PLANETARY_PHASE_TAG_MAPS,
   "Compound Aspect": COMPOUND_ASPECT_TAG_MAP,
-  // Stations only build the periods, so none is stored and none is a tag.
-  Direction: mapNone(["Direct", "Direction", "Retrograde"]),
+  // A station is the instant a planet turns, under Station by the direction it turns to.
+  Direction: {
+    ...mapNone(["Direction"]),
+    Direct: one([...DIRECTION, "Station", "Prograde"]),
+    Retrograde: one([...DIRECTION, "Station", "Retrograde"]),
+  },
   Directs: {
     Directs: one([...DIRECTION, "Prograde"]),
   },

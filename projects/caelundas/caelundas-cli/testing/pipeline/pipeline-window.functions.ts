@@ -72,12 +72,7 @@ async function sweep(
       input,
       perfective,
       progressive,
-      stored: [
-        ...context
-          .get(ProgressiveService)
-          .withoutSpanBoundaries(perfective, progressive),
-        ...progressive,
-      ].toSorted(byStart),
+      stored: [...perfective, ...progressive].toSorted(byStart),
     };
   } finally {
     await context.close();

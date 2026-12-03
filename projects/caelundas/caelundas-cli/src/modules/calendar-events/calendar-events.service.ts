@@ -26,6 +26,7 @@ import type {
   CalendarEventTagLink,
   DetectedCalendarEvent,
   Observer,
+  UpsertOptions,
   WrittenCalendarEvent,
 } from "./calendar-events.types";
 import type { Moment } from "moment-timezone";
@@ -179,6 +180,13 @@ export class CalendarEventsService {
     return ids;
   }
 
+  /** Rebuilds the read model from the stored events, in one transaction. */
+  async refreshMetrics(): Promise<void> {
+    await this.calendarEventRepository.manager.transaction(async (manager) => {
+      await this.databaseService.refreshMetrics(manager);
+    });
+  }
+
   /**
    * Trims text and collapses each run of whitespace to one space, so titles
    * never start with or carry a double space.
@@ -224,12 +232,16 @@ export class CalendarEventsService {
 
   /**
    * Writes one observer's events in a single transaction, then rebuilds the read
-   * model. A repeated key keeps its last occurrence.
+   * model unless `options.refreshMetrics` is false, for a caller that writes in
+   * several calls and refreshes once at the end. A repeated key keeps its last
+   * occurrence.
    */
   async upsert(
     events: DetectedCalendarEvent[],
     observer: Observer,
+    options: UpsertOptions = {},
   ): Promise<void> {
+    const { refreshMetrics = true } = options;
     const eventsByKey = new Map<string, ClassifiedCalendarEvent>();
     for (const detected of events) {
       const event = {
@@ -274,7 +286,9 @@ export class CalendarEventsService {
         );
       }
 
-      await this.databaseService.refreshMetrics(manager);
+      if (refreshMetrics) {
+        await this.databaseService.refreshMetrics(manager);
+      }
     });
 
     this.logger.info("💾 Stored events", undefined, {

@@ -35,6 +35,12 @@ export interface Observer extends Coordinates {
   timezone: string;
 }
 
+/** How an upsert behaves. */
+export interface UpsertOptions {
+  /** Whether to rebuild the read model after the write; true by default. */
+  refreshMetrics?: boolean;
+}
+
 /**
  * `RETURNING` row: database id, and name, start and end.
  */

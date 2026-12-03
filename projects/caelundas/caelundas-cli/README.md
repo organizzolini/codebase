@@ -128,36 +128,17 @@ largest unit its length reaches (see `DURATION_UNITS` in `tags/tag-dimensions.co
 
 #### Which instants are stored
 
-A run finds every boundary, because it builds and completes the spans from them,
-but stores only the instants no span says. An instant that starts or ends a stored
-span is left out, since the span has the same minute (`ProgressiveService.withoutSpanBoundaries`,
-from the rules in `SPAN_BOUNDARY_RULES`, in `progressive.constants.ts`). The rule
-holds only while a span of the instant's family has it on that edge, so an instant
-whose span was not stored stays.
+Every instant is stored, including the ones a span starts or ends on: forming and
+dissolving, the moon phases, rise and set, the ingresses, eclipse beginning and
+ending, the points of the year, the twilight boundaries and the stations. Each is
+tagged as what it is, so a view can keep the spans, the instants, or both; a
+station is filed under `Planetary / Direction / Station` as `Retrograde` or
+`Prograde`.
 
-| Left out: the instants of                            | Because the span                                             |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| Forming and Dissolving, of simple and compound       | Aspect in orb, and each compound aspect                      |
-| The eight Moon phases                                | Moon phase                                                   |
-| Lunar apogee and perigee                             | Lunar advancing and retreating                               |
-| Mercury, Venus, Mars rise and set; the elongations   | Visibility, widening and closing                             |
-| Mars opposition                                      | Mars widening and closing                                    |
-| Eclipse begin and end                                | Eclipse, in each frame                                       |
-| Sign, decan, and peak ingresses                      | Stay in a sign, a decan, or on a side of the peak            |
-| The sixteen points of the year, perihelion, aphelion | Season, interval of the year, solar advancing and retreating |
-| Civil, nautical, and astronomical dawn and dusk      | Twilight, Daylight, and Night                                |
-
-Stations are never stored, with or without a span: they only build the retrograde and direct periods
-(`SPAN_ONLY_INSTANT_TAGS`). These stay, because they last no time and no span starts or ends on them: exact
-aspects, eclipse maximum, brightest, solar and lunar zenith and nadir, sunrise
-and sunset, and moonrise and moonset, which bound both the Moon up and the Moon
-down span and are kept beside them.
-
-An upsert does not delete a row a run stops generating, so the instants earlier
-runs stored stay until they are pruned. After a run that stores the spans,
-[`documentation/prune-span-boundaries.sql`](documentation/prune-span-boundaries.sql)
-lists them with a count a family and deletes them on request; see its header for
-the commands.
+The run writes as it goes: each local day's perfective events are stored as the
+day is detected, then the progressive events in chunks of 100, and the read model
+is refreshed once at the end. A run that fails part way keeps what it wrote, and a
+re-run updates those rows in place.
 
 Mars has no greatest elongation, because it reaches 180° from the Sun. Its
 apparition runs from its rise in the morning sky, widening from the Sun to

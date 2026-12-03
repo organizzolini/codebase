@@ -9,6 +9,10 @@ import { InputService } from "../input/input.service";
 import { PerfectiveService } from "../perfective/perfective.service";
 import { ProgressiveService } from "../progressive/progressive.service";
 
+import { PROGRESSIVE_CHUNK_SIZE } from "./caelundas.constants";
+
+import type { DetectedCalendarEvent } from "../calendar-events/calendar-events.types";
+
 /**
  * CLI entry point for caelundas. Reads observer coordinates and date range from environment variables, detects and upserts events into Postgres, and refreshes the read model.
  */
@@ -46,7 +50,9 @@ export class CaelundasCommand extends CommandRunner {
   // 🌎 Public Methods
 
   /**
-   * Runs the calendar pipeline: detect, then store.
+   * Runs the calendar pipeline: stores the perfective events a day at a time
+   * as each is detected, then the progressive events in chunks, then refreshes
+   * the read model once.
    */
   async run(): Promise<void> {
     this.logger.debug("🚀 Starting a caelundas run", undefined, {
@@ -56,8 +62,21 @@ export class CaelundasCommand extends CommandRunner {
     this.ephemerisService.verifyFiles();
 
     const input = this.inputService.parse();
+    const observer = {
+      latitude: input.latitude,
+      longitude: input.longitude,
+      timezone: input.timezone,
+    };
+    const store = async (events: DetectedCalendarEvent[]): Promise<void> =>
+      this.calendarEventsService.upsert(events, observer, {
+        refreshMetrics: false,
+      });
 
-    const perfectiveEvents = this.perfectiveEventsService.detect(input);
+    const perfectiveEvents: DetectedCalendarEvent[] = [];
+    for (const dayEvents of this.perfectiveEventsService.detectByDay(input)) {
+      perfectiveEvents.push(...dayEvents);
+      await store(dayEvents);
+    }
     this.logger.info("🔎 Detected perfective events", undefined, {
       count: perfectiveEvents.length,
     });
@@ -69,34 +88,20 @@ export class CaelundasCommand extends CommandRunner {
     this.logger.info("🔎 Detected progressive events", undefined, {
       count: progressiveEvents.length,
     });
-
-    // The sweep needed every instant to build the spans; storing the ones a
-    // span starts or ends on would only repeat what the span says.
-    const keptPerfectiveEvents =
-      this.progressiveEventsService.withoutSpanBoundaries(
-        perfectiveEvents,
-        progressiveEvents,
+    for (
+      let offset = 0;
+      offset < progressiveEvents.length;
+      offset += PROGRESSIVE_CHUNK_SIZE
+    ) {
+      await store(
+        progressiveEvents.slice(offset, offset + PROGRESSIVE_CHUNK_SIZE),
       );
-    this.logger.info(
-      "✂️ Left out the instants a span starts or ends on",
-      undefined,
-      {
-        count: perfectiveEvents.length - keptPerfectiveEvents.length,
-      },
-    );
+    }
 
-    const allEvents = [...keptPerfectiveEvents, ...progressiveEvents].toSorted(
-      (a, b) => a.start.valueOf() - b.start.valueOf(),
-    );
-
-    await this.calendarEventsService.upsert(allEvents, {
-      latitude: input.latitude,
-      longitude: input.longitude,
-      timezone: input.timezone,
-    });
+    await this.calendarEventsService.refreshMetrics();
 
     this.logger.info("🏁 Completed a caelundas run", undefined, {
-      detectedEvents: allEvents.length,
+      detectedEvents: perfectiveEvents.length + progressiveEvents.length,
     });
   }
 }

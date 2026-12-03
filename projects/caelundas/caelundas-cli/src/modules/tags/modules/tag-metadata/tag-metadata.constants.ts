@@ -122,6 +122,18 @@ export const TAG_METADATA: Readonly<
     "rotate-ccw",
     "The span a planet moves backward.",
   ],
+  "Planetary / Direction / Station": [
+    "circle-dot",
+    "The instant a planet turns from one direction to the other.",
+  ],
+  "Planetary / Direction / Station / Prograde": [
+    "rotate-cw",
+    "The planet turns to move forward.",
+  ],
+  "Planetary / Direction / Station / Retrograde": [
+    "rotate-ccw",
+    "The planet turns to move backward.",
+  ],
   "Planetary / Synodic": [
     "refresh-cw",
     "The phases of Mercury, Venus and Mars in their cycles with the Sun.",
