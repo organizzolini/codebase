@@ -1,5 +1,7 @@
 import { z } from "zod";
+
 import { MeanderFilterOperator } from "./meander-filter-rule.entities";
+
 import type {
   MeanderFilterGroup,
   MeanderFilterKind,
