@@ -8,20 +8,20 @@ import type { z } from "zod";
 
 // 🏷️ Types
 
-/** How one grammatical combination went, with every affirmation judged for it. */
-export interface ThreadCombination {
-  readonly combinationId: string;
-  /** The grammar's name, as the prompts name it. */
-  readonly name: string;
-  /** Absent while the combination is still being written. */
-  readonly outcome?: NonNullable<ThreadState["outcomes"]>[number];
-  readonly reviews: NonNullable<ThreadState["reviews"]>;
-}
-
 /** A text the thread wrote, with its title. */
 export interface ThreadDocument {
   readonly text: string;
   readonly title: string;
+}
+
+/** How one grammar went, with every affirmation judged for it. */
+export interface ThreadGrammar {
+  readonly grammarId: string;
+  /** The grammar's name, as the prompts name it. */
+  readonly name: string;
+  /** Absent while the grammar is still being written. */
+  readonly outcome?: NonNullable<ThreadState["outcomes"]>[number];
+  readonly reviews: NonNullable<ThreadState["reviews"]>;
 }
 
 /** What `listThreads` filters and limits by. */
@@ -37,12 +37,12 @@ export type ThreadModelCall = z.infer<typeof modelCallSchema>;
 
 /** A thread as `listThreads` shows it. */
 export interface ThreadRow {
-  readonly categorySlug: string;
   readonly kind: ThreadKind;
   readonly startedAt: Date;
   readonly status: ThreadStatus;
   readonly stepCount: number;
   readonly subjectSlug: string;
+  readonly subjectType: string;
   readonly threadId: string;
   readonly totalTokens: number;
 }
@@ -52,11 +52,11 @@ export type ThreadState = z.infer<typeof threadStateSchema>;
 
 /** A thread read back from its checkpoints. */
 export interface ThreadView extends ThreadRow {
-  /** Affirmation threads only: each combination that was started. */
-  readonly combinations: readonly ThreadCombination[];
   readonly documents: readonly ThreadDocument[];
   /** The failed step's message, when the thread failed. */
   readonly errorMessage?: string;
+  /** Affirmation threads only: each grammar that was started. */
+  readonly grammars: readonly ThreadGrammar[];
   readonly sources?: string;
   /** Only when `includeMessages` was asked for. */
   readonly steps?: readonly ThreadViewStep[];

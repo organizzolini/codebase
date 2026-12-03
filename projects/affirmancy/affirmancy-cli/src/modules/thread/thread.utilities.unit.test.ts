@@ -7,40 +7,39 @@ import type { ThreadView } from "@codebase/affirmancy-core";
 const THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
 
 const VIEW: ThreadView = {
-  categorySlug: "rune",
-  combinations: [
+  documents: [
+    { text: "Fehu is wealth.\n\nIt is cattle.", title: "Reference document" },
+  ],
+  grammars: [
     {
-      combinationId: "combination-1",
+      grammarId: "grammar-1",
       name: "Present, first person",
       outcome: {
         attempts: 2,
-        combinationId: "combination-1",
         exhausted: false,
+        grammarId: "grammar-1",
         keptCount: 1,
         rejectedCount: 1,
       },
       reviews: [
         {
           attempt: 1,
-          combinationId: "combination-1",
           grammar: { reason: "wrong tense", valid: false },
+          grammarId: "grammar-1",
           passed: false,
           subject: { reason: null, valid: true },
           text: "I welcomed what I have",
         },
         {
           attempt: 2,
-          combinationId: "combination-1",
           grammar: { reason: null, valid: true },
+          grammarId: "grammar-1",
           passed: true,
           subject: { reason: null, valid: true },
           text: "I welcome what I have",
         },
       ],
     },
-  ],
-  documents: [
-    { text: "Fehu is wealth.\n\nIt is cattle.", title: "Reference document" },
   ],
   kind: "affirmations",
   sources: "rendered sources",
@@ -49,6 +48,7 @@ const VIEW: ThreadView = {
   stepCount: 12,
   subjectId: "subject-1",
   subjectSlug: "fehu",
+  subjectType: "rune",
   threadId: THREAD_ID,
   tokenUsage: { inputTokens: 5000, outputTokens: 1860, totalTokens: 6860 },
   totalTokens: 6860,
@@ -74,7 +74,7 @@ describe(formatThreadView, () => {
       "  It is cattle.",
       "",
       "Affirmations",
-      "  Present, first person (combination-1): 1 kept, 1 rejected, 2 attempts",
+      "  Present, first person (grammar-1): 1 kept, 1 rejected, 2 attempts",
       "    rejected (attempt 1): I welcomed what I have",
       "      grammar: wrong tense; subject: ok",
       "    kept (attempt 2): I welcome what I have",
@@ -92,9 +92,9 @@ describe(formatThreadView, () => {
   it("shows the error of a failed thread and leaves out sections with nothing in them", () => {
     const lines = formatThreadView({
       ...VIEW,
-      combinations: [],
       documents: [],
       errorMessage: "model said no",
+      grammars: [],
       status: "failed",
       validationFailures: [],
     });
@@ -107,30 +107,30 @@ describe(formatThreadView, () => {
     ]);
   });
 
-  it("names a combination that has no outcome yet, and an exhausted one", () => {
+  it("names a grammar that has no outcome yet, and an exhausted one", () => {
     const lines = formatThreadView({
       ...VIEW,
-      combinations: [
+      grammars: [
         {
-          combinationId: "combination-1",
+          grammarId: "grammar-1",
           name: "Present, first person",
           reviews: [],
         },
         {
-          combinationId: "combination-2",
+          grammarId: "grammar-2",
           name: "Past",
           outcome: {
             attempts: 1,
-            combinationId: "combination-2",
             exhausted: true,
+            grammarId: "grammar-2",
             keptCount: 0,
             rejectedCount: 3,
           },
           reviews: [
             {
               attempt: 1,
-              combinationId: "combination-2",
               grammar: { reason: null, valid: false },
+              grammarId: "grammar-2",
               passed: false,
               subject: { reason: null, valid: true },
               text: "x",
@@ -141,10 +141,10 @@ describe(formatThreadView, () => {
     });
 
     expect(lines).toContain(
-      "  Present, first person (combination-1): not finished",
+      "  Present, first person (grammar-1): not finished",
     );
     expect(lines).toContain(
-      "  Past (combination-2): 0 kept, 3 rejected, 1 attempt, exhausted",
+      "  Past (grammar-2): 0 kept, 3 rejected, 1 attempt, exhausted",
     );
     expect(lines).toContain("      grammar: rejected; subject: ok");
   });

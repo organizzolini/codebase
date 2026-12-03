@@ -6,14 +6,14 @@ import type { TokenUsage } from "@codebase/inference";
 
 /** The choices of one thread beyond the subject. */
 export interface AffirmationGraphOptions {
-  /** Only these grammatical combinations; all of them when absent. */
-  readonly combinationIds?: readonly string[];
+  /** Only these grammars; all of them when absent. */
+  readonly grammarIds?: readonly string[];
 }
 
-/** What `AffirmationGraphService.run` made: the thread id and how each combination went. */
+/** What `AffirmationGraphService.run` made: the thread id and how each grammar went. */
 export interface AffirmationGraphRun {
-  /** One outcome per combination, in the order they ran. */
-  readonly outcomes: readonly CombinationOutcome[];
+  /** One outcome per grammar, in the order they ran. */
+  readonly outcomes: readonly GrammarOutcome[];
   /** The LangGraph thread that holds the whole thread; `thread` reads it. */
   readonly threadId: string;
   /** Every model call of the thread, added up. */
@@ -26,8 +26,8 @@ export interface AffirmationGraphRun {
 export interface AffirmationReview {
   /** The generation attempt that wrote it, from 1. */
   readonly attempt: number;
-  readonly combinationId: string;
   readonly grammar: ReviewVerdict;
+  readonly grammarId: string;
   /** True when both validators accepted it; only these are stored. */
   readonly passed: boolean;
   readonly subject: ReviewVerdict;
@@ -42,21 +42,21 @@ export interface CandidateReview {
   readonly usages: readonly TokenUsage[];
 }
 
-/** How one grammatical combination ended. */
-export interface CombinationOutcome {
+/** How one grammar ended. */
+export interface GrammarOutcome {
   /** Generation attempts made, from 1 to 6. */
   readonly attempts: number;
-  readonly combinationId: string;
   /** True when the last attempt still had a rejection or no affirmation. */
   readonly exhausted: boolean;
+  readonly grammarId: string;
   /** Affirmations that passed both validators, across all attempts; these were stored. */
   readonly keptCount: number;
   /** Affirmations a validator rejected, across all attempts. */
   readonly rejectedCount: number;
 }
 
-/** A grammatical combination as the prompts read it, with its row id. */
-export interface GrammarCombination extends PromptGrammar {
+/** A grammar as the prompts read it, with its row id. */
+export interface IdentifiedGrammar extends PromptGrammar {
   readonly id: string;
 }
 

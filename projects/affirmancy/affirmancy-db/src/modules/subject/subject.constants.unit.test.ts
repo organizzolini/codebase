@@ -1,70 +1,46 @@
 import { describe, expect, it } from "vitest";
 
-import { slugify } from "../database/database.utilities";
+import { DATABASE_ENTITIES } from "../database/data-source.constants";
 
-import {
-  SUBJECT_CATEGORY_SEEDS,
-  SUBJECT_DETAIL_CATEGORY_SLUGS,
-} from "./subject.constants";
-
-import type { SubjectCategorySeed } from "./subject.types";
+import { Subject } from "./modules/subject/subject.entity";
+import { SUBJECT_ENTITIES, SUBJECT_TYPES } from "./subject.constants";
 
 const KEBAB_CASE_PATTERN = /^[a-z]+(?:-[a-z]+)*$/u;
 
-/** The slug a category is stored under: the stated one, else the slug of its name. */
-function slugOf({ name, slug }: SubjectCategorySeed): string {
-  return slug ?? slugify(name);
+/** The type a class name gives: lower kebab case, as in `TarotCard` to `tarot-card`. */
+function kebabCase(className: string): string {
+  return className.replaceAll(/([a-z])([A-Z])/gu, "$1-$2").toLowerCase();
 }
 
-const NEW_CATEGORY_SLUGS = [
-  "body-region",
-  "hand-region",
-  "hand-phalanx",
-  "palm-line",
-  "sin",
-  "virtue",
-  "angelic-choir",
-];
-
-describe("subject category seeds", () => {
-  it("holds the 22 categories of subjects.py and the 7 new ones", () => {
-    expect(SUBJECT_CATEGORY_SEEDS).toHaveLength(29);
-    expect(
-      SUBJECT_CATEGORY_SEEDS.slice(-7).map((seed) => slugOf(seed)),
-    ).toStrictEqual(NEW_CATEGORY_SLUGS);
+describe("subject types", () => {
+  it("holds the 29 kinds of subject", () => {
+    expect(SUBJECT_ENTITIES).toHaveLength(29);
+    expect(SUBJECT_TYPES).toHaveLength(29);
   });
 
-  it("names every category once, with a kebab case slug", () => {
-    const names = SUBJECT_CATEGORY_SEEDS.map(({ name }) => name);
-    const slugs = SUBJECT_CATEGORY_SEEDS.map((seed) => slugOf(seed));
+  it("names every type once, in lower kebab case", () => {
+    expect(new Set(SUBJECT_TYPES).size).toBe(SUBJECT_TYPES.length);
 
-    expect(new Set(names).size).toBe(names.length);
-    expect(new Set(slugs).size).toBe(slugs.length);
-
-    for (const slug of slugs) {
-      expect(slug).toMatch(KEBAB_CASE_PATTERN);
+    for (const subjectType of SUBJECT_TYPES) {
+      expect(subjectType).toMatch(KEBAB_CASE_PATTERN);
     }
   });
 
-  it("keeps the names and slugs subjects.py gives the existing categories", () => {
-    const slugsByName = new Map(
-      SUBJECT_CATEGORY_SEEDS.map((seed) => [seed.name, slugOf(seed)]),
-    );
+  it("derives each type from its class name, except the number, whose class avoids the name Number", () => {
+    const mismatches = SUBJECT_ENTITIES.filter(
+      ({ name, subjectType }) => kebabCase(name) !== subjectType,
+    ).map(({ name, subjectType }) => [name, subjectType]);
 
-    expect(slugsByName.get("Astrology Sign")).toBe("astrology-sign");
-    expect(slugsByName.get("Sephiroth")).toBe("sephiroth");
+    expect(mismatches).toStrictEqual([["NumberSubject", "number"]]);
   });
 
-  it("registers every typed table to its own seeded category", () => {
-    const categorySlugs = new Set(
-      SUBJECT_CATEGORY_SEEDS.map((seed) => slugOf(seed)),
+  it("lists exactly the entities that extend the subject base", () => {
+    const subjectEntities = DATABASE_ENTITIES.filter(
+      (entity) => entity.prototype instanceof Subject,
     );
-    const registeredSlugs = [...SUBJECT_DETAIL_CATEGORY_SLUGS.values()];
 
-    expect(new Set(registeredSlugs).size).toBe(registeredSlugs.length);
-
-    for (const slug of registeredSlugs) {
-      expect(categorySlugs.has(slug)).toBe(true);
-    }
+    expect(subjectEntities.map(({ name }) => name).toSorted()).toStrictEqual(
+      SUBJECT_ENTITIES.map(({ name }) => name).toSorted(),
+    );
   });
 });

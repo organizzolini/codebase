@@ -134,7 +134,6 @@ describe(SeedCommand, () => {
 
       expect(recording.events).toStrictEqual([
         "begin",
-        "subject categories",
         "elements, colors and materials",
         "astrology",
         "Kabbalah, chakras and runes",
@@ -162,46 +161,44 @@ describe(SeedCommand, () => {
     it("logs each module's start and the rows it added, then the total", async () => {
       expect.hasAssertions();
 
-      // One count before the first step, then one after each of the nine.
+      // One count before the first step, then one after each of the eight.
       const { instance, logger } = await build(
         undefined,
-        [0, 10, 10, 25, 25, 40, 40, 40, 55, 60],
+        [0, 0, 15, 15, 30, 30, 30, 45, 50],
       );
 
       await instance.run();
 
       expect(logger.info.mock.calls).toStrictEqual([
-        ["🌱 Seeding subject categories"],
-        ["✅ Seeded subject categories", undefined, { count: 10, total: 10 }],
         ["🌱 Seeding elements, colors and materials"],
         [
           "✅ Seeded elements, colors and materials",
           undefined,
-          { count: 0, total: 10 },
+          { count: 0, total: 0 },
         ],
         ["🌱 Seeding astrology"],
-        ["✅ Seeded astrology", undefined, { count: 15, total: 25 }],
+        ["✅ Seeded astrology", undefined, { count: 15, total: 15 }],
         ["🌱 Seeding Kabbalah, chakras and runes"],
         [
           "✅ Seeded Kabbalah, chakras and runes",
           undefined,
-          { count: 0, total: 25 },
+          { count: 0, total: 15 },
         ],
         ["🌱 Seeding tarot and Lenormand cards"],
         [
           "✅ Seeded tarot and Lenormand cards",
           undefined,
-          { count: 15, total: 40 },
+          { count: 15, total: 30 },
         ],
         ["🌱 Seeding body regions"],
-        ["✅ Seeded body regions", undefined, { count: 0, total: 40 }],
+        ["✅ Seeded body regions", undefined, { count: 0, total: 30 }],
         ["🌱 Seeding hand regions"],
-        ["✅ Seeded hand regions", undefined, { count: 0, total: 40 }],
+        ["✅ Seeded hand regions", undefined, { count: 0, total: 30 }],
         ["🌱 Seeding Christianity"],
-        ["✅ Seeded Christianity", undefined, { count: 15, total: 55 }],
+        ["✅ Seeded Christianity", undefined, { count: 15, total: 45 }],
         ["🌱 Seeding grammar"],
-        ["✅ Seeded grammar", undefined, { count: 5, total: 60 }],
-        ["🌳 Seeded every module", undefined, { count: 60, total: 60 }],
+        ["✅ Seeded grammar", undefined, { count: 5, total: 50 }],
+        ["🌳 Seeded every module", undefined, { count: 50, total: 50 }],
       ]);
     });
 
@@ -214,7 +211,6 @@ describe(SeedCommand, () => {
 
       expect(recording.events).toStrictEqual([
         "begin",
-        "subject categories",
         "elements, colors and materials",
         "astrology",
         "rollback",

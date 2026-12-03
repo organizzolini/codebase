@@ -1,7 +1,7 @@
 import { Check, Column, Entity } from "typeorm";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 /**
  * The Solfeggio subjects. Each is a tone of the major scale, so the tone's
@@ -12,10 +12,12 @@ import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-d
   '"ratio_numerator" > 0 AND "ratio_denominator" > 0',
 )
 @Entity({
-  comment: "The typed row of a Solfeggio subject, which is a tone",
+  comment: "A Solfeggio subject, which is a tone",
   name: "solfeggios",
 })
-export class Solfeggio extends SubjectDetail {
+export class Solfeggio extends Subject {
+  static readonly subjectType = "solfeggio";
+
   @Column("varchar", {
     comment: "The emoji of the interval above the tonic",
     length: 32,

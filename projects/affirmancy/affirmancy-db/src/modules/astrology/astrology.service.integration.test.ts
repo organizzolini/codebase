@@ -2,11 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  findSubjectNamed,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { ElementService } from "../element/element.service";
-import { Subject } from "../subject/modules/subject/subject.entity";
-import { SubjectService } from "../subject/subject.service";
 
 import { AstrologyService } from "./astrology.service";
 import { AspectClass } from "./modules/aspect-class/aspect-class.entity";
@@ -25,7 +24,6 @@ import type { EntityManager } from "typeorm";
 
 const SCHEMA_NAME = "affirmancy";
 
-const UNIQUE_VIOLATION_CODE = "23505";
 const RESTRICT_VIOLATION_CODE = "23001";
 const CHECK_VIOLATION_CODE = "23514";
 
@@ -39,7 +37,6 @@ const TABLE_NAMES = [
   "astrology_signs",
   "modalities",
   "polarities",
-  "subjects",
   "weekdays",
 ];
 
@@ -110,29 +107,26 @@ const WEEKDAY_PLANETS = [
 let database: DatabaseTestingModule;
 let astrologyService: AstrologyService;
 let elementService: ElementService;
-let subjectService: SubjectService;
 
 /** The sign rows with the names of everything they link to. */
 async function loadSigns(): Promise<AstrologySign[]> {
   return database.repository(AstrologySign).find({
     relations: {
-      detrimentPlanet: { subject: true },
-      domicilePlanet: { subject: true },
-      element: { subject: true },
-      exaltationPlanet: { subject: true },
-      fallPlanet: { subject: true },
-      modality: { subject: true },
-      polarity: { subject: true },
-      subject: true,
+      detrimentPlanet: true,
+      domicilePlanet: true,
+      element: true,
+      exaltationPlanet: true,
+      fallPlanet: true,
+      modality: true,
+      polarity: true,
     },
   });
 }
 
-/** Runs the category, element and astrology seeds as the CLI does, in dependency order, in one transaction. */
+/** Runs the element and astrology seeds as the CLI does, in dependency order, in one transaction. */
 async function seedAstrology(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await subjectService.seed(entityManager);
       await elementService.seed(entityManager);
       await astrologyService.seed(entityManager);
     },
@@ -144,7 +138,7 @@ function signNamed(
   signs: readonly AstrologySign[],
   name: string,
 ): AstrologySign {
-  const sign = signs.find(({ subject }) => subject.name === name);
+  const sign = signs.find((subject) => subject.name === name);
 
   if (sign === undefined) {
     throw new Error(`No sign named ${name}.`);
@@ -166,17 +160,6 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
   );
 }
 
-/** Reads a subject by category slug and name. */
-async function subjectNamed(
-  categorySlug: string,
-  name: string,
-): Promise<Subject> {
-  return database.repository(Subject).findOneOrFail({
-    relations: { category: true },
-    where: { category: { slug: categorySlug }, name },
-  });
-}
-
 describe(AstrologyService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
@@ -184,7 +167,6 @@ describe(AstrologyService, () => {
     });
     astrologyService = database.module.get(AstrologyService);
     elementService = database.module.get(ElementService);
-    subjectService = database.module.get(SubjectService);
     await seedAstrology();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -212,7 +194,7 @@ describe(AstrologyService, () => {
   });
 
   describe("seeding", () => {
-    it("holds every subject and typed row", async () => {
+    it("holds every subject", async () => {
       await expect(database.repository(AstrologySign).count()).resolves.toBe(
         13,
       );
@@ -236,12 +218,10 @@ describe(AstrologyService, () => {
     });
 
     it("seeds the two nodes that subjects.py keeps outside its list", async () => {
-      const nodes = await database
-        .repository(AstrologyNode)
-        .find({ relations: { subject: true } });
+      const nodes = await database.repository(AstrologyNode).find();
 
       expect(
-        nodes.map(({ subject }) => [subject.name, subject.rank]).toSorted(),
+        nodes.map((subject) => [subject.name, subject.rank]).toSorted(),
       ).toStrictEqual([
         ["North Node", 1],
         ["South Node", 2],
@@ -260,17 +240,17 @@ describe(AstrologyService, () => {
       const before = await snapshotTables("id");
       const saturn = await database
         .repository(AstrologyPlanet)
-        .findOneByOrFail({ subject: { name: "Saturn" } });
+        .findOneByOrFail({ name: "Saturn" });
 
       const monday = await database
         .repository(Weekday)
-        .findOneByOrFail({ subject: { name: "Monday" } });
+        .findOneByOrFail({ name: "Monday" });
       const fixed = await database
         .repository(Modality)
-        .findOneByOrFail({ subject: { name: "Fixed" } });
+        .findOneByOrFail({ name: "Fixed" });
       const quincunx = await database
         .repository(AstrologyAspect)
-        .findOneByOrFail({ subject: { name: "Quincunx" } });
+        .findOneByOrFail({ name: "Quincunx" });
 
       await database
         .repository(Weekday)
@@ -282,7 +262,7 @@ describe(AstrologyService, () => {
         .repository(AstrologyAspect)
         .update({ id: quincunx.id }, { fractionNumerator: 1 });
       await database
-        .repository(Subject)
+        .repository(AstrologySign)
         .update({ name: "Aries" }, { emoji: null });
       await seedAstrology();
 
@@ -291,43 +271,27 @@ describe(AstrologyService, () => {
         database
           .repository(Weekday)
           .findOneOrFail({
-            relations: { planet: { subject: true } },
-            where: { subject: { name: "Monday" } },
+            relations: { planet: true },
+            where: { name: "Monday" },
           })
-          .then(({ planet }) => planet.subject.name),
+          .then(({ planet }) => planet.name),
       ).resolves.toBe("Moon");
       await expect(
-        database
-          .repository(Modality)
-          .findOneByOrFail({ subject: { name: "Fixed" } }),
+        database.repository(Modality).findOneByOrFail({ name: "Fixed" }),
       ).resolves.toMatchObject({ chemical: "Salt" });
       await expect(
         database
           .repository(AstrologyAspect)
-          .findOneByOrFail({ subject: { name: "Quincunx" } }),
+          .findOneByOrFail({ name: "Quincunx" }),
       ).resolves.toMatchObject({
         fractionDenominator: 12,
         fractionNumerator: 5,
       });
       await expect(
-        subjectNamed("astrology-sign", "Aries"),
+        findSubjectNamed(database, "astrology-sign", "Aries"),
       ).resolves.toMatchObject({
         emoji: "♈️",
       });
-    });
-
-    it("fails naming the category when one was not seeded, leaving nothing behind", async () => {
-      const before = await snapshotTables();
-
-      await expect(
-        database.dataSource.transaction(async (entityManager) => {
-          await entityManager.query(
-            `UPDATE "${SCHEMA_NAME}"."subject_categories" SET slug = 'renamed' WHERE slug = 'weekday'`,
-          );
-          await astrologyService.seed(entityManager);
-        }),
-      ).rejects.toThrow("The subject category weekday does not exist.");
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
     });
   });
 
@@ -337,8 +301,8 @@ describe(AstrologyService, () => {
       async (name, modality, polarity) => {
         const sign = signNamed(await loadSigns(), name);
 
-        expect(sign.modality?.subject.name).toBe(modality);
-        expect(sign.polarity?.subject.name).toBe(polarity);
+        expect(sign.modality?.name).toBe(modality);
+        expect(sign.polarity?.name).toBe(polarity);
       },
     );
 
@@ -350,10 +314,10 @@ describe(AstrologyService, () => {
         const sign = signNamed(signs, name);
 
         expect([
-          sign.domicilePlanet?.subject.name,
-          sign.exaltationPlanet?.subject.name,
-          sign.detrimentPlanet?.subject.name,
-          sign.fallPlanet?.subject.name,
+          sign.domicilePlanet?.name,
+          sign.exaltationPlanet?.name,
+          sign.detrimentPlanet?.name,
+          sign.fallPlanet?.name,
         ]).toStrictEqual([domicile, exaltation, detriment, fall]);
 
         checkedCells += 4;
@@ -365,15 +329,9 @@ describe(AstrologyService, () => {
     it("keeps Gemini's exaltation, Sagittarius and the outer planets as given", async () => {
       const signs = await loadSigns();
 
-      expect(signNamed(signs, "Gemini").exaltationPlanet?.subject.name).toBe(
-        "Mercury",
-      );
-      expect(signNamed(signs, "Sagittarius").fallPlanet?.subject.name).toBe(
-        "Mercury",
-      );
-      expect(signNamed(signs, "Aquarius").exaltationPlanet?.subject.name).toBe(
-        "Pluto",
-      );
+      expect(signNamed(signs, "Gemini").exaltationPlanet?.name).toBe("Mercury");
+      expect(signNamed(signs, "Sagittarius").fallPlanet?.name).toBe("Mercury");
+      expect(signNamed(signs, "Aquarius").exaltationPlanet?.name).toBe("Pluto");
     });
 
     it("gives Ophiuchus no links, only its emoji and symbol", async () => {
@@ -388,7 +346,7 @@ describe(AstrologyService, () => {
         modality: null,
         polarity: null,
       });
-      expect(sign.subject).toMatchObject({
+      expect(sign).toMatchObject({
         emoji: "⛎",
         link: null,
         meaning: null,
@@ -398,7 +356,7 @@ describe(AstrologyService, () => {
     });
 
     it("stores Aries with its emoji, symbol, meaning and full link", async () => {
-      const aries = signNamed(await loadSigns(), "Aries").subject;
+      const aries = signNamed(await loadSigns(), "Aries");
 
       expect(aries).toMatchObject({
         emoji: "♈️",
@@ -415,36 +373,27 @@ describe(AstrologyService, () => {
 
   describe("polarities and modalities", () => {
     it("maps the workbook's Active to Positive and Passive to Negative", async () => {
-      const polarities = await database
-        .repository(Polarity)
-        .find({ relations: { subject: true } });
+      const polarities = await database.repository(Polarity).find();
 
       expect(
         polarities
-          .map(({ subject }) => [subject.name, subject.rank, subject.emoji])
+          .map((subject) => [subject.name, subject.rank, subject.emoji])
           .toSorted(),
       ).toStrictEqual([
         ["Negative", 0, "➖"],
         ["Positive", 1, "➕"],
       ]);
       expect(
-        polarities.find(({ subject }) => subject.name === "Positive")?.subject
-          .meaning,
+        polarities.find((subject) => subject.name === "Positive")?.meaning,
       ).toContain("focuses energy outward");
     });
 
     it("stores each modality's chemical and symbol", async () => {
-      const modalities = await database
-        .repository(Modality)
-        .find({ relations: { subject: true } });
+      const modalities = await database.repository(Modality).find();
 
       expect(
         modalities
-          .map(({ chemical, subject }) => [
-            subject.name,
-            chemical,
-            subject.symbol,
-          ])
+          .map(({ chemical, name, symbol }) => [name, chemical, symbol])
           .toSorted(),
       ).toStrictEqual([
         ["Cardinal", "Sulfur", "🜍"],
@@ -457,16 +406,16 @@ describe(AstrologyService, () => {
   describe("weekdays", () => {
     it.each(WEEKDAY_PLANETS)("rules %s by %s", async (name, planet) => {
       const weekday = await database.repository(Weekday).findOneOrFail({
-        relations: { planet: { subject: true }, subject: true },
-        where: { subject: { name } },
+        relations: { planet: true },
+        where: { name },
       });
 
-      expect(weekday.planet.subject.name).toBe(planet);
+      expect(weekday.planet.name).toBe(planet);
     });
 
     it("keeps the subjects.py order, with Monday first", async () => {
-      const monday = await subjectNamed("weekday", "Monday");
-      const sunday = await subjectNamed("weekday", "Sunday");
+      const monday = await findSubjectNamed(database, "weekday", "Monday");
+      const sunday = await findSubjectNamed(database, "weekday", "Sunday");
 
       expect([
         monday.rank,
@@ -485,7 +434,7 @@ describe(AstrologyService, () => {
           .repository(AstrologyAspect)
           .findOneOrFail({
             relations: { aspectClass: true },
-            where: { subject: { name } },
+            where: { name },
           });
 
         expect(aspect).toMatchObject({
@@ -501,7 +450,7 @@ describe(AstrologyService, () => {
       await expect(
         database
           .repository(AstrologyAspect)
-          .findOneByOrFail({ subject: { name: "Quincunx" } }),
+          .findOneByOrFail({ name: "Quincunx" }),
       ).resolves.toMatchObject({
         angle: 150,
         fractionDenominator: 12,
@@ -510,9 +459,7 @@ describe(AstrologyService, () => {
     });
 
     it("numbers the 18 aspects 1 to 18, dropping the duplicate Tredecile", async () => {
-      const aspects = await database
-        .repository(Subject)
-        .find({ where: { category: { slug: "astrology-aspect" } } });
+      const aspects = await database.repository(AstrologyAspect).find();
 
       expect(
         aspects.map(({ rank }) => rank).toSorted((left, right) => left - right),
@@ -520,16 +467,9 @@ describe(AstrologyService, () => {
     });
 
     it("rejects an angle of a full circle and a zero denominator", async () => {
-      const trine = await subjectNamed("astrology-aspect", "Trine");
       const aspectClass = await database
         .repository(AspectClass)
         .findOneByOrFail({ name: "Major" });
-      const extra = await database.repository(Subject).save({
-        category: trine.category,
-        name: "Extra",
-        rank: 99,
-        slug: "extra",
-      });
       const insert = async (
         angle: number,
         denominator: number,
@@ -539,7 +479,9 @@ describe(AstrologyService, () => {
           aspectClass,
           fractionDenominator: denominator,
           fractionNumerator: 1,
-          subject: extra,
+          name: "Extra",
+          rank: 99,
+          slug: "extra",
         });
 
       await expect(insert(360, 1)).rejects.toMatchObject({
@@ -548,21 +490,36 @@ describe(AstrologyService, () => {
       await expect(insert(60, 0)).rejects.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
       });
-
-      await database.repository(Subject).delete({ id: extra.id });
     });
   });
 
   describe("symbolic columns", () => {
     it("stores a planet, an asteroid, a house and an aspect with their symbols", async () => {
-      const vesta = await subjectNamed("astrology-asteroid", "Vesta");
-      const pluto = await subjectNamed("astrology-planet", "Pluto");
-      const firstHouse = await subjectNamed(
+      const vesta = await findSubjectNamed(
+        database,
+        "astrology-asteroid",
+        "Vesta",
+      );
+      const pluto = await findSubjectNamed(
+        database,
+        "astrology-planet",
+        "Pluto",
+      );
+      const firstHouse = await findSubjectNamed(
+        database,
         "astrology-house",
         "First House (Ascendant)",
       );
-      const semisextile = await subjectNamed("astrology-aspect", "Semisextile");
-      const septile = await subjectNamed("astrology-aspect", "Septile");
+      const semisextile = await findSubjectNamed(
+        database,
+        "astrology-aspect",
+        "Semisextile",
+      );
+      const septile = await findSubjectNamed(
+        database,
+        "astrology-aspect",
+        "Septile",
+      );
 
       expect(vesta).toMatchObject({ emoji: "🐦‍🔥", link: null, symbol: "⚶" });
       expect(pluto).toMatchObject({
@@ -584,20 +541,12 @@ describe(AstrologyService, () => {
 
     it("leaves the workbook's Rising and Falling points out", async () => {
       await expect(
-        database.repository(Subject).countBy({ name: "Rising" }),
+        database.repository(AstrologyHouse).countBy({ name: "Rising" }),
       ).resolves.toBe(0);
     });
   });
 
   describe("constraints", () => {
-    it("allows one typed row per subject", async () => {
-      const subject = await subjectNamed("astrology-planet", "Sun");
-
-      await expect(
-        database.repository(AstrologyPlanet).insert({ subject }),
-      ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
-    });
-
     it("refuses to delete a planet a sign links to", async () => {
       await expect(
         database.dataSource.query(
@@ -606,10 +555,14 @@ describe(AstrologyService, () => {
       ).rejects.toMatchObject({ code: RESTRICT_VIOLATION_CODE });
     });
 
-    it("deletes the typed row with its subject", async () => {
-      const northNode = await subjectNamed("astrology-node", "North Node");
+    it("deletes a row, and seeding restores it", async () => {
+      const northNode = await findSubjectNamed(
+        database,
+        "astrology-node",
+        "North Node",
+      );
 
-      await database.repository(Subject).delete({ id: northNode.id });
+      await database.repository(AstrologyNode).delete({ id: northNode.id });
 
       await expect(database.repository(AstrologyNode).count()).resolves.toBe(1);
 

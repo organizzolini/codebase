@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
-import { Migration1796263889859 } from "../../../migrations/1796263889859-migration";
+import { Migration1796268050074 } from "../../../migrations/1796268050074-migration";
 import { AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS } from "../../../testing/affirmancy-database.fixture";
 
 import { DATABASE_ENTITIES } from "./data-source.constants";
@@ -24,7 +24,7 @@ async function runMigration(direction: "down" | "up"): Promise<void> {
   const queryRunner: QueryRunner = database.dataSource.createQueryRunner();
 
   try {
-    await new Migration1796263889859()[direction](queryRunner);
+    await new Migration1796268050074()[direction](queryRunner);
   } finally {
     await queryRunner.release();
   }
@@ -39,7 +39,7 @@ async function tableNames(): Promise<string[]> {
   return rows.map(({ table_name: tableName }) => tableName);
 }
 
-describe(Migration1796263889859, () => {
+describe(Migration1796268050074, () => {
   beforeAll(async (): Promise<void> => {
     database = await startDatabaseTestingModule({
       entities: [...DATABASE_ENTITIES],
@@ -59,7 +59,7 @@ describe(Migration1796263889859, () => {
     await expect(pendingQueries()).resolves.toStrictEqual([]);
   });
 
-  it("gives the affirmations table the subject, the plain thread id and a unique rank per thread and grammar", async () => {
+  it("gives the affirmations table the subject type and id, the plain thread id and a unique rank per thread and grammar", async () => {
     const columns: { column_name: string }[] = await database.dataSource.query(
       `SELECT column_name FROM information_schema.columns WHERE table_schema = 'affirmancy' AND table_name = 'affirmations' ORDER BY column_name`,
     );
@@ -71,10 +71,11 @@ describe(Migration1796263889859, () => {
     expect(columns.map(({ column_name: name }) => name)).toStrictEqual([
       "created_at",
       "created_by",
-      "grammatical_combination_id",
+      "grammar_id",
       "id",
       "rank",
       "subject_id",
+      "subject_type",
       "text",
       "thread_id",
       "updated_at",

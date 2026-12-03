@@ -7,8 +7,6 @@ import {
 import { AstrologyService } from "../astrology/astrology.service";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
 import { ElementService } from "../element/element.service";
-import { Subject } from "../subject/modules/subject/subject.entity";
-import { SubjectService } from "../subject/subject.service";
 
 import { BodyRegion } from "./body-region.entity";
 import { BodyService } from "./body.service";
@@ -21,7 +19,7 @@ const SCHEMA_NAME = "affirmancy";
 const UNIQUE_VIOLATION_CODE = "23505";
 const RESTRICT_VIOLATION_CODE = "23001";
 
-const TABLE_NAMES = ["body_regions", "subjects"];
+const TABLE_NAMES = ["body_regions"];
 
 /** Order, name, ruling sign and emoji of each body region. */
 const REGIONS = [
@@ -49,16 +47,15 @@ async function regionId(name: string): Promise<string> {
 
 async function regionNamed(name: string): Promise<BodyRegion> {
   return database.repository(BodyRegion).findOneOrFail({
-    relations: { sign: { subject: true }, subject: true },
-    where: { subject: { name } },
+    relations: { sign: true },
+    where: { name },
   });
 }
 
-/** Seeds the categories, elements, astrology and the body regions, as the seed command does. */
+/** Seeds the elements, astrology and the body regions, as the seed command does. */
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await database.module.get(SubjectService).seed(entityManager);
       await database.module.get(ElementService).seed(entityManager);
       await database.module.get(AstrologyService).seed(entityManager);
       await database.module.get(BodyService).seed(entityManager);
@@ -111,13 +108,8 @@ describe(BodyService, () => {
   });
 
   describe("seeding", () => {
-    it("holds the 12 body regions, each in the body-region category", async () => {
+    it("holds the 12 body regions", async () => {
       await expect(database.repository(BodyRegion).count()).resolves.toBe(12);
-      await expect(
-        database
-          .repository(Subject)
-          .countBy({ category: { slug: "body-region" } }),
-      ).resolves.toBe(12);
     });
 
     it("seeds twice and leaves every row identical", async () => {
@@ -132,20 +124,20 @@ describe(BodyService, () => {
       const before = await snapshotTables("id");
       const ophiuchus = await database
         .repository(AstrologySign)
-        .findOneByOrFail({ subject: { name: "Ophiuchus" } });
+        .findOneByOrFail({ name: "Ophiuchus" });
 
       await database
         .repository(BodyRegion)
         .update({ id: await regionId("Head") }, { sign: ophiuchus });
       await database
-        .repository(Subject)
+        .repository(BodyRegion)
         .update({ name: "Head" }, { emoji: null });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
       await expect(regionNamed("Head")).resolves.toMatchObject({
-        sign: { subject: { name: "Aries" } },
-        subject: { emoji: "\u{1F486}" },
+        emoji: "\u{1F486}",
+        sign: { name: "Aries" },
       });
     });
   });
@@ -156,8 +148,8 @@ describe(BodyService, () => {
       async (rank, name, signName, emoji) => {
         const region = await regionNamed(name);
 
-        expect(region.sign.subject.name).toBe(signName);
-        expect(region.subject).toMatchObject({
+        expect(region.sign.name).toBe(signName);
+        expect(region).toMatchObject({
           emoji,
           link: null,
           meaning: null,
@@ -171,8 +163,8 @@ describe(BodyService, () => {
     it("rules every one of the 12 signs once, Ophiuchus none", async () => {
       const regions = await database
         .repository(BodyRegion)
-        .find({ relations: { sign: { subject: true } } });
-      const signNames = regions.map(({ sign }) => sign.subject.name).toSorted();
+        .find({ relations: { sign: true } });
+      const signNames = regions.map(({ sign }) => sign.name).toSorted();
 
       expect(signNames).toStrictEqual(
         REGIONS.map((region) => region[2]).toSorted(),
@@ -182,12 +174,12 @@ describe(BodyService, () => {
 
     it("corrects the workbook's swap, so Leo is the heart and Virgo the stomach", async () => {
       await expect(regionNamed("Heart")).resolves.toMatchObject({
-        sign: { subject: { name: "Leo" } },
-        subject: { rank: 5 },
+        rank: 5,
+        sign: { name: "Leo" },
       });
       await expect(regionNamed("Stomach")).resolves.toMatchObject({
-        sign: { subject: { name: "Virgo" } },
-        subject: { rank: 6 },
+        rank: 6,
+        sign: { name: "Virgo" },
       });
     });
   });
@@ -216,11 +208,11 @@ describe(BodyService, () => {
     });
   });
 
-  describe("typed rows", () => {
-    it("deletes a typed row with its subject, and seeding restores it", async () => {
+  describe("rows", () => {
+    it("deletes a row, and seeding restores it", async () => {
       const feet = await regionNamed("Feet");
 
-      await database.repository(Subject).delete({ id: feet.subject.id });
+      await database.repository(BodyRegion).delete({ id: feet.id });
 
       await expect(database.repository(BodyRegion).count()).resolves.toBe(11);
 
@@ -228,7 +220,7 @@ describe(BodyService, () => {
 
       await expect(database.repository(BodyRegion).count()).resolves.toBe(12);
       await expect(regionNamed("Feet")).resolves.toMatchObject({
-        sign: { subject: { name: "Pisces" } },
+        sign: { name: "Pisces" },
       });
     });
   });

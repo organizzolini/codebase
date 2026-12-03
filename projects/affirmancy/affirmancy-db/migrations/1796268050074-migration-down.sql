@@ -2,56 +2,6 @@ set lock_timeout = '10s';
 
 set statement_timeout = '5min';
 
-alter table subjects drop constraint "FK_e99f9a3bce8b07c96010346fee4";
-
-alter table solfeggios drop constraint "FK_260eb41a6debfaaa6ce21e6939f";
-
-alter table sefirahs drop constraint "FK_3d4b03f6f0fc111f2b0be9ae150";
-
-alter table sefirahs drop constraint "FK_14d74c97ab8b52e6c3b4832703f";
-
-alter table sefirahs drop constraint "FK_6429a68cd5e798e97ba51261776";
-
-alter table sefirahs drop constraint "FK_32340e54999266e5a509d71587d";
-
-alter table runes drop constraint "FK_0d41e267b90cbd52f98b7d0558c";
-
-alter table runes drop constraint "FK_c2a42a785f1759698d2cee8bb22";
-
-alter table hebrew_letters drop constraint "FK_a06e634e6001f91f906a9890d6e";
-
-alter table hebrew_letters drop constraint "FK_0c828ccb72d9cc8e2f31ed41bde";
-
-alter table hebrew_letters drop constraint "FK_0491b109b92ff86a895e2d93745";
-
-alter table hebrew_letters drop constraint "FK_9884f1bf7869518c437d3813506";
-
-alter table hebrew_letters drop constraint "FK_c3f55a61780a46044e495fb07cd";
-
-alter table hebrew_letters drop constraint "FK_5fbdcabf617fe1a4851aa36ddc0";
-
-alter table hebrew_letters drop constraint "FK_b938a90d75812fb164825330ab7";
-
-alter table chakras drop constraint "FK_e097bb9151b98d570e3a012d99e";
-
-alter table chakras drop constraint "FK_04bc34be446ff0135121aec92c6";
-
-alter table chakras drop constraint "FK_d4e733a5c754c6beeda948e7649";
-
-alter table chakras drop constraint "FK_5360d38e849253e91d47c00a9b8";
-
-alter table palm_lines drop constraint "FK_321a89ffa27ca7c3788cac6c90b";
-
-alter table hand_regions drop constraint "FK_3668e9f77ae52f74093a385d823";
-
-alter table hand_regions drop constraint "FK_340ed7a4c6df53ef7d4bb713448";
-
-alter table hand_regions drop constraint "FK_c15fec7941b113ad5895b4668ed";
-
-alter table hand_phalanxes drop constraint "FK_ded7577fe9c2b022b48bccd0572";
-
-alter table hand_phalanxes drop constraint "FK_22fa4e97596f6603f4c24727491";
-
 alter table grammatical_voice_examples drop constraint "FK_9e2c8b9397ef68fcd17b7bd9a80";
 
 alter table grammatical_tense_examples drop constraint "FK_4f1bc916ce964ab9792fcf7b2d3";
@@ -68,41 +18,63 @@ alter table grammatical_form_examples drop constraint "FK_4773c6eaa49ac5e8ba7b53
 
 alter table grammatical_deixis_examples drop constraint "FK_29a9dbf69ca64d5d46b06ec965d";
 
-alter table grammatical_combinations drop constraint "FK_2fe3b5f727c70999d807392996b";
-
-alter table grammatical_combinations drop constraint "FK_e7d6ca3cbc5e97296ea3e861064";
-
-alter table grammatical_combinations drop constraint "FK_df72a93fcdfc745182b95e3358f";
-
-alter table grammatical_combinations drop constraint "FK_b86094938f6837706c01cf98dfc";
-
-alter table grammatical_combinations drop constraint "FK_7e1c2a21305506870b4262f1ffa";
-
-alter table grammatical_combinations drop constraint "FK_1747c125f5d1cbeaf43a5788300";
-
-alter table grammatical_combinations drop constraint "FK_3e4bf95d5cc43252e18249a5d31";
-
-alter table grammatical_combinations drop constraint "FK_c9496429e1df92377172a6c25aa";
-
-alter table grammatical_combinations drop constraint "FK_0ae921ed457ce8341a107e14869";
-
-alter table grammatical_combination_examples drop constraint "FK_135f12b6dd8d89c21a7b1fe689d";
-
 alter table grammatical_aspect_examples drop constraint "FK_010ec5b1b2318bcf1640ccaaf26";
 
-alter table affirmations drop constraint "FK_a08a1792fd8654ee9d0ada57cb5";
+alter table grammars drop constraint "FK_f3e6263149d4549d7187ea7ee5a";
 
-alter table affirmations drop constraint "FK_9ac811f83abcc1497b7942061e5";
+alter table grammars drop constraint "FK_7fe65baa643f2ea7b31b13f2c00";
 
-alter table numbers drop constraint "FK_fe2e603996c3c7df741cb9e6eac";
+alter table grammars drop constraint "FK_601a5651721d5d5b86db9180551";
 
-alter table metals drop constraint "FK_127f3cd2ab3b8e9f04a8eaf501d";
+alter table grammars drop constraint "FK_0488852aab670ac337abfc3f739";
 
-alter table kabbalah_worlds drop constraint "FK_545ca854d8cab41c89a5962606b";
+alter table grammars drop constraint "FK_24634efddf06c07a70e35b00c50";
+
+alter table grammars drop constraint "FK_ebaebd6a4527fc4c233220715e1";
+
+alter table grammars drop constraint "FK_0c9dc8f189b2b494100941d5270";
+
+alter table grammars drop constraint "FK_8f53405ce09c4bf6215d38454a4";
+
+alter table grammars drop constraint "FK_502a41eac6d006ae84bbee0da76";
+
+alter table grammar_examples drop constraint "FK_a3e71c46b9539d829be1f0e8a22";
+
+alter table affirmations drop constraint "FK_9947c09fccb1b6bd15890bbba89";
+
+alter table sefirahs drop constraint "FK_3d4b03f6f0fc111f2b0be9ae150";
+
+alter table sefirahs drop constraint "FK_14d74c97ab8b52e6c3b4832703f";
+
+alter table sefirahs drop constraint "FK_6429a68cd5e798e97ba51261776";
+
+alter table runes drop constraint "FK_0d41e267b90cbd52f98b7d0558c";
+
+alter table hebrew_letters drop constraint "FK_a06e634e6001f91f906a9890d6e";
+
+alter table hebrew_letters drop constraint "FK_0c828ccb72d9cc8e2f31ed41bde";
+
+alter table hebrew_letters drop constraint "FK_0491b109b92ff86a895e2d93745";
+
+alter table hebrew_letters drop constraint "FK_9884f1bf7869518c437d3813506";
+
+alter table hebrew_letters drop constraint "FK_c3f55a61780a46044e495fb07cd";
+
+alter table hebrew_letters drop constraint "FK_5fbdcabf617fe1a4851aa36ddc0";
+
+alter table hand_regions drop constraint "FK_3668e9f77ae52f74093a385d823";
+
+alter table hand_regions drop constraint "FK_340ed7a4c6df53ef7d4bb713448";
+
+alter table hand_phalanxes drop constraint "FK_ded7577fe9c2b022b48bccd0572";
+
+alter table chakras drop constraint "FK_e097bb9151b98d570e3a012d99e";
+
+alter table chakras drop constraint "FK_04bc34be446ff0135121aec92c6";
+
+alter table chakras drop constraint "FK_d4e733a5c754c6beeda948e7649";
 
 alter table gemstones drop constraint "FK_90020a8c81f8c28683f825b24ad";
-
-alter table gemstones drop constraint "FK_798553243bf8a0da9bdb7288b50";
 
 alter table elements drop constraint "FK_e0c33dcf44c4faa9b6c87cf02d9";
 
@@ -114,8 +86,6 @@ alter table elements drop constraint "FK_ef82f596baff0afffc73d348fe5";
 
 alter table elements drop constraint "FK_2ea88eb1c6a0d40407962b683b6";
 
-alter table elements drop constraint "FK_ff52a1f66fa8fdcc3f38739021a";
-
 alter table element_compositions drop constraint "FK_a5991c61dfd1238e837adb1e92c";
 
 alter table element_compositions drop constraint "FK_e4330a32b5be0a9e1d1e042be3f";
@@ -124,23 +94,13 @@ alter table element_compositions drop constraint "FK_3ec83a2c11cf19293cec396b863
 
 alter table element_compositions drop constraint "FK_040be74c13a1814bf2955427d5e";
 
-alter table colors drop constraint "FK_9e78bc8135deddb6e3cdceebc13";
-
-alter table virtues drop constraint "FK_debd92fd5b2af68d01a218cbd7b";
-
 alter table sins drop constraint "FK_f82d3067aff0815b5134e524604";
 
-alter table sins drop constraint "FK_16a81950465011de2aa7171f95e";
-
 alter table angelic_choirs drop constraint "FK_aec693c25b18a95fc2f98bdfc1e";
-
-alter table angelic_choirs drop constraint "FK_0bdfbbd2b5e3bf086cdfc544726";
 
 alter table tarot_cards drop constraint "FK_3fad2f95daf2bcc45f48505dbc4";
 
 alter table tarot_cards drop constraint "FK_5a05d9a64fc4d05801517995148";
-
-alter table tarot_cards drop constraint "FK_00f31040cd906765382319e91ae";
 
 alter table tarot_cards drop constraint "FK_31bd1745d3b6b83e523c024b5f0";
 
@@ -158,15 +118,13 @@ alter table tarot_cards drop constraint "FK_3a2a38bc7a6b5342f129d6190eb";
 
 alter table tarot_cards drop constraint "FK_62b0bf861471cc4847921cdfd4b";
 
-alter table tarot_cards drop constraint "FK_5c142af7e7810bfb17bf693d5fa";
+alter table tarot_cards drop constraint "FK_00f31040cd906765382319e91ae";
 
 alter table playing_card_suits drop constraint "FK_ab949c3f0b60d217fa64039b316";
 
 alter table lenormand_cards drop constraint "FK_21f1a80a79a2002260c74cee7a3";
 
 alter table lenormand_cards drop constraint "FK_dad31afbb7c5de82a96b1f410f7";
-
-alter table lenormand_cards drop constraint "FK_d6fac1b97ef8417cb2e32b35117";
 
 alter table lenormand_cards drop constraint "FK_9b585f35fb2049795faa6178479";
 
@@ -182,9 +140,9 @@ alter table lenormand_cards drop constraint "FK_f60e72d323273101c697ef7b1cf";
 
 alter table lenormand_cards drop constraint "FK_9bb0e82415a97dc39d633b63ef6";
 
-alter table lenormand_cards drop constraint "FK_314e9ce879ea0b9f9061644ff42";
+alter table lenormand_cards drop constraint "FK_d6fac1b97ef8417cb2e32b35117";
 
-alter table lenormand_cards drop constraint "FK_175ae156d92d5cd422b011a3d79";
+alter table lenormand_cards drop constraint "FK_314e9ce879ea0b9f9061644ff42";
 
 alter table decans drop constraint "FK_20b8cf5fff318be244258bdb252";
 
@@ -196,15 +154,7 @@ alter table card_ranks drop constraint "FK_bbb9792f140f5e58b7788ab568a";
 
 alter table body_regions drop constraint "FK_cb0fc8fdd214f71cdfc1a01ddda";
 
-alter table body_regions drop constraint "FK_0eefaceb30cabc7eb2ef3cc237c";
-
 alter table weekdays drop constraint "FK_3633a96d5b73771f1caaaab5d71";
-
-alter table weekdays drop constraint "FK_96ffd48fd1e1e32829095be6a56";
-
-alter table polarities drop constraint "FK_aa6800233516fb3fc9731414c4b";
-
-alter table modalities drop constraint "FK_8670f65054018b339e61af6c1a0";
 
 alter table astrology_signs drop constraint "FK_a9ae5a938dda6428080a356caf0";
 
@@ -220,73 +170,17 @@ alter table astrology_signs drop constraint "FK_1b6cda2145dc1e80eb69414d702";
 
 alter table astrology_signs drop constraint "FK_bb724c22cab826fa8e9110ed145";
 
-alter table astrology_signs drop constraint "FK_bc74a8a1b6bd8081b0e49f309fd";
-
 alter table astrology_planets drop constraint "FK_f3918cf355f1581a05c546b8038";
 
-alter table astrology_planets drop constraint "FK_9e133060c93759c39cd77e9ca3d";
-
-alter table astrology_nodes drop constraint "FK_7835192e2a7fd0d562cd67c14b6";
-
-alter table astrology_houses drop constraint "FK_af8b419f493415442d297d0a6f2";
-
-alter table astrology_asteroids drop constraint "FK_4e3ff5e2c60df24be38b0c8dd04";
-
 alter table astrology_aspects drop constraint "FK_e957d28a52161550ae8d1ecb25a";
-
-alter table astrology_aspects drop constraint "FK_8d0e56092339bb1df11fce3ebc0";
-
-comment on table subjects is null;
-
-drop index affirmancy."IDX_4d2d9d6792bc8fe0bf8d9f84aa";
-
-drop index affirmancy."IDX_bdb61ee585f683e3e6e57ef00b";
-
-drop table subjects;
-
-comment on table subject_categories is null;
-
-drop table subject_categories;
-
-comment on table solfeggios is null;
-
-drop table solfeggios;
-
-comment on table sefirahs is null;
-
-drop table sefirahs;
-
-comment on table runes is null;
-
-drop table runes;
 
 comment on table rune_aetts is null;
 
 drop table rune_aetts;
 
-comment on table hebrew_letters is null;
-
-drop table hebrew_letters;
-
 comment on table hebrew_letter_classes is null;
 
 drop table hebrew_letter_classes;
-
-comment on table chakras is null;
-
-drop table chakras;
-
-comment on table palm_lines is null;
-
-drop table palm_lines;
-
-comment on table hand_regions is null;
-
-drop table hand_regions;
-
-comment on table hand_phalanxes is null;
-
-drop table hand_phalanxes;
 
 comment on table hand_fingers is null;
 
@@ -372,16 +266,6 @@ drop index affirmancy."IDX_a8a19eda6d33d039cddc876ae9";
 
 drop table grammatical_deixis_examples;
 
-comment on table grammatical_combinations is null;
-
-drop table grammatical_combinations;
-
-comment on table grammatical_combination_examples is null;
-
-drop index affirmancy."IDX_6d3c2b104861777f7e0bec0ae9";
-
-drop table grammatical_combination_examples;
-
 comment on table grammatical_aspects is null;
 
 drop table grammatical_aspects;
@@ -392,11 +276,53 @@ drop index affirmancy."IDX_63c3f19cb6c2cebd3437e1f6a3";
 
 drop table grammatical_aspect_examples;
 
+comment on table grammars is null;
+
+drop table grammars;
+
+comment on table grammar_examples is null;
+
+drop index affirmancy."IDX_a7a3c4d9f5b40944b6a7cf90c2";
+
+drop table grammar_examples;
+
 comment on table affirmations is null;
 
-drop index affirmancy."IDX_a08a1792fd8654ee9d0ada57cb";
+drop index affirmancy."IDX_2437627b38e7315170877257b8";
 
 drop table affirmations;
+
+comment on table solfeggios is null;
+
+drop table solfeggios;
+
+comment on table sefirahs is null;
+
+drop table sefirahs;
+
+comment on table runes is null;
+
+drop table runes;
+
+comment on table palm_lines is null;
+
+drop table palm_lines;
+
+comment on table hebrew_letters is null;
+
+drop table hebrew_letters;
+
+comment on table hand_regions is null;
+
+drop table hand_regions;
+
+comment on table hand_phalanxes is null;
+
+drop table hand_phalanxes;
+
+comment on table chakras is null;
+
+drop table chakras;
 
 comment on table time_of_days is null;
 

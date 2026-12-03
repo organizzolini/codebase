@@ -4,7 +4,6 @@ import {
   SemanticGraphService,
   ThreadFailedError,
 } from "@codebase/affirmancy-core";
-import { Subject, SubjectCategory } from "@codebase/affirmancy-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -14,7 +13,9 @@ import { SubjectSelectionService } from "../subject-selection/subject-selection.
 
 import { SemanticsCommand } from "./semantics.command";
 
+import type { SelectedSubject } from "../subject-selection/subject-selection.types";
 import type { SemanticGraphRun } from "@codebase/affirmancy-core";
+import type { SubjectType } from "@codebase/affirmancy-db";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
@@ -31,17 +32,13 @@ function resultOf(threadId: string): SemanticGraphRun {
   };
 }
 
-/** A subject of the category, as the selection returns it. */
-function subjectOf(categoryName: string, name: string, slug: string): Subject {
-  return Object.assign(new Subject(), {
-    category: Object.assign(new SubjectCategory(), {
-      name: categoryName,
-      slug: categoryName.toLowerCase().replaceAll(" ", "-"),
-    }),
-    id: `id-${slug}`,
-    name,
-    slug,
-  });
+/** A subject of the type, as the selection returns it. */
+function subjectOf(
+  subjectType: SubjectType,
+  name: string,
+  slug: string,
+): SelectedSubject {
+  return { name, slug, subjectId: `id-${slug}`, subjectType };
 }
 
 describe(SemanticsCommand, () => {
@@ -50,9 +47,9 @@ describe(SemanticsCommand, () => {
   let semantics: DeepMocked<SemanticGraphService>;
   let preflight: DeepMocked<PreflightService>;
   let selection: DeepMocked<SubjectSelectionService>;
-  const mercury = subjectOf("Astrology Planet", "Mercury", "mercury");
-  const venus = subjectOf("Astrology Planet", "Venus", "venus");
-  const fehu = subjectOf("Rune", "Fehu", "fehu");
+  const mercury = subjectOf("astrology-planet", "Mercury", "mercury");
+  const venus = subjectOf("astrology-planet", "Venus", "venus");
+  const fehu = subjectOf("rune", "Fehu", "fehu");
 
   beforeAll(async () => {
     built = await buildTestingModule(SemanticsCommand, moduleOptions);
@@ -82,10 +79,12 @@ describe(SemanticsCommand, () => {
   });
 
   describe("options", () => {
-    it("collects --category values, repeated or comma separated", () => {
-      expect(
-        command.parseCategory("rune,chakra", ["tarot-card"]),
-      ).toStrictEqual(["tarot-card", "rune", "chakra"]);
+    it("collects --type values, repeated or comma separated", () => {
+      expect(command.parseType("rune,chakra", ["tarot-card"])).toStrictEqual([
+        "tarot-card",
+        "rune",
+        "chakra",
+      ]);
     });
 
     it("collects --subject values, repeated or comma separated", () => {
@@ -103,13 +102,13 @@ describe(SemanticsCommand, () => {
       semantics.run.mockResolvedValue(resultOf("thread"));
 
       await command.run([], {
-        category: ["astrology-planet"],
         subject: ["fehu"],
+        type: ["astrology-planet"],
       });
 
       expect(selection.select).toHaveBeenCalledWith({
-        categorySlugs: ["astrology-planet"],
         subjectSlugs: ["fehu"],
+        typeNames: ["astrology-planet"],
       });
       expect(selection.select).toHaveBeenCalledBefore(
         preflight.requireInferenceSettings,
@@ -120,8 +119,8 @@ describe(SemanticsCommand, () => {
       expect(preflight.requireSearxng).toHaveBeenCalledBefore(semantics.run);
       expect(preflight.requireSearxng).toHaveBeenCalledExactlyOnceWith();
       expect(semantics.run).toHaveBeenCalledTimes(2);
-      expect(semantics.run).toHaveBeenNthCalledWith(1, "id-mercury");
-      expect(semantics.run).toHaveBeenNthCalledWith(2, "id-venus");
+      expect(semantics.run).toHaveBeenNthCalledWith(1, mercury);
+      expect(semantics.run).toHaveBeenNthCalledWith(2, venus);
     });
 
     it("reports each subject's thread and the tokens it used", async () => {

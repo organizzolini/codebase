@@ -12,27 +12,24 @@ import { GrammaticalMood } from "./modules/grammatical-mood/grammatical-mood.ent
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
-vi.mock(
-  "./modules/grammatical-combination/grammatical-combination.constants",
-  () => ({
-    GRAMMATICAL_COMBINATION_SEEDS: [
-      {
-        aspect: null,
-        deixis: null,
-        emoji: "🧪",
-        examples: [],
-        form: null,
-        mood: "Not a Mood",
-        note: "names a mood no axis has",
-        number: null,
-        person: null,
-        polarity: null,
-        tense: null,
-        voice: null,
-      },
-    ],
-  }),
-);
+vi.mock("./modules/grammar/grammar.constants", () => ({
+  GRAMMAR_SEEDS: [
+    {
+      aspect: null,
+      deixis: null,
+      emoji: "🧪",
+      examples: [],
+      form: null,
+      mood: "Not a Mood",
+      note: "names a mood no axis has",
+      number: null,
+      person: null,
+      polarity: null,
+      tense: null,
+      voice: null,
+    },
+  ],
+}));
 
 /** Starting Postgres and running every migration takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;

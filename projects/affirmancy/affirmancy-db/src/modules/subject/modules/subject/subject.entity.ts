@@ -1,26 +1,33 @@
-import { Entity, Index, JoinColumn, ManyToOne, Unique } from "typeorm";
+import { Column, Unique } from "typeorm";
 
-import { SubjectBase } from "../subject-base/subject-base.entity";
-
-import type { SubjectCategory } from "../subject-category/subject-category.entity";
-import type { Relation } from "typeorm";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { SymbolicEntity } from "../symbolic/symbolic.entity";
 
 /**
- * One subject of any category, so a run needs one subject id. Slug, name and
- * rank are unique within a category; the rank is checked at commit, so a seed
- * can swap ranks.
+ * The base of every kind of subject. It is not an entity: each kind is its own
+ * table, with these columns and its own. Slug, name and rank are unique in the
+ * table; the rank is checked at commit. A subclass names its type in the
+ * static `subjectType`.
  */
-@Entity({
-  comment: "A subject an affirmation can be about",
-  name: "subjects",
-})
-@Index(["category", "slug"], { unique: true })
-@Index(["category", "name"], { unique: true })
-@Unique("subject_category_rank", ["category", "rank"], {
-  deferrable: "INITIALLY DEFERRED",
-})
-export class Subject extends SubjectBase {
-  @JoinColumn({ name: "category_id" })
-  @ManyToOne("SubjectCategory", { nullable: false, onDelete: "RESTRICT" })
-  category!: Relation<SubjectCategory>;
+@Unique(["rank"], { deferrable: "INITIALLY DEFERRED" })
+export abstract class Subject extends SymbolicEntity {
+  @Column("varchar", {
+    comment: "The subject's display name, in Title Case (e.g. 'The Fool')",
+    length: 128,
+    unique: true,
+  })
+  name!: string;
+
+  @Column("bigint", {
+    comment: "The subject's rank among the subjects of its type",
+    transformer: BIGINT_NUMBER_TRANSFORMER,
+  })
+  rank!: number;
+
+  @Column("varchar", {
+    comment: "The subject's identifier, lower kebab case (e.g. 'the-fool')",
+    length: 128,
+    unique: true,
+  })
+  slug!: string;
 }

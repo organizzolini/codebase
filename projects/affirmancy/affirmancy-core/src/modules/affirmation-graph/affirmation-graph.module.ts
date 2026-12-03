@@ -13,7 +13,7 @@ import { sleep } from "./affirmation-graph.utilities";
 
 /**
  * Owns the graph that researches a subject, writes its reference document and
- * a validated set of affirmations for each grammatical combination, saved as
+ * a validated set of affirmations for each grammar, saved as
  * checkpoints, and stores the affirmations that passed. The wait between attempts is provided
  * under `AFFIRMATION_RETRY_DELAY`, a real sleep unless a test replaces it.
  */

@@ -19,6 +19,7 @@ import type {
   SemanticGraphState,
   SemanticGraphUpdate,
 } from "./semantic-graph.types";
+import type { SubjectReference } from "@codebase/affirmancy-db";
 
 /**
  * Researches a subject and writes its semantic document (controlled-vocabulary
@@ -73,9 +74,15 @@ export class SemanticGraphService {
   // 🌎 Public Methods
 
   /** Writes the semantic document as a new thread; a failure throws a `ThreadFailedError` carrying the thread id. */
-  async run(subjectId: string): Promise<SemanticGraphRun> {
-    const { checkpointer, configuration, subject, threadId } =
-      await this.researchGraph.beginThread(subjectId, "semantic");
+  async run(subjectReference: SubjectReference): Promise<SemanticGraphRun> {
+    const {
+      checkpointer,
+      configuration,
+      subject,
+      subjectId,
+      subjectType,
+      threadId,
+    } = await this.researchGraph.beginThread(subjectReference, "semantic");
     const graph = new StateGraph(SEMANTIC_GRAPH_STATE)
       .addNode(SEARCH_SOURCES_NODE, async (state) =>
         this.researchGraph.searchSources(state),
@@ -88,7 +95,10 @@ export class SemanticGraphService {
       .addEdge(GENERATE_SEMANTIC_DOCUMENT_NODE, END)
       .compile({ checkpointer });
     const { document, tokenUsage } = await invokeThread(threadId, async () =>
-      graph.invoke({ subject, subjectId, threadId }, configuration),
+      graph.invoke(
+        { subject, subjectId, subjectType, threadId },
+        configuration,
+      ),
     );
 
     return { document, threadId, tokenUsage };

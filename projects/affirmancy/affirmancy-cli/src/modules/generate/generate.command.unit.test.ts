@@ -4,7 +4,6 @@ import {
   AffirmationGraphService,
   ThreadFailedError,
 } from "@codebase/affirmancy-core";
-import { Subject, SubjectCategory } from "@codebase/affirmancy-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -14,7 +13,9 @@ import { SubjectSelectionService } from "../subject-selection/subject-selection.
 import { GenerateCommand } from "./generate.command";
 import { GenerationFailedError } from "./generate.constants";
 
+import type { SelectedSubject } from "../subject-selection/subject-selection.types";
 import type { AffirmationGraphRun } from "@codebase/affirmancy-core";
+import type { SubjectType } from "@codebase/affirmancy-db";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
@@ -22,13 +23,13 @@ const moduleOptions = {
   mocks: [AffirmationGraphService, PreflightService, SubjectSelectionService],
 };
 
-/** A finished thread over two combinations that kept 4 and 3 affirmations; the first `exhausted` of them used every attempt. */
+/** A finished thread over two grammars that kept 4 and 3 affirmations; the first `exhausted` of them used every attempt. */
 function resultOf(threadId: string, exhausted: number): AffirmationGraphRun {
   return {
     outcomes: [4, 3].map((keptCount, index) => ({
       attempts: index < exhausted ? 6 : 1,
-      combinationId: `combination-${index}`,
       exhausted: index < exhausted,
+      grammarId: `grammar-${index}`,
       keptCount,
       rejectedCount: 0,
     })),
@@ -38,17 +39,13 @@ function resultOf(threadId: string, exhausted: number): AffirmationGraphRun {
   };
 }
 
-/** A subject of the category, as the selection returns it. */
-function subjectOf(categoryName: string, name: string, slug: string): Subject {
-  return Object.assign(new Subject(), {
-    category: Object.assign(new SubjectCategory(), {
-      name: categoryName,
-      slug: categoryName.toLowerCase().replaceAll(" ", "-"),
-    }),
-    id: `id-${slug}`,
-    name,
-    slug,
-  });
+/** A subject of the type, as the selection returns it. */
+function subjectOf(
+  subjectType: SubjectType,
+  name: string,
+  slug: string,
+): SelectedSubject {
+  return { name, slug, subjectId: `id-${slug}`, subjectType };
 }
 
 describe(GenerateCommand, () => {
@@ -57,9 +54,9 @@ describe(GenerateCommand, () => {
   let graph: DeepMocked<AffirmationGraphService>;
   let preflight: DeepMocked<PreflightService>;
   let selection: DeepMocked<SubjectSelectionService>;
-  const mercury = subjectOf("Astrology Planet", "Mercury", "mercury");
-  const venus = subjectOf("Astrology Planet", "Venus", "venus");
-  const fehu = subjectOf("Rune", "Fehu", "fehu");
+  const mercury = subjectOf("astrology-planet", "Mercury", "mercury");
+  const venus = subjectOf("astrology-planet", "Venus", "venus");
+  const fehu = subjectOf("rune", "Fehu", "fehu");
 
   beforeAll(async () => {
     built = await buildTestingModule(GenerateCommand, moduleOptions);
@@ -89,10 +86,12 @@ describe(GenerateCommand, () => {
   });
 
   describe("options", () => {
-    it("collects --category values, repeated or comma separated", () => {
-      expect(
-        command.parseCategory("rune,chakra", ["tarot-card"]),
-      ).toStrictEqual(["tarot-card", "rune", "chakra"]);
+    it("collects --type values, repeated or comma separated", () => {
+      expect(command.parseType("rune,chakra", ["tarot-card"])).toStrictEqual([
+        "tarot-card",
+        "rune",
+        "chakra",
+      ]);
     });
 
     it("collects --subject values, repeated or comma separated", () => {
@@ -102,8 +101,8 @@ describe(GenerateCommand, () => {
       ]);
     });
 
-    it("collects --combination values, repeated or comma separated", () => {
-      expect(command.parseCombination("a", ["b"])).toStrictEqual(["b", "a"]);
+    it("collects --grammar values, repeated or comma separated", () => {
+      expect(command.parseGrammar("a", ["b"])).toStrictEqual(["b", "a"]);
     });
   });
 
@@ -114,14 +113,14 @@ describe(GenerateCommand, () => {
       graph.run.mockResolvedValue(resultOf("thread", 0));
 
       await command.run([], {
-        category: ["astrology-planet"],
-        combination: ["one"],
+        grammar: ["one"],
         subject: ["fehu"],
+        type: ["astrology-planet"],
       });
 
       expect(selection.select).toHaveBeenCalledWith({
-        categorySlugs: ["astrology-planet"],
         subjectSlugs: ["fehu"],
+        typeNames: ["astrology-planet"],
       });
 
       expect(selection.select).toHaveBeenCalledBefore(
@@ -133,11 +132,11 @@ describe(GenerateCommand, () => {
       expect(preflight.requireSearxng).toHaveBeenCalledBefore(graph.run);
       expect(preflight.requireSearxng).toHaveBeenCalledExactlyOnceWith();
       expect(graph.run).toHaveBeenCalledTimes(2);
-      expect(graph.run).toHaveBeenNthCalledWith(2, "id-venus", {
-        combinationIds: ["one"],
+      expect(graph.run).toHaveBeenNthCalledWith(2, venus, {
+        grammarIds: ["one"],
       });
-      expect(graph.run).toHaveBeenNthCalledWith(1, "id-mercury", {
-        combinationIds: ["one"],
+      expect(graph.run).toHaveBeenNthCalledWith(1, mercury, {
+        grammarIds: ["one"],
       });
     });
 
@@ -153,7 +152,7 @@ describe(GenerateCommand, () => {
         "✅ Generated Astrology Planet / Mercury (astrology-planet/mercury): thread thread-1, 7 affirmations kept, 4321 tokens (3000 input, 1321 output)",
         undefined,
         {
-          exhaustedCombinations: 0,
+          exhaustedGrammars: 0,
           keptAffirmations: 7,
           subject: "astrology-planet/mercury",
           threadId: "thread-1",
@@ -161,13 +160,13 @@ describe(GenerateCommand, () => {
         },
       );
       expect(built.logger.info).toHaveBeenCalledWith(
-        "✅ Generated Astrology Planet / Venus (astrology-planet/venus): thread thread-2, 7 affirmations kept, 1 combination exhausted, 4321 tokens (3000 input, 1321 output)",
+        "✅ Generated Astrology Planet / Venus (astrology-planet/venus): thread thread-2, 7 affirmations kept, 1 grammar exhausted, 4321 tokens (3000 input, 1321 output)",
         undefined,
-        expect.objectContaining({ exhaustedCombinations: 1 }),
+        expect.objectContaining({ exhaustedGrammars: 1 }),
       );
     });
 
-    it("counts several exhausted combinations in the plural", async () => {
+    it("counts several exhausted grammars in the plural", async () => {
       expect.hasAssertions();
 
       selection.select.mockResolvedValue([mercury]);
@@ -176,9 +175,9 @@ describe(GenerateCommand, () => {
       await command.run([], { subject: ["mercury"] });
 
       expect(built.logger.info).toHaveBeenCalledWith(
-        expect.stringContaining(", 2 combinations exhausted, "),
+        expect.stringContaining(", 2 grammars exhausted, "),
         undefined,
-        expect.objectContaining({ exhaustedCombinations: 2 }),
+        expect.objectContaining({ exhaustedGrammars: 2 }),
       );
     });
 
@@ -275,7 +274,7 @@ describe(GenerateCommand, () => {
       expect(graph.run).not.toHaveBeenCalled();
     });
 
-    it("generates for every combination when none is named", async () => {
+    it("generates for every grammar when none is named", async () => {
       expect.hasAssertions();
 
       selection.select.mockResolvedValue([mercury]);
@@ -283,7 +282,7 @@ describe(GenerateCommand, () => {
 
       await command.run([], { subject: ["mercury"] });
 
-      expect(graph.run).toHaveBeenCalledWith("id-mercury", {});
+      expect(graph.run).toHaveBeenCalledWith(mercury, {});
     });
   });
 

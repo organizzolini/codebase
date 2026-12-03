@@ -9,8 +9,8 @@ import {
 
 import type { PromptGrammar, PromptGrammarValue } from "../prompt/prompt.types";
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
-import type { GrammarCombination } from "./affirmation-graph.types";
-import type { GrammaticalCombination } from "@codebase/affirmancy-db";
+import type { IdentifiedGrammar } from "./affirmation-graph.types";
+import type { Grammar } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
 // 🌎 Utilities
@@ -25,19 +25,17 @@ export function cleanAffirmationText(text: string): string {
     .trim();
 }
 
-/** The combination the graph is working on; the state holds it at `combinationIndex`. */
-export function currentCombination(
+/** The grammar the graph is working on; the state holds it at `grammarIndex`. */
+export function currentGrammar(
   state: AffirmationGraphState,
-): GrammarCombination {
-  const combination = state.combinations.at(state.combinationIndex);
+): IdentifiedGrammar {
+  const grammar = state.grammars.at(state.grammarIndex);
 
-  if (combination === undefined) {
-    throw new Error(
-      `There is no combination at position ${state.combinationIndex}`,
-    );
+  if (grammar === undefined) {
+    throw new Error(`There is no grammar at position ${state.grammarIndex}`);
   }
 
-  return combination;
+  return grammar;
 }
 
 /** The failure kept when an attempt wrote fewer affirmations than were still wanted. */
@@ -64,12 +62,12 @@ export function describeValidationFailure(
 
 /**
  * Steps a thread can take: research, analyses, document, then write, check and
- * finish per combination.
+ * finish per grammar.
  */
-export function recursionLimitFor(combinationCount: number): number {
-  const stepsPerCombination = 2 * AFFIRMATION_MAXIMUM_ATTEMPTS + 1;
+export function recursionLimitFor(grammarCount: number): number {
+  const stepsPerGrammar = 2 * AFFIRMATION_MAXIMUM_ATTEMPTS + 1;
 
-  return 10 + combinationCount * stepsPerCombination;
+  return 10 + grammarCount * stepsPerGrammar;
 }
 
 /** The wait after the given number of failed attempts: tenacity's `wait_exponential(min=1, max=10)`. */
@@ -99,25 +97,25 @@ export function sumTokenUsage(usages: readonly TokenUsage[]): TokenUsage {
   );
 }
 
-/** Picks what the prompts read from a combination's row and adds its example sentences. */
-export function toGrammarCombination(
-  combination: GrammaticalCombination,
+/** Picks what the prompts read from a grammar's row and adds its example sentences. */
+export function toIdentifiedGrammar(
+  grammar: Grammar,
   examples: readonly string[],
-): GrammarCombination {
+): IdentifiedGrammar {
   return {
-    aspect: toGrammarValue(combination.aspect),
-    deixis: toGrammarValue(combination.deixis),
-    emoji: combination.emoji,
+    aspect: toGrammarValue(grammar.aspect),
+    deixis: toGrammarValue(grammar.deixis),
+    emoji: grammar.emoji,
     examples,
-    form: toGrammarValue(combination.form),
-    id: combination.id,
-    mood: toGrammarValue(combination.mood),
-    note: combination.note,
-    number: toGrammarValue(combination.number),
-    person: toGrammarValue(combination.person),
-    polarity: toGrammarValue(combination.polarity),
-    tense: toGrammarValue(combination.tense),
-    voice: toGrammarValue(combination.voice),
+    form: toGrammarValue(grammar.form),
+    id: grammar.id,
+    mood: toGrammarValue(grammar.mood),
+    note: grammar.note,
+    number: toGrammarValue(grammar.number),
+    person: toGrammarValue(grammar.person),
+    polarity: toGrammarValue(grammar.polarity),
+    tense: toGrammarValue(grammar.tense),
+    voice: toGrammarValue(grammar.voice),
   };
 }
 

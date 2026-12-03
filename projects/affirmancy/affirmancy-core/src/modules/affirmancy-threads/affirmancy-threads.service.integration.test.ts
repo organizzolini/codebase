@@ -4,8 +4,8 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
+  Color,
   DATABASE_ENTITIES,
-  Subject,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import {
@@ -27,6 +27,7 @@ import { SemanticGraphService } from "../semantic-graph/semantic-graph.service";
 
 import { AffirmancyThreadsService } from "./affirmancy-threads.service";
 
+import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { EntityManager } from "typeorm";
@@ -41,17 +42,17 @@ let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let reference: ReferenceDocumentService;
 let semantic: SemanticGraphService;
-let headSubjectId: string;
-let heartSubjectId: string;
+let headSubject: SubjectReference;
+let heartSubject: SubjectReference;
 
 /** Saves a thread that stopped after its first step, as a killed process would leave it. */
-async function leaveIncompleteRun(subjectId: string): Promise<string> {
+async function leaveIncompleteRun(subject: SubjectReference): Promise<string> {
   const { configuration, threadId } = checkpointer.startThread({
     application: THREAD_APPLICATION,
-    categorySlug: "body-region",
     kind: "affirmations",
-    subjectId,
+    subjectId: subject.subjectId,
     subjectSlug: "head",
+    subjectType: subject.subjectType,
   });
   const state = Annotation.Root({ step: Annotation<string>() });
 
@@ -100,23 +101,21 @@ describe(AffirmancyThreadsService, () => {
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);
-
-        await subjects.seed(entityManager);
-        await subjects.seedSubjects(entityManager, "body-region", [
+        await subjects.seedSubjects(entityManager, { entity: Color }, [
           { name: "Head", rank: 1, slug: "head" },
           { name: "Heart", rank: 2, slug: "heart" },
         ]);
       },
     );
     const head = await database
-      .repository(Subject)
+      .repository(Color)
       .findOneByOrFail({ slug: "head" });
     const heart = await database
-      .repository(Subject)
+      .repository(Color)
       .findOneByOrFail({ slug: "heart" });
 
-    headSubjectId = head.id;
-    heartSubjectId = heart.id;
+    headSubject = { subjectId: head.id, subjectType: "color" };
+    heartSubject = { subjectId: heart.id, subjectType: "color" };
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   beforeEach(() => {
@@ -140,16 +139,16 @@ describe(AffirmancyThreadsService, () => {
   it("lists completed, failed and incomplete threads newest first, with their kind, subject and tokens", async () => {
     expect.hasAssertions();
 
-    const completed = await semantic.run(headSubjectId);
+    const completed = await semantic.run(headSubject);
 
     research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
 
-    await expect(reference.run(heartSubjectId)).rejects.toMatchObject({
+    await expect(reference.run(heartSubject)).rejects.toMatchObject({
       cause: new NoSourcesError("q"),
       name: "ThreadFailedError",
     });
 
-    const incomplete = await leaveIncompleteRun(headSubjectId);
+    const incomplete = await leaveIncompleteRun(headSubject);
     const rows = await history.listThreads({ limit: 3 });
 
     expect(rows.map(({ status }) => status)).toStrictEqual([
@@ -164,9 +163,9 @@ describe(AffirmancyThreadsService, () => {
       totalTokens: 0,
     });
     expect(rows[1]).toMatchObject({
-      categorySlug: "body-region",
       kind: "reference",
       subjectSlug: "heart",
+      subjectType: "color",
     });
     expect(rows[2]).toMatchObject({
       kind: "semantic",
@@ -244,13 +243,13 @@ describe(AffirmancyThreadsService, () => {
 
     research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
 
-    await expect(semantic.run(heartSubjectId)).rejects.toMatchObject({
+    await expect(semantic.run(heartSubject)).rejects.toMatchObject({
       cause: new NoSourcesError("q"),
       name: "ThreadFailedError",
     });
 
     const [failed] = await history.listThreads({ limit: 1 });
-    const incomplete = await leaveIncompleteRun(headSubjectId);
+    const incomplete = await leaveIncompleteRun(headSubject);
 
     await expect(
       history.viewThread(failed?.threadId ?? ""),

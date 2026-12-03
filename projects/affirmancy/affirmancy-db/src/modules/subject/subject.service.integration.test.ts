@@ -5,13 +5,11 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
+import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
-import { slugify } from "../database/database.utilities";
+import { Color } from "../element/modules/color/color.entity";
+import { Metal } from "../element/modules/metal/metal.entity";
 
-import { SubjectCategory } from "./modules/subject-category/subject-category.entity";
-import { SubjectDetail } from "./modules/subject-detail/subject-detail.entity";
-import { Subject } from "./modules/subject/subject.entity";
-import { SUBJECT_CATEGORY_SEEDS } from "./subject.constants";
 import { SubjectService } from "./subject.service";
 
 import type { SubjectSeed } from "./subject.types";
@@ -24,8 +22,6 @@ const UNIQUE_VIOLATION_CODE = "23505";
 /** A sign emoji carries U+FE0F, its symbol U+FE0E; both survive. */
 const ARIES_EMOJI = "♈️";
 const ARIES_SYMBOL = "♈︎";
-
-const TEST_CATEGORY_SLUG = "astrology-sign";
 
 const TEST_SUBJECTS: readonly SubjectSeed[] = [
   {
@@ -40,30 +36,33 @@ const TEST_SUBJECTS: readonly SubjectSeed[] = [
   { name: "Taurus", rank: 1, slug: "taurus" },
 ];
 
-/** A typed table no category claims, so the registry check has something to refuse. */
-class UnregisteredDetail extends SubjectDetail {}
-
 let database: DatabaseTestingModule;
 let subjectService: SubjectService;
 
 /** Runs `seed` as the CLI does, in one transaction. */
 async function inTransaction<Result>(
   seed: (
-    entityManager: Parameters<SubjectService["seed"]>[0],
+    entityManager: Parameters<SubjectService["seedSubjects"]>[0],
   ) => Promise<Result>,
 ): Promise<Result> {
   return database.dataSource.transaction(seed);
 }
 
-/** Every row of the category and subject tables, so two snapshots can be compared. */
-async function snapshotTables(): Promise<unknown[]> {
-  return Promise.all(
-    ["subject_categories", "subjects"].map(
-      async (tableName): Promise<unknown[]> =>
-        database.dataSource.query(
-          `SELECT * FROM "${SCHEMA_NAME}"."${tableName}" ORDER BY id`,
-        ),
+/** Seeds `seeds` as astrology planets, which have no column of their own. */
+async function seedPlanets(seeds: readonly SubjectSeed[]): Promise<void> {
+  await inTransaction(async (entityManager) =>
+    subjectService.seedSubjects(
+      entityManager,
+      { entity: AstrologyPlanet },
+      seeds,
     ),
+  );
+}
+
+/** Every row of the astrology signs table, so two snapshots can be compared. */
+async function snapshotSigns(): Promise<unknown[]> {
+  return database.dataSource.query(
+    `SELECT * FROM "${SCHEMA_NAME}"."astrology_signs" ORDER BY id`,
   );
 }
 
@@ -86,60 +85,14 @@ describe(SubjectService, () => {
       expect(pending.upQueries.map(({ query }) => query)).toStrictEqual([]);
     });
 
-    it("names the tables in plural snake case", () => {
-      const tableNames = database.dataSource.entityMetadatas
-        .map(({ tableName }) => tableName)
-        .filter((tableName) => tableName.startsWith("subject"))
-        .toSorted();
-
-      expect(tableNames).toStrictEqual(["subject_categories", "subjects"]);
-    });
-  });
-
-  describe("categories", () => {
-    it("seeds every category", async () => {
-      await inTransaction(async (entityManager) =>
-        subjectService.seed(entityManager),
+    it("holds no subjects table, since every kind of subject is its own table", () => {
+      const tableNames = database.dataSource.entityMetadatas.map(
+        ({ tableName }) => tableName,
       );
 
-      const rows = await database.repository(SubjectCategory).find();
-
-      expect(rows).toHaveLength(SUBJECT_CATEGORY_SEEDS.length);
-      expect(
-        rows
-          .map(({ name, slug }) => ({ name, slug }))
-          .toSorted((left, right) => left.slug.localeCompare(right.slug)),
-      ).toStrictEqual(
-        SUBJECT_CATEGORY_SEEDS.map(({ name, slug }) => ({
-          name,
-          slug: slug ?? slugify(name),
-        })).toSorted((left, right) => left.slug.localeCompare(right.slug)),
-      );
-    });
-
-    it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTables();
-
-      await inTransaction(async (entityManager) =>
-        subjectService.seed(entityManager),
-      );
-
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
-    });
-
-    it("repairs a changed name", async () => {
-      await database
-        .repository(SubjectCategory)
-        .update({ slug: "tarot-card" }, { name: "Wrong" });
-      await inTransaction(async (entityManager) =>
-        subjectService.seed(entityManager),
-      );
-
-      await expect(
-        database.repository(SubjectCategory).findOneByOrFail({
-          slug: "tarot-card",
-        }),
-      ).resolves.toMatchObject({ name: "Tarot Card" });
+      expect(tableNames).not.toContain("subjects");
+      expect(tableNames).not.toContain("subject_categories");
+      expect(tableNames).toContain("astrology_signs");
     });
   });
 
@@ -148,18 +101,18 @@ describe(SubjectService, () => {
       const rows = await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(
           entityManager,
-          TEST_CATEGORY_SLUG,
+          { entity: AstrologySign },
           TEST_SUBJECTS,
         ),
       );
 
       expect([...rows.keys()]).toStrictEqual(["Aries", "Taurus"]);
-      await expect(database.repository(Subject).count()).resolves.toBe(2);
+      await expect(database.repository(AstrologySign).count()).resolves.toBe(2);
     });
 
     it("round-trips an emoji and a symbol with their variation selectors", async () => {
       const aries = await database
-        .repository(Subject)
+        .repository(AstrologySign)
         .findOneByOrFail({ slug: "aries" });
 
       expect(aries.emoji).toBe(ARIES_EMOJI);
@@ -175,7 +128,7 @@ describe(SubjectService, () => {
 
     it("stores the shared columns as null when the seed leaves them out", async () => {
       await expect(
-        database.repository(Subject).findOneByOrFail({ slug: "taurus" }),
+        database.repository(AstrologySign).findOneByOrFail({ slug: "taurus" }),
       ).resolves.toMatchObject({
         emoji: null,
         link: null,
@@ -185,125 +138,105 @@ describe(SubjectService, () => {
     });
 
     it("seeds twice and leaves every row identical", async () => {
-      const before = await snapshotTables();
+      const before = await snapshotSigns();
 
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(
           entityManager,
-          TEST_CATEGORY_SLUG,
+          { entity: AstrologySign },
           TEST_SUBJECTS,
         ),
       );
 
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
+      await expect(snapshotSigns()).resolves.toStrictEqual(before);
     });
 
     it("repairs a changed meaning and a changed rank", async () => {
       await database
-        .repository(Subject)
+        .repository(AstrologySign)
         .update({ slug: "taurus" }, { meaning: "Wrong", rank: 9 });
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(
           entityManager,
-          TEST_CATEGORY_SLUG,
+          { entity: AstrologySign },
           TEST_SUBJECTS,
         ),
       );
 
       await expect(
-        database.repository(Subject).findOneByOrFail({ slug: "taurus" }),
+        database.repository(AstrologySign).findOneByOrFail({ slug: "taurus" }),
       ).resolves.toMatchObject({ meaning: null, rank: 1 });
     });
 
     it("clears a field the seed no longer states", async () => {
       await inTransaction(async (entityManager) =>
-        subjectService.seedSubjects(entityManager, TEST_CATEGORY_SLUG, [
+        subjectService.seedSubjects(entityManager, { entity: AstrologySign }, [
           { name: "Aries", rank: 0, slug: "aries" },
         ]),
       );
 
       await expect(
-        database.repository(Subject).findOneByOrFail({ slug: "aries" }),
+        database.repository(AstrologySign).findOneByOrFail({ slug: "aries" }),
       ).resolves.toMatchObject({ emoji: null, symbol: null });
 
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(
           entityManager,
-          TEST_CATEGORY_SLUG,
+          { entity: AstrologySign },
           TEST_SUBJECTS,
         ),
       );
     });
 
-    it("names a category that was never seeded", async () => {
-      await expect(
-        inTransaction(async (entityManager) =>
-          subjectService.seedSubjects(entityManager, "no-such-category", []),
-        ),
-      ).rejects.toThrow(
-        "The subject category no-such-category does not exist.",
+    it("reads the subjects of one table by name, so a later seed can link to them", async () => {
+      const signs = await inTransaction(async (entityManager) =>
+        subjectService.loadSubjects(entityManager, AstrologySign),
       );
+
+      expect([...signs.keys()].toSorted()).toStrictEqual(["Aries", "Taurus"]);
     });
   });
 
-  describe("uniqueness within a category", () => {
+  describe("uniqueness within a table", () => {
     it("rejects a repeated slug", async () => {
-      await inTransaction(async (entityManager) =>
-        subjectService.seedSubjects(entityManager, "astrology-planet", [
-          { name: "Sun", rank: 0, slug: "sun" },
-        ]),
-      );
+      await seedPlanets([{ name: "Sun", rank: 0, slug: "sun" }]);
 
       await expect(
-        database.repository(Subject).insert({
-          category: { id: await subjectCategoryId("astrology-planet") },
-          name: "Other Sun",
-          rank: 5,
-          slug: "sun",
-        }),
+        database
+          .repository(AstrologyPlanet)
+          .insert({ name: "Other Sun", rank: 5, slug: "sun" }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 
     it("rejects a repeated rank", async () => {
       await expect(
-        database.repository(Subject).insert({
-          category: { id: await subjectCategoryId("astrology-planet") },
-          name: "Another",
-          rank: 0,
-          slug: "another",
-        }),
+        database
+          .repository(AstrologyPlanet)
+          .insert({ name: "Another", rank: 0, slug: "another" }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 
     it("rejects a repeated name", async () => {
       await expect(
-        database.repository(Subject).insert({
-          category: { id: await subjectCategoryId("astrology-planet") },
-          name: "Sun",
-          rank: 6,
-          slug: "another-sun",
-        }),
+        database
+          .repository(AstrologyPlanet)
+          .insert({ name: "Sun", rank: 6, slug: "another-sun" }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 
     it("lets one transaction swap two orders, checking them at commit", async () => {
-      await inTransaction(async (entityManager) =>
-        subjectService.seedSubjects(entityManager, "astrology-planet", [
-          { name: "Sun", rank: 0, slug: "sun" },
-          { name: "Moon", rank: 1, slug: "moon" },
-        ]),
-      );
-      await inTransaction(async (entityManager) =>
-        subjectService.seedSubjects(entityManager, "astrology-planet", [
-          { name: "Moon", rank: 0, slug: "moon" },
-          { name: "Sun", rank: 1, slug: "sun" },
-        ]),
-      );
+      await seedPlanets([
+        { name: "Sun", rank: 0, slug: "sun" },
+        { name: "Moon", rank: 1, slug: "moon" },
+      ]);
+      await seedPlanets([
+        { name: "Moon", rank: 0, slug: "moon" },
+        { name: "Sun", rank: 1, slug: "sun" },
+      ]);
 
-      const planets = await database.repository(Subject).find({
-        order: { rank: "ASC" },
-        where: { category: { slug: "astrology-planet" } },
-      });
+      const planets = await database
+        .repository(AstrologyPlanet)
+        .find({ order: { rank: "ASC" } });
 
       expect(planets.map(({ slug }) => slug)).toStrictEqual(["moon", "sun"]);
     });
@@ -313,7 +246,7 @@ describe(SubjectService, () => {
         seeds: readonly SubjectSeed[],
       ): Promise<void> => {
         await inTransaction(async (entityManager) =>
-          subjectService.seedSubjects(entityManager, "sin", seeds),
+          subjectService.seedSubjects(entityManager, { entity: Metal }, seeds),
         );
       };
 
@@ -329,12 +262,11 @@ describe(SubjectService, () => {
         { name: "Gamma", rank: 3, slug: "gamma" },
       ]);
 
-      const sins = await database.repository(Subject).find({
-        order: { rank: "ASC" },
-        where: { category: { slug: "sin" } },
-      });
+      const metals = await database
+        .repository(Metal)
+        .find({ order: { rank: "ASC" } });
 
-      expect(sins.map(({ rank, slug }) => [slug, rank])).toStrictEqual([
+      expect(metals.map(({ rank, slug }) => [slug, rank])).toStrictEqual([
         ["nova", 0],
         ["alpha", 1],
         ["beta", 2],
@@ -343,41 +275,39 @@ describe(SubjectService, () => {
     });
 
     it("refuses two seeds that share a name before writing anything", async () => {
-      const before = await snapshotTables();
+      const before = await database.repository(AstrologyPlanet).find();
 
       await expect(
-        inTransaction(async (entityManager) =>
-          subjectService.seedSubjects(entityManager, "astrology-planet", [
-            { name: "Sun", rank: 0, slug: "sun" },
-            { name: "Sun", rank: 1, slug: "star" },
-          ]),
-        ),
-      ).rejects.toThrow("The astrology-planet seeds repeat the name: Sun.");
-      await expect(snapshotTables()).resolves.toStrictEqual(before);
+        seedPlanets([
+          { name: "Sun", rank: 0, slug: "sun" },
+          { name: "Sun", rank: 1, slug: "star" },
+        ]),
+      ).rejects.toThrow("The AstrologyPlanet seeds repeat the name: Sun.");
+      await expect(
+        database.repository(AstrologyPlanet).find(),
+      ).resolves.toStrictEqual(before);
     });
 
     it("refuses two seeds that share a slug", async () => {
       await expect(
-        inTransaction(async (entityManager) =>
-          subjectService.seedSubjects(entityManager, "astrology-planet", [
-            { name: "Sun", rank: 0, slug: "sun" },
-            { name: "Star", rank: 1, slug: "sun" },
-          ]),
-        ),
-      ).rejects.toThrow("The astrology-planet seeds repeat the slug: sun.");
+        seedPlanets([
+          { name: "Sun", rank: 0, slug: "sun" },
+          { name: "Star", rank: 1, slug: "sun" },
+        ]),
+      ).rejects.toThrow("The AstrologyPlanet seeds repeat the slug: sun.");
     });
 
     it("derives a seed's slug from its name unless the seed states one", async () => {
       await inTransaction(async (entityManager) =>
-        subjectService.seedSubjects(entityManager, "color", [
+        subjectService.seedSubjects(entityManager, { entity: Color }, [
           { name: "Sea Green", rank: 20 },
           { name: "Kether (Crown)", rank: 21, slug: "kether" },
         ]),
       );
 
-      const colors = await database.repository(Subject).find({
+      const colors = await database.repository(Color).find({
         order: { rank: "ASC" },
-        where: { category: { slug: "color" }, rank: In([20, 21]) },
+        where: { rank: In([20, 21]) },
       });
 
       expect(colors.map(({ slug }) => slug)).toStrictEqual([
@@ -386,59 +316,12 @@ describe(SubjectService, () => {
       ]);
     });
 
-    it("allows the same slug and rank in another category", async () => {
+    it("allows the same slug and rank in another table", async () => {
       await expect(
-        database.repository(Subject).insert({
-          category: { id: await subjectCategoryId("weekday") },
-          name: "Sun",
-          rank: 0,
-          slug: "sun",
-        }),
+        database
+          .repository(Color)
+          .insert({ name: "Sun", rank: 0, slug: "sun" }),
       ).resolves.toBeDefined();
     });
   });
-
-  describe("detail category", () => {
-    it("refuses a typed row for a subject of another category", async () => {
-      const sun = await database
-        .repository(Subject)
-        .findOneByOrFail({ slug: "sun" });
-
-      await expect(
-        inTransaction(async (entityManager) =>
-          subjectService.seedDetail(entityManager, {
-            entity: AstrologySign,
-            subject: sun,
-          }),
-        ),
-      ).rejects.toThrow(
-        "The subject Sun belongs to the category astrology-planet, but AstrologySign holds astrology-sign subjects.",
-      );
-    });
-
-    it("refuses an entity that is registered to no category", async () => {
-      const sun = await database
-        .repository(Subject)
-        .findOneByOrFail({ slug: "sun" });
-
-      await expect(
-        inTransaction(async (entityManager) =>
-          subjectService.seedDetail(entityManager, {
-            entity: UnregisteredDetail,
-            subject: sun,
-          }),
-        ),
-      ).rejects.toThrow(
-        "The entity UnregisteredDetail is not registered to a subject category.",
-      );
-    });
-  });
 });
-
-async function subjectCategoryId(slug: string): Promise<string> {
-  const category = await database
-    .repository(SubjectCategory)
-    .findOneByOrFail({ slug });
-
-  return category.id;
-}

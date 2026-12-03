@@ -34,8 +34,8 @@ fails validation.
 nx run affirmancy-cli:start --args="seed"
 ```
 
-`seed` loads the grammar and every subject category (astrology, elements, Kabbalah,
-tarot and Lenormand, body, hand, Christianity and the grammatical combinations) into
+`seed` loads the grammar and every subject table (astrology, elements, Kabbalah,
+tarot and Lenormand, body, hand, Christianity and the grammars) into
 the database in one transaction, in dependency order. It logs each module with the rows
 it added and the database's total. It is idempotent: against a seeded database every
 module adds 0 rows and no row changes. If any module fails, the whole run rolls back and
@@ -45,45 +45,45 @@ the command exits non-zero, so a database is never left half-seeded.
 
 ```bash
 nx run infrastructure:searxng:up
-nx run affirmancy-cli:start:generate --args="--category rune"
+nx run affirmancy-cli:start:generate --args="--type rune"
 nx run affirmancy-cli:start:generate --args="--subject tarot-card/the-fool --subject rune/fehu"
-nx run affirmancy-cli:start:generate --args="--category chakra,rune --subject metal/mercury"
+nx run affirmancy-cli:start:generate --args="--type chakra,rune --subject metal/mercury"
 ```
 
 `generate` researches each chosen subject and writes validated affirmations for every
-grammatical combination, one subject after another. Each subject gets a new
+grammar, one subject after another. Each subject gets a new
 thread, saved as LangGraph checkpoints under a new thread id; running it again never overwrites an
 earlier thread. Only the affirmations that passed both validators are stored in the database
 (`affirmations`, with the thread id and the subject); everything else about the thread
 (sources, documents, rejected attempts and their verdicts, model messages, tokens) stays in the
 checkpoints, and `thread` shows it.
 
-| Flag                    | Meaning                                                                                                                                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `-c, --category <slug>` | Every subject of the category, in its `rank`. Repeatable, or a comma list.                                                                                                                                   |
-| `-s, --subject <slug>`  | One subject. A slug is unique only within its category, so write `<category>/<subject>` when another category shares it (an ambiguous slug is an error that lists the choices). Repeatable, or a comma list. |
-| `--combination <id>`    | Write only for the grammatical combinations with these ids (default: all 16). Repeatable, or a comma list.                                                                                                   |
+| Flag                   | Meaning                                                                                                                                                                                          |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `-t, --type <type>`    | Every subject of the type, in its `rank`. Repeatable, or a comma list.                                                                                                                           |
+| `-s, --subject <slug>` | One subject. A slug is unique only within its type, so write `<type>/<subject>` when another type shares it (an ambiguous slug is an error that lists the choices). Repeatable, or a comma list. |
+| `--grammar <id>`       | Write only for the grammars with these ids (default: all 16). Repeatable, or a comma list.                                                                                                       |
 
-At least one of `--category` and `--subject` is required, and a category or subject that
-does not exist is an error naming it. Categories run first, in the order given, then the
+At least one of `--type` and `--subject` is required, and a type or subject that
+does not exist is an error naming it. Types run first, in the order given, then the
 named subjects; a subject chosen twice runs once.
 
 It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (checked first, naming what is
 missing) and SearxNG (checked once before any subject, so no thread is created for nothing;
 the error names `nx run infrastructure:searxng:up`). For each subject it logs the thread id, the
-affirmations kept (summed over every combination), the combinations that used all their
+affirmations kept (summed over every grammar), the grammars that used all their
 attempts without passing (when any), and the tokens used (total, input, output).
 
 A subject that fails is logged and its thread stays in the checkpoints as `failed`; the remaining
 subjects still run, and then the command fails, naming each failed subject with the thread id to
-read (`rune/fehu (see: thread <thread id>)`), so its exit code is non-zero. A combination that
+read (`rune/fehu (see: thread <thread id>)`), so its exit code is non-zero. A grammar that
 exhausts its attempts is not a failure: it is reported, and the thread succeeds.
 
 ## 🧭 Semantics
 
 ```bash
 nx run infrastructure:searxng:up
-nx run affirmancy-cli:start:semantics --args="--category rune"
+nx run affirmancy-cli:start:semantics --args="--type rune"
 nx run affirmancy-cli:start:semantics --args="--subject tarot-card/the-fool --subject rune/fehu"
 ```
 
@@ -92,9 +92,9 @@ controlled-vocabulary prose used for embeddings), one subject after another. Eac
 gets a new thread of kind `semantic`, saved as checkpoints; running it again never overwrites an
 earlier thread. The document is not stored in a table: `thread` shows it.
 
-It takes the same subject flags as `generate` (`--category` and `--subject`, repeatable or
-comma separated, `<category>/<subject>` when a slug is shared), and at least one is required.
-It has no `--combination` flag, because a semantic document is not written per combination.
+It takes the same subject flags as `generate` (`--type` and `--subject`, repeatable or
+comma separated, `<type>/<subject>` when a slug is shared), and at least one is required.
+It has no `--grammar` flag, because a semantic document is not written per grammar.
 
 It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` and SearxNG, checked before any thread exists,
 as `generate` does. For each subject it logs the thread id and the tokens used
@@ -139,7 +139,7 @@ nx run affirmancy-cli:start:thread --args="b425eba1-1eaf-419c-9be9-647101c8fb9c 
 
 `thread <thread id>` prints one thread: a header (kind, subject, status, start, steps and, for a
 failed thread, the error), then the sources, each document the thread wrote, the affirmations per
-grammatical combination with both validators' verdicts (`kept` or `rejected`, per attempt), the
+grammar with both validators' verdicts (`kept` or `rejected`, per attempt), the
 validation failures, and the token usage. `--messages` (`-m`) adds the model messages and answers
 of every step. An id that is not a UUID is rejected before any query, and an unknown id is an error
 naming it. It needs only Postgres.

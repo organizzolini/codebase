@@ -7,8 +7,6 @@ import {
 import { AstrologyService } from "../astrology/astrology.service";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
 import { ElementService } from "../element/element.service";
-import { Subject } from "../subject/modules/subject/subject.entity";
-import { SubjectService } from "../subject/subject.service";
 
 import { HandService } from "./hand.service";
 import { HandFinger } from "./modules/hand-finger/hand-finger.entity";
@@ -30,7 +28,6 @@ const TABLE_NAMES = [
   "hand_phalanxes",
   "hand_regions",
   "palm_lines",
-  "subjects",
 ];
 
 const FINGERS = ["Thumb", "Pointer", "Middle", "Ring", "Pinky"] as const;
@@ -69,8 +66,8 @@ async function phalanxId(name: string): Promise<string> {
 
 async function phalanxNamed(name: string): Promise<HandPhalanx> {
   return database.repository(HandPhalanx).findOneOrFail({
-    relations: { finger: true, subject: true },
-    where: { subject: { name } },
+    relations: { finger: true },
+    where: { name },
   });
 }
 
@@ -82,16 +79,15 @@ async function regionId(name: string): Promise<string> {
 
 async function regionNamed(name: string): Promise<HandRegion> {
   return database.repository(HandRegion).findOneOrFail({
-    relations: { finger: true, planet: { subject: true }, subject: true },
-    where: { subject: { name } },
+    relations: { finger: true, planet: true },
+    where: { name },
   });
 }
 
-/** Seeds the categories, elements, astrology and the hand tables, as the seed command does. */
+/** Seeds the elements, astrology and the hand tables, as the seed command does. */
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await database.module.get(SubjectService).seed(entityManager);
       await database.module.get(ElementService).seed(entityManager);
       await database.module.get(AstrologyService).seed(entityManager);
       await database.module.get(HandService).seed(entityManager);
@@ -163,21 +159,21 @@ describe(HandService, () => {
       const before = await snapshotTables("id");
       const mars = await database
         .repository(AstrologyPlanet)
-        .findOneByOrFail({ subject: { name: "Mars" } });
+        .findOneByOrFail({ name: "Mars" });
       await database
         .repository(HandRegion)
         .update({ id: await regionId("Side") }, { planet: mars });
       await database
-        .repository(Subject)
+        .repository(HandRegion)
         .update({ name: "Palm" }, { emoji: null });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
       await expect(regionNamed("Side")).resolves.toMatchObject({
-        planet: { subject: { name: "Moon" } },
+        planet: { name: "Moon" },
       });
       await expect(regionNamed("Palm")).resolves.toMatchObject({
-        subject: { emoji: "\u{1FAF4}" },
+        emoji: "\u{1FAF4}",
       });
     });
   });
@@ -199,8 +195,8 @@ describe(HandService, () => {
         const region = await regionNamed(name);
 
         expect(region.finger?.name ?? null).toBe(fingerName);
-        expect(region.planet?.subject.name ?? null).toBe(planetName);
-        expect(region.subject).toMatchObject({
+        expect(region.planet?.name ?? null).toBe(planetName);
+        expect(region).toMatchObject({
           emoji,
           link: null,
           meaning: null,
@@ -213,7 +209,7 @@ describe(HandService, () => {
     it("puts the Side, the outer edge opposite the thumb, under the Moon with no finger", async () => {
       await expect(regionNamed("Side")).resolves.toMatchObject({
         finger: null,
-        planet: { subject: { name: "Moon" } },
+        planet: { name: "Moon" },
       });
     });
 
@@ -230,13 +226,11 @@ describe(HandService, () => {
 
     it("gives exactly the five mounts a finger, each with a planet", async () => {
       const regions = await database.repository(HandRegion).find({
-        relations: { finger: true, planet: true, subject: true },
+        relations: { finger: true, planet: true },
       });
       const mounts = regions.filter(({ finger }) => finger !== null);
 
-      expect(
-        mounts.map(({ subject }) => subject.name).toSorted(),
-      ).toStrictEqual([
+      expect(mounts.map((subject) => subject.name).toSorted()).toStrictEqual([
         "Middle Mount",
         "Pinky Mount",
         "Pointer Mount",
@@ -267,7 +261,7 @@ describe(HandService, () => {
 
         expect(phalanx.finger.name).toBe(finger);
         expect(phalanx.position).toBe(position);
-        expect(phalanx.subject).toMatchObject({
+        expect(phalanx).toMatchObject({
           emoji: null,
           link: null,
           meaning: null,
@@ -286,13 +280,11 @@ describe(HandService, () => {
 
   describe("the palm lines", () => {
     it("holds the Life Line and the Love Line without emoji", async () => {
-      const lines = await database
-        .repository(PalmLine)
-        .find({ relations: { subject: true } });
+      const lines = await database.repository(PalmLine).find();
 
       expect(
         lines
-          .map(({ subject }) => [subject.rank, subject.name, subject.emoji])
+          .map((subject) => [subject.rank, subject.name, subject.emoji])
           .toSorted(),
       ).toStrictEqual([
         [1, "Life Line", null],
@@ -374,11 +366,11 @@ describe(HandService, () => {
     });
   });
 
-  describe("typed rows", () => {
-    it("deletes a typed row with its subject, and seeding restores it", async () => {
+  describe("rows", () => {
+    it("deletes a row, and seeding restores it", async () => {
       const back = await regionNamed("Back");
 
-      await database.repository(Subject).delete({ id: back.subject.id });
+      await database.repository(HandRegion).delete({ id: back.id });
 
       await expect(database.repository(HandRegion).count()).resolves.toBe(7);
 

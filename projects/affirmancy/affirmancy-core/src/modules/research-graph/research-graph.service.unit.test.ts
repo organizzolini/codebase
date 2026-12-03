@@ -17,7 +17,11 @@ import type { ResearchSource } from "../research/research.types";
 import type { ResearchState } from "./research-graph.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const SUBJECT = { category: { name: "Tarot Card" }, name: "The Fool" };
+const SUBJECT_REFERENCE = {
+  subjectId: "subject-1",
+  subjectType: "tarot-card",
+} as const;
+const SUBJECT = { name: "The Fool", typeName: "Tarot Card" };
 const SOURCES: ResearchSource[] = [
   {
     extractor: "readability",
@@ -60,6 +64,7 @@ function stateOf(): ResearchState {
     sources: "",
     subject: SUBJECT,
     subjectId: "subject-1",
+    subjectType: "tarot-card",
     threadId: "thread-1",
     tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
   };
@@ -128,10 +133,9 @@ describe(ResearchGraphService, () => {
               provide: DataSource,
               useValue: createMock<DataSource>({
                 getRepository: () => ({
-                  findOneOrFail: vi
+                  findOneBy: vi
                     .fn<() => Promise<Record<string, unknown>>>()
                     .mockResolvedValue({
-                      category: { name: "Tarot Card", slug: "tarot-card" },
                       name: "The Fool",
                       slug: "the-fool",
                     }),
@@ -166,20 +170,21 @@ describe(ResearchGraphService, () => {
       built.checkpointer.saver.mockResolvedValue(saver);
 
       await expect(
-        built.service.beginThread("subject-1", "semantic"),
+        built.service.beginThread(SUBJECT_REFERENCE, "semantic"),
       ).resolves.toStrictEqual({
         checkpointer: saver,
         configuration,
         subject: SUBJECT,
         subjectId: "subject-1",
+        subjectType: "tarot-card",
         threadId: "thread-1",
       });
       expect(built.checkpointer.startThread).toHaveBeenCalledWith({
         application: THREAD_APPLICATION,
-        categorySlug: "tarot-card",
         kind: "semantic",
         subjectId: "subject-1",
         subjectSlug: "the-fool",
+        subjectType: "tarot-card",
       });
     });
 
@@ -193,7 +198,7 @@ describe(ResearchGraphService, () => {
       );
 
       await expect(
-        built.service.beginThread("subject-1", "reference"),
+        built.service.beginThread(SUBJECT_REFERENCE, "reference"),
       ).rejects.toThrow("run searxng:up");
       expect(built.checkpointer.startThread).not.toHaveBeenCalled();
     });

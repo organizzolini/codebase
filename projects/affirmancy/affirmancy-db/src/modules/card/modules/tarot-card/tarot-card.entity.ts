@@ -1,6 +1,6 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entity";
 import type { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entity";
@@ -26,13 +26,15 @@ import type { Relation } from "typeorm";
   `("card_rank_id" IS NULL AND "hebrew_letter_id" IS NOT NULL AND "decan_id" IS NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("card_rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "decan_id" IS NOT NULL AND "sign_id" IS NULL AND "planet_id" IS NULL) OR ("card_rank_id" IS NOT NULL AND "hebrew_letter_id" IS NULL AND "decan_id" IS NULL AND "sign_id" IS NOT NULL AND "planet_id" IS NOT NULL)`,
 )
 @Entity({
-  comment: "The typed row of a tarot card subject",
+  comment: "A tarot card subject",
   name: "tarot_cards",
 })
 @Unique("tarot_card_decan", ["decan"])
 @Unique("tarot_card_hebrew_letter", ["hebrewLetter"])
 @Unique("tarot_card_suit_card_rank", ["suit", "cardRank"])
-export class TarotCard extends SubjectDetail {
+export class TarotCard extends Subject {
+  static readonly subjectType = "tarot-card";
+
   @JoinColumn({ name: "card_rank_id" })
   @ManyToOne("CardRank", { nullable: true, onDelete: "RESTRICT" })
   cardRank!: null | Relation<CardRank>;

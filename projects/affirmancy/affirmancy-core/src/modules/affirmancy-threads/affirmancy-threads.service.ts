@@ -6,8 +6,8 @@ import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
 
 import { MODEL_CALLS_CHANNEL } from "./affirmancy-threads.constants";
 import {
-  combinationsOf,
   documentsOf,
+  grammarsOf,
   parseThread,
   threadViewExtrasOf,
   tokenUsageOf,
@@ -23,7 +23,7 @@ import type {
 
 /**
  * Lists the threads the graphs saved and reads one back as typed sections:
- * sources, documents, the affirmations judged per combination, and usage.
+ * sources, documents, the affirmations judged per grammar, and usage.
  * Nothing about a thread is stored beside the application's checkpoints.
  */
 @Injectable()
@@ -78,8 +78,8 @@ export class AffirmancyThreadsService {
 
     return {
       ...row,
-      combinations: combinationsOf(parsed.state),
       documents: documentsOf(parsed.metadata.kind, parsed.state),
+      grammars: grammarsOf(parsed.state),
       ...threadViewExtrasOf(thread, parsed.state),
       subjectId: parsed.metadata.subjectId,
       tokenUsage: tokenUsageOf(parsed.state),

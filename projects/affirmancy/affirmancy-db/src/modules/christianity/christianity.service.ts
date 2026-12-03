@@ -39,69 +39,48 @@ export class ChristianityService implements SeedingService {
       ChoirSphere,
       CHOIR_SPHERE_SEEDS,
     );
-    const subjects = await this.subjectService.seedSubjects(
-      entityManager,
-      "angelic-choir",
-      ANGELIC_CHOIR_SEEDS,
-    );
 
-    for (const seed of ANGELIC_CHOIR_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: AngelicChoir,
-        subject: requireRow(subjects, seed.name),
-        values: {
+    await this.subjectService.seedSubjects(
+      entityManager,
+      {
+        columnsOf: (seed) => ({
           latinName: seed.latinName,
           sphere: requireRow(spheres, seed.sphere),
-        },
-      });
-    }
+        }),
+        entity: AngelicChoir,
+      },
+      ANGELIC_CHOIR_SEEDS,
+    );
   }
 
   /** Seeds the virtues, then the sins that each link to one. */
   private async seedSinsAndVirtues(
     entityManager: EntityManager,
   ): Promise<void> {
-    const virtueSubjects = await this.subjectService.seedSubjects(
+    const virtues = await this.subjectService.seedSubjects(
       entityManager,
-      "virtue",
+      { columnsOf: (seed) => ({ latinName: seed.latinName }), entity: Virtue },
       VIRTUE_SEEDS,
     );
-    const virtues = new Map<string, Virtue>();
 
-    for (const seed of VIRTUE_SEEDS) {
-      virtues.set(
-        seed.name,
-        await this.subjectService.seedDetail(entityManager, {
-          entity: Virtue,
-          subject: requireRow(virtueSubjects, seed.name),
-          values: { latinName: seed.latinName },
-        }),
-      );
-    }
-
-    const sinSubjects = await this.subjectService.seedSubjects(
+    await this.subjectService.seedSubjects(
       entityManager,
-      "sin",
-      SIN_SEEDS,
-    );
-
-    for (const seed of SIN_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: Sin,
-        subject: requireRow(sinSubjects, seed.name),
-        values: {
+      {
+        columnsOf: (seed) => ({
           latinName: seed.latinName,
           virtue: requireRow(virtues, seed.virtue),
-        },
-      });
-    }
+        }),
+        entity: Sin,
+      },
+      SIN_SEEDS,
+    );
   }
 
   // 🌎 Public Methods
 
   /**
-   * Loads sin, virtue and angelic choir subjects, typed rows and lookups in the
-   * caller's transaction, after the categories. Idempotent; never deletes.
+   * Loads sin, virtue and angelic choir subjects and lookups in the caller's
+   * transaction, after the elements. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     await this.seedSinsAndVirtues(entityManager);

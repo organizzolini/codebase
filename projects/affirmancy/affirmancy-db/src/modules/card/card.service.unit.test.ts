@@ -24,7 +24,7 @@ describe(CardService, () => {
       moduleOptions,
     );
 
-    mock(SubjectService).loadDetails.mockResolvedValue(new Map());
+    mock(SubjectService).loadSubjects.mockResolvedValue(new Map());
     mock(SubjectService).seedLookups.mockResolvedValue(new Map());
 
     await expect(instance.seed(createMock<EntityManager>())).rejects.toThrow(

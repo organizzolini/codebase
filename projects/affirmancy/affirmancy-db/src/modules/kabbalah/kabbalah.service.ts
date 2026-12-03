@@ -55,31 +55,20 @@ export class KabbalahService implements SeedingService {
       readonly solfeggios: ReadonlyMap<string, Solfeggio>;
     },
   ): Promise<ReadonlyMap<string, Chakra>> {
-    const subjects = await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
-      "chakra",
+      {
+        columnsOf: (seed) => ({
+          color: requireRow(links.colors, seed.color),
+          element: requireRow(links.elements, seed.element),
+          petals: seed.petals,
+          solfeggio: requireRow(links.solfeggios, seed.solfeggio),
+          syllable: seed.syllable,
+        }),
+        entity: Chakra,
+      },
       CHAKRA_SEEDS,
     );
-    const chakras = new Map<string, Chakra>();
-
-    for (const seed of CHAKRA_SEEDS) {
-      chakras.set(
-        seed.name,
-        await this.subjectService.seedDetail(entityManager, {
-          entity: Chakra,
-          subject: requireRow(subjects, seed.name),
-          values: {
-            color: requireRow(links.colors, seed.color),
-            element: requireRow(links.elements, seed.element),
-            petals: seed.petals,
-            solfeggio: requireRow(links.solfeggios, seed.solfeggio),
-            syllable: seed.syllable,
-          },
-        }),
-      );
-    }
-
-    return chakras;
   }
 
   /** Seeds the Hebrew letters: class, governed element, planet or sign, path number and path ends. */
@@ -97,30 +86,28 @@ export class KabbalahService implements SeedingService {
       HebrewLetterClass,
       HEBREW_LETTER_CLASS_SEEDS,
     );
-    const subjects = await this.subjectService.seedSubjects(
+
+    await this.subjectService.seedSubjects(
       entityManager,
-      "hebrew-letter",
+      {
+        columnsOf: (seed) => {
+          const letterClass = requireRow(classes, seed.letterClass);
+
+          return {
+            element: linkedRow(links.elements, seed.element),
+            firstSefirah: requireRow(links.sefirot, seed.firstSefirah),
+            governs: letterClass.governs,
+            letterClass,
+            pathNumber: seed.pathNumber,
+            planet: linkedRow(links.planets, seed.planet),
+            secondSefirah: requireRow(links.sefirot, seed.secondSefirah),
+            sign: linkedRow(links.signs, seed.sign),
+          };
+        },
+        entity: HebrewLetter,
+      },
       HEBREW_LETTER_SEEDS,
     );
-
-    for (const seed of HEBREW_LETTER_SEEDS) {
-      const letterClass = requireRow(classes, seed.letterClass);
-
-      await this.subjectService.seedDetail(entityManager, {
-        entity: HebrewLetter,
-        subject: requireRow(subjects, seed.name),
-        values: {
-          element: linkedRow(links.elements, seed.element),
-          firstSefirah: requireRow(links.sefirot, seed.firstSefirah),
-          governs: letterClass.governs,
-          letterClass,
-          pathNumber: seed.pathNumber,
-          planet: linkedRow(links.planets, seed.planet),
-          secondSefirah: requireRow(links.sefirot, seed.secondSefirah),
-          sign: linkedRow(links.signs, seed.sign),
-        },
-      });
-    }
   }
 
   /** Seeds the rune subjects with their letter and aett. */
@@ -130,19 +117,18 @@ export class KabbalahService implements SeedingService {
       RuneAett,
       RUNE_AETT_SEEDS,
     );
-    const subjects = await this.subjectService.seedSubjects(
+
+    await this.subjectService.seedSubjects(
       entityManager,
-      "rune",
+      {
+        columnsOf: (seed) => ({
+          aett: requireRow(aetts, seed.aett),
+          letter: seed.letter,
+        }),
+        entity: Rune,
+      },
       RUNE_SEEDS,
     );
-
-    for (const seed of RUNE_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: Rune,
-        subject: requireRow(subjects, seed.name),
-        values: { aett: requireRow(aetts, seed.aett), letter: seed.letter },
-      });
-    }
   }
 
   /** Seeds the Sefirah subjects with their Hebrew and Latin names, world, color and chakra. */
@@ -154,79 +140,57 @@ export class KabbalahService implements SeedingService {
       readonly worlds: ReadonlyMap<string, KabbalahWorld>;
     },
   ): Promise<ReadonlyMap<string, Sefirah>> {
-    const subjects = await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
-      "sephiroth",
+      {
+        columnsOf: (seed) => ({
+          chakra: requireRow(links.chakras, seed.chakra),
+          color: requireRow(links.colors, seed.color),
+          hebrewName: seed.hebrewName,
+          latinName: seed.latinName,
+          world: requireRow(links.worlds, seed.world),
+        }),
+        entity: Sefirah,
+      },
       SEFIRAH_SEEDS,
     );
-    const sefirot = new Map<string, Sefirah>();
-
-    for (const seed of SEFIRAH_SEEDS) {
-      sefirot.set(
-        seed.name,
-        await this.subjectService.seedDetail(entityManager, {
-          entity: Sefirah,
-          subject: requireRow(subjects, seed.name),
-          values: {
-            chakra: requireRow(links.chakras, seed.chakra),
-            color: requireRow(links.colors, seed.color),
-            hebrewName: seed.hebrewName,
-            latinName: seed.latinName,
-            world: requireRow(links.worlds, seed.world),
-          },
-        }),
-      );
-    }
-
-    return sefirot;
   }
 
   /** Seeds the Solfeggio subjects with their tone columns. */
   private async seedSolfeggios(
     entityManager: EntityManager,
   ): Promise<ReadonlyMap<string, Solfeggio>> {
-    const subjects = await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
-      "solfeggio",
+      {
+        columnsOf: (seed) => ({
+          intervalEmoji: seed.intervalEmoji,
+          intervalName: seed.intervalName,
+          modeName: seed.modeName,
+          pitch: seed.pitch,
+          ratioDenominator: seed.ratioDenominator,
+          ratioNumerator: seed.ratioNumerator,
+          tonalFunction: seed.tonalFunction,
+        }),
+        entity: Solfeggio,
+      },
       SOLFEGGIO_SEEDS,
     );
-    const solfeggios = new Map<string, Solfeggio>();
-
-    for (const seed of SOLFEGGIO_SEEDS) {
-      solfeggios.set(
-        seed.name,
-        await this.subjectService.seedDetail(entityManager, {
-          entity: Solfeggio,
-          subject: requireRow(subjects, seed.name),
-          values: {
-            intervalEmoji: seed.intervalEmoji,
-            intervalName: seed.intervalName,
-            modeName: seed.modeName,
-            pitch: seed.pitch,
-            ratioDenominator: seed.ratioDenominator,
-            ratioNumerator: seed.ratioNumerator,
-            tonalFunction: seed.tonalFunction,
-          },
-        }),
-      );
-    }
-
-    return solfeggios;
   }
 
   // 🌎 Public Methods
 
   /**
-   * Loads these subjects, typed rows and lookups in the caller's transaction,
-   * after subjects, elements and astrology. Idempotent; never deletes.
+   * Loads these subjects and lookups in the caller's transaction, after
+   * elements and astrology. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
-    const colors = await this.subjectService.loadDetails(entityManager, Color);
-    const elements = await this.subjectService.loadDetails(
+    const colors = await this.subjectService.loadSubjects(entityManager, Color);
+    const elements = await this.subjectService.loadSubjects(
       entityManager,
       Element,
     );
-    const worlds = await this.subjectService.loadDetails(
+    const worlds = await this.subjectService.loadSubjects(
       entityManager,
       KabbalahWorld,
     );
@@ -244,12 +208,12 @@ export class KabbalahService implements SeedingService {
 
     await this.seedHebrewLetters(entityManager, {
       elements,
-      planets: await this.subjectService.loadDetails(
+      planets: await this.subjectService.loadSubjects(
         entityManager,
         AstrologyPlanet,
       ),
       sefirot,
-      signs: await this.subjectService.loadDetails(
+      signs: await this.subjectService.loadSubjects(
         entityManager,
         AstrologySign,
       ),

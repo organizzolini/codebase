@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 import { describeGrammar } from "../prompt/prompt.utilities";
 
 import {
-  combinationsOf,
   documentsOf,
+  grammarsOf,
   parseThread,
   threadViewExtrasOf,
   tokenUsageOf,
@@ -16,10 +16,10 @@ import type { ThreadDetails, ThreadSummary } from "@codebase/inference";
 
 const METADATA = {
   application: "affirmancy",
-  categorySlug: "body-region",
   kind: "affirmations",
   subjectId: "subject-1",
   subjectSlug: "head",
+  subjectType: "color",
 };
 
 function threadOf(overrides: Partial<ThreadSummary> = {}): ThreadSummary {
@@ -34,15 +34,15 @@ function threadOf(overrides: Partial<ThreadSummary> = {}): ThreadSummary {
   };
 }
 
-const COMBINATION = {
+const GRAMMAR = {
   emoji: "⭐",
   examples: [],
-  id: "combination-1",
+  id: "grammar-1",
   mood: { name: "Indicative", note: "States a fact" },
   note: "Asserts a present state",
 };
 
-const GRAMMAR_NAME = describeGrammar(COMBINATION).name;
+const GRAMMAR_NAME = describeGrammar(GRAMMAR).name;
 
 describe("run history utilities", () => {
   describe(parseThread, () => {
@@ -73,12 +73,12 @@ describe("run history utilities", () => {
           }),
         ),
       ).toStrictEqual({
-        categorySlug: "body-region",
         kind: "affirmations",
         startedAt: new Date("2026-12-02T10:00:00Z"),
         status: "completed",
         stepCount: 4,
         subjectSlug: "head",
+        subjectType: "color",
         threadId: "thread-1",
         totalTokens: 3,
       });
@@ -126,53 +126,53 @@ describe("run history utilities", () => {
     });
   });
 
-  describe(combinationsOf, () => {
+  describe(grammarsOf, () => {
     const review = {
       attempt: 1,
-      combinationId: "combination-1",
       grammar: { reason: null, valid: true },
+      grammarId: "grammar-1",
       passed: true,
       subject: { reason: null, valid: true },
       text: "I am steady",
     };
 
-    it("pairs each started combination with its outcome and reviews, in order", () => {
+    it("pairs each started grammar with its outcome and reviews, in order", () => {
       const outcome = {
         attempts: 1,
-        combinationId: "combination-1",
         exhausted: false,
+        grammarId: "grammar-1",
         keptCount: 1,
         rejectedCount: 0,
       };
 
       expect(
-        combinationsOf({
-          combinations: [
-            COMBINATION,
-            { ...COMBINATION, id: "combination-2" },
-            { ...COMBINATION, id: "combination-3" },
+        grammarsOf({
+          grammars: [
+            GRAMMAR,
+            { ...GRAMMAR, id: "grammar-2" },
+            { ...GRAMMAR, id: "grammar-3" },
           ],
           outcomes: [outcome],
-          reviews: [review, { ...review, combinationId: "combination-3" }],
+          reviews: [review, { ...review, grammarId: "grammar-3" }],
         }),
       ).toStrictEqual([
         {
-          combinationId: "combination-1",
+          grammarId: "grammar-1",
           name: GRAMMAR_NAME,
           outcome,
           reviews: [review],
         },
         {
-          combinationId: "combination-3",
+          grammarId: "grammar-3",
           name: GRAMMAR_NAME,
-          reviews: [{ ...review, combinationId: "combination-3" }],
+          reviews: [{ ...review, grammarId: "grammar-3" }],
         },
       ]);
     });
 
-    it("is empty before any combination was started", () => {
-      expect(combinationsOf({})).toStrictEqual([]);
-      expect(combinationsOf({ combinations: [COMBINATION] })).toStrictEqual([]);
+    it("is empty before any grammar was started", () => {
+      expect(grammarsOf({})).toStrictEqual([]);
+      expect(grammarsOf({ grammars: [GRAMMAR] })).toStrictEqual([]);
     });
   });
 

@@ -3,7 +3,7 @@ import { formatStartedAt } from "../threads/threads.utilities";
 import { INDENT } from "./thread.constants";
 
 import type {
-  ThreadCombination,
+  ThreadGrammar,
   ThreadModelCall,
   ThreadView,
   ThreadViewStep,
@@ -11,7 +11,7 @@ import type {
 
 /** The thread as readable text lines: header, then each section that has content. */
 export function formatThreadView(view: ThreadView): string[] {
-  const { combinations, documents, sources, steps, tokenUsage } = view;
+  const { documents, grammars, sources, steps, tokenUsage } = view;
 
   return [
     ...formatHeader(view),
@@ -19,11 +19,11 @@ export function formatThreadView(view: ThreadView): string[] {
     ...documents.flatMap(({ text, title }) =>
       section(`Document: ${title}`, indent(text)),
     ),
-    ...(combinations.length === 0
+    ...(grammars.length === 0
       ? []
       : section(
           "Affirmations",
-          combinations.flatMap((combination) => formatCombination(combination)),
+          grammars.flatMap((grammar) => formatGrammar(grammar)),
         )),
     ...(view.validationFailures.length === 0
       ? []
@@ -46,17 +46,17 @@ function describeVerdict(verdict: {
   return verdict.valid ? "ok" : (verdict.reason ?? "rejected");
 }
 
-/** One combination: how it ended, then each affirmation with its verdicts. */
-function formatCombination(combination: ThreadCombination): string[] {
-  const { outcome } = combination;
+/** One grammar: how it ended, then each affirmation with its verdicts. */
+function formatGrammar(grammar: ThreadGrammar): string[] {
+  const { outcome } = grammar;
   const summary =
     outcome === undefined
       ? "not finished"
       : `${outcome.keptCount} kept, ${outcome.rejectedCount} rejected, ${outcome.attempts} ${outcome.attempts === 1 ? "attempt" : "attempts"}${outcome.exhausted ? ", exhausted" : ""}`;
 
   return [
-    `${INDENT}${combination.name} (${combination.combinationId}): ${summary}`,
-    ...combination.reviews.flatMap((review) => [
+    `${INDENT}${grammar.name} (${grammar.grammarId}): ${summary}`,
+    ...grammar.reviews.flatMap((review) => [
       `${INDENT.repeat(2)}${review.passed ? "kept" : "rejected"} (attempt ${review.attempt}): ${review.text}`,
       `${INDENT.repeat(3)}grammar: ${describeVerdict(review.grammar)}; subject: ${describeVerdict(review.subject)}`,
     ]),
@@ -67,7 +67,7 @@ function formatCombination(combination: ThreadCombination): string[] {
 function formatHeader(view: ThreadView): string[] {
   const rows: [string, string][] = [
     ["Kind", view.kind],
-    ["Subject", `${view.categorySlug}/${view.subjectSlug} (${view.subjectId})`],
+    ["Subject", `${view.subjectType}/${view.subjectSlug} (${view.subjectId})`],
     ["Status", view.status],
     ["Started", formatStartedAt(view.startedAt)],
     ["Steps", String(view.stepCount)],

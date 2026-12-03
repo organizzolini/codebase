@@ -15,6 +15,7 @@ import {
 import { ResearchService } from "@codebase/affirmancy-core";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
+  Color,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
@@ -100,7 +101,7 @@ async function runSemantics(
   }
 }
 
-/** Seeds the grammar, the categories and one subject, through an application of its own. */
+/** Seeds the grammar and one subject, through an application of its own. */
 async function seedFixtures(): Promise<void> {
   const application: INestApplicationContext =
     await CommandFactory.createWithoutRunning(MainModule, {
@@ -112,12 +113,11 @@ async function seedFixtures(): Promise<void> {
     const dataSource = application.get(DataSource);
 
     await dataSource.transaction(async (entityManager) => {
-      const subjects = application.get(SubjectService, { strict: false });
-
-      await subjects.seed(entityManager);
-      await subjects.seedSubjects(entityManager, "rune", [
-        { name: "Fehu", rank: 1, slug: "fehu" },
-      ]);
+      await application
+        .get(SubjectService, { strict: false })
+        .seedSubjects(entityManager, { entity: Color }, [
+          { name: "Red", rank: 1 },
+        ]);
     });
   } finally {
     await application.close();
@@ -180,25 +180,23 @@ describe("affirmancy-cli semantics", () => {
     const { failures } = await runSemantics([]);
 
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      "Choose the subjects with --category <slug> and/or --subject <slug>",
+      "Choose the subjects with --type <type> and/or --subject <slug>",
     ]);
 
     await expectNoRuns();
   });
 
-  it("refuses an unknown category, naming it, before creating a thread", async () => {
-    const { failures } = await runSemantics(["--category", "nonsense"]);
+  it("refuses an unknown type, naming it, before creating a thread", async () => {
+    const { failures } = await runSemantics(["--type", "nonsense"]);
 
-    expect(failures[0]?.message).toMatch(
-      /^Unknown subject category "nonsense"\./u,
-    );
+    expect(failures[0]?.message).toMatch(/^Unknown subject type "nonsense"\./u);
 
     await expectNoRuns();
   });
 
   it("fails before creating a thread when the OpenRouter key is not set", async () => {
     const { failures } = await runSemantics(
-      ["--subject", "rune/fehu"],
+      ["--subject", "color/red"],
       ({ configuration }) => {
         withoutSetting(configuration, "OPENROUTER_API_KEY");
       },
@@ -213,7 +211,7 @@ describe("affirmancy-cli semantics", () => {
 
   it("fails before creating a thread, naming how to start it, when SearxNG is down", async () => {
     const { failures } = await runSemantics(
-      ["--subject", "rune/fehu"],
+      ["--subject", "color/red"],
       ({ research }) => {
         vi.spyOn(research, "requireSearxng").mockRejectedValue(
           new Error(
@@ -230,7 +228,7 @@ describe("affirmancy-cli semantics", () => {
 
   it("saves a failed thread, finishes the command and fails it naming the thread, when the model breaks", async () => {
     const { failures } = await runSemantics(
-      ["--subject", "rune/fehu"],
+      ["--subject", "color/red"],
       (stubs) => {
         const { inference } = stubs;
 
@@ -245,9 +243,9 @@ describe("affirmancy-cli semantics", () => {
     const [threadId] = threadIdsIn(listing.output);
 
     expect(threadIdsIn(listing.output)).toHaveLength(1);
-    expect(listing.output).toMatch(/semantic +rune\/fehu +failed /u);
+    expect(listing.output).toMatch(/semantic +color\/red +failed /u);
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      `Generation failed for 1 of 1 subjects: rune/fehu (see: thread ${threadId}). Each failed thread is saved with its failure; read it with "thread <thread id>".`,
+      `Generation failed for 1 of 1 subjects: color/red (see: thread ${threadId}). Each failed thread is saved with its failure; read it with "thread <thread id>".`,
     ]);
 
     const view = await runCommand(MainModule, ["thread", threadId ?? ""]);
@@ -258,7 +256,7 @@ describe("affirmancy-cli semantics", () => {
 
   it("writes a semantic document for one subject, reports the tokens used, and `thread` shows it", async () => {
     const informed = vi.spyOn(LoggerService.prototype, "info");
-    const { failures } = await runSemantics(["--subject", "rune/fehu"]);
+    const { failures } = await runSemantics(["--subject", "color/red"]);
 
     expect(failures).toStrictEqual([]);
 
@@ -272,11 +270,11 @@ describe("affirmancy-cli semantics", () => {
       .find((line) => line.includes(" completed "));
     const threadId = completed?.split(/\s+/u)[0] ?? "";
 
-    expect(completed).toMatch(/semantic +rune\/fehu +completed .* 1540$/u);
+    expect(completed).toMatch(/semantic +color\/red +completed .* 1540$/u);
     expect(informed).toHaveBeenCalledWith(
-      `✅ Wrote semantic document for Rune / Fehu (rune/fehu): thread ${threadId}, 1540 tokens (1200 input, 340 output)`,
+      `✅ Wrote semantic document for Color / Red (color/red): thread ${threadId}, 1540 tokens (1200 input, 340 output)`,
       undefined,
-      { subject: "rune/fehu", threadId, totalTokens: 1540 },
+      { subject: "color/red", threadId, totalTokens: 1540 },
     );
 
     const view = await runCommand(MainModule, ["thread", threadId]);
@@ -292,7 +290,7 @@ describe("affirmancy-cli semantics", () => {
   });
 
   it("starts a new thread each time it is invoked", async () => {
-    await runSemantics(["--subject", "rune/fehu"]);
+    await runSemantics(["--subject", "color/red"]);
 
     const { output } = await runCommand(MainModule, [
       "threads",

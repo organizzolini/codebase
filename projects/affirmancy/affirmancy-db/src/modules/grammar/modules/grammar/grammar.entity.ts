@@ -21,7 +21,7 @@ import type { Relation } from "typeorm";
  */
 @Entity({
   comment: "An affirmation grammar: one value, or none, on each axis",
-  name: "grammatical_combinations",
+  name: "grammars",
 })
 @Unique([
   "aspect",
@@ -34,7 +34,7 @@ import type { Relation } from "typeorm";
   "tense",
   "voice",
 ])
-export class GrammaticalCombination extends PostgresqlUpdatableEntity {
+export class Grammar extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "aspect_id" })
   @ManyToOne("GrammaticalAspect", { nullable: true, onDelete: "RESTRICT" })
   aspect?: null | Relation<GrammaticalAspect>;

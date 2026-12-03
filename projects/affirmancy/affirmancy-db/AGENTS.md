@@ -20,7 +20,7 @@ content between the PostgreSQL entity relationship diagram markers.
 ## Grammar
 
 `src/modules/grammar` holds the nine grammatical axis tables, each with an
-`<axis>_example` child table, and `grammatical_combinations`, which chooses one
+`<axis>_example` child table, and `grammars`, which chooses one
 value or none on each axis. An axis row has a Title Case `name` ("Future in the
 Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
 value means; an example is ranked from 1 within its value. `GrammarService.seed(entityManager)` fills them from the
@@ -28,80 +28,86 @@ value means; an example is ranked from 1 within its value. `GrammarService.seed(
 in the caller's transaction and writes only what differs, so a second run changes
 nothing, and it never deletes.
 
-TypeORM cannot declare `NULLS NOT DISTINCT`, so the combination unique
+TypeORM cannot declare `NULLS NOT DISTINCT`, so the grammar unique
 constraint in the migration carries it by hand, along with the lock and
 statement timeouts squawk wants. Keep both edits when you regenerate a
 migration, and keep the `grammar.service.integration.test.ts` cases that prove
 them.
 
 The migrations are one fresh initial migration, generated from the entities. When
-the schema changes before anything has shipped, regenerate it (delete the files and
-their import in `data-source.constants.ts`, then run `affirmancy-db:migration:generate`
+the schema changes before anything has shipped, regenerate it (delete the files, then run `affirmancy-db:migration:generate`
 against a scratch database, never `affirmancy_development`) and re-apply the hand edits
 above. `data-source.constants.integration.test.ts` runs it up and down and fails when
 the entities would change anything.
 
 ## Subjects
 
-`src/modules/subject` holds `subject_categories` and the `subjects` supertype: one
-row per subject of any category, so an affirmation needs a single subject id.
-The slug and the name are unique within a category, and so is the `rank`
-(`subject_category_rank`; it was `order`, a reserved word),
-though the rank is checked at commit (a deferrable constraint), so a seed in
-a transaction may shift or swap ranks. `seedSubjects` throws on two seeds that
-share a name or a slug, and `seedDetail` throws when the subject belongs to
-another category than the one `SUBJECT_DETAIL_CATEGORY_SLUGS` gives the entity.
-Each category later gets its
-own 1:1 table with the typed columns of its subjects: extend `SubjectDetail`,
-which declares the unique `subject` foreign key (`ON DELETE CASCADE`) once, and
-add only the category's own columns and links. Never extend `SubjectBase` there.
+A subject is a thing the affirmations are about: a tarot card, a rune, a chakra.
+Every kind of subject is its own table (TypeORM concrete table inheritance):
+the abstract `Subject` in `src/modules/subject/modules/subject/subject.entity.ts`
+is not an entity, it only declares the shared columns (`name`, `rank`, `slug`,
+and the four symbolic ones), and each kind extends it with `@Entity` and adds
+only its own columns and links. There is no `subjects` table and no categories
+table, so a link from one subject kind to another is a real foreign key to the
+target's own table, and shows in the diagram. In each table the slug and the name
+are unique, and so is the `rank` (a deferrable constraint, checked at commit, so
+a seed in a transaction may shift or swap ranks). `seedSubjects` throws on two
+seeds that share a name or a slug.
+
+The list of subject types comes from the code: `SUBJECT_ENTITIES` in
+`subject.constants.ts` names every concrete class that extends `Subject`, and
+each class states `static readonly subjectType`, its kebab case singular name
+(`tarot-card`, `sefirah`; the number class `NumberSubject` is `number`).
+`SUBJECT_TYPES` and the `SubjectType` union follow from it. The type list drives
+the seeding order, the CLI `--type` flag, the address `<type>/<slug>`, the
+prompts and the thread metadata `subjectType`. A new kind of subject is a new
+class that extends `Subject`, listed in `SUBJECT_ENTITIES` and
+`DATABASE_ENTITIES`; `subject.constants.unit.test.ts` fails when the two lists
+disagree.
 
 - `SymbolicEntity` declares the four nullable columns `emoji`, `symbol`,
-  `meaning` and `link`, once. `SubjectBase` (extended by `Subject` only) and
-  `LookupBase` (extended by every lookup table: season, suit, rank and the
-  rest, which add nothing but a unique `name` and a unique kebab `slug`) both extend it. Put the four
-  columns on those bases, never per table. Values are stored exactly as given,
-  variation selectors included, and `link` is the full URL.
-- Seed through `SubjectService`, never with a second helper. A category's seed
-  module builds typed rows and calls, inside the caller's transaction:
-  - `seedSubjects(entityManager, categorySlug, seeds)` with `SubjectSeed` rows
-    (`name`, `rank`, optional `slug`, `emoji`, `symbol`, `meaning`, `link`);
-    returns the rows by name, so the category's own table can link to them.
+  `meaning` and `link`, once. `Subject` and `LookupBase` (extended by every
+  lookup table: season, suit, rank and the rest, which add nothing but a unique
+  `name` and a unique kebab `slug`) both extend it. Put the four columns on those
+  bases, never per table. Values are stored exactly as given, variation
+  selectors included, and `link` is the full URL.
+- Seed through `SubjectService`, never with a second helper. A module's seed
+  builds its rows and calls, inside the caller's transaction:
+  - `seedSubjects(entityManager, SubjectEntity, seeds, columnsOf)` with
+    `SubjectSeed` rows (`name`, `rank`, optional `slug`, `emoji`, `symbol`,
+    `meaning`, `link`); `columnsOf(seed)` states every column of the kind, links
+    included. It returns the rows by name, so a later seed can link to them.
   - `seedLookups(entityManager, LookupEntity, seeds)` with `LookupSeed` rows
     (`name`, same optional four); returns the rows by name.
+  - `loadSubjects(entityManager, SubjectEntity)` reads an earlier module's
+    subjects by name, to link to. `requireRow` and `linkedRow` in
+    `subject.utilities.ts` read a named row from the maps these return.
   A `name` is a Title Case display name (a, an, and, as, at, but, by, for, in, nor,
   of, on, or, the, to and up stay lower case unless first or last), and the slug is
   `slugify(name)` unless a subject seed states one, as the houses, choirs, worlds,
   chakras, runes and sefirot do to keep a short slug. `toTitleCase` and `slugify`
   live in `database.utilities.ts`; `full-seeding.service.integration.test.ts` fails
   on a name that is not Title Case, unless the allow-list there gives a reason.
-  Both match an existing row (subjects by category and slug, lookups by slug),
-  write only what differs, never delete, and treat an omitted symbolic field as
-  null, so a seed states the whole row. A lookup that adds
-  columns or links of its own states every one of them in each seed's
-  `columns`: the existing row is read with its links as ids, as `seedDetail`
-  does, so a link left out would be saved as an id. `SubjectService.seed` loads the 29
-  categories, so run it first; `seedSubjects` throws on an unknown category.
-- `SubjectService` also holds the helpers for a category's typed rows, so no
-  module writes its own: `seedDetail` (one typed row, links stated in `values`;
-  a link left out would be saved as an id), `seedPlainCategory` (subjects plus
-  an empty typed row each) and `loadDetails` (the typed rows of an earlier
-  module, by subject name, to link to). `requireRow` and `linkedRow` in
-  `subject.utilities.ts` read a named row from the maps these return.
-- Register new entities in `DATABASE_ENTITIES` and each new migration in
-  `AFFIRMANCY_DATABASE_MIGRATIONS`.
+  Both match an existing row (subjects by slug within their table, lookups by
+  slug), write only what differs, never delete, and treat an omitted symbolic
+  field as null, so a seed states the whole row. The existing row is read with
+  its links as ids, so `columnsOf` and a lookup's `columns` state every link: one
+  left out would be saved as an id.
+- Register new entities in `DATABASE_ENTITIES`; migrations load from the
+  `migrations/` folder.
 - Tests start from `testing/affirmancy-database.fixture.ts`:
   `startAffirmancyDatabase({ extraEntities, extraProviders })` returns the
-  migrated `DatabaseTestingModule` with `SubjectService` resolvable. Mirror
+  migrated `DatabaseTestingModule` with `SubjectService` resolvable, and
+  `findSubjectNamed(database, subjectType, name)` reads a subject. Mirror
   `subject.service.integration.test.ts`: seed twice and compare every row, drift
   repair, and the uniqueness constraints.
 
 ## Astrology
 
-`src/modules/astrology` holds the 1:1 tables of the astrology sign, planet, node,
-asteroid, aspect and house categories, and of the modality, polarity and weekday
-categories, plus the `aspect_classes` lookup (Major, Minor).
-`AstrologyService.seed(entityManager)` runs after `SubjectService.seed`, in the
+`src/modules/astrology` holds the tables of the astrology sign, planet, node,
+asteroid, aspect and house subjects, and of the modality, polarity and weekday
+subjects, plus the `aspect_classes` lookup (Major, Minor).
+`AstrologyService.seed(entityManager)` runs after `ElementService.seed`, in the
 caller's transaction, and goes through `SubjectService.seedSubjects` and
 `seedLookups`. Each `*.constants.ts` seed module was generated from the
 specification's workbook data, so keep emoji and symbols byte-exact (variation
@@ -127,13 +133,11 @@ selectors included).
   `SUBJECTS` list. The workbook's Rising and Falling points are not imported.
 - Each house keeps the name `subjects.py` gives it (such as "First House
   (Ascendant)"); the workbook rows were matched by rank.
-- `seedDetail` reads an existing typed row with its links as ids and compares
-  them to the seed, so a typed row's every link must be stated in its `values`.
 
 ## Elements, colors and materials
 
-`src/modules/element` holds the 1:1 tables of the element, color, metal,
-gemstone, number and Kabbalah world categories, the lookups `seasons`,
+`src/modules/element` holds the tables of the element, color, metal,
+gemstone, number and Kabbalah world subjects, the lookups `seasons`,
 `time_of_days` (the naming strategy pluralizes `time_of_day`), `directions` and
 `element_operators`, and `element_compositions`.
 `ElementService.seed(entityManager)` goes through `SubjectService` like every
@@ -157,8 +161,8 @@ keep emoji and symbols byte-exact.
 
 ## Kabbalah, chakras and runes
 
-`src/modules/kabbalah` holds the 1:1 tables of the Solfeggio, chakra,
-Sefirah, Hebrew letter and rune categories, and the lookups
+`src/modules/kabbalah` holds the tables of the Solfeggio, chakra,
+Sefirah, Hebrew letter and rune subjects, and the lookups
 `hebrew_letter_classes` (Mother, Double, Simple) and `rune_aetts`.
 `KabbalahService.seed(entityManager)` goes through `SubjectService` like every
 other module, and the seed modules were generated from the specification's
@@ -167,8 +171,7 @@ named for its largest part; it also owns chakras, Solfeggio and runes.
 
 - Table names come from the naming strategy, which pluralizes every name:
   `sefirahs` (not `sefirot`), `solfeggios`, `chakras`, `hebrew_letters`, `runes`.
-  The subject category of the Sefirot is still `sephiroth`, the slug
-  `subjects.py` gave it.
+  The subject type of the Sefirot is `sefirah`.
 - Subject names and slugs are the `subjects.py` ones ("Kether (Crown)",
   "Root Chakra (Muladhara)", "Fehu (Wealth)", and the letters He, Tet, Kaf,
   Tsadi, Qof, Tav); the workbook's spellings (Heh, Teth, Kaph, Tzaddi, Qoph, Tau)
@@ -223,14 +226,14 @@ named for its largest part; it also owns chakras, Solfeggio and runes.
 
 ## Tarot and Lenormand cards
 
-`src/modules/card` holds the 1:1 tables `tarot_cards` and `lenormand_cards`
+`src/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
 and the lookups `card_decks`, `card_suits` (the four suits and the Major
 Arcana), `playing_card_suits`, `card_ranks` and `decans`.
 `CardService.seed(entityManager)` goes through `SubjectService` like every
 other module; the seed modules were generated from the specification's data
 (keep emoji, including variation selectors and joiners, byte-exact). It reads
 elements, signs, planets, asteroids, modalities, polarities, chakras, Sefirot
-and Hebrew letters by name with `loadDetails` and never imports their modules.
+and Hebrew letters by name with `loadSubjects` and never imports their modules.
 
 - Names, slugs and rank are the `subjects.py` ones: majors 0 to 21, then the
   minors 22 to 77 (Wands, Cups, Swords, Pentacles; "The Ace of Wands"), and the
@@ -280,7 +283,7 @@ and Hebrew letters by name with `loadDetails` and never imports their modules.
   both already are subjects in their own tables, so each stays a real foreign
   key and a join away; a jsonb value or a polymorphic id and kind pair has no
   foreign key, and a ruler supertype table would need a new table over two
-  seeded categories and a change to the astrology module. At most one, not
+  seeded subject types and a change to the astrology module. At most one, not
   exactly one, is the owner's ruling (the check mirrors the "exactly the
   matching link" pattern of the Hebrew letters, but looser), and the seed tests
   assert that all 38 cards have exactly one. The sign is null only for the Cross,
@@ -297,7 +300,7 @@ and Hebrew letters by name with `loadDetails` and never imports their modules.
 
 ## Body, hand and Christianity
 
-Three small modules hold the last seven subject categories, none of which is
+Three small modules hold the last seven kinds of subject, none of which is
 in `subjects.py`: the seed data (checked against the sources named below) is
 their whole source, and the seed modules were generated from it with a
 throwaway script (keep emoji and variation selectors byte-exact). Every
@@ -313,7 +316,7 @@ is any blank cell.
   [Zodiac Man](https://en.wikipedia.org/wiki/Zodiac_Man) table; the workbook's
   regions 5 and 6 were swapped, and this is the corrected order. Regions have
   no Latin name, so the table has no such column. `BodyService.seed` reads the
-  signs with `loadDetails` and never imports the astrology module.
+  signs with `loadSubjects` and never imports the astrology module.
 - `src/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
   `hand_fingers` lookup (Thumb, Pointer, Middle, Ring, Pinky). A region has a
   nullable finger and a nullable planet, each unique: the five mounts have both
@@ -325,7 +328,7 @@ is any blank cell.
   finger), named "First Pointer Phalanx". The thumb has two phalanges and is
   omitted, so no phalanx row names it (a test asserts that), and the workbook
   has no emoji for phalanges or palm lines. `HandService.seed` reads planets
-  with `loadDetails`.
+  with `loadSubjects`.
 - `src/modules/christianity`: `sins`, `virtues`, `angelic_choirs` and the
   `choir_spheres` lookup (First, Second, Third). A sin links to its virtue (not
   null, unique), and the pairs are the usual ones: Pride and Humility, Envy and
@@ -340,7 +343,7 @@ is any blank cell.
   (Thrones)"), as are Authorities (Powers) and Principals (Principalities).
   Sins, choirs and virtues deliberately link to no planet, chakra or Sefirah:
   traditions disagree. `ChristianityService.seed` links only within its own
-  tables and needs nothing but `SubjectService.seed`.
+  tables and needs nothing from another module.
 - Design calls. The one-to-one links (sign, virtue, finger, planet) are
   unique, so a plain update can never point two rows at one target. A seed
   repairs drift row by row, so a seed correction that swaps two such links
@@ -362,19 +365,25 @@ generates). The tables LangGraph creates for its checkpoints stay out of the ent
 (through `GenerationModule`, which `DatabaseModule` exports) and never write the
 table with a repository.
 
-- `addAffirmations(subjectId, threadId, { grammaticalCombinationId, texts })`
-  stores one combination's passing texts in a single statement, numbering them
+- `addAffirmations({ subjectId, subjectType }, threadId, { grammarId, texts })`
+  first checks that the table `subjectType` names holds `subjectId`, throwing
+  when it does not, then stores one grammar's passing texts in a single statement, numbering them
   from 1 in the order given, and returns the new ids. An empty `texts` stores
-  nothing. Call it once per combination and run: a second call for the same
-  thread and combination repeats ranks 1 and fails on the unique constraint.
-- `findTexts(threadId, grammaticalCombinationId)` returns what a run stored for
-  a combination, in rank order.
-- An affirmation has `subject_id` (RESTRICT, to the `subjects` supertype),
-  `grammatical_combination_id` (RESTRICT) and `thread_id`, a plain `uuid` column
-  with no foreign key because it names a checkpoint thread, not a row. Unique
-  `affirmation_rank` is `(thread_id, grammatical_combination_id, rank)`,
-  and `rank` is checked `>= 1`. `subject_id` is indexed; the unique
-  constraint's index serves `thread_id`.
+  nothing. Call it once per grammar and run: a second call for the same
+  thread and grammar repeats ranks 1 and fails on the unique constraint.
+- `findTexts(threadId, grammarId)` returns what a run stored for
+  a grammar, in rank order.
+- An affirmation has `subject_type` and `subject_id` (a plain `uuid`), `grammar_id`
+  (RESTRICT) and `thread_id`, a plain `uuid` column with no foreign key because
+  it names a checkpoint thread, not a row. `subject_type` is checked against the
+  subject types (`affirmation_subject_type_known`). `subject_id` has no foreign
+  key either: it points into a different table for each type, and a database
+  foreign key cannot choose its table. `GenerationService.addAffirmations`
+  checks the subject exists, and deleting a subject does not stop at its
+  affirmations, so delete through code that also removes them. Unique
+  `affirmation_rank` is `(thread_id, grammar_id, rank)`, and `rank` is checked
+  `>= 1`. `(subject_type, subject_id)` is indexed; the unique constraint's
+  index serves `thread_id`.
 - The earlier design stored runs, sources, documents, model calls, models and
   verdicts in six tables with six enumerations; they are gone, and only passing
   texts are kept. `data-source.constants.integration.test.ts` checks the
@@ -387,36 +396,35 @@ table with a repository.
 Foreign keys point backwards, but the astrology tables gained links to
 elements and metals later, so the seed order is not the module order. Every
 module's service has a public `seed(entityManager)`, and the CLI seed command
-runs all nine in one transaction, in this order (the full-database test
+runs all eight in one transaction, in this order (the full-database test
 `full-seeding.service.integration.test.ts` runs exactly this twice and
 compares every table):
 
-1. `SubjectService.seed` (the categories).
-2. `ElementService.seed` (lookups, worlds, colors, metals, numbers, gemstones,
+1. `ElementService.seed` (lookups, worlds, colors, metals, numbers, gemstones,
    elements and their compositions).
-3. `AstrologyService.seed` (planets with their metal, signs with their element).
-4. `KabbalahService.seed` (Solfeggio, chakras, Sefirot, Hebrew letters, runes;
-   reads colors, elements and worlds from step 2 and planets and signs from
-   step 3).
-5. `CardService.seed` (suits, ranks and decans, tarot and Lenormand cards; reads
-   elements from step 2, signs, planets, asteroids, modalities and polarities
-   from step 3, and chakras, Sefirot and Hebrew letters from step 4).
-6. `BodyService.seed` (body regions; reads signs from step 3).
-7. `HandService.seed` (fingers, hand regions, phalanges, palm lines; reads
-   planets from step 3).
-8. `ChristianityService.seed` (spheres, sins, virtues, choirs; reads nothing
+2. `AstrologyService.seed` (planets with their metal, signs with their element).
+3. `KabbalahService.seed` (Solfeggio, chakras, Sefirot, Hebrew letters, runes;
+   reads colors, elements and worlds from step 1 and planets and signs from
+   step 2).
+4. `CardService.seed` (suits, ranks and decans, tarot and Lenormand cards; reads
+   elements from step 1, signs, planets, asteroids, modalities and polarities
+   from step 2, and chakras, Sefirot and Hebrew letters from step 3).
+5. `BodyService.seed` (body regions; reads signs from step 2).
+6. `HandService.seed` (fingers, hand regions, phalanges, palm lines; reads
+   planets from step 2).
+7. `ChristianityService.seed` (spheres, sins, virtues, choirs; reads nothing
    outside its own tables).
-9. `GrammarService.seed` (independent of every other module).
+8. `GrammarService.seed` (independent of every other module).
 
-Steps 6 to 9 need only steps 1 to 3 (8 and 9 need only step 1), so their
-relative order is free; steps 1 to 5 must stay as listed.
+Steps 5 to 8 need only steps 1 and 2 (7 and 8 need nothing), so their
+relative order is free; steps 1 to 4 must stay as listed.
 
 `AstrologyService` reads elements and metals by name with
-`SubjectService.loadDetails` and never imports `ElementModule`, so there is no
+`SubjectService.loadSubjects` and never imports `ElementModule`, so there is no
 module cycle; seeding it first fails naming the missing row
 (`element-seeding-order.service.integration.test.ts`). A later module whose
 table links to an earlier module's rows follows the same rule: seed the target
-first, read it with `loadDetails`, and add the module to this list.
+first, read it with `loadSubjects`, and add the module to this list.
 
 Inside `KabbalahService.seed` the order is explicit and has no cycle: Solfeggio
 tones, then chakras (which link to a tone), then Sefirot (which link to a

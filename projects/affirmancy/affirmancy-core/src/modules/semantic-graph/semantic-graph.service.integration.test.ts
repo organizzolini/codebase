@@ -1,11 +1,10 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { EntityNotFoundError } from "typeorm";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
+  Color,
   DATABASE_ENTITIES,
-  Subject,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import { CheckpointerModule, InferenceService } from "@codebase/inference";
@@ -21,6 +20,7 @@ import { ResearchService } from "../research/research.service";
 import { SemanticGraphService } from "./semantic-graph.service";
 
 import type { ResearchSource } from "../research/research.types";
+import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { EntityManager } from "typeorm";
@@ -51,7 +51,7 @@ let history: AffirmancyThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let service: SemanticGraphService;
-let headSubjectId: string;
+let headSubject: SubjectReference;
 
 describe(SemanticGraphService, () => {
   beforeAll(async (): Promise<void> => {
@@ -80,18 +80,16 @@ describe(SemanticGraphService, () => {
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);
-
-        await subjects.seed(entityManager);
-        await subjects.seedSubjects(entityManager, "body-region", [
+        await subjects.seedSubjects(entityManager, { entity: Color }, [
           { name: "Head", rank: 1, slug: "head" },
         ]);
       },
     );
     const head = await database
-      .repository(Subject)
+      .repository(Color)
       .findOneByOrFail({ slug: "head" });
 
-    headSubjectId = head.id;
+    headSubject = { subjectId: head.id, subjectType: "color" };
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   beforeEach(() => {
@@ -116,8 +114,7 @@ describe(SemanticGraphService, () => {
     it("returns the document and the thread, which holds the sources, the document and the model call", async () => {
       expect.hasAssertions();
 
-      const { document, threadId, tokenUsage } =
-        await service.run(headSubjectId);
+      const { document, threadId, tokenUsage } = await service.run(headSubject);
 
       expect(document).toBe("# Head\n\nActive, receptive, individual.");
       expect(tokenUsage).toStrictEqual(USAGE);
@@ -127,13 +124,13 @@ describe(SemanticGraphService, () => {
       });
 
       expect(view).toMatchObject({
-        combinations: [],
         documents: [{ text: document, title: "Semantic document" }],
+        grammars: [],
         kind: "semantic",
         sources: "rendered sources",
         status: "completed",
         stepCount: 2,
-        subjectId: headSubjectId,
+        subjectId: headSubject.subjectId,
         subjectSlug: "head",
         tokenUsage: USAGE,
       });
@@ -154,10 +151,10 @@ describe(SemanticGraphService, () => {
     it("researches with the subject's query and writes the document from the rendered sources at the generative tier", async () => {
       expect.hasAssertions();
 
-      await service.run(headSubjectId);
+      await service.run(headSubject);
 
       const prompts = database.module.get(PromptService);
-      const subject = { category: { name: "Body Region" }, name: "Head" };
+      const subject = { name: "Head", typeName: "Color" };
 
       expect(research.gatherSources).toHaveBeenCalledWith(
         prompts.searchSourcesQuery(subject),
@@ -176,7 +173,7 @@ describe(SemanticGraphService, () => {
 
       research.gatherSources.mockRejectedValue(new NoSourcesError("the query"));
 
-      await expect(service.run(headSubjectId)).rejects.toMatchObject({
+      await expect(service.run(headSubject)).rejects.toMatchObject({
         cause: new NoSourcesError("the query"),
         name: "ThreadFailedError",
       });
@@ -201,7 +198,7 @@ describe(SemanticGraphService, () => {
 
       inference.generate.mockRejectedValue(new Error("model unavailable"));
 
-      await expect(service.run(headSubjectId)).rejects.toThrow(
+      await expect(service.run(headSubject)).rejects.toThrow(
         "model unavailable",
       );
 
@@ -225,9 +222,7 @@ describe(SemanticGraphService, () => {
 
       const before = await history.listThreads({ limit: 1000 });
 
-      await expect(service.run(headSubjectId)).rejects.toThrow(
-        "run searxng:up",
-      );
+      await expect(service.run(headSubject)).rejects.toThrow("run searxng:up");
       await expect(history.listThreads({ limit: 1000 })).resolves.toHaveLength(
         before.length,
       );
@@ -238,9 +233,9 @@ describe(SemanticGraphService, () => {
 
       const before = await history.listThreads({ limit: 1000 });
 
-      await expect(service.run(UNKNOWN_ID)).rejects.toThrow(
-        EntityNotFoundError,
-      );
+      await expect(
+        service.run({ subjectId: UNKNOWN_ID, subjectType: "color" }),
+      ).rejects.toThrow(`There is no color with the id ${UNKNOWN_ID}.`);
       await expect(history.listThreads({ limit: 1000 })).resolves.toHaveLength(
         before.length,
       );
@@ -249,8 +244,8 @@ describe(SemanticGraphService, () => {
     it("makes a new thread on a re-run and leaves the first as it was", async () => {
       expect.hasAssertions();
 
-      const first = await service.run(headSubjectId);
-      const second = await service.run(headSubjectId);
+      const first = await service.run(headSubject);
+      const second = await service.run(headSubject);
 
       expect(second.threadId).not.toBe(first.threadId);
       await expect(history.viewThread(first.threadId)).resolves.toMatchObject({

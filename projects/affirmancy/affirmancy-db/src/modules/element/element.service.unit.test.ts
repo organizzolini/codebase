@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { statingColumns } from "../../../testing/stating-columns";
 import { SubjectService } from "../subject/subject.service";
 
 import { ElementService } from "./element.service";
@@ -28,11 +29,10 @@ describe(ElementService, () => {
     );
 
     mock(SubjectService).seedLookups.mockResolvedValue(new Map());
-    mock(SubjectService).seedPlainCategory.mockResolvedValue(new Map());
-    mock(SubjectService).seedSubjects.mockResolvedValue(new Map());
+    mock(SubjectService).seedSubjects.mockImplementation(statingColumns());
 
     await expect(instance.seed(createMock<EntityManager>())).rejects.toThrow(
-      "There is no seeded row named Garnet.",
+      "There is no seeded row named Red.",
     );
   });
 });

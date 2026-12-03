@@ -12,7 +12,7 @@ import type { GrammarDescription, PromptGrammar } from "./prompt.types";
 
 /**
  * Derives the name, specifiers and rules a grammar prompt quotes from a
- * combination's value rows, as the Python `Grammar` computed them.
+ * grammar's value rows, as the Python `Grammar` computed them.
  */
 export function describeGrammar(grammar: PromptGrammar): GrammarDescription {
   const names = GRAMMAR_SPECIFIER_ORDER.flatMap((axis) => {
@@ -29,6 +29,14 @@ export function describeGrammar(grammar: PromptGrammar): GrammarDescription {
       .join("\n"),
     specifiers: names.map((name) => toSpecifier(name)),
   };
+}
+
+/** A subject type in Title Case, as the prompts name it: `tarot-card` is `Tarot Card`. */
+export function describeSubjectType(subjectType: string): string {
+  return subjectType
+    .split("-")
+    .map((word) => `${word.slice(0, 1).toUpperCase()}${word.slice(1)}`)
+    .join(" ");
 }
 
 /** Fills each `{name}` in one pass, so a value is never read as a placeholder. */

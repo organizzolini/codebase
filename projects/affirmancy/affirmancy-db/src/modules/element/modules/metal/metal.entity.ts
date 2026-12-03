@@ -1,7 +1,9 @@
 import { Entity } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 /** The metal subjects; a classical planet links to its metal. */
-@Entity({ comment: "The typed row of a metal subject", name: "metals" })
-export class Metal extends SubjectDetail {}
+@Entity({ comment: "A metal subject", name: "metals" })
+export class Metal extends Subject {
+  static readonly subjectType = "metal";
+}

@@ -19,15 +19,15 @@ const moduleOptions = { mocks: [AffirmancyThreadsService] };
 const THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
 
 const VIEW: ThreadView = {
-  categorySlug: "rune",
-  combinations: [],
   documents: [],
+  grammars: [],
   kind: "semantic",
   startedAt: new Date("2026-12-02T14:03:11Z"),
   status: "completed",
   stepCount: 3,
   subjectId: "subject-1",
   subjectSlug: "fehu",
+  subjectType: "rune",
   threadId: THREAD_ID,
   tokenUsage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
   totalTokens: 15,

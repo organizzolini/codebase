@@ -37,7 +37,7 @@ function cellsOf(thread: ThreadRow): string[] {
   return [
     thread.threadId,
     thread.kind,
-    `${thread.categorySlug}/${thread.subjectSlug}`,
+    `${thread.subjectType}/${thread.subjectSlug}`,
     thread.status,
     formatStartedAt(thread.startedAt),
     String(thread.stepCount),

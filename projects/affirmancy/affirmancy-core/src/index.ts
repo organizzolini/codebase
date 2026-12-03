@@ -3,8 +3,8 @@
 export { AffirmancyThreadsModule } from "./modules/affirmancy-threads/affirmancy-threads.module";
 export { AffirmancyThreadsService } from "./modules/affirmancy-threads/affirmancy-threads.service";
 export type {
-  ThreadCombination,
   ThreadDocument,
+  ThreadGrammar,
   ThreadListOptions,
   ThreadModelCall,
   ThreadRow,
@@ -29,8 +29,8 @@ export type {
   AffirmationGraphOptions,
   AffirmationGraphRun,
   AffirmationReview,
-  CombinationOutcome,
-  GrammarCombination,
+  GrammarOutcome,
+  IdentifiedGrammar,
   RetryDelay,
   ReviewVerdict,
   ValidationCriterion,
@@ -57,7 +57,10 @@ export type {
   PromptValidateGrammarInput,
   PromptValidateSubjectInput,
 } from "./modules/prompt/prompt.types";
-export { describeGrammar } from "./modules/prompt/prompt.utilities";
+export {
+  describeGrammar,
+  describeSubjectType,
+} from "./modules/prompt/prompt.utilities";
 export {
   GENERATE_DOCUMENT_NODE,
   REFERENCE_DOCUMENT_STATE,

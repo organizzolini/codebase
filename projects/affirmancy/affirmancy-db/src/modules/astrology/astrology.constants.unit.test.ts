@@ -15,8 +15,8 @@ import { WEEKDAY_SEEDS } from "./modules/weekday/weekday.constants";
 
 import type { SubjectSeed } from "../subject/subject.types";
 
-/** Each category's seeds and its expected row count. */
-const CATEGORY_SEEDS: readonly (readonly [
+/** Each subject type's seeds and its expected row count. */
+const SUBJECT_TYPE_SEEDS: readonly (readonly [
   string,
   readonly SubjectSeed[],
   number,
@@ -38,9 +38,9 @@ const DEGREES_IN_CIRCLE = 360;
 const ANGLE_TOLERANCE_DEGREES = 0.01;
 
 describe("astrology seeds", () => {
-  it.each(CATEGORY_SEEDS)(
+  it.each(SUBJECT_TYPE_SEEDS)(
     "holds each %s once, by name, slug and rank",
-    (_category, seeds, expectedCount) => {
+    (_subjectType, seeds, expectedCount) => {
       expect(seeds).toHaveLength(expectedCount);
       expect(new Set(seeds.map(({ name }) => name)).size).toBe(seeds.length);
       expect(

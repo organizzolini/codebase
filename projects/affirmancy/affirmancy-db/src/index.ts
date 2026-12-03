@@ -55,9 +55,9 @@ export type { AddAffirmationsInput } from "./modules/generation/generation.types
 export { Affirmation } from "./modules/generation/modules/affirmation/affirmation.entity";
 export { GrammarModule } from "./modules/grammar/grammar.module";
 export { GrammarService } from "./modules/grammar/grammar.service";
+export { GrammarExample } from "./modules/grammar/modules/grammar/grammar-example.entity";
+export { Grammar } from "./modules/grammar/modules/grammar/grammar.entity";
 export { GrammaticalAspect } from "./modules/grammar/modules/grammatical-aspect/grammatical-aspect.entity";
-export { GrammaticalCombinationExample } from "./modules/grammar/modules/grammatical-combination/grammatical-combination-example.entity";
-export { GrammaticalCombination } from "./modules/grammar/modules/grammatical-combination/grammatical-combination.entity";
 export { GrammaticalDeixis } from "./modules/grammar/modules/grammatical-deixis/grammatical-deixis.entity";
 export { GrammaticalForm } from "./modules/grammar/modules/grammatical-form/grammatical-form.entity";
 export { GrammaticalMood } from "./modules/grammar/modules/grammatical-mood/grammatical-mood.entity";
@@ -82,18 +82,27 @@ export { Rune } from "./modules/kabbalah/modules/rune/rune.entity";
 export { Sefirah } from "./modules/kabbalah/modules/sefirah/sefirah.entity";
 export { Solfeggio } from "./modules/kabbalah/modules/solfeggio/solfeggio.entity";
 export { LookupBase } from "./modules/subject/modules/lookup-base/lookup-base.entity";
-export { SubjectBase } from "./modules/subject/modules/subject-base/subject-base.entity";
-export { SubjectCategory } from "./modules/subject/modules/subject-category/subject-category.entity";
-export { SubjectDetail } from "./modules/subject/modules/subject-detail/subject-detail.entity";
 export { Subject } from "./modules/subject/modules/subject/subject.entity";
 export { SymbolicEntity } from "./modules/subject/modules/symbolic/symbolic.entity";
+export type {
+  SubjectEntity,
+  SubjectReference,
+  SubjectType,
+} from "./modules/subject/subject-type.types";
+export {
+  SUBJECT_ENTITIES,
+  SUBJECT_TYPES,
+} from "./modules/subject/subject.constants";
 export { SubjectModule } from "./modules/subject/subject.module";
 export { SubjectService } from "./modules/subject/subject.service";
 export type {
   LookupSeed,
-  SubjectCategorySeed,
   SubjectSeed,
   SymbolicSeed,
 } from "./modules/subject/subject.types";
+export {
+  findSubject,
+  subjectEntityOf,
+} from "./modules/subject/subject.utilities";
 // 📤 Exports
 export { InjectRepository, TypeOrmModule } from "@nestjs/typeorm";

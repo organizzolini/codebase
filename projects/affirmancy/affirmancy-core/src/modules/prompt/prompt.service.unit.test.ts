@@ -123,18 +123,18 @@ describe(PromptService, () => {
     ).toStrictEqual(EXPECTED_MESSAGES.affirmationsValidateAffirmationSubject);
   });
 
-  it("pluralizes the category name", async () => {
+  it("pluralizes the type name", async () => {
     const service = await buildService();
     const [, user] = service.affirmationsAnalyzeDocument({
       document: "DOCUMENT TEXT",
-      subject: { category: { name: "Astrology Sign" }, name: "Aries" },
+      subject: { name: "Aries", typeName: "Astrology Sign" },
     });
 
     expect(user?.content).toContain("Astrology Sign");
 
     const [, generation] = service.affirmationsGenerateDocument({
       sourceAnalysis: "ANALYSIS TEXT",
-      subject: { category: { name: "Astrology Sign" }, name: "Aries" },
+      subject: { name: "Aries", typeName: "Astrology Sign" },
     });
 
     expect(generation?.content).toContain('"Aries" (Astrology Signs)');

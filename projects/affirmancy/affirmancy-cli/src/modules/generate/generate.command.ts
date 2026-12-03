@@ -15,18 +15,18 @@ import {
   summarizeResult,
 } from "./generate.utilities";
 
+import type { SelectedSubject } from "../subject-selection/subject-selection.types";
 import type { FailedSubject, GenerateCommandOptions } from "./generate.types";
-import type { Subject } from "@codebase/affirmancy-db";
 
 /**
  * Researches each chosen subject and writes validated affirmations, one at a
  * time, each as a new thread saved in LangGraph checkpoints. Choose with
- * `--category <slug>` or `--subject <slug>` (`<category>/<subject>` when
+ * `--type <type>` or `--subject <slug>` (`<type>/<subject>` when
  * shared). A failed subject is logged; the rest run, then the command fails once.
  */
 @Command({
   description:
-    "Research each chosen subject and write validated affirmations for every grammatical combination, one new thread per subject; choose subjects with --category and/or --subject (repeatable or comma separated), and fail, after finishing the rest, when any subject failed",
+    "Research each chosen subject and write validated affirmations for every grammar, one new thread per subject; choose subjects with --type and/or --subject (repeatable or comma separated), and fail, after finishing the rest, when any subject failed",
   name: "generate",
 })
 @Injectable()
@@ -51,8 +51,8 @@ export class GenerateCommand extends CommandRunner {
 
   /** Generates for one subject and logs the result; the failure when it failed. */
   private async generateFor(
-    subject: Subject,
-    combinationIds: readonly string[] | undefined,
+    subject: SelectedSubject,
+    grammarIds: readonly string[] | undefined,
   ): Promise<FailedSubject | undefined> {
     const description = describeSubject(subject);
 
@@ -60,24 +60,23 @@ export class GenerateCommand extends CommandRunner {
 
     try {
       const result = await this.affirmationGraph.run(
-        subject.id,
-        combinationIds === undefined ? {} : { combinationIds },
+        subject,
+        grammarIds === undefined ? {} : { grammarIds },
       );
-      const { exhaustedCombinations, keptAffirmations } =
-        summarizeResult(result);
+      const { exhaustedGrammars, keptAffirmations } = summarizeResult(result);
       const { inputTokens, outputTokens, totalTokens } = result.tokenUsage;
       const exhausted =
-        exhaustedCombinations === 0
+        exhaustedGrammars === 0
           ? ""
-          : `, ${exhaustedCombinations} ${exhaustedCombinations === 1 ? "combination" : "combinations"} exhausted`;
+          : `, ${exhaustedGrammars} ${exhaustedGrammars === 1 ? "grammar" : "grammars"} exhausted`;
 
       this.logger.info(
         `✅ Generated ${description}: thread ${result.threadId}, ${keptAffirmations} affirmations kept${exhausted}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
         undefined,
         {
-          exhaustedCombinations,
+          exhaustedGrammars,
           keptAffirmations,
-          subject: `${subject.category.slug}/${subject.slug}`,
+          subject: `${subject.subjectType}/${subject.slug}`,
           threadId: result.threadId,
           totalTokens,
         },
@@ -102,33 +101,33 @@ export class GenerateCommand extends CommandRunner {
 
   // 🌎 Public Methods
 
-  /** Collects `--category`, which may repeat or hold a comma list. */
+  /** Collects `--grammar`, which may repeat or hold a comma list. */
   @Option({
     description:
-      "Slug of a subject category: generate for each of its subjects (repeatable, or comma separated)",
-    flags: "-c, --category <slug>",
+      "Id of a grammar to write for; every grammar when absent (repeatable, or comma separated)",
+    flags: "--grammar <id>",
   })
-  parseCategory(value: string, previous?: readonly string[]): string[] {
-    return collectValues(value, previous);
-  }
-
-  /** Collects `--combination`, which may repeat or hold a comma list. */
-  @Option({
-    description:
-      "Id of a grammatical combination to write for; every combination when absent (repeatable, or comma separated)",
-    flags: "--combination <id>",
-  })
-  parseCombination(value: string, previous?: readonly string[]): string[] {
+  parseGrammar(value: string, previous?: readonly string[]): string[] {
     return collectValues(value, previous);
   }
 
   /** Collects `--subject`, which may repeat or hold a comma list. */
   @Option({
     description:
-      "Slug of one subject, as <category>/<subject> when other categories share it (repeatable, or comma separated)",
+      "Slug of one subject, as <type>/<subject> when other types share it (repeatable, or comma separated)",
     flags: "-s, --subject <slug>",
   })
   parseSubject(value: string, previous?: readonly string[]): string[] {
+    return collectValues(value, previous);
+  }
+
+  /** Collects `--type`, which may repeat or hold a comma list. */
+  @Option({
+    description:
+      "Subject type: generate for each of its subjects (repeatable, or comma separated)",
+    flags: "-t, --type <type>",
+  })
+  parseType(value: string, previous?: readonly string[]): string[] {
     return collectValues(value, previous);
   }
 
@@ -141,8 +140,8 @@ export class GenerateCommand extends CommandRunner {
     options: GenerateCommandOptions,
   ): Promise<void> {
     const subjects = await this.selection.select({
-      categorySlugs: options.category ?? [],
       subjectSlugs: options.subject ?? [],
+      typeNames: options.type ?? [],
     });
 
     this.preflight.requireInferenceSettings();
@@ -151,7 +150,7 @@ export class GenerateCommand extends CommandRunner {
     const failures: FailedSubject[] = [];
 
     for (const subject of subjects) {
-      const failure = await this.generateFor(subject, options.combination);
+      const failure = await this.generateFor(subject, options.grammar);
 
       if (failure !== undefined) {
         failures.push(failure);

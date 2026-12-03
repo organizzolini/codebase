@@ -1,5 +1,15 @@
 // 🔧 Utilities
 
+import { SUBJECT_ENTITIES } from "./subject.constants";
+
+import type { Subject } from "./modules/subject/subject.entity";
+import type {
+  SubjectEntity,
+  SubjectReference,
+  SubjectType,
+} from "./subject-type.types";
+import type { DataSource } from "typeorm";
+
 /** Whether any field in `values` differs from the same field of `existing`. */
 export function differsFrom(existing: object, values: object): boolean {
   const existingFields = new Map<string, unknown>(Object.entries(existing));
@@ -9,6 +19,22 @@ export function differsFrom(existing: object, values: object): boolean {
     ([field, value]) =>
       comparable(existingFields.get(field)) !== comparable(value),
   );
+}
+
+/** Reads the subject a reference names, throwing when its table does not hold it. */
+export async function findSubject(
+  source: Pick<DataSource, "getRepository">,
+  { subjectId, subjectType }: SubjectReference,
+): Promise<Subject> {
+  const subject = await source
+    .getRepository<Subject>(subjectEntityOf(subjectType))
+    .findOneBy({ id: subjectId });
+
+  if (subject === null) {
+    throw new Error(`There is no ${subjectType} with the id ${subjectId}.`);
+  }
+
+  return subject;
 }
 
 /** Reads the row a nullable link names, or null when the seed has none. */
@@ -31,6 +57,19 @@ export function requireRow<Row>(
   }
 
   return row;
+}
+
+/** The entity whose table holds the subjects of `subjectType`. */
+export function subjectEntityOf(subjectType: SubjectType): SubjectEntity {
+  const entity = SUBJECT_ENTITIES.find(
+    (candidate) => candidate.subjectType === subjectType,
+  );
+
+  if (entity === undefined) {
+    throw new Error(`There is no subject type ${subjectType}.`);
+  }
+
+  return entity;
 }
 
 /** Reads a relation as the id of the row it points to, and any other value as itself. */

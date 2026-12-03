@@ -11,42 +11,54 @@ import {
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { SUBJECT_TYPES } from "../../../subject/subject.constants";
 
-import type { GrammaticalCombination } from "../../../grammar/modules/grammatical-combination/grammatical-combination.entity";
-import type { Subject } from "../../../subject/modules/subject/subject.entity";
+import type { Grammar } from "../../../grammar/modules/grammar/grammar.entity";
+import type { SubjectType } from "../../../subject/subject-type.types";
 import type { Relation } from "typeorm";
 
 /**
- * An affirmation that passed validation, for one grammatical combination of a
- * subject. `thread_id` names the run's LangGraph checkpoint thread, which holds
- * everything else about the run, so it has no foreign key. `rank` counts
- * the combination's stored affirmations in the run, from 1.
+ * An affirmation that passed validation, for one grammar of a subject. The
+ * subject is a type and an id with no foreign key, which `GenerationService`
+ * checks. `thread_id` names the run's LangGraph checkpoint thread.
  */
 @Check("affirmation_rank_positive", `"rank" >= 1`)
+@Check(
+  "affirmation_subject_type_known",
+  `"subject_type" IN (${SUBJECT_TYPES.map((type) => `'${type}'`).join(", ")})`,
+)
 @Entity({
-  comment:
-    "An affirmation that passed validation for a subject and a grammatical combination",
+  comment: "An affirmation that passed validation for a subject and a grammar",
   name: "affirmations",
 })
-@Index(["subject"])
-@Unique("affirmation_rank", ["threadId", "grammaticalCombination", "rank"])
+@Index(["subjectType", "subjectId"])
+@Unique("affirmation_rank", ["threadId", "grammar", "rank"])
 export class Affirmation extends PostgresqlUpdatableEntity {
-  @JoinColumn({ name: "grammatical_combination_id" })
-  @ManyToOne("GrammaticalCombination", {
+  @JoinColumn({ name: "grammar_id" })
+  @ManyToOne("Grammar", {
     nullable: false,
     onDelete: "RESTRICT",
   })
-  grammaticalCombination!: Relation<GrammaticalCombination>;
+  grammar!: Relation<Grammar>;
 
   @Column("bigint", {
-    comment: "The rank among the combination's affirmations in the run, from 1",
+    comment: "The rank among the grammar's affirmations in the run, from 1",
     transformer: BIGINT_NUMBER_TRANSFORMER,
   })
   rank!: number;
 
-  @JoinColumn({ name: "subject_id" })
-  @ManyToOne("Subject", { nullable: false, onDelete: "RESTRICT" })
-  subject!: Relation<Subject>;
+  @Column("uuid", {
+    comment: "The id of the subject, a row of the table its type names",
+    name: "subject_id",
+  })
+  subjectId!: string;
+
+  @Column("varchar", {
+    comment: "The type of the subject, which names its table (e.g. 'weekday')",
+    length: 32,
+    name: "subject_type",
+  })
+  subjectType!: SubjectType;
 
   @Column("text", { comment: "The affirmation, without its trailing period" })
   text!: string;

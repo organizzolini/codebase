@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  findSubjectNamed,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
@@ -10,8 +11,6 @@ import { ElementService } from "../element/element.service";
 import { Element } from "../element/modules/element/element.entity";
 import { KabbalahService } from "../kabbalah/kabbalah.service";
 import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
-import { Subject } from "../subject/modules/subject/subject.entity";
-import { SubjectService } from "../subject/subject.service";
 
 import { CardService } from "./card.service";
 import { CardDeck } from "./modules/card-deck/card-deck.entity";
@@ -38,7 +37,6 @@ const TABLE_NAMES = [
   "decans",
   "lenormand_cards",
   "playing_card_suits",
-  "subjects",
   "tarot_cards",
 ];
 
@@ -1282,7 +1280,6 @@ let cardService: CardService;
 let database: DatabaseTestingModule;
 let elementService: ElementService;
 let kabbalahService: KabbalahService;
-let subjectService: SubjectService;
 
 /** Runs one statement and returns the error it raised, or "no error". */
 async function failureOf(statement: string): Promise<unknown> {
@@ -1301,10 +1298,10 @@ async function lookupId(table: string, name: string): Promise<string> {
   return rows[0]?.id ?? "";
 }
 
-/** The id of a typed row, by the name of its subject. */
-async function typedRowId(table: string, name: string): Promise<string> {
+/** The id of a row, by its name. */
+async function rowId(table: string, name: string): Promise<string> {
   const rows: { id: string }[] = await database.dataSource.query(
-    `SELECT t.id FROM "${SCHEMA_NAME}"."${table}" t JOIN "${SCHEMA_NAME}"."subjects" s ON s.id = t.subject_id WHERE s.name = '${name}'`,
+    `SELECT id FROM "${SCHEMA_NAME}"."${table}" WHERE name = '${name}'`,
   );
 
   return rows[0]?.id ?? "";
@@ -1312,20 +1309,18 @@ async function typedRowId(table: string, name: string): Promise<string> {
 
 /** Relations reaching everything a card derives by join. */
 const CARD_RELATIONS = {
-  chakra: { solfeggio: { subject: true }, subject: true },
+  chakra: { solfeggio: true },
   deck: true,
   element: {
     direction: true,
     season: true,
-    subject: true,
     timeOfDay: true,
-    world: { subject: true },
+    world: true,
   },
-  modality: { subject: true },
-  planet: { subject: true },
-  polarity: { subject: true },
-  sign: { subject: true },
-  subject: true,
+  modality: true,
+  planet: true,
+  polarity: true,
+  sign: true,
 };
 
 /** Reads a Lenormand card with every link, by the name of its subject. */
@@ -1333,12 +1328,12 @@ async function lenormandCardNamed(name: string): Promise<LenormandCard> {
   return database.repository(LenormandCard).findOneOrFail({
     relations: {
       ...CARD_RELATIONS,
-      asteroid: { subject: true },
+      asteroid: true,
       cardRank: true,
-      playingCardSuit: { tarotSuit: { element: { subject: true } } },
-      sefirah: { subject: true },
+      playingCardSuit: { tarotSuit: { element: true } },
+      sefirah: true,
     },
-    where: { subject: { name } },
+    where: { name },
   });
 }
 
@@ -1346,7 +1341,6 @@ async function lenormandCardNamed(name: string): Promise<LenormandCard> {
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await subjectService.seed(entityManager);
       await elementService.seed(entityManager);
       await astrologyService.seed(entityManager);
       await kabbalahService.seed(entityManager);
@@ -1368,34 +1362,22 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
   );
 }
 
-/** Reads a subject by category slug and name. */
-async function subjectNamed(
-  categorySlug: string,
-  name: string,
-): Promise<Subject> {
-  return database.repository(Subject).findOneOrFail({
-    relations: { category: true },
-    where: { category: { slug: categorySlug }, name },
-  });
-}
-
 /** Reads a tarot card with every link, by the name of its subject. */
 async function tarotCardNamed(name: string): Promise<TarotCard> {
   return database.repository(TarotCard).findOneOrFail({
     relations: {
       ...CARD_RELATIONS,
-      cardRank: { sefirah: { subject: true } },
-      decan: { planet: { subject: true }, sign: { subject: true } },
+      cardRank: { sefirah: true },
+      decan: { planet: true, sign: true },
       hebrewLetter: {
-        element: { subject: true },
+        element: true,
         letterClass: true,
-        planet: { subject: true },
-        sign: { subject: true },
-        subject: true,
+        planet: true,
+        sign: true,
       },
-      suit: { element: { subject: true } },
+      suit: { element: true },
     },
-    where: { subject: { name } },
+    where: { name },
   });
 }
 
@@ -1413,7 +1395,6 @@ describe(CardService, () => {
     cardService = database.module.get(CardService);
     elementService = database.module.get(ElementService);
     kabbalahService = database.module.get(KabbalahService);
-    subjectService = database.module.get(SubjectService);
     await seedAll();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -1441,7 +1422,7 @@ describe(CardService, () => {
   });
 
   describe("seeding", () => {
-    it("holds every subject, typed row and lookup", async () => {
+    it("holds every subject and lookup", async () => {
       await expect(database.repository(TarotCard).count()).resolves.toBe(78);
       await expect(database.repository(LenormandCard).count()).resolves.toBe(
         38,
@@ -1467,19 +1448,19 @@ describe(CardService, () => {
       const before = await snapshotTables("id");
       const fire = await database
         .repository(Element)
-        .findOneByOrFail({ subject: { name: "Fire" } });
+        .findOneByOrFail({ name: "Fire" });
       const hod = await database
         .repository(Sefirah)
-        .findOneByOrFail({ subject: { name: "Hod (Splendor)" } });
+        .findOneByOrFail({ name: "Hod (Splendor)" });
       const sun = await database
         .repository(AstrologyPlanet)
-        .findOneByOrFail({ subject: { name: "Sun" } });
+        .findOneByOrFail({ name: "Sun" });
       const cups = await database
         .repository(CardSuit)
         .findOneByOrFail({ name: "Cups" });
 
       await database.repository(TarotCard).update(
-        { id: await typedRowId("tarot_cards", "The Fool") },
+        { id: await rowId("tarot_cards", "The Fool") },
         {
           element: fire,
           latinName: "X",
@@ -1488,7 +1469,7 @@ describe(CardService, () => {
       await database
         .repository(LenormandCard)
         .update(
-          { id: await typedRowId("lenormand_cards", "Rider") },
+          { id: await rowId("lenormand_cards", "Rider") },
           { planet: null },
         );
       await database
@@ -1507,39 +1488,39 @@ describe(CardService, () => {
         .repository(CardDeck)
         .update({ name: "Tarot" }, { latinName: "X" });
       await database
-        .repository(Subject)
+        .repository(TarotCard)
         .update({ name: "The Magician" }, { emoji: null });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
       await expect(tarotCardNamed("The Fool")).resolves.toMatchObject({
-        element: { subject: { name: "Air" } },
+        element: { name: "Air" },
         latinName: "Nugator",
       });
       await expect(lenormandCardNamed("Rider")).resolves.toMatchObject({
-        planet: { subject: { name: "Mercury" } },
+        planet: { name: "Mercury" },
       });
       await expect(
         database.repository(Decan).findOneOrFail({
-          relations: { planet: { subject: true } },
+          relations: { planet: true },
           where: { name: "First Decan of Aries" },
         }),
-      ).resolves.toMatchObject({ planet: { subject: { name: "Mars" } } });
+      ).resolves.toMatchObject({ planet: { name: "Mars" } });
       await expect(
         database.repository(CardRank).findOneOrFail({
-          relations: { sefirah: { subject: true } },
+          relations: { sefirah: true },
           where: { name: "Ace" },
         }),
       ).resolves.toMatchObject({
         numeral: "I",
-        sefirah: { subject: { name: "Kether (Crown)" } },
+        sefirah: { name: "Kether (Crown)" },
       });
       await expect(
         database.repository(CardSuit).findOneOrFail({
-          relations: { element: { subject: true } },
+          relations: { element: true },
           where: { name: "Wands" },
         }),
-      ).resolves.toMatchObject({ element: { subject: { name: "Fire" } } });
+      ).resolves.toMatchObject({ element: { name: "Fire" } });
       await expect(
         database.repository(PlayingCardSuit).findOneOrFail({
           relations: { tarotSuit: true },
@@ -1550,7 +1531,7 @@ describe(CardService, () => {
         database.repository(CardDeck).findOneByOrFail({ name: "Tarot" }),
       ).resolves.toMatchObject({ latinName: "Tarocus" });
       await expect(
-        subjectNamed("tarot-card", "The Magician"),
+        findSubjectNamed(database, "tarot-card", "The Magician"),
       ).resolves.toMatchObject({ emoji: "🧙" });
     });
   });
@@ -1560,13 +1541,13 @@ describe(CardService, () => {
       "gives the suit %s the Latin name %s, element %s, emoji %s and meaning %s",
       async (name, latinName, element, emoji, meaning) => {
         const suit = await database.repository(CardSuit).findOneOrFail({
-          relations: { element: { subject: true } },
+          relations: { element: true },
           where: { name },
         });
 
         expect([
           suit.latinName,
-          suit.element?.subject.name ?? null,
+          suit.element?.name ?? null,
           suit.emoji,
           suit.meaning,
         ]).toStrictEqual([latinName, element, emoji, meaning]);
@@ -1591,14 +1572,14 @@ describe(CardService, () => {
       "gives the rank %s the Latin name %s, numeral %s, Sefirah %s and emoji %s",
       async (name, latinName, numeral, sefirah, emoji) => {
         const rank = await database.repository(CardRank).findOneOrFail({
-          relations: { sefirah: { subject: true } },
+          relations: { sefirah: true },
           where: { name },
         });
 
         expect([
           rank.latinName,
           rank.numeral,
-          rank.sefirah.subject.name,
+          rank.sefirah.name,
           rank.emoji,
         ]).toStrictEqual([latinName, numeral, sefirah, emoji]);
       },
@@ -1661,13 +1642,13 @@ describe(CardService, () => {
       "makes %s a third of %s, ruled by %s, at position %s",
       async (name, sign, planet, position) => {
         const decan = await database.repository(Decan).findOneOrFail({
-          relations: { planet: { subject: true }, sign: { subject: true } },
+          relations: { planet: true, sign: true },
           where: { name },
         });
 
         expect([
-          decan.sign.subject.name,
-          decan.planet.subject.name,
+          decan.sign.name,
+          decan.planet.name,
           decan.position,
         ]).toStrictEqual([sign, planet, position]);
       },
@@ -1676,12 +1657,12 @@ describe(CardService, () => {
     it("gives each of the twelve signs three decans, in positions 1 to 3", async () => {
       const decans = await database
         .repository(Decan)
-        .find({ relations: { sign: { subject: true } } });
+        .find({ relations: { sign: true } });
       const positionsBySign = new Map<string, number[]>();
 
       for (const { position, sign } of decans) {
-        positionsBySign.set(sign.subject.name, [
-          ...(positionsBySign.get(sign.subject.name) ?? []),
+        positionsBySign.set(sign.name, [
+          ...(positionsBySign.get(sign.name) ?? []),
           position,
         ]);
       }
@@ -1723,10 +1704,10 @@ describe(CardService, () => {
           card.deck.name,
           card.suit.name,
           card.cardRank?.name ?? null,
-          card.element.subject.name,
-          card.modality.subject.name,
-          card.polarity.subject.name,
-          card.chakra.subject.name,
+          card.element.name,
+          card.modality.name,
+          card.polarity.name,
+          card.chakra.name,
         ]).toStrictEqual([
           "Tarot",
           suit,
@@ -1740,9 +1721,8 @@ describe(CardService, () => {
     );
 
     it("orders the major arcana 0 to 21 and the minors 22 to 77, with the Python names", async () => {
-      const subjects = await database.repository(Subject).find({
+      const subjects = await database.repository(TarotCard).find({
         order: { rank: "ASC" },
-        where: { category: { slug: "tarot-card" } },
       });
 
       expect(subjects.map(({ rank }) => rank)).toStrictEqual(
@@ -1756,13 +1736,11 @@ describe(CardService, () => {
 
     it("keeps the emoji, Latin name, meaning and link, variation selectors and joiners included", async () => {
       await expect(tarotCardNamed("The Fool")).resolves.toMatchObject({
+        emoji: "🧍",
         latinName: "Nugator",
-        subject: {
-          emoji: "🧍",
-          link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-fool-meaning-major-arcana-tarot-card-meanings",
-          meaning:
-            "Upright: innocence, new beginnings, free spirit Reversed: recklessness, taken advantage of, inconsideration",
-        },
+        link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-fool-meaning-major-arcana-tarot-card-meanings",
+        meaning:
+          "Upright: innocence, new beginnings, free spirit Reversed: recklessness, taken advantage of, inconsideration",
       });
 
       const lovers = await tarotCardNamed("The Lovers");
@@ -1771,12 +1749,12 @@ describe(CardService, () => {
       const tenOfCups = await tarotCardNamed("The Ten of Cups");
       const aceOfSwords = await tarotCardNamed("The Ace of Swords");
 
-      expect(lovers.subject.emoji).toBe("\u{1F469}‍❤️‍\u{1F468}");
-      expect(wheel.subject.emoji).toBe("☸️");
-      expect(aceOfWands.subject.emoji).toBe("1️⃣");
-      expect(tenOfCups.subject.emoji).toBe("\u{1F51F}");
+      expect(lovers.emoji).toBe("\u{1F469}‍❤️‍\u{1F468}");
+      expect(wheel.emoji).toBe("☸️");
+      expect(aceOfWands.emoji).toBe("1️⃣");
+      expect(tenOfCups.emoji).toBe("\u{1F51F}");
       expect(tenOfCups.latinName).toBe("Decem");
-      expect(aceOfSwords.subject.link).toBe(
+      expect(aceOfSwords.link).toBe(
         "https://labyrinthos.co/blogs/tarot-card-meanings-list/ace-of-Swords-meaning-tarot-card-meanings",
       );
       expect(aceOfWands.latinName).toBe("Solus");
@@ -1809,13 +1787,13 @@ describe(CardService, () => {
               : letter?.sign;
 
         expect(letter).toMatchObject({ governs: kind });
-        expect(governedRow?.subject.name).toBe(governed);
+        expect(governedRow?.name).toBe(governed);
         expect(card.cardRank).toBeNull();
         expect(card.decan).toBeNull();
         expect(card.sign).toBeNull();
         expect(card.planet).toBeNull();
 
-        expect(letter?.subject.name).toBe(letterName);
+        expect(letter?.name).toBe(letterName);
       },
     );
 
@@ -1825,32 +1803,32 @@ describe(CardService, () => {
       const emperor = await tarotCardNamed("The Emperor");
 
       expect(fool.hebrewLetter?.letterClass.name).toBe("Mother");
-      expect(fool.hebrewLetter?.element?.subject.name).toBe("Air");
+      expect(fool.hebrewLetter?.element?.name).toBe("Air");
       expect(magician.hebrewLetter?.letterClass.name).toBe("Double");
-      expect(magician.hebrewLetter?.planet?.subject.name).toBe("Mercury");
+      expect(magician.hebrewLetter?.planet?.name).toBe("Mercury");
       expect(emperor.hebrewLetter?.letterClass.name).toBe("Simple");
-      expect(emperor.hebrewLetter?.sign?.subject.name).toBe("Aries");
+      expect(emperor.hebrewLetter?.sign?.name).toBe("Aries");
     });
 
     it("maps the Fool to Aleph and stores no outer-planet sign or planet on it", async () => {
       const fool = await tarotCardNamed("The Fool");
-      const aleph = await subjectNamed("hebrew-letter", "Aleph");
+      const aleph = await findSubjectNamed(database, "hebrew-letter", "Aleph");
       const [foolRow]: {
-        letter_subject_id: string;
+        letter_id: string;
         planet_id: null | string;
         sign_id: null | string;
       }[] = await database.dataSource.query(
-        `SELECT l.subject_id AS letter_subject_id, t.planet_id, t.sign_id FROM "${SCHEMA_NAME}"."tarot_cards" t JOIN "${SCHEMA_NAME}"."hebrew_letters" l ON l.id = t.hebrew_letter_id WHERE t.id = '${fool.id}'`,
+        `SELECT l.id AS letter_id, t.planet_id, t.sign_id FROM "${SCHEMA_NAME}"."tarot_cards" t JOIN "${SCHEMA_NAME}"."hebrew_letters" l ON l.id = t.hebrew_letter_id WHERE t.id = '${fool.id}'`,
       );
 
       expect(foolRow).toStrictEqual({
-        letter_subject_id: aleph.id,
+        letter_id: aleph.id,
         planet_id: null,
         sign_id: null,
       });
       expect(fool.hebrewLetter?.planet).toBeNull();
       expect(fool.hebrewLetter?.sign).toBeNull();
-      expect(fool.element.subject.name).toBe("Air");
+      expect(fool.element.name).toBe("Air");
     });
 
     it("gives every major arcana a different letter", async () => {
@@ -1873,8 +1851,8 @@ describe(CardService, () => {
 
         expect([
           card.decan?.name,
-          card.decan?.sign.subject.name,
-          card.decan?.planet.subject.name,
+          card.decan?.sign.name,
+          card.decan?.planet.name,
         ]).toStrictEqual([decanName, sign, planet]);
         expect(card.sign).toBeNull();
         expect(card.planet).toBeNull();
@@ -1899,10 +1877,10 @@ describe(CardService, () => {
       async (name, sign, planet) => {
         const card = await tarotCardNamed(name);
 
-        expect([
-          card.sign?.subject.name,
-          card.planet?.subject.name,
-        ]).toStrictEqual([sign, planet]);
+        expect([card.sign?.name, card.planet?.name]).toStrictEqual([
+          sign,
+          planet,
+        ]);
         expect(card.decan).toBeNull();
         expect(card.hebrewLetter).toBeNull();
       },
@@ -1919,9 +1897,7 @@ describe(CardService, () => {
         .find({ relations: CARD_RELATIONS });
 
       for (const { chakra } of [...tarotCards, ...lenormandCards]) {
-        expect(chakra.solfeggio.subject.name).toBe(
-          TONE_BY_CHAKRA[chakra.subject.name],
-        );
+        expect(chakra.solfeggio.name).toBe(TONE_BY_CHAKRA[chakra.name]);
       }
 
       expect(tarotCards.length + lenormandCards.length).toBe(116);
@@ -1943,20 +1919,18 @@ describe(CardService, () => {
           element.season?.name,
           element.timeOfDay?.name,
           element.direction?.name,
-          element.world?.subject.name,
-        ]).toStrictEqual(ELEMENT_ATTRIBUTES[element.subject.name]);
+          element.world?.name,
+        ]).toStrictEqual(ELEMENT_ATTRIBUTES[element.name]);
       }
     });
 
     it("reaches the element of a minor card's suit and the Sefirah of its rank, apart from the card's own element", async () => {
       const pageOfWands = await tarotCardNamed("The Page of Wands");
 
-      expect(pageOfWands.suit.element?.subject.name).toBe("Fire");
-      expect(pageOfWands.element.subject.name).toBe("Earth");
+      expect(pageOfWands.suit.element?.name).toBe("Fire");
+      expect(pageOfWands.element.name).toBe("Earth");
       expect(pageOfWands.cardRank?.name).toBe("Page");
-      expect(pageOfWands.cardRank?.sefirah.subject.name).toBe(
-        "Malkuth (Kingdom)",
-      );
+      expect(pageOfWands.cardRank?.sefirah.name).toBe("Malkuth (Kingdom)");
     });
   });
 
@@ -1981,13 +1955,13 @@ describe(CardService, () => {
           card.deck.name,
           card.playingCardSuit.name,
           card.cardRank.name,
-          card.sefirah.subject.name,
-          card.sign?.subject.name ?? null,
-          card.planet?.subject.name ?? card.asteroid?.subject.name,
-          card.element.subject.name,
-          card.modality.subject.name,
-          card.polarity.subject.name,
-          card.chakra.subject.name,
+          card.sefirah.name,
+          card.sign?.name ?? null,
+          card.planet?.name ?? card.asteroid?.name,
+          card.element.name,
+          card.modality.name,
+          card.polarity.name,
+          card.chakra.name,
         ]).toStrictEqual([
           "Lenormand",
           playingCardSuit,
@@ -2005,9 +1979,8 @@ describe(CardService, () => {
     );
 
     it("keeps the Python names and order, with the Crossroads for the workbook's Way", async () => {
-      const subjects = await database.repository(Subject).find({
+      const subjects = await database.repository(LenormandCard).find({
         order: { rank: "ASC" },
-        where: { category: { slug: "lenormand" } },
       });
 
       expect(subjects.map(({ rank }) => rank)).toStrictEqual(
@@ -2025,23 +1998,23 @@ describe(CardService, () => {
       const lily = await lenormandCardNamed("Lily");
       const whip = await lenormandCardNamed("Whip");
 
-      expect([
-        cross.sign,
-        cross.planet,
-        cross.asteroid?.subject.name,
-      ]).toStrictEqual([null, null, "Lilith"]);
-      expect([mice.planet, mice.asteroid?.subject.name]).toStrictEqual([
+      expect([cross.sign, cross.planet, cross.asteroid?.name]).toStrictEqual([
+        null,
+        null,
+        "Lilith",
+      ]);
+      expect([mice.planet, mice.asteroid?.name]).toStrictEqual([
         null,
         "Chiron",
       ]);
-      expect([lily.planet, lily.asteroid?.subject.name]).toStrictEqual([
+      expect([lily.planet, lily.asteroid?.name]).toStrictEqual([
         null,
         "Chiron",
       ]);
-      expect([
-        whip.sign?.subject.name,
-        whip.asteroid?.subject.name,
-      ]).toStrictEqual(["Scorpio", "Lilith"]);
+      expect([whip.sign?.name, whip.asteroid?.name]).toStrictEqual([
+        "Scorpio",
+        "Lilith",
+      ]);
     });
 
     it("gives the Man and the Gentleman, and the Woman and the Lady, the same playing card and opposite polarity", async () => {
@@ -2058,10 +2031,10 @@ describe(CardService, () => {
         gentleman.playingCardSuit.name,
         gentleman.cardRank.name,
       ]).toStrictEqual(["Hearts", "Ace"]);
-      expect(man.polarity.subject.name).toBe("Positive");
-      expect(gentleman.polarity.subject.name).toBe("Negative");
-      expect(woman.polarity.subject.name).toBe("Positive");
-      expect(lady.polarity.subject.name).toBe("Negative");
+      expect(man.polarity.name).toBe("Positive");
+      expect(gentleman.polarity.name).toBe("Negative");
+      expect(woman.polarity.name).toBe("Positive");
+      expect(lady.polarity.name).toBe("Negative");
       expect(man.latinName).toBe(gentleman.latinName);
     });
 
@@ -2073,16 +2046,12 @@ describe(CardService, () => {
       const bear = await lenormandCardNamed("Bear");
 
       expect(rider.playingCardSuit.tarotSuit.name).toBe("Wands");
-      expect(rider.playingCardSuit.tarotSuit.element?.subject.name).toBe(
-        "Fire",
-      );
+      expect(rider.playingCardSuit.tarotSuit.element?.name).toBe("Fire");
       expect(clover.playingCardSuit.tarotSuit.name).toBe("Swords");
       expect(ship.playingCardSuit.tarotSuit.name).toBe("Pentacles");
       expect(lily.playingCardSuit.tarotSuit.name).toBe("Pentacles");
       expect(bear.playingCardSuit.tarotSuit.name).toBe("Cups");
-      expect(bear.playingCardSuit.tarotSuit.element?.subject.name).toBe(
-        "Water",
-      );
+      expect(bear.playingCardSuit.tarotSuit.element?.name).toBe("Water");
     });
 
     it("keeps the emoji, Latin name, meaning and link, variation selectors and joiners included", async () => {
@@ -2092,17 +2061,17 @@ describe(CardService, () => {
       const anchor = await lenormandCardNamed("Anchor");
       const crossroads = await lenormandCardNamed("Crossroads");
 
-      expect(clouds.subject.emoji).toBe("☁️");
+      expect(clouds.emoji).toBe("☁️");
       expect(clouds.latinName).toBe("Nubes");
-      expect(gentleman.subject.emoji).toBe("\u{1F935}‍♂️");
-      expect(cross.subject.emoji).toBe("✝️");
+      expect(gentleman.emoji).toBe("\u{1F935}‍♂️");
+      expect(cross.emoji).toBe("✝️");
       expect(cross.latinName).toBe("Crucifix");
-      expect(anchor.subject.emoji).toBe("⚓️");
+      expect(anchor.emoji).toBe("⚓️");
       expect(crossroads.latinName).toBe("Via");
-      expect(crossroads.subject.meaning).toBe(
+      expect(crossroads.meaning).toBe(
         "Choices, Many Opportunities, Travel, Separation, Hesitation, Decisions",
       );
-      expect(crossroads.subject.link).toBe(
+      expect(crossroads.link).toBe(
         "https://labyrinthos.co/blogs/lenormand-cards/the-crossroad-lenormand-card-meaning-and-combinations",
       );
     });
@@ -2115,21 +2084,21 @@ describe(CardService, () => {
 
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET card_rank_id = '${aceRank}' WHERE id = '${await typedRowId("tarot_cards", "The Fool")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET card_rank_id = '${aceRank}' WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET decan_id = '${decan}' WHERE id = '${await typedRowId("tarot_cards", "The Fool")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET decan_id = '${decan}' WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET hebrew_letter_id = NULL WHERE id = '${await typedRowId("tarot_cards", "The Fool")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET hebrew_letter_id = NULL WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
@@ -2137,18 +2106,18 @@ describe(CardService, () => {
     });
 
     it("rejects a pip card that also carries its own sign, and an ace without a planet", async () => {
-      const aries = await typedRowId("astrology_signs", "Aries");
+      const aries = await rowId("astrology_signs", "Aries");
 
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET sign_id = '${aries}' WHERE id = '${await typedRowId("tarot_cards", "The Two of Wands")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET sign_id = '${aries}' WHERE id = '${await rowId("tarot_cards", "The Two of Wands")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET planet_id = NULL WHERE id = '${await typedRowId("tarot_cards", "The Ace of Wands")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET planet_id = NULL WHERE id = '${await rowId("tarot_cards", "The Ace of Wands")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
@@ -2158,21 +2127,21 @@ describe(CardService, () => {
     it("rejects a decan, a letter or a suit and rank that another card already has", async () => {
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET decan_id = (SELECT decan_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await typedRowId("tarot_cards", "The Two of Wands")}') WHERE id = '${await typedRowId("tarot_cards", "The Three of Wands")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET decan_id = (SELECT decan_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowId("tarot_cards", "The Two of Wands")}') WHERE id = '${await rowId("tarot_cards", "The Three of Wands")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: UNIQUE_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET hebrew_letter_id = (SELECT hebrew_letter_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await typedRowId("tarot_cards", "The Fool")}') WHERE id = '${await typedRowId("tarot_cards", "The Magician")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET hebrew_letter_id = (SELECT hebrew_letter_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowId("tarot_cards", "The Fool")}') WHERE id = '${await rowId("tarot_cards", "The Magician")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: UNIQUE_VIOLATION_CODE },
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET suit_id = '${await lookupId("card_suits", "Wands")}' WHERE id = '${await typedRowId("tarot_cards", "The Two of Cups")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET suit_id = '${await lookupId("card_suits", "Wands")}' WHERE id = '${await rowId("tarot_cards", "The Two of Cups")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: UNIQUE_VIOLATION_CODE },
@@ -2180,11 +2149,11 @@ describe(CardService, () => {
     });
 
     it("rejects a Lenormand card with both a planet and an asteroid", async () => {
-      const chiron = await typedRowId("astrology_asteroids", "Chiron");
+      const chiron = await rowId("astrology_asteroids", "Chiron");
 
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."lenormand_cards" SET asteroid_id = '${chiron}' WHERE id = '${await typedRowId("lenormand_cards", "Rider")}'`,
+          `UPDATE "${SCHEMA_NAME}"."lenormand_cards" SET asteroid_id = '${chiron}' WHERE id = '${await rowId("lenormand_cards", "Rider")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
@@ -2213,23 +2182,13 @@ describe(CardService, () => {
         driverError: { code: RESTRICT_VIOLATION_CODE },
       });
     });
-
-    it("allows one typed row per subject", async () => {
-      const error = await failureOf(
-        `INSERT INTO "${SCHEMA_NAME}"."lenormand_cards" (subject_id, latin_name, deck_id, element_id, modality_id, polarity_id, chakra_id, card_rank_id, playing_card_suit_id, sefirah_id) SELECT subject_id, latin_name, deck_id, element_id, modality_id, polarity_id, chakra_id, card_rank_id, playing_card_suit_id, sefirah_id FROM "${SCHEMA_NAME}"."lenormand_cards" WHERE id = '${await typedRowId("lenormand_cards", "Rider")}'`,
-      );
-
-      expect(error).toMatchObject({
-        driverError: { code: UNIQUE_VIOLATION_CODE },
-      });
-    });
   });
 
-  describe("typed rows", () => {
-    it("deletes a typed row with its subject, and seeding restores it", async () => {
-      const rider = await subjectNamed("lenormand", "Rider");
+  describe("rows", () => {
+    it("deletes a row, and seeding restores it", async () => {
+      const rider = await findSubjectNamed(database, "lenormand-card", "Rider");
 
-      await database.repository(Subject).delete({ id: rider.id });
+      await database.repository(LenormandCard).delete({ id: rider.id });
 
       await expect(database.repository(LenormandCard).count()).resolves.toBe(
         37,

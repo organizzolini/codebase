@@ -1,7 +1,9 @@
 import { Entity } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 /** The polarity subjects, Positive and Negative. */
-@Entity({ comment: "The typed row of a polarity subject", name: "polarities" })
-export class Polarity extends SubjectDetail {}
+@Entity({ comment: "A polarity subject", name: "polarities" })
+export class Polarity extends Subject {
+  static readonly subjectType = "polarity";
+}

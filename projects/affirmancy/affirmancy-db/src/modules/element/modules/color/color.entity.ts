@@ -1,7 +1,9 @@
 import { Entity } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 /** The color subjects. */
-@Entity({ comment: "The typed row of a color subject", name: "colors" })
-export class Color extends SubjectDetail {}
+@Entity({ comment: "A color subject", name: "colors" })
+export class Color extends Subject {
+  static readonly subjectType = "color";
+}

@@ -6,7 +6,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 
 ## Commands
 
-- `seed` (`src/modules/seed`): loads the grammar and every subject category into
+- `seed` (`src/modules/seed`): loads the grammar and every subject table into
   an empty database. See "Seed command".
 - `generate` (`src/modules/generate`): researches the chosen subjects and writes
   their affirmations, one new thread each. See "Generate command".
@@ -19,11 +19,11 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 
 - `SeedCommand` opens ONE transaction on the `DataSource` and runs every seeding
   service of `affirmancy-db` through it, in the order `SEED_STEPS`
-  (`seed.constants.ts`) lists: subject categories, elements, astrology,
-  Kabbalah, cards, body, hand, Christianity, grammar. That is the order
+  (`seed.constants.ts`) lists: elements, astrology, Kabbalah, cards,
+  body, hand, Christianity, grammar. That is the order
   `affirmancy-db` documents under "Seeding order", and
   `full-seeding.service.integration.test.ts` there runs the same sequence. Steps
-  1 to 5 must stay in that order, since each reads rows an earlier step wrote.
+  1 to 4 must stay in that order, since each reads rows an earlier step wrote.
 - `affirmancy-db` has no aggregate entry point, so the orchestration lives in
   the command and `affirmancy-db` was not changed. Each service has a public
   `seed(entityManager)` and the command resolves it by class through
@@ -52,7 +52,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 ## Generate command
 
 - `GenerateCommand` selects subjects, checks its settings, then calls
-  `AffirmationGraphService.run(subjectId, { combinationIds? })` for each subject in
+  `AffirmationGraphService.run(subjectId, { grammarIds? })` for each subject in
   turn. The graph owns the work: it starts a LangGraph thread, saves every step as
   checkpoints, and stores the passing affirmations; the command adds no graph logic. The
   thread id is what the user sees and passes to `thread`.
@@ -70,23 +70,25 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   `serviceErrorHandler` turns it into exit code 1. Stopping at the first failure
   would waste a long batch over one bad page, and a bad subject says nothing about the
   next. A mid-batch SearxNG outage therefore fails every later subject quickly; the
-  upfront check only covers the start. A combination that exhausts its attempts is not a
+  upfront check only covers the start. A grammar that exhausts its attempts is not a
   failure: the outcome says so and the thread succeeds.
-- Output goes through the logger (`✅ Generated <category> / <subject> (<category-slug>/<slug>):
-thread <thread id>, N affirmations kept[, M combinations exhausted], T tokens (I input, O output)`),
+- Output goes through the logger (`✅ Generated <type name> / <subject> (<type>/<slug>):
+thread <thread id>, N affirmations kept[, M grammars exhausted], T tokens (I input, O output)`),
   with the numbers also as structured fields. The logger requires a message to begin
   with a verb, after the emoji, which is why failures read `Failed <subject>: ...`.
 
 ### Shared subject selection (reused by `semantics`)
 
-- `SubjectSelectionModule` / `SubjectSelectionService.select({ categorySlugs,
-subjectSlugs })` turns flags into `Subject` rows (with `category` loaded): categories
-  first in the order given, each by `rank`, then the named subjects, deduplicated by id.
-  Fails with `SubjectSelectionError` for no flag, an unknown category (listing the known
-  slugs), a category with no subjects (it would do nothing and exit 0), an unknown
+- `SubjectSelectionModule` / `SubjectSelectionService.select({ typeNames,
+subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjectType`,
+  `name`, `slug`): types first in the order given, each by `rank`, then the named
+  subjects, deduplicated by type and id. The known types are `SUBJECT_TYPES`, derived in
+  `affirmancy-db` from the concrete entities that extend the abstract `Subject`.
+  Fails with `SubjectSelectionError` for no flag, an unknown type (listing the known
+  types), a type with no subjects (it would do nothing and exit 0), an unknown
   subject, a malformed selector (more than one slash, or an empty part), or a slug
-  shared by several categories (listing `category/slug` choices). A subject slug is unique only per category, hence the
-  `<category>/<subject>` form.
+  shared by several types (listing `type/slug` choices). A subject slug is unique only per type table, hence the
+  `<type>/<subject>` form.
 - `collectValues(value, previous)` (`subject-selection.utilities.ts`) is the parser for a
   repeatable, comma-separated flag; each `@Option` method returns it.
 - `PreflightModule` / `PreflightService`: `requireInferenceSettings()` and
@@ -94,7 +96,7 @@ subjectSlugs })` turns flags into `Subject` rows (with `category` loaded): categ
 
 ## Semantics command
 
-- `SemanticsCommand` mirrors `generate`: the same subject flags (no `--combination`), the same
+- `SemanticsCommand` mirrors `generate`: the same subject flags (no `--grammar`), the same
   order (select, then `PreflightService.requireInferenceSettings()` and `requireSearxng()`, then
   one thread per subject) and the same failure ruling (continue, then fail once). It calls
   `SemanticGraphService.run(subjectId)`, which owns the thread; the document lives only in its checkpoints.

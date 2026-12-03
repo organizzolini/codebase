@@ -1,6 +1,6 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { AstrologyAsteroid } from "../../../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
 import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entity";
@@ -26,10 +26,12 @@ import type { Relation } from "typeorm";
   '"planet_id" IS NULL OR "asteroid_id" IS NULL',
 )
 @Entity({
-  comment: "The typed row of a Lenormand card subject",
+  comment: "A Lenormand card subject",
   name: "lenormand_cards",
 })
-export class LenormandCard extends SubjectDetail {
+export class LenormandCard extends Subject {
+  static readonly subjectType = "lenormand-card";
+
   @JoinColumn({ name: "asteroid_id" })
   @ManyToOne("AstrologyAsteroid", { nullable: true, onDelete: "RESTRICT" })
   asteroid!: null | Relation<AstrologyAsteroid>;

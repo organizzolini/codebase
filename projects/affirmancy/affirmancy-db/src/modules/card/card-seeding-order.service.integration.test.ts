@@ -6,7 +6,6 @@ import {
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
 import { ElementService } from "../element/element.service";
-import { SubjectService } from "../subject/subject.service";
 
 import { CardService } from "./card.service";
 
@@ -14,10 +13,10 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 let database: DatabaseTestingModule;
 
-/** The number of subject categories, which is zero once a failed seed has rolled back. */
-async function countCategories(): Promise<unknown> {
+/** The number of elements, which is zero once a failed seed has rolled back. */
+async function countRows(): Promise<unknown> {
   return database.dataSource.query(
-    'SELECT count(*) AS total FROM "affirmancy"."subject_categories"',
+    'SELECT count(*) AS total FROM "affirmancy"."elements"',
   );
 }
 
@@ -35,24 +34,22 @@ describe("seeding order", () => {
   it("fails naming the element when the cards are seeded before the elements, leaving nothing behind", async () => {
     await expect(
       database.dataSource.transaction(async (entityManager) => {
-        await database.module.get(SubjectService).seed(entityManager);
         await database.module.get(CardService).seed(entityManager);
       }),
     ).rejects.toThrow("There is no seeded row named Fire.");
 
-    await expect(countCategories()).resolves.toStrictEqual([{ total: "0" }]);
+    await expect(countRows()).resolves.toStrictEqual([{ total: "0" }]);
   });
 
   it("fails naming the Sefirah when the cards are seeded before the kabbalah tables, leaving nothing behind", async () => {
     await expect(
       database.dataSource.transaction(async (entityManager) => {
-        await database.module.get(SubjectService).seed(entityManager);
         await database.module.get(ElementService).seed(entityManager);
         await database.module.get(AstrologyService).seed(entityManager);
         await database.module.get(CardService).seed(entityManager);
       }),
     ).rejects.toThrow("There is no seeded row named Kether (Crown).");
 
-    await expect(countCategories()).resolves.toStrictEqual([{ total: "0" }]);
+    await expect(countRows()).resolves.toStrictEqual([{ total: "0" }]);
   });
 });

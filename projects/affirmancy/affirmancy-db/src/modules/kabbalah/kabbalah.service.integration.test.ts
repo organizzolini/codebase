@@ -2,12 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  findSubjectNamed,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
 import { ElementService } from "../element/element.service";
-import { Subject } from "../subject/modules/subject/subject.entity";
-import { SubjectService } from "../subject/subject.service";
 
 import { KabbalahService } from "./kabbalah.service";
 import { Chakra } from "./modules/chakra/chakra.entity";
@@ -36,7 +35,6 @@ const TABLE_NAMES = [
   "runes",
   "sefirahs",
   "solfeggios",
-  "subjects",
 ];
 
 /** Sefirah, world, color and chakra, as the workbook gives them. */
@@ -214,7 +212,6 @@ let database: DatabaseTestingModule;
 let astrologyService: AstrologyService;
 let elementService: ElementService;
 let kabbalahService: KabbalahService;
-let subjectService: SubjectService;
 
 /** Runs one statement on the schema's tables and returns the error it raised. */
 async function failureOf(statement: string): Promise<unknown> {
@@ -227,7 +224,7 @@ async function failureOf(statement: string): Promise<unknown> {
 /** The ids of the rows a statement of the form `SELECT id ...` selects. */
 async function idOf(table: string, name: string): Promise<string> {
   const rows: { id: string }[] = await database.dataSource.query(
-    `SELECT t.id FROM "${SCHEMA_NAME}"."${table}" t JOIN "${SCHEMA_NAME}"."subjects" s ON s.id = t.subject_id WHERE s.name = '${name}'`,
+    `SELECT id FROM "${SCHEMA_NAME}"."${table}" WHERE name = '${name}'`,
   );
 
   return rows[0]?.id ?? "";
@@ -237,15 +234,14 @@ async function idOf(table: string, name: string): Promise<string> {
 async function letterNamed(name: string): Promise<HebrewLetter> {
   return database.repository(HebrewLetter).findOneOrFail({
     relations: {
-      element: { subject: true },
-      firstSefirah: { subject: true },
+      element: true,
+      firstSefirah: true,
       letterClass: true,
-      planet: { subject: true },
-      secondSefirah: { subject: true },
-      sign: { subject: true },
-      subject: true,
+      planet: true,
+      secondSefirah: true,
+      sign: true,
     },
-    where: { subject: { name } },
+    where: { name },
   });
 }
 
@@ -253,7 +249,6 @@ async function letterNamed(name: string): Promise<HebrewLetter> {
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await subjectService.seed(entityManager);
       await elementService.seed(entityManager);
       await astrologyService.seed(entityManager);
       await kabbalahService.seed(entityManager);
@@ -274,17 +269,6 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
   );
 }
 
-/** Reads a subject by category slug and name. */
-async function subjectNamed(
-  categorySlug: string,
-  name: string,
-): Promise<Subject> {
-  return database.repository(Subject).findOneOrFail({
-    relations: { category: true },
-    where: { category: { slug: categorySlug }, name },
-  });
-}
-
 describe(KabbalahService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
@@ -293,7 +277,6 @@ describe(KabbalahService, () => {
     astrologyService = database.module.get(AstrologyService);
     elementService = database.module.get(ElementService);
     kabbalahService = database.module.get(KabbalahService);
-    subjectService = database.module.get(SubjectService);
     await seedAll();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -321,7 +304,7 @@ describe(KabbalahService, () => {
   });
 
   describe("seeding", () => {
-    it("holds every subject, typed row and lookup", async () => {
+    it("holds every subject and lookup", async () => {
       await expect(database.repository(Sefirah).count()).resolves.toBe(10);
       await expect(database.repository(HebrewLetter).count()).resolves.toBe(22);
       await expect(database.repository(Chakra).count()).resolves.toBe(7);
@@ -343,20 +326,24 @@ describe(KabbalahService, () => {
 
     it("repairs drift in links, columns, a class and a symbolic field, keeping every row", async () => {
       const before = await snapshotTables("id");
-      const kether = await subjectNamed("sephiroth", "Kether (Crown)");
+      const kether = await findSubjectNamed(
+        database,
+        "sefirah",
+        "Kether (Crown)",
+      );
       const root = await database
         .repository(Chakra)
-        .findOneByOrFail({ subject: { name: "Root Chakra (Muladhara)" } });
+        .findOneByOrFail({ name: "Root Chakra (Muladhara)" });
       const chesed = await database
         .repository(Sefirah)
-        .findOneByOrFail({ subject: { name: "Chesed (Mercy)" } });
+        .findOneByOrFail({ name: "Chesed (Mercy)" });
       const secondAett = await database
         .repository(RuneAett)
         .findOneByOrFail({ name: AETT_NAMES.Second });
 
       await database
         .repository(Sefirah)
-        .update({ subject: { id: kether.id } }, { chakra: root });
+        .update({ id: kether.id }, { chakra: root });
       await database
         .repository(Solfeggio)
         .update(
@@ -379,7 +366,7 @@ describe(KabbalahService, () => {
           { secondSefirah: chesed },
         );
       await database
-        .repository(Subject)
+        .repository(Sefirah)
         .update({ name: "Kether (Crown)" }, { emoji: null });
       await seedAll();
 
@@ -388,30 +375,28 @@ describe(KabbalahService, () => {
         database
           .repository(Sefirah)
           .findOneOrFail({
-            relations: { chakra: { subject: true } },
-            where: { subject: { id: kether.id } },
+            relations: { chakra: true },
+            where: { id: kether.id },
           })
-          .then(({ chakra }) => chakra.subject.name),
+          .then(({ chakra }) => chakra.name),
       ).resolves.toBe("Crown Chakra (Sahasrara)");
       await expect(
-        database
-          .repository(Solfeggio)
-          .findOneByOrFail({ subject: { name: "Sol" } }),
+        database.repository(Solfeggio).findOneByOrFail({ name: "Sol" }),
       ).resolves.toMatchObject({ pitch: "G", ratioNumerator: 3 });
       await expect(
         database.repository(Chakra).findOneByOrFail({ id: root.id }),
       ).resolves.toMatchObject({ petals: 4, syllable: "Lam" });
       await expect(letterNamed("Beth")).resolves.toMatchObject({
-        secondSefirah: { subject: { name: "Binah (Understanding)" } },
+        secondSefirah: { name: "Binah (Understanding)" },
       });
       await expect(
         database.repository(Rune).findOneOrFail({
           relations: { aett: true },
-          where: { subject: { name: "Fehu (Wealth)" } },
+          where: { name: "Fehu (Wealth)" },
         }),
       ).resolves.toMatchObject({ aett: { name: AETT_NAMES.First } });
       await expect(
-        subjectNamed("sephiroth", "Kether (Crown)"),
+        findSubjectNamed(database, "sefirah", "Kether (Crown)"),
       ).resolves.toMatchObject({ emoji: "👑" });
     });
 
@@ -438,17 +423,17 @@ describe(KabbalahService, () => {
       async (name, world, color, chakra) => {
         const sefirah = await database.repository(Sefirah).findOneOrFail({
           relations: {
-            chakra: { subject: true },
-            color: { subject: true },
-            world: { subject: true },
+            chakra: true,
+            color: true,
+            world: true,
           },
-          where: { subject: { name } },
+          where: { name },
         });
 
         expect([
-          sefirah.world.subject.name,
-          sefirah.color.subject.name,
-          sefirah.chakra.subject.name,
+          sefirah.world.name,
+          sefirah.color.name,
+          sefirah.chakra.name,
         ]).toStrictEqual([world, color, chakra]);
       },
     );
@@ -456,20 +441,24 @@ describe(KabbalahService, () => {
     it("keeps the Hebrew and Latin names, emoji and meaning of Kether and Binah", async () => {
       const kether = await database
         .repository(Sefirah)
-        .findOneByOrFail({ subject: { name: "Kether (Crown)" } });
+        .findOneByOrFail({ name: "Kether (Crown)" });
 
       expect(kether).toMatchObject({
         hebrewName: "כתר",
         latinName: "Corona",
       });
       await expect(
-        subjectNamed("sephiroth", "Kether (Crown)"),
+        findSubjectNamed(database, "sefirah", "Kether (Crown)"),
       ).resolves.toMatchObject({
         emoji: "👑",
         meaning: "Pure Being, the divine spark, unity",
       });
 
-      const binah = await subjectNamed("sephiroth", "Binah (Understanding)");
+      const binah = await findSubjectNamed(
+        database,
+        "sefirah",
+        "Binah (Understanding)",
+      );
 
       expect(binah.emoji).toBe("🕯️");
       expect(binah.emoji).toHaveLength(3);
@@ -479,7 +468,7 @@ describe(KabbalahService, () => {
     it("refuses to delete a chakra, color or world a Sefirah links to", async () => {
       const crown = await database
         .repository(Chakra)
-        .findOneByOrFail({ subject: { name: "Crown Chakra (Sahasrara)" } });
+        .findOneByOrFail({ name: "Crown Chakra (Sahasrara)" });
 
       await expect(
         database.repository(Chakra).delete({ id: crown.id }),
@@ -495,26 +484,26 @@ describe(KabbalahService, () => {
       async (name, syllable, petals, color, element, tone) => {
         const chakra = await database.repository(Chakra).findOneOrFail({
           relations: {
-            color: { subject: true },
-            element: { subject: true },
-            solfeggio: { subject: true },
+            color: true,
+            element: true,
+            solfeggio: true,
           },
-          where: { subject: { name } },
+          where: { name },
         });
 
         expect([
           chakra.syllable,
           chakra.petals,
-          chakra.color.subject.name,
-          chakra.element.subject.name,
-          chakra.solfeggio.subject.name,
+          chakra.color.name,
+          chakra.element.name,
+          chakra.solfeggio.name,
         ]).toStrictEqual([syllable, petals, color, element, tone]);
       },
     );
 
     it("keeps the Throat chakra's emoji and meaning", async () => {
       await expect(
-        subjectNamed("chakra", "Throat Chakra (Vishuddha)"),
+        findSubjectNamed(database, "chakra", "Throat Chakra (Vishuddha)"),
       ).resolves.toMatchObject({ emoji: "🗣️", meaning: "Creativity" });
     });
 
@@ -544,7 +533,7 @@ describe(KabbalahService, () => {
       ) => {
         const tone = await database
           .repository(Solfeggio)
-          .findOneByOrFail({ subject: { name } });
+          .findOneByOrFail({ name });
 
         expect([
           tone.pitch,
@@ -565,18 +554,16 @@ describe(KabbalahService, () => {
     );
 
     it("keeps the tone emoji and the interval emoji", async () => {
-      await expect(subjectNamed("solfeggio", "Do")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "solfeggio", "Do"),
+      ).resolves.toMatchObject({
         emoji: "🤛",
       });
       await expect(
-        database
-          .repository(Solfeggio)
-          .findOneByOrFail({ subject: { name: "Do" } }),
+        database.repository(Solfeggio).findOneByOrFail({ name: "Do" }),
       ).resolves.toMatchObject({ intervalEmoji: "🪞" });
       await expect(
-        database
-          .repository(Solfeggio)
-          .findOneByOrFail({ subject: { name: "Ti" } }),
+        database.repository(Solfeggio).findOneByOrFail({ name: "Ti" }),
       ).resolves.toMatchObject({ intervalEmoji: "⚡" });
     });
 
@@ -598,16 +585,14 @@ describe(KabbalahService, () => {
       async (name, pathNumber, className, governed, first, second) => {
         const letter = await letterNamed(name);
         const governedName =
-          letter.element?.subject.name ??
-          letter.planet?.subject.name ??
-          letter.sign?.subject.name;
+          letter.element?.name ?? letter.planet?.name ?? letter.sign?.name;
 
         expect([
           letter.pathNumber,
           letter.letterClass.name,
           governedName,
-          letter.firstSefirah.subject.name,
-          letter.secondSefirah.subject.name,
+          letter.firstSefirah.name,
+          letter.secondSefirah.name,
         ]).toStrictEqual([pathNumber, className, governed, first, second]);
       },
     );
@@ -617,20 +602,17 @@ describe(KabbalahService, () => {
       const beth = await letterNamed("Beth");
       const he = await letterNamed("He");
 
-      expect([aleph.governs, aleph.element?.subject.name]).toStrictEqual([
+      expect([aleph.governs, aleph.element?.name]).toStrictEqual([
         "element",
         "Air",
       ]);
       expect([aleph.planet, aleph.sign]).toStrictEqual([null, null]);
-      expect([beth.governs, beth.planet?.subject.name]).toStrictEqual([
+      expect([beth.governs, beth.planet?.name]).toStrictEqual([
         "planet",
         "Mercury",
       ]);
       expect([beth.element, beth.sign]).toStrictEqual([null, null]);
-      expect([he.governs, he.sign?.subject.name]).toStrictEqual([
-        "sign",
-        "Aries",
-      ]);
+      expect([he.governs, he.sign?.name]).toStrictEqual(["sign", "Aries"]);
       expect([he.element, he.planet]).toStrictEqual([null, null]);
     });
 
@@ -654,15 +636,15 @@ describe(KabbalahService, () => {
 
     it("keeps the glyph as the symbol, with no emoji, and the meaning", async () => {
       await expect(
-        subjectNamed("hebrew-letter", "Aleph"),
+        findSubjectNamed(database, "hebrew-letter", "Aleph"),
       ).resolves.toMatchObject({
         emoji: null,
         meaning: "Divine Unity, Oneness, Silent Breath",
         symbol: "א",
       });
-      await expect(subjectNamed("hebrew-letter", "Tav")).resolves.toMatchObject(
-        { symbol: "ת" },
-      );
+      await expect(
+        findSubjectNamed(database, "hebrew-letter", "Tav"),
+      ).resolves.toMatchObject({ symbol: "ת" });
     });
 
     it("gives the classes their governed kind and emoji", async () => {
@@ -793,20 +775,6 @@ describe(KabbalahService, () => {
         ),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
-
-    it("allows one typed row per subject", async () => {
-      const fehu = await idOf("runes", "Fehu (Wealth)");
-      const aett = await database.repository(RuneAett).findOneByOrFail({
-        name: AETT_NAMES.First,
-      });
-      const error = await failureOf(
-        `INSERT INTO "${SCHEMA_NAME}"."runes" (subject_id, letter, aett_id) SELECT subject_id, 'F', '${aett.id}' FROM "${SCHEMA_NAME}"."runes" WHERE id = '${fehu}'`,
-      );
-
-      expect(error).toMatchObject({
-        driverError: { code: UNIQUE_VIOLATION_CODE },
-      });
-    });
   });
 
   describe("the runes", () => {
@@ -814,15 +782,15 @@ describe(KabbalahService, () => {
       "gives %s the glyph %s, letter %s and the %s aett",
       async (name, glyph, letter, aett) => {
         const rune = await database.repository(Rune).findOneOrFail({
-          relations: { aett: true, subject: true },
-          where: { subject: { name } },
+          relations: { aett: true },
+          where: { name },
         });
 
-        expect([
-          rune.subject.symbol,
-          rune.letter,
-          rune.aett.name,
-        ]).toStrictEqual([glyph, letter, AETT_NAMES[aett]]);
+        expect([rune.symbol, rune.letter, rune.aett.name]).toStrictEqual([
+          glyph,
+          letter,
+          AETT_NAMES[aett],
+        ]);
       },
     );
 
@@ -836,26 +804,26 @@ describe(KabbalahService, () => {
 
     it("keeps the meaning and the full link, and orders Dagaz 23 before Othala 24", async () => {
       await expect(
-        subjectNamed("rune", "Perth (Mystery)"),
+        findSubjectNamed(database, "rune", "Perth (Mystery)"),
       ).resolves.toMatchObject({
         link: "https://labyrinthos.co/blogs/elder-futhark-norse-runes-meanings-list/perthro-rune-meaning-mystery",
         meaning: "mystery, fate, secrets, chance, destiny",
         rank: 14,
       });
       await expect(
-        subjectNamed("rune", "Dagaz (Breakthrough)"),
+        findSubjectNamed(database, "rune", "Dagaz (Breakthrough)"),
       ).resolves.toMatchObject({ rank: 23 });
       await expect(
-        subjectNamed("rune", "Othala (Heritage)"),
+        findSubjectNamed(database, "rune", "Othala (Heritage)"),
       ).resolves.toMatchObject({ rank: 24 });
     });
   });
 
-  describe("typed rows", () => {
-    it("deletes a typed row with its subject, and seeding restores it", async () => {
-      const mem = await subjectNamed("hebrew-letter", "Mem");
+  describe("rows", () => {
+    it("deletes a row, and seeding restores it", async () => {
+      const mem = await findSubjectNamed(database, "hebrew-letter", "Mem");
 
-      await database.repository(Subject).delete({ id: mem.id });
+      await database.repository(HebrewLetter).delete({ id: mem.id });
 
       await expect(database.repository(HebrewLetter).count()).resolves.toBe(21);
 

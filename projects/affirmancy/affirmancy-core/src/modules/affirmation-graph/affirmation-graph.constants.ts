@@ -4,20 +4,20 @@ import { RESEARCH_STATE } from "../research-graph/research-graph.constants";
 
 import type {
   AffirmationReview,
-  CombinationOutcome,
-  GrammarCombination,
+  GrammarOutcome,
+  IdentifiedGrammar,
 } from "./affirmation-graph.types";
 
 // ♟️ Constants
 
-/** Injection token for the wait between a combination's attempts. */
+/** Injection token for the wait between a grammar's attempts. */
 export const AFFIRMATION_RETRY_DELAY = Symbol("AFFIRMATION_RETRY_DELAY");
 
-/** Attempts per combination, counting the first: the Python pipeline's `stop_after_attempt(6)`. */
+/** Attempts per grammar, counting the first: the Python pipeline's `stop_after_attempt(6)`. */
 export const AFFIRMATION_MAXIMUM_ATTEMPTS = 6;
 
-/** Affirmations kept per combination: the generation prompt asks for exactly three. */
-export const AFFIRMATIONS_PER_COMBINATION = 3;
+/** Affirmations kept per grammar: the generation prompt asks for exactly three. */
+export const AFFIRMATIONS_PER_GRAMMAR = 3;
 
 /** The wait after the first failed attempt, in milliseconds. */
 export const AFFIRMATION_MINIMUM_DELAY_MILLISECONDS = 1000;
@@ -29,24 +29,24 @@ export const AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS = 10_000;
 export const AFFIRMATION_GRAPH_NODES = {
   analyzeDocument: "analyze_document",
   analyzeSources: "analyze_sources",
-  finishCombination: "finish_combination",
+  finishGrammar: "finish_grammar",
   generateAffirmations: "generate_affirmations",
   generateDocument: "generate_document",
   validateAffirmations: "validate_affirmations",
 } as const;
 
 /**
- * Research state plus the pipeline's fields; per-combination ones reset on
- * `finish_combination`.
+ * Research state plus the pipeline's fields; per-grammar ones reset on
+ * `finish_grammar`.
  */
 export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   ...RESEARCH_STATE.spec,
-  /** Generation attempts made for the current combination. */
+  /** Generation attempts made for the current grammar. */
   attempt: Annotation<number>({
     default: () => 0,
     reducer: (_current, update) => update,
   }),
-  /** Whether the current combination has all its affirmations kept. */
+  /** Whether the current grammar has all its affirmations kept. */
   attemptPassed: Annotation<boolean>({
     default: () => false,
     reducer: (_current, update) => update,
@@ -56,28 +56,28 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => [],
     reducer: (_current, update) => update,
   }),
-  /** Where the current combination sits in `combinations`. */
-  combinationIndex: Annotation<number>({
+  /** Where the current grammar sits in `grammars`. */
+  grammarIndex: Annotation<number>({
     default: () => 0,
     reducer: (_current, update) => update,
   }),
-  /** The grammatical combinations to write for, in order. */
-  combinations: Annotation<readonly GrammarCombination[]>(),
+  /** The grammars to write for, in order. */
+  grammars: Annotation<readonly IdentifiedGrammar[]>(),
   /** The reference document, in Markdown. */
   document: Annotation<string>(),
   /** The analysis of the reference document the affirmation prompt reads. */
   documentAnalysis: Annotation<string>(),
-  /** Affirmations of the current combination that passed both validators, across attempts; stored when it finishes. */
+  /** Affirmations of the current grammar that passed both validators, across attempts; stored when it finishes. */
   keptTexts: Annotation<readonly string[]>({
     default: () => [],
     reducer: (_current, update) => update,
   }),
-  /** How each finished combination went. */
-  outcomes: Annotation<readonly CombinationOutcome[]>({
+  /** How each finished grammar went. */
+  outcomes: Annotation<readonly GrammarOutcome[]>({
     default: () => [],
     reducer: (current, update) => [...current, ...update],
   }),
-  /** Affirmations of the current combination a validator rejected. */
+  /** Affirmations of the current grammar a validator rejected. */
   rejectedCount: Annotation<number>({
     default: () => 0,
     reducer: (_current, update) => update,

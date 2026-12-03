@@ -5,7 +5,10 @@ import {
   DATABASE_ENTITIES,
 } from "../src/modules/database/data-source.constants";
 import { SubjectService } from "../src/modules/subject/subject.service";
+import { subjectEntityOf } from "../src/modules/subject/subject.utilities";
 
+import type { Subject } from "../src/modules/subject/modules/subject/subject.entity";
+import type { SubjectType } from "../src/modules/subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Provider } from "@nestjs/common";
 
@@ -21,8 +24,19 @@ export const AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 export interface AffirmancyDatabaseOptions {
   /** Entities beyond `DATABASE_ENTITIES`, such as a test-only lookup table. */
   readonly extraEntities?: TestingEntities;
-  /** Providers beyond `SubjectService`, such as a category's own seeding service. */
+  /** Providers beyond `SubjectService`, such as a subject kind's own seeding service. */
   readonly extraProviders?: readonly Provider[];
+}
+
+/** Reads the subject of one type by its name, throwing when there is none. */
+export async function findSubjectNamed(
+  database: DatabaseTestingModule,
+  subjectType: SubjectType,
+  name: string,
+): Promise<Subject> {
+  return database.dataSource
+    .getRepository<Subject>(subjectEntityOf(subjectType))
+    .findOneByOrFail({ name });
 }
 
 /**

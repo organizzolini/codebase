@@ -127,10 +127,7 @@ describe("affirmancy-cli seed", () => {
     const first = await runSeed();
 
     expect(first.failures).toStrictEqual([]);
-    // The specification names 28 categories; the Kabbalah world table made it 29.
-    expect(first.snapshot["subject_categories"]?.length).toBeGreaterThanOrEqual(
-      28,
-    );
+    expect(first.snapshot["tarot_cards"]?.length).toBeGreaterThan(0);
     expect(
       Object.entries(first.snapshot)
         .filter(

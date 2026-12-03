@@ -2,7 +2,7 @@ import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 import { NUMERIC_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/numeric-number-transformer.constants";
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { AspectClass } from "../aspect-class/aspect-class.entity";
 import type { Relation } from "typeorm";
@@ -14,10 +14,12 @@ import type { Relation } from "typeorm";
   '"fraction_numerator" > 0 AND "fraction_denominator" > 0',
 )
 @Entity({
-  comment: "The typed row of an astrology aspect subject",
+  comment: "An astrology aspect subject",
   name: "astrology_aspects",
 })
-export class AstrologyAspect extends SubjectDetail {
+export class AstrologyAspect extends Subject {
+  static readonly subjectType = "astrology-aspect";
+
   @Column("numeric", {
     comment: "The angle between the two points, in degrees",
     precision: 6,

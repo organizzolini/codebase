@@ -1,6 +1,6 @@
 import { Entity, JoinColumn, ManyToOne } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { Element } from "../../../element/modules/element/element.entity";
 import type { AstrologyPlanet } from "../astrology-planet/astrology-planet.entity";
@@ -13,10 +13,12 @@ import type { Relation } from "typeorm";
  * link is null where the sign has none (Ophiuchus has no links).
  */
 @Entity({
-  comment: "The typed row of an astrology sign subject",
+  comment: "An astrology sign subject",
   name: "astrology_signs",
 })
-export class AstrologySign extends SubjectDetail {
+export class AstrologySign extends Subject {
+  static readonly subjectType = "astrology-sign";
+
   @JoinColumn({ name: "detriment_planet_id" })
   @ManyToOne("AstrologyPlanet", { nullable: true, onDelete: "RESTRICT" })
   detrimentPlanet!: null | Relation<AstrologyPlanet>;

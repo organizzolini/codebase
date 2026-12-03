@@ -19,7 +19,7 @@ import type { EntityManager } from "typeorm";
 /**
  * Seeds the hand region, hand phalanx and palm line subjects and the finger
  * lookup. It runs after `AstrologyService.seed`, whose planets it reads by name
- * with `SubjectService.loadDetails`, and never imports its module.
+ * with `SubjectService.loadSubjects`, and never imports its module.
  */
 @Injectable()
 export class HandService implements SeedingService {
@@ -38,22 +38,17 @@ export class HandService implements SeedingService {
     entityManager: EntityManager,
     fingers: ReadonlyMap<string, HandFinger>,
   ): Promise<void> {
-    const subjects = await this.subjectService.seedSubjects(
+    await this.subjectService.seedSubjects(
       entityManager,
-      "hand-phalanx",
-      HAND_PHALANX_SEEDS,
-    );
-
-    for (const seed of HAND_PHALANX_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: HandPhalanx,
-        subject: requireRow(subjects, seed.name),
-        values: {
+      {
+        columnsOf: (seed) => ({
           finger: requireRow(fingers, seed.finger),
           position: seed.position,
-        },
-      });
-    }
+        }),
+        entity: HandPhalanx,
+      },
+      HAND_PHALANX_SEEDS,
+    );
   }
 
   /** Seeds the region subjects with their finger and planet. */
@@ -61,33 +56,29 @@ export class HandService implements SeedingService {
     entityManager: EntityManager,
     fingers: ReadonlyMap<string, HandFinger>,
   ): Promise<void> {
-    const planets = await this.subjectService.loadDetails(
+    const planets = await this.subjectService.loadSubjects(
       entityManager,
       AstrologyPlanet,
     );
-    const subjects = await this.subjectService.seedSubjects(
-      entityManager,
-      "hand-region",
-      HAND_REGION_SEEDS,
-    );
 
-    for (const seed of HAND_REGION_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: HandRegion,
-        subject: requireRow(subjects, seed.name),
-        values: {
+    await this.subjectService.seedSubjects(
+      entityManager,
+      {
+        columnsOf: (seed) => ({
           finger: linkedRow(fingers, seed.finger),
           planet: linkedRow(planets, seed.planet),
-        },
-      });
-    }
+        }),
+        entity: HandRegion,
+      },
+      HAND_REGION_SEEDS,
+    );
   }
 
   // 🌎 Public Methods
 
   /**
-   * Loads hand subjects, typed rows and the finger lookup in the caller's
-   * transaction, after subjects and astrology. Idempotent; never deletes.
+   * Loads the hand subjects and the finger lookup in the caller's
+   * transaction, after astrology. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const fingers = await this.subjectService.seedLookups(
@@ -98,10 +89,10 @@ export class HandService implements SeedingService {
 
     await this.seedRegions(entityManager, fingers);
     await this.seedPhalanges(entityManager, fingers);
-    await this.subjectService.seedPlainCategory(entityManager, {
-      entity: PalmLine,
-      seeds: PALM_LINE_SEEDS,
-      slug: "palm-line",
-    });
+    await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: PalmLine },
+      PALM_LINE_SEEDS,
+    );
   }
 }

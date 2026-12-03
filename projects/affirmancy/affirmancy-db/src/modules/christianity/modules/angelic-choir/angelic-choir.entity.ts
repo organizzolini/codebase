@@ -1,16 +1,18 @@
 import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { ChoirSphere } from "../choir-sphere/choir-sphere.entity";
 import type { Relation } from "typeorm";
 
 /** The angelic choir subjects, each in one sphere. */
 @Entity({
-  comment: "The typed row of an angelic choir subject",
+  comment: "An angelic choir subject",
   name: "angelic_choirs",
 })
-export class AngelicChoir extends SubjectDetail {
+export class AngelicChoir extends Subject {
+  static readonly subjectType = "angelic-choir";
+
   @Column("varchar", {
     comment: "The Latin name of the choir (e.g. 'Seraphini')",
     length: 64,

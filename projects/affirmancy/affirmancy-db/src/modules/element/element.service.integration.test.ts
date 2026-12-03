@@ -2,13 +2,12 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  findSubjectNamed,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
 import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
-import { Subject } from "../subject/modules/subject/subject.entity";
-import { SubjectService } from "../subject/subject.service";
 
 import { ElementService } from "./element.service";
 import { Color } from "./modules/color/color.entity";
@@ -45,7 +44,6 @@ const TABLE_NAMES = [
   "metals",
   "numbers",
   "seasons",
-  "subjects",
   "time_of_days",
 ];
 
@@ -123,12 +121,11 @@ const SIGN_ELEMENTS = [
 let database: DatabaseTestingModule;
 let elementService: ElementService;
 let astrologyService: AstrologyService;
-let subjectService: SubjectService;
 
 /** Finds an element by the name of its subject. */
 async function elementNamed(name: string): Promise<Element> {
   const elements = await loadElements();
-  const element = elements.find(({ subject }) => subject.name === name);
+  const element = elements.find((subject) => subject.name === name);
 
   if (element === undefined) {
     throw new Error(`No element named ${name}.`);
@@ -144,18 +141,16 @@ async function loadElements(): Promise<Element[]> {
       direction: true,
       operator: true,
       season: true,
-      subject: true,
       timeOfDay: true,
-      world: { subject: true },
+      world: true,
     },
   });
 }
 
-/** Runs the category, element and astrology seeds as the CLI does, in dependency order. */
+/** Runs the element and astrology seeds as the CLI does, in dependency order. */
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await subjectService.seed(entityManager);
       await elementService.seed(entityManager);
       await astrologyService.seed(entityManager);
     },
@@ -175,17 +170,6 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
   );
 }
 
-/** Reads a subject by category slug and name. */
-async function subjectNamed(
-  categorySlug: string,
-  name: string,
-): Promise<Subject> {
-  return database.repository(Subject).findOneOrFail({
-    relations: { category: true },
-    where: { category: { slug: categorySlug }, name },
-  });
-}
-
 describe(ElementService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
@@ -193,7 +177,6 @@ describe(ElementService, () => {
     });
     astrologyService = database.module.get(AstrologyService);
     elementService = database.module.get(ElementService);
-    subjectService = database.module.get(SubjectService);
     await seedAll();
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
@@ -221,7 +204,7 @@ describe(ElementService, () => {
   });
 
   describe("seeding", () => {
-    it("holds every subject, typed row and lookup", async () => {
+    it("holds every subject and lookup", async () => {
       await expect(database.repository(Element).count()).resolves.toBe(20);
       await expect(
         database.repository(ElementComposition).count(),
@@ -256,7 +239,7 @@ describe(ElementService, () => {
         .findOneByOrFail({ name: "Winter" });
       const blue = await database
         .repository(Color)
-        .findOneOrFail({ where: { subject: { name: "Blue" } } });
+        .findOneOrFail({ where: { name: "Blue" } });
       const weaken = await database
         .repository(ElementOperator)
         .findOneByOrFail({ name: "Weaken" });
@@ -268,7 +251,7 @@ describe(ElementService, () => {
         .update({ id: fire.id }, { season: winter });
       const ruby = await database
         .repository(Gemstone)
-        .findOneByOrFail({ subject: { name: "Ruby" } });
+        .findOneByOrFail({ name: "Ruby" });
 
       await database
         .repository(Gemstone)
@@ -280,7 +263,7 @@ describe(ElementService, () => {
         .repository(ElementComposition)
         .update({ element: { id: steam.id } }, { secondElement: fire });
       await database
-        .repository(Subject)
+        .repository(Element)
         .update({ name: "Fire" }, { emoji: null });
       await database
         .repository(Element)
@@ -298,17 +281,17 @@ describe(ElementService, () => {
         database
           .repository(ElementComposition)
           .findOneOrFail({
-            relations: { secondElement: { subject: true } },
+            relations: { secondElement: true },
             where: { element: { id: steam.id } },
           })
-          .then(({ secondElement }) => secondElement.subject.name),
+          .then(({ secondElement }) => secondElement.name),
       ).resolves.toBe("Water");
       await expect(
-        database
-          .repository(Gemstone)
-          .findOneByOrFail({ subject: { name: "Ruby" } }),
+        database.repository(Gemstone).findOneByOrFail({ name: "Ruby" }),
       ).resolves.toMatchObject({ month: 7 });
-      await expect(subjectNamed("element", "Fire")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "element", "Fire"),
+      ).resolves.toMatchObject({
         emoji: "🔥",
       });
     });
@@ -324,7 +307,7 @@ describe(ElementService, () => {
           element.season?.name,
           element.timeOfDay?.name,
           element.direction?.name,
-          element.world?.subject.name,
+          element.world?.name,
           element.operator?.name,
         ]).toStrictEqual([season, time, direction, world, operator]);
       },
@@ -335,15 +318,15 @@ describe(ElementService, () => {
 
       expect(
         elements
-          .map(({ subject }) => subject.rank)
+          .map((subject) => subject.rank)
           .toSorted((first, second) => first - second),
       ).toStrictEqual(
         Array.from({ length: 20 }, (_unused, index) => index + 1),
       );
       expect(
         elements
-          .filter(({ subject }) => subject.rank <= 4)
-          .map(({ subject }) => subject.name)
+          .filter((subject) => subject.rank <= 4)
+          .map((subject) => subject.name)
           .toSorted(),
       ).toStrictEqual(["Air", "Earth", "Fire", "Water"]);
     });
@@ -358,16 +341,16 @@ describe(ElementService, () => {
           .repository(ElementComposition)
           .findOneOrFail({
             relations: {
-              firstElement: { subject: true },
+              firstElement: true,
               operator: true,
-              secondElement: { subject: true },
+              secondElement: true,
             },
             where: { element: { id: element.id } },
           });
 
         expect([
-          composition.firstElement.subject.name,
-          composition.secondElement.subject.name,
+          composition.firstElement.name,
+          composition.secondElement.name,
           composition.operator.name,
           element.season?.name ?? null,
         ]).toStrictEqual([first, second, operator, season]);
@@ -421,14 +404,14 @@ describe(ElementService, () => {
       "gives %s the month %i and the color %s",
       async (name, month, color) => {
         const gemstone = await database.repository(Gemstone).findOneOrFail({
-          relations: { color: { subject: true }, subject: true },
-          where: { subject: { name } },
+          relations: { color: true },
+          where: { name },
         });
 
         expect([
           gemstone.month,
-          gemstone.color.subject.name,
-          gemstone.subject.rank,
+          gemstone.color.name,
+          gemstone.rank,
         ]).toStrictEqual([month, color, month]);
       },
     );
@@ -436,7 +419,7 @@ describe(ElementService, () => {
     it("rejects a month outside 1 to 12", async () => {
       const garnet = await database
         .repository(Gemstone)
-        .findOneByOrFail({ subject: { name: "Garnet" } });
+        .findOneByOrFail({ name: "Garnet" });
 
       await expect(
         database.repository(Gemstone).update({ id: garnet.id }, { month: 13 }),
@@ -444,15 +427,21 @@ describe(ElementService, () => {
     });
 
     it("adds Aqua and Purple after the twelve colors of subjects.py", async () => {
-      await expect(subjectNamed("color", "Aqua")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "color", "Aqua"),
+      ).resolves.toMatchObject({
         emoji: "🩵",
         rank: 13,
       });
-      await expect(subjectNamed("color", "Purple")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "color", "Purple"),
+      ).resolves.toMatchObject({
         emoji: "💜",
         rank: 14,
       });
-      await expect(subjectNamed("color", "Gray")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "color", "Gray"),
+      ).resolves.toMatchObject({
         emoji: "🩶",
         rank: 12,
       });
@@ -464,21 +453,21 @@ describe(ElementService, () => {
       "links the planet %s to the metal %s",
       async (planet, metal) => {
         const row = await database.repository(AstrologyPlanet).findOneOrFail({
-          relations: { metal: { subject: true } },
-          where: { subject: { name: planet } },
+          relations: { metal: true },
+          where: { name: planet },
         });
 
-        expect(row.metal?.subject.name).toBe(metal);
+        expect(row.metal?.name).toBe(metal);
       },
     );
 
     it("gives the other planets no metal", async () => {
       const rows = await database.repository(AstrologyPlanet).find({
-        relations: { metal: true, subject: true },
+        relations: { metal: true },
       });
       const withoutMetal = rows
         .filter(({ metal }) => metal === null)
-        .map(({ subject }) => subject.name)
+        .map((subject) => subject.name)
         .toSorted();
 
       expect(withoutMetal).toStrictEqual(PLANETS_WITHOUT_METAL.toSorted());
@@ -488,18 +477,18 @@ describe(ElementService, () => {
       "links the sign %s to the element %s",
       async (sign, element) => {
         const row = await database.repository(AstrologySign).findOneOrFail({
-          relations: { element: { subject: true } },
-          where: { subject: { name: sign } },
+          relations: { element: true },
+          where: { name: sign },
         });
 
-        expect(row.element?.subject.name).toBe(element);
+        expect(row.element?.name).toBe(element);
       },
     );
 
     it("gives Ophiuchus no element", async () => {
       const row = await database.repository(AstrologySign).findOneOrFail({
         relations: { element: true },
-        where: { subject: { name: "Ophiuchus" } },
+        where: { name: "Ophiuchus" },
       });
 
       expect(row.element).toBeNull();
@@ -508,7 +497,9 @@ describe(ElementService, () => {
 
   describe("symbols", () => {
     it("stores Fire with its emoji, symbol and meaning", async () => {
-      await expect(subjectNamed("element", "Fire")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "element", "Fire"),
+      ).resolves.toMatchObject({
         emoji: "🔥",
         link: null,
         meaning:
@@ -518,9 +509,9 @@ describe(ElementService, () => {
     });
 
     it("keeps variation selectors and operator signs in the compound elements", async () => {
-      const matter = await subjectNamed("element", "Matter");
-      const steam = await subjectNamed("element", "Steam");
-      const sand = await subjectNamed("element", "Sand");
+      const matter = await findSubjectNamed(database, "element", "Matter");
+      const steam = await findSubjectNamed(database, "element", "Steam");
+      const sand = await findSubjectNamed(database, "element", "Sand");
 
       expect(matter).toMatchObject({ emoji: "⚛️", meaning: null });
       expect(matter.emoji).toHaveLength(2);
@@ -555,46 +546,52 @@ describe(ElementService, () => {
     });
 
     it("stores the metals, worlds and colors with their emoji, and gemstones and numbers with none", async () => {
-      await expect(subjectNamed("metal", "Gold")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "metal", "Gold"),
+      ).resolves.toMatchObject({
         emoji: "🏅",
       });
-      await expect(subjectNamed("metal", "Tin")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "metal", "Tin"),
+      ).resolves.toMatchObject({
         emoji: "🗑️",
       });
       await expect(
-        subjectNamed("kabbalah-world", "Briah (Creation)"),
+        findSubjectNamed(database, "kabbalah-world", "Briah (Creation)"),
       ).resolves.toMatchObject({ emoji: "🎨", rank: 2 });
-      await expect(subjectNamed("color", "Pink")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "color", "Pink"),
+      ).resolves.toMatchObject({
         emoji: null,
       });
-      await expect(subjectNamed("gemstone", "Opal")).resolves.toMatchObject({
+      await expect(
+        findSubjectNamed(database, "gemstone", "Opal"),
+      ).resolves.toMatchObject({
         emoji: null,
         meaning: null,
       });
-      await expect(subjectNamed("number", "Thirty Two")).resolves.toMatchObject(
-        { emoji: null, rank: 32, slug: "thirty-two" },
-      );
+      await expect(
+        findSubjectNamed(database, "number", "Thirty Two"),
+      ).resolves.toMatchObject({ emoji: null, rank: 32, slug: "thirty-two" });
     });
   });
 
-  describe("typed rows", () => {
-    it("allows one typed row per subject", async () => {
-      const gold = await subjectNamed("metal", "Gold");
-
+  describe("rows", () => {
+    it("refuses a second metal with the name of one that exists", async () => {
       await expect(
-        database.repository(Metal).insert({ subject: gold }),
+        database
+          .repository(Metal)
+          .insert({ name: "Gold", rank: 99, slug: "other-gold" }),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
 
-    it("deletes a typed row with its subject", async () => {
-      const subject = await subjectNamed("number", "One");
+    it("deletes a row", async () => {
+      const subject = await findSubjectNamed(database, "number", "One");
 
-      await database.repository(Subject).delete({ id: subject.id });
+      await database.repository(NumberSubject).delete({ id: subject.id });
 
       await expect(
-        database
-          .repository(NumberSubject)
-          .countBy({ subject: { id: subject.id } }),
+        database.repository(NumberSubject).countBy({ id: subject.id }),
       ).resolves.toBe(0);
 
       await seedAll();

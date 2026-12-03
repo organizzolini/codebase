@@ -1,17 +1,17 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { GrammaticalCombination } from "@codebase/affirmancy-db";
+import { Grammar } from "@codebase/affirmancy-db";
 
 import {
   cleanAffirmationText,
-  currentCombination,
+  currentGrammar,
   describeMissingAffirmations,
   describeValidationFailure,
   recursionLimitFor,
   retryDelayMilliseconds,
   sleep,
   sumTokenUsage,
-  toGrammarCombination,
+  toIdentifiedGrammar,
 } from "./affirmation-graph.utilities";
 
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
@@ -64,18 +64,18 @@ describe("affirmation graph utilities", () => {
     });
   });
 
-  describe(currentCombination, () => {
+  describe(currentGrammar, () => {
     const state: AffirmationGraphState = {
       attempt: 0,
       attemptPassed: false,
       candidates: [],
-      combinationIndex: 1,
-      combinations: [
+      document: "",
+      documentAnalysis: "",
+      grammarIndex: 1,
+      grammars: [
         { emoji: "1", examples: [], id: "one", note: "first" },
         { emoji: "2", examples: [], id: "two", note: "second" },
       ],
-      document: "",
-      documentAnalysis: "",
       keptTexts: [],
       modelCalls: [],
       outcomes: [],
@@ -84,21 +84,22 @@ describe("affirmation graph utilities", () => {
       reviews: [],
       sourceAnalysis: "",
       sources: "",
-      subject: { category: { name: "Body Region" }, name: "Head" },
+      subject: { name: "Head", typeName: "Color" },
       subjectId: "subject-1",
+      subjectType: "color",
       threadId: "thread-1",
       tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
       validationFailures: [],
     };
 
-    it("is the combination at the state's index", () => {
-      expect(currentCombination(state).id).toBe("two");
+    it("is the grammar at the state's index", () => {
+      expect(currentGrammar(state).id).toBe("two");
     });
 
     it("refuses an index the state does not hold", () => {
-      expect(() =>
-        currentCombination({ ...state, combinationIndex: 2 }),
-      ).toThrow("There is no combination at position 2");
+      expect(() => currentGrammar({ ...state, grammarIndex: 2 })).toThrow(
+        "There is no grammar at position 2",
+      );
     });
   });
 
@@ -140,7 +141,7 @@ describe("affirmation graph utilities", () => {
   });
 
   describe(recursionLimitFor, () => {
-    it("allows every step of every attempt of every combination", () => {
+    it("allows every step of every attempt of every grammar", () => {
       expect(recursionLimitFor(0)).toBe(10);
       expect(recursionLimitFor(16)).toBe(10 + 16 * 13);
     });
@@ -181,25 +182,25 @@ describe("affirmation graph utilities", () => {
     });
   });
 
-  describe(toGrammarCombination, () => {
+  describe(toIdentifiedGrammar, () => {
     it("keeps the row and adds its examples in order", () => {
-      const row = Object.assign(new GrammaticalCombination(), {
+      const row = Object.assign(new Grammar(), {
         emoji: "⭐",
-        id: "combination-1",
+        id: "grammar-1",
         mood: { name: "Indicative", note: "States a fact" },
         note: "Asserts a present state",
         tense: null,
       });
 
       expect(
-        toGrammarCombination(row, ["I am {adjective}", "I {verb}"]),
+        toIdentifiedGrammar(row, ["I am {adjective}", "I {verb}"]),
       ).toStrictEqual({
         aspect: undefined,
         deixis: undefined,
         emoji: "⭐",
         examples: ["I am {adjective}", "I {verb}"],
         form: undefined,
-        id: "combination-1",
+        id: "grammar-1",
         mood: { name: "Indicative", note: "States a fact" },
         note: "Asserts a present state",
         number: undefined,
@@ -211,9 +212,9 @@ describe("affirmation graph utilities", () => {
     });
 
     it("keeps only the name and rule of an axis value, so the saved state holds no row", () => {
-      const row = Object.assign(new GrammaticalCombination(), {
+      const row = Object.assign(new Grammar(), {
         emoji: "⭐",
-        id: "combination-1",
+        id: "grammar-1",
         mood: {
           createdAt: new Date(0),
           id: "mood-1",
@@ -223,7 +224,7 @@ describe("affirmation graph utilities", () => {
         note: "Asserts a present state",
       });
 
-      expect(toGrammarCombination(row, []).mood).toStrictEqual({
+      expect(toIdentifiedGrammar(row, []).mood).toStrictEqual({
         name: "Indicative",
         note: "States a fact",
       });

@@ -96,31 +96,20 @@ export class ElementService implements SeedingService {
       readonly worlds: ReadonlyMap<string, KabbalahWorld>;
     },
   ): Promise<ReadonlyMap<string, Element>> {
-    const subjects = await this.subjectService.seedSubjects(
+    return this.subjectService.seedSubjects(
       entityManager,
-      "element",
+      {
+        columnsOf: (seed) => ({
+          direction: linkedRow(links.directions, seed.direction),
+          operator: linkedRow(links.operators, seed.operator),
+          season: linkedRow(links.seasons, seed.season),
+          timeOfDay: linkedRow(links.timesOfDay, seed.timeOfDay),
+          world: linkedRow(links.worlds, seed.world),
+        }),
+        entity: Element,
+      },
       ELEMENT_SEEDS,
     );
-    const elements = new Map<string, Element>();
-
-    for (const seed of ELEMENT_SEEDS) {
-      elements.set(
-        seed.name,
-        await this.subjectService.seedDetail(entityManager, {
-          entity: Element,
-          subject: requireRow(subjects, seed.name),
-          values: {
-            direction: linkedRow(links.directions, seed.direction),
-            operator: linkedRow(links.operators, seed.operator),
-            season: linkedRow(links.seasons, seed.season),
-            timeOfDay: linkedRow(links.timesOfDay, seed.timeOfDay),
-            world: linkedRow(links.worlds, seed.world),
-          },
-        }),
-      );
-    }
-
-    return elements;
   }
 
   /** Seeds the gemstone subjects with their color and birth month. */
@@ -128,26 +117,24 @@ export class ElementService implements SeedingService {
     entityManager: EntityManager,
     colors: ReadonlyMap<string, Color>,
   ): Promise<void> {
-    const subjects = await this.subjectService.seedSubjects(
+    await this.subjectService.seedSubjects(
       entityManager,
-      "gemstone",
+      {
+        columnsOf: (seed) => ({
+          color: requireRow(colors, seed.color),
+          month: seed.month,
+        }),
+        entity: Gemstone,
+      },
       GEMSTONE_SEEDS,
     );
-
-    for (const seed of GEMSTONE_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: Gemstone,
-        subject: requireRow(subjects, seed.name),
-        values: { color: requireRow(colors, seed.color), month: seed.month },
-      });
-    }
   }
 
   // 🌎 Public Methods
 
   /**
    * Loads the lookups and element, color, metal, gemstone, number and world
-   * subjects in the caller's transaction, after the categories. Idempotent;
+   * subjects in the caller's transaction, first of the seeds. Idempotent;
    * never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
@@ -171,27 +158,27 @@ export class ElementService implements SeedingService {
       ElementOperator,
       ELEMENT_OPERATOR_SEEDS,
     );
-    const worlds = await this.subjectService.seedPlainCategory(entityManager, {
-      entity: KabbalahWorld,
-      seeds: KABBALAH_WORLD_SEEDS,
-      slug: "kabbalah-world",
-    });
-    const colors = await this.subjectService.seedPlainCategory(entityManager, {
-      entity: Color,
-      seeds: COLOR_SEEDS,
-      slug: "color",
-    });
+    const worlds = await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: KabbalahWorld },
+      KABBALAH_WORLD_SEEDS,
+    );
+    const colors = await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: Color },
+      COLOR_SEEDS,
+    );
 
-    await this.subjectService.seedPlainCategory(entityManager, {
-      entity: Metal,
-      seeds: METAL_SEEDS,
-      slug: "metal",
-    });
-    await this.subjectService.seedPlainCategory(entityManager, {
-      entity: NumberSubject,
-      seeds: NUMBER_SEEDS,
-      slug: "number",
-    });
+    await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: Metal },
+      METAL_SEEDS,
+    );
+    await this.subjectService.seedSubjects(
+      entityManager,
+      { entity: NumberSubject },
+      NUMBER_SEEDS,
+    );
     await this.seedGemstones(entityManager, colors);
 
     const elements = await this.seedElements(entityManager, {

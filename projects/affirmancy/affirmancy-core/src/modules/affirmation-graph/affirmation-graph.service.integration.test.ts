@@ -1,5 +1,4 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { EntityNotFoundError } from "typeorm";
 import {
   afterAll,
   beforeAll,
@@ -12,11 +11,11 @@ import {
 
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
+  Color,
   DATABASE_ENTITIES,
   GenerationService,
+  Grammar,
   GrammarService,
-  GrammaticalCombination,
-  Subject,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import { CheckpointerModule, InferenceService } from "@codebase/inference";
@@ -38,6 +37,7 @@ import { AffirmationGraphService } from "./affirmation-graph.service";
 
 import type { ResearchSource } from "../research/research.types";
 import type { RetryDelay } from "./affirmation-graph.types";
+import type { SubjectReference } from "@codebase/affirmancy-db";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { EntityManager } from "typeorm";
@@ -82,8 +82,8 @@ let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let service: AffirmationGraphService;
 const retryDelay = vi.fn<RetryDelay>();
-let headSubjectId: string;
-let combinationIds: string[];
+let headSubject: SubjectReference;
+let grammarIds: string[];
 
 /** Queues the model's answers in the order the graph asks: write, then grammar and subject per affirmation. */
 function answer(
@@ -123,7 +123,7 @@ async function storedAffirmations(
   threadId: string,
 ): Promise<readonly StoredAffirmation[]> {
   return database.dataSource.query(
-    `SELECT rank::int, text FROM affirmancy.affirmations WHERE thread_id = $1 ORDER BY grammatical_combination_id, rank`,
+    `SELECT rank::int, text FROM affirmancy.affirmations WHERE thread_id = $1 ORDER BY grammar_id, rank`,
     [threadId],
   );
 }
@@ -186,20 +186,19 @@ describe(AffirmationGraphService, () => {
       async (entityManager: EntityManager) => {
         await database.module.get(GrammarService).seed(entityManager);
         const subjects = database.module.get(SubjectService);
-        await subjects.seed(entityManager);
-        await subjects.seedSubjects(entityManager, "body-region", [
+        await subjects.seedSubjects(entityManager, { entity: Color }, [
           { name: "Head", rank: 1, slug: "head" },
         ]);
       },
     );
     const head = await database
-      .repository(Subject)
+      .repository(Color)
       .findOneByOrFail({ slug: "head" });
-    headSubjectId = head.id;
-    const combinations = await database
-      .repository(GrammaticalCombination)
+    headSubject = { subjectId: head.id, subjectType: "color" };
+    const grammars = await database
+      .repository(Grammar)
       .find({ order: { id: "ASC" } });
-    combinationIds = combinations.map(({ id }) => id);
+    grammarIds = grammars.map(({ id }) => id);
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   beforeEach(() => {
@@ -230,7 +229,7 @@ describe(AffirmationGraphService, () => {
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   describe("run", () => {
-    it("stores a combination that passes on the first attempt, and keeps the rest of the thread", async () => {
+    it("stores a grammar that passes on the first attempt, and keeps the rest of the thread", async () => {
       expect.hasAssertions();
 
       answer(
@@ -238,15 +237,15 @@ describe(AffirmationGraphService, () => {
         ...passes(6),
       );
 
-      const result = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       expect(result.outcomes).toStrictEqual([
         {
           attempts: 1,
-          combinationId: combinationIds[0],
           exhausted: false,
+          grammarId: grammarIds[0],
           keptCount: 3,
           rejectedCount: 0,
         },
@@ -270,11 +269,11 @@ describe(AffirmationGraphService, () => {
       });
 
       expect(view).toMatchObject({
-        categorySlug: "body-region",
         kind: "affirmations",
         status: "completed",
-        subjectId: headSubjectId,
+        subjectId: headSubject.subjectId,
         subjectSlug: "head",
+        subjectType: "color",
         tokenUsage: result.tokenUsage,
         totalTokens: result.tokenUsage.totalTokens,
       });
@@ -285,9 +284,9 @@ describe(AffirmationGraphService, () => {
         { text: "the document", title: "Reference document" },
         { text: "the document analysis", title: "Document analysis" },
       ]);
-      expect(view.combinations).toHaveLength(1);
-      expect(view.combinations[0]?.reviews).toHaveLength(3);
-      expect(view.combinations[0]?.reviews.every(({ passed }) => passed)).toBe(
+      expect(view.grammars).toHaveLength(1);
+      expect(view.grammars[0]?.reviews).toHaveLength(3);
+      expect(view.grammars[0]?.reviews.every(({ passed }) => passed)).toBe(
         true,
       );
       await expect(callCounts(result.threadId)).resolves.toStrictEqual({
@@ -308,12 +307,12 @@ describe(AffirmationGraphService, () => {
         ...passes(6),
       );
 
-      await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       const prompts = database.module.get(PromptService);
-      const subject = { category: { name: "Body Region" }, name: "Head" };
+      const subject = { name: "Head", typeName: "Color" };
 
       expect(inference.generate.mock.calls).toStrictEqual([
         [
@@ -387,15 +386,15 @@ describe(AffirmationGraphService, () => {
         verdict(true),
       );
 
-      const result = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       expect(result.outcomes).toStrictEqual([
         {
           attempts: 2,
-          combinationId: combinationIds[0],
           exhausted: false,
+          grammarId: grammarIds[0],
           keptCount: 3,
           rejectedCount: 1,
         },
@@ -413,7 +412,7 @@ describe(AffirmationGraphService, () => {
       ]);
 
       const view = await history.viewThread(result.threadId);
-      const reviews = view.combinations[0]?.reviews ?? [];
+      const reviews = view.grammars[0]?.reviews ?? [];
 
       expect(reviews.map(({ attempt }) => attempt)).toStrictEqual([1, 1, 1, 2]);
       expect(reviews[1]).toMatchObject({
@@ -441,12 +440,12 @@ describe(AffirmationGraphService, () => {
         ...passes(2),
       );
 
-      const result = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
       const view = await history.viewThread(result.threadId);
 
-      expect(view.combinations[0]?.reviews[0]).toMatchObject({
+      expect(view.grammars[0]?.reviews[0]).toMatchObject({
         grammar: { reason: null, valid: true },
         passed: false,
         subject: { reason: "It names the heart", valid: false },
@@ -467,8 +466,8 @@ describe(AffirmationGraphService, () => {
         ...passes(6),
       );
 
-      const result = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       expect(result.outcomes[0]).toMatchObject({
@@ -493,8 +492,8 @@ describe(AffirmationGraphService, () => {
         ...passes(2),
       );
 
-      const result = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       expect(result.outcomes[0]).toMatchObject({
@@ -522,8 +521,8 @@ describe(AffirmationGraphService, () => {
         ...passes(6),
       );
 
-      const result = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       expect(result.outcomes[0]).toMatchObject({ attempts: 2, keptCount: 3 });
@@ -535,7 +534,7 @@ describe(AffirmationGraphService, () => {
       );
     });
 
-    it("gives up on a combination after six attempts, stores nothing for it, and still completes the thread", async () => {
+    it("gives up on a grammar after six attempts, stores nothing for it, and still completes the thread", async () => {
       expect.hasAssertions();
 
       for (let attempt = 1; attempt <= 6; attempt += 1) {
@@ -552,15 +551,15 @@ describe(AffirmationGraphService, () => {
         );
       }
 
-      const result = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       expect(result.outcomes).toStrictEqual([
         {
           attempts: 6,
-          combinationId: combinationIds[0],
           exhausted: true,
+          grammarId: grammarIds[0],
           keptCount: 0,
           rejectedCount: 18,
         },
@@ -577,13 +576,13 @@ describe(AffirmationGraphService, () => {
       const view = await history.viewThread(result.threadId);
 
       expect(view.status).toBe("completed");
-      expect(view.combinations[0]?.reviews).toHaveLength(18);
-      expect(view.combinations[0]?.reviews.some(({ passed }) => passed)).toBe(
+      expect(view.grammars[0]?.reviews).toHaveLength(18);
+      expect(view.grammars[0]?.reviews.some(({ passed }) => passed)).toBe(
         false,
       );
     });
 
-    it("stores the passing affirmations of an exhausted combination, so fewer than three may be kept", async () => {
+    it("stores the passing affirmations of an exhausted grammar, so fewer than three may be kept", async () => {
       expect.hasAssertions();
 
       for (let attempt = 1; attempt <= 6; attempt += 1) {
@@ -595,8 +594,8 @@ describe(AffirmationGraphService, () => {
         );
       }
 
-      const result = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const result = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       expect(result.outcomes[0]).toMatchObject({
@@ -609,57 +608,57 @@ describe(AffirmationGraphService, () => {
       ]);
     });
 
-    it("runs every combination, one after the other, when none is chosen", async () => {
+    it("runs every grammar, one after the other, when none is chosen", async () => {
       expect.hasAssertions();
 
-      for (const combinationId of combinationIds) {
+      for (const grammarId of grammarIds) {
         answer(
-          written(`I am ${combinationId}`, "I am steady", "I am whole"),
+          written(`I am ${grammarId}`, "I am steady", "I am whole"),
           ...passes(6),
         );
       }
 
-      const result = await service.run(headSubjectId);
+      const result = await service.run(headSubject);
 
-      expect(
-        result.outcomes.map(({ combinationId }) => combinationId),
-      ).toStrictEqual(combinationIds);
+      expect(result.outcomes.map(({ grammarId }) => grammarId)).toStrictEqual(
+        grammarIds,
+      );
       expect(
         result.outcomes.every(
           ({ attempts, exhausted }) => attempts === 1 && !exhausted,
         ),
       ).toBe(true);
       await expect(storedAffirmations(result.threadId)).resolves.toHaveLength(
-        combinationIds.length * 3,
+        grammarIds.length * 3,
       );
     });
 
-    it("saves no thread when no combination is chosen", async () => {
+    it("saves no thread when no grammar is chosen", async () => {
       expect.hasAssertions();
 
       const before = await runCount();
 
       await expect(
-        service.run(headSubjectId, { combinationIds: [] }),
-      ).rejects.toThrow("No grammatical combination was chosen");
+        service.run(headSubject, { grammarIds: [] }),
+      ).rejects.toThrow("No grammar was chosen");
       expect(inference.generate).not.toHaveBeenCalled();
       await expect(runCount()).resolves.toBe(before);
     });
 
-    it("saves no thread when a chosen combination does not exist, and names it", async () => {
+    it("saves no thread when a chosen grammar does not exist, and names it", async () => {
       expect.hasAssertions();
 
       const before = await runCount();
 
       await expect(
-        service.run(headSubjectId, {
-          combinationIds: [combinationIds[0] ?? "", UNKNOWN_ID],
+        service.run(headSubject, {
+          grammarIds: [grammarIds[0] ?? "", UNKNOWN_ID],
         }),
-      ).rejects.toThrow(`Unknown grammatical combination ids: ${UNKNOWN_ID}`);
+      ).rejects.toThrow(`Unknown grammar ids: ${UNKNOWN_ID}`);
       await expect(runCount()).resolves.toBe(before);
     });
 
-    it("keeps the affirmations of finished combinations when a later one fails", async () => {
+    it("keeps the affirmations of finished grammars when a later one fails", async () => {
       expect.hasAssertions();
 
       answer(
@@ -671,8 +670,8 @@ describe(AffirmationGraphService, () => {
       );
 
       await expect(
-        service.run(headSubjectId, {
-          combinationIds: combinationIds.slice(0, 2),
+        service.run(headSubject, {
+          grammarIds: grammarIds.slice(0, 2),
         }),
       ).rejects.toThrow("model unavailable");
 
@@ -693,7 +692,7 @@ describe(AffirmationGraphService, () => {
       );
 
       const failure: unknown = await service
-        .run(headSubjectId, { combinationIds: combinationIds.slice(0, 1) })
+        .run(headSubject, { grammarIds: grammarIds.slice(0, 1) })
         .catch((error: unknown) => error);
 
       expect(failure).toMatchObject({ message: "model unavailable" });
@@ -718,7 +717,7 @@ describe(AffirmationGraphService, () => {
 
       research.gatherSources.mockRejectedValue(new NoSourcesError("the query"));
 
-      await expect(service.run(headSubjectId)).rejects.toMatchObject({
+      await expect(service.run(headSubject)).rejects.toMatchObject({
         cause: new NoSourcesError("the query"),
         name: "ThreadFailedError",
       });
@@ -740,9 +739,7 @@ describe(AffirmationGraphService, () => {
 
       const before = await runCount();
 
-      await expect(service.run(headSubjectId)).rejects.toThrow(
-        "run searxng:up",
-      );
+      await expect(service.run(headSubject)).rejects.toThrow("run searxng:up");
       await expect(runCount()).resolves.toBe(before);
     });
 
@@ -751,9 +748,9 @@ describe(AffirmationGraphService, () => {
 
       const before = await runCount();
 
-      await expect(service.run(UNKNOWN_ID)).rejects.toThrow(
-        EntityNotFoundError,
-      );
+      await expect(
+        service.run({ subjectId: UNKNOWN_ID, subjectType: "color" }),
+      ).rejects.toThrow(`There is no color with the id ${UNKNOWN_ID}.`);
       await expect(runCount()).resolves.toBe(before);
     });
 
@@ -765,8 +762,8 @@ describe(AffirmationGraphService, () => {
         ...passes(6),
       );
 
-      const first = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const first = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       inference.generate
@@ -778,8 +775,8 @@ describe(AffirmationGraphService, () => {
         ...passes(6),
       );
 
-      const second = await service.run(headSubjectId, {
-        combinationIds: combinationIds.slice(0, 1),
+      const second = await service.run(headSubject, {
+        grammarIds: grammarIds.slice(0, 1),
       });
 
       expect(second.threadId).not.toBe(first.threadId);

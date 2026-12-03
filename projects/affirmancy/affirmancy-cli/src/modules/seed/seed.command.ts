@@ -10,7 +10,7 @@ import { SEED_STEPS } from "./seed.constants";
 import type { EntityManager } from "typeorm";
 
 /**
- * Loads the grammar and every subject category into the database, in one
+ * Loads the grammar and every kind of subject into the database, in one
  * transaction. Running it again against a seeded database changes nothing, and
  * a failing step rolls the whole run back, so the database is never left
  * half-seeded.

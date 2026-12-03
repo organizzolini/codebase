@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { statingColumns } from "../../../testing/stating-columns";
 import { SubjectService } from "../subject/subject.service";
 
 import { CHOIR_SPHERE_SEEDS } from "./christianity.constants";
@@ -31,13 +32,10 @@ describe(ChristianityService, () => {
       moduleOptions,
     );
 
-    mock(SubjectService).seedSubjects.mockResolvedValue(
-      new Map(VIRTUE_SEEDS.map((seed) => [seed.name, createMock()])),
-    );
-    mock(SubjectService).seedDetail.mockResolvedValue(createMock());
+    mock(SubjectService).seedSubjects.mockImplementation(statingColumns());
 
     await expect(instance.seed(createMock<EntityManager>())).rejects.toThrow(
-      "There is no seeded row named Pride.",
+      "There is no seeded row named Humility.",
     );
   });
 

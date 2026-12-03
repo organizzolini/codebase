@@ -9,8 +9,8 @@ import {
 
 import type { ThreadKind } from "../research-graph/research-graph.types";
 import type {
-  ThreadCombination,
   ThreadDocument,
+  ThreadGrammar,
   ThreadRow,
   ThreadState,
   ThreadView,
@@ -22,31 +22,6 @@ import type {
 } from "@codebase/inference";
 
 // 🌎 Utilities
-
-/** Each combination the thread started, with its outcome and the affirmations judged for it. */
-export function combinationsOf(state: ThreadState): ThreadCombination[] {
-  const combinations: ThreadCombination[] = [];
-
-  for (const combination of state.combinations ?? []) {
-    const outcome = state.outcomes?.find(
-      ({ combinationId }) => combinationId === combination.id,
-    );
-    const reviews = (state.reviews ?? []).filter(
-      ({ combinationId }) => combinationId === combination.id,
-    );
-
-    if (outcome !== undefined || reviews.length > 0) {
-      combinations.push({
-        combinationId: combination.id,
-        name: describeGrammar(combination).name,
-        ...(outcome === undefined ? {} : { outcome }),
-        reviews,
-      });
-    }
-  }
-
-  return combinations;
-}
 
 /** The texts a thread wrote, titled by what its kind calls them. */
 export function documentsOf(
@@ -70,6 +45,31 @@ export function documentsOf(
   return titles.flatMap(([title, text]) =>
     text === undefined ? [] : [{ text, title }],
   );
+}
+
+/** Each grammar the thread started, with its outcome and the affirmations judged for it. */
+export function grammarsOf(state: ThreadState): ThreadGrammar[] {
+  const grammars: ThreadGrammar[] = [];
+
+  for (const grammar of state.grammars ?? []) {
+    const outcome = state.outcomes?.find(
+      ({ grammarId }) => grammarId === grammar.id,
+    );
+    const reviews = (state.reviews ?? []).filter(
+      ({ grammarId }) => grammarId === grammar.id,
+    );
+
+    if (outcome !== undefined || reviews.length > 0) {
+      grammars.push({
+        grammarId: grammar.id,
+        name: describeGrammar(grammar).name,
+        ...(outcome === undefined ? {} : { outcome }),
+        reviews,
+      });
+    }
+  }
+
+  return grammars;
 }
 
 /** Reads a thread's metadata and state as an affirmancy thread; `undefined` for another application's thread. */
@@ -121,12 +121,12 @@ export function toThreadRow(thread: ThreadSummary): ThreadRow | undefined {
   return parsed === undefined
     ? undefined
     : {
-        categorySlug: parsed.metadata.categorySlug,
         kind: parsed.metadata.kind,
         startedAt: thread.startedAt,
         status: thread.status,
         stepCount: thread.stepCount,
         subjectSlug: parsed.metadata.subjectSlug,
+        subjectType: parsed.metadata.subjectType,
         threadId: thread.threadId,
         totalTokens: (parsed.state.tokenUsage ?? NO_TOKEN_USAGE).totalTokens,
       };

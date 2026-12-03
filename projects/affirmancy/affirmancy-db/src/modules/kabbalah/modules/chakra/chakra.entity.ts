@@ -1,7 +1,7 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { Color } from "../../../element/modules/color/color.entity";
 import type { Element } from "../../../element/modules/element/element.entity";
@@ -10,8 +10,10 @@ import type { Relation } from "typeorm";
 
 /** The chakra subjects, each with a color, an element and a Solfeggio tone. */
 @Check("chakra_petals_positive", '"petals" > 0')
-@Entity({ comment: "The typed row of a chakra subject", name: "chakras" })
-export class Chakra extends SubjectDetail {
+@Entity({ comment: "A chakra subject", name: "chakras" })
+export class Chakra extends Subject {
+  static readonly subjectType = "chakra";
+
   @JoinColumn({ name: "color_id" })
   @ManyToOne("Color", { nullable: false, onDelete: "RESTRICT" })
   color!: Relation<Color>;

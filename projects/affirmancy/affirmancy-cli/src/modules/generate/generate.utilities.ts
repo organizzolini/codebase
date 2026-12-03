@@ -1,32 +1,35 @@
-import { ThreadFailedError } from "@codebase/affirmancy-core";
+import {
+  describeSubjectType,
+  ThreadFailedError,
+} from "@codebase/affirmancy-core";
 
+import type { SelectedSubject } from "../subject-selection/subject-selection.types";
 import type { FailedSubject } from "./generate.types";
 import type { AffirmationGraphRun } from "@codebase/affirmancy-core";
-import type { Subject } from "@codebase/affirmancy-db";
 
-/** The subject as `<category>/<subject>`, with the thread id when the failure came from a started thread. */
+/** The subject as `<type>/<subject>`, with the thread id when the failure came from a started thread. */
 export function describeFailedSubject(
-  subject: Subject,
+  subject: SelectedSubject,
   error: unknown,
 ): FailedSubject {
   return {
-    subject: `${subject.category.slug}/${subject.slug}`,
+    subject: `${subject.subjectType}/${subject.slug}`,
     ...(error instanceof ThreadFailedError ? { threadId: error.threadId } : {}),
   };
 }
 
-/** How a subject is named in the output: the category and subject names, then the slugs a flag takes. */
-export function describeSubject(subject: Subject): string {
-  return `${subject.category.name} / ${subject.name} (${subject.category.slug}/${subject.slug})`;
+/** How a subject is named in the output: the type and subject names, then the address a flag takes. */
+export function describeSubject(subject: SelectedSubject): string {
+  return `${describeSubjectType(subject.subjectType)} / ${subject.name} (${subject.subjectType}/${subject.slug})`;
 }
 
-/** What a thread kept and cost: the affirmations kept, the combinations that used every attempt, and the tokens. */
+/** What a thread kept and cost: the affirmations kept, the grammars that used every attempt, and the tokens. */
 export function summarizeResult(result: AffirmationGraphRun): {
-  readonly exhaustedCombinations: number;
+  readonly exhaustedGrammars: number;
   readonly keptAffirmations: number;
 } {
   return {
-    exhaustedCombinations: result.outcomes.filter(({ exhausted }) => exhausted)
+    exhaustedGrammars: result.outcomes.filter(({ exhausted }) => exhausted)
       .length,
     keptAffirmations: result.outcomes.reduce(
       (kept, { keptCount }) => kept + keptCount,

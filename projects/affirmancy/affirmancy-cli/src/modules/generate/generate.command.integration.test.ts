@@ -15,8 +15,9 @@ import {
 import { ResearchService } from "@codebase/affirmancy-core";
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
+  Color,
+  Grammar,
   GrammarService,
-  GrammaticalCombination,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
@@ -70,7 +71,7 @@ interface Stubs {
 let MainModule: Type<unknown>;
 let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
-let combinationId: string;
+let grammarId: string;
 
 /** Fails unless `threads` finds no thread at all. */
 async function expectNoRuns(): Promise<void> {
@@ -126,7 +127,7 @@ async function runGenerate(
   }
 }
 
-/** Seeds the grammar, the categories and one subject, through an application of its own. */
+/** Seeds the grammar and one subject, through an application of its own. */
 async function seedFixtures(): Promise<void> {
   const application: INestApplicationContext =
     await CommandFactory.createWithoutRunning(MainModule, {
@@ -141,18 +142,17 @@ async function seedFixtures(): Promise<void> {
       await application
         .get(GrammarService, { strict: false })
         .seed(entityManager);
-      const subjects = application.get(SubjectService, { strict: false });
-
-      await subjects.seed(entityManager);
-      await subjects.seedSubjects(entityManager, "rune", [
-        { name: "Fehu", rank: 1, slug: "fehu" },
-      ]);
+      await application
+        .get(SubjectService, { strict: false })
+        .seedSubjects(entityManager, { entity: Color }, [
+          { name: "Red", rank: 1 },
+        ]);
     });
-    const [combination] = await dataSource
-      .getRepository(GrammaticalCombination)
+    const [grammar] = await dataSource
+      .getRepository(Grammar)
       .find({ order: { id: "ASC" }, take: 1 });
 
-    combinationId = combination?.id ?? "";
+    grammarId = grammar?.id ?? "";
   } finally {
     await application.close();
   }
@@ -233,25 +233,23 @@ describe("affirmancy-cli generate", () => {
     const { failures } = await runGenerate([]);
 
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      "Choose the subjects with --category <slug> and/or --subject <slug>",
+      "Choose the subjects with --type <type> and/or --subject <slug>",
     ]);
 
     await expectNoRuns();
   });
 
-  it("refuses an unknown category, naming it, before creating a thread", async () => {
-    const { failures } = await runGenerate(["--category", "nonsense"]);
+  it("refuses an unknown type, naming it, before creating a thread", async () => {
+    const { failures } = await runGenerate(["--type", "nonsense"]);
 
-    expect(failures[0]?.message).toMatch(
-      /^Unknown subject category "nonsense"\./u,
-    );
+    expect(failures[0]?.message).toMatch(/^Unknown subject type "nonsense"\./u);
 
     await expectNoRuns();
   });
 
   it("fails before creating a thread when the OpenRouter key is not set", async () => {
     const { failures } = await runGenerate(
-      ["--subject", "rune/fehu"],
+      ["--subject", "color/red"],
       ({ configuration }) => {
         withoutSetting(configuration, "OPENROUTER_API_KEY");
       },
@@ -266,7 +264,7 @@ describe("affirmancy-cli generate", () => {
 
   it("fails before creating a thread, naming how to start it, when SearxNG is down", async () => {
     const { failures } = await runGenerate(
-      ["--subject", "rune/fehu"],
+      ["--subject", "color/red"],
       ({ research }) => {
         vi.spyOn(research, "requireSearxng").mockRejectedValue(
           new Error(
@@ -283,7 +281,7 @@ describe("affirmancy-cli generate", () => {
 
   it("saves a failed thread, finishes the command and fails it naming the thread, when the model breaks partway through", async () => {
     const { failures } = await runGenerate(
-      ["--category", "rune", "--combination", combinationId],
+      ["--type", "color", "--grammar", grammarId],
       (stubs) => {
         const { inference } = stubs;
 
@@ -298,9 +296,9 @@ describe("affirmancy-cli generate", () => {
     const [threadId] = threadIdsIn(listing.output);
 
     expect(threadIdsIn(listing.output)).toHaveLength(1);
-    expect(listing.output).toMatch(/rune\/fehu +failed /u);
+    expect(listing.output).toMatch(/color\/red +failed /u);
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      `Generation failed for 1 of 1 subjects: rune/fehu (see: thread ${threadId}). Each failed thread is saved with its failure; read it with "thread <thread id>".`,
+      `Generation failed for 1 of 1 subjects: color/red (see: thread ${threadId}). Each failed thread is saved with its failure; read it with "thread <thread id>".`,
     ]);
     await expect(
       rows("SELECT id FROM affirmancy.affirmations"),
@@ -315,9 +313,9 @@ describe("affirmancy-cli generate", () => {
   it("generates for one subject, stores only the passing affirmations under the thread, and `thread` shows it", async () => {
     const { failures } = await runGenerate([
       "--subject",
-      "rune/fehu",
-      "--combination",
-      combinationId,
+      "color/red",
+      "--grammar",
+      grammarId,
     ]);
 
     expect(failures).toStrictEqual([]);
@@ -328,7 +326,7 @@ describe("affirmancy-cli generate", () => {
       threadId: string;
     }>(
       `SELECT a.text, a.thread_id::text AS "threadId", s.slug
-       FROM affirmancy.affirmations AS a JOIN affirmancy.subjects AS s ON s.id = a.subject_id
+       FROM affirmancy.affirmations AS a JOIN affirmancy.colors AS s ON s.id = a.subject_id AND a.subject_type = 'color'
        ORDER BY a.rank`,
     );
     const [first] = stored;
@@ -339,7 +337,7 @@ describe("affirmancy-cli generate", () => {
         "I welcome what I have",
         "I am grateful for today",
         "I trust the path",
-      ].map((text) => ({ slug: "fehu", text, threadId })),
+      ].map((text) => ({ slug: "red", text, threadId })),
     );
 
     const listing = await runCommand(MainModule, [
@@ -347,12 +345,12 @@ describe("affirmancy-cli generate", () => {
       "--kind",
       "affirmations",
       "--subject",
-      "fehu",
+      "red",
     ]);
 
     expect(listing.output).toMatch(
       new RegExp(
-        `${threadId} +affirmations +rune/fehu +completed .* 6860\n`,
+        `${threadId} +affirmations +color/red +completed .* 6860\n`,
         "u",
       ),
     );
@@ -376,12 +374,7 @@ describe("affirmancy-cli generate", () => {
   });
 
   it("starts a new thread each time it is invoked", async () => {
-    await runGenerate([
-      "--subject",
-      "rune/fehu",
-      "--combination",
-      combinationId,
-    ]);
+    await runGenerate(["--subject", "color/red", "--grammar", grammarId]);
 
     const { output } = await runCommand(MainModule, [
       "threads",

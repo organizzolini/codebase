@@ -4,23 +4,23 @@ import { IsNull } from "typeorm";
 import { slugify } from "../database/database.utilities";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
-import { GrammaticalCombinationExample } from "./modules/grammatical-combination/grammatical-combination-example.entity";
-import { GRAMMATICAL_COMBINATION_SEEDS } from "./modules/grammatical-combination/grammatical-combination.constants";
-import { GrammaticalCombination } from "./modules/grammatical-combination/grammatical-combination.entity";
+import { GrammarExample } from "./modules/grammar/grammar-example.entity";
+import { GRAMMAR_SEEDS } from "./modules/grammar/grammar.constants";
+import { Grammar } from "./modules/grammar/grammar.entity";
 
 import type { SeedingService } from "../database/database.types";
 import type {
+  GrammarSeed,
   GrammaticalAxisChoice,
   GrammaticalAxisDefinition,
   GrammaticalAxisKey,
   GrammaticalAxisRows,
-  GrammaticalCombinationSeed,
 } from "./grammar.types";
 import type { GrammaticalAxis } from "./modules/grammatical-axis/grammatical-axis.entity";
 import type { GrammaticalExample } from "./modules/grammatical-axis/grammatical-example.entity";
 import type { EntityManager, Repository } from "typeorm";
 
-/** Seeds the nine axes and the grammar combinations that choose among them. */
+/** Seeds the nine axes and the grammars that choose among them. */
 @Injectable()
 export class GrammarService implements SeedingService {
   // 🏗 Dependency Injection
@@ -33,10 +33,10 @@ export class GrammarService implements SeedingService {
 
   // 🔏 Private Methods
 
-  /** Reads one axis' value for a combination, throwing on a name the axis lacks. */
+  /** Reads one axis' value for a grammar, throwing on a name the axis lacks. */
   private chooseAxisRow(
     axis: GrammaticalAxisKey,
-    seed: GrammaticalCombinationSeed,
+    seed: GrammarSeed,
     axisRows: GrammaticalAxisRows,
   ): GrammaticalAxis | null {
     const name = seed[axis];
@@ -95,50 +95,6 @@ export class GrammarService implements SeedingService {
     return rows;
   }
 
-  /** Seeds one grammar, matching an existing row on every axis, null included. */
-  private async seedCombination(
-    entityManager: EntityManager,
-    seed: GrammaticalCombinationSeed,
-    axisRows: GrammaticalAxisRows,
-  ): Promise<void> {
-    const repository = entityManager.getRepository(GrammaticalCombination);
-    const chosenRows: GrammaticalAxisChoice = {
-      aspect: this.chooseAxisRow("aspect", seed, axisRows),
-      deixis: this.chooseAxisRow("deixis", seed, axisRows),
-      form: this.chooseAxisRow("form", seed, axisRows),
-      mood: this.chooseAxisRow("mood", seed, axisRows),
-      number: this.chooseAxisRow("number", seed, axisRows),
-      person: this.chooseAxisRow("person", seed, axisRows),
-      polarity: this.chooseAxisRow("polarity", seed, axisRows),
-      tense: this.chooseAxisRow("tense", seed, axisRows),
-      voice: this.chooseAxisRow("voice", seed, axisRows),
-    };
-    const existingRow = await repository.findOneBy({
-      aspect: this.matchAxisRow(chosenRows.aspect),
-      deixis: this.matchAxisRow(chosenRows.deixis),
-      form: this.matchAxisRow(chosenRows.form),
-      mood: this.matchAxisRow(chosenRows.mood),
-      number: this.matchAxisRow(chosenRows.number),
-      person: this.matchAxisRow(chosenRows.person),
-      polarity: this.matchAxisRow(chosenRows.polarity),
-      tense: this.matchAxisRow(chosenRows.tense),
-      voice: this.matchAxisRow(chosenRows.voice),
-    });
-    const row = existingRow ?? repository.create(chosenRows);
-
-    if (row.note !== seed.note || row.emoji !== seed.emoji) {
-      row.note = seed.note;
-      row.emoji = seed.emoji;
-      await repository.save(row);
-    }
-
-    await this.seedExamples(
-      entityManager.getRepository(GrammaticalCombinationExample),
-      row,
-      seed.examples,
-    );
-  }
-
   /**
    * Makes a parent's examples start with `texts`, writing only differences;
    * surplus examples stay, since a seed never deletes.
@@ -170,6 +126,50 @@ export class GrammarService implements SeedingService {
     await repository.save(changedExamples);
   }
 
+  /** Seeds one grammar, matching an existing row on every axis, null included. */
+  private async seedGrammar(
+    entityManager: EntityManager,
+    seed: GrammarSeed,
+    axisRows: GrammaticalAxisRows,
+  ): Promise<void> {
+    const repository = entityManager.getRepository(Grammar);
+    const chosenRows: GrammaticalAxisChoice = {
+      aspect: this.chooseAxisRow("aspect", seed, axisRows),
+      deixis: this.chooseAxisRow("deixis", seed, axisRows),
+      form: this.chooseAxisRow("form", seed, axisRows),
+      mood: this.chooseAxisRow("mood", seed, axisRows),
+      number: this.chooseAxisRow("number", seed, axisRows),
+      person: this.chooseAxisRow("person", seed, axisRows),
+      polarity: this.chooseAxisRow("polarity", seed, axisRows),
+      tense: this.chooseAxisRow("tense", seed, axisRows),
+      voice: this.chooseAxisRow("voice", seed, axisRows),
+    };
+    const existingRow = await repository.findOneBy({
+      aspect: this.matchAxisRow(chosenRows.aspect),
+      deixis: this.matchAxisRow(chosenRows.deixis),
+      form: this.matchAxisRow(chosenRows.form),
+      mood: this.matchAxisRow(chosenRows.mood),
+      number: this.matchAxisRow(chosenRows.number),
+      person: this.matchAxisRow(chosenRows.person),
+      polarity: this.matchAxisRow(chosenRows.polarity),
+      tense: this.matchAxisRow(chosenRows.tense),
+      voice: this.matchAxisRow(chosenRows.voice),
+    });
+    const row = existingRow ?? repository.create(chosenRows);
+
+    if (row.note !== seed.note || row.emoji !== seed.emoji) {
+      row.note = seed.note;
+      row.emoji = seed.emoji;
+      await repository.save(row);
+    }
+
+    await this.seedExamples(
+      entityManager.getRepository(GrammarExample),
+      row,
+      seed.examples,
+    );
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -189,8 +189,8 @@ export class GrammarService implements SeedingService {
       );
     }
 
-    for (const seed of GRAMMATICAL_COMBINATION_SEEDS) {
-      await this.seedCombination(entityManager, seed, axisRows);
+    for (const seed of GRAMMAR_SEEDS) {
+      await this.seedGrammar(entityManager, seed, axisRows);
     }
   }
 }

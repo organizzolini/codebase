@@ -325,8 +325,8 @@ export const GRAMMAR_EXPECTATIONS = {
 } as const;
 
 export const SUBJECT: PromptSubject = {
-  category: { name: "Tarot Card" },
   name: "The Fool",
+  typeName: "Tarot Card",
 };
 
 export const EXPECTED_MESSAGES = {
@@ -433,7 +433,7 @@ Your response must be plain flowing prose with NO markdown formatting whatsoever
 
 Cover the following topics in order, transitioning naturally between them:
 
-Begin by explaining the core meaning and interpretation of "The Fool". Ignore its history and origins; focus deeply on what it means. Describe its significance within Tarot Cards and how it relates to other subjects in the category.
+Begin by explaining the core meaning and interpretation of "The Fool". Ignore its history and origins; focus deeply on what it means. Describe its significance within Tarot Cards and how it relates to other subjects of the same type.
 
 Then discuss how the deeper meaning and themes of "The Fool" apply to different aspects of life: love, relationships, work, finances, health, and fortune.
 
@@ -462,7 +462,7 @@ Your response must be plain flowing prose with NO markdown formatting whatsoever
 
 The document should thoroughly cover these topics, weaving them together naturally rather than treating them as separate sections:
 
-- The core meaning, interpretation, and significance of "The Fool" within Tarot Cards. Ignore history and origins; focus deeply on what "The Fool" means, what it represents spiritually and symbolically, and how it relates to other subjects in the category.
+- The core meaning, interpretation, and significance of "The Fool" within Tarot Cards. Ignore history and origins; focus deeply on what "The Fool" means, what it represents spiritually and symbolically, and how it relates to other subjects of the same type.
 - How the deeper meaning and themes of "The Fool" apply to life: love, relationships, work, finances, health, and fortune.
 - Key symbols, imagery, and archetypes associated with "The Fool" and what they reveal about its meaning.
 

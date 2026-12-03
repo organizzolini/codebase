@@ -1,15 +1,7 @@
 // 🏷️ Types
 
 import type { LookupBase } from "./modules/lookup-base/lookup-base.entity";
-import type { SubjectDetail } from "./modules/subject-detail/subject-detail.entity";
 import type { Subject } from "./modules/subject/subject.entity";
-
-/** One typed row to seed; `values` states every link. */
-export interface DetailSeed<Detail extends SubjectDetail> {
-  readonly entity: new () => Detail;
-  readonly subject: Subject;
-  readonly values?: Partial<Detail>;
-}
 
 /** A seeded lookup row, matched by the slug of its name. */
 export interface LookupSeed<
@@ -20,26 +12,23 @@ export interface LookupSeed<
   readonly name: string;
 }
 
-/** A category whose typed row adds no column. */
-export interface PlainCategory<Detail extends SubjectDetail> {
-  readonly entity: new () => Detail;
-  readonly seeds: readonly SubjectSeed[];
-  readonly slug: string;
+/** The columns a kind of subject adds to the shared ones. */
+export type SubjectColumns<Kind extends Subject> = Partial<
+  Omit<Kind, keyof Subject>
+>;
+
+/** A kind of subject: its entity and its columns for each seed. */
+export interface SubjectKind<Kind extends Subject, Seed extends SubjectSeed> {
+  /** States every column of the kind for a seed, links included. */
+  readonly columnsOf?: (seed: Seed) => SubjectColumns<NoInfer<Kind>>;
+  readonly entity: new () => Kind;
 }
 
-/** A kind of subject, as seeded. */
-export interface SubjectCategorySeed {
-  /** The display name in Title Case. */
-  readonly name: string;
-  /** Only when it differs from the slug of the name; it is the seed key. */
-  readonly slug?: string;
-}
-
-/** A subject, as seeded; it matches by category and slug. */
+/** A subject, as seeded; it matches by slug within its table. */
 export interface SubjectSeed extends SymbolicSeed {
   /** The display name in Title Case. */
   readonly name: string;
-  /** The subject's rank within its category; unique there. */
+  /** The subject's rank within its type; unique there. */
   readonly rank: number;
   /** The seed key; state it only when it differs from the slug of the name. */
   readonly slug?: string;

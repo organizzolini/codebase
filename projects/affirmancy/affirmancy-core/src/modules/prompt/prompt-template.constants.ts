@@ -1,8 +1,8 @@
 // ♟️ Constants
 
-/** The web search query, one `{subjectName}` and `{categoryName}` away from a subject. */
+/** The web search query, one `{subjectName}` and `{typeName}` away from a subject. */
 export const SEARCH_SOURCES_QUERY_TEMPLATE =
-  '"{subjectName}" {categoryName} meaning interpretation significance symbolism themes';
+  '"{subjectName}" {typeName} meaning interpretation significance symbolism themes';
 
 /** Each prompt's system and user message, ported from Python. */
 export const PROMPT_TEMPLATES = {
@@ -10,18 +10,18 @@ export const PROMPT_TEMPLATES = {
     system: `You are a spiritual subject analyst. Distill a reference document into a concise thematic brief for affirmation generation.
 Output a plain text brief of at most 300 words. No markdown, no headers, no bullet points.
 Focus only on: core themes, emotional tone, key symbols, and spiritual lessons.`,
-    user: `Reference document for "{subjectName}" ({categoryName}):
+    user: `Reference document for "{subjectName}" ({typeName}):
 
 {document}
 
 ---
 
-Write a concise thematic brief for "{subjectName}" ({categoryName}) covering core themes, emotional tone, key symbols, and spiritual lessons. Maximum 300 words. Plain text only — no markdown, no headers.`,
+Write a concise thematic brief for "{subjectName}" ({typeName}) covering core themes, emotional tone, key symbols, and spiritual lessons. Maximum 300 words. Plain text only — no markdown, no headers.`,
   },
   affirmationsAnalyzeSources: {
     system: `You are an expert researcher. Analyze web search results and extract a concise, factual research brief.
 Identify what is well-supported by the sources and flag anything uncertain or contradicted.`,
-    user: `Web search results for "{subjectName}" ({categoryName}):
+    user: `Web search results for "{subjectName}" ({typeName}):
 
 {sources}
 
@@ -70,19 +70,19 @@ Return a JSON object with an "affirmations" key containing a list of exactly 3 a
 Output ONLY plain text in flowing paragraphs. Do NOT use any markdown formatting — no headings, no bullet points, no tables, no bold, no italic, no code fences.
 Target length 1000 words maximum.
 Use only the provided research brief as the source of truth. Do not use prior knowledge.`,
-    user: `Research brief for "{subjectName}" ({categoryName}):
+    user: `Research brief for "{subjectName}" ({typeName}):
 
 {sourceAnalysis}
 
 ---
 
-Write a reference document about the meaning of "{subjectName}" ({categoryNamePlural}) using the research brief above.
+Write a reference document about the meaning of "{subjectName}" ({typeNamePlural}) using the research brief above.
 
 Your response must be plain flowing prose with NO markdown formatting whatsoever — no headings, no bullet points, no numbered lists, no tables, no bold, no italic, no code fences. Write in connected paragraphs only.
 
 Cover the following topics in order, transitioning naturally between them:
 
-Begin by explaining the core meaning and interpretation of "{subjectName}". Ignore its history and origins; focus deeply on what it means. Describe its significance within {categoryNamePlural} and how it relates to other subjects in the category.
+Begin by explaining the core meaning and interpretation of "{subjectName}". Ignore its history and origins; focus deeply on what it means. Describe its significance within {typeNamePlural} and how it relates to other subjects of the same type.
 
 Then discuss how the deeper meaning and themes of "{subjectName}" apply to different aspects of life: love, relationships, work, finances, health, and fortune.
 
@@ -93,19 +93,19 @@ Finally, highlight key symbols, imagery, and archetypes associated with "{subjec
 Output ONLY plain text in flowing paragraphs. Do NOT use any markdown formatting — no headings, no bullet points, no tables, no bold, no italic, no code fences.
 Target length 1000 words maximum.
 Use only the provided search results as the source of truth. Do not use prior knowledge.`,
-    user: `Web search results for "{subjectName}" ({categoryName}):
+    user: `Web search results for "{subjectName}" ({typeName}):
 
 {sources}
 
 ---
 
-Write a reference document about the meaning of "{subjectName}" ({categoryNamePlural}) using the search results above.
+Write a reference document about the meaning of "{subjectName}" ({typeNamePlural}) using the search results above.
 
 Your response must be plain flowing prose with NO markdown formatting whatsoever — no headings, no bullet points, no numbered lists, no tables, no bold, no italic, no code fences. Write in connected paragraphs only.
 
 The document should thoroughly cover these topics, weaving them together naturally rather than treating them as separate sections:
 
-- The core meaning, interpretation, and significance of "{subjectName}" within {categoryNamePlural}. Ignore history and origins; focus deeply on what "{subjectName}" means, what it represents spiritually and symbolically, and how it relates to other subjects in the category.
+- The core meaning, interpretation, and significance of "{subjectName}" within {typeNamePlural}. Ignore history and origins; focus deeply on what "{subjectName}" means, what it represents spiritually and symbolically, and how it relates to other subjects of the same type.
 - How the deeper meaning and themes of "{subjectName}" apply to life: love, relationships, work, finances, health, and fortune.
 - Key symbols, imagery, and archetypes associated with "{subjectName}" and what they reveal about its meaning.
 
@@ -138,7 +138,7 @@ An affirmation is valid if its themes, imagery, and meaning are genuinely rooted
 An affirmation is invalid if it is too generic, contradicts the subject's meaning, or could apply equally to any subject.
 If valid, return {"valid": true}. If invalid, return {"valid": false, "reason": "brief explanation"}.`,
     user: `Affirmation: "{affirmationText}"
-Subject: "{subjectName}" ({categoryName})
+Subject: "{subjectName}" ({typeName})
 
 Reference document about "{subjectName}":
 {document}
@@ -157,13 +157,13 @@ Target length 1000 words maximum.
 This document will be used for semantic vector embedding, so use a controlled, consistent vocabulary of archetypal and psychological terms (e.g., active/receptive, expanding/contracting, light/shadow, structured/formless, conscious/unconscious, ascending/descending, individual/collective).
 Every sentence should encode precise conceptual content. Avoid narrative filler.
 Use only the provided search results as the source of truth. Do not use prior knowledge.`,
-    user: `Web search results for "{subjectName}" ({categoryName}):
+    user: `Web search results for "{subjectName}" ({typeName}):
 
 {sources}
 
 ---
 
-Write a reference document about the meaning of "{subjectName}" ({categoryNamePlural}) using the search results above.
+Write a reference document about the meaning of "{subjectName}" ({typeNamePlural}) using the search results above.
 
 Your response must be plain flowing prose with NO markdown formatting whatsoever — no headings, no bullet points, no numbered lists, no tables, no bold, no italic, no code fences. Write in connected paragraphs only.
 
@@ -171,7 +171,7 @@ Address these semantic facets in order, using consistent archetypal vocabulary s
 
 First, state the core archetype or principle that "{subjectName}" most purely embodies. Then describe its energetic character using precise descriptors — active or receptive, expanding or contracting, concentrated or diffuse, light or shadow, structured or formless. Describe its psychological and emotional dimension: what inner state, emotion, or psychic process does it represent?
 
-Next, explicitly describe how "{subjectName}" relates to, contrasts with, or builds upon other {categoryNamePlural}. Name specific subjects where meaningful — e.g., what it stands in polarity with, what it follows from, what it leads toward.
+Next, explicitly describe how "{subjectName}" relates to, contrasts with, or builds upon other {typeNamePlural}. Name specific subjects where meaningful — e.g., what it stands in polarity with, what it follows from, what it leads toward.
 
 Then describe how the meaning of "{subjectName}" expresses itself across life domains: love, relationships, work, finances, health, and fortune. Root each application in the core archetype rather than listing generic advice.
 

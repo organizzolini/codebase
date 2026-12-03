@@ -11,12 +11,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **challenge**: A bot-protection page a site serves in place of the page asked for, such as "One moment, please..." or a Cloudflare "Just a moment..." page. `isBotChallenge` in `source-download.utilities.ts` recognizes one, and `SourceDownloadService` skips it with a logged warning instead of passing it on as a source.
 - **checkpoint**: One saved state of a LangGraph thread. The package `@langchain/langgraph-checkpoint-postgres` writes a checkpoint to Postgres after every step of a graph, so a thread's whole conversation can be listed and viewed later.
 - **checkpointer**: The `PostgresSaver` that `CheckpointerService` in `@codebase/inference` provides; every graph here is compiled with it, so each step of a thread is saved as a checkpoint under its thread id, and `ResearchGraphService.beginThread` hands it to the graph.
-- **criterion**:
-- **db**: Short for database, in the package name `@codebase/affirmancy-db`, whose entities the prompt inputs are shaped like (`Subject`, `GrammaticalCombination`); the code here never abbreviates it.
-- **exhaust**:
+- **criterion**: One rule a validator checks an affirmation against, held as a `ValidationCriterion`.
+- **db**: Short for database, in the package name `@codebase/affirmancy-db`, whose entities the prompt inputs are shaped like (`SubjectReference`, `Grammar`); the code here never abbreviates it.
+- **exhaust**: To use every allowed attempt for a grammar without a passing affirmation, which the graph reports as `exhausted` without failing the thread.
 - **family**: The IP version of an address, 4 or 6, as `node:dns` reports it for each address a host resolves to; `isForbiddenAddress` in `source-download.utilities.ts` picks the matching range list by it.
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, passed to the prompts as a `PromptGrammar` in `prompt.types.ts`; `describeGrammar` in `prompt.utilities.ts` derives its name, specifiers and rules.
-- **grammatical**:
 - **hop**: One request in a redirect chain. `SourceDownloadService` follows at most `SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS` of them, and checks the address of each before requesting it.
 - **hostile**: Describes a page built to make a scan slow, such as megabytes of unclosed tags. The utility tests in `source-download.utilities.unit.test.ts` time `isBotChallenge` on such input.
 - **inspect**: To read part of a page for the title and challenge check: only its first `CHALLENGE_INSPECTED_CHARACTERS` characters, set in `source-download.constants.ts`.

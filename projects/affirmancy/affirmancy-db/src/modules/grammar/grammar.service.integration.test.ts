@@ -9,8 +9,8 @@ import {
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammarService } from "./grammar.service";
-import { GrammaticalCombinationExample } from "./modules/grammatical-combination/grammatical-combination-example.entity";
-import { GrammaticalCombination } from "./modules/grammatical-combination/grammatical-combination.entity";
+import { GrammarExample } from "./modules/grammar/grammar-example.entity";
+import { Grammar } from "./modules/grammar/grammar.entity";
 import { GrammaticalMood } from "./modules/grammatical-mood/grammatical-mood.entity";
 import { GrammaticalVoice } from "./modules/grammatical-voice/grammatical-voice.entity";
 
@@ -42,7 +42,7 @@ async function projectSeededContent(): Promise<unknown[]> {
       `SELECT rank, text FROM "${SCHEMA_NAME}"."grammatical_tense_examples" ORDER BY rank, text`,
     ),
     database.dataSource.query(
-      `SELECT emoji, note FROM "${SCHEMA_NAME}"."grammatical_combinations" ORDER BY emoji`,
+      `SELECT emoji, note FROM "${SCHEMA_NAME}"."grammars" ORDER BY emoji`,
     ),
   ]);
 }
@@ -58,7 +58,10 @@ async function seedInTransaction(): Promise<void> {
 async function snapshotGrammaticalTables(): Promise<Record<string, unknown>> {
   const tableNames = database.dataSource.entityMetadatas
     .map(({ tableName }) => tableName)
-    .filter((tableName) => tableName.startsWith("grammatical_"));
+    .filter(
+      (tableName) =>
+        tableName.startsWith("grammar") || tableName.startsWith("grammatical_"),
+    );
   const snapshot: Record<string, unknown> = {};
 
   for (const tableName of tableNames.toSorted()) {
@@ -97,14 +100,18 @@ describe(GrammarService, () => {
     it("names the tables in plural snake case", () => {
       const tableNames = database.dataSource.entityMetadatas
         .map(({ tableName }) => tableName)
-        .filter((tableName) => tableName.startsWith("grammatical_"))
+        .filter(
+          (tableName) =>
+            tableName.startsWith("grammar") ||
+            tableName.startsWith("grammatical_"),
+        )
         .toSorted();
 
       expect(tableNames).toStrictEqual([
+        "grammar_examples",
+        "grammars",
         "grammatical_aspect_examples",
         "grammatical_aspects",
-        "grammatical_combination_examples",
-        "grammatical_combinations",
         "grammatical_deixis",
         "grammatical_deixis_examples",
         "grammatical_form_examples",
@@ -125,21 +132,19 @@ describe(GrammarService, () => {
     });
   });
 
-  describe("combination uniqueness", () => {
-    const TEST_NOTE = "combination uniqueness test";
+  describe("grammar uniqueness", () => {
+    const TEST_NOTE = "grammar uniqueness test";
 
     afterAll(async (): Promise<void> => {
-      await database
-        .repository(GrammaticalCombination)
-        .delete({ note: TEST_NOTE });
+      await database.repository(Grammar).delete({ note: TEST_NOTE });
       await database.repository(GrammaticalMood).delete({ slug: "test-mood" });
       await database
         .repository(GrammaticalVoice)
         .delete({ slug: "test-voice" });
     });
 
-    it("allows two combinations that differ only by a null axis, and rejects an exact repeat", async () => {
-      const repository = database.repository(GrammaticalCombination);
+    it("allows two grammars that differ only by a null axis, and rejects an exact repeat", async () => {
+      const repository = database.repository(Grammar);
       const mood = await database
         .repository(GrammaticalMood)
         .save({ name: "Test Mood", note: "a mood", slug: "test-mood" });
@@ -159,8 +164,8 @@ describe(GrammarService, () => {
       ).rejects.toMatchObject({ code: UNIQUE_VIOLATION_CODE });
     });
 
-    it("rejects a second combination that leaves every axis unset", async () => {
-      const repository = database.repository(GrammaticalCombination);
+    it("rejects a second grammar that leaves every axis unset", async () => {
+      const repository = database.repository(Grammar);
       const base = { emoji: "🧪", note: TEST_NOTE };
 
       await repository.save(repository.create(base));
@@ -182,17 +187,15 @@ describe(GrammarService, () => {
         await expect(countRows(exampleEntity)).resolves.toBe(seeds.length * 6);
       }
 
-      await expect(countRows(GrammaticalCombination)).resolves.toBe(16);
-      await expect(countRows(GrammaticalCombinationExample)).resolves.toBe(96);
+      await expect(countRows(Grammar)).resolves.toBe(16);
+      await expect(countRows(GrammarExample)).resolves.toBe(96);
     });
 
     it("links each grammar to the values it chooses and leaves the rest null", async () => {
-      const gerund = await database
-        .repository(GrammaticalCombination)
-        .findOneOrFail({
-          relations: { form: true, mood: true, voice: true },
-          where: { emoji: "💡" },
-        });
+      const gerund = await database.repository(Grammar).findOneOrFail({
+        relations: { form: true, mood: true, voice: true },
+        where: { emoji: "💡" },
+      });
 
       expect(gerund.form?.name).toBe("Gerund");
       expect(gerund.voice?.name).toBe("Active");
@@ -234,7 +237,7 @@ describe(GrammarService, () => {
         `DELETE FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE rank = 2`,
       );
       await database.dataSource.query(
-        `UPDATE "${SCHEMA_NAME}"."grammatical_combinations" SET emoji = 'x' WHERE emoji = '💡'`,
+        `UPDATE "${SCHEMA_NAME}"."grammars" SET emoji = 'x' WHERE emoji = '💡'`,
       );
 
       await expect(projectSeededContent()).resolves.not.toStrictEqual(before);

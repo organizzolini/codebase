@@ -1,11 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
-import { Subject } from "@codebase/affirmancy-db";
+import { findSubject } from "@codebase/affirmancy-db";
 import { CheckpointerService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
 import { PromptService } from "../prompt/prompt.service";
+import { describeSubjectType } from "../prompt/prompt.utilities";
 import { ResearchService } from "../research/research.service";
 
 import { THREAD_APPLICATION } from "./research-graph.constants";
@@ -17,6 +18,7 @@ import type {
   ThreadKind,
   ThreadMetadata,
 } from "./research-graph.types";
+import type { SubjectReference } from "@codebase/affirmancy-db";
 
 /**
  * The research node and the thread start that every graph starting with research
@@ -47,21 +49,19 @@ export class ResearchGraphService {
 
   /** Starts a thread: checks SearxNG, loads the subject and mints a thread id; nothing is saved until the graph is invoked. */
   async beginThread(
-    subjectId: string,
+    subjectReference: SubjectReference,
     kind: ThreadKind,
   ): Promise<ResearchThreadStart> {
     await this.research.requireSearxng();
 
-    const subject = await this.dataSource.getRepository(Subject).findOneOrFail({
-      relations: { category: true },
-      where: { id: subjectId },
-    });
+    const subject = await findSubject(this.dataSource, subjectReference);
+    const { subjectId, subjectType } = subjectReference;
     const metadata: ThreadMetadata = {
       application: THREAD_APPLICATION,
-      categorySlug: subject.category.slug,
       kind,
       subjectId,
       subjectSlug: subject.slug,
+      subjectType,
     };
 
     const { configuration, threadId } = this.checkpointer.startThread({
@@ -72,10 +72,11 @@ export class ResearchGraphService {
       checkpointer: await this.checkpointer.saver(),
       configuration,
       subject: {
-        category: { name: subject.category.name },
         name: subject.name,
+        typeName: describeSubjectType(subjectType),
       },
       subjectId,
+      subjectType,
       threadId,
     };
   }

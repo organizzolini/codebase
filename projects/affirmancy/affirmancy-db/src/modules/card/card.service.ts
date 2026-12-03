@@ -58,18 +58,12 @@ export class CardService implements SeedingService {
     links: CardLinks,
     lookups: CardLookups,
   ): Promise<void> {
-    const subjects = await this.subjectService.seedSubjects(
-      entityManager,
-      "lenormand",
-      LENORMAND_CARD_SEEDS,
-    );
     const deck = requireRow(lookups.decks, "Lenormand");
 
-    for (const seed of LENORMAND_CARD_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: LenormandCard,
-        subject: requireRow(subjects, seed.name),
-        values: {
+    await this.subjectService.seedSubjects(
+      entityManager,
+      {
+        columnsOf: (seed) => ({
           asteroid: linkedRow(links.asteroids, seed.asteroid),
           cardRank: requireRow(lookups.ranks, seed.cardRank),
           chakra: requireRow(links.chakras, seed.chakra),
@@ -85,9 +79,11 @@ export class CardService implements SeedingService {
           polarity: requireRow(links.polarities, seed.polarity),
           sefirah: requireRow(links.sefirot, seed.sefirah),
           sign: linkedRow(links.signs, seed.sign),
-        },
-      });
-    }
+        }),
+        entity: LenormandCard,
+      },
+      LENORMAND_CARD_SEEDS,
+    );
   }
 
   /** Seeds the five lookups, each linking only to rows of earlier modules or earlier lookups. */
@@ -153,18 +149,12 @@ export class CardService implements SeedingService {
     links: CardLinks,
     lookups: CardLookups,
   ): Promise<void> {
-    const subjects = await this.subjectService.seedSubjects(
-      entityManager,
-      "tarot-card",
-      TAROT_CARD_SEEDS,
-    );
     const deck = requireRow(lookups.decks, "Tarot");
 
-    for (const seed of TAROT_CARD_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: TarotCard,
-        subject: requireRow(subjects, seed.name),
-        values: {
+    await this.subjectService.seedSubjects(
+      entityManager,
+      {
+        columnsOf: (seed) => ({
           cardRank: linkedRow(lookups.ranks, seed.cardRank),
           chakra: requireRow(links.chakras, seed.chakra),
           decan: linkedRow(lookups.decans, seed.decan),
@@ -177,44 +167,46 @@ export class CardService implements SeedingService {
           polarity: requireRow(links.polarities, seed.polarity),
           sign: linkedRow(links.signs, seed.sign),
           suit: requireRow(lookups.suits, seed.suit),
-        },
-      });
-    }
+        }),
+        entity: TarotCard,
+      },
+      TAROT_CARD_SEEDS,
+    );
   }
 
   // 🌎 Public Methods
 
   /**
-   * Loads the card subjects, typed rows and lookups in the caller's
+   * Loads the card subjects and lookups in the caller's
    * transaction, after the element, astrology and kabbalah seeds. Idempotent;
    * never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
     const links: CardLinks = {
-      asteroids: await this.subjectService.loadDetails(
+      asteroids: await this.subjectService.loadSubjects(
         entityManager,
         AstrologyAsteroid,
       ),
-      chakras: await this.subjectService.loadDetails(entityManager, Chakra),
-      elements: await this.subjectService.loadDetails(entityManager, Element),
-      hebrewLetters: await this.subjectService.loadDetails(
+      chakras: await this.subjectService.loadSubjects(entityManager, Chakra),
+      elements: await this.subjectService.loadSubjects(entityManager, Element),
+      hebrewLetters: await this.subjectService.loadSubjects(
         entityManager,
         HebrewLetter,
       ),
-      modalities: await this.subjectService.loadDetails(
+      modalities: await this.subjectService.loadSubjects(
         entityManager,
         Modality,
       ),
-      planets: await this.subjectService.loadDetails(
+      planets: await this.subjectService.loadSubjects(
         entityManager,
         AstrologyPlanet,
       ),
-      polarities: await this.subjectService.loadDetails(
+      polarities: await this.subjectService.loadSubjects(
         entityManager,
         Polarity,
       ),
-      sefirot: await this.subjectService.loadDetails(entityManager, Sefirah),
-      signs: await this.subjectService.loadDetails(
+      sefirot: await this.subjectService.loadSubjects(entityManager, Sefirah),
+      signs: await this.subjectService.loadSubjects(
         entityManager,
         AstrologySign,
       ),

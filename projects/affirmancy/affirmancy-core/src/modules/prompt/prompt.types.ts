@@ -1,5 +1,3 @@
-import type { Subject, SubjectCategory } from "@codebase/affirmancy-db";
-
 // 🏷️ Types
 
 /** A grammar as the prompts quote it, derived from its axis values. */
@@ -27,7 +25,7 @@ export interface PromptGenerateAffirmationsInput {
   readonly subject: PromptSubject;
 }
 
-/** A grammar combination with axis values and examples loaded. */
+/** A grammar with axis values and examples loaded. */
 export interface PromptGrammar {
   readonly aspect?: null | PromptGrammarValue | undefined;
   readonly deixis?: null | PromptGrammarValue | undefined;
@@ -80,10 +78,12 @@ export interface PromptSourcesInput {
   readonly subject: PromptSubject;
 }
 
-/** A subject and its category's name, which is all the prompts read. */
-export type PromptSubject = Pick<Subject, "name"> & {
-  readonly category: Pick<SubjectCategory, "name">;
-};
+/** A subject's name and its type's name, all the prompts read. */
+export interface PromptSubject {
+  readonly name: string;
+  /** The type in Title Case, such as `Tarot Card`. */
+  readonly typeName: string;
+}
 
 /** The system and user text of one prompt. */
 export interface PromptTemplate {

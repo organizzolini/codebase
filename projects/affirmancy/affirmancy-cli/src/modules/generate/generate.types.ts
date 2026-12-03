@@ -8,12 +8,12 @@ export interface FailedSubject {
 
 /** The flags `generate` takes; each is collected from repeated or comma-separated uses. */
 export interface GenerateCommandOptions {
-  /** Category slugs. */
-  readonly category?: readonly string[];
+  /** Grammar ids to write for; every grammar when absent. */
+  readonly grammar?: readonly string[];
 
-  /** Grammatical combination ids to write for; every combination when absent. */
-  readonly combination?: readonly string[];
-
-  /** Subject slugs, optionally `<category>/<subject>`. */
+  /** Subject slugs, optionally `<type>/<subject>`. */
   readonly subject?: readonly string[];
+
+  /** Subject types. */
+  readonly type?: readonly string[];
 }

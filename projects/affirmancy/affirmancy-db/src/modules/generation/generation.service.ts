@@ -1,8 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
+import { subjectEntityOf } from "../subject/subject.utilities";
+
 import { Affirmation } from "./modules/affirmation/affirmation.entity";
 
+import type { Subject } from "../subject/modules/subject/subject.entity";
+import type { SubjectReference } from "../subject/subject-type.types";
 import type { AddAffirmationsInput } from "./generation.types";
 
 /**
@@ -21,19 +25,36 @@ export class GenerationService {
 
   // 🔏 Private Methods
 
+  /** Throws unless the table the subject's type names holds the subject. */
+  private async assertSubjectExists({
+    subjectId,
+    subjectType,
+  }: SubjectReference): Promise<void> {
+    const exists = await this.dataSource
+      .getRepository<Subject>(subjectEntityOf(subjectType))
+      .existsBy({ id: subjectId });
+
+    if (!exists) {
+      throw new Error(`There is no ${subjectType} with the id ${subjectId}.`);
+    }
+  }
+
   // 🌎 Public Methods
 
-  /** Stores a combination's passing affirmations for a subject and run, ranked from 1, in one statement; returns the new row ids. */
+  /** Stores a grammar's passing affirmations for an existing subject and run, ranked from 1, in one statement; returns the new row ids. */
   public async addAffirmations(
-    subjectId: string,
+    subject: SubjectReference,
     threadId: string,
     input: AddAffirmationsInput,
   ): Promise<string[]> {
+    await this.assertSubjectExists(subject);
+
     const rows = await this.dataSource.getRepository(Affirmation).save(
       input.texts.map((text, index) => ({
-        grammaticalCombination: { id: input.grammaticalCombinationId },
+        grammar: { id: input.grammarId },
         rank: index + 1,
-        subject: { id: subjectId },
+        subjectId: subject.subjectId,
+        subjectType: subject.subjectType,
         text,
         threadId,
       })),
@@ -42,15 +63,15 @@ export class GenerationService {
     return rows.map(({ id }) => id);
   }
 
-  /** The texts a run stored for a combination, in rank order. */
+  /** The texts a run stored for a grammar, in rank order. */
   public async findTexts(
     threadId: string,
-    grammaticalCombinationId: string,
+    grammarId: string,
   ): Promise<string[]> {
     const rows = await this.dataSource.getRepository(Affirmation).find({
       order: { rank: "ASC" },
       where: {
-        grammaticalCombination: { id: grammaticalCombinationId },
+        grammar: { id: grammarId },
         threadId,
       },
     });

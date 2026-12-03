@@ -64,9 +64,9 @@ export class PromptService {
   /** The placeholders a subject fills; the plural is what `inflect` gave. */
   private subjectValues(subject: PromptSubject): Record<string, string> {
     return {
-      categoryName: subject.category.name,
-      categoryNamePlural: pluralize(subject.category.name),
       subjectName: subject.name,
+      typeName: subject.typeName,
+      typeNamePlural: pluralize(subject.typeName),
     };
   }
 

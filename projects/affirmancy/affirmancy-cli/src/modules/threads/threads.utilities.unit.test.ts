@@ -5,12 +5,12 @@ import { formatStartedAt, formatThreadTable } from "./threads.utilities";
 import type { ThreadRow } from "@codebase/affirmancy-core";
 
 const THREAD: ThreadRow = {
-  categorySlug: "rune",
   kind: "affirmations",
   startedAt: new Date("2026-12-02T14:03:11.482Z"),
   status: "completed",
   stepCount: 12,
   subjectSlug: "fehu",
+  subjectType: "rune",
   threadId: "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11",
   totalTokens: 6860,
 };
@@ -29,11 +29,11 @@ describe("run table formatting", () => {
           THREAD,
           {
             ...THREAD,
-            categorySlug: "astrology-planet",
             kind: "semantic",
             status: "failed",
             stepCount: 1,
             subjectSlug: "mercury",
+            subjectType: "astrology-planet",
             threadId: "9d3c2b1a-0000-4000-8000-000000000001",
             totalTokens: 15,
           },

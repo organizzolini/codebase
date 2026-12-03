@@ -19,12 +19,12 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 const moduleOptions = { mocks: [AffirmancyThreadsService] };
 
 const THREAD: ThreadRow = {
-  categorySlug: "rune",
   kind: "affirmations",
   startedAt: new Date("2026-12-02T14:03:11Z"),
   status: "completed",
   stepCount: 12,
   subjectSlug: "fehu",
+  subjectType: "rune",
   threadId: "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11",
   totalTokens: 6860,
 };

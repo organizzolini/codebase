@@ -1,6 +1,6 @@
 // ♟️ Constants
 
-/** The slash that qualifies a subject slug with its category. */
+/** The slash that qualifies a subject slug with its type. */
 export const SUBJECT_QUALIFIER = "/";
 
 /** A command's subject flags were wrong; the message says how. */

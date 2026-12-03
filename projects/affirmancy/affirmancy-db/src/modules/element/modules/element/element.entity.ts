@@ -1,6 +1,6 @@
 import { Entity, JoinColumn, ManyToOne } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { Direction } from "../direction/direction.entity";
 import type { ElementOperator } from "../element-operator/element-operator.entity";
@@ -16,10 +16,12 @@ import type { Relation } from "typeorm";
  * if it has one.
  */
 @Entity({
-  comment: "The typed row of an element subject",
+  comment: "An element subject",
   name: "elements",
 })
-export class Element extends SubjectDetail {
+export class Element extends Subject {
+  static readonly subjectType = "element";
+
   @JoinColumn({ name: "direction_id" })
   @ManyToOne("Direction", { nullable: true, onDelete: "RESTRICT" })
   direction!: null | Relation<Direction>;

@@ -10,10 +10,10 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const METADATA = {
   application: "affirmancy",
-  categorySlug: "body-region",
   kind: "semantic",
   subjectId: "subject-1",
   subjectSlug: "head",
+  subjectType: "color",
 };
 const CALL = {
   answer: "text",
@@ -117,10 +117,9 @@ describe(AffirmancyThreadsService, () => {
       );
 
       await expect(service.viewThread("thread-1")).resolves.toStrictEqual({
-        categorySlug: "body-region",
-        combinations: [],
         documents: [{ text: "text", title: "Semantic document" }],
         errorMessage: "boom",
+        grammars: [],
         kind: "semantic",
         sources: "pages",
         startedAt: new Date("2026-12-02T10:00:00Z"),
@@ -128,6 +127,7 @@ describe(AffirmancyThreadsService, () => {
         stepCount: 2,
         subjectId: "subject-1",
         subjectSlug: "head",
+        subjectType: "color",
         threadId: "thread-1",
         tokenUsage: CALL.usage,
         totalTokens: 3,

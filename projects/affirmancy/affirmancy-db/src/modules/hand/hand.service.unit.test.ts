@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { statingColumns } from "../../../testing/stating-columns";
 import { SubjectService } from "../subject/subject.service";
 
 import { HAND_FINGER_SEEDS } from "./hand.constants";
@@ -31,10 +32,8 @@ describe(HandService, () => {
     mock(SubjectService).seedLookups.mockResolvedValue(
       new Map(HAND_FINGER_SEEDS.map((seed) => [seed.name, createMock()])),
     );
-    mock(SubjectService).loadDetails.mockResolvedValue(new Map());
-    mock(SubjectService).seedSubjects.mockResolvedValue(
-      new Map(HAND_REGION_SEEDS.map((seed) => [seed.name, createMock()])),
-    );
+    mock(SubjectService).loadSubjects.mockResolvedValue(new Map());
+    mock(SubjectService).seedSubjects.mockImplementation(statingColumns());
 
     await expect(instance.seed(createMock<EntityManager>())).rejects.toThrow(
       "There is no seeded row named Venus.",

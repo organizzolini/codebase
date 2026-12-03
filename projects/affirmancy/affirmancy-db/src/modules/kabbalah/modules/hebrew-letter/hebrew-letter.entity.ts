@@ -1,7 +1,7 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entity";
 import type { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entity";
@@ -27,11 +27,13 @@ import type { Relation } from "typeorm";
   '"first_sefirah_id" <> "second_sefirah_id"',
 )
 @Entity({
-  comment: "The typed row of a Hebrew letter subject, one path of the Tree",
+  comment: "A Hebrew letter subject, one path of the Tree",
   name: "hebrew_letters",
 })
 @Unique("hebrew_letter_path_ends", ["firstSefirah", "secondSefirah"])
-export class HebrewLetter extends SubjectDetail {
+export class HebrewLetter extends Subject {
+  static readonly subjectType = "hebrew-letter";
+
   @JoinColumn({ name: "element_id" })
   @ManyToOne("Element", { nullable: true, onDelete: "RESTRICT" })
   element!: null | Relation<Element>;

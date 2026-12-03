@@ -2,6 +2,7 @@ import { Annotation } from "@langchain/langgraph";
 
 import type { PromptSubject } from "../prompt/prompt.types";
 import type { ModelCall } from "./research-graph-call.types";
+import type { SubjectType } from "@codebase/affirmancy-db";
 import type { TokenUsage } from "@codebase/inference";
 
 // ♟️ Constants
@@ -44,10 +45,12 @@ export const RESEARCH_STATE = Annotation.Root({
   query: Annotation<string>(),
   /** The researched pages rendered for the prompts' `sources` input. */
   sources: Annotation<string>(),
-  /** The subject, with its category name. */
+  /** The subject, with the name of its type. */
   subject: Annotation<PromptSubject>(),
   /** The subject's row id, which the stored affirmations carry. */
   subjectId: Annotation<string>(),
+  /** The subject's type, which names the table its row is in. */
+  subjectType: Annotation<SubjectType>(),
   /** The thread id, which the stored affirmations carry. */
   threadId: Annotation<string>(),
   /** Every model call so far, added up. */

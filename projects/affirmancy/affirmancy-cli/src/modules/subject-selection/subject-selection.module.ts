@@ -6,7 +6,7 @@ import { LoggerModule } from "@codebase/observability";
 import { SubjectSelectionService } from "./subject-selection.service";
 
 /**
- * Owns the subject flags every generating command shares: it turns category
+ * Owns the subject flags every generating command shares: it turns type
  * and subject slugs into the subjects they name.
  */
 @Module({

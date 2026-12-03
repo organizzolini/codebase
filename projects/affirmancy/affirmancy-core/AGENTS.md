@@ -16,7 +16,7 @@ shaped like and the affirmations the graphs store).
   chat messages (`{ role, content }`), and the Zod schemas the answers are
   parsed with. Every method is pure and takes one typed input object.
   `describeGrammar` derives a grammar's name, specifiers and rules from a
-  combination's value rows, as the Python `Grammar` computed fields did.
+  grammar's value rows, as the Python `Grammar` computed fields did.
 - `searxng`: `SearxngService` checks at startup that SearxNG answers
   (`requireReachable`, which fails with an error naming
   `nx run infrastructure:searxng:up`) and returns the first 12 results of a
@@ -48,14 +48,18 @@ shaped like and the affirmations the graphs store).
 - `research-graph`: `ResearchGraphService` holds what every graph that begins
   with research shares: the `RESEARCH_STATE` annotation, the `search_sources`
   node (`searchSources`) and `beginThread`, which starts a thread.
-- `reference-document`: `ReferenceDocumentService.run(subjectId)` runs the graph
+- `reference-document`: `ReferenceDocumentService.run(subjectReference)` runs the graph
   `search_sources` then `generate_document` as one thread.
-- `affirmation-graph`: `AffirmationGraphService.run(subjectId, options?)` runs the
+- `affirmation-graph`: `AffirmationGraphService.run(subjectReference, options?)` runs the
   whole affirmation pipeline as one thread (see "Affirmation graph").
-- `semantic-graph`: `SemanticGraphService.run(subjectId)` researches a subject and
+- `semantic-graph`: `SemanticGraphService.run(subjectReference)` researches a subject and
   writes its semantic document as one thread (see "Semantic graph").
 - `affirmancy-threads`: `AffirmancyThreadsService.listThreads` and `viewThread` read the threads
   back from their checkpoints (see "Affirmancy threads").
+
+A subject is named by a `SubjectReference` (`{ subjectId, subjectType }`, from
+`affirmancy-db`), because every subject type is its own table and an id alone
+is not enough to find the row.
 
 ## Graphs
 
@@ -67,10 +71,10 @@ that calls `InferenceService` and `PromptService`; a graph registers it with
 - Each graph execution is a checkpoint thread. Nothing about it is stored in tables: each graph
   is compiled with the application's `PostgresSaver` (from
   `CheckpointerService` in `@codebase/inference`) and invoked with
-  `configurable.thread_id` and metadata. `ResearchGraphService.beginThread(subjectId,
+  `configurable.thread_id` and metadata. `ResearchGraphService.beginThread(subjectReference,
 kind)` does both: it checks SearxNG, loads the subject and returns the saver,
   the invoke configuration and the subject. The metadata every checkpoint keeps
-  is `{ application: "affirmancy", kind, subjectId, subjectSlug, categorySlug }`
+  is `{ application: "affirmancy", kind, subjectId, subjectSlug, subjectType }`
   (`ThreadMetadata`), which is how `listThreads` finds the application's threads.
 - A missing SearxNG or an unknown subject fails in `beginThread`, before the first
   checkpoint, so it leaves no thread. A later error leaves `run` as a
@@ -87,15 +91,15 @@ kind)` does both: it checks SearxNG, loads the subject and returns the saver,
   itself. `threadId` is in the state too, so a node that stores something can
   name the thread it belongs to.
 - The only thing stored outside the checkpoints is the affirmations that passed
-  both validators: `GenerationService.addAffirmations(subjectId, threadId,
-{ grammaticalCombinationId, texts })`, once per combination, when the
-  combination finishes. A thread that fails midway stores the affirmations of the
-  combinations it finished.
+  both validators: `GenerationService.addAffirmations(subjectReference, threadId,
+{ grammarId, texts })`, once per grammar, when the
+  grammar finishes. A thread that fails midway stores the affirmations of the
+  grammars it finished.
 - Each graph resolves with its `threadId`, which is what `thread` takes.
 
 ### Reusing the research node
 
-`RESEARCH_STATE` (`modelCalls`, `query`, `sources`, `subject`, `subjectId`,
+`RESEARCH_STATE` (`modelCalls`, `query`, `sources`, `subject`, `subjectId`, `subjectType`,
 `threadId`, `tokenUsage`) and `ResearchGraphService.searchSources` are the
 reusable unit. The affirmation graph and the semantic graph start the same way:
 
@@ -128,12 +132,12 @@ layer over `ThreadHistoryService` in `@codebase/inference`, which knows threads
 and checkpoints but nothing about what a graph put in them.
 
 - `listThreads({ kind?, subjectSlug?, limit })` resolves `ThreadRow[]`, newest first:
-  `{ threadId, kind, subjectSlug, categorySlug, status, startedAt, stepCount,
+  `{ threadId, kind, subjectSlug, subjectType, status, startedAt, stepCount,
 totalTokens }`. It only lists threads whose metadata names this application.
 - `viewThread(threadId, { includeMessages? })` resolves a `ThreadView`: the row, the
   `subjectId`, `tokenUsage`, `documents` (titled by kind), `sources`, the
-  `combinations` with every affirmation the validators judged and how each
-  combination ended, `validationFailures`, the failed step's `errorMessage`, and
+  `grammars` with every affirmation the validators judged and how each
+  grammar ended, `validationFailures`, the failed step's `errorMessage`, and
   with `includeMessages` the model calls of each step (`steps`). An id that is
   not a thread of this application throws `ThreadNotFoundError` (from `@codebase/inference`), naming it.
 - Status comes from the newest checkpoint: `failed` when a task's error was
@@ -144,7 +148,7 @@ totalTokens }`. It only lists threads whose metadata names this application.
 
 ## Affirmation graph
 
-`AffirmationGraphService.run(subjectId, { combinationIds? })` ports the Python pipeline's
+`AffirmationGraphService.run(subjectReference, { grammarIds? })` ports the Python pipeline's
 last graph and is what `affirmancy-cli generate` calls. It does not call
 `ReferenceDocumentService`: that service writes a document straight from the
 sources, while this pipeline goes through the source analysis. It reuses
@@ -154,8 +158,8 @@ validationFailures }`.
 
 ```text
 search_sources -> analyze_sources -> generate_document -> analyze_document
-  -> [per combination] generate_affirmations -> validate_affirmations
-       -> (passed, or 6 attempts used) finish_combination -> next combination or END
+  -> [per grammar] generate_affirmations -> validate_affirmations
+       -> (passed, or 6 attempts used) finish_grammar -> next grammar or END
        -> (rejections left, attempts remain) generate_affirmations
 ```
 
@@ -171,7 +175,7 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   lenient (`json5`) parsing is needed. `cleanAffirmationText` then applies the
   Python pipeline's trim (leading symbols, trailing punctuation except `!` and `?`).
 - Retry: the Python pipeline never retried on a rejection (its `tenacity` loop wrapped
-  each model call, which `InferenceService` still does). Here a combination
+  each model call, which `InferenceService` still does). Here a grammar
   repeats `generate_affirmations` and `validate_affirmations` until it has 3
   kept affirmations (see "Kept count"), at most 6 attempts, waiting 1, 2, 4, 8 and 10 seconds between attempts
   (tenacity's `wait_exponential(min=1, max=10)`). The wait goes through the `AFFIRMATION_RETRY_DELAY` provider, a real
@@ -179,12 +183,12 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   The rejections stay in `validationFailures` (`[grammar] 'text': reason`);
   they are not fed back into the prompt, because the generation prompt has no
   place for them and the spec forbids rewording prompts.
-- Kept count: a combination is complete when 3 affirmations (the prompt asks
+- Kept count: a grammar is complete when 3 affirmations (the prompt asks
   for exactly 3) have passed both validators, across attempts. The Python
   pipeline never retried a rejection, so there is no Python rule to copy. The
   prompt wording cannot change, so every attempt still asks for 3, but an
   attempt only uses the first `3 - kept` of them; the rest are dropped without
-  being stored or checked, so a combination never keeps more than 3. A text that
+  being stored or checked, so a grammar never keeps more than 3. A text that
   `cleanAffirmationText` reduces to nothing is dropped and counts toward the
   shortfall, and a shortfall is recorded in `validationFailures` (`[grammar]
 no affirmations were written`, or `[grammar] 2 of 3 wanted affirmations were
@@ -193,23 +197,23 @@ written`).
   the `reviews` channel (`AffirmationReview`: the attempt, the text, the grammar
   and subject verdicts, `passed`) and so lives in the checkpoints. Both
   criteria are always asked. Only passing affirmations reach the database:
-  when a combination finishes, `finish_combination` calls
+  when a grammar finishes, `finish_grammar` calls
   `GenerationService.addAffirmations` once with its kept texts, so a
-  combination that kept none stores nothing. Rejected affirmations and
+  grammar that kept none stores nothing. Rejected affirmations and
   their reasons stay in the thread.
-- A combination that uses all 6 attempts without 3 kept is `exhausted` in its
-  `CombinationOutcome`; the thread still completes. Only an error (a model that
+- A grammar that uses all 6 attempts without 3 kept is `exhausted` in its
+  `GrammarOutcome`; the thread still completes. Only an error (a model that
   fails past `InferenceService`'s own retries, a missing source) fails the thread.
 - LangGraph's default recursion limit is 25 steps, so `run` sets one from the
-  number of combinations (`recursionLimitFor`).
-- `combinationIds` limits the thread to some `grammatical_combinations`; absent, it
+  number of grammars (`recursionLimitFor`).
+- `grammarIds` limits the thread to some `grammars`; absent, it
   writes for all of them, in id order. An empty list, an id that matches no
-  combination (the error names it), or a database with no combination at all
+  grammar (the error names it), or a database with no grammar at all
   fails before the thread is created.
 
 ## Semantic graph
 
-`SemanticGraphService.run(subjectId)` ports `semantics.ipynb` and is what the
+`SemanticGraphService.run(subjectReference)` ports `semantics.ipynb` and is what the
 `semantics` command (#2647) calls. It resolves `{ document, threadId, tokenUsage }`.
 
 ```text
@@ -327,11 +331,11 @@ were never fetched. Redo the measurement before changing the extractor.
   holds braces (an affirmation with `{adjective}`) is never read as a
   placeholder. A placeholder with no value throws. The JSON answer shapes in the
   validation prompts are plain braces.
-- The Python project took a category's plural from `inflect`; `PromptService`
+- The Python project took a subject type's plural from `inflect`; `PromptService`
   uses `pluralize` (as `persistence` does). Where they disagree on an irregular
-  category name, the prompt reads slightly differently.
+  type name, the prompt reads slightly differently.
 - A prompt method takes the database-shaped data the graphs already hold: a subject
-  with its category name, and a grammar combination with its axis values loaded
+  with its type name, and a grammar with its axis values loaded
   and its examples' text (`PromptGrammar`). It does no I/O.
 
 ## Schemas

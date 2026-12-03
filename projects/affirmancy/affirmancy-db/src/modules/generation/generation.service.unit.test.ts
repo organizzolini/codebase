@@ -34,31 +34,64 @@ describe(GenerationService, () => {
       ]);
 
     mock(DataSource).getRepository.mockReturnValue(
-      createMock<Repository<Affirmation>>({ save }),
+      createMock<Repository<Affirmation>>({
+        existsBy: vi.fn<() => Promise<boolean>>().mockResolvedValue(true),
+        save,
+      }),
     );
 
     await expect(
-      instance.addAffirmations("subject-1", "thread-1", {
-        grammaticalCombinationId: "combination-1",
-        texts: ["I rest", "I breathe"],
-      }),
+      instance.addAffirmations(
+        { subjectId: "subject-1", subjectType: "body-region" },
+        "thread-1",
+        {
+          grammarId: "grammar-1",
+          texts: ["I rest", "I breathe"],
+        },
+      ),
     ).resolves.toStrictEqual(["affirmation-1", "affirmation-2"]);
     expect(save).toHaveBeenCalledWith([
       {
-        grammaticalCombination: { id: "combination-1" },
+        grammar: { id: "grammar-1" },
         rank: 1,
-        subject: { id: "subject-1" },
+        subjectId: "subject-1",
+        subjectType: "body-region",
         text: "I rest",
         threadId: "thread-1",
       },
       {
-        grammaticalCombination: { id: "combination-1" },
+        grammar: { id: "grammar-1" },
         rank: 2,
-        subject: { id: "subject-1" },
+        subjectId: "subject-1",
+        subjectType: "body-region",
         text: "I breathe",
         threadId: "thread-1",
       },
     ]);
+  });
+
+  it("refuses a subject its table does not hold, saving nothing", async () => {
+    const { instance, mock } = await buildTestingModule(
+      GenerationService,
+      moduleOptions,
+    );
+    const save = vi.fn<() => Promise<Affirmation[]>>();
+
+    mock(DataSource).getRepository.mockReturnValue(
+      createMock<Repository<Affirmation>>({
+        existsBy: vi.fn<() => Promise<boolean>>().mockResolvedValue(false),
+        save,
+      }),
+    );
+
+    await expect(
+      instance.addAffirmations(
+        { subjectId: "subject-1", subjectType: "body-region" },
+        "thread-1",
+        { grammarId: "grammar-1", texts: ["I rest"] },
+      ),
+    ).rejects.toThrow("There is no body-region with the id subject-1.");
+    expect(save).not.toHaveBeenCalled();
   });
 
   it("loads while typeorm's data source is still undefined, as when two modules import each other", async () => {

@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   AFFIRMANCY_DATABASE_MIGRATIONS,
+  AstrologyPlanet,
+  Color,
   DATABASE_ENTITIES,
+  Metal,
   SubjectService,
 } from "@codebase/affirmancy-db";
 import { LoggerModule } from "@codebase/observability";
@@ -11,7 +14,7 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 import { SubjectSelectionError } from "./subject-selection.constants";
 import { SubjectSelectionService } from "./subject-selection.service";
 
-import type { Subject } from "@codebase/affirmancy-db";
+import type { SelectedSubject } from "./subject-selection.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
@@ -20,9 +23,9 @@ const STARTUP_TIMEOUT_MILLISECONDS = 120_000;
 let database: DatabaseTestingModule;
 let service: SubjectSelectionService;
 
-/** The category and slug of each subject, as `category/slug`. */
-function labels(subjects: readonly Subject[]): string[] {
-  return subjects.map((subject) => `${subject.category.slug}/${subject.slug}`);
+/** The type and slug of each subject, as `type/slug`. */
+function labels(subjects: readonly SelectedSubject[]): string[] {
+  return subjects.map((subject) => `${subject.subjectType}/${subject.slug}`);
 }
 
 describe(SubjectSelectionService, () => {
@@ -39,17 +42,20 @@ describe(SubjectSelectionService, () => {
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);
 
-        await subjects.seed(entityManager);
-        // "Mercury" is both a planet and a metal: its slug is not unique across categories.
-        await subjects.seedSubjects(entityManager, "astrology-planet", [
-          { name: "Venus", rank: 2, slug: "venus" },
+        // "Mercury" is both a planet and a metal: its slug is not unique across types.
+        await subjects.seedSubjects(
+          entityManager,
+          { entity: AstrologyPlanet },
+          [
+            { name: "Venus", rank: 2, slug: "venus" },
+            { name: "Mercury", rank: 1, slug: "mercury" },
+          ],
+        );
+        await subjects.seedSubjects(entityManager, { entity: Metal }, [
           { name: "Mercury", rank: 1, slug: "mercury" },
         ]);
-        await subjects.seedSubjects(entityManager, "metal", [
-          { name: "Mercury", rank: 1, slug: "mercury" },
-        ]);
-        await subjects.seedSubjects(entityManager, "rune", [
-          { name: "Fehu", rank: 1, slug: "fehu" },
+        await subjects.seedSubjects(entityManager, { entity: Color }, [
+          { name: "Red", rank: 1, slug: "red" },
         ]);
       },
     );
@@ -60,12 +66,12 @@ describe(SubjectSelectionService, () => {
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   describe("select", () => {
-    it("selects every subject of a category, ordered by their rank", async () => {
+    it("selects every subject of a type, ordered by their rank", async () => {
       expect.hasAssertions();
 
       const subjects = await service.select({
-        categorySlugs: ["astrology-planet"],
         subjectSlugs: [],
+        typeNames: ["astrology-planet"],
       });
 
       expect(labels(subjects)).toStrictEqual([
@@ -74,38 +80,38 @@ describe(SubjectSelectionService, () => {
       ]);
     });
 
-    it("selects categories in the order given, then subjects by slug, without repeating one", async () => {
+    it("selects types in the order given, then subjects by slug, without repeating one", async () => {
       expect.hasAssertions();
 
       const subjects = await service.select({
-        categorySlugs: ["rune", "astrology-planet"],
-        subjectSlugs: ["fehu", "astrology-planet/venus"],
+        subjectSlugs: ["red", "astrology-planet/venus"],
+        typeNames: ["color", "astrology-planet"],
       });
 
       expect(labels(subjects)).toStrictEqual([
-        "rune/fehu",
+        "color/red",
         "astrology-planet/mercury",
         "astrology-planet/venus",
       ]);
     });
 
-    it("selects a subject by a slug no other category uses", async () => {
+    it("selects a subject by a slug no other type uses", async () => {
       expect.hasAssertions();
 
       const subjects = await service.select({
-        categorySlugs: [],
         subjectSlugs: ["venus"],
+        typeNames: [],
       });
 
       expect(labels(subjects)).toStrictEqual(["astrology-planet/venus"]);
     });
 
-    it("selects a subject whose slug is ambiguous when the category qualifies it", async () => {
+    it("selects a subject whose slug is ambiguous when the type qualifies it", async () => {
       expect.hasAssertions();
 
       const subjects = await service.select({
-        categorySlugs: [],
         subjectSlugs: ["metal/mercury"],
+        typeNames: [],
       });
 
       expect(labels(subjects)).toStrictEqual(["metal/mercury"]);
@@ -115,19 +121,29 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ categorySlugs: [], subjectSlugs: ["mercury"] }),
+        service.select({ subjectSlugs: ["mercury"], typeNames: [] }),
       ).rejects.toThrow(
-        'The subject slug "mercury" matches more than one subject: astrology-planet/mercury, metal/mercury. Qualify it as <category>/<subject>.',
+        'The subject slug "mercury" matches more than one subject: astrology-planet/mercury, metal/mercury. Qualify it as <type>/<subject>.',
       );
     });
 
-    it("refuses an unknown category, naming it and the known ones", async () => {
+    it("refuses an unknown type, naming it and the known ones", async () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ categorySlugs: ["nonsense"], subjectSlugs: [] }),
+        service.select({ subjectSlugs: [], typeNames: ["nonsense"] }),
       ).rejects.toThrow(
-        /^Unknown subject category "nonsense"\. Known categories: .*astrology-planet/u,
+        /^Unknown subject type "nonsense"\. Known types: .*astrology-planet/u,
+      );
+    });
+
+    it("refuses a qualified slug whose type does not exist", async () => {
+      expect.hasAssertions();
+
+      await expect(
+        service.select({ subjectSlugs: ["nonsense/mercury"], typeNames: [] }),
+      ).rejects.toThrow(
+        /^Unknown subject type "nonsense"\. Known types: .*astrology-planet/u,
       );
     });
 
@@ -135,28 +151,28 @@ describe(SubjectSelectionService, () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ categorySlugs: [], subjectSlugs: ["nonsense"] }),
+        service.select({ subjectSlugs: ["nonsense"], typeNames: [] }),
       ).rejects.toThrow('Unknown subject "nonsense"');
     });
 
-    it("refuses a qualified slug whose category does not hold it", async () => {
+    it("refuses a qualified slug whose type does not hold it", async () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ categorySlugs: [], subjectSlugs: ["rune/venus"] }),
-      ).rejects.toThrow('Unknown subject "rune/venus"');
+        service.select({ subjectSlugs: ["color/venus"], typeNames: [] }),
+      ).rejects.toThrow('Unknown subject "color/venus"');
     });
 
-    it("refuses a category with no subjects instead of doing nothing", async () => {
+    it("refuses a type with no subjects instead of doing nothing", async () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ categorySlugs: ["chakra"], subjectSlugs: [] }),
-      ).rejects.toThrow('The subject category "chakra" has no subjects');
+        service.select({ subjectSlugs: [], typeNames: ["chakra"] }),
+      ).rejects.toThrow('The subject type "chakra" has no subjects');
       await expect(
         service.select({
-          categorySlugs: ["rune", "chakra"],
           subjectSlugs: [],
+          typeNames: ["color", "chakra"],
         }),
       ).rejects.toThrow(SubjectSelectionError);
     });
@@ -173,18 +189,18 @@ describe(SubjectSelectionService, () => {
         expect.hasAssertions();
 
         await expect(
-          service.select({ categorySlugs: [], subjectSlugs: [selector] }),
+          service.select({ subjectSlugs: [selector], typeNames: [] }),
         ).rejects.toThrow(`Malformed subject "${selector}"`);
       },
     );
 
-    it("refuses a request that names no category and no subject", async () => {
+    it("refuses a request that names no type and no subject", async () => {
       expect.hasAssertions();
 
       await expect(
-        service.select({ categorySlugs: [], subjectSlugs: [] }),
+        service.select({ subjectSlugs: [], typeNames: [] }),
       ).rejects.toThrow(
-        "Choose the subjects with --category <slug> and/or --subject <slug>",
+        "Choose the subjects with --type <type> and/or --subject <slug>",
       );
     });
   });

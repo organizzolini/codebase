@@ -12,10 +12,10 @@ import { ElementService } from "../../../element/element.service";
 import { GrammarService } from "../../../grammar/grammar.service";
 import { HandService } from "../../../hand/hand.service";
 import { KabbalahService } from "../../../kabbalah/kabbalah.service";
-import { SubjectService } from "../../../subject/subject.service";
-
+import { SUBJECT_ENTITIES } from "../../../subject/subject.constants";
 import { slugify, toTitleCase } from "../../database.utilities";
 
+import type { SubjectType } from "../../../subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
@@ -23,18 +23,21 @@ const SCHEMA_NAME = "affirmancy";
 
 let database: DatabaseTestingModule;
 
-/** The number of subject categories, which is zero once a failed seed has rolled back. */
-async function countCategories(): Promise<unknown> {
-  return database.dataSource.query(
-    `SELECT count(*) AS total FROM "${SCHEMA_NAME}"."subject_categories"`,
-  );
+/** The number of subjects of every type, which is zero once a failed seed has rolled back. */
+async function countSubjects(): Promise<number> {
+  let total = 0;
+
+  for (const entity of SUBJECT_ENTITIES) {
+    total += await database.dataSource.getRepository(entity).count();
+  }
+
+  return total;
 }
 
 /** Seeds every module in the documented order, in one transaction, as the seed command does. */
 async function seedEveryModule(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await database.module.get(SubjectService).seed(entityManager);
       await database.module.get(ElementService).seed(entityManager);
       await database.module.get(AstrologyService).seed(entityManager);
       await database.module.get(KabbalahService).seed(entityManager);
@@ -96,6 +99,39 @@ async function snapshotEveryTable(): Promise<Record<string, unknown[]>> {
   return snapshot;
 }
 
+/** How many subjects each type holds once every module has seeded. */
+const SUBJECT_COUNTS: Readonly<Record<SubjectType, number>> = {
+  "angelic-choir": 9,
+  "astrology-aspect": 18,
+  "astrology-asteroid": 6,
+  "astrology-house": 12,
+  "astrology-node": 2,
+  "astrology-planet": 10,
+  "astrology-sign": 13,
+  "body-region": 12,
+  chakra: 7,
+  color: 14,
+  element: 20,
+  gemstone: 12,
+  "hand-phalanx": 12,
+  "hand-region": 8,
+  "hebrew-letter": 22,
+  "kabbalah-world": 4,
+  "lenormand-card": 38,
+  metal: 7,
+  modality: 3,
+  number: 32,
+  "palm-line": 2,
+  polarity: 2,
+  rune: 24,
+  sefirah: 10,
+  sin: 7,
+  solfeggio: 7,
+  "tarot-card": 78,
+  virtue: 7,
+  weekday: 7,
+};
+
 describe("seeding every module", () => {
   beforeAll(async (): Promise<void> => {
     database = await startAffirmancyDatabase({
@@ -119,28 +155,25 @@ describe("seeding every module", () => {
   it("fails naming the sign when the body regions are seeded before astrology, leaving nothing behind", async () => {
     await expect(
       database.dataSource.transaction(async (entityManager) => {
-        await database.module.get(SubjectService).seed(entityManager);
         await database.module.get(BodyService).seed(entityManager);
       }),
     ).rejects.toThrow("There is no seeded row named Aries.");
 
-    await expect(countCategories()).resolves.toStrictEqual([{ total: "0" }]);
+    await expect(countSubjects()).resolves.toBe(0);
   });
 
   it("fails naming the planet when the hand is seeded before astrology, leaving nothing behind", async () => {
     await expect(
       database.dataSource.transaction(async (entityManager) => {
-        await database.module.get(SubjectService).seed(entityManager);
         await database.module.get(HandService).seed(entityManager);
       }),
     ).rejects.toThrow("There is no seeded row named Venus.");
 
-    await expect(countCategories()).resolves.toStrictEqual([{ total: "0" }]);
+    await expect(countSubjects()).resolves.toBe(0);
   });
 
-  it("seeds Christianity on its own, with nothing but the categories", async () => {
+  it("seeds Christianity on its own, with nothing from another module", async () => {
     await database.dataSource.transaction(async (entityManager) => {
-      await database.module.get(SubjectService).seed(entityManager);
       await database.module.get(ChristianityService).seed(entityManager);
     });
 
@@ -166,7 +199,7 @@ describe("seeding every module", () => {
   );
 
   it(
-    "leaves every subject category with its subjects, and every typed table filled",
+    "leaves every table filled",
     async () => {
       const emptyTables: string[] = [];
 
@@ -179,6 +212,26 @@ describe("seeding every module", () => {
       }
 
       expect(emptyTables).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "holds as many subjects of each type as the earlier design held in its categories",
+    async () => {
+      const counts = Object.fromEntries(
+        await Promise.all(
+          SUBJECT_ENTITIES.map(
+            async (entity) =>
+              [
+                entity.subjectType,
+                await database.dataSource.getRepository(entity).count(),
+              ] as const,
+          ),
+        ),
+      );
+
+      expect(counts).toStrictEqual(SUBJECT_COUNTS);
     },
     AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   );
@@ -252,7 +305,6 @@ describe("seeding every module", () => {
       GrammarService,
       HandService,
       KabbalahService,
-      SubjectService,
     ]) {
       expect(service.prototype).toHaveProperty("seed", expect.any(Function));
     }

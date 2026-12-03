@@ -1,5 +1,5 @@
 /**
- * Collects a repeatable, comma-separated flag: `--category a,b --category c`
+ * Collects a repeatable, comma-separated flag: `--type a,b --type c`
  * gives `[a, b, c]`.
  */
 export function collectValues(

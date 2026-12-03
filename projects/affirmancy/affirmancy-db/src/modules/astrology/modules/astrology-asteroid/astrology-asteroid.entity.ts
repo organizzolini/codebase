@@ -1,10 +1,12 @@
 import { Entity } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 /** The asteroid subjects. */
 @Entity({
-  comment: "The typed row of an astrology asteroid subject",
+  comment: "An astrology asteroid subject",
   name: "astrology_asteroids",
 })
-export class AstrologyAsteroid extends SubjectDetail {}
+export class AstrologyAsteroid extends Subject {
+  static readonly subjectType = "astrology-asteroid";
+}

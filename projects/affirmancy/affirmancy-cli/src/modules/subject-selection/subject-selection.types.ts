@@ -1,13 +1,21 @@
 // 🏷️ Types
 
+import type { SubjectReference } from "@codebase/affirmancy-db";
+
+/** A subject a command chose: its reference, name and slug. */
+export interface SelectedSubject extends SubjectReference {
+  readonly name: string;
+  readonly slug: string;
+}
+
 /**
  * A command's subject flags; a subject slug may be qualified as
- * `<category>/<subject>`.
+ * `<type>/<subject>`.
  */
 export interface SubjectSelectors {
-  /** Category slugs: every subject of each, in `rank`. */
-  readonly categorySlugs: readonly string[];
-
-  /** Subject slugs, each optionally qualified as `<category>/<subject>`. */
+  /** Subject slugs, each optionally qualified as `<type>/<subject>`. */
   readonly subjectSlugs: readonly string[];
+
+  /** Subject types: every subject of each, in `rank`. */
+  readonly typeNames: readonly string[];
 }

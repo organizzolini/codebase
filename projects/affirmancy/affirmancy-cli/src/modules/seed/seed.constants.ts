@@ -7,7 +7,6 @@ import {
   GrammarService,
   HandService,
   KabbalahService,
-  SubjectService,
 } from "@codebase/affirmancy-db";
 
 import type { SeedStep } from "./seed.types";
@@ -16,7 +15,6 @@ import type { SeedStep } from "./seed.types";
 
 /** Every seeding service in dependency order; later steps read earlier rows. */
 export const SEED_STEPS: readonly SeedStep[] = [
-  { name: "subject categories", service: SubjectService },
   { name: "elements, colors and materials", service: ElementService },
   { name: "astrology", service: AstrologyService },
   { name: "Kabbalah, chakras and runes", service: KabbalahService },

@@ -1,13 +1,15 @@
 import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { RuneAett } from "../rune-aett/rune-aett.entity";
 import type { Relation } from "typeorm";
 
 /** The Elder Futhark rune subjects; the glyph is the subject's `symbol`. */
-@Entity({ comment: "The typed row of a rune subject", name: "runes" })
-export class Rune extends SubjectDetail {
+@Entity({ comment: "A rune subject", name: "runes" })
+export class Rune extends Subject {
+  static readonly subjectType = "rune";
+
   @JoinColumn({ name: "aett_id" })
   @ManyToOne("RuneAett", { nullable: false, onDelete: "RESTRICT" })
   aett!: Relation<RuneAett>;

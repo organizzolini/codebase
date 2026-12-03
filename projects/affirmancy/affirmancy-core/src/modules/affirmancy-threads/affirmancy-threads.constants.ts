@@ -13,10 +13,10 @@ export const MODEL_CALLS_CHANNEL = "modelCalls";
 /** What the metadata of an affirmancy thread holds. */
 export const threadMetadataSchema = z.object({
   application: z.literal(THREAD_APPLICATION),
-  categorySlug: z.string(),
   kind: z.enum(THREAD_KINDS),
   subjectId: z.string(),
   subjectSlug: z.string(),
+  subjectType: z.string(),
 });
 
 const tokenUsageSchema = z.object({
@@ -47,7 +47,9 @@ export const modelCallSchema = z.object({
 
 /** The parts of a thread's final state a viewer shows. */
 export const threadStateSchema = z.object({
-  combinations: z
+  document: z.string().optional(),
+  documentAnalysis: z.string().optional(),
+  grammars: z
     .array(
       z.object({
         aspect: axisValueSchema,
@@ -66,14 +68,12 @@ export const threadStateSchema = z.object({
       }),
     )
     .optional(),
-  document: z.string().optional(),
-  documentAnalysis: z.string().optional(),
   outcomes: z
     .array(
       z.object({
         attempts: z.number(),
-        combinationId: z.string(),
         exhausted: z.boolean(),
+        grammarId: z.string(),
         keptCount: z.number(),
         rejectedCount: z.number(),
       }),
@@ -83,8 +83,8 @@ export const threadStateSchema = z.object({
     .array(
       z.object({
         attempt: z.number(),
-        combinationId: z.string(),
         grammar: verdictSchema,
+        grammarId: z.string(),
         passed: z.boolean(),
         subject: verdictSchema,
         text: z.string(),

@@ -6,14 +6,15 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
+import { Color } from "../element/modules/color/color.entity";
 import { GrammarService } from "../grammar/grammar.service";
-import { GrammaticalCombination } from "../grammar/modules/grammatical-combination/grammatical-combination.entity";
-import { Subject } from "../subject/modules/subject/subject.entity";
+import { Grammar } from "../grammar/modules/grammar/grammar.entity";
 import { SubjectService } from "../subject/subject.service";
 
 import { GenerationService } from "./generation.service";
 import { Affirmation } from "./modules/affirmation/affirmation.entity";
 
+import type { SubjectReference } from "../subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 
@@ -47,10 +48,10 @@ const REMOVED_ENUM_NAMES = [
 
 let database: DatabaseTestingModule;
 let generationService: GenerationService;
-let firstCombinationId: string;
-let secondCombinationId: string;
-let headSubjectId: string;
-let neckSubjectId: string;
+let firstGrammarId: string;
+let secondGrammarId: string;
+let redSubject: SubjectReference;
+let blueSubject: SubjectReference;
 
 /** The error the database raised, for the code of the violated constraint. */
 function violation(code: string): { driverError: { code: string } } {
@@ -65,32 +66,31 @@ describe(GenerationService, () => {
     generationService = database.module.get(GenerationService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
-        await database.module.get(SubjectService).seed(entityManager);
         await database.module.get(GrammarService).seed(entityManager);
         await database.module
           .get(SubjectService)
-          .seedSubjects(entityManager, "body-region", [
-            { name: "Head", rank: 1, slug: "head" },
-            { name: "Neck", rank: 2, slug: "neck" },
+          .seedSubjects(entityManager, { entity: Color }, [
+            { name: "Red", rank: 1, slug: "red" },
+            { name: "Blue", rank: 2, slug: "blue" },
           ]);
       },
     );
 
-    const combinations = await database
-      .repository(GrammaticalCombination)
+    const grammars = await database
+      .repository(Grammar)
       .find({ order: { id: "ASC" }, take: 2 });
 
-    firstCombinationId = combinations[0]?.id ?? "";
-    secondCombinationId = combinations[1]?.id ?? "";
-    const headSubject = await database
-      .repository(Subject)
-      .findOneByOrFail({ slug: "head" });
-    const neckSubject = await database
-      .repository(Subject)
-      .findOneByOrFail({ slug: "neck" });
+    firstGrammarId = grammars[0]?.id ?? "";
+    secondGrammarId = grammars[1]?.id ?? "";
+    const red = await database
+      .repository(Color)
+      .findOneByOrFail({ slug: "red" });
+    const blue = await database
+      .repository(Color)
+      .findOneByOrFail({ slug: "blue" });
 
-    headSubjectId = headSubject.id;
-    neckSubjectId = neckSubject.id;
+    redSubject = { subjectId: red.id, subjectType: "color" };
+    blueSubject = { subjectId: blue.id, subjectType: "color" };
   }, AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async (): Promise<void> => {
@@ -128,7 +128,7 @@ describe(GenerationService, () => {
       }
     });
 
-    it("has a thread id with no foreign key and a subject foreign key", async () => {
+    it("has a thread id and a subject id with no foreign key, and a grammar foreign key", async () => {
       const foreignKeys: { column_name: string }[] =
         await database.dataSource.query(
           `SELECT kcu.column_name
@@ -141,19 +141,19 @@ describe(GenerationService, () => {
 
       expect(
         foreignKeys.map(({ column_name: columnName }) => columnName).toSorted(),
-      ).toStrictEqual(["grammatical_combination_id", "subject_id"]);
+      ).toStrictEqual(["grammar_id"]);
     });
   });
 
   describe("adding affirmations", () => {
-    it("stores a combination's passing affirmations at ranks from 1, in order", async () => {
+    it("stores a grammar's passing affirmations at ranks from 1, in order", async () => {
       const threadId = randomUUID();
 
       const ids = await generationService.addAffirmations(
-        headSubjectId,
+        redSubject,
         threadId,
         {
-          grammaticalCombinationId: firstCombinationId,
+          grammarId: firstGrammarId,
           texts: ["I see clearly", "I look with care", "I notice"],
         },
       );
@@ -173,34 +173,34 @@ describe(GenerationService, () => {
       ]);
     });
 
-    it("reads back a run's texts for one combination, leaving the others out", async () => {
+    it("reads back a run's texts for one grammar, leaving the others out", async () => {
       const threadId = randomUUID();
 
-      await generationService.addAffirmations(headSubjectId, threadId, {
-        grammaticalCombinationId: firstCombinationId,
+      await generationService.addAffirmations(redSubject, threadId, {
+        grammarId: firstGrammarId,
         texts: ["I rest", "I breathe"],
       });
-      await generationService.addAffirmations(headSubjectId, threadId, {
-        grammaticalCombinationId: secondCombinationId,
+      await generationService.addAffirmations(redSubject, threadId, {
+        grammarId: secondGrammarId,
         texts: ["We rest"],
       });
-      await generationService.addAffirmations(neckSubjectId, randomUUID(), {
-        grammaticalCombinationId: firstCombinationId,
+      await generationService.addAffirmations(blueSubject, randomUUID(), {
+        grammarId: firstGrammarId,
         texts: ["Another run"],
       });
 
       await expect(
-        generationService.findTexts(threadId, firstCombinationId),
+        generationService.findTexts(threadId, firstGrammarId),
       ).resolves.toStrictEqual(["I rest", "I breathe"]);
       await expect(
-        generationService.findTexts(threadId, secondCombinationId),
+        generationService.findTexts(threadId, secondGrammarId),
       ).resolves.toStrictEqual(["We rest"]);
     });
 
-    it("stores nothing for a combination with no passing affirmation", async () => {
+    it("stores nothing for a grammar with no passing affirmation", async () => {
       await expect(
-        generationService.addAffirmations(headSubjectId, randomUUID(), {
-          grammaticalCombinationId: firstCombinationId,
+        generationService.addAffirmations(redSubject, randomUUID(), {
+          grammarId: firstGrammarId,
           texts: [],
         }),
       ).resolves.toStrictEqual([]);
@@ -208,8 +208,8 @@ describe(GenerationService, () => {
 
     it("keeps a thread id that no table knows, since it names a checkpoint thread", async () => {
       await expect(
-        generationService.addAffirmations(headSubjectId, randomUUID(), {
-          grammaticalCombinationId: firstCombinationId,
+        generationService.addAffirmations(redSubject, randomUUID(), {
+          grammarId: firstGrammarId,
           texts: ["I begin"],
         }),
       ).resolves.toHaveLength(1);
@@ -217,69 +217,85 @@ describe(GenerationService, () => {
   });
 
   describe("constraints", () => {
-    it("keeps an affirmation's rank unique per combination within a run", async () => {
+    it("keeps an affirmation's rank unique per grammar within a run", async () => {
       const threadId = randomUUID();
       const input = {
-        grammaticalCombinationId: firstCombinationId,
+        grammarId: firstGrammarId,
         texts: ["I rest"],
       };
 
-      await generationService.addAffirmations(headSubjectId, threadId, input);
+      await generationService.addAffirmations(redSubject, threadId, input);
 
       await expect(
-        generationService.addAffirmations(headSubjectId, threadId, input),
+        generationService.addAffirmations(redSubject, threadId, input),
       ).rejects.toMatchObject(violation(UNIQUE_VIOLATION_CODE));
       await expect(
-        generationService.addAffirmations(headSubjectId, threadId, {
+        generationService.addAffirmations(redSubject, threadId, {
           ...input,
-          grammaticalCombinationId: secondCombinationId,
+          grammarId: secondGrammarId,
         }),
       ).resolves.toHaveLength(1);
       await expect(
-        generationService.addAffirmations(headSubjectId, randomUUID(), input),
+        generationService.addAffirmations(redSubject, randomUUID(), input),
       ).resolves.toHaveLength(1);
     });
 
     it("refuses a rank below 1", async () => {
       await expect(
         database.dataSource.query(
-          `INSERT INTO affirmations (grammatical_combination_id, subject_id, thread_id, rank, text) VALUES ($1, $2, $3, 0, 'I rest')`,
-          [firstCombinationId, headSubjectId, randomUUID()],
+          `INSERT INTO affirmations (grammar_id, subject_type, subject_id, thread_id, rank, text) VALUES ($1, 'color', $2, $3, 0, 'I rest')`,
+          [firstGrammarId, redSubject.subjectId, randomUUID()],
         ),
       ).rejects.toMatchObject(violation(CHECK_VIOLATION_CODE));
     });
 
-    it("refuses a subject or a combination that does not exist", async () => {
+    it("refuses a subject type no subject table has", async () => {
       await expect(
-        generationService.addAffirmations(UNKNOWN_ID, randomUUID(), {
-          grammaticalCombinationId: firstCombinationId,
-          texts: ["I rest"],
-        }),
-      ).rejects.toMatchObject(violation(FOREIGN_KEY_VIOLATION_CODE));
+        database.dataSource.query(
+          `INSERT INTO affirmations (grammar_id, subject_type, subject_id, thread_id, rank, text) VALUES ($1, 'no-such-type', $2, $3, 1, 'I rest')`,
+          [firstGrammarId, redSubject.subjectId, randomUUID()],
+        ),
+      ).rejects.toMatchObject(violation(CHECK_VIOLATION_CODE));
+    });
+
+    it("refuses a subject that its table does not hold, since the service checks what no foreign key can", async () => {
       await expect(
-        generationService.addAffirmations(headSubjectId, randomUUID(), {
-          grammaticalCombinationId: UNKNOWN_ID,
+        generationService.addAffirmations(
+          { subjectId: UNKNOWN_ID, subjectType: "color" },
+          randomUUID(),
+          { grammarId: firstGrammarId, texts: ["I rest"] },
+        ),
+      ).rejects.toThrow(`There is no color with the id ${UNKNOWN_ID}.`);
+      await expect(
+        generationService.addAffirmations(
+          { subjectId: redSubject.subjectId, subjectType: "tarot-card" },
+          randomUUID(),
+          { grammarId: firstGrammarId, texts: ["I rest"] },
+        ),
+      ).rejects.toThrow(
+        `There is no tarot-card with the id ${redSubject.subjectId}.`,
+      );
+    });
+
+    it("refuses a grammar that does not exist", async () => {
+      await expect(
+        generationService.addAffirmations(redSubject, randomUUID(), {
+          grammarId: UNKNOWN_ID,
           texts: ["I rest"],
         }),
       ).rejects.toMatchObject(violation(FOREIGN_KEY_VIOLATION_CODE));
     });
 
-    it("refuses to delete a subject or a combination that an affirmation uses", async () => {
-      await generationService.addAffirmations(headSubjectId, randomUUID(), {
-        grammaticalCombinationId: secondCombinationId,
+    it("refuses to delete a grammar that an affirmation uses", async () => {
+      await generationService.addAffirmations(redSubject, randomUUID(), {
+        grammarId: secondGrammarId,
         texts: ["I stay"],
       });
 
       await expect(
-        database.dataSource.query(`DELETE FROM subjects WHERE id = $1`, [
-          headSubjectId,
+        database.dataSource.query(`DELETE FROM grammars WHERE id = $1`, [
+          secondGrammarId,
         ]),
-      ).rejects.toMatchObject(violation(RESTRICT_VIOLATION_CODE));
-      await expect(
-        database.dataSource.query(
-          `DELETE FROM grammatical_combinations WHERE id = $1`,
-          [secondCombinationId],
-        ),
       ).rejects.toMatchObject(violation(RESTRICT_VIOLATION_CODE));
     });
   });

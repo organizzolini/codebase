@@ -1,10 +1,12 @@
 import { Entity } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 /** The four Kabbalah worlds; an element links to the world it belongs to. */
 @Entity({
-  comment: "The typed row of a Kabbalah world subject",
+  comment: "A Kabbalah world subject",
   name: "kabbalah_worlds",
 })
-export class KabbalahWorld extends SubjectDetail {}
+export class KabbalahWorld extends Subject {
+  static readonly subjectType = "kabbalah-world";
+}

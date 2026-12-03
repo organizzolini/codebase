@@ -2,7 +2,7 @@ import "reflect-metadata";
 
 import { createDataSource } from "@codebase/persistence";
 
-import { Migration1796263889859 } from "../../../migrations/1796263889859-migration";
+import { Migration1796268050074 } from "../../../migrations/1796268050074-migration";
 import { AspectClass } from "../astrology/modules/aspect-class/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/modules/astrology-aspect/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
@@ -37,10 +37,10 @@ import { NumberSubject } from "../element/modules/number-subject/number-subject.
 import { Season } from "../element/modules/season/season.entity";
 import { TimeOfDay } from "../element/modules/time-of-day/time-of-day.entity";
 import { Affirmation } from "../generation/modules/affirmation/affirmation.entity";
+import { GrammarExample } from "../grammar/modules/grammar/grammar-example.entity";
+import { Grammar } from "../grammar/modules/grammar/grammar.entity";
 import { GrammaticalAspectExample } from "../grammar/modules/grammatical-aspect/grammatical-aspect-example.entity";
 import { GrammaticalAspect } from "../grammar/modules/grammatical-aspect/grammatical-aspect.entity";
-import { GrammaticalCombinationExample } from "../grammar/modules/grammatical-combination/grammatical-combination-example.entity";
-import { GrammaticalCombination } from "../grammar/modules/grammatical-combination/grammatical-combination.entity";
 import { GrammaticalDeixisExample } from "../grammar/modules/grammatical-deixis/grammatical-deixis-example.entity";
 import { GrammaticalDeixis } from "../grammar/modules/grammatical-deixis/grammatical-deixis.entity";
 import { GrammaticalFormExample } from "../grammar/modules/grammatical-form/grammatical-form-example.entity";
@@ -68,8 +68,6 @@ import { RuneAett } from "../kabbalah/modules/rune-aett/rune-aett.entity";
 import { Rune } from "../kabbalah/modules/rune/rune.entity";
 import { Sefirah } from "../kabbalah/modules/sefirah/sefirah.entity";
 import { Solfeggio } from "../kabbalah/modules/solfeggio/solfeggio.entity";
-import { SubjectCategory } from "../subject/modules/subject-category/subject-category.entity";
-import { Subject } from "../subject/modules/subject/subject.entity";
 
 import { DATABASE_PROJECT } from "./database.constants";
 
@@ -92,10 +90,8 @@ export const DATABASE_ENTITIES = [
   GrammaticalTenseExample,
   GrammaticalVoice,
   GrammaticalVoiceExample,
-  GrammaticalCombination,
-  GrammaticalCombinationExample,
-  SubjectCategory,
-  Subject,
+  Grammar,
+  GrammarExample,
   AspectClass,
   Season,
   TimeOfDay,
@@ -144,7 +140,7 @@ export const DATABASE_ENTITIES = [
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
-export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796263889859] as const;
+export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796268050074] as const;
 
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],

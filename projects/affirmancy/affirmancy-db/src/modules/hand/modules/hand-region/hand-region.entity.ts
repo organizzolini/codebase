@@ -1,6 +1,6 @@
 import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
-import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
+import { Subject } from "../../../subject/modules/subject/subject.entity";
 
 import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entity";
 import type { HandFinger } from "../hand-finger/hand-finger.entity";
@@ -13,12 +13,14 @@ import type { Relation } from "typeorm";
  * Back have neither.
  */
 @Entity({
-  comment: "The typed row of a hand region subject",
+  comment: "A hand region subject",
   name: "hand_regions",
 })
 @Unique("hand_region_finger", ["finger"])
 @Unique("hand_region_planet", ["planet"])
-export class HandRegion extends SubjectDetail {
+export class HandRegion extends Subject {
+  static readonly subjectType = "hand-region";
+
   @JoinColumn({ name: "finger_id" })
   @ManyToOne("HandFinger", { nullable: true, onDelete: "RESTRICT" })
   finger!: null | Relation<HandFinger>;

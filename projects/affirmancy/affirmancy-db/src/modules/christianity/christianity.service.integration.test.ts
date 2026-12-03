@@ -4,8 +4,6 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { Subject } from "../subject/modules/subject/subject.entity";
-import { SubjectService } from "../subject/subject.service";
 
 import { ChristianityService } from "./christianity.service";
 import { AngelicChoir } from "./modules/angelic-choir/angelic-choir.entity";
@@ -21,13 +19,7 @@ const SCHEMA_NAME = "affirmancy";
 const UNIQUE_VIOLATION_CODE = "23505";
 const RESTRICT_VIOLATION_CODE = "23001";
 
-const TABLE_NAMES = [
-  "angelic_choirs",
-  "choir_spheres",
-  "sins",
-  "subjects",
-  "virtues",
-];
+const TABLE_NAMES = ["angelic_choirs", "choir_spheres", "sins", "virtues"];
 
 /** Each sin with its emoji, Latin, and the virtue opposing it. */
 const PAIRS = [
@@ -69,16 +61,15 @@ async function choirId(name: string): Promise<string> {
 
 async function choirNamed(name: string): Promise<AngelicChoir> {
   return database.repository(AngelicChoir).findOneOrFail({
-    relations: { sphere: true, subject: true },
-    where: { subject: { name } },
+    relations: { sphere: true },
+    where: { name },
   });
 }
 
-/** Seeds the categories and the Christianity tables, as the seed command does. */
+/** Seeds the Christianity tables, as the seed command does. */
 async function seedAll(): Promise<void> {
   await database.dataSource.transaction(
     async (entityManager: EntityManager) => {
-      await database.module.get(SubjectService).seed(entityManager);
       await database.module.get(ChristianityService).seed(entityManager);
     },
   );
@@ -92,8 +83,8 @@ async function sinId(name: string): Promise<string> {
 
 async function sinNamed(name: string): Promise<Sin> {
   return database.repository(Sin).findOneOrFail({
-    relations: { subject: true, virtue: { subject: true } },
-    where: { subject: { name } },
+    relations: { virtue: true },
+    where: { name },
   });
 }
 
@@ -112,8 +103,7 @@ async function snapshotTables(columns = "*"): Promise<unknown[][]> {
 
 async function virtueNamed(name: string): Promise<Virtue> {
   return database.repository(Virtue).findOneOrFail({
-    relations: { subject: true },
-    where: { subject: { name } },
+    where: { name },
   });
 }
 
@@ -176,9 +166,7 @@ describe(ChristianityService, () => {
           { id: await choirId("Seraphim") },
           { latinName: "X", sphere: third },
         );
-      await database
-        .repository(Subject)
-        .update({ name: "Wrath" }, { emoji: null });
+      await database.repository(Sin).update({ name: "Wrath" }, { emoji: null });
       await seedAll();
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
@@ -187,7 +175,7 @@ describe(ChristianityService, () => {
         sphere: { name: "First" },
       });
       await expect(sinNamed("Wrath")).resolves.toMatchObject({
-        subject: { emoji: "\u{1F4A2}" },
+        emoji: "\u{1F4A2}",
       });
     });
   });
@@ -207,9 +195,9 @@ describe(ChristianityService, () => {
         const sin = await sinNamed(sinName);
         const virtue = await virtueNamed(virtueName);
 
-        expect(sin.virtue.subject.name).toBe(virtueName);
+        expect(sin.virtue.name).toBe(virtueName);
         expect(sin.latinName).toBe(sinLatin);
-        expect(sin.subject).toMatchObject({
+        expect(sin).toMatchObject({
           emoji: sinEmoji,
           link: null,
           meaning: null,
@@ -217,7 +205,7 @@ describe(ChristianityService, () => {
           symbol: null,
         });
         expect(virtue.latinName).toBe(virtueLatin);
-        expect(virtue.subject).toMatchObject({
+        expect(virtue).toMatchObject({
           emoji: virtueEmoji,
           link: null,
           meaning: null,
@@ -229,22 +217,22 @@ describe(ChristianityService, () => {
 
     it("pairs Wrath with Patience and Envy with Kindness, not the workbook's swap", async () => {
       await expect(sinNamed("Wrath")).resolves.toMatchObject({
-        virtue: { subject: { emoji: "\u{1F9D8}", name: "Patience" } },
+        virtue: { emoji: "\u{1F9D8}", name: "Patience" },
       });
       await expect(sinNamed("Envy")).resolves.toMatchObject({
-        subject: { emoji: "\u{1F440}" },
-        virtue: { subject: { emoji: "\u{1F49D}", name: "Kindness" } },
+        emoji: "\u{1F440}",
+        virtue: { emoji: "\u{1F49D}", name: "Kindness" },
       });
     });
 
     it("gives every virtue to exactly one sin", async () => {
       const sins = await database
         .repository(Sin)
-        .find({ relations: { virtue: { subject: true } } });
+        .find({ relations: { virtue: true } });
 
-      expect(
-        sins.map(({ virtue }) => virtue.subject.name).toSorted(),
-      ).toStrictEqual(PAIRS.map((pair) => pair[3]).toSorted());
+      expect(sins.map(({ virtue }) => virtue.name).toSorted()).toStrictEqual(
+        PAIRS.map((pair) => pair[3]).toSorted(),
+      );
     });
   });
 
@@ -256,7 +244,7 @@ describe(ChristianityService, () => {
 
         expect(choir.latinName).toBe(latinName);
         expect(choir.sphere.name).toBe(sphereName);
-        expect(choir.subject).toMatchObject({
+        expect(choir).toMatchObject({
           emoji,
           link: null,
           meaning: null,
@@ -269,13 +257,13 @@ describe(ChristianityService, () => {
     it("puts three choirs in each sphere, ordered 9 to 1", async () => {
       const choirs = await database
         .repository(AngelicChoir)
-        .find({ relations: { sphere: true, subject: true } });
+        .find({ relations: { sphere: true } });
       const spheres = new Map<string, number[]>();
 
       for (const choir of choirs) {
         spheres.set(choir.sphere.name, [
           ...(spheres.get(choir.sphere.name) ?? []),
-          choir.subject.rank,
+          choir.rank,
         ]);
       }
 
@@ -323,11 +311,11 @@ describe(ChristianityService, () => {
     });
   });
 
-  describe("typed rows", () => {
-    it("deletes a typed row with its subject, and seeding restores it", async () => {
+  describe("rows", () => {
+    it("deletes a row, and seeding restores it", async () => {
       const angels = await choirNamed("Angels");
 
-      await database.repository(Subject).delete({ id: angels.subject.id });
+      await database.repository(AngelicChoir).delete({ id: angels.id });
 
       await expect(database.repository(AngelicChoir).count()).resolves.toBe(8);
 

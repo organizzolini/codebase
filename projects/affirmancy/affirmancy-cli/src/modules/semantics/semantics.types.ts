@@ -2,9 +2,9 @@
 
 /** The flags `semantics` takes; each is collected from repeated or comma-separated uses. */
 export interface SemanticsCommandOptions {
-  /** Category slugs. */
-  readonly category?: readonly string[];
-
-  /** Subject slugs, optionally `<category>/<subject>`. */
+  /** Subject slugs, optionally `<type>/<subject>`. */
   readonly subject?: readonly string[];
+
+  /** Subject types. */
+  readonly type?: readonly string[];
 }

@@ -13,7 +13,7 @@ import type { EntityManager } from "typeorm";
 /**
  * Seeds the body region subjects with the sign that rules each. It runs after
  * `AstrologyService.seed`, whose signs it reads by name with
- * `SubjectService.loadDetails`, and never imports its module.
+ * `SubjectService.loadSubjects`, and never imports its module.
  */
 @Injectable()
 export class BodyService implements SeedingService {
@@ -30,26 +30,22 @@ export class BodyService implements SeedingService {
   // 🌎 Public Methods
 
   /**
-   * Loads the body region subjects and typed rows in the caller's transaction,
-   * after subjects and astrology. Idempotent; never deletes.
+   * Loads the body region subjects in the caller's transaction,
+   * after astrology. Idempotent; never deletes.
    */
   public async seed(entityManager: EntityManager): Promise<void> {
-    const signs = await this.subjectService.loadDetails(
+    const signs = await this.subjectService.loadSubjects(
       entityManager,
       AstrologySign,
     );
-    const subjects = await this.subjectService.seedSubjects(
+
+    await this.subjectService.seedSubjects(
       entityManager,
-      "body-region",
+      {
+        columnsOf: (seed) => ({ sign: requireRow(signs, seed.sign) }),
+        entity: BodyRegion,
+      },
       BODY_REGION_SEEDS,
     );
-
-    for (const seed of BODY_REGION_SEEDS) {
-      await this.subjectService.seedDetail(entityManager, {
-        entity: BodyRegion,
-        subject: requireRow(subjects, seed.name),
-        values: { sign: requireRow(signs, seed.sign) },
-      });
-    }
   }
 }

@@ -4,6 +4,7 @@ import type {
   THREAD_APPLICATION,
   THREAD_KINDS,
 } from "./research-graph.constants";
+import type { SubjectType } from "@codebase/affirmancy-db";
 import type { ThreadStart } from "@codebase/inference";
 import type { BaseCheckpointSaver } from "@langchain/langgraph";
 
@@ -19,6 +20,7 @@ export interface ResearchThreadStart {
   readonly configuration: ThreadStart["configuration"];
   readonly subject: PromptSubject;
   readonly subjectId: string;
+  readonly subjectType: SubjectType;
   readonly threadId: string;
 }
 
@@ -31,8 +33,8 @@ export type ThreadKind = (typeof THREAD_KINDS)[number];
 /** What a thread is about, saved on each of its checkpoints. */
 export interface ThreadMetadata {
   readonly application: typeof THREAD_APPLICATION;
-  readonly categorySlug: string;
   readonly kind: ThreadKind;
   readonly subjectId: string;
   readonly subjectSlug: string;
+  readonly subjectType: SubjectType;
 }

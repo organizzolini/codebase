@@ -4,10 +4,9 @@
 
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
-- **aa**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **ace**: The first rank of a suit, held in `CardRank` in `card-rank.entity.ts` (Latin Solus, numeral I, Kether); an ace carries its own sign and planet on a tarot card.
 - **aett**: One of the three groups of eight runes of the Elder Futhark (Creation, Transformation, Divinity), held in `RuneAett` in `rune-aett.entity.ts`; the lookup name is the workbook's whole cell, such as "First: Creation (Frey and Freja)".
-- **affirmation**: One generated sentence that passed validation, for a subject and a grammatical combination, held in `Affirmation` in `affirmation.entity.ts`; its `thread_id` names the run's LangGraph checkpoint thread.
+- **affirmation**: One generated sentence that passed validation, for a subject and a grammar, held in `Affirmation` in `affirmation.entity.ts`; its `thread_id` names the run's LangGraph checkpoint thread.
 - **air**: The element of the Swords suit, held in `Element` in `element.entity.ts`; also what the Hebrew letter Aleph governs, so the Fool is Air through its letter.
 - **ajna**: The Sanskrit name of the Third Eye chakra, in the subject name "Third Eye Chakra (Ajna)" in `chakra.constants.ts`; the chakra of every tarot court card.
 - **aleph**: The first Hebrew letter in `hebrew-letter.constants.ts`, a Mother letter on path 11 from Kether to Chokmah that governs the element Air.
@@ -18,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **arcana**: A group of tarot cards: the Major Arcana is the suit-like row of the 22 trumps in `CardSuit` in `card-suit.entity.ts` (Latin Arcana Maior); it has no element and links no rank.
 - **aspect**: Two things share this word. The grammatical aspect axis is how an action unfolds over time (simple, perfective, habitual and so on), held in `GrammaticalAspect` in `grammatical-aspect.entity.ts`, and a grammar names at most one value. The astrology aspect is the angle between two points, held in `AstrologyAspect` in `astrology-aspect.entity.ts`.
 - **asteroid**: One of the six minor bodies the astrology subjects track (Chiron, Lilith, Ceres, Pallas, Juno, Vesta), held in `AstrologyAsteroid` in `astrology-asteroid.entity.ts`. Lilith and Chiron stay asteroids here, not planets.
+- **bb**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **bc**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **beth**: The second Hebrew letter in `hebrew-letter.constants.ts`, a Double letter on path 12 from Kether to Binah that governs the planet Mercury.
 - **binah**: The third Sefirah in `sefirah.constants.ts`, Understanding, in the world Atziluth with the color Black and the Third Eye chakra; the Binah emoji is the candle with its variation selector kept.
@@ -32,40 +32,35 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **crossroad**: The Lenormand card whose `subjects.py` name is Crossroads and whose workbook name is Way, in `lenormand-second.constants.ts`; it carries the Queen of Diamonds.
 - **crown**: The seventh chakra in `chakra.constants.ts` (Sahasrara): 1000 petals, no seed syllable, color White, element Time and the Solfeggio tone Ti. Also the English name of the Sefirah Kether.
 - **cup**: The Cups suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Poculi, Water); a playing-card Club maps to it.
+- **dbe**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **ddda**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **decan**: A third of a zodiac sign (ten degrees) ruled by a planet, held in `Decan` in `decan.entity.ts`; each pip card, two to ten, is one decan, and its sign and planet are the decan's.
 - **deck**: A deck of cards, Lenormand or Tarot, held in `CardDeck` in `card-deck.entity.ts`; each card links to its deck.
-- **deferrable**: A Postgres constraint attribute that lets the check wait until commit, held on the `subject_category_order` constraint of `Subject` so a seed can swap orders inside one transaction.
+- **deferrable**: A Postgres constraint attribute that lets the check wait until commit, held on the unique `rank` constraint that `Subject` gives every subject table so a seed can swap orders inside one transaction.
 - **degree**: A unit of angle, one 360th of a circle, in which an aspect's `angle` is stated.
 - **denominator**: The bottom of the fraction of a circle an aspect spans, held in `fractionDenominator` of `AstrologyAspect`; checked to be above zero.
 - **detriment**: The sign position where a planet is weakest because it opposes its domicile, held as the `detrimentPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. Everyday "detriment" means harm; here it is one of the four dignity cells of a sign.
 - **df**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
-- **dfc**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **dignity**: One of the four traditional strengths of a planet in a sign (domicile, exaltation, detriment, fall), held as four planet links on `AstrologySign` in `astrology-sign.entity.ts`. Everyday "dignity" means poise; here it is a planet-in-sign rating.
 - **domicile**: The sign a planet rules, where it is strongest, held as the `domicilePlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. Everyday "domicile" means a home; here it is one of the four dignity cells of a sign.
-- **ea**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
-- **eac**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **earth**: The element of the Pentacles suit, held in `Element` in `element.entity.ts`; it links to Winter, North, Midnight and Assiah.
-- **ed**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **emperor**: The fourth major arcana, whose Hebrew letter is Heh (named He in `hebrew-letter.constants.ts`); through it the card derives the sign Aries.
 - **exaltation**: The sign where a planet is honored, a strength just below its domicile, held as the `exaltationPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. The workbook swapped this column with detriment; the seeds hold the corrected table.
+- **fa**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **fall**: The sign where a planet is weakest in honor because it opposes its exaltation, held as the `fallPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`; not the season or an act of falling.
-- **fd**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
-- **fehu**: The first rune in `rune.constants.ts`, Wealth, in the first aett with the letter F.
 - **finger**: One of the five fingers of the hand, held in `HandFinger` in `hand-finger.entity.ts`; a mount links to one, and a phalanx belongs to one (the thumb has none, since it has two phalanges).
 - **fire**: The first primary element in `element.constants.ts` (order 3 in `subjects.py`), with the season Summer, the time Noon, the direction South and the world Atziluth.
 - **garnet**: The first gemstone in `gemstone.constants.ts`, born in January and colored Red.
 - **gentleman**: A Lenormand card in `lenormand-second.constants.ts` that duplicates the Man with the opposite polarity, as the workbook has it; both carry the Ace of Hearts.
-- **gold**: The first metal in `metal.constants.ts`, the metal of the Sun; not the color.
-- **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, stored as a `GrammaticalCombination`. The `src/modules/grammar` module owns the tables and `GrammarService.seed`.
-- **grammatical**: Prefix of every table and entity for the grammar axes and their combinations, such as `GrammaticalMood` and `grammatical_moods`.
+- **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, stored as a `Grammar`. The `src/modules/grammar` module owns the tables and `GrammarService.seed`.
+- **grammatical**: Prefix of every table and entity for the grammar axes and the grammars built from them, such as `GrammaticalMood` and `grammatical_moods`.
 - **he**: The fifth Hebrew letter as `subjects.py` spells it (the workbook says Heh), a Simple letter on path 15 that governs the sign Aries by the Golden Dawn assignment.
 - **hebrew**: Two things share this word. The Hebrew letter is one of the 22 letters, each a path of the Tree of Life, held in `HebrewLetter` in `hebrew-letter.entity.ts`. The Hebrew name of a Sefirah (such as כתר) is held in `hebrewName` of `Sefirah` in `sefirah.entity.ts`.
 - **hod**: The eighth Sefirah, Hod (Splendor), in `sefirah.constants.ts`; the Sefirah of every Eight in the tarot and of four Lenormand cards (Tower, Fox, Book and Letter).
 - **initially**: Part of the `DEFERRABLE INITIALLY DEFERRED` constraint attribute: the check starts out waiting until commit instead of running per row.
 - **kether**: The first Sefirah in `sefirah.constants.ts`, Crown, in the world Atziluth with the color White and the Crown chakra; the first end of the paths of Aleph, Beth and Gimel.
 - **lady**: A Lenormand card that duplicates the Woman with the opposite polarity; both carry the Ace of Spades.
-- **letter**: Two things share this word. The Hebrew letter is a subject whose typed row is `HebrewLetter` in `hebrew-letter.entity.ts`. The `letter` column of `Rune` in `rune.entity.ts` is the rune's Latin transliteration (such as Th, or J/Y for Jera).
+- **letter**: Two things share this word. The Hebrew letter is a subject held in `HebrewLetter` in `hebrew-letter.entity.ts`. The `letter` column of `Rune` in `rune.entity.ts` is the rune's Latin transliteration (such as Th, or J/Y for Jera).
 - **lily**: A Lenormand card carrying the King of Spades, ruled by the asteroid Chiron and the sign Virgo.
 - **lover**: A tarot major arcana (The Lovers) whose emoji joins a woman, a heart and a man with zero-width joiners; its letter is Zayin, so it derives the sign Gemini.
 - **magician**: The first major arcana, linked to the Hebrew letter Beth, a double letter, so the card derives the planet Mercury.
@@ -76,7 +71,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **modality**: The quality of a sign by its place in a season (Cardinal, Fixed, Mutable), held in `Modality` in `modality.entity.ts`; each sign links to one, and Ophiuchus to none.
 - **monday**: The weekday whose subject has order 1 in `weekday.constants.ts`, ruled by the Moon; the week starts here, as it does in `subjects.py`, not on Sunday.
 - **muladhara**: The Sanskrit name of the Root chakra, in the subject name "Root Chakra (Muladhara)" in `chakra.constants.ts`.
-- **neck**: The second body region (Taurus), used as a second subject in the affirmation tests.
 - **north**: A compass direction, held in `Direction` in `direction.entity.ts` and linked from Earth; also the first word of the North Node subject in `astrology-node.constants.ts`.
 - **numerator**: The top of the fraction of a circle an aspect spans, held in `fractionNumerator` of `AstrologyAspect`; checked to be above zero.
 - **ophiuchus**: The thirteenth sign, order 13 in `astrology-sign.constants.ts`, which has an emoji and a symbol but no modality, polarity or dignity links.
@@ -117,8 +111,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **syllable**: The seed syllable (bija) of a chakra, held in `syllable` of `Chakra` in `chakra.entity.ts` (Lam for the Root); null for the Crown, which has none.
 - **throat**: The fifth chakra, "Throat Chakra (Vishuddha)" in `chakra.constants.ts`; the chakra of the Swords pips.
 - **tonal**: Prefix of `tonalFunction` in `Solfeggio` in `solfeggio.entity.ts`: the tone's function in the scale (Tonic, Dominant and so on); `function` is a SQL keyword.
-- **trine**: The aspect of 120 degrees, one third of a circle, in `astrology-aspect.constants.ts`.
-- **unregistered**: Names a typed table that `SUBJECT_DETAIL_CATEGORY_SLUGS` has no category for, which `seedDetail` refuses.
 - **untitled**: A seeded name that is not in Title Case, which `full-seeding.service.integration.test.ts` fails on unless its allow-list gives a reason.
 - **updatable**: Name of the `PostgresqlUpdatableEntity` base class from @codebase/persistence, which gives a row its id, created and updated columns but no soft delete; the grammar tables extend it.
 - **vesta**: The sixth asteroid in `astrology-asteroid.constants.ts`, whose emoji joins a bird and fire with a zero-width joiner.

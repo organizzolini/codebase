@@ -19,6 +19,7 @@ import type {
   ReferenceDocumentState,
   ReferenceDocumentUpdate,
 } from "./reference-document.types";
+import type { SubjectReference } from "@codebase/affirmancy-db";
 
 /**
  * Researches a subject and writes its reference document: the Python pipeline's
@@ -72,9 +73,15 @@ export class ReferenceDocumentService {
   // 🌎 Public Methods
 
   /** Writes the reference document as a new thread; a failure throws a `ThreadFailedError` carrying the thread id. */
-  async run(subjectId: string): Promise<ReferenceDocumentRun> {
-    const { checkpointer, configuration, subject, threadId } =
-      await this.researchGraph.beginThread(subjectId, "reference");
+  async run(subjectReference: SubjectReference): Promise<ReferenceDocumentRun> {
+    const {
+      checkpointer,
+      configuration,
+      subject,
+      subjectId,
+      subjectType,
+      threadId,
+    } = await this.researchGraph.beginThread(subjectReference, "reference");
     const graph = new StateGraph(REFERENCE_DOCUMENT_STATE)
       .addNode(SEARCH_SOURCES_NODE, async (state) =>
         this.researchGraph.searchSources(state),
@@ -87,7 +94,10 @@ export class ReferenceDocumentService {
       .addEdge(GENERATE_DOCUMENT_NODE, END)
       .compile({ checkpointer });
     const { document, tokenUsage } = await invokeThread(threadId, async () =>
-      graph.invoke({ subject, subjectId, threadId }, configuration),
+      graph.invoke(
+        { subject, subjectId, subjectType, threadId },
+        configuration,
+      ),
     );
 
     return { document, threadId, tokenUsage };
