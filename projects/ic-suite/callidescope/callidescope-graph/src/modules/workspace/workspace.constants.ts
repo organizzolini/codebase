@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Directories a project scan skips: dependency caches and generated output. */
 export const EXCLUDED_SCAN_DIRECTORY_NAMES = [

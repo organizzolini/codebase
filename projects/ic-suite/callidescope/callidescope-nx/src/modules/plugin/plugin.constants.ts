@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Glob `createNodes` matches. Nx fixes it before reading options, so it names no configuration file. */
 export const PROJECT_CONFIGURATION_GLOB = "**/project.json";

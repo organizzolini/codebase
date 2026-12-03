@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Start marker of an anchored block. Replacement stops at other blocks. */
 export const FOREIGN_ANCHOR_PATTERN =

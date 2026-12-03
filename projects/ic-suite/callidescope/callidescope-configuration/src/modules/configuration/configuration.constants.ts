@@ -1,7 +1,4 @@
-// ♟️ Constants
-
 import { z } from "zod";
-
 import type {
   CallidescopeConfiguration,
   CallidescopeProjectConfiguration,
@@ -13,6 +10,83 @@ import type {
   RenderMarkdownOutput,
   WriteMarkdownOutput,
 } from "./configuration.types";
+
+// 🔏 Private Constants
+
+// 🔒 Project Configuration
+
+/** English list joiner; `Intl.ListFormat` needs no empty-case guard. */
+const FIELD_LIST_FORMAT = new Intl.ListFormat("en", {
+  style: "long",
+  type: "conjunction",
+});
+
+/** Names a field adds; member fields are dotted, as `write.markdown`. */
+const readPermittedNames = (args: {
+  field: string;
+  permission: ProjectFieldPermission | Record<string, ProjectFieldPermission>;
+}): string[] => {
+  if (typeof args.permission === "string") {
+    return args.permission === "permitted" ? [args.field] : [];
+  }
+
+  return Object.entries(args.permission)
+    .filter(([, member]) => member === "permitted")
+    .map(([member]) => `${args.field}.${member}`);
+};
+
+/** Any function: Zod cannot describe callbacks, and parsing wraps them. */
+const callbackSchema = <TCallback>(): z.ZodType<TCallback> =>
+  z.custom<TCallback>((value) => typeof value === "function", {
+    message: "Expected a function",
+  });
+
+/** The two declarable limits. Strict: unknown limits are refused. */
+const limitsSchema = z
+  .strictObject({
+    maximumBreadth: z.number().int().positive().optional(),
+    maximumDepth: z.number().int().positive().optional(),
+  })
+  .optional();
+
+const entryPointsSchema = z
+  .strictObject({
+    addresses: z.array(z.string()).optional(),
+    decorators: z.array(z.string()).optional(),
+    includeExportedFunctions: z.boolean().optional(),
+    includeOrphans: z.boolean().optional(),
+    includeTests: z.boolean().optional(),
+  })
+  .optional();
+
+/** Marker-delimited markdown block, shared by `markdown` and `mermaid` destinations. */
+const markdownDestinationSchema = z
+  .strictObject({
+    description: z.string().optional(),
+    endMarker: z.string().optional(),
+    heading: z.string().optional(),
+    path: z.string(),
+    previewCount: z.number().int().nonnegative().optional(),
+    render: callbackSchema<RenderMarkdownOutput>().optional(),
+    startMarker: z.string().optional(),
+    writeBlock: callbackSchema<WriteMarkdownOutput>().optional(),
+  })
+  .optional();
+
+const writeSchema = z
+  .strictObject({
+    json: z
+      .strictObject({
+        indentation: z.number().int().nonnegative().optional(),
+        path: z.string(),
+      })
+      .optional(),
+    markdown: markdownDestinationSchema,
+    mermaid: markdownDestinationSchema,
+  })
+  .optional();
+
+// 🌎 Public Constants
 
 /** Extensions the configuration loader knows how to read. */
 export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
@@ -84,28 +158,6 @@ export const DEFAULT_MARKDOWN_START_MARKER = "<!-- callidescope:start -->";
 /** Closing anchor of the generated markdown block. */
 export const DEFAULT_MARKDOWN_END_MARKER = "<!-- callidescope:end -->";
 
-// 🔒 Project Configuration
-
-/** English list joiner; `Intl.ListFormat` needs no empty-case guard. */
-const FIELD_LIST_FORMAT = new Intl.ListFormat("en", {
-  style: "long",
-  type: "conjunction",
-});
-
-/** Names a field adds; member fields are dotted, as `write.markdown`. */
-const readPermittedNames = (args: {
-  field: string;
-  permission: ProjectFieldPermission | Record<string, ProjectFieldPermission>;
-}): string[] => {
-  if (typeof args.permission === "string") {
-    return args.permission === "permitted" ? [args.field] : [];
-  }
-
-  return Object.entries(args.permission)
-    .filter(([, member]) => member === "permitted")
-    .map(([member]) => `${args.field}.${member}`);
-};
-
 /** Whether a project may set each field. Keyed by interface. */
 export const PROJECT_CONFIGURATION_FIELD_PERMISSIONS = {
   directories: "forbidden",
@@ -175,57 +227,6 @@ export class UnknownConfigurationFileTypeError extends Error {
     this.name = "UnknownConfigurationFileTypeError";
   }
 }
-
-/** Any function: Zod cannot describe callbacks, and parsing wraps them. */
-const callbackSchema = <TCallback>(): z.ZodType<TCallback> =>
-  z.custom<TCallback>((value) => typeof value === "function", {
-    message: "Expected a function",
-  });
-
-/** The two declarable limits. Strict: unknown limits are refused. */
-const limitsSchema = z
-  .strictObject({
-    maximumBreadth: z.number().int().positive().optional(),
-    maximumDepth: z.number().int().positive().optional(),
-  })
-  .optional();
-
-const entryPointsSchema = z
-  .strictObject({
-    addresses: z.array(z.string()).optional(),
-    decorators: z.array(z.string()).optional(),
-    includeExportedFunctions: z.boolean().optional(),
-    includeOrphans: z.boolean().optional(),
-    includeTests: z.boolean().optional(),
-  })
-  .optional();
-
-/** Marker-delimited markdown block, shared by `markdown` and `mermaid` destinations. */
-const markdownDestinationSchema = z
-  .strictObject({
-    description: z.string().optional(),
-    endMarker: z.string().optional(),
-    heading: z.string().optional(),
-    path: z.string(),
-    previewCount: z.number().int().nonnegative().optional(),
-    render: callbackSchema<RenderMarkdownOutput>().optional(),
-    startMarker: z.string().optional(),
-    writeBlock: callbackSchema<WriteMarkdownOutput>().optional(),
-  })
-  .optional();
-
-const writeSchema = z
-  .strictObject({
-    json: z
-      .strictObject({
-        indentation: z.number().int().nonnegative().optional(),
-        path: z.string(),
-      })
-      .optional(),
-    markdown: markdownDestinationSchema,
-    mermaid: markdownDestinationSchema,
-  })
-  .optional();
 
 /** Validates a configuration file; strict, so unknown fields are refused. */
 export const callidescopeConfigurationSchema = z.strictObject({

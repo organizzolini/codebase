@@ -1,9 +1,11 @@
-// ♟️ Constants
-
 import {
   ProjectConfigurationError,
   ProjectConfigurationFieldNotPermittedError,
 } from "@callidescope/configuration";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Advice for an address matching nothing, typed or declared. */
 export const ADDRESS_NOT_FOUND_ADVICE =
