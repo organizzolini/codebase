@@ -1,8 +1,8 @@
-// 🛠️ Utilities
-
 import { FINDING, SPELL_CHECKED_FILES } from "./spell-check.constants";
 
 import type { BuildCspellArguments } from "./spell-check.types";
+
+// 🌎 Public Functions
 
 /** Builds the arguments of one cspell run over the given project roots. */
 export function buildCspellArguments(args: BuildCspellArguments): string[] {
@@ -37,3 +37,5 @@ export function chargedRoots(
 
   return charged;
 }
+
+// 🔏 Private Functions

@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { BASELINE_ARTIFACT } from "./collect-codometer-baseline.constants";
 
 // 🌎 Public Functions

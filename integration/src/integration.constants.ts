@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// ♟️ Constants
+
 /** Where Nx keeps its task-result database unless told otherwise. */
 const DEFAULT_DATA_DIRECTORY = ".nx/workspace-data";
 

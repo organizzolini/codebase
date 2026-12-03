@@ -1,6 +1,6 @@
-// ♟️ Constants
-
 import type { SkillExclusionFile } from "./skill-exclusions.types";
+
+// ♟️ Constants
 
 /** Opening comment text of the generated block, in each file's syntax. */
 export const BLOCK_START_LABEL = "installed-skills-start";
