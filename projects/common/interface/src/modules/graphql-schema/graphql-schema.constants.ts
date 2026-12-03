@@ -2,7 +2,9 @@ import { createRequire } from "node:module";
 
 import type { lexicographicSortSchema, printSchema } from "graphql";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The metadata `@Resolver()` leaves on a class. */
 export const RESOLVER_METADATA = "graphql:resolver_type";
