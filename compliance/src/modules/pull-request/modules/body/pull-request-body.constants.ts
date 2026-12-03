@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { SectionRule, SectionShape } from "./pull-request-body.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The template every pull request description starts as. */
 export const PULL_REQUEST_TEMPLATE_PATH = ".github/PULL_REQUEST_TEMPLATE.md";
@@ -37,10 +39,14 @@ export const BODY_MISSING_MESSAGE = "❌ Unable to determine Pull Request Body";
 
 /** How the five failure lists are introduced. */
 export const MISSING_HEADINGS_MESSAGE = "❌ Missing required sections:";
+
 export const EMPTY_SECTIONS_MESSAGE = "❌ Empty required sections:";
+
 export const UNFILLED_COMMENTS_MESSAGE =
   "❌ Unfilled template comments remain:";
+
 export const OVERSIZED_SECTIONS_MESSAGE = "❌ Sections over their word limit:";
+
 export const MALFORMED_SECTIONS_MESSAGE =
   "❌ Sections not in their required shape:";
 

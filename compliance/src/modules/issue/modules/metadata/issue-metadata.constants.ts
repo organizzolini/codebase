@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The `gh` binary live reads run, so tests can shadow it. */
 export const GITHUB_CLI_BINARY = "gh";

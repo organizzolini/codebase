@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import { z } from "zod";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The issue field estimating the work one pull request carries. */
 export const EFFORT_FIELD = {
