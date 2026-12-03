@@ -10,9 +10,6 @@ export const EVENT_COLUMNS = ["name", "start", "end", "duration"] as const;
 /** What a selection's columns are read with. */
 export const columnsSchema = z.array(z.enum(EVENT_COLUMNS));
 
-/** Prefix of a tag root's field id. */
-export const TAG_ROOT_PREFIX = "tag:";
-
 /** The id of a tag. */
 export const tagIdSchema = z.uuid();
 

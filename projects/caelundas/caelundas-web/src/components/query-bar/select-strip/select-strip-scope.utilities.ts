@@ -150,18 +150,19 @@ export function restrictSortKeys(
 }
 
 /**
- * The selection the API reads for the table: the event columns shown, and the tags beneath the tag columns shown.
+ * The table's selection: the columns shown and, unless colors read every tag, the tags beneath the tag columns shown.
  */
 export function toEventSelectInput(
   columns: readonly string[] | undefined,
+  isColored: boolean,
 ): EventSelectionInput {
   const selected = getSelectedColumnIds(columns);
   const baseIds = new Set<string>(BASE_COLUMNS.map((column) => column.id));
+  const chosen = selected.filter((id) => baseIds.has(id));
 
-  return {
-    columns: selected.filter((id) => baseIds.has(id)),
-    tags: selected.filter((id) => !baseIds.has(id)),
-  };
+  return isColored
+    ? { columns: chosen }
+    : { columns: chosen, tags: selected.filter((id) => !baseIds.has(id)) };
 }
 
 /**

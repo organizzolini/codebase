@@ -383,6 +383,10 @@ function findEvents(
       : [variables.grouping.colorBy]),
   ];
 
+  const columns = variables.select?.columns;
+  const selectedPaths = variables.select?.tags?.flatMap((id) =>
+    tree.appearances(id.replace("tag:", "")).map((one) => one.path),
+  );
   const found = events
     .filter(
       (event) =>
@@ -401,11 +405,19 @@ function findEvents(
       );
 
       return {
-        durationMinutes: minutes,
+        durationMinutes:
+          columns === undefined ||
+          columns === null ||
+          columns.includes("duration")
+            ? minutes
+            : null,
         end: event.end,
         groups: levels.map((level) => findGroupKeys(event, tree, level)),
         id: event.id,
-        name: event.name,
+        name:
+          columns === undefined || columns === null || columns.includes("name")
+            ? event.name
+            : null,
         note: event.note,
         start: event.start,
         startLocalDay: readLocalDay(event),
@@ -418,6 +430,11 @@ function findEvents(
               name: tree.byId.get(id)?.name ?? id,
               path: appearance.path,
             })),
+          )
+          .filter(
+            (tag) =>
+              selectedPaths === undefined ||
+              selectedPaths.some((path) => tag.path.startsWith(`${path} / `)),
           )
           .toSorted((left, right) => left.path.localeCompare(right.path)),
         timezone: event.timezone,

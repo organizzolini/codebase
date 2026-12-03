@@ -33,9 +33,6 @@ export const EVENT_SORT_KEYS: ReadonlySet<string> = new Set([
 /** Where an event or group with no tag beneath the sort's tag falls: last. */
 export const NO_PLACE = Number.MAX_SAFE_INTEGER;
 
-/** Prefix of a tag root's field id. */
-export const TAG_ROOT_PREFIX = "tag:";
-
 /** The tags a false isSortable flag keeps out of sorts. */
 export const UNSORTABLE_TAGS_SQL = `
   select id

@@ -68,7 +68,7 @@ export type EventMetricsInput = {
 };
 
 export type EventSelectionInput = {
-  /** The columns wanted, of name, start, end and duration; an event comes back without the name or duration left out. Every column when absent. */
+  /** The columns wanted, of name, start, end and duration; an event comes back without the name or duration left out, and always with its start and end. Every column when absent. */
   columns?: Array<string> | null | undefined;
   /** The tags wanted, each a tag id or tag:<root tag id>; an event keeps only the tags beneath them, and none when the list is empty. Tags whose isSelectable flag is off are left out. Every tag when absent. */
   tags?: Array<string> | null | undefined;

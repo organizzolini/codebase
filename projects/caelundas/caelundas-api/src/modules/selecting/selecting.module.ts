@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { TagsModule } from "../tags/tags.module";
+
 import { SelectingService } from "./selecting.service";
 
 /**
@@ -9,7 +11,7 @@ import { SelectingService } from "./selecting.service";
 @Module({
   controllers: [],
   exports: [SelectingService],
-  imports: [],
+  imports: [TagsModule],
   providers: [SelectingService],
 })
 export class SelectingModule {}

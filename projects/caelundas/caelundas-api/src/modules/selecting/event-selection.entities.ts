@@ -9,7 +9,7 @@ import { Field, ID, InputType } from "@nestjs/graphql";
 export class EventSelectionEntity {
   @Field(() => [String], {
     description:
-      "The columns wanted, of name, start, end and duration; an event comes back without the name or duration left out. Every column when absent.",
+      "The columns wanted, of name, start, end and duration; an event comes back without the name or duration left out, and always with its start and end. Every column when absent.",
     nullable: true,
   })
   columns?: null | string[];

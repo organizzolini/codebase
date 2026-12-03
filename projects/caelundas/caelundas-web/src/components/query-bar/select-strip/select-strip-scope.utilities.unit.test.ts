@@ -198,7 +198,7 @@ describe("column scope utilities", () => {
   describe(toEventSelectInput, () => {
     it("splits the columns shown into event columns and tags", () => {
       expect(
-        toEventSelectInput(["name", "tag:body", "venus", "duration"]),
+        toEventSelectInput(["name", "tag:body", "venus", "duration"], false),
       ).toStrictEqual({
         columns: ["name", "duration"],
         tags: ["tag:body", "venus"],
@@ -206,9 +206,15 @@ describe("column scope utilities", () => {
     });
 
     it("selects the default columns and no tag when the link names none", () => {
-      expect(toEventSelectInput(undefined)).toStrictEqual({
+      expect(toEventSelectInput(undefined, false)).toStrictEqual({
         columns: ["name", "start", "end"],
         tags: [],
+      });
+    });
+
+    it("leaves the tags whole when colors are on, which read them", () => {
+      expect(toEventSelectInput(["name", "tag:body"], true)).toStrictEqual({
+        columns: ["name"],
       });
     });
   });

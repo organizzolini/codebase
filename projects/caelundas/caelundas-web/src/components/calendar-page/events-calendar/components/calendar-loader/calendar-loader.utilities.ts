@@ -329,13 +329,16 @@ function toQueriedGrouping(
 }
 
 /**
- * The columns and tags the table shows, which the API returns of each event and no more; the other layouts take every one.
+ * The columns and tags the table shows, and every tag when colors read them; other layouts select nothing.
  */
 function toQueriedSelect(
   search: CalendarSearch,
 ): ReturnType<typeof toEventSelectInput> | undefined {
   return search.layout === "table"
-    ? toEventSelectInput(search["select.columns"])
+    ? toEventSelectInput(
+        search["select.columns"],
+        search["layout.colors"] !== false,
+      )
     : undefined;
 }
 

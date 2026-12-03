@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { FilteringModule } from "../filtering/filtering.module";
+import { TagsModule } from "../tags/tags.module";
 
 import { GroupingService } from "./grouping.service";
 import { GroupableService } from "./modules/groupable/groupable.service";
@@ -13,7 +14,7 @@ import { GroupableService } from "./modules/groupable/groupable.service";
 @Module({
   controllers: [],
   exports: [GroupableService, GroupingService],
-  imports: [FilteringModule],
+  imports: [FilteringModule, TagsModule],
   providers: [GroupableService, GroupingService],
 })
 export class GroupingModule {}

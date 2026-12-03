@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
 import { EMPTY_EVENT_FILTER } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 
@@ -290,6 +291,7 @@ describe(loadCalendar, () => {
         filter: EMPTY_EVENT_FILTER,
         group: [{ field: "tag:tag-body" }],
         layout: "table",
+        "layout.colors": false,
         "select.columns": ["name", "duration", "tag:tag-body"],
         sort: [{ direction: "asc", key: "name" }],
       });
@@ -304,12 +306,37 @@ describe(loadCalendar, () => {
     it("selects the default columns and no tag on a table whose link names none", async () => {
       const api = serveCalendarApi();
 
-      await loadCalendar({ ...MARCH, layout: "table" });
+      await loadCalendar({ ...MARCH, layout: "table", "layout.colors": false });
 
       expect(api.requests.events[0]?.select).toStrictEqual({
         columns: ["name", "start", "end"],
         tags: [],
       });
+    });
+
+    it("keeps every tag on a default table with colors on, so names still tint and colors by tag still work", async () => {
+      const api = serveCalendarApi();
+      const data = await loadCalendar({ ...MARCH, layout: "table" });
+      const colors = data.events.map((event) => getEventColor(event));
+
+      expect(api.requests.events[0]?.select).toStrictEqual({
+        columns: ["name", "start", "end"],
+      });
+      expect(data.events.some((event) => event.tags.length > 0)).toBe(true);
+      expect(colors.some((color) => color !== null)).toBe(true);
+    });
+
+    it("drops the tags no column shows once colors are off", async () => {
+      serveCalendarApi();
+
+      const data = await loadCalendar({
+        ...MARCH,
+        layout: "table",
+        "layout.colors": false,
+      });
+
+      expect(data.events.length).toBeGreaterThan(0);
+      expect(data.events.every((event) => event.tags.length === 0)).toBe(true);
     });
 
     it("selects nothing on a layout that is not the table, so every event comes whole", async () => {

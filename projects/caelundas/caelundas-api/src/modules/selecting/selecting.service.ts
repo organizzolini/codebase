@@ -1,29 +1,36 @@
-import { BadRequestException, Injectable } from "@nestjs/common";
+import { BadRequestException, Inject, Injectable } from "@nestjs/common";
 import { InjectEntityManager } from "@nestjs/typeorm";
 import { EntityManager } from "typeorm";
+
+import { TAG_ROOT_PREFIX } from "../tags/tags.constants";
+import { TagsService } from "../tags/tags.service";
 
 import {
   columnsSchema,
   EVENT_COLUMNS,
   pathRowSchema,
   SELECTABLE_TAG_PATHS_SQL,
-  TAG_ROOT_PREFIX,
   tagIdSchema,
 } from "./selecting.constants";
 
 import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { Facet, FacetRow } from "../tags/tags.types";
 import type { EventSelectionEntity } from "./event-selection.entities";
 import type { EventSelection } from "./selecting.types";
 
 /**
- * Reads the isSelectable flag and the selection a query was given: it checks
- * the columns and tags wanted, and leaves out of an event what is not.
+ * Reads the isSelectable flag and the selection a query was given: it offers
+ * the select facets, checks the columns and tags wanted, and leaves out of an
+ * event what is not.
  */
 @Injectable()
 export class SelectingService {
   // 🏗 Dependency Injection
 
-  constructor(@InjectEntityManager() private readonly manager: EntityManager) {}
+  constructor(
+    @InjectEntityManager() private readonly manager: EntityManager,
+    @Inject(TagsService) private readonly tagsService: TagsService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -88,6 +95,13 @@ export class SelectingService {
             ),
       timezone: event.timezone,
     }));
+  }
+
+  /**
+   * The select facets: the tag roots the flag offers, with the tags beneath them.
+   */
+  public facets(rows: readonly FacetRow[]): Facet[] {
+    return this.tagsService.offer(rows, "select", (row) => row.is_selectable);
   }
 
   /**
