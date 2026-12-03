@@ -1,5 +1,7 @@
 import path from "node:path";
 
+// 🌎 Public Functions
+
 /**
  * Whether a workspace-relative directory is one a pattern admits.
  *
@@ -22,6 +24,8 @@ export function staticDirectoryPrefix(pattern: string): string {
 
   return (globIndex === -1 ? segments : segments.slice(0, globIndex)).join("/");
 }
+
+// 🔏 Private Functions
 
 /** Matches directory segments against pattern segments, honouring `**`. */
 function matchesSegments(args: {

@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { randomUUID } from "node:crypto";
 
 import lodash from "lodash";
@@ -8,6 +6,8 @@ import {
   PLACEHOLDER_VALUE_PATTERN,
   PLACEHOLDER_VALUE_PREFIX,
 } from "./rendering.constants";
+
+// 🌎 Public Functions
 
 /**
  * Reads what each placeholder value in `templateText` stands for in `instanceText`.
@@ -51,3 +51,5 @@ export function capturePlaceholderValues(args: {
 export function createPlaceholderValue(): string {
   return `${PLACEHOLDER_VALUE_PREFIX}${randomUUID().replaceAll("-", "")}`;
 }
+
+// 🔏 Private Functions

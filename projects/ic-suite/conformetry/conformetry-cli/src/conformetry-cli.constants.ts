@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// ♟️ Constants
+
 /** Indent width for `--json` output, shared so every listing parses alike. */
 export const JSON_INDENT = 2;
 

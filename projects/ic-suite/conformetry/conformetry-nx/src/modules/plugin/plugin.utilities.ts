@@ -1,5 +1,7 @@
 import { TEMPLATE_HASH_SOURCE } from "./plugin.constants";
 
+// 🌎 Public Functions
+
 /**
  * Builds the command that digests the template folders.
  *
@@ -15,3 +17,5 @@ export function buildTemplateHashCommand(templatePaths: string[]): string {
 
   return `node -e '${program.replaceAll("'", String.raw`'\''`)}'`;
 }
+
+// 🔏 Private Functions
