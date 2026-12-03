@@ -34,6 +34,7 @@ import {
   CONSTANTS_CACHE,
   EVENTS_CACHE,
   FACETS_CACHE,
+  FIRST_PAINT_PAGES,
   GROUPS_CACHE,
 } from "./calendar-loader.constants";
 
@@ -79,13 +80,17 @@ export async function loadCalendar(
     toQueries(search, { filter, grouping, read }),
     { anchor, timeZone: readTimeZone(dataset), visible },
   );
-  const emptiness = await describeEmptiness({
-    dataset,
-    events,
-    filtered: filter !== null,
-    period: read,
-    visible,
-  });
+  // Pages still to follow may hold what shows, so nothing is called empty yet.
+  const emptiness =
+    following === null
+      ? await describeEmptiness({
+          dataset,
+          events,
+          filtered: filter !== null,
+          period: read,
+          visible,
+        })
+      : null;
 
   return {
     anchor,
@@ -281,12 +286,15 @@ async function readEvents(
           findEventGroups(ordered),
         ),
   ]);
-  const read = await readUntilShown(flat, first, context.visible);
+  // A metric layout lists no events, so it reads no further.
+  const read = isMetricLayout(search.layout)
+    ? { events: first.events, next: first.page.count + 1 }
+    : await readUntilShown(flat, first, context.visible);
 
   return {
     events: read.events,
     following:
-      isMetricLayout(search.layout) || read.next > first.page.count
+      read.next > first.page.count
         ? null
         : { count: first.page.count, next: read.next, query: flat },
     groupOrder,
@@ -295,7 +303,7 @@ async function readEvents(
 }
 
 /**
- * Reads on from the first page until an event shows in the days, or no page is left.
+ * Reads on from the first page until an event shows in the days, a few pages are in, or none is left.
  */
 async function readUntilShown(
   query: EventsReadQuery & { page: PageQuery },
@@ -307,6 +315,7 @@ async function readUntilShown(
 
   while (
     next <= first.page.count &&
+    next <= FIRST_PAINT_PAGES &&
     !events.some((event) => isShown(event, visible))
   ) {
     const { events: more } = await findEventPage({

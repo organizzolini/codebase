@@ -6,7 +6,10 @@ import { useCalendarClusters } from "../../../hooks/use-calendar-grid-renderers/
 import { useCalendarGridRenderers } from "../../../hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
 import { toEventCalendarView } from "../../../hooks/use-layout-params/layout-names.utilities";
 import { CalendarGroupSortContext } from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { getRootOrder } from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import {
+  getRootOrder,
+  toGroupSort,
+} from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { NO_NATIVE_TOOLTIP } from "../../calendar-page/events-calendar/events-calendar.constants";
 import { getViewLayout } from "../../calendar-page/events-calendar/events-calendar.utilities";
 import { Month } from "../month/month";
@@ -90,13 +93,7 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
 
   // 🪝 Hooks
   const roots = useMemo(() => getRootOrder(facets), [facets]);
-  const groupSort = useMemo(
-    () => ({
-      isSorted: (sort ?? []).some((level) => level.key !== "metric"),
-      roots,
-    }),
-    [roots, sort],
-  );
+  const groupSort = useMemo(() => toGroupSort(sort, roots), [roots, sort]);
   const clustered = useCalendarClusters({
     anchor,
     compact,

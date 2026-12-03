@@ -19,7 +19,7 @@ const DEFAULT = [
   { field: "tag:b" },
   { field: "tag:c" },
 ];
-const SORT = { isSorted: false, roots: undefined };
+const SORT = { aggregates: [], isSorted: false, roots: undefined };
 
 function nest(id: string, sub?: string): CalendarEventRecord {
   const record = createRecord(id, DAY, DAY, ["Aspect"]);

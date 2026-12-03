@@ -532,6 +532,40 @@ describe(loadCalendar, () => {
 
         expect(data.following).toBeNull();
       });
+
+      it("reads only the first page on a metric layout, whatever it shows", async () => {
+        const api = serveCalendarApi({
+          events: createBusyEvents("2026-03-11T01:00:00.000Z", 1100),
+        });
+
+        await loadCalendar({
+          ...BUSY,
+          layout: "charts",
+          "layout.date": "2026-03-12",
+        });
+
+        expect(api.requests.eventPages).toHaveLength(1);
+      });
+
+      it("stops looking for a shown event after a few pages, and leaves the rest to follow", async () => {
+        const api = serveCalendarApi({
+          events: [
+            ...createBusyEvents("2026-03-11T00:00:00.000Z", 1000),
+            ...createBusyEvents("2026-03-11T00:00:00.000Z", 1000).map(
+              (one) => ({ ...one, id: `${one.id}-again` }),
+            ),
+          ],
+        });
+        const data = await loadCalendar({
+          ...BUSY,
+          layout: "day",
+          "layout.date": "2026-03-12",
+        });
+
+        expect(api.requests.eventPages).toHaveLength(3);
+        expect(data.following).toMatchObject({ count: 4, next: 4 });
+        expect(data.emptiness).toBeNull();
+      });
     });
   });
 

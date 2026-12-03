@@ -9,7 +9,7 @@ import { Field, InputType, Int } from "@nestjs/graphql";
 export class EventPageInputEntity {
   @Field(() => Boolean, {
     description:
-      "Counts the events even when they are grouped, so a page holds consecutive events in the sort's order and answers no groups; the groups keys stay on each event.",
+      "Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys.",
     nullable: true,
   })
   flat?: boolean;

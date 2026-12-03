@@ -68,7 +68,7 @@ export type EventMetricsInput = {
 };
 
 export type EventPageInput = {
-  /** Counts the events even when they are grouped, so a page holds consecutive events in the sort's order and answers no groups; the groups keys stay on each event. */
+  /** Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys. */
   flat?: boolean | null | undefined;
   /** The page's place among the pages, from 1; one past the last is read as the last. */
   number: number;

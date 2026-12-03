@@ -117,6 +117,23 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 }
 
 /**
+ * Renders a thin pulsing bar across the top while the pages after the first arrive.
+ */
+function IndexLoadingMore(
+  properties: Readonly<{ isLoading: boolean }>,
+): ReactNode {
+  return properties.isLoading ? (
+    <div
+      className="bg-primary/60 pointer-events-none absolute inset-x-0 top-0 z-50 h-0.5 animate-pulse motion-reduce:animate-none"
+      data-testid="calendar-loading-more"
+      role="status"
+    >
+      <span className="sr-only">Loading more events</span>
+    </div>
+  ) : null;
+}
+
+/**
  * Renders the landing page's heading.
  */
 // The calendar fills the viewport in the data's zone; the view the link names wins, else a phone opens on the table, wider on month.
@@ -132,13 +149,12 @@ function IndexPage(): ReactNode {
   const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isReloading = Route.useMatch({
-    select: (match) => match.isFetching !== false,
+    select: (match) => match.isFetching !== false || loaded.isLoadingMore,
   });
   // The day and view follow the link at once; the events they show catch up
   // when the reload behind them lands.
   const day = search["layout.date"];
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
-
   const fields = useMemo(
     () => createEventGroupFields(loaded.facets),
     [loaded.facets],
@@ -179,6 +195,7 @@ function IndexPage(): ReactNode {
       className="relative flex h-dvh flex-col"
     >
       <h1 className="sr-only">Caelundas</h1>
+      <IndexLoadingMore isLoading={loaded.isLoadingMore} />
       <CalendarSymbolsContext
         value={search["layout.symbols"] ?? DEFAULT_CALENDAR_SYMBOLS}
       >

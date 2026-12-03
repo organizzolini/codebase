@@ -56,16 +56,17 @@ export function CalendarMonthBand(
   } = properties;
 
   // 🪝 Hooks
-  const { isSorted, roots } = use(CalendarGroupSortContext);
+  const { aggregates, isSorted, roots } = use(CalendarGroupSortContext);
   const groups = useMemo(
     () =>
       groupCalendarEvents(events, {
+        aggregates,
         colors: groupColors,
         grouping,
         isSorted,
         roots,
       }),
-    [events, groupColors, grouping, isSorted, roots],
+    [aggregates, events, groupColors, grouping, isSorted, roots],
   );
 
   // 🏗 Setup

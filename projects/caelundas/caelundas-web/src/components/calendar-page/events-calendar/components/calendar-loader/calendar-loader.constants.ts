@@ -29,6 +29,10 @@ export const EVENTS_CACHE = new Map<string, Promise<CalendarEventRecord[]>>();
 // first paint waits on one page and not on the whole period.
 export const CALENDAR_PAGE_SIZE = 500;
 
+// The most pages read before the first paint while none shows an event in the
+// days, so an empty window never waits on every page; the rest follow.
+export const FIRST_PAINT_PAGES = 3;
+
 // Enough recent windows to step back and forth through a few months, or
 // views, without reading any of them twice.
 export const CACHED_READS = 24;

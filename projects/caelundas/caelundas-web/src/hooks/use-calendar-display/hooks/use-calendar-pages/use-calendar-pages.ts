@@ -48,15 +48,25 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
             following,
           }));
         },
-      }).catch((error: unknown) => {
-        if (!load.stale) {
-          setFollowed({
-            error: error instanceof Error ? error : new Error(String(error)),
-            events: [],
-            following,
-          });
-        }
-      });
+      })
+        .then(() => {
+          if (!load.stale) {
+            setFollowed((previous) => ({
+              events: previous.following === following ? previous.events : [],
+              following,
+              isDone: true,
+            }));
+          }
+        })
+        .catch((error: unknown) => {
+          if (!load.stale) {
+            setFollowed({
+              error: error instanceof Error ? error : new Error(String(error)),
+              events: [],
+              following,
+            });
+          }
+        });
     }
 
     return () => {
@@ -69,5 +79,9 @@ export function useCalendarPages<TSource extends CalendarPagesSource>(
   }
 
   // 🎁 Result
-  return { ...loaded, events };
+  return {
+    ...loaded,
+    events,
+    isLoadingMore: following !== null && current?.isDone !== true,
+  };
 }

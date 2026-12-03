@@ -767,5 +767,31 @@ describe("index", () => {
       ]);
       expect(pages.every((request) => request.page?.flat === true)).toBe(true);
     });
+
+    it("marks the page busy while the pages after the first arrive, and not after", async () => {
+      await renderCalendarRoute("/?layout.date=2026-03-01", {
+        api: {
+          delay: 100,
+          events: [
+            ...FIXTURE_EVENTS,
+            ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
+          ],
+        },
+      });
+
+      const indicator = await screen.findByTestId("calendar-loading-more");
+
+      expect(indicator.closest("section")?.getAttribute("aria-busy")).toBe(
+        "true",
+      );
+
+      await waitFor(() => {
+        expect(screen.queryByTestId("calendar-loading-more")).toBeNull();
+      });
+
+      expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
+        "false",
+      );
+    });
   });
 });

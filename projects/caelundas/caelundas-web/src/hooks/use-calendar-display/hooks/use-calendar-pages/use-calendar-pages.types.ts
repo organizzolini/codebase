@@ -18,6 +18,7 @@ export interface FollowedPages {
   error?: Error;
   events: CalendarEventRecord[];
   following: FollowingPages | null;
+  isDone?: boolean;
 }
 
 /**
@@ -28,4 +29,5 @@ export type UseCalendarPagesResult<TSource extends CalendarPagesSource> = Omit<
   "events"
 > & {
   events: readonly CalendarEventRecord[];
+  isLoadingMore: boolean;
 };

@@ -7,6 +7,7 @@ import {
   getRootOrder,
   groupCalendarEvents,
   isDefaultGrouping,
+  toGroupSort,
 } from "./calendar-groups.utilities";
 
 import type {
@@ -159,6 +160,74 @@ describe("the calendar's groups", () => {
         "Aspect",
       ]);
       expect(groups.map((group) => group.events.length)).toStrictEqual([1, 2]);
+    });
+
+    describe("under a sort", () => {
+      // Sign has one event, Aspect two, Body three; tag order is Sign, Aspect, Body.
+      const events = [
+        createRecord("a", "2026-03-03T12:00:00Z", DAY, ["Sign"]),
+        createRecord("b", "2026-03-03T11:00:00Z", DAY, ["Aspect"]),
+        createRecord("c", "2026-03-03T09:00:00Z", DAY, ["Aspect"]),
+        createRecord("d", "2026-03-03T13:00:00Z", DAY, ["Body"]),
+        createRecord("e", "2026-03-03T14:00:00Z", DAY, ["Body"]),
+        createRecord("f", "2026-03-03T15:00:00Z", DAY, ["Body"]),
+      ];
+      const order = (sorts: Parameters<typeof toGroupSort>[0]): string[] =>
+        groupCalendarEvents(events, {
+          grouping: DEFAULT_GROUPING,
+          ...toGroupSort(sorts, ROOTS),
+        }).map((group) => group.label);
+
+      it("keeps the tag order with no sort", () => {
+        expect(order(undefined)).toStrictEqual(["Sign", "Aspect", "Body"]);
+      });
+
+      it("orders the groups by count when the sort is by count", () => {
+        expect(order([{ direction: "desc", key: "count" }])).toStrictEqual([
+          "Body",
+          "Aspect",
+          "Sign",
+        ]);
+        expect(order([{ direction: "asc", key: "count" }])).toStrictEqual([
+          "Sign",
+          "Aspect",
+          "Body",
+        ]);
+      });
+
+      it("orders the groups by their first start when the sort is by first", () => {
+        expect(order([{ direction: "asc", key: "first" }])).toStrictEqual([
+          "Aspect",
+          "Sign",
+          "Body",
+        ]);
+      });
+
+      it("keeps the order the events came in when the sort is by an event key", () => {
+        expect(order([{ direction: "asc", key: "start" }])).toStrictEqual([
+          "Sign",
+          "Aspect",
+          "Body",
+        ]);
+        expect(
+          groupCalendarEvents(events.toReversed(), {
+            grouping: DEFAULT_GROUPING,
+            ...toGroupSort([{ direction: "asc", key: "start" }], ROOTS),
+          }).map((group) => group.label),
+        ).toStrictEqual(["Body", "Aspect", "Sign"]);
+      });
+
+      it("reads a sort by count as no event sort, and one by start as one", () => {
+        expect(
+          toGroupSort([{ direction: "asc", key: "count" }], ROOTS),
+        ).toMatchObject({ isSorted: false });
+        expect(
+          toGroupSort([{ direction: "asc", key: "start" }], ROOTS),
+        ).toMatchObject({ isSorted: true });
+        expect(toGroupSort(undefined, ROOTS)).toMatchObject({
+          isSorted: false,
+        });
+      });
     });
 
     it("splits by a deeper grouping level when given one", () => {

@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubFetch } from "@codebase/testing";
 
 import { DatasetDocument } from "../../../../../graphql/generated/operations";
+import { PAGES_CACHE } from "../calendar-loader/calendar-loader.constants";
 
 import { DEFAULT_CAELUNDAS_API_URL } from "./events-api.constants";
-import { queryApi } from "./events-api.utilities";
+import { findEventPage, queryApi } from "./events-api.utilities";
 
 /**
  * Stands in for `fetch`, answering with a JSON body.
@@ -69,5 +70,35 @@ describe("graphql client", () => {
     answer({ errors: [{ message: "no window" }] });
 
     await expect(queryApi(DatasetDocument, {})).rejects.toThrow("no window");
+  });
+
+  describe("the page cache", () => {
+    it("keeps a later read of a query when an earlier one of it fails", async () => {
+      expect.hasAssertions();
+
+      answer({ errors: [{ message: "no page" }] });
+
+      const query = {
+        page: { number: 1, size: 10 },
+        period: { end: new Date(1000), start: new Date(0) },
+      };
+      const failing = findEventPage(query);
+      const [key] = [...PAGES_CACHE.keys()];
+      const later = Promise.resolve({
+        eventPage: {
+          events: [],
+          groups: [],
+          page: { count: 1, number: 1, size: 10 },
+          total: 0,
+        },
+      });
+
+      PAGES_CACHE.set(key ?? "", later);
+
+      await expect(failing).rejects.toThrow("no page");
+      expect(PAGES_CACHE.get(key ?? "")).toBe(later);
+
+      PAGES_CACHE.clear();
+    });
   });
 });

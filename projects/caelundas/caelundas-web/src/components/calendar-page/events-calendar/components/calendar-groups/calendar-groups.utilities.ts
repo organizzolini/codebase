@@ -2,12 +2,15 @@ import { compareNatural } from "../../../../query-bar/group-strip/components/eve
 import { ALL_TAGS_FIELD } from "../../../../query-bar/group-strip/components/event-group-model/event-group-fields.constants";
 
 import {
+  AGGREGATE_SORT_KEYS,
+  EVENT_SORT_KEYS,
   NO_GROUP_ID,
   NO_GROUP_LABEL,
   TAG_PATH_SEPARATOR,
 } from "./calendar-groups.constants";
 
 import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   CalendarEventGroupKey,
   CalendarEventRecord,
@@ -94,7 +97,7 @@ export function groupCalendarEvents(
     });
   }
 
-  return groups;
+  return orderByAggregates(groups, options.aggregates ?? []);
 }
 
 /**
@@ -104,6 +107,22 @@ export function isDefaultGrouping(grouping: EventGrouping): boolean {
   const [first] = grouping;
 
   return first?.field === ALL_TAGS_FIELD && first.depth === undefined;
+}
+
+/**
+ * What a sort asks of a cell's groups: whether the API ordered the events, and the sorts that measure a group.
+ */
+export function toGroupSort(
+  sorts: readonly GroupSort[] | undefined,
+  roots: ReadonlyMap<string, number> | undefined,
+): CalendarGroupSort {
+  const levels = sorts ?? [];
+
+  return {
+    aggregates: levels.filter((level) => AGGREGATE_SORT_KEYS.has(level.key)),
+    isSorted: levels.some((level) => EVENT_SORT_KEYS.has(level.key)),
+    roots,
+  };
 }
 
 /**
@@ -280,4 +299,51 @@ function getRootPlace(
     .join("");
 
   return roots?.get(root) ?? Number.POSITIVE_INFINITY;
+}
+
+/**
+ * A group's number under a count or first sort: its events, or when its first starts.
+ */
+function measureGroup(group: CalendarEventGroup, key: string): number {
+  if (key === "count") {
+    return group.events.length;
+  }
+
+  let first = Number.POSITIVE_INFINITY;
+
+  // A loop rather than a mapping callback keeps the call stacks shallow.
+  for (const event of group.events) {
+    first = Math.min(first, event.start.getTime());
+  }
+
+  return first;
+}
+
+/**
+ * Orders the groups by the aggregate sorts, later ones breaking ties; groups that tie keep their order.
+ */
+function orderByAggregates(
+  groups: CalendarEventGroup[],
+  sorts: readonly GroupSort[],
+): CalendarEventGroup[] {
+  if (sorts.length === 0) {
+    return groups;
+  }
+
+  let ordered = groups;
+
+  // The last sort first, each one stable, so an earlier sort decides and a later one breaks its ties.
+  for (const sort of sorts.toReversed()) {
+    const sign = sort.direction === "desc" ? -1 : 1;
+
+    ordered = ordered.toSorted(
+      (left, right) =>
+        sign *
+        (sort.key === "order"
+          ? compareNatural(left.rank, right.rank)
+          : measureGroup(left, sort.key) - measureGroup(right, sort.key)),
+    );
+  }
+
+  return ordered;
 }

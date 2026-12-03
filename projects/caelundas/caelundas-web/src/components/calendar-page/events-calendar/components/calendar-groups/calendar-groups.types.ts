@@ -1,3 +1,4 @@
+import type { GroupSort } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 
 // 🏷️ Types
@@ -43,6 +44,10 @@ export interface CalendarGroupReference {
  * The default roots, and whether a sort orders the events.
  */
 export interface CalendarGroupSort {
+  /**
+   * The sorts that measure a group, such as count; the cell orders them.
+   */
+  aggregates: readonly GroupSort[];
   /**
    * Whether the API ordered the events, so groups keep their order.
    */

@@ -53,7 +53,7 @@ export function CalendarAllDay(
   } = properties;
 
   // 🪝 Hooks
-  const { isSorted, roots } = use(CalendarGroupSortContext);
+  const { aggregates, isSorted, roots } = use(CalendarGroupSortContext);
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
     const built: {
@@ -67,6 +67,7 @@ export function CalendarAllDay(
       built.push({
         day: formatCalendarDate(day, timeZone),
         groups: groupCalendarEvents(byDay.get(day.getTime()) ?? [], {
+          aggregates,
           colors: groupColors,
           grouping,
           isSorted,
@@ -77,7 +78,16 @@ export function CalendarAllDay(
     }
 
     return built;
-  }, [days, groupColors, grouping, isSorted, segments, roots, timeZone]);
+  }, [
+    aggregates,
+    days,
+    groupColors,
+    grouping,
+    isSorted,
+    segments,
+    roots,
+    timeZone,
+  ]);
 
   // 🏗 Setup
   const isContracted = mode === "contracted";

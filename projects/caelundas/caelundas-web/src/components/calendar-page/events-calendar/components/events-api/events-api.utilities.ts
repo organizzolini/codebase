@@ -258,7 +258,10 @@ async function forgetFailedPage(
   try {
     await read;
   } catch {
-    PAGES_CACHE.delete(key);
+    // A later read of the key stays.
+    if (PAGES_CACHE.get(key) === read) {
+      PAGES_CACHE.delete(key);
+    }
   }
 }
 
