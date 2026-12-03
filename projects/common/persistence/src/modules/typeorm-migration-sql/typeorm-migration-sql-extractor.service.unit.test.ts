@@ -19,6 +19,17 @@ import { TypeormMigrationSqlExtractorService } from "./typeorm-migration-sql-ext
 
 import type { LoggerService } from "@codebase/observability";
 
+const RAW = `CREATE TABLE "alpha" ("id" integer NOT NULL, "name" text DEFAULT 'It''s ON');
+
+ALTER TABLE "alpha" ADD CONSTRAINT "pk" PRIMARY KEY ("id");
+`;
+
+const FORMATTED = `create table alpha (
+    id integer not null,
+    name text default 'It''s ON'
+);
+alter table alpha add constraint pk primary key (id);`;
+
 describe(TypeormMigrationSqlExtractorService, () => {
   let service: TypeormMigrationSqlExtractorService;
   let logger: LoggerService;
@@ -611,5 +622,48 @@ describe(TypeormMigrationSqlExtractorService, () => {
       "💥 Failed synchronizing extracted TypeORM migration SQL",
       "boom",
     );
+  });
+
+  describe("normalizeSql", () => {
+    it("compares raw and formatted renderings of the same SQL as equal", () => {
+      expect(service.normalizeSql(FORMATTED)).toBe(service.normalizeSql(RAW));
+    });
+
+    it("tells apart a changed identifier", () => {
+      expect(service.normalizeSql(RAW.replace('"name"', '"title"'))).not.toBe(
+        service.normalizeSql(FORMATTED),
+      );
+    });
+
+    it("tells apart a changed literal's text or case", () => {
+      expect(service.normalizeSql(RAW.replace("ON", "OFF"))).not.toBe(
+        service.normalizeSql(FORMATTED),
+      );
+      expect(service.normalizeSql(RAW.replace("ON", "on"))).not.toBe(
+        service.normalizeSql(FORMATTED),
+      );
+    });
+
+    it("keeps whitespace and punctuation inside literals", () => {
+      expect(service.normalizeSql("select 'a  ( b ) ;';")).toBe(
+        "select 'a  ( b ) ;'",
+      );
+    });
+
+    it("tells apart missing, extra, and reordered statements", () => {
+      expect(service.normalizeSql("select 1; select 2;")).not.toBe(
+        service.normalizeSql("select 1;"),
+      );
+      expect(service.normalizeSql("select 1;")).not.toBe(
+        service.normalizeSql("select 1; select 1;"),
+      );
+      expect(service.normalizeSql("select 1; select 2;")).not.toBe(
+        service.normalizeSql("select 2; select 1;"),
+      );
+    });
+
+    it("normalizes empty SQL to an empty string", () => {
+      expect(service.normalizeSql("\n")).toBe("");
+    });
   });
 });

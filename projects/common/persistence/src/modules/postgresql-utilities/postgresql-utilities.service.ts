@@ -10,10 +10,13 @@ import {
   parsePostgresDumpContents,
   selectPostgresDumpEntries,
 } from "./postgresql-dump.utilities";
-import { truncatePostgresTables } from "./postgresql-truncate.utilities";
+import { quotePostgresTable } from "./postgresql-truncate.utilities";
 import {
   POSTGRES_CLIENT_MAJOR_VERSION,
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
+  POSTGRES_FEATURE_NOT_SUPPORTED,
+  POSTGRES_REFERENCING_TABLES_SCHEMA,
+  POSTGRES_REFERENCING_TABLES_SQL,
   POSTGRES_SCHEMA_TABLES_SCHEMA,
   POSTGRES_SCHEMA_TABLES_SQL,
   POSTGRES_SKIPPED_TABLES,
@@ -36,6 +39,7 @@ import type {
   PostgresDumpEntry,
   PostgresDumpOptions,
   PostgresListTablesOptions,
+  PostgresQuery,
   PostgresRestoreOptions,
   PostgresTruncateOptions,
   PostgresUriConnection,
@@ -77,6 +81,18 @@ export class PostgresqlUtilitiesService {
       type: "postgres",
       username,
     });
+  }
+
+  /**
+   * The Postgres error code `error` carries. A TypeORM `QueryFailedError`
+   * copies it from the driver's error onto itself.
+   */
+  private postgresErrorCode(error: unknown): string | undefined {
+    return error instanceof Error &&
+      "code" in error &&
+      typeof error.code === "string"
+      ? error.code
+      : undefined;
   }
 
   /**
@@ -290,7 +306,7 @@ export class PostgresqlUtilitiesService {
 
     try {
       await dataSource.initialize();
-      await truncatePostgresTables(
+      await this.truncatePostgresTables(
         async (sql, parameters = []) =>
           dataSource.query<unknown[]>(sql, [...parameters]),
         tables,
@@ -303,6 +319,32 @@ export class PostgresqlUtilitiesService {
       );
     } finally {
       if (dataSource.isInitialized) await dataSource.destroy();
+    }
+  }
+
+  /**
+   * Empties exactly `tables` in one `TRUNCATE` without `CASCADE`, which fails if
+   * an outside table references them.
+   * @throws PostgresReferencedTablesError naming the tables to add.
+   */
+  async truncatePostgresTables(
+    query: PostgresQuery,
+    tables: readonly string[],
+  ): Promise<void> {
+    const quoted = tables.map((table) => quotePostgresTable(table));
+
+    try {
+      await query(`TRUNCATE TABLE ${quoted.join(", ")}`);
+    } catch (error) {
+      if (this.postgresErrorCode(error) !== POSTGRES_FEATURE_NOT_SUPPORTED) {
+        throw error;
+      }
+
+      const referencing = POSTGRES_REFERENCING_TABLES_SCHEMA.parse(
+        await query(POSTGRES_REFERENCING_TABLES_SQL, [quoted]),
+      ).map(({ table }) => table);
+      if (referencing.length === 0) throw error;
+      throw new PostgresReferencedTablesError(referencing);
     }
   }
 }

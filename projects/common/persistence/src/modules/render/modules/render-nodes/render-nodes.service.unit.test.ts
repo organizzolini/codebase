@@ -12,6 +12,7 @@ import { GraphLabel } from "../render-entities/render-entities.utilities";
 import { RenderNodesService } from "./render-nodes.service";
 
 import type { GraphEntity } from "../render-entities/render-entities.types";
+import type { GraphModel } from "../render-mermaid/render-mermaid.types";
 
 class MetadataDataSource extends DataSource {
   async build(): Promise<void> {
@@ -43,7 +44,26 @@ async function metadataOf(
   return dataSource;
 }
 
+/** One network's two lines, and a truncation node. */
+const GRAPH: GraphModel = {
+  directed: false,
+  edges: [
+    { label: "N1", source: "1", target: "2" },
+    { label: "N1", source: "2", target: "3" },
+    { source: "3", target: "…" },
+  ],
+  nodes: [
+    { id: "1", label: "1", marker: "root" },
+    { id: "2", label: "2" },
+    { id: "3", label: "3" },
+    { id: "…", label: "… 4 more", marker: "truncation" },
+  ],
+  warnings: ["kept"],
+};
+
 describe(RenderNodesService, () => {
+  const service = new RenderNodesService();
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RenderNodesService);
 
@@ -99,5 +119,70 @@ describe(RenderNodesService, () => {
     ).rejects.toThrow(
       "Mislabelled marks missing with @GraphLabel, but missing is not a column of Mislabelled; columns are code",
     );
+  });
+
+  describe("reading what a graph is relabelled from", () => {
+    it("lists each distinct edge label once, and each node but a truncation node", () => {
+      expect(service.edgeLabels(GRAPH)).toStrictEqual(["N1"]);
+      expect(service.nodeIds(GRAPH)).toStrictEqual(["1", "2", "3"]);
+    });
+
+    it("reads nothing from a graph with no labelled edge and no node", () => {
+      const empty: GraphModel = {
+        directed: true,
+        edges: [{ source: "a", target: "b" }],
+        nodes: [],
+        warnings: [],
+      };
+
+      expect(service.edgeLabels(empty)).toStrictEqual([]);
+      expect(service.nodeIds(empty)).toStrictEqual([]);
+    });
+  });
+
+  describe("relabelGraph", () => {
+    it("gives each node its label and each edge the title of its graph", () => {
+      const relabelled = service.relabelGraph(GRAPH, {
+        nodes: new Map([
+          ["1", "Alpha"],
+          ["3", "Gamma"],
+        ]),
+        titles: new Map([["N1", "North line"]]),
+      });
+
+      expect(relabelled.nodes.map(({ label }) => label)).toStrictEqual([
+        "Alpha",
+        "2",
+        "Gamma",
+        "… 4 more",
+      ]);
+      expect(relabelled.edges.map(({ label }) => label)).toStrictEqual([
+        "North line",
+        "North line",
+        undefined,
+      ]);
+    });
+
+    it("keeps markers, ids, direction, and warnings, and never relabels a truncation node", () => {
+      const relabelled = service.relabelGraph(GRAPH, {
+        nodes: new Map([["…", "Not a row"]]),
+        titles: new Map(),
+      });
+
+      expect(relabelled).toStrictEqual(GRAPH);
+    });
+
+    it("keeps the label of an edge whose graph has no title", () => {
+      const relabelled = service.relabelGraph(GRAPH, {
+        nodes: new Map(),
+        titles: new Map([["other", "Elsewhere"]]),
+      });
+
+      expect(relabelled.edges.map(({ label }) => label)).toStrictEqual([
+        "N1",
+        "N1",
+        undefined,
+      ]);
+    });
   });
 });

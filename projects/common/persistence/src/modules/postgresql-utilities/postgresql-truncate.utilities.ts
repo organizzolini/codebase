@@ -1,12 +1,3 @@
-import {
-  POSTGRES_FEATURE_NOT_SUPPORTED,
-  POSTGRES_REFERENCING_TABLES_SCHEMA,
-  POSTGRES_REFERENCING_TABLES_SQL,
-  PostgresReferencedTablesError,
-} from "./postgresql-utilities.constants";
-
-import type { PostgresQuery } from "./postgresql-utilities.types";
-
 // 🌎 Public Functions
 
 /**
@@ -20,42 +11,4 @@ export function quotePostgresTable(table: string): string {
     .join(".");
 }
 
-/**
- * Empties exactly `tables` in one `TRUNCATE` without `CASCADE`, which fails if
- * an outside table references them.
- * @throws PostgresReferencedTablesError naming the tables to add.
- */
-export async function truncatePostgresTables(
-  query: PostgresQuery,
-  tables: readonly string[],
-): Promise<void> {
-  const quoted = tables.map((table) => quotePostgresTable(table));
-
-  try {
-    await query(`TRUNCATE TABLE ${quoted.join(", ")}`);
-  } catch (error) {
-    if (postgresErrorCode(error) !== POSTGRES_FEATURE_NOT_SUPPORTED) {
-      throw error;
-    }
-
-    const referencing = POSTGRES_REFERENCING_TABLES_SCHEMA.parse(
-      await query(POSTGRES_REFERENCING_TABLES_SQL, [quoted]),
-    ).map(({ table }) => table);
-    if (referencing.length === 0) throw error;
-    throw new PostgresReferencedTablesError(referencing);
-  }
-}
-
 // 🔏 Private Functions
-
-/**
- * The Postgres error code `error` carries. A TypeORM `QueryFailedError`
- * copies it from the driver's error onto itself.
- */
-function postgresErrorCode(error: unknown): string | undefined {
-  return error instanceof Error &&
-    "code" in error &&
-    typeof error.code === "string"
-    ? error.code
-    : undefined;
-}
