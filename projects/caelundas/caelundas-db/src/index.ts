@@ -10,9 +10,9 @@ export { DatabaseService as CaelundasDatabaseService } from "./modules/database/
 export { createMomentTransformer } from "./modules/database/database.utilities";
 export { CalendarEventTag } from "./modules/database/modules/calendar-events/calendar-event-tag.entity";
 export { CalendarEvent } from "./modules/database/modules/calendar-events/calendar-event.entity";
-export { Measure } from "./modules/database/modules/metric-catalog/measure.entity";
-export { MetricExpression } from "./modules/database/modules/metric-catalog/metric-expression.entity";
-export { Metric } from "./modules/database/modules/metric-catalog/metric.entity";
+export { Measure } from "./modules/database/modules/measures/measure.entity";
+export { MetricExpression } from "./modules/database/modules/measures/metric-expression.entity";
+export { Metric } from "./modules/database/modules/measures/metric.entity";
 export { ConstellationEdge } from "./modules/database/modules/night-sky/constellation-edge.entity";
 export { Constellation } from "./modules/database/modules/night-sky/constellation.entity";
 export { Star } from "./modules/database/modules/night-sky/star.entity";

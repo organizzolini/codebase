@@ -54,8 +54,13 @@ src/
     database.utilities.ts                # Value transformers
     data-source.constants.ts             # Entities, migrations, databaseDataSource
     modules/                             # One *.entity.ts per table or view, by domain
-      metrics/                           # Facts, filters, groups, dimensions and the tag sets
-      metric-catalog/                    # Measures, metrics and their expression trees
+      calendar-events/                   # Calendar events and their tags
+      grouping/                          # Groups, filters, dimensions and their edges
+      measures/                          # Measures, metrics and their expression trees
+      metrics/                           # Facts and the tag sets
+      night-sky/                         # The old constellation catalog, dropped later
+      skyfield/                          # The skyfield star and constellation catalog
+      tags/                              # The tag graph and its tree
 migrations/                              # The migrations, each with its .sql pair
 ```
 

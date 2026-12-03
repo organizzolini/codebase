@@ -1,8 +1,7 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from "typeorm";
 
-import { Measure } from "../metric-catalog/measure.entity";
-
-import { Filter } from "./filter.entity";
+import { Filter } from "../grouping/filter.entity";
+import { Measure } from "../measures/measure.entity";
 
 import type { Relation } from "typeorm";
 
