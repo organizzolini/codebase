@@ -37,6 +37,7 @@ import { createEventGroupFields } from "../components/query-bar/group-strip/comp
 import { LayoutStrip } from "../components/query-bar/layout-strip/layout-strip";
 import { getFirstPosition } from "../components/query-bar/page-strip/page-strip.utilities";
 import { QueryBar } from "../components/query-bar/query-bar/query-bar";
+import { useCalendarPages } from "../hooks/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
 import {
   AGENDA_DAY_COUNT,
   LAYOUT_PERIODS,
@@ -85,6 +86,7 @@ export const Route = createFileRoute("/")({
     // What the link names that the menus leave out; the page drops it from the link.
     return {
       ...loaded,
+      firstPosition: getFirstPosition(loaded.page),
       unoffered: dropUnofferedTags(
         search,
         createEventGroupFields(loaded.facets),
@@ -120,8 +122,7 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 // The calendar fills the viewport in the data's zone; the view the link names wins, else a phone opens on the table, wider on month.
 function IndexPage(): ReactNode {
   // 🪝 Hooks
-  const { dataset, emptiness, events, facets, filter, grouping, page, views } =
-    Route.useLoaderData();
+  const loaded = useCalendarPages(Route.useLoaderData());
   // The calendar's own search only: structural sharing hands back the same
   // object when a sky key alone changed, so the page is not rendered again.
   const search = Route.useSearch({
@@ -138,24 +139,27 @@ function IndexPage(): ReactNode {
   const day = search["layout.date"];
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
 
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  const fields = useMemo(
+    () => createEventGroupFields(loaded.facets),
+    [loaded.facets],
+  );
 
   // 🏗 Setup
   const view = search.layout ?? getDefaultLayout(isWide);
-  const timeZone = readTimeZone(dataset);
+  const timeZone = readTimeZone(loaded.dataset);
   const menu = { className: "contents", timeZone, view };
 
   // 💪 Handlers
   const layoutHandlers = useLayoutParams(timeZone);
-  const queryHandlers = useQueryParams(facets, {
-    effectiveFilter: filter,
+  const queryHandlers = useQueryParams(loaded.facets, {
+    effectiveFilter: loaded.filter,
     unoffered: Route.useLoaderData().unoffered,
   });
   const handlers = { ...layoutHandlers, ...queryHandlers };
   const agendaDays = search["layout.days"] ?? AGENDA_DAY_COUNT;
   const eventQuery = {
     fields,
-    filter: filter ?? EMPTY_EVENT_FILTER,
+    filter: loaded.filter ?? EMPTY_EVENT_FILTER,
     grouping: search.group ?? [],
     isDefaultGrouping: search.group === undefined,
     onFilterChange: handlers.handleFilterChange,
@@ -181,7 +185,7 @@ function IndexPage(): ReactNode {
         <MetricCatalogProvider className="contents">
           <TagIconsProvider
             className="contents"
-            facets={facets}
+            facets={loaded.facets}
           >
             <TableGroupsProvider className="contents">
               <EventQueryContext value={eventQuery}>
@@ -194,22 +198,22 @@ function IndexPage(): ReactNode {
                   columns={search["select.columns"]}
                   compact={!isWide}
                   compare={search["layout.compare"] === true}
-                  eventFilter={filter}
-                  events={events}
-                  facets={facets}
+                  eventFilter={loaded.filter}
+                  events={loaded.events}
+                  facets={loaded.facets}
                   filters={
                     <IndexQueryControls
-                      facets={facets}
+                      facets={loaded.facets}
                       handlers={handlers}
                       menu={menu}
-                      page={page}
+                      page={loaded.page}
                       search={search}
                       view={view}
-                      views={views}
+                      views={loaded.views}
                     />
                   }
-                  firstPosition={getFirstPosition(page)}
-                  grouping={grouping}
+                  firstPosition={loaded.firstPosition}
+                  grouping={loaded.grouping}
                   groupOrder={Route.useLoaderData().groupOrder}
                   metrics={search["select.metrics"]}
                   onAllDayModeChange={handlers.handleAllDayModeChange}
@@ -230,10 +234,10 @@ function IndexPage(): ReactNode {
           </TagIconsProvider>
         </MetricCatalogProvider>
       </CalendarSymbolsContext>
-      {emptiness === null || isReloading ? null : (
+      {loaded.emptiness === null || isReloading ? null : (
         <CalendarEmpty
           className="pointer-events-none absolute inset-x-0 top-1/3 z-40 flex justify-center px-4"
-          emptiness={emptiness}
+          emptiness={loaded.emptiness}
           onClearFilters={() => {
             handlers.handleFilterChange(EMPTY_EVENT_FILTER);
           }}

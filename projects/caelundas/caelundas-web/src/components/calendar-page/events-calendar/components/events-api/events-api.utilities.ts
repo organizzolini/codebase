@@ -12,6 +12,10 @@ import {
   ViewsDocument,
   WindowsDocument,
 } from "../../../../../graphql/generated/operations";
+import {
+  CACHED_READS,
+  PAGES_CACHE,
+} from "../calendar-loader/calendar-loader.constants";
 
 import {
   API_LAYOUTS,
@@ -24,6 +28,7 @@ import type {
   CalendarEventFieldsFragment,
   EventMetricCatalogQuery,
   EventMetricsInput,
+  EventPageQuery,
   FacetsQuery,
   ViewsQuery,
 } from "../../../../../graphql/generated/operations";
@@ -92,19 +97,28 @@ export async function findEventMetrics(
 }
 
 /**
- * Reads one page of the matching events: the events, the page's groups in order, and its place.
+ * Reads one page of events with its groups and place, once per query.
  */
 export async function findEventPage(
   query: EventsReadQuery & { page: PageQuery },
 ): Promise<EventPageRead> {
-  const { eventPage } = await queryApi(EventPageDocument, {
-    filter: query.filter ?? null,
-    grouping: query.grouping ?? null,
-    page: query.page,
-    period: toPeriodInput(query.period),
-    select: query.select ?? null,
-    sort: query.sort ?? null,
-  });
+  const key = JSON.stringify(query);
+  // Kept without a callback, so the call stack beneath a page read stays short.
+  const read =
+    getKeptPage(key) ??
+    queryApi(EventPageDocument, {
+      filter: query.filter ?? null,
+      grouping: query.grouping ?? null,
+      page: query.page,
+      period: toPeriodInput(query.period),
+      select: query.select ?? null,
+      sort: query.sort ?? null,
+    });
+
+  keepPage(key, read);
+  void forgetFailedPage(key, read);
+
+  const { eventPage } = await read;
   const events: CalendarEventRecord[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
@@ -233,6 +247,43 @@ export async function queryApi<
 }
 
 // 🔏 Private Functions
+
+/**
+ * Drops a page read that failed, so a retry asks the API again.
+ */
+async function forgetFailedPage(
+  key: string,
+  read: Promise<EventPageQuery>,
+): Promise<void> {
+  try {
+    await read;
+  } catch {
+    PAGES_CACHE.delete(key);
+  }
+}
+
+/**
+ * The page read kept for a query, if any.
+ */
+function getKeptPage(key: string): Promise<EventPageQuery> | undefined {
+  return PAGES_CACHE.get(key);
+}
+
+/**
+ * Keeps a page read as the most recent, dropping the oldest past the limit.
+ */
+function keepPage(key: string, read: Promise<EventPageQuery>): void {
+  PAGES_CACHE.delete(key);
+  PAGES_CACHE.set(key, read);
+
+  for (const oldest of PAGES_CACHE.keys()) {
+    if (PAGES_CACHE.size <= CACHED_READS) {
+      break;
+    }
+
+    PAGES_CACHE.delete(oldest);
+  }
+}
 
 /**
  * Maps an event the API answered to the calendar's record, reading its

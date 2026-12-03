@@ -71,6 +71,12 @@ describe(PagingService, () => {
       });
     });
 
+    it("keeps a flat page", () => {
+      expect(
+        service.sanitize({ flat: true, number: 1, size: 5 }),
+      ).toStrictEqual({ flat: true, number: 1, size: 5 });
+    });
+
     it.each([
       { number: 0, size: 10 },
       { number: 1, size: 0 },

@@ -11,16 +11,12 @@ import {
   getDefaultGrouping,
 } from "../event-group-model/event-group-fields.utilities";
 
-import { createTagRanks } from "./event-group-sort.utilities";
 import {
   buildEventGroups,
   orderEventGroups,
 } from "./event-group-tree.utilities";
 
-import type {
-  EventFacet,
-  GroupOrder,
-} from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { GroupOrder } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGrouping,
   EventGroupNode,
@@ -349,48 +345,6 @@ describe("event group tree", () => {
       expect(ids(orderEventGroups(nodes(), [{ id: "/0:moon" }]))).toStrictEqual(
         ["/0:moon", "/0:mars", "/0:venus"],
       );
-    });
-  });
-
-  describe(createTagRanks, () => {
-    const facets: EventFacet[] = [
-      {
-        id: "aspect",
-        name: "Aspect",
-        values: [
-          { count: 2, depth: 1, id: "simple", name: "Simple", path: "Simple" },
-          {
-            count: 1,
-            depth: 2,
-            id: "major",
-            name: "Major",
-            path: "Simple / Major",
-          },
-        ],
-      },
-      {
-        id: "body",
-        name: "Body",
-        values: [{ count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" }],
-      },
-    ];
-
-    it("ranks every tag by its place in tree order across the roots", () => {
-      const { ranks } = createTagRanks(facets);
-
-      expect([...ranks.entries()]).toStrictEqual([
-        ["simple", 0],
-        ["major", 1],
-        ["sun", 2],
-      ]);
-    });
-
-    it("gives each root's field and each tag the path its children sit beneath", () => {
-      const { prefixes } = createTagRanks(facets);
-
-      expect(prefixes.get("tag:aspect")).toBe("Aspect / ");
-      expect(prefixes.get("simple")).toBe("Aspect / Simple / ");
-      expect(prefixes.get("sun")).toBe("Body / Sun / ");
     });
   });
 });

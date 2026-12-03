@@ -50,7 +50,7 @@ describe("the all-day row's utilities", () => {
   });
 
   describe(getAllDayRecords, () => {
-    it("lists the events of each day by start", () => {
+    it("lists the events of each day in the order they came, which the API sorted", () => {
       const early = createRecord("early", "2026-03-01T01:00:00Z");
       const late = createRecord("late", "2026-03-01T09:00:00Z");
       const byDay = getAllDayRecords([
@@ -62,7 +62,7 @@ describe("the all-day row's utilities", () => {
 
       expect(
         byDay.get(new Date("2026-03-02T00:00:00Z").getTime()),
-      ).toStrictEqual([early, late]);
+      ).toStrictEqual([late, early]);
       expect(
         byDay.get(new Date("2026-03-03T00:00:00Z").getTime()),
       ).toStrictEqual([late]);

@@ -1,6 +1,6 @@
+import type { EventPageQuery } from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../../../../query-bar/view-strip/components/views/views.types";
-import type { EventPageRead } from "../events-api/events-api.types";
 import type {
   CalendarEventRecord,
   EventFacet,
@@ -21,9 +21,13 @@ export const FACETS_CACHE = new Map<string, Promise<EventFacet[]>>();
 
 export const GROUPS_CACHE = new Map<string, Promise<GroupOrder[]>>();
 
-export const PAGES_CACHE = new Map<string, Promise<EventPageRead>>();
+export const PAGES_CACHE = new Map<string, Promise<EventPageQuery>>();
 
 export const EVENTS_CACHE = new Map<string, Promise<CalendarEventRecord[]>>();
+
+// The events a calendar layout reads at first, and in each page after, so the
+// first paint waits on one page and not on the whole period.
+export const CALENDAR_PAGE_SIZE = 500;
 
 // Enough recent windows to step back and forth through a few months, or
 // views, without reading any of them twice.

@@ -78,7 +78,7 @@ export interface CalendarApiOptions {
   catalogError?: string;
   defaultId?: string;
   /**
-   * How long every events read after the first takes, as a slow connection
+   * How long every events or page read after the first takes, as a slow connection
    * would.
    */
   delay?: number;
@@ -242,16 +242,26 @@ export function serveCalendarApi(
     mockEventPageQuery(async ({ variables }) => {
       api.requests.eventPages.push(variables);
 
+      if (api.requests.eventPages.length > 1 && (options.delay ?? 0) > 0) {
+        await new Promise((resolve) => {
+          setTimeout(resolve, options.delay);
+        });
+      }
+
       return answer(() => {
         const found = findEvents(events, tree, variables);
-        const { number, size } = variables.page ?? { number: 1, size: 100 };
+        const { flat, number, size } = variables.page ?? {
+          number: 1,
+          size: 100,
+        };
         const groups = findPageGroups(found, {
           eventGroups: options.eventGroups,
           facets: findFacets(events, tree, roots, {
             filter: variables.filter,
             period: variables.period,
           }),
-          levels: variables.grouping?.levels ?? [],
+          // A flat page counts events, and so reads no group tree.
+          levels: flat === true ? [] : (variables.grouping?.levels ?? []),
         });
         const rows = groups.length > 0 ? groups : found;
         const count = Math.max(1, Math.ceil(rows.length / size));

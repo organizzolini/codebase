@@ -101,11 +101,3 @@ export interface RankedGroupNode {
    */
   tagPath: null | string;
 }
-
-/**
- * How tags rank when sorting by a tag.
- */
-export interface TagRanks {
-  prefixes: ReadonlyMap<string, string>;
-  ranks: ReadonlyMap<string, number>;
-}

@@ -56,17 +56,16 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { ranks, roots, sorts } = use(CalendarGroupSortContext);
+  const { isSorted, roots } = use(CalendarGroupSortContext);
   const groups = useMemo(
     () =>
       groupCalendarEvents(events, {
         colors: groupColors,
         grouping,
-        ranks,
+        isSorted,
         roots,
-        sorts,
       }),
-    [events, groupColors, grouping, ranks, roots, sorts],
+    [events, groupColors, grouping, isSorted, roots],
   );
 
   // 🏗 Setup

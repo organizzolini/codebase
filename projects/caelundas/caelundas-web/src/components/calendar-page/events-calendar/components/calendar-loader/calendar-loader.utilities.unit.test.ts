@@ -1,8 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
+import { createBusyEvents } from "../../../../../../testing/calendar/calendar-fixture";
 import { EMPTY_EVENT_FILTER } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
+import { findEventPage } from "../events-api/events-api.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 
@@ -59,7 +61,7 @@ describe(loadCalendar, () => {
 
     expect(data.filtered).toBe(false);
     expect(data.events.length).toBeGreaterThan(1);
-    expect(api.requests.events[0]?.filter).toBeNull();
+    expect(api.requests.eventPages[0]?.filter).toBeNull();
   });
 
   it("reads the events with the filter the link holds, as the API's input", async () => {
@@ -83,7 +85,7 @@ describe(loadCalendar, () => {
     });
 
     expect(data.filtered).toBe(true);
-    expect(api.requests.events[0]?.filter).toStrictEqual({
+    expect(api.requests.eventPages[0]?.filter).toStrictEqual({
       combinator: "AND",
       rules: [
         {
@@ -190,7 +192,7 @@ describe(loadCalendar, () => {
     );
 
     expect(data.grouping).toStrictEqual([{ field: "tag:tag-body" }]);
-    expect(api.requests.events[0]?.grouping).toStrictEqual({
+    expect(api.requests.eventPages[0]?.grouping).toStrictEqual({
       levels: [{ field: "tag:tag-body" }],
     });
     expect(
@@ -213,7 +215,7 @@ describe(loadCalendar, () => {
       });
       const data = await loadCalendar({ ...SORTED, layout: "timeline" });
 
-      expect(api.requests.events[0]?.sort).toStrictEqual(LEVELS);
+      expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
       expect(api.requests.eventGroups).toHaveLength(1);
       expect(api.requests.eventGroups[0]?.sort).toStrictEqual(LEVELS);
       expect(data.groupOrder).toStrictEqual([
@@ -247,12 +249,12 @@ describe(loadCalendar, () => {
     });
 
     it.each(["month", "week", "day"] as const)(
-      "leaves the %s's events and groups to its own cells",
+      "sends the link's sort with the %s's events, which come in its order, and asks for no group order",
       async (layout) => {
         const api = serveCalendarApi();
         const data = await loadCalendar({ ...SORTED, layout });
 
-        expect(api.requests.events[0]?.sort).toBeNull();
+        expect(api.requests.eventPages[0]?.sort).toStrictEqual(LEVELS);
         expect(api.requests.eventGroups).toHaveLength(0);
         expect(data.groupOrder).toBeNull();
       },
@@ -288,7 +290,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...SORTED, layout: "timeline", sort: [] });
 
-      expect(api.requests.events[0]?.sort).toBeNull();
+      expect(api.requests.eventPages[0]?.sort).toBeNull();
       expect(api.requests.eventGroups).toHaveLength(0);
     });
   });
@@ -357,7 +359,7 @@ describe(loadCalendar, () => {
 
       await loadCalendar({ ...MARCH, "select.columns": ["name"] });
 
-      expect(api.requests.events[0]?.select).toBeNull();
+      expect(api.requests.eventPages[0]?.select).toBeNull();
     });
   });
 
@@ -386,8 +388,10 @@ describe(loadCalendar, () => {
 
     expect(month.grouping).toStrictEqual(timeline.grouping);
     expect(month.grouping.length).toBeGreaterThan(1);
-    expect(api.requests.events[0]?.grouping?.levels?.length).toBeGreaterThan(1);
-    expect(api.requests.events[1]?.grouping?.levels).toHaveLength(1);
+    expect(
+      api.requests.eventPages[0]?.grouping?.levels?.length,
+    ).toBeGreaterThan(1);
+    expect(api.requests.eventPages[1]?.grouping?.levels).toHaveLength(1);
   });
 
   describe("the page", () => {
@@ -452,12 +456,82 @@ describe(loadCalendar, () => {
       expect(data.page?.total).toBe(data.groupOrder?.length);
     });
 
-    it("reads every other layout whole, without a page", async () => {
+    it("reads every other layout's events a flat page at a time, with no page for the strip", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({ ...MARCH, page: 2 });
 
-      expect(api.requests.eventPages).toHaveLength(0);
+      expect(api.requests.events).toHaveLength(0);
+      expect(api.requests.eventPages[0]?.page).toStrictEqual({
+        flat: true,
+        number: 1,
+        size: 500,
+      });
       expect(data.page).toBeNull();
+      expect(data.following).toBeNull();
+    });
+
+    describe("the pages after the first", () => {
+      const MARCH_12 = "2026-03-12T14:00:00.000Z";
+      const BUSY = {
+        ...MARCH,
+        filter: EMPTY_EVENT_FILTER,
+        "layout.date": "2026-03-01",
+      } as const;
+
+      it("leaves the pages after the first to follow, never past the last", async () => {
+        const api = serveCalendarApi({
+          events: createBusyEvents(MARCH_12, 1100),
+        });
+        const data = await loadCalendar(BUSY);
+
+        expect(data.events).toHaveLength(500);
+        expect(data.following).toMatchObject({ count: 3, next: 2 });
+        expect(api.requests.eventPages).toHaveLength(1);
+
+        const following = data.following;
+
+        if (following === null) {
+          throw new Error("A page follows");
+        }
+
+        const next = await findEventPage({
+          ...following.query,
+          page: { ...following.query.page, number: 3 },
+        });
+
+        expect(next.events).toHaveLength(100);
+      });
+
+      it("keeps reading while the pages so far show nothing in the days, so an empty answer is true", async () => {
+        const api = serveCalendarApi({
+          events: [
+            ...createBusyEvents("2026-03-11T01:00:00.000Z", 600),
+            ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
+              ...one,
+              id: "visible",
+            })),
+          ],
+        });
+        const data = await loadCalendar({
+          ...BUSY,
+          layout: "day",
+          "layout.date": "2026-03-12",
+          sort: [{ direction: "asc", key: "start" }],
+        });
+
+        expect(api.requests.eventPages).toHaveLength(2);
+        expect(data.events).toHaveLength(601);
+        expect(data.following).toBeNull();
+        expect(data.emptiness).toBeNull();
+      });
+
+      it("follows no pages on a metric layout, which lists no events", async () => {
+        serveCalendarApi({ events: createBusyEvents(MARCH_12, 1100) });
+
+        const data = await loadCalendar({ ...BUSY, layout: "charts" });
+
+        expect(data.following).toBeNull();
+      });
     });
   });
 

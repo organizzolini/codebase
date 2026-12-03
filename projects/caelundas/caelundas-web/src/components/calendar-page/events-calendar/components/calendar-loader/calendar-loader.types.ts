@@ -1,7 +1,11 @@
 import type { EventFilterQuery } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { ResolvedView } from "../../../../query-bar/view-strip/components/views/views.types";
-import type { PageData } from "../events-api/events-api.types";
+import type {
+  EventsReadQuery,
+  PageData,
+  PageQuery,
+} from "../events-api/events-api.types";
 import type {
   CalendarEventRecord,
   EventFacet,
@@ -34,6 +38,10 @@ export interface CalendarData {
    * Whether a filter with at least one finished rule narrowed the events.
    */
   filtered: boolean;
+  /**
+   * The pages left to read; null when all are in.
+   */
+  following: FollowingPages | null;
   /**
    * The levels each event's `groups` were read for; the first colors events.
    */
@@ -71,3 +79,12 @@ export type CalendarEmptiness =
   | { kind: "database" }
   | { kind: "filter" }
   | { kind: "match" };
+
+/**
+ * What the later pages of a read need.
+ */
+export interface FollowingPages {
+  count: number;
+  next: number;
+  query: EventsReadQuery & { page: PageQuery };
+}

@@ -9,7 +9,6 @@ import { CalendarGroupSortContext } from "../../calendar-page/events-calendar/co
 import { getRootOrder } from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { NO_NATIVE_TOOLTIP } from "../../calendar-page/events-calendar/events-calendar.constants";
 import { getViewLayout } from "../../calendar-page/events-calendar/events-calendar.utilities";
-import { createTagRanks } from "../../query-bar/group-strip/components/event-group-tree/event-group-sort.utilities";
 import { Month } from "../month/month";
 
 import { WeekNavigation } from "./week-navigation";
@@ -92,8 +91,11 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
   // 🪝 Hooks
   const roots = useMemo(() => getRootOrder(facets), [facets]);
   const groupSort = useMemo(
-    () => ({ ranks: createTagRanks(facets), roots, sorts: sort }),
-    [facets, roots, sort],
+    () => ({
+      isSorted: (sort ?? []).some((level) => level.key !== "metric"),
+      roots,
+    }),
+    [roots, sort],
   );
   const clustered = useCalendarClusters({
     anchor,

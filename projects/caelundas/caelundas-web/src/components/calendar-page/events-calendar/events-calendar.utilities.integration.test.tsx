@@ -240,7 +240,7 @@ describe("calendar views", () => {
     fireEvent.click(within(toolbar).getByRole("button", { name: /Previous/u }));
     await screen.findByRole("grid", { name: "March 2026" });
 
-    expect(api.requests.events).toHaveLength(2);
+    expect(api.requests.eventPages).toHaveLength(2);
   });
 
   it("scrolls a phone's week sideways under a sticky hour column", async () => {

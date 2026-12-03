@@ -5,12 +5,11 @@ import type { CalendarGroupSort } from "./calendar-groups.types";
 // ♟️ Constants
 
 /**
- * The sorts and tag ranks the busy cells order their groups by.
+ * Whether a sort ordered the events, and the roots' order.
  */
 export const CalendarGroupSortContext = createContext<CalendarGroupSort>({
-  ranks: undefined,
+  isSorted: false,
   roots: undefined,
-  sorts: undefined,
 });
 
 /**

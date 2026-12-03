@@ -1,7 +1,6 @@
 import { compareNatural } from "../../../../query-bar/group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
 import { ALL_TAGS_FIELD } from "../../../../query-bar/group-strip/components/event-group-model/event-group-fields.constants";
 
-import { sortCalendarGroups } from "./calendar-groups-sort.utilities";
 import {
   NO_GROUP_ID,
   NO_GROUP_LABEL,
@@ -79,6 +78,7 @@ export function groupCalendarEvents(
 
   for (const bucket of collectBuckets(events, {
     grouping: options.grouping,
+    isSorted: options.isSorted === true,
     level: options.level ?? 0,
     roots: options.roots,
   })) {
@@ -94,7 +94,7 @@ export function groupCalendarEvents(
     });
   }
 
-  return sortCalendarGroups(groups, options.sorts, options.ranks);
+  return groups;
 }
 
 /**
@@ -113,11 +113,12 @@ function collectBuckets(
   events: readonly CalendarEventRecord[],
   options: Readonly<{
     grouping: EventGrouping;
+    isSorted: boolean;
     level: number;
     roots: ReadonlyMap<string, number> | undefined;
   }>,
 ): CalendarGroupBucket[] {
-  const { grouping, level, roots } = options;
+  const { grouping, isSorted, level, roots } = options;
   const isDefault = level === 0 && isDefaultGrouping(grouping);
   const groupOf = createGroupOf(grouping, roots, level);
   const ordering = isDefault ? roots : undefined;
@@ -138,7 +139,10 @@ function collectBuckets(
     buckets.set(reference.id, bucket);
   }
 
-  return [...buckets.values()].toSorted(compareGroups);
+  // Under a sort the events came in the API's order, and so do their groups.
+  return [...buckets.values()].toSorted(
+    isSorted ? compareKeyedFirst : compareGroups,
+  );
 }
 
 /**
@@ -155,6 +159,16 @@ function compareGroups(
   return left.order === right.order
     ? compareNatural(left.rank, right.rank)
     : left.order - right.order;
+}
+
+/**
+ * Keeps groups as they came, the group of events with no key last.
+ */
+function compareKeyedFirst(
+  left: CalendarGroupBucket,
+  right: CalendarGroupBucket,
+): number {
+  return Number(left.ref.key === null) - Number(right.ref.key === null);
 }
 
 /**

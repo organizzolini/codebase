@@ -25,15 +25,6 @@ export function getAllDayRecords(
     }
   }
 
-  for (const [day, records] of byDay) {
-    byDay.set(
-      day,
-      records.toSorted(
-        (left, right) => left.start.getTime() - right.start.getTime(),
-      ),
-    );
-  }
-
   return byDay;
 }
 

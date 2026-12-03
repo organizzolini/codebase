@@ -30,19 +30,28 @@ import {
 
 import {
   CACHED_READS,
+  CALENDAR_PAGE_SIZE,
   CONSTANTS_CACHE,
   EVENTS_CACHE,
   FACETS_CACHE,
   GROUPS_CACHE,
-  PAGES_CACHE,
 } from "./calendar-loader.constants";
 
 import type { EventFilterQuery } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { ResolvedView } from "../../../../query-bar/view-strip/components/views/views.types";
 import type { CalendarSearch } from "../../calendar-search.types";
-import type { EventsReadQuery, PageData } from "../events-api/events-api.types";
-import type { CalendarData, CalendarEmptiness } from "./calendar-loader.types";
+import type {
+  EventPageRead,
+  EventsReadQuery,
+  PageData,
+  PageQuery,
+} from "../events-api/events-api.types";
+import type {
+  CalendarData,
+  CalendarEmptiness,
+  FollowingPages,
+} from "./calendar-loader.types";
 import type {
   CalendarEventRecord,
   EventFacet,
@@ -65,7 +74,7 @@ export async function loadCalendar(
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
   const grouping = resolveGrouping(search, facets);
-  const { events, groupOrder, page } = await readEvents(
+  const { events, following, groupOrder, page } = await readEvents(
     search,
     toQueries(search, { filter, grouping, read }),
     { anchor, timeZone: readTimeZone(dataset), visible },
@@ -86,6 +95,7 @@ export async function loadCalendar(
     facets,
     filter: effectiveFilter,
     filtered: filter !== null,
+    following,
     grouping,
     groupOrder,
     page,
@@ -231,7 +241,7 @@ async function readConstants(): Promise<{
 }
 
 /**
- * Reads the period's events, with the timeline's group order; the table reads one page, which carries its own.
+ * Reads the period's events: the table's page, or a first flat page the rest follows; the timeline adds its group order.
  */
 async function readEvents(
   search: CalendarSearch,
@@ -239,6 +249,7 @@ async function readEvents(
   context: Readonly<{ anchor: Date; timeZone: string; visible: Period }>,
 ): Promise<{
   events: CalendarEventRecord[];
+  following: FollowingPages | null;
   groupOrder: GroupOrder[] | null;
   page: null | PageData;
 }> {
@@ -254,24 +265,60 @@ async function readEvents(
       period: toTablePeriod(context),
     };
 
-    return readCached(PAGES_CACHE, JSON.stringify(paged), async () =>
-      findEventPage(paged),
-    );
+    return { ...(await findEventPage(paged)), following: null };
   }
 
-  const ordered = toGroupQuery(query);
-  const [events, groupOrder] = await Promise.all([
-    readCached(EVENTS_CACHE, JSON.stringify(selected), async () =>
-      findEvents(selected),
-    ),
+  const ordered = toGroupQuery(search, query);
+  const flat = {
+    ...selected,
+    page: { flat: true, number: 1, size: CALENDAR_PAGE_SIZE },
+  };
+  const [first, groupOrder] = await Promise.all([
+    findEventPage(flat),
     ordered === null
       ? null
       : readCached(GROUPS_CACHE, JSON.stringify(ordered), async () =>
           findEventGroups(ordered),
         ),
   ]);
+  const read = await readUntilShown(flat, first, context.visible);
 
-  return { events, groupOrder, page: null };
+  return {
+    events: read.events,
+    following:
+      isMetricLayout(search.layout) || read.next > first.page.count
+        ? null
+        : { count: first.page.count, next: read.next, query: flat },
+    groupOrder,
+    page: null,
+  };
+}
+
+/**
+ * Reads on from the first page until an event shows in the days, or no page is left.
+ */
+async function readUntilShown(
+  query: EventsReadQuery & { page: PageQuery },
+  first: EventPageRead,
+  visible: Period,
+): Promise<{ events: CalendarEventRecord[]; next: number }> {
+  const events = [...first.events];
+  let next = 2;
+
+  while (
+    next <= first.page.count &&
+    !events.some((event) => isShown(event, visible))
+  ) {
+    const { events: more } = await findEventPage({
+      ...query,
+      page: { ...query.page, number: next },
+    });
+
+    events.push(...more);
+    next += 1;
+  }
+
+  return { events, next };
 }
 
 /**
@@ -313,8 +360,15 @@ async function resolveWindows(search: CalendarSearch): Promise<{
 /**
  * The query for the API's group order: the timeline's events under a sort and grouping; none otherwise.
  */
-function toGroupQuery(query: EventsReadQuery): EventsReadQuery | null {
-  return query.sort === undefined || query.grouping === null ? null : query;
+function toGroupQuery(
+  search: CalendarSearch,
+  query: EventsReadQuery,
+): EventsReadQuery | null {
+  return search.layout !== "timeline" ||
+    query.sort === undefined ||
+    query.grouping === null
+    ? null
+    : query;
 }
 
 /**
@@ -351,13 +405,12 @@ function toQueriedSelect(
 }
 
 /**
- * The link's sort for the table and timeline, whose events and groups the API orders; none for the rest.
+ * The link's sort, which the API applies to the events of every layout, and to the groups of the table and timeline.
  */
 function toQueriedSort(
   search: CalendarSearch,
 ): ReturnType<typeof toEventSortInput> | undefined {
-  const isOrdered = search.layout === "timeline" || search.layout === "table";
-  const levels = isOrdered ? toEventSortInput(search.sort ?? []) : [];
+  const levels = toEventSortInput(search.sort ?? []);
 
   return levels.length > 0 ? levels : undefined;
 }

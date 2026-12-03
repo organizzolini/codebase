@@ -469,6 +469,26 @@ describe(EventsResolver, () => {
       );
     });
 
+    it("counts the events of a grouped query when the page is flat, reading no group tree", async () => {
+      expect.hasAssertions();
+
+      orderGroups.mockClear();
+      findEvents.mockResolvedValueOnce(
+        ["a", "b", "c"].map((id) => toEvent(id)),
+      );
+
+      const result = await resolver.eventPage({
+        grouping: { levels: [{ field: "year" }] },
+        page: { flat: true, number: 1, size: 2 },
+        period,
+      });
+
+      expect(result.groups).toStrictEqual([]);
+      expect(result.events).toStrictEqual([toEvent("a"), toEvent("b")]);
+      expect(result).toMatchObject({ page: { count: 2 }, total: 3 });
+      expect(orderGroups).not.toHaveBeenCalled();
+    });
+
     it("reads the first page of a hundred when no page is named", async () => {
       expect.hasAssertions();
 

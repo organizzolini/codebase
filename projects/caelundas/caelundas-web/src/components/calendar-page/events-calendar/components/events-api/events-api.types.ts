@@ -43,9 +43,10 @@ export interface PageData {
 }
 
 /**
- * The page asked for: its place from 1 and size.
+ * A page's place from 1 and size; `flat` counts events.
  */
 export interface PageQuery {
+  flat?: boolean;
   number: number;
   size: number;
 }

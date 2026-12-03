@@ -1,7 +1,3 @@
-import type {
-  GroupSort,
-  TagRanks,
-} from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 
 // 🏷️ Types
@@ -44,21 +40,15 @@ export interface CalendarGroupReference {
 }
 
 /**
- * The default roots, and the sorts and ranks ordering groups.
+ * The default roots, and whether a sort orders the events.
  */
 export interface CalendarGroupSort {
-  ranks: TagRanks | undefined;
+  /**
+   * Whether the API ordered the events, so groups keep their order.
+   */
+  isSorted: boolean;
   /**
    * Each root's place in order, default ones first; the first key when absent.
    */
   roots: ReadonlyMap<string, number> | undefined;
-  sorts: readonly GroupSort[] | undefined;
-}
-
-/**
- * A group with its measure under each sort.
- */
-export interface MeasuredGroup {
-  group: CalendarEventGroup;
-  values: (number | string)[];
 }

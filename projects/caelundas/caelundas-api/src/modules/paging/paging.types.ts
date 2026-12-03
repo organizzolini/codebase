@@ -5,6 +5,8 @@ import type { GroupNode } from "../grouping/grouping.types";
 
 /** One page of top-level rows, validated. */
 export interface Page {
+  /** Whether the events are counted though grouped. */
+  flat?: boolean | null | undefined;
   /** Its place among the pages, from 1. */
   number: number;
   /** How many top-level rows it holds at most. */

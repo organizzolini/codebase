@@ -7,10 +7,15 @@ import {
   readServedApi,
   serveCalendarApi,
 } from "../../testing/calendar/calendar-api";
-import { DAG_FIXTURE_TAGS } from "../../testing/calendar/calendar-fixture";
+import {
+  createBusyEvents,
+  DAG_FIXTURE_TAGS,
+  FIXTURE_EVENTS,
+} from "../../testing/calendar/calendar-fixture";
 import {
   BUILDER_TEST,
   BUILDER_WAIT,
+  findDayCell,
   findDisplayOption,
   findDisplayRow,
   findMonthEvent,
@@ -675,7 +680,7 @@ describe("index", () => {
     await screen.findByRole("button", { name: /^All day: Card/u });
 
     expect(router.state.location.search).toMatchObject({ "layout.ad": "e" });
-    expect(api.requests.events).toHaveLength(1);
+    expect(api.requests.eventPages).toHaveLength(1);
   });
 
   describe("sky link parameters", () => {
@@ -733,6 +738,34 @@ describe("index", () => {
       await waitFor(() => {
         expect(api.requests.windows.length).toBeGreaterThan(loads);
       });
+    });
+  });
+
+  describe("loading page by page", () => {
+    it("shows the first page, then reads the pages after it until every event is in", async () => {
+      await renderCalendarRoute("/?layout.date=2026-03-01", {
+        api: {
+          events: [
+            ...FIXTURE_EVENTS,
+            ...createBusyEvents("2026-03-12T14:00:00.000Z", 1100),
+          ],
+        },
+      });
+
+      const cell = await findDayCell("2026-03-12");
+
+      await waitFor(() => {
+        expect(
+          within(cell).getByTestId("calendar-group-chip").textContent,
+        ).toContain("840");
+      });
+
+      const pages = readServedApi().requests.eventPages;
+
+      expect(pages.map((request) => request.page?.number)).toStrictEqual([
+        1, 2, 3,
+      ]);
+      expect(pages.every((request) => request.page?.flat === true)).toBe(true);
     });
   });
 });

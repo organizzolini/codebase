@@ -114,11 +114,15 @@ export class EventsResolver {
       levels.length === 0
         ? found
         : await this.eventsService.orderEvents(found, levels);
-    const groups = await this.eventsService.orderGroups(
-      events,
-      this.groupingService.parse({ levels: cleanGrouping.levels }),
-      levels,
-    );
+    // A flat page counts events, so it needs no group tree.
+    const groups =
+      page.flat === true
+        ? []
+        : await this.eventsService.orderGroups(
+            events,
+            this.groupingService.parse({ levels: cleanGrouping.levels }),
+            levels,
+          );
     const paged = this.pagingService.apply(events, groups, page);
 
     return {
