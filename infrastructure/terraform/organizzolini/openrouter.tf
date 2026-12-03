@@ -19,7 +19,7 @@ resource "openrouter_workspace" "codebase" {
 resource "openrouter_guardrail" "refresh_documentation" {
   name           = "refresh-documentation"
   workspace_id   = openrouter_workspace.codebase.id
-  allowed_models = var.models
+  allowed_models = var.guardrail_allowed_models
   limit_usd      = var.refresh_documentation_limit_usd
   reset_interval = "monthly"
 }

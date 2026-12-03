@@ -129,6 +129,24 @@ variable "models" {
   }
 }
 
+variable "guardrail_allowed_models" {
+  description = "Models the refresh-documentation guardrail permits, as OpenRouter now stores them: dated slugs and the free embedding models it added. A superset of `models`, so the preset's choices stay allowed."
+  type        = list(string)
+  default = [
+    "google/gemma-4-31b-it-20260402:free",
+    "nvidia/nemotron-3-ultra-550b-a55b-20260604:free",
+    "nvidia/nemotron-3-embed-1b-20260716:free",
+    "nvidia/nemotron-3.5-embed-1b-20261021:free",
+    "nvidia/nemotron-3.5-embed-8b-20261021:free",
+    "google/gemma-4-26b-a4b-it-20260403:free",
+  ]
+
+  validation {
+    condition     = alltrue([for model in var.guardrail_allowed_models : endswith(model, ":free")])
+    error_message = "List only :free models, so requests stay free."
+  }
+}
+
 variable "refresh_documentation_limit_usd" {
   description = "Monthly spend cap in USD for the refresh-documentation guardrail."
   type        = number
