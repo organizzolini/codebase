@@ -11,7 +11,7 @@ import { readServedApi } from "../../../../testing/calendar/calendar-api";
 import { findToolbar } from "../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../testing/render-route";
 import { getRouter } from "../../../router";
-import { NightSkyBackdropMount } from "../../calendar-appearance/night-sky-backdrop/night-sky-backdrop-mount";
+import { SkyfieldBackdropMount } from "../../calendar-appearance/skyfield-backdrop/skyfield-backdrop-mount";
 
 // The route helper renders under a bare root, so the backdrop the real root
 // mounts is wrapped around the router's matches here, and the router kept
@@ -28,7 +28,7 @@ vi.mock(import("../../../router"), async (importOriginal) => {
         ...router.options,
         InnerWrap: ({ children }) => (
           <>
-            <NightSkyBackdropMount />
+            <SkyfieldBackdropMount />
             {children}
           </>
         ),
@@ -61,7 +61,7 @@ async function findOption(label: string): Promise<HTMLElement> {
  */
 async function findSky(): Promise<SVGSVGElement> {
   return waitFor(() => {
-    const svg = screen.getByTestId("night-sky-backdrop").querySelector("svg");
+    const svg = screen.getByTestId("skyfield-backdrop").querySelector("svg");
 
     if (svg === null) {
       throw new Error("The backdrop holds no sky yet");
@@ -133,7 +133,7 @@ describe("display menu's sky options", () => {
       });
     });
     await waitFor(() => {
-      expect(api.requests.nightSky.at(-1)?.constellations).toStrictEqual([
+      expect(api.requests.skyfield.at(-1)?.constellations).toStrictEqual([
         "zodiac",
       ]);
     });
@@ -144,7 +144,7 @@ describe("display menu's sky options", () => {
       expect(readSearch()).not.toHaveProperty("skyfield.constellations");
     });
     await waitFor(() => {
-      expect(api.requests.nightSky.at(-1)?.constellations).toStrictEqual([
+      expect(api.requests.skyfield.at(-1)?.constellations).toStrictEqual([
         "all",
       ]);
     });
@@ -190,7 +190,7 @@ describe("display menu's sky options", () => {
   });
 
   it("offers no Hide empty groups option, and an old link naming it still opens", async () => {
-    await renderCalendarRoute("/?view=table&date=2026-03-01&hideEmpty=true");
+    await renderCalendarRoute("/?layout=table&date=2026-03-01&hideEmpty=true");
     await openBranches();
     await findOption("Colors");
 

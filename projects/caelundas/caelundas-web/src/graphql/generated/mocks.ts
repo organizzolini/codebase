@@ -3,15 +3,6 @@ type Exact<T extends { [key: string]: unknown }> = { [K in keyof T]: T[K] };
 /** Internal type. DO NOT USE DIRECTLY. */
 export type Incremental<T> = T | { [P in keyof T]?: P extends ' $fragmentName' | '__typename' ? T[P] : never };
 import { graphql, type GraphQLResponseResolver, type RequestHandlerOptions } from 'msw'
-/** A view the calendar offers. */
-export type CalendarWindow =
-  | 'AGENDA'
-  | 'DAY'
-  | 'MONTH'
-  | 'THREE_DAY'
-  | 'TIMELINE'
-  | 'WEEK';
-
 /** How a filter group joins the conditions and groups in it. */
 export type EventFilterCombinator =
   | 'AND'
@@ -39,7 +30,7 @@ export type EventFilterRuleInput = {
 export type EventGroupLevelInput = {
   /** For a tag root with no tags picked, how many levels beneath the root to group by: 1 for the root's children. A tag that ends above the depth stands for itself. Defaults to 1. */
   depth?: number | null | undefined;
-  /** What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday, hour or duration, derived from each event's start or duration in the zone it was observed in. */
+  /** What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in. */
   field: string;
   /** For a tag root, the id of the tag whose children to make a group of each, the root's own when absent. A tag beneath no event is no group, and an event with none of the children is in no group. */
   parent?: string | null | undefined;
@@ -76,7 +67,23 @@ export type EventMetricsInput = {
   tagRoot?: string | null | undefined;
 };
 
-export type NightSkyInput = {
+/** A layout the calendar offers. */
+export type Layout =
+  | 'AGENDA'
+  | 'DAY'
+  | 'MONTH'
+  | 'THREE_DAY'
+  | 'TIMELINE'
+  | 'WEEK';
+
+export type PeriodInput = {
+  /** The moment the period stops at, which it does not include. */
+  end: string;
+  /** The first moment the period includes. */
+  start: string;
+};
+
+export type SkyfieldInput = {
   /** Hexadecimal color at the bottom of the background. */
   backgroundBottomColor?: string | null | undefined;
   /** Hexadecimal color at the top of the background. */
@@ -121,13 +128,6 @@ export type NightSkyInput = {
   verticalFieldOfViewDegrees?: number | null | undefined;
   /** Pixel width of the area the SVG fills. */
   width: number;
-};
-
-export type PeriodInput = {
-  /** The moment the period stops at, which it does not include. */
-  end: string;
-  /** The first moment the period includes. */
-  start: string;
 };
 
 /** The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a quarter in weeks, a year in months. */
@@ -188,25 +188,25 @@ export type FacetsQueryVariables = Exact<{
 
 export type FacetsQuery = { facets: Array<{ icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, values: Array<{ alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string }> }> };
 
-export type NightSkyQueryVariables = Exact<{
-  input: NightSkyInput;
+export type SkyfieldQueryVariables = Exact<{
+  input: SkyfieldInput;
 }>;
 
 
-export type NightSkyQuery = { nightSky: { svg: string, measurements: { bottomAltitudeDegrees: number, fieldOfViewClamped: boolean, fieldOfViewLimitDegrees: number, periodSeconds: number, poleDistanceAboveScreen: number, realTimeMultiple: number, segmentsDrawn: number, starsDrawn: number, starsInCatalog: number, svgLength: number, topAltitudeDegrees: number, verticalFieldOfViewDegrees: number } } };
+export type SkyfieldQuery = { skyfield: { svg: string, measurements: { bottomAltitudeDegrees: number, fieldOfViewClamped: boolean, fieldOfViewLimitDegrees: number, periodSeconds: number, poleDistanceAboveScreen: number, realTimeMultiple: number, segmentsDrawn: number, starsDrawn: number, starsInCatalog: number, svgLength: number, topAltitudeDegrees: number, verticalFieldOfViewDegrees: number } } };
 
-export type PresetFieldsFragment = { description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } };
+export type ViewFieldsFragment = { description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } };
 
 export type FilterGroupFieldsFragment = { combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null };
 
-export type PresetsQueryVariables = Exact<{ [key: string]: never; }>;
+export type ViewsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type PresetsQuery = { defaultPreset: { description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } } | null, presets: Array<{ description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } }> };
+export type ViewsQuery = { defaultView: { description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } } | null, views: Array<{ description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } }> };
 
 export type WindowsQueryVariables = Exact<{
   anchor: string;
-  window?: CalendarWindow | null | undefined;
+  layout?: Layout | null | undefined;
   scale?: TimelineScale | null | undefined;
   agendaDays?: number | null | undefined;
 }>;
@@ -328,19 +328,19 @@ export const mockFacetsQuery = (resolver: GraphQLResponseResolver<FacetsQuery, F
  * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
  * @see https://mswjs.io/docs/basics/response-resolver
  * @example
- * mockNightSkyQuery(
+ * mockSkyfieldQuery(
  *   ({ query, variables }) => {
  *     const { input } = variables;
  *     return HttpResponse.json({
- *       data: { nightSky }
+ *       data: { skyfield }
  *     })
  *   },
  *   requestOptions
  * )
  */
-export const mockNightSkyQuery = (resolver: GraphQLResponseResolver<NightSkyQuery, NightSkyQueryVariables>, options?: RequestHandlerOptions) =>
-  graphql.query<NightSkyQuery, NightSkyQueryVariables>(
-    'NightSky',
+export const mockSkyfieldQuery = (resolver: GraphQLResponseResolver<SkyfieldQuery, SkyfieldQueryVariables>, options?: RequestHandlerOptions) =>
+  graphql.query<SkyfieldQuery, SkyfieldQueryVariables>(
+    'Skyfield',
     resolver,
     options
   )
@@ -350,18 +350,18 @@ export const mockNightSkyQuery = (resolver: GraphQLResponseResolver<NightSkyQuer
  * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
  * @see https://mswjs.io/docs/basics/response-resolver
  * @example
- * mockPresetsQuery(
+ * mockViewsQuery(
  *   ({ query, variables }) => {
  *     return HttpResponse.json({
- *       data: { defaultPreset, presets }
+ *       data: { defaultView, views }
  *     })
  *   },
  *   requestOptions
  * )
  */
-export const mockPresetsQuery = (resolver: GraphQLResponseResolver<PresetsQuery, PresetsQueryVariables>, options?: RequestHandlerOptions) =>
-  graphql.query<PresetsQuery, PresetsQueryVariables>(
-    'Presets',
+export const mockViewsQuery = (resolver: GraphQLResponseResolver<ViewsQuery, ViewsQueryVariables>, options?: RequestHandlerOptions) =>
+  graphql.query<ViewsQuery, ViewsQueryVariables>(
+    'Views',
     resolver,
     options
   )
@@ -373,7 +373,7 @@ export const mockPresetsQuery = (resolver: GraphQLResponseResolver<PresetsQuery,
  * @example
  * mockWindowsQuery(
  *   ({ query, variables }) => {
- *     const { anchor, window, scale, agendaDays } = variables;
+ *     const { anchor, layout, scale, agendaDays } = variables;
  *     return HttpResponse.json({
  *       data: { windows }
  *     })

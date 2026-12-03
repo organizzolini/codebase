@@ -67,7 +67,7 @@ describe("charts layout", () => {
   it(
     "draws a chart of the default metrics on the route",
     async () => {
-      await renderCalendarRoute("/?view=charts&date=2026-03-04");
+      await renderCalendarRoute("/?layout=charts&date=2026-03-04");
 
       await expect(
         screen.findAllByTestId("metric-chart", {}, BUILDER_WAIT),
@@ -82,7 +82,7 @@ describe("charts layout", () => {
   it(
     "cycles a chart's sort button through the Sort strip: ascending, descending, then removed",
     async () => {
-      await renderCalendarRoute("/?view=charts&date=2026-03-04");
+      await renderCalendarRoute("/?layout=charts&date=2026-03-04");
 
       const toolbar = await findToolbar();
       const button = await screen.findByRole(
@@ -124,7 +124,7 @@ describe("charts layout", () => {
         encodeURIComponent(JSON.stringify([{ direction, key: "count" }]));
 
       await renderCalendarRoute(
-        `/?view=charts&date=2026-03-04&metrics=${encodeURIComponent('["unique-names"]')}&sort=${sort("asc")}`,
+        `/?layout=charts&date=2026-03-04&metrics=${encodeURIComponent('["unique-names"]')}&sort=${sort("asc")}`,
       );
 
       await screen.findAllByRole("button", { name: /Alpha:/u }, BUILDER_WAIT);
@@ -145,7 +145,7 @@ describe("charts layout", () => {
   it(
     "draws only the top-level groups until one opens, then keeps that across layouts",
     async () => {
-      await renderCalendarRoute("/?view=charts&date=2026-03-04");
+      await renderCalendarRoute("/?layout=charts&date=2026-03-04");
 
       await screen.findAllByRole("button", { name: "Alpha: 6" }, BUILDER_WAIT);
 
@@ -191,7 +191,7 @@ describe("charts layout", () => {
     "draws the bars and stacks the Group strip's levels give, and redraws them when a level is removed",
     async () => {
       await renderCalendarRoute(
-        `/?view=charts&date=2026-03-04&group=${encodeURIComponent(JSON.stringify([{ field: "year" }, { field: "month" }]))}`,
+        `/?layout=charts&date=2026-03-04&group=${encodeURIComponent(JSON.stringify([{ field: "year" }, { field: "month" }]))}`,
       );
 
       const [bar] = await screen.findAllByRole(
@@ -227,7 +227,7 @@ describe("charts layout", () => {
   it(
     "reads the chips' Collapse all and Expand all from the bars shown: none open until one is",
     async () => {
-      await renderCalendarRoute("/?view=charts&date=2026-03-04");
+      await renderCalendarRoute("/?layout=charts&date=2026-03-04");
       await screen.findAllByRole("button", { name: "Alpha: 6" }, BUILDER_WAIT);
 
       fireEvent.click(await findChipMenu("Tags options"));
@@ -258,7 +258,7 @@ describe("charts layout", () => {
   it(
     "adds a group opened in the chart to the Group strip, keeps it in the table, and closes it when removed",
     async () => {
-      await renderCalendarRoute("/?view=charts&date=2026-03-04");
+      await renderCalendarRoute("/?layout=charts&date=2026-03-04");
 
       fireEvent.click(await findBar("Alpha: 6"));
 

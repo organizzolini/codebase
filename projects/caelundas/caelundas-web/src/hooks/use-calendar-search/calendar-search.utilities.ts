@@ -61,9 +61,9 @@ export function readCalendarSearch(
         ? true
         : undefined,
     date: calendarDateSchema.safeParse(search["date"]).data,
-    days: agendaDaysSchema.safeParse(search["days"]).data,
     filter: filter === undefined ? undefined : normalizeEventFilter(filter),
     group: parseGrouping(search["group"]),
+    "layout.days": agendaDaysSchema.safeParse(search["layout.days"]).data,
     metrics: parseMetrics(search["metrics"]),
     sort: parseSorts(search["sort"]),
   };
@@ -148,13 +148,13 @@ function parseSorts(value: unknown): GroupSort[] | undefined {
 }
 
 /**
- * Reads how the calendar looks: its colors, columns, folded strips, timeline scale, symbols and view.
+ * Reads how the calendar looks: its colors, columns, folded strips, timeline scale, symbols and layout.
  */
 function readDisplaySearch(
   search: Readonly<Record<string, unknown>>,
 ): Pick<
   CalendarSearch,
-  "colors" | "columns" | "fold" | "scale" | "symbols" | "view"
+  "colors" | "columns" | "fold" | "layout" | "layout.scale" | "symbols"
 > {
   return {
     colors:
@@ -163,9 +163,9 @@ function readDisplaySearch(
         : undefined,
     columns: parseColumns(search["columns"]),
     fold: toFoldSearch(parseFoldedStrips(search["fold"])),
-    scale: parseTimelineScale(search["scale"]),
+    layout: parseCalendarView(search["layout"]),
+    "layout.scale": parseTimelineScale(search["layout.scale"]),
     symbols: parseCalendarSymbols(search["symbols"]),
-    view: parseCalendarView(search["view"]),
   };
 }
 

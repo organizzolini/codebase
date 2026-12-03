@@ -12,7 +12,7 @@ import {
   describeDataset,
   findEvents,
   findFacets,
-  findPresets,
+  findViews,
   findViewWindows,
 } from "../events-api/events-api.utilities";
 
@@ -198,9 +198,9 @@ async function readConstants(): Promise<{
   defaultFilter: EventFilterQuery | undefined;
   presets: ResolvedPreset[];
 }> {
-  const [dataset, { defaultPreset, presets: found }] = await Promise.all([
+  const [dataset, { defaultView, views: found }] = await Promise.all([
     describeDataset(),
-    findPresets(),
+    findViews(),
   ]);
   const presets: ResolvedPreset[] = [];
 
@@ -212,7 +212,7 @@ async function readConstants(): Promise<{
   return {
     dataset,
     defaultFilter:
-      defaultPreset === null ? undefined : toPreset(defaultPreset).filter,
+      defaultView === null ? undefined : toPreset(defaultView).filter,
     presets,
   };
 }
@@ -245,10 +245,10 @@ async function resolveWindows(search: CalendarSearch): Promise<{
   return {
     anchor,
     ...(await findViewWindows({
-      agendaDays: search.days,
+      agendaDays: search["layout.days"],
       anchor,
-      scale: search.scale,
-      view: search.view,
+      scale: search["layout.scale"],
+      view: search.layout,
     })),
   };
 }
@@ -261,12 +261,12 @@ function toQueriedGrouping(
   grouping: readonly EventGroupLevel[],
 ): ReturnType<typeof toEventGroupingInput> {
   const isSectioned =
-    search.view === "timeline" ||
-    search.view === "table" ||
-    isMetricView(search.view);
+    search.layout === "timeline" ||
+    search.layout === "table" ||
+    isMetricView(search.layout);
 
   return toEventGroupingInput(
-    search.group === undefined && search.view !== undefined && !isSectioned
+    search.group === undefined && search.layout !== undefined && !isSectioned
       ? grouping.slice(0, 1)
       : grouping,
   );

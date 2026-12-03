@@ -14,7 +14,7 @@ vi.setConfig({ testTimeout: 30_000 });
 // with the mocked API's one small tree of metrics.
 describe("totals layout", () => {
   it("shows a card for each default metric over the table's days", async () => {
-    await renderCalendarRoute("/?view=totals&date=2026-03-04");
+    await renderCalendarRoute("/?layout=totals&date=2026-03-04");
 
     await waitFor(() => {
       expect(screen.getAllByTestId("totals-card")).toHaveLength(
@@ -30,7 +30,7 @@ describe("totals layout", () => {
   });
 
   it("shows each metric's change when the link compares", async () => {
-    await renderCalendarRoute("/?view=totals&date=2026-03-04&compare=true");
+    await renderCalendarRoute("/?layout=totals&date=2026-03-04&compare=true");
 
     const events = await screen.findByRole("article", { name: "Events" });
 
@@ -42,7 +42,7 @@ describe("totals layout", () => {
   });
 
   it("breaks each metric down by its top-level groups only, until a group is toggled", async () => {
-    await renderCalendarRoute("/?view=totals&date=2026-03-04");
+    await renderCalendarRoute("/?layout=totals&date=2026-03-04");
 
     const events = await screen.findByRole("article", { name: "Events" });
 
@@ -75,7 +75,7 @@ describe("totals layout", () => {
   });
 
   it("nests an open group's subtotals in its card, shares the open group with the other metrics, with no sum line", async () => {
-    await renderCalendarRoute("/?view=totals&date=2026-03-04");
+    await renderCalendarRoute("/?layout=totals&date=2026-03-04");
 
     const events = await screen.findByRole("article", { name: "Events" });
 
@@ -105,7 +105,7 @@ describe("totals layout", () => {
   });
 
   it("breaks a metric down by the table's groups, and opens and closes them", async () => {
-    await renderCalendarRoute("/?view=totals&date=2026-03-04");
+    await renderCalendarRoute("/?layout=totals&date=2026-03-04");
 
     const events = await screen.findByRole("article", { name: "Events" });
 

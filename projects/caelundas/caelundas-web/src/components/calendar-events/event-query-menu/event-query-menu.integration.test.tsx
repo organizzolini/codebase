@@ -42,7 +42,7 @@ function rightClick(surface: Element | undefined): void {
 
 describe("the event menu on every surface", () => {
   it("opens from the box of a time-grid event in the week", async () => {
-    await renderCalendarRoute("/?view=week&date=2026-03-04");
+    await renderCalendarRoute("/?layout=week&date=2026-03-04");
 
     rightClick(
       await screen.findByRole("button", {
@@ -56,7 +56,7 @@ describe("the event menu on every surface", () => {
   });
 
   it("opens from the box of a time-grid event in the day", async () => {
-    await renderCalendarRoute("/?view=day&date=2026-03-04");
+    await renderCalendarRoute("/?layout=day&date=2026-03-04");
 
     rightClick(
       await screen.findByRole("button", {
@@ -73,7 +73,7 @@ describe("the event menu on every surface", () => {
   it.each(["", "e"])(
     "opens from the pill of an event in the all-day row (state %j)",
     async (state) => {
-      await renderCalendarRoute(`/?view=week&date=2026-03-04&ad=${state}`);
+      await renderCalendarRoute(`/?layout=week&date=2026-03-04&ad=${state}`);
 
       const [pill] = await findPills("Mercury");
 

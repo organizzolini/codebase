@@ -13,7 +13,7 @@ import { renderCalendarRoute } from "../../../../../../testing/render-route";
  * The table's address for a day grouped by levels, with the grouping as a JSON search parameter.
  */
 function groupedLink(date: string, grouping: unknown): string {
-  return `/?view=table&date=${date}&group=${encodeURIComponent(JSON.stringify(grouping))}`;
+  return `/?layout=table&date=${date}&group=${encodeURIComponent(JSON.stringify(grouping))}`;
 }
 
 /**
@@ -45,13 +45,13 @@ vi.setConfig({ testTimeout: 30_000 });
 
 describe("event grouping", () => {
   it("starts the table grouped by Tags unless told otherwise", async () => {
-    await renderCalendarRoute("/?view=table&date=2026-03-04");
+    await renderCalendarRoute("/?layout=table&date=2026-03-04");
 
     await expect(readGrouping()).resolves.toBe("GroupTags");
   });
 
   it("starts the table with the tag roots as its first rows, then the tags beneath each", async () => {
-    await renderCalendarRoute("/?view=table&date=2026-03-04");
+    await renderCalendarRoute("/?layout=table&date=2026-03-04");
     const api = readServedApi();
 
     await waitFor(() => {
@@ -162,7 +162,7 @@ describe("event grouping", () => {
     "falls back quietly from a stale grouping to $expected",
     async ({ expected, group }) => {
       await renderCalendarRoute(
-        `/?view=table&date=2026-03-04&group=${encodeURIComponent(JSON.stringify(group))}`,
+        `/?layout=table&date=2026-03-04&group=${encodeURIComponent(JSON.stringify(group))}`,
       );
 
       await expect(readGrouping()).resolves.toBe(expected);
@@ -184,7 +184,7 @@ describe("event grouping", () => {
   it.each(["Charts", "Totals"])(
     "keeps a closed group closed through the %s layout and back to the table",
     async (layout) => {
-      await renderCalendarRoute("/?view=table&date=2026-03-04");
+      await renderCalendarRoute("/?layout=table&date=2026-03-04");
 
       const simple = await screen.findByRole("button", { name: "Simple" });
 
@@ -204,7 +204,7 @@ describe("event grouping", () => {
   );
 
   it("colors the month by the first group, shown as Tags", async () => {
-    await renderCalendarRoute("/?view=month&date=2026-03-04");
+    await renderCalendarRoute("/?layout=month&date=2026-03-04");
 
     await expect(readGrouping()).resolves.toBe("GroupTags");
   });

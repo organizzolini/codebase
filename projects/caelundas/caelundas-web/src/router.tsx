@@ -12,7 +12,7 @@ export function getRouter(): Router<typeof routeTree, "never", true> {
     defaultNotFoundComponent: () => <PageNotFound />,
     defaultPreload: "intent",
     // A page that selects part of the search is rendered again only when that
-    // part changed. The night sky hook's overrides stay stable through it: if
+    // part changed. The skyfield hook's overrides stay stable through it: if
     // it is removed, pass `structuralSharing: true` to that hook's select.
     defaultStructuralSharing: true,
     routeTree,

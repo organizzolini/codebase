@@ -1,12 +1,12 @@
 query Windows(
   $anchor: DateTime!
-  $window: CalendarWindow
+  $layout: Layout
   $scale: TimelineScale
   $agendaDays: Int
 ) {
   windows(
     anchor: $anchor
-    window: $window
+    layout: $layout
     scale: $scale
     agendaDays: $agendaDays
   ) {

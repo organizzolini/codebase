@@ -22,7 +22,7 @@ async function readEventNames(): Promise<string[]> {
 function tableLink(sort: unknown, columns = ["name", "duration"]): string {
   const group = encodeURIComponent(JSON.stringify([{ field: "year" }]));
 
-  return `/?view=table&date=2026-03-01&days=30&group=${group}&columns=${encodeURIComponent(JSON.stringify(columns))}&sort=${encodeURIComponent(JSON.stringify(sort))}`;
+  return `/?layout=table&date=2026-03-01&layout.days=30&group=${group}&columns=${encodeURIComponent(JSON.stringify(columns))}&sort=${encodeURIComponent(JSON.stringify(sort))}`;
 }
 
 describe("table sorts by its columns", () => {

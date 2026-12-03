@@ -543,7 +543,7 @@ describe("index", () => {
       JSON.stringify([{ field: "month" }, { field: "end-month" }]),
     );
 
-    await renderCalendarRoute(`/?date=2026-03-04&view=table&group=${group}`);
+    await renderCalendarRoute(`/?date=2026-03-04&layout=table&group=${group}`);
 
     const strip = await screen.findByTestId(
       "calendar-group-strip",
@@ -569,8 +569,8 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         date: "2026-03-12",
+        layout: "week",
         symbols: "emojis",
-        view: "week",
       });
     });
 
@@ -581,8 +581,8 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         date: "2026-03-12",
+        layout: "day",
         symbols: "emojis",
-        view: "day",
       });
     });
   });
@@ -602,8 +602,8 @@ describe("index", () => {
       expect(router.state.location.search).toMatchObject({
         ad: "c",
         date: "2026-03-12",
+        layout: "day",
         symbols: "emojis",
-        view: "day",
       });
     });
 
@@ -617,7 +617,7 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         date: "2026-03-12",
-        view: "month",
+        layout: "month",
       });
     });
   });
@@ -665,7 +665,7 @@ describe("index", () => {
   });
 
   it("keeps the all-day state in the link, and never loads again for it", async () => {
-    await renderCalendarRoute("/?view=week&date=2026-03-04");
+    await renderCalendarRoute("/?layout=week&date=2026-03-04");
     const router = getRenderedRouter();
     const api = readServedApi();
 

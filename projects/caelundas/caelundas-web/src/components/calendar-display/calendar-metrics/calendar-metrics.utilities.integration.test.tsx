@@ -33,7 +33,7 @@ describe("metric layouts", () => {
   ] as const)(
     "opens the %s layout on the metrics of the table's days",
     async (view, label) => {
-      await renderCalendarRoute(`/?view=${view}&date=2026-03-04`);
+      await renderCalendarRoute(`/?layout=${view}&date=2026-03-04`);
 
       await expect(
         screen.findByTestId(`calendar-${view}`),
@@ -69,7 +69,7 @@ describe("metric layouts", () => {
   });
 
   it("lists the metrics in the Select strip, with no Page strip", async () => {
-    await renderCalendarRoute("/?view=charts&date=2026-03-04");
+    await renderCalendarRoute("/?layout=charts&date=2026-03-04");
 
     await screen.findByTestId("calendar-charts");
 
@@ -85,7 +85,7 @@ describe("metric layouts", () => {
     const metrics = encodeURIComponent('["SPANS","unknown-slug","events"]');
 
     await renderCalendarRoute(
-      `/?view=totals&date=2026-03-04&metrics=${metrics}`,
+      `/?layout=totals&date=2026-03-04&metrics=${metrics}`,
     );
 
     await screen.findByTestId("calendar-totals");
@@ -98,7 +98,7 @@ describe("metric layouts", () => {
 
   it("still opens a link that names a metric by its old name", async () => {
     await renderCalendarRoute(
-      "/?view=totals&date=2026-03-04&metrics=TOTAL_DURATION_MINUTES",
+      "/?layout=totals&date=2026-03-04&metrics=TOTAL_DURATION_MINUTES",
     );
 
     await screen.findByTestId("calendar-totals");
@@ -110,7 +110,7 @@ describe("metric layouts", () => {
   });
 
   it("reads the catalog once, and lists every metric with its note", async () => {
-    await renderCalendarRoute("/?view=charts&date=2026-03-04");
+    await renderCalendarRoute("/?layout=charts&date=2026-03-04");
     await screen.findAllByTestId("metric-chart");
 
     expect(readServedApi().requests.catalog).toBe(1);
@@ -122,7 +122,7 @@ describe("metric layouts", () => {
   });
 
   it("says why the catalog could not be read, and reads it again on retry", async () => {
-    await renderCalendarRoute("/?view=charts&date=2026-03-04", {
+    await renderCalendarRoute("/?layout=charts&date=2026-03-04", {
       api: { catalogError: "The catalog is down" },
     });
 
@@ -143,7 +143,7 @@ describe("metric layouts", () => {
       const filter = filterGroup("and", tagRule("body", "in", ["mars"]));
 
       await renderCalendarRoute(
-        `/?view=${view}&date=2026-03-04&filter=${encodeURIComponent(JSON.stringify(filter))}`,
+        `/?layout=${view}&date=2026-03-04&filter=${encodeURIComponent(JSON.stringify(filter))}`,
       );
       await screen.findByTestId(`calendar-${view}`);
 
@@ -157,7 +157,7 @@ describe("metric layouts", () => {
   );
 
   it("removes a metric from the Select strip, and asks again for the rest", async () => {
-    await renderCalendarRoute("/?view=charts&date=2026-03-04");
+    await renderCalendarRoute("/?layout=charts&date=2026-03-04");
     await screen.findAllByTestId("metric-chart");
 
     fireEvent.click(screen.getByRole("button", { name: "Events options" }));
@@ -175,7 +175,7 @@ describe("metric layouts", () => {
   });
 
   it("compares with the period before when the Display menu says so", async () => {
-    await renderCalendarRoute("/?view=charts&date=2026-03-04");
+    await renderCalendarRoute("/?layout=charts&date=2026-03-04");
     await screen.findAllByTestId("metric-chart");
 
     fireEvent.click(await findDisplayRow("Compare to previous period"));
@@ -188,14 +188,14 @@ describe("metric layouts", () => {
   });
 
   it("compares from the start when the link says so", async () => {
-    await renderCalendarRoute("/?view=totals&date=2026-03-04&compare=true");
+    await renderCalendarRoute("/?layout=totals&date=2026-03-04&compare=true");
     await screen.findAllByTestId("totals-card");
 
     expect(readServedApi().requests.metrics[0]?.compareToPrevious).toBe(true);
   });
 
   it("offers the comparison on the metric layouts only", async () => {
-    await renderCalendarRoute("/?view=table&date=2026-03-04");
+    await renderCalendarRoute("/?layout=table&date=2026-03-04");
 
     await findDisplayRow("Colors");
 
@@ -203,7 +203,7 @@ describe("metric layouts", () => {
   });
 
   it("registers the metrics' groups, so a chip can expand them all, none being open", async () => {
-    await renderCalendarRoute("/?view=charts&date=2026-03-04");
+    await renderCalendarRoute("/?layout=charts&date=2026-03-04");
     await screen.findAllByTestId("metric-chart");
 
     const group = await screen.findByRole("group", { name: "Group" });
@@ -217,7 +217,7 @@ describe("metric layouts", () => {
   });
 
   it("says why the metrics could not be read, and reads them again on retry", async () => {
-    await renderCalendarRoute("/?view=charts&date=2026-03-04", {
+    await renderCalendarRoute("/?layout=charts&date=2026-03-04", {
       api: { metricsError: "The metrics are down" },
     });
 
@@ -235,7 +235,7 @@ describe("metric layouts", () => {
   });
 
   it("shows the skeleton of the layout while the first load runs", async () => {
-    await renderCalendarRoute("/?view=charts&date=2026-03-04", {
+    await renderCalendarRoute("/?layout=charts&date=2026-03-04", {
       api: { hang: true },
       waitForLoad: false,
     });

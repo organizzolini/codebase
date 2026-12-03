@@ -7,13 +7,13 @@ import {
   EventMetricsDocument,
   EventsDocument,
   FacetsDocument,
-  PresetsDocument,
+  ViewsDocument,
   WindowsDocument,
 } from "../../../../../graphql/generated/operations";
 
 import {
+  API_LAYOUTS,
   API_SCALES,
-  API_VIEWS,
   DEFAULT_CAELUNDAS_API_URL,
   responseSchema,
 } from "./events-api.constants";
@@ -23,7 +23,7 @@ import type {
   EventMetricsInput,
   EventsQuery,
   FacetsQuery,
-  PresetsQuery,
+  ViewsQuery,
 } from "../../../../../graphql/generated/operations";
 import type { EventMetricsData } from "../../../calendar-metrics/calendar-metrics.types";
 import type {
@@ -118,8 +118,8 @@ export async function findMetricCatalog(): Promise<
  * Reads the named filters the calendar offers, resolved to the tags of the
  * data, and the one it opens on.
  */
-export async function findPresets(): Promise<PresetsQuery> {
-  return queryApi(PresetsDocument, {});
+export async function findViews(): Promise<ViewsQuery> {
+  return queryApi(ViewsDocument, {});
 }
 
 /**
@@ -132,8 +132,8 @@ export async function findViewWindows(
   const { windows } = await queryApi(WindowsDocument, {
     agendaDays: search.agendaDays ?? null,
     anchor: search.anchor.toISOString(),
+    layout: search.view === undefined ? null : API_LAYOUTS[search.view],
     scale: search.scale === undefined ? null : API_SCALES[search.scale],
-    window: search.view === undefined ? null : API_VIEWS[search.view],
   });
 
   return {

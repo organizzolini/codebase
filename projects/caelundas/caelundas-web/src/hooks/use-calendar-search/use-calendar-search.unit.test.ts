@@ -77,7 +77,7 @@ describe(useCalendarSearch, () => {
 
     expect(readWritten()).toStrictEqual({
       replace: false,
-      search: { date: "2026-03-12", days: undefined, view: "week" },
+      search: { date: "2026-03-12", layout: "week", "layout.days": undefined },
     });
   });
 
@@ -180,14 +180,14 @@ describe(useCalendarSearch, () => {
       sort: undefined,
     });
 
-    expect(readWritten({ date: "2026-01-02", view: "table" })).toStrictEqual({
+    expect(readWritten({ date: "2026-01-02", layout: "table" })).toStrictEqual({
       replace: false,
       search: {
         date: "2026-01-02",
         filter,
         group: [{ field: "tag:type" }],
+        layout: "table",
         sort: undefined,
-        view: "table",
       },
     });
   });
@@ -287,14 +287,14 @@ describe(useCalendarSearch, () => {
 
     expect(readWritten().search).toStrictEqual({
       date: "2026-11-01",
-      days: 30,
+      "layout.days": 30,
     });
 
     result.current.handleRangeChange("timeline", november);
 
     expect(readWritten().search).toStrictEqual({
       date: "2026-11-01",
-      scale: "month",
+      "layout.scale": "month",
     });
 
     result.current.handleRangeChange("month", november);
@@ -306,14 +306,14 @@ describe(useCalendarSearch, () => {
 
     expect(readWritten().search).toStrictEqual({
       date: "2026-11-01",
-      days: 30,
+      "layout.days": 30,
     });
 
     result.current.handleRangeChange("totals", november);
 
     expect(readWritten().search).toStrictEqual({
       date: "2026-11-01",
-      days: 30,
+      "layout.days": 30,
     });
   });
 });

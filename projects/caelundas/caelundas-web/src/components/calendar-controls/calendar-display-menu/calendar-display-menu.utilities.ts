@@ -5,7 +5,7 @@ import {
   toConstellationsChange,
   toEclipticChange,
   toVisibilityChange,
-} from "../../../hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.utilities";
+} from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.utilities";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
 
 import {
@@ -21,8 +21,8 @@ import {
 } from "./calendar-display-sky.utilities";
 
 import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
-import type { SkySearchChange } from "../../../hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.types";
-import type { ConstellationListing } from "../../../hooks/use-night-sky/night-sky.types";
+import type { SkySearchChange } from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
+import type { ConstellationListing } from "../../../hooks/use-skyfield/skyfield.types";
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { DisplayChoices } from "./calendar-display-menu.types";
 import type { CascaderNode } from "@codebase/presentation";

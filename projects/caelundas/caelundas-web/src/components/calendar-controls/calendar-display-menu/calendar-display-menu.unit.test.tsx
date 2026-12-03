@@ -16,8 +16,8 @@ const display = vi.hoisted(() => ({
 vi.mock(
   import("../../../hooks/use-calendar-display/use-calendar-display"),
   async () => {
-    const { readNightSkyOverrides } =
-      await import("../../../hooks/use-night-sky/use-night-sky.utilities");
+    const { readSkyfieldOverrides } =
+      await import("../../../hooks/use-skyfield/use-skyfield.utilities");
 
     return {
       useCalendarDisplay: () =>
@@ -25,7 +25,7 @@ vi.mock(
           change: display.change,
           constellations: [],
           handlers: display.handlers,
-          sky: readNightSkyOverrides({}),
+          sky: readSkyfieldOverrides({}),
           state: {
             colors: true,
             scale: "month",

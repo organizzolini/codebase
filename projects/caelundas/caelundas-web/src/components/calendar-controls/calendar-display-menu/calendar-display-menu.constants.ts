@@ -54,7 +54,7 @@ export const SYMBOLS_BRANCH = "branch:symbols";
 export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "branch:constellations": "Which star figures the skyfield draws.",
   "branch:others": "Figures outside the zodiac.",
-  "branch:sky": "The night sky drawn behind the calendar.",
+  "branch:sky": "The skyfield drawn behind the calendar.",
   "branch:sky-Angles": "Where and how wide the sky is viewed.",
   "branch:sky-Background": "The colors the sky fades between.",
   "branch:sky-Constellation lines": "How the figures' lines are drawn.",
@@ -85,7 +85,7 @@ export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "constellations:zodiac": "Draw only the zodiac figures.",
   "sky:ecliptic": "Draw the sun's path across the sky.",
   "sky:reset": "Put every skyfield setting back to its default.",
-  "sky:visible": "Draw the night sky behind the calendar.",
+  "sky:visible": "Draw the skyfield behind the calendar.",
   "symbols:emojis": "Symbols written as emoji.",
   "symbols:glyphs": "Astrological symbols drawn as icons.",
 };

@@ -24,7 +24,7 @@ const HIGHLIGHTS = {
   id: "highlights",
   name: "Highlights",
 };
-const MARCH = { date: "2026-03-15", view: "month" } as const;
+const MARCH = { date: "2026-03-15", layout: "month" } as const;
 
 describe(loadCalendar, () => {
   it("opens on the default preset when the link names no filter", async () => {
@@ -139,8 +139,8 @@ describe(loadCalendar, () => {
         .find((value) => value.id === "tag-conjunct")?.count ?? -1;
     // Mars conjunct Venus is on 4 March, so a day on either side of it holds
     // it and a week in April does not.
-    const march = await loadCalendar({ date: "2026-03-04", view: "day" });
-    const april = await loadCalendar({ date: "2026-04-20", view: "week" });
+    const march = await loadCalendar({ date: "2026-03-04", layout: "day" });
+    const april = await loadCalendar({ date: "2026-04-20", layout: "week" });
 
     expect(countOf(march)).toBe(1);
     expect(countOf(april)).toBe(0);
@@ -150,9 +150,9 @@ describe(loadCalendar, () => {
   it("reads the counts again for each window, once", async () => {
     const api = serveCalendarApi();
 
-    await loadCalendar({ date: "2026-03-04", view: "day" });
-    await loadCalendar({ date: "2026-03-04", view: "day" });
-    await loadCalendar({ date: "2026-03-05", view: "day" });
+    await loadCalendar({ date: "2026-03-04", layout: "day" });
+    await loadCalendar({ date: "2026-03-04", layout: "day" });
+    await loadCalendar({ date: "2026-03-05", layout: "day" });
 
     expect(api.requests.facets).toHaveLength(2);
   });
@@ -210,7 +210,7 @@ describe(loadCalendar, () => {
     const api = serveCalendarApi();
     const timeline = await loadCalendar({
       date: "2026-03-15",
-      view: "timeline",
+      layout: "timeline",
     });
     const month = await loadCalendar(MARCH);
 
@@ -224,17 +224,17 @@ describe(loadCalendar, () => {
     const api = serveCalendarApi();
     const data = await loadCalendar({
       date: "2026-03-15",
-      days: 10,
-      scale: "week",
-      view: "table",
+      layout: "table",
+      "layout.days": 10,
+      "layout.scale": "week",
     });
 
     expect(api.requests.windows).toStrictEqual([
       {
         agendaDays: 10,
         anchor: "2026-03-15T12:00:00.000Z",
+        layout: "AGENDA",
         scale: "WEEK",
-        window: "AGENDA",
       },
     ]);
     expect(data.period.start.getTime()).toBeLessThan(
@@ -247,7 +247,7 @@ describe(loadCalendar, () => {
 
     await loadCalendar({ date: "2026-03-15" });
 
-    expect(api.requests.windows[0]).toMatchObject({ window: null });
+    expect(api.requests.windows[0]).toMatchObject({ layout: null });
   });
 
   it("keeps only the most recent windows, reading the oldest again", async () => {
@@ -259,14 +259,14 @@ describe(loadCalendar, () => {
     await Array.from({ length: 26 }, (_, offset) => day(offset)).reduce(
       async (previous, date) => {
         await previous;
-        await loadCalendar({ date, view: "day" });
+        await loadCalendar({ date, layout: "day" });
       },
       Promise.resolve(),
     );
 
     const reads = api.requests.facets.length;
 
-    await loadCalendar({ date: day(0), view: "day" });
+    await loadCalendar({ date: day(0), layout: "day" });
 
     expect(api.requests.facets).toHaveLength(reads + 1);
   });

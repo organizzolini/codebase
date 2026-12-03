@@ -11,14 +11,14 @@ import {
   SKY_COLORS,
   SKY_SLIDERS,
   STAR_SLIDERS,
-} from "../../../hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.constants";
+} from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.constants";
 import {
   listShownFigures,
   toConstellationsChange,
   toggleFigure,
   toResetChange,
   toSkyParameterChange,
-} from "../../../hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.utilities";
+} from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.utilities";
 
 import {
   COLOR_SWATCHES,
@@ -30,9 +30,9 @@ import type {
   SkyColorControl,
   SkySearchChange,
   SkySliderControl,
-} from "../../../hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.types";
-import type { ConstellationListing } from "../../../hooks/use-night-sky/night-sky.types";
-import type { NightSkyOverrides } from "../../../hooks/use-night-sky/use-night-sky.types";
+} from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
+import type { ConstellationListing } from "../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🔏 Private Functions
@@ -46,7 +46,7 @@ export function applySkyLeaf(
   context: Readonly<{
     listing: readonly ConstellationListing[];
     onSkyChange: (change: SkySearchChange) => void;
-    settings: NightSkyOverrides;
+    settings: SkyfieldOverrides;
   }>,
 ): void {
   const { listing, onSkyChange, settings } = context;
@@ -149,7 +149,7 @@ export function createSkyItems(
  * What to tick for the sky: its switches, the figures drawn, each setting's nearest value and each color it is set to.
  */
 export function toSkyValue(
-  settings: NightSkyOverrides,
+  settings: SkyfieldOverrides,
   listing: readonly ConstellationListing[],
 ): string[] {
   const value: string[] = [];

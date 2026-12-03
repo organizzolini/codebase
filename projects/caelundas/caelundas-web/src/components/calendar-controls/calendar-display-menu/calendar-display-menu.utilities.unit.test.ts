@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { readNightSkyOverrides } from "../../../hooks/use-night-sky/use-night-sky.utilities";
+import { readSkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.utilities";
 
 import {
   applyDisplayLeaf,
@@ -23,7 +23,7 @@ const CHOICES: DisplayChoices = {
   colors: true,
   compare: false,
   listing: LISTING,
-  sky: readNightSkyOverrides({}),
+  sky: readSkyfieldOverrides({}),
   symbols: "glyphs",
   view: "timeline",
 };
@@ -201,7 +201,7 @@ describe("calendar-display-menu utilities", () => {
       const value = toDisplayValue({
         ...CHOICES,
         colors: false,
-        sky: readNightSkyOverrides({
+        sky: readSkyfieldOverrides({
           skyfield: "off",
           "skyfield.ecliptic": false,
         }),

@@ -290,12 +290,12 @@ export function toWindowSearch(
   if (view === "table" || isMetricView(view)) {
     return {
       date: range.from,
-      days: Math.min(MAXIMUM_AGENDA_DAYS, countRangeDays(range)),
+      "layout.days": Math.min(MAXIMUM_AGENDA_DAYS, countRangeDays(range)),
     };
   }
 
   if (view === "timeline") {
-    return { date: range.from, scale: fitScale(range) };
+    return { date: range.from, "layout.scale": fitScale(range) };
   }
 
   return { date: range.from };

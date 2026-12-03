@@ -139,7 +139,7 @@ function IndexPage(): ReactNode {
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
   // 🏗 Setup
-  const view = search.view ?? getDefaultCalendarView(isWide);
+  const view = search.layout ?? getDefaultCalendarView(isWide);
   const timeZone = readTimeZone(dataset);
   const menu = { className: "contents", timeZone, view };
 
@@ -148,7 +148,7 @@ function IndexPage(): ReactNode {
     effectiveFilter: filter,
     unoffered: Route.useLoaderData().unoffered,
   });
-  const agendaDays = search.days ?? AGENDA_DAY_COUNT;
+  const agendaDays = search["layout.days"] ?? AGENDA_DAY_COUNT;
   const eventQuery = {
     fields,
     filter: filter ?? EMPTY_EVENT_FILTER,
@@ -213,7 +213,7 @@ function IndexPage(): ReactNode {
                     handlers.handleRangeChange(view, range);
                   }}
                   onSortChange={handlers.handleSortChange}
-                  scale={search.scale}
+                  scale={search["layout.scale"]}
                   sort={search.sort}
                   timeZone={timeZone}
                   view={view}
@@ -242,7 +242,7 @@ function IndexPage(): ReactNode {
  * Renders the skeleton of the view the link names while the first load runs.
  */
 function IndexPending(): ReactNode {
-  return <CalendarSkeleton view={Route.useSearch().view} />;
+  return <CalendarSkeleton view={Route.useSearch().layout} />;
 }
 
 /**

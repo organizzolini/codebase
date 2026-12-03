@@ -26,8 +26,8 @@ export interface DateRangeValue {
  */
 export interface DateWindowSearch {
   date: string;
-  days?: number;
-  scale?: TimelineScale;
+  "layout.days"?: number;
+  "layout.scale"?: TimelineScale;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { readNightSkyOverrides } from "../../../hooks/use-night-sky/use-night-sky.utilities";
+import { readSkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.utilities";
 
 import {
   applySkyLeaf,
@@ -45,7 +45,7 @@ describe("calendar-display-sky utilities", () => {
   describe(toSkyValue, () => {
     it("ticks the switches, the figures drawn, the nearest value and the swatch set", () => {
       const value = toSkyValue(
-        readNightSkyOverrides({ "skyfield.top": "#04060f" }),
+        readSkyfieldOverrides({ "skyfield.top": "#04060f" }),
         LISTING,
       );
 
@@ -61,7 +61,7 @@ describe("calendar-display-sky utilities", () => {
 
     it("leaves out what is off", () => {
       const value = toSkyValue(
-        readNightSkyOverrides({ skyfield: "off", "skyfield.ecliptic": false }),
+        readSkyfieldOverrides({ skyfield: "off", "skyfield.ecliptic": false }),
         LISTING,
       );
 
@@ -71,7 +71,7 @@ describe("calendar-display-sky utilities", () => {
   });
 
   describe(applySkyLeaf, () => {
-    const settings = readNightSkyOverrides({});
+    const settings = readSkyfieldOverrides({});
 
     function apply(group: string, value: string): ReturnType<typeof vi.fn> {
       const onSkyChange = vi.fn<(change: unknown) => void>();

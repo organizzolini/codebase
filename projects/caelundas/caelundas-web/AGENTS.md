@@ -30,7 +30,7 @@ flows one way:
 1. `caelundas-cli` ingests events into the Caelundas Postgres and rewrites its
    read model; `caelundas-db` owns the schema.
 2. `caelundas-api` answers GraphQL over that read model: the events in a
-   period, the facets, the presets, the windows (a view's visible days and
+   period, the facets, the views, the windows (a view's visible days and
    the period a load must read), grouping, and the night sky.
    Filters and groupings are compiled to SQL there, not here.
 3. The browser sends one generated document per query through `queryApi`. The
@@ -45,7 +45,7 @@ server in `testing/setup.ts`, with fixtures from `testing/calendar/calendar-api.
 
 The web app reads the `caelundas-api` schema through typed operations, as
 `lexico-web` does. `codegen.ts` reads the documents in `src/graphql/operations/` (one per query:
-dataset, events with filter and grouping, facets, presets, windows, night sky, event metrics and the metric catalog) and writes `operations.ts` (types and typed documents) and
+dataset, events with filter and grouping, facets, views, windows, skyfield, event metrics and the metric catalog) and writes `operations.ts` (types and typed documents) and
 `mocks.ts` (MSW handlers) to `src/graphql/generated/`. The generated files are
 committed and never edited. It does not use `@codebase/interface/client`'s
 shared configuration, which also emits the schema's own types and Zod
@@ -80,43 +80,43 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents and MSW handlers
   hooks/
-    use-night-sky/               # The night sky's link overrides, settings, and request
+    use-skyfield/               # The night sky's link overrides, settings, and request
 testing/
   graphql-api.ts                 # Serves generated MSW handlers over the shared server
   calendar/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
 ```
 
-### Night Sky Data
+### Skyfield Data
 
-The API draws the night sky: its `nightSky` query reads the `stars`,
+The API draws the night sky: its `skyfield` query reads the `stars`,
 `constellations` and `constellation_edges` tables that `caelundas-cli`'s
-`night-sky` command fills and returns an SVG, which `useNightSky` hands to the
+`skyfield` command fills and returns an SVG, which `useSkyfield` hands to the
 backdrop. The stars are the HYG star database v4.1 (CC BY-SA 4.0, David Nash
 and the HYG contributors, <https://github.com/astronexus/HYG-Database>), stored
 to magnitude 6.5 and declination -45 degrees or north; the stored catalog is a
 derived work under the same license, so keep this credit wherever it is
 documented. The figures are d3-celestial's (BSD-3-Clause, Olaf Frohn,
 <https://github.com/ofrohn/d3-celestial>). The 88 constellations the menu
-lists are a constant in `night-sky.constants.ts`. This app owns the link:
-`readNightSkyOverrides` reads `skyfield.*` keys, reading a color like `skyfield.top`,
+lists are a constant in `skyfield.constants.ts`. This app owns the link:
+`readSkyfieldOverrides` reads `skyfield.*` keys, reading a color like `skyfield.top`,
 clamping the opacity to 0-1 and the width to 0-10 pixels, and falling back to
 the `DEFAULT_OPTIONS` default with one console warning for a value it cannot
-read, as for an unknown constellation name; `toNightSkyInput` turns them into
+read, as for an unknown constellation name; `toSkyfieldInput` turns them into
 the query's input. `skyfield.constellations` (the zodiac when absent, none for `none`
 or empty) selects the figures, and `skyfield.ecliptic` with its three style keys
-the ecliptic, both drawn by the API. `src/components/calendar-appearance/night-sky-menu/`
+the ecliptic, both drawn by the API. `src/components/calendar-appearance/skyfield-menu/`
 is the toolbar's Skyfield menu, with no headings: each control's label says what
 it sets ("Skyfield top color", "Star drift speed", "Ecliptic line width"), and
-`NightSkySection` names its group with a hidden legend. Four columns on a wide
+`SkyfieldSection` names its group with a hidden legend. Four columns on a wide
 screen, one on a phone: the sky and stars, the angles, the constellation
 lines over the ecliptic, then the constellation tree. The tree's column has no visible
 heading, its folder checkboxes picking all or none; it takes
 no height of its own on a wide screen, so the other columns set the panel's
 height and the tree scrolls inside it. An absent `skyfield.constellations` is the
-zodiac everywhere, the tree included: `useNightSkySettings` reads the same keys through
-`readNightSkyOverrides` and writes them with `navigate({ replace: true })`, the
-`night-sky-menu.utilities.ts` mappings remove a key set back to its default
+zodiac everywhere, the tree included: `useSkyfieldSettings` reads the same keys through
+`readSkyfieldOverrides` and writes them with `navigate({ replace: true })`, the
+`skyfield-menu.utilities.ts` mappings remove a key set back to its default
 and the Default button beside the sky's switch removes them all but
 `skyfield.debug`, the colors are the
 ReUI color picker, and the panel keeps arrow and letter keys from the menu
@@ -140,12 +140,12 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 
 - The views are month, week, day, table, and timeline, listed in
   `src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants.ts`; the app owns that list, so a view is
-  added or cut there. The `view` search parameter holds the one picked.
+  added or cut there. The `layout` search parameter holds the one picked.
   Without it, the view follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right. A link
-  from before the agenda and the three-day view were cut still opens: `view=agenda`
-  as the table, `view=three-day` as the week (`RETIRED_VIEWS`).
-- Charts and Totals measure the events of the table's days (`date` and `days`,
+  from before the agenda and the three-day view were cut still opens: `layout=agenda`
+  as the table, `layout=three-day` as the week (`RETIRED_VIEWS`).
+- Charts and Totals measure the events of the table's days (`date` and `layout.days`,
   the same window and the same filter and grouping) instead of listing them.
   `useEventMetrics` reads the API's `eventMetrics` query through `queryApi`,
   keyed by its input and keeping the last answer while the next loads;
@@ -312,7 +312,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 - Each load reads only the days the view shows plus a day either side
   (`getViewWindows` in `src/components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
   keyed by window and filter. The table lists 30 days from the one it opens on, or
-  as many as the `days` search parameter holds, up to 366.
+  as many as the `layout.days` search parameter holds, up to 366.
 - The route reads its search from the location and reloads with
   `shouldReload: true`, rather than through loader dependencies, so a later
   load runs in the background and the page it replaces stays on screen.
@@ -361,7 +361,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 - The timeline is the vendored ReUI Gantt, composed in `CalendarTimeline`:
   a row per group, nested and collapsible, a tag group grouped below its
   root's children nested under each tag between, and a column counting each
-  row's events. The `scale` search parameter holds the span it shows, from a
+  row's events. The `layout.scale` search parameter holds the span it shows, from a
   day in fifteen-minute columns (zoomed up to fifteen times, so minutes read
   apart) to a year in months, and a load reads only the span the scale shows.
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their

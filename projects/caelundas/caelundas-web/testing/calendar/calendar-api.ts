@@ -11,8 +11,8 @@ import {
   mockEventMetricsQuery,
   mockEventsQuery,
   mockFacetsQuery,
-  mockNightSkyQuery,
-  mockPresetsQuery,
+  mockSkyfieldQuery,
+  mockViewsQuery,
   mockWindowsQuery,
 } from "../../src/graphql/generated/mocks";
 import { serveGraphqlApi } from "../graphql-api";
@@ -30,9 +30,9 @@ import type {
   EventsQueryVariables,
   FacetsQuery,
   FacetsQueryVariables,
-  NightSkyInput,
-  NightSkyQuery,
-  PresetsQuery,
+  SkyfieldInput,
+  SkyfieldQuery,
+  ViewsQuery,
   WindowsQueryVariables,
 } from "../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "./calendar-fixture";
@@ -51,8 +51,8 @@ export interface CalendarApi {
     events: EventsQueryVariables[];
     facets: FacetsQueryVariables[];
     metrics: EventMetricsInput[];
-    nightSky: NightSkyInput[];
     presets: number;
+    skyfield: SkyfieldInput[];
     windows: WindowsQueryVariables[];
   };
 }
@@ -88,20 +88,20 @@ export interface CalendarApiOptions {
    */
   metricsError?: string;
   /**
-   * Builds the sky for each request; a bare SVG the size asked for by
-   * default.
-   */
-  nightSky?: (input: NightSkyInput) => NightSkyQuery["nightSky"];
-  /**
-   * Fails only the sky's reads with this message, the calendar's reads
-   * answering as usual.
-   */
-  nightSkyError?: string;
-  /**
    * The presets the API offers, the one with the `defaultId` the
    * preset the calendar opens on; none by default.
    */
   presets?: readonly Preset[];
+  /**
+   * Builds the sky for each request; a bare SVG the size asked for by
+   * default.
+   */
+  skyfield?: (input: SkyfieldInput) => SkyfieldQuery["skyfield"];
+  /**
+   * Fails only the sky's reads with this message, the calendar's reads
+   * answering as usual.
+   */
+  skyfieldError?: string;
   tags?: readonly FixtureTag[];
 }
 
@@ -118,7 +118,7 @@ interface Appearance {
 /**
  * One filter preset as the API answers it.
  */
-type Preset = PresetsQuery["presets"][number];
+type Preset = ViewsQuery["views"][number];
 
 /**
  * The tag tree's lookups: each tag's ancestors, depth, root and full path.
@@ -180,8 +180,8 @@ export function serveCalendarApi(
       events: [],
       facets: [],
       metrics: [],
-      nightSky: [],
       presets: 0,
+      skyfield: [],
       windows: [],
     },
   };
@@ -244,13 +244,13 @@ export function serveCalendarApi(
         facets: findFacets(events, tree, roots, variables),
       }));
     }),
-    mockPresetsQuery(async () => {
+    mockViewsQuery(async () => {
       api.requests.presets += 1;
 
       return answer(() => ({
-        defaultPreset:
+        defaultView:
           options.presets?.find(({ id }) => id === options.defaultId) ?? null,
-        presets: [...(options.presets ?? [])],
+        views: [...(options.presets ?? [])],
       }));
     }),
     mockWindowsQuery(async ({ variables }) => {
@@ -258,17 +258,17 @@ export function serveCalendarApi(
 
       return answer(() => ({ windows: findWindows(variables) }));
     }),
-    mockNightSkyQuery(async ({ variables }) => {
-      api.requests.nightSky.push(variables.input);
+    mockSkyfieldQuery(async ({ variables }) => {
+      api.requests.skyfield.push(variables.input);
 
-      if (options.nightSkyError !== undefined) {
+      if (options.skyfieldError !== undefined) {
         return HttpResponse.json({
-          errors: [{ message: options.nightSkyError }],
+          errors: [{ message: options.skyfieldError }],
         });
       }
 
       return answer(() => ({
-        nightSky: (options.nightSky ?? drawBareSky)(variables.input),
+        skyfield: (options.skyfield ?? drawBareSky)(variables.input),
       }));
     }),
   );
@@ -328,7 +328,7 @@ function createTree(tags: readonly FixtureTag[]): Tree {
 /**
  * A bare sky the size asked for, with the measurements of an unclamped one.
  */
-function drawBareSky(input: NightSkyInput): NightSkyQuery["nightSky"] {
+function drawBareSky(input: SkyfieldInput): SkyfieldQuery["skyfield"] {
   const svg = `<svg data-latitude="${String(input.latitudeDegrees ?? 90)}" data-still="${String(input.still ?? false)}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${String(input.width)} ${String(input.height)}"><rect fill="#000" height="${String(input.height)}" width="${String(input.width)}"/></svg>`;
 
   return {
@@ -548,13 +548,13 @@ function findWindows(variables: WindowsQueryVariables): {
   visible: { end: string; start: string };
 } {
   const { read, visible } = getViewWindows(
-    variables.window === null || variables.window === undefined
+    variables.layout === null || variables.layout === undefined
       ? undefined
       : // The API's agenda window is the table's.
         calendarViewSchema.parse(
-          variables.window === "AGENDA"
+          variables.layout === "AGENDA"
             ? "table"
-            : variables.window.toLowerCase().replace("_", "-"),
+            : variables.layout.toLowerCase().replace("_", "-"),
         ),
     new Date(variables.anchor),
     {

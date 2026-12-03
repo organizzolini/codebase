@@ -29,7 +29,7 @@ vi.setConfig({ testTimeout: 45_000 });
 const GROUP = encodeURIComponent(
   JSON.stringify([{ field: "year" }, { field: "month" }]),
 );
-const TABLE = `/?view=table&date=2026-03-01&days=30&group=${GROUP}`;
+const TABLE = `/?layout=table&date=2026-03-01&layout.days=30&group=${GROUP}`;
 const FILTER = encodeURIComponent(
   JSON.stringify(filterGroup("and", fieldRule("text", "contains", "ingress"))),
 );
@@ -174,7 +174,7 @@ describe("folding the query strips", () => {
 
   it("folds the metrics' Select strip in the Charts and the Totals", async () => {
     await renderCalendarRoute(
-      "/?view=charts&date=2026-03-04&metrics=events&metrics=duration",
+      "/?layout=charts&date=2026-03-04&metrics=events&metrics=duration",
     );
 
     const select = await findStrip("metric-select-strip");

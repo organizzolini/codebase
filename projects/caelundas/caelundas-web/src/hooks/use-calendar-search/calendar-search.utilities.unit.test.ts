@@ -96,7 +96,7 @@ describe(validateCalendarSearch, () => {
       "skyfield.vFov": 30,
     };
 
-    expect(validateCalendarSearch({ ...sky, view: "month" })).toMatchObject(
+    expect(validateCalendarSearch({ ...sky, layout: "month" })).toMatchObject(
       sky,
     );
   });

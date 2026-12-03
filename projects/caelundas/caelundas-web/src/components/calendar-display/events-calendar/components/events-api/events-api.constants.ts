@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import type {
   TimelineScale as ApiTimelineScale,
-  CalendarWindow,
+  Layout,
 } from "../../../../../graphql/generated/operations";
 import type {
   CalendarViewName,
@@ -25,9 +25,9 @@ export const responseSchema = z.object({
 });
 
 /**
- * The API's name for each view the link names.
+ * The API's name for each layout the link names.
  */
-export const API_VIEWS: Readonly<Record<CalendarViewName, CalendarWindow>> = {
+export const API_LAYOUTS: Readonly<Record<CalendarViewName, Layout>> = {
   // The metric layouts read the table's days.
   charts: "AGENDA",
   day: "DAY",

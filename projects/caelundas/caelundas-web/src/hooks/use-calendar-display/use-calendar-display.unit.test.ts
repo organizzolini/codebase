@@ -49,7 +49,7 @@ describe(useCalendarDisplay, () => {
     router.search = {
       colors: false,
       compare: true,
-      scale: "week",
+      "layout.scale": "week",
       symbols: "emojis",
     };
 

@@ -46,7 +46,7 @@ describe("calendar views", () => {
   });
 
   it.each([
-    { hidden: "Venus", link: "/?view=day&date=2026-03-20", shown: "Sun" },
+    { hidden: "Venus", link: "/?layout=day&date=2026-03-20", shown: "Sun" },
   ])("shows only the days $link names", async ({ hidden, link, shown }) => {
     await renderCalendarRoute(link);
 
@@ -103,7 +103,7 @@ describe("calendar views", () => {
 
   it("keeps the view the link names whatever the width", async () => {
     setViewportWidth(375);
-    await renderCalendarRoute("/?view=week&date=2026-03-04");
+    await renderCalendarRoute("/?layout=week&date=2026-03-04");
 
     await screen.findByRole("button", { name: /^Mars Conjunct Venus/u });
     act(() => {
@@ -115,14 +115,14 @@ describe("calendar views", () => {
   });
 
   it("opens a link to the retired agenda view as the table", async () => {
-    await renderCalendarRoute("/?view=agenda&date=2026-03-04");
+    await renderCalendarRoute("/?layout=agenda&date=2026-03-04");
 
     await expect(screen.findByTestId("calendar-table")).resolves.toBeDefined();
     await expect(readCalendarView()).resolves.toBe("Table");
   });
 
   it("opens a link to the retired three-day view as the week", async () => {
-    await renderCalendarRoute("/?view=three-day&date=2026-03-04");
+    await renderCalendarRoute("/?layout=three-day&date=2026-03-04");
 
     await expect(
       screen.findByRole("button", { name: /^Mars Conjunct Venus, 10:20\sAM/u }),
@@ -148,11 +148,11 @@ describe("calendar views", () => {
     { end: "2026-04-04", link: "table&date=2026-03-04", start: "2026-03-03" },
     {
       end: "2026-06-03",
-      link: "table&date=2026-03-04&days=90",
+      link: "table&date=2026-03-04&layout.days=90",
       start: "2026-03-03",
     },
   ])("reads only the days the $link view shows", async (expected) => {
-    await renderCalendarRoute(`/?view=${expected.link}`);
+    await renderCalendarRoute(`/?layout=${expected.link}`);
     const api = readServedApi();
 
     expect(api.requests.events.map(({ period }) => period)).toStrictEqual([
@@ -164,7 +164,9 @@ describe("calendar views", () => {
   });
 
   it("never reads more than a year of the table at once", async () => {
-    await renderCalendarRoute("/?view=table&date=2026-03-04&days=2557");
+    await renderCalendarRoute(
+      "/?layout=table&date=2026-03-04&layout.days=2557",
+    );
     const api = readServedApi();
 
     expect(api.requests.events[0]?.period.end).toBe("2026-04-04T00:00:00.000Z");
@@ -188,7 +190,7 @@ describe("calendar views", () => {
   });
 
   it("falls back to the month for a view it does not know", async () => {
-    await renderCalendarRoute("/?view=year&date=2026-03-01");
+    await renderCalendarRoute("/?layout=year&date=2026-03-01");
 
     await expect(
       screen.findByRole("grid", { name: "March 2026" }),
@@ -196,7 +198,7 @@ describe("calendar views", () => {
   });
 
   it("says which days hold no events in the view shown", async () => {
-    await renderCalendarRoute("/?view=week&date=2026-05-06");
+    await renderCalendarRoute("/?layout=week&date=2026-05-06");
 
     await expect(
       screen.findByText("No events this week"),
@@ -219,7 +221,7 @@ describe("calendar views", () => {
 
   it("scrolls a phone's week sideways under a sticky hour column", async () => {
     setViewportWidth(375);
-    await renderCalendarRoute("/?view=week&date=2026-03-04");
+    await renderCalendarRoute("/?layout=week&date=2026-03-04");
 
     const event = await screen.findByRole("button", {
       name: /^Mars Conjunct Venus/u,

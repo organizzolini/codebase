@@ -7,16 +7,16 @@ import {
   mockEventMetricsQuery,
   mockEventsQuery,
   mockFacetsQuery,
-  mockNightSkyQuery,
-  mockPresetsQuery,
+  mockSkyfieldQuery,
+  mockViewsQuery,
   mockWindowsQuery,
 } from "../../../../../graphql/generated/mocks";
 import {
   DatasetDocument,
   EventsDocument,
   FacetsDocument,
-  NightSkyDocument,
-  PresetsDocument,
+  SkyfieldDocument,
+  ViewsDocument,
   WindowsDocument,
 } from "../../../../../graphql/generated/operations";
 
@@ -25,7 +25,7 @@ import {
   findEventMetrics,
   findEvents,
   findFacets,
-  findPresets,
+  findViews,
   findViewWindows,
   queryApi,
 } from "./events-api.utilities";
@@ -130,10 +130,10 @@ describe("events api", () => {
   it("reads the presets", async () => {
     expect.hasAssertions();
 
-    const data = { defaultPreset: null, presets: [] };
-    serveGraphqlApi(mockPresetsQuery(() => HttpResponse.json({ data })));
+    const data = { defaultView: null, views: [] };
+    serveGraphqlApi(mockViewsQuery(() => HttpResponse.json({ data })));
 
-    await expect(queryApi(PresetsDocument, {})).resolves.toStrictEqual(data);
+    await expect(queryApi(ViewsDocument, {})).resolves.toStrictEqual(data);
   });
 
   it("reads the windows", async () => {
@@ -147,15 +147,15 @@ describe("events api", () => {
     await expect(
       queryApi(WindowsDocument, {
         anchor: period.start,
-        window: "MONTH",
+        layout: "MONTH",
       }),
     ).resolves.toStrictEqual({ windows });
   });
 
-  it("reads the night sky", async () => {
+  it("reads the skyfield", async () => {
     expect.hasAssertions();
 
-    const nightSky = {
+    const skyfield = {
       measurements: {
         bottomAltitudeDegrees: 0,
         fieldOfViewClamped: false,
@@ -173,12 +173,12 @@ describe("events api", () => {
       svg: "<svg />",
     };
     serveGraphqlApi(
-      mockNightSkyQuery(() => HttpResponse.json({ data: { nightSky } })),
+      mockSkyfieldQuery(() => HttpResponse.json({ data: { skyfield } })),
     );
 
     await expect(
-      queryApi(NightSkyDocument, { input: { height: 1, width: 1 } }),
-    ).resolves.toStrictEqual({ nightSky });
+      queryApi(SkyfieldDocument, { input: { height: 1, width: 1 } }),
+    ).resolves.toStrictEqual({ skyfield });
   });
 
   it("reads the dataset's span as dates, or nothing for no data", async () => {
@@ -290,10 +290,10 @@ describe("events api", () => {
   it("reads the presets and the one the calendar opens on", async () => {
     expect.hasAssertions();
 
-    const data = { defaultPreset: null, presets: [] };
-    serveGraphqlApi(mockPresetsQuery(() => HttpResponse.json({ data })));
+    const data = { defaultView: null, views: [] };
+    serveGraphqlApi(mockViewsQuery(() => HttpResponse.json({ data })));
 
-    await expect(findPresets()).resolves.toStrictEqual(data);
+    await expect(findViews()).resolves.toStrictEqual(data);
   });
 
   it("reads the windows of a view as dates, naming the view and scale as the API does", async () => {
@@ -330,8 +330,8 @@ describe("events api", () => {
     expect(received).toStrictEqual({
       agendaDays: 7,
       anchor: "2026-01-01T00:00:00.000Z",
+      layout: "DAY",
       scale: "QUARTER",
-      window: "DAY",
     });
   });
 });

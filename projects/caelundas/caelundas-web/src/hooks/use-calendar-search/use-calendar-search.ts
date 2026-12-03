@@ -91,7 +91,7 @@ export function useCalendarSearch(
     },
     handleDayOpen: (view, day) => {
       // A new history entry, so back returns to the view above; everything else in the link stays.
-      updateSearch({ date: day, days: undefined, view });
+      updateSearch({ date: day, layout: view, "layout.days": undefined });
     },
     handleFilterChange: (filter) => {
       // A group-owned rule edited or removed here moves its Group level too.
@@ -121,7 +121,7 @@ export function useCalendarSearch(
       updateSearch(toWindowSearch(view, range));
     },
     handleScaleChange: (scale) => {
-      updateSearch({ scale });
+      updateSearch({ "layout.scale": scale });
     },
     handleSortChange: (sort) => {
       // No sort is the default, so the link drops an empty list.
@@ -135,7 +135,7 @@ export function useCalendarSearch(
     },
     handleViewChange: (view) => {
       // The table's extra days stay behind with a view change.
-      updateSearch({ days: undefined, view });
+      updateSearch({ layout: view, "layout.days": undefined });
     },
     handleViewPresetChange: ({ filter, group, sort }) => {
       // A view sets the filter, group and sort alone: the days, layout and display stay.

@@ -1,6 +1,6 @@
 import type {
   FilterGroupFieldsFragment,
-  PresetFieldsFragment,
+  ViewFieldsFragment,
 } from "../../../../../graphql/generated/operations";
 import type {
   EventFilterNode,
@@ -12,7 +12,7 @@ import type { ResolvedPreset } from "./presets.types";
  * Reads a preset the API answered as the calendar's own ReUI filter tree,
  * each node given an id from the preset's.
  */
-export function toPreset(preset: PresetFieldsFragment): ResolvedPreset {
+export function toPreset(preset: ViewFieldsFragment): ResolvedPreset {
   return {
     description: preset.description,
     filter: toGroup(preset.filter, preset.id, "0"),

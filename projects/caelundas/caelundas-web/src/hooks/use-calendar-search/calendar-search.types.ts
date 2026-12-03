@@ -31,11 +31,6 @@ export interface CalendarSearch {
    */
   date?: string | undefined;
   /**
-   * How many days the table lists, grown as it scrolls; a month's worth
-   * when absent.
-   */
-  days?: number | undefined;
-  /**
    * The ReUI filter tree; no filter when absent.
    */
   filter?: EventFilterQuery | undefined;
@@ -49,15 +44,24 @@ export interface CalendarSearch {
    */
   group?: EventGrouping | undefined;
   /**
+   * The layout the calendar shows; the month when absent.
+   */
+  layout?: CalendarViewName | undefined;
+  /**
+   * How many days the table lists, grown as it scrolls; a month's worth
+   * when absent.
+   */
+  "layout.days"?: number | undefined;
+  /**
+   * The span the timeline shows at once; a month when absent.
+   */
+  "layout.scale"?: TimelineScale | undefined;
+  /**
    * The metrics the metric layouts measure, first first; each layout's defaults when absent.
    */
   metrics?: readonly string[] | undefined;
   /**
-   * The span the timeline shows at once; a month when absent.
-   */
-  scale?: TimelineScale | undefined;
-  /**
-   * The night sky backdrop's overrides, named here so search validation keeps them.
+   * The skyfield backdrop's overrides, named here so search validation keeps them.
    */
   skyfield?: SkySearchValue | undefined;
   "skyfield.altBottom"?: SkySearchValue | undefined;
@@ -87,10 +91,6 @@ export interface CalendarSearch {
    * `emojis` when events are drawn with their emoji; their icons when absent.
    */
   symbols?: "emojis" | undefined;
-  /**
-   * The view the calendar shows; the month when absent.
-   */
-  view?: CalendarViewName | undefined;
 }
 
 /**

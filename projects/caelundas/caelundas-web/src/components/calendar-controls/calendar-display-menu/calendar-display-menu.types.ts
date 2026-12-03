@@ -1,5 +1,5 @@
-import type { ConstellationListing } from "../../../hooks/use-night-sky/night-sky.types";
-import type { NightSkyOverrides } from "../../../hooks/use-night-sky/use-night-sky.types";
+import type { ConstellationListing } from "../../../hooks/use-skyfield/skyfield.types";
+import type { SkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.types";
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { CalendarSymbols } from "../../calendar-events/event-glyphs/calendar-symbols.types";
 
@@ -18,7 +18,7 @@ export interface DisplayChoices {
    * The constellations the sky can draw.
    */
   listing: readonly ConstellationListing[];
-  sky: NightSkyOverrides;
+  sky: SkyfieldOverrides;
   symbols: CalendarSymbols;
   view: CalendarViewName;
 }

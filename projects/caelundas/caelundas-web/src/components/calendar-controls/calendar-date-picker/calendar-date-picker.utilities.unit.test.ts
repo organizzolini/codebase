@@ -157,43 +157,50 @@ describe("calendar date picker utilities", () => {
     it("gives the table the first day and the days it lists", () => {
       expect(toWindowSearch("table", november)).toStrictEqual({
         date: "2026-11-01",
-        days: 30,
+        "layout.days": 30,
       });
     });
 
     it("gives the Charts and Totals the table's window", () => {
       expect(toWindowSearch("charts", november)).toStrictEqual({
         date: "2026-11-01",
-        days: 30,
+        "layout.days": 30,
       });
       expect(toWindowSearch("totals", november)).toStrictEqual({
         date: "2026-11-01",
-        days: 30,
+        "layout.days": 30,
       });
     });
 
     it("caps the table at a year and a day", () => {
       expect(
-        toWindowSearch("table", { from: "2026-01-01", to: "2030-01-01" }).days,
+        toWindowSearch("table", { from: "2026-01-01", to: "2030-01-01" })[
+          "layout.days"
+        ],
       ).toBe(366);
     });
 
     it("gives the timeline the smallest scale that fits the range", () => {
-      expect(toWindowSearch("timeline", { from: TODAY, to: TODAY }).scale).toBe(
-        "day",
+      expect(
+        toWindowSearch("timeline", { from: TODAY, to: TODAY })["layout.scale"],
+      ).toBe("day");
+      expect(
+        toWindowSearch("timeline", { from: "2026-11-22", to: "2026-11-28" })[
+          "layout.scale"
+        ],
+      ).toBe("week");
+      expect(toWindowSearch("timeline", november)["layout.scale"]).toBe(
+        "month",
       );
       expect(
-        toWindowSearch("timeline", { from: "2026-11-22", to: "2026-11-28" })
-          .scale,
-      ).toBe("week");
-      expect(toWindowSearch("timeline", november).scale).toBe("month");
-      expect(
-        toWindowSearch("timeline", { from: "2026-10-01", to: "2026-12-31" })
-          .scale,
+        toWindowSearch("timeline", { from: "2026-10-01", to: "2026-12-31" })[
+          "layout.scale"
+        ],
       ).toBe("quarter");
       expect(
-        toWindowSearch("timeline", { from: "2026-01-01", to: "2026-06-30" })
-          .scale,
+        toWindowSearch("timeline", { from: "2026-01-01", to: "2026-06-30" })[
+          "layout.scale"
+        ],
       ).toBe("year");
     });
 
