@@ -3,7 +3,7 @@ import type { InferenceTier, TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
 
-/** One model call of a run, kept in the graph state: the prompt, the answer, the cost. */
+/** One model call of a run: prompt, answer and cost. */
 export interface ModelCall {
   /** What the model answered: the text, or the structured answer as JSON. */
   readonly answer: string;

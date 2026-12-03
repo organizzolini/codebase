@@ -54,12 +54,7 @@ import type {
 } from "./affirmation-graph.types";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph: the Python pipeline's
- * `search_sources`, `analyze_sources`, `generate_document`,
- * `analyze_document`, then for each grammatical combination `generate_affirmations`
- * and the grammar and subject validators, retried up to six attempts with
- * exponential backoff. The whole run is saved as LangGraph checkpoints under
- * one thread; only the affirmations that passed both validators are stored.
+ * The whole affirmation pipeline as one LangGraph graph, from source search through per-combination generation and validation with retries. The run is saved as checkpoints under one thread; only affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -279,11 +274,7 @@ export class AffirmationGraphService {
     };
   }
 
-  /**
-   * Ends the current combination: stores the affirmations that passed, records
-   * how it went and points the graph at the next one with its per-combination
-   * counters reset.
-   */
+  /** Ends the current combination: stores the passing affirmations, records how it went and points the graph at the next one. */
   async finishCombination(
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
@@ -382,11 +373,7 @@ export class AffirmationGraphService {
     };
   }
 
-  /**
-   * Researches and writes affirmations for each combination as one run, saved
-   * as checkpoints under a new thread. A failure leaves as a `RunFailedError`
-   * carrying the thread id; LangGraph records it on the thread as an error.
-   */
+  /** Writes affirmations for each combination as one run under a new thread; a failure throws a `RunFailedError` carrying the thread id. */
   async run(
     subjectId: string,
     options: AffirmationGraphOptions = {},

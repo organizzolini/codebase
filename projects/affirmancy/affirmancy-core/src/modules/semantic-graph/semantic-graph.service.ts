@@ -72,11 +72,7 @@ export class SemanticGraphService {
 
   // 🌎 Public Methods
 
-  /**
-   * Researches and writes the semantic document as one run, saved as
-   * checkpoints under a new thread. A failure leaves as a `RunFailedError`
-   * carrying the thread id; LangGraph records it on the thread as an error.
-   */
+  /** Writes the semantic document as one run under a new thread; a failure throws a `RunFailedError` carrying the thread id. */
   async run(subjectId: string): Promise<SemanticGraphRun> {
     const { checkpointer, configuration, subject, threadId } =
       await this.researchGraph.beginRun(subjectId, "semantic");

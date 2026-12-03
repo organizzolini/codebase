@@ -45,11 +45,7 @@ export class ResearchGraphService {
 
   // 🌎 Public Methods
 
-  /**
-   * Starts a run: checks SearxNG, loads the subject and gives the run a new
-   * thread id with the metadata every checkpoint of it carries. Nothing is
-   * saved until the graph is invoked.
-   */
+  /** Starts a run: checks SearxNG, loads the subject and mints a thread id; nothing is saved until the graph is invoked. */
   async beginRun(subjectId: string, kind: RunKind): Promise<RunStart> {
     await this.research.requireSearxng();
 

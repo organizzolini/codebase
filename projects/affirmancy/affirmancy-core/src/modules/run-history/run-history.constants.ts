@@ -7,7 +7,7 @@ import {
 
 // ♟️ Constants
 
-/** The state channel that holds each model call, whose growth shows what each step asked. */
+/** State channel holding each model call. */
 export const MODEL_CALLS_CHANNEL = "modelCalls";
 
 /** What the metadata of an affirmancy run holds. */
@@ -45,7 +45,7 @@ export const modelCallSchema = z.object({
   usage: tokenUsageSchema,
 });
 
-/** The parts of a run's final state a viewer shows; each is absent until its step ran. */
+/** The parts of a run's final state a viewer shows. */
 export const runStateSchema = z.object({
   combinations: z
     .array(

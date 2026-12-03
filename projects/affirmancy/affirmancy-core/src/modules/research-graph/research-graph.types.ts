@@ -27,7 +27,7 @@ export interface RunMetadata {
   readonly subjectSlug: string;
 }
 
-/** What a graph needs to start a run: where to save it and what to invoke with. */
+/** What a graph needs to start a run. */
 export interface RunStart {
   readonly checkpointer: BaseCheckpointSaver;
   /** The thread id and the metadata to invoke the graph with. */

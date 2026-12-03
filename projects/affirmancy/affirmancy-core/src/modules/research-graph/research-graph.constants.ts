@@ -9,7 +9,7 @@ import type { TokenUsage } from "@codebase/inference";
 /** The node that researches the subject, as the Python pipeline named it. */
 export const SEARCH_SOURCES_NODE = "search_sources";
 
-/** What every run's metadata names as the application, to tell its threads from another application's. */
+/** Application name stamped on every run's metadata. */
 export const RUN_APPLICATION = "affirmancy";
 
 /** A run failed after its thread started; `threadId` finds it with `view-run`, and the original error is the cause. */
