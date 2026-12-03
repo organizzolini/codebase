@@ -1,5 +1,7 @@
 import type { PageRequest } from "./pagination.types";
 
+// ♟️ Constants
+
 /** Page counts for `first`, `last`, both, zero, and negatives. */
 export const FULL_LIMITS: readonly PageRequest[] = [
   {},

@@ -16,6 +16,8 @@ import type {
   PaginationBoundsParameters,
 } from "./pagination.types";
 
+// 🌎 Public Functions
+
 /**
  * The page the original in-memory slicing produced for these arguments, used
  * as the oracle the SQL pagination must agree with on every boundary.
@@ -130,6 +132,8 @@ export function summarize(connection: Connection<{ id: string }>): PageSummary {
     totalCount: connection.totalCount,
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Computes start and end slice indices based on after and before cursors.

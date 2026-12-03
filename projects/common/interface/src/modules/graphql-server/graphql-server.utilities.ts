@@ -10,6 +10,8 @@ import type {
   Edge,
 } from "./graphql-server.types";
 
+// 🌎 Public Functions
+
 /**
  * Creates a Relay Connection containing edges, page info, and total count.
  */
@@ -271,3 +273,5 @@ export function toDeletableFields(
     updatedBy: entity.updatedBy,
   };
 }
+
+// 🔏 Private Functions
