@@ -23,10 +23,7 @@ export class GenerationService {
 
   // 🌎 Public Methods
 
-  /**
-   * Stores a combination's passing affirmations for a subject and a run, at
-   * ranks from 1, in one statement. Returns the new row ids in order.
-   */
+  /** Stores a combination's passing affirmations for a subject and run, ranked from 1, in one statement; returns the new row ids. */
   public async addAffirmations(
     subjectId: string,
     threadId: string,

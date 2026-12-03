@@ -1,7 +1,7 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/bigint-number-transformer.constants";
-import { NUMERIC_NUMBER_TRANSFORMER } from "../../../database/numeric-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
+import { NUMERIC_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/numeric-number-transformer.constants";
 import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
 
 import type { AspectClass } from "../aspect-class/aspect-class.entity";

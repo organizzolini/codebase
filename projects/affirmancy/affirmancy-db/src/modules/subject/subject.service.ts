@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { slugify } from "../database/database.utilities";
+import { slugify } from "../database/modules/name-format/database.utilities";
 
 import { SubjectCategory } from "./modules/subject-category/subject-category.entity";
 import { Subject } from "./modules/subject/subject.entity";
@@ -206,11 +206,7 @@ export class SubjectService implements SeedingService {
     return row;
   }
 
-  /**
-   * Makes `lookupEntity` hold `seeds` by slug (derived from each name), writing
-   * only differences, a changed name included; never deletes. Returns rows by
-   * name; seeds state every link.
-   */
+  /** Makes `lookupEntity` hold `seeds` by slug, writing only differences and never deleting; returns rows by name. */
   public async seedLookups<Lookup extends LookupBase>(
     entityManager: EntityManager,
     lookupEntity: new () => Lookup,

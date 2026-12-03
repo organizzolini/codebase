@@ -1,4 +1,4 @@
-import { TITLE_CASE_MINOR_WORDS } from "./database.constants";
+import { TITLE_CASE_MINOR_WORDS } from "../../database.constants";
 
 // 🌎 Utilities
 
@@ -12,7 +12,7 @@ export function slugify(name: string): string {
     .replaceAll(/^-+|-+$/gu, "");
 }
 
-/** Puts a name in Title Case, keeping minor words lower case between its first and last word; acronyms, numerals and proper nouns stay as given. */
+/** Puts a name in Title Case, minor words lower except first and last; acronyms, numerals and proper nouns stay as given. */
 export function toTitleCase(name: string): string {
   const words = name.split(" ");
   const lastWordIndex = words.length - 1;

@@ -11,7 +11,7 @@ export const DATABASE_ENVIRONMENT_SHAPE = postgresEnvironmentSchema({
   project: "affirmancy",
 });
 
-/** The words a title keeps lower case unless they begin or end it. */
+/** Words a title keeps lower case unless first or last. */
 export const TITLE_CASE_MINOR_WORDS: ReadonlySet<string> = new Set([
   "a",
   "an",

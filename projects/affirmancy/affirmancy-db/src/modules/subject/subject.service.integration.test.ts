@@ -6,7 +6,7 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
-import { slugify } from "../database/database.utilities";
+import { slugify } from "../database/modules/name-format/database.utilities";
 
 import { SubjectCategory } from "./modules/subject-category/subject-category.entity";
 import { SubjectDetail } from "./modules/subject-detail/subject-detail.entity";

@@ -1,6 +1,6 @@
 import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 import { SubjectDetail } from "../../../subject/modules/subject-detail/subject-detail.entity";
 
 import type { HandFinger } from "../hand-finger/hand-finger.entity";

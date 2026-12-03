@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { IsNull } from "typeorm";
 
-import { slugify } from "../database/database.utilities";
+import { slugify } from "../database/modules/name-format/database.utilities";
 
 import { GRAMMATICAL_AXES } from "./grammar.constants";
 import { GrammaticalCombinationExample } from "./modules/grammatical-combination/grammatical-combination-example.entity";

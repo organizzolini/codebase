@@ -1,6 +1,6 @@
 import { Column } from "typeorm";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 import { SymbolicEntity } from "../symbolic/symbolic.entity";
 
 /** The base of the subject supertype: what names and places a subject within its category. */

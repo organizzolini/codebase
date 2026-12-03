@@ -5,7 +5,7 @@ import { ASTROLOGY_PLANET_SEEDS } from "../astrology/modules/astrology-planet/as
 import { ASTROLOGY_SIGN_SEEDS } from "../astrology/modules/astrology-sign/astrology-sign.constants";
 import { MODALITY_SEEDS } from "../astrology/modules/modality/modality.constants";
 import { POLARITY_SEEDS } from "../astrology/modules/polarity/polarity.constants";
-import { slugify } from "../database/database.utilities";
+import { slugify } from "../database/modules/name-format/database.utilities";
 import { ELEMENT_SEEDS } from "../element/element.constants";
 import { CHAKRA_SEEDS } from "../kabbalah/modules/chakra/chakra.constants";
 import { HEBREW_LETTER_SEEDS } from "../kabbalah/modules/hebrew-letter/hebrew-letter.constants";

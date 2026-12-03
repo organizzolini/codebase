@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { ASTROLOGY_PLANET_SEEDS } from "../astrology/modules/astrology-planet/astrology-planet.constants";
 import { ASTROLOGY_SIGN_SEEDS } from "../astrology/modules/astrology-sign/astrology-sign.constants";
-import { slugify } from "../database/database.utilities";
+import { slugify } from "../database/modules/name-format/database.utilities";
 import { ELEMENT_SEEDS } from "../element/element.constants";
 import { COLOR_SEEDS } from "../element/modules/color/color.constants";
 import { KABBALAH_WORLD_SEEDS } from "../element/modules/kabbalah-world/kabbalah-world.constants";

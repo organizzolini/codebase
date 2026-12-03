@@ -10,7 +10,7 @@ import {
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 
 import type { GrammaticalCombination } from "../../../grammar/modules/grammatical-combination/grammatical-combination.entity";
 import type { Subject } from "../../../subject/modules/subject/subject.entity";

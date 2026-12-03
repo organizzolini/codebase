@@ -14,7 +14,7 @@ import { HandService } from "../hand/hand.service";
 import { KabbalahService } from "../kabbalah/kabbalah.service";
 import { SubjectService } from "../subject/subject.service";
 
-import { slugify, toTitleCase } from "./database.utilities";
+import { slugify, toTitleCase } from "./modules/name-format/database.utilities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
@@ -47,13 +47,13 @@ async function seedEveryModule(): Promise<void> {
   );
 }
 
-/** Subjects whose stated slug differs from the slug of their name: houses, choirs, worlds, chakras, runes and sefirot. */
+/** Subjects whose stated slug differs from their name's slug. */
 const STATED_SLUG_COUNT = 52;
 
 /** The pipeline's tables, which the seed never writes. */
 const PIPELINE_TABLE_NAMES = ["affirmations"];
 
-/** Names that are deliberately not in Title Case, each with the reason it stays as written. */
+/** Names deliberately not in Title Case, each with its reason. */
 const UNTITLED_NAME_ALLOW_LIST: ReadonlyMap<string, string> = new Map();
 
 /** The kebab-case form: lower-case ASCII words joined by single hyphens. */

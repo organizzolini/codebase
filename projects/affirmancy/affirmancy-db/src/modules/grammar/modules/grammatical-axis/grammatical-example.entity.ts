@@ -2,7 +2,7 @@ import { Column } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/bigint-number-transformer.constants";
+import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 
 /** The columns every grammatical example table shares; each subclass adds its parent. */
 export abstract class GrammaticalExample extends PostgresqlUpdatableEntity {

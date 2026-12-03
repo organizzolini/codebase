@@ -11,7 +11,7 @@ export interface DetailSeed<Detail extends SubjectDetail> {
   readonly values?: Partial<Detail>;
 }
 
-/** A lookup row, as seeded; its slug derives from `name`, and it matches by slug. */
+/** A seeded lookup row, matched by the slug of its name. */
 export interface LookupSeed<
   Lookup extends LookupBase = LookupBase,
 > extends SymbolicSeed {
