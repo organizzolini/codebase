@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.23.4](https://github.com/organizzolini/codebase/compare/v6.23.3...v6.23.4) (2026-12-03)
+
+### 📝 Documentation
+
+* **documentation:** 📝 show live test coverage from Codecov ([#2833](https://github.com/organizzolini/codebase/issues/2833)) ([17b0c44](https://github.com/organizzolini/codebase/commit/17b0c44a05cadc0b20a831d591e1089c45318c60)), closes [#2832](https://github.com/organizzolini/codebase/issues/2832) [#2824](https://github.com/organizzolini/codebase/issues/2824)
+
 ## [6.23.3](https://github.com/organizzolini/codebase/compare/v6.23.2...v6.23.3) (2026-12-03)
 
 ## [6.23.2](https://github.com/organizzolini/codebase/compare/v6.23.1...v6.23.2) (2026-12-03)
