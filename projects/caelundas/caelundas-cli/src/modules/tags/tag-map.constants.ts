@@ -1,4 +1,5 @@
 import _ from "lodash";
+
 import { MINIMUM_STELLIUM_BODIES } from "../aspects/modules/stellium/stellium.constants";
 import {
   aspects,
@@ -23,6 +24,7 @@ import {
 import { SOLAR_INTERVAL_NAMES } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import { eclipseTypeLabelByType } from "../perfective/modules/eclipses/eclipses.constants";
 import { DECAN_TAG_BY_DECAN } from "../perfective/modules/ingresses/ingresses.constants";
+
 import {
   HALF_NAME_BY_RAW_TAG,
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
@@ -42,6 +44,7 @@ import {
   signPaths,
 } from "./tag-map.functions";
 import { TAG_ROOT, UNCLASSIFIED_RAW_TAGS } from "./tags.constants";
+
 import type { TagMap, TagPath } from "./tags.types";
 
 // 🔏 Private Constants

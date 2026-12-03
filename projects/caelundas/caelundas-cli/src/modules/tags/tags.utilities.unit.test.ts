@@ -4,13 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import { aspects } from "../caelundas/caelundas.constants";
 
-import {
-  classifyEvent,
-  tagNodeKey,
-  tagPathKey,
-  tagRank,
-  tagSlug,
-} from "./tags.utilities";
+import { classifyEvent, tagPathKey, tagSlug } from "./tags.utilities";
 
 import type { TagPath } from "./tags.types";
 
@@ -604,48 +598,9 @@ describe("tags utilities", () => {
     });
   });
 
-  describe(tagNodeKey, () => {
-    it("tells a root from a child of the same name", () => {
-      expect(tagNodeKey(null, "Mars")).not.toBe(tagNodeKey("parent", "Mars"));
-    });
-
-    it("tells apart children of different parents", () => {
-      expect(tagNodeKey("planet", "Mars")).not.toBe(tagNodeKey("sign", "Mars"));
-    });
-  });
-
   describe(tagPathKey, () => {
     it("tells apart paths whose names join alike", () => {
       expect(tagPathKey(["Sign", "Sign"])).not.toBe(tagPathKey(["Sign Sign"]));
-    });
-  });
-
-  describe(tagRank, () => {
-    it.each([
-      [["Sign"], 1],
-      [["Aspect"], 3],
-      [["Yearly"], 7],
-      [["Temporality"], 9],
-      [["Sign", "Transit"], 1],
-      [["Sign", "Transit", "Full"], 1],
-      [["Sign", "Transit", "Decan"], 2],
-      [["Sign", "Zodiac"], 2],
-      [["Temporality", "Progressive", "Centuries"], 9],
-      [["Sign", "Zodiac", "Aries"], 1],
-      [["Sign", "Zodiac", "Pisces"], 12],
-      [["Body", "Luminary", "Moon"], 2],
-      [["Daily", "Solar", "Nadir"], 4],
-    ])("places %j at %i among its siblings", (path, rank) => {
-      expect(tagRank(path)).toBe(rank);
-    });
-
-    it("gives a node its parent's list does not name 0", () => {
-      expect(tagRank(["Aspect", "Harmonic", "Harmonic 4"])).toBe(0);
-      expect(tagRank(["Unknown"])).toBe(0);
-    });
-
-    it("gives an empty path 0", () => {
-      expect(tagRank([])).toBe(0);
     });
   });
 

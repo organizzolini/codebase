@@ -3,18 +3,22 @@ import { Injectable } from "@nestjs/common";
 import { Tag } from "@codebase/caelundas-db";
 
 import {
-  tagMenuFlags,
-  tagMetadata,
-} from "./modules/tag-metadata/tag-metadata.utilities";
+  GROUPABLE_TAGS,
+  TAG_MENU_EXCLUSIONS,
+} from "./modules/tag-metadata/tag-metadata-flags.constants";
+import { TAG_NOTES } from "./modules/tag-metadata/tag-metadata-notes.constants";
+import { TAG_EXTRA_PARENTS } from "./modules/tag-metadata/tag-metadata-parents.constants";
+import { TAG_CHILD_RANKS } from "./modules/tag-metadata/tag-metadata-rank.constants";
 import {
-  tagEdgeKey,
-  tagExtraParents,
-  tagNodeKey,
-  tagPathKey,
-  tagRank,
-  tagSlug,
-} from "./tags.utilities";
+  TAG_ICON_BY_NAME,
+  TAG_METADATA,
+} from "./modules/tag-metadata/tag-metadata.constants";
+import { tagPathKey, tagSlug } from "./tags.utilities";
 
+import type {
+  TagMenuFlags,
+  TagMetadata,
+} from "./modules/tag-metadata/tag-metadata.types";
 import type { KnownTags, TagEdgeRow, TagPath } from "./tags.types";
 import type { EntityManager } from "typeorm";
 
@@ -43,7 +47,7 @@ export class TagsService {
     parentId: string,
     node: { id: string; name: string },
   ): void {
-    const named = known.ids.get(tagNodeKey(parentId, node.name));
+    const named = known.ids.get(this.tagNodeKey(parentId, node.name));
 
     if (named !== undefined && named !== node.id) {
       throw new Error(
@@ -51,7 +55,7 @@ export class TagsService {
       );
     }
     this.claimSlug(known.slugs, parentId, node.name);
-    known.ids.set(tagNodeKey(parentId, node.name), node.id);
+    known.ids.set(this.tagNodeKey(parentId, node.name), node.id);
   }
 
   /**
@@ -63,7 +67,7 @@ export class TagsService {
     name: string,
   ): string {
     const slug = tagSlug(name);
-    const key = tagNodeKey(parentId, slug);
+    const key = this.tagNodeKey(parentId, slug);
     const sibling = slugs.get(key);
 
     if (sibling !== undefined) {
@@ -84,15 +88,15 @@ export class TagsService {
     node: { id: string; name: string; path: TagPath },
     known: KnownTags,
   ): Promise<void> {
-    for (const parentPath of tagExtraParents(node.path)) {
+    for (const parentPath of this.tagExtraParents(node.path)) {
       const parentId = await this.ensurePath(manager, parentPath, known);
 
-      if (!known.edges.has(tagEdgeKey(parentId, node.id))) {
+      if (!known.edges.has(this.tagEdgeKey(parentId, node.id))) {
         this.claimSibling(known, parentId, node);
         await manager
           .getRepository<TagEdgeRow>("TagEdge")
           .insert({ sourceNode: parentId, targetNode: node.id });
-        known.edges.add(tagEdgeKey(parentId, node.id));
+        known.edges.add(this.tagEdgeKey(parentId, node.id));
       }
     }
   }
@@ -111,7 +115,7 @@ export class TagsService {
 
     for (const [index, name] of path.entries()) {
       const nodePath = path.slice(0, index + 1);
-      const stored = known.ids.get(tagNodeKey(parentId, name));
+      const stored = known.ids.get(this.tagNodeKey(parentId, name));
 
       if (stored === undefined) {
         id = await this.saveNode(
@@ -141,14 +145,14 @@ export class TagsService {
   ): Promise<string> {
     const { name, parentId, path } = node;
     const slug = this.claimSlug(known.slugs, parentId, name);
-    const { icon, note } = tagMetadata(path);
+    const { icon, note } = this.tagMetadata(path);
     const saved = await manager.getRepository(Tag).save(
       manager.create(Tag, {
-        ...tagMenuFlags(path),
+        ...this.tagMenuFlags(path),
         icon,
         name,
         note,
-        rank: tagRank(path),
+        rank: this.tagRank(path),
         slug,
       }),
     );
@@ -157,10 +161,10 @@ export class TagsService {
       await manager
         .getRepository<TagEdgeRow>("TagEdge")
         .insert({ sourceNode: parentId, targetNode: saved.id });
-      known.edges.add(tagEdgeKey(parentId, saved.id));
+      known.edges.add(this.tagEdgeKey(parentId, saved.id));
     }
-    known.ids.set(tagNodeKey(parentId, name), saved.id);
-    known.flags.set(saved.id, tagMenuFlags(path));
+    known.ids.set(this.tagNodeKey(parentId, name), saved.id);
+    known.flags.set(saved.id, this.tagMenuFlags(path));
 
     return saved.id;
   }
@@ -173,7 +177,7 @@ export class TagsService {
     node: { id: string; path: readonly string[] },
     known: KnownTags,
   ): Promise<void> {
-    const wanted = tagMenuFlags(node.path);
+    const wanted = this.tagMenuFlags(node.path);
     const stored = known.flags.get(node.id);
 
     if (
@@ -186,6 +190,41 @@ export class TagsService {
       await manager.getRepository(Tag).update(node.id, wanted);
       known.flags.set(node.id, wanted);
     }
+  }
+
+  /** The key an edge is told apart by: its parent and child ids. */
+  private tagEdgeKey(parentId: string, childId: string): string {
+    return `${parentId}\u0000${childId}`;
+  }
+
+  /** The other parents the node at `path` sits under, each as a path; none for most nodes. */
+  private tagExtraParents(path: TagPath): readonly TagPath[] {
+    return TAG_EXTRA_PARENTS[path.join(" / ")] ?? [];
+  }
+
+  /**
+   * The icon of the node at `path`: its own entry, else one for its name or its last word, else the nearest ancestor's.
+   */
+  private tagIcon(path: readonly string[]): null | string {
+    const name = path.at(-1) ?? "";
+    const own =
+      TAG_METADATA[path.join(" / ")]?.[0] ??
+      TAG_ICON_BY_NAME[name] ??
+      TAG_ICON_BY_NAME[name.slice(name.lastIndexOf(" ") + 1)];
+
+    if (own !== undefined) {
+      return own;
+    }
+
+    for (let length = path.length - 1; length > 0; length -= 1) {
+      const inherited = TAG_METADATA[path.slice(0, length).join(" / ")]?.[0];
+
+      if (inherited !== undefined) {
+        return inherited;
+      }
+    }
+
+    return null;
   }
 
   // 🌎 Public Methods
@@ -222,7 +261,7 @@ export class TagsService {
     const known: KnownTags = {
       edges: new Set(
         edges.map(({ sourceNode, targetNode }) =>
-          tagEdgeKey(sourceNode, targetNode),
+          this.tagEdgeKey(sourceNode, targetNode),
         ),
       ),
       flags: new Map(
@@ -253,8 +292,8 @@ export class TagsService {
     // A node is found under each of its parents, or as a root when it has none.
     for (const tag of stored) {
       for (const parentId of parentsOf.get(tag.id) ?? [null]) {
-        known.ids.set(tagNodeKey(parentId, tag.name), tag.id);
-        known.slugs.set(tagNodeKey(parentId, tag.slug), tag.name);
+        known.ids.set(this.tagNodeKey(parentId, tag.name), tag.id);
+        known.slugs.set(this.tagNodeKey(parentId, tag.slug), tag.name);
       }
     }
 
@@ -268,5 +307,58 @@ export class TagsService {
     }
 
     return resolved;
+  }
+
+  /**
+   * Whether each menu offers the node at `path`: every tag is grouped by, leaves included; structural tags are only grouped and sorted, applied ones filtered and grouped.
+   */
+  public tagMenuFlags(path: readonly string[]): TagMenuFlags {
+    const key = path.join(" / ");
+    const offers = (flag: keyof typeof TAG_MENU_EXCLUSIONS): boolean =>
+      !TAG_MENU_EXCLUSIONS[flag].includes(key);
+    const isStructural = GROUPABLE_TAGS.has(key);
+
+    return {
+      isDefaultGroup: offers("isDefaultGroup"),
+      isFilterable: offers("isFilterable"),
+      isGroupable: true,
+      isSelectable: offers("isSelectable"),
+      isSortable: isStructural && offers("isSortable"),
+    };
+  }
+
+  /**
+   * The icon and note of the node at `path`, from its metadata entry or the notes.
+   */
+  public tagMetadata(path: readonly string[]): TagMetadata {
+    const key = path.join(" / ");
+    const [, note = null] = TAG_METADATA[key] ?? [];
+
+    return {
+      icon: this.tagIcon(path),
+      note:
+        note ??
+        TAG_NOTES[key] ??
+        (key.startsWith("Planetary / Synodic / ") && path.length === 4
+          ? "A phase of the planet's cycle with the Sun."
+          : null),
+    };
+  }
+
+  /**
+   * The key a node is found by among stored nodes: its parent and name, unique because names are unique among siblings.
+   */
+  public tagNodeKey(parentId: null | string, name: string): string {
+    return `${parentId ?? ""}\u0000${name}`;
+  }
+
+  /**
+   * Where a node sits among its siblings: its place, from 1, in its parent's list in `TAG_CHILD_RANKS`, or 0 when it is not listed.
+   */
+  public tagRank(path: readonly string[]): number {
+    const siblings = TAG_CHILD_RANKS[path.slice(0, -1).join(" / ")];
+    const index = siblings?.indexOf(path.at(-1) ?? "") ?? -1;
+
+    return index + 1;
   }
 }

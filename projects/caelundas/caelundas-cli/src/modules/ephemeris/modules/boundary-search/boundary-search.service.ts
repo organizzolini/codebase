@@ -58,6 +58,11 @@ export class BoundarySearchService {
     return undefined;
   }
 
+  /** An event's identity: its minute and its tags, in any order. */
+  private eventKey(event: DetectedCalendarEvent): string {
+    return [event.start.valueOf(), ...event.tags.toSorted()].join("\u001F");
+  }
+
   /**
    * Halves the gap between a minute inside the state and one outside it until
    * it is no wider than the resolution.
@@ -185,5 +190,26 @@ export class BoundarySearchService {
           moment.utc(edge),
         )
       : moment.min(moment.utc(minimumDate), moment.utc(edge));
+  }
+
+  /**
+   * The events with each of the extra ones the sweep did not already detect, so
+   * a boundary found on the window's edge counts once.
+   */
+  public withEdgeEvents(
+    events: readonly DetectedCalendarEvent[],
+    extra: readonly DetectedCalendarEvent[],
+  ): DetectedCalendarEvent[] {
+    const known = new Set(events.map((event) => this.eventKey(event)));
+
+    return [
+      ...events,
+      ...extra.filter((event) => {
+        const key = this.eventKey(event);
+        const isNew = !known.has(key);
+        known.add(key);
+        return isNew;
+      }),
+    ];
   }
 }

@@ -1,7 +1,5 @@
 import { bodyFromDisplayName, isSign } from "../caelundas/caelundas.types";
 
-import { TAG_EXTRA_PARENTS } from "./modules/tag-metadata/tag-metadata-parents.constants";
-import { TAG_CHILD_RANKS } from "./modules/tag-metadata/tag-metadata-rank.constants";
 import {
   DURATION_UNITS,
   SIGNS_BY_DIGNITY_BY_PLANET,
@@ -45,36 +43,9 @@ export function classifyEvent(event: ClassifiableEvent): TagPath[] {
   ]);
 }
 
-/** The key an edge is told apart by: its parent and child ids. */
-export function tagEdgeKey(parentId: string, childId: string): string {
-  return `${parentId}\u0000${childId}`;
-}
-
-/** The other parents the node at `path` sits under, each as a path; none for most nodes. */
-export function tagExtraParents(path: TagPath): readonly TagPath[] {
-  return TAG_EXTRA_PARENTS[path.join(" / ")] ?? [];
-}
-
-/**
- * The key a node is found by among stored nodes: its parent and name, unique because names are unique among siblings.
- */
-export function tagNodeKey(parentId: null | string, name: string): string {
-  return `${parentId ?? ""}\u0000${name}`;
-}
-
 /** The key a path is told apart by: its names, in order. */
 export function tagPathKey(path: TagPath): string {
   return path.join("\u0000");
-}
-
-/**
- * Where a node sits among its siblings: its place, from 1, in its parent's list in `TAG_CHILD_RANKS`, or 0 when it is not listed.
- */
-export function tagRank(path: readonly string[]): number {
-  const siblings = TAG_CHILD_RANKS[path.slice(0, -1).join(" / ")];
-  const index = siblings?.indexOf(path.at(-1) ?? "") ?? -1;
-
-  return index + 1;
 }
 
 /**
