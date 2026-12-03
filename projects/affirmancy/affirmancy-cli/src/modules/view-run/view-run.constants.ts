@@ -3,7 +3,7 @@
 /** One level of indentation in the printed run. */
 export const INDENT = "  ";
 
-/** What a thread id looks like: the UUID the core gives each run. */
+/** A run's thread id: the UUID the core gives it. */
 export const THREAD_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
 

@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-/** A subject whose run failed, with the thread id of the run when one was started. */
+/** A failed subject, with its run's thread id if started. */
 export interface FailedSubject {
   readonly subject: string;
   readonly threadId?: string;

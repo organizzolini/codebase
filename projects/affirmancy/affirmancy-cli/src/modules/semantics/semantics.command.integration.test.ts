@@ -135,11 +135,7 @@ function succeedingStubs({ inference, research }: Stubs): void {
   });
 }
 
-/**
- * Makes the application read the setting as unset. The application caches what
- * it read from configuration/.env when its module loads, so deleting the
- * variable would leave a developer's own key in place.
- */
+/** Makes the application read the setting as unset, since it caches `.env` values at module load. */
 function withoutSetting(configuration: ConfigService, name: string): void {
   const read: (key: string) => unknown = configuration.get.bind(configuration);
 
