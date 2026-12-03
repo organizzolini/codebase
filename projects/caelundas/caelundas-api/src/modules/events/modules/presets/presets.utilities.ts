@@ -1,4 +1,4 @@
-import { TAG_OPERATORS } from "../filtering/modules/query-building/event-filter-fields.constants";
+import { TAG_OPERATORS } from "../../../filtering/modules/query-building/event-filter-fields.constants";
 
 import type { PresetRule } from "./presets.types";
 

@@ -1,4 +1,4 @@
-import { TAG_FIELD_PREFIX } from "../../../events/modules/filtering/modules/query-building/event-filter-fields.constants";
+import { TAG_FIELD_PREFIX } from "../../../filtering/modules/query-building/event-filter-fields.constants";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 import { MAXIMUM_METRIC_GROUPS } from "../../metrics.constants";
 

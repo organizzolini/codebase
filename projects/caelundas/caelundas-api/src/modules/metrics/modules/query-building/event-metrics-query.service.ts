@@ -1,9 +1,9 @@
 import { Inject, Injectable } from "@nestjs/common";
 
-import { EventFilterService } from "../../../events/modules/filtering/event-filter.service";
-import { EventFilterParametersService } from "../../../events/modules/filtering/modules/query-building/event-filter-parameters.service";
-import { UUID_PATTERN } from "../../../events/modules/filtering/modules/values/event-filter-values.constants";
-import { EventGroupingService } from "../../../events/modules/grouping/event-grouping.service";
+import { FilteringService } from "../../../filtering/filtering.service";
+import { EventFilterParametersService } from "../../../filtering/modules/query-building/event-filter-parameters.service";
+import { UUID_PATTERN } from "../../../filtering/modules/values/event-filter-values.constants";
+import { GroupingService } from "../../../grouping/grouping.service";
 import { METRIC_COLUMN_PREFIX } from "../../../measures/measures.constants";
 import { collectMeasures } from "../../../measures/measures.utilities";
 import {
@@ -23,8 +23,8 @@ import {
   TAG_ROOT_SQL,
 } from "./event-metrics-sql.constants";
 
-import type { EventFilterParameters } from "../../../events/modules/filtering/event-filter.types";
-import type { EventGroupLevel } from "../../../events/modules/grouping/event-grouping.types";
+import type { EventFilterParameters } from "../../../filtering/filtering.types";
+import type { EventGroupLevel } from "../../../grouping/grouping.types";
 import type {
   CompiledEventMetricsQuery,
   EventMetricsQueryRequest,
@@ -41,10 +41,10 @@ export class EventMetricsQueryService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(EventFilterService)
-    private readonly filterService: EventFilterService,
-    @Inject(EventGroupingService)
-    private readonly groupingService: EventGroupingService,
+    @Inject(FilteringService)
+    private readonly filterService: FilteringService,
+    @Inject(GroupingService)
+    private readonly groupingService: GroupingService,
     @Inject(EventFilterParametersService)
     private readonly parametersService: EventFilterParametersService,
   ) {}

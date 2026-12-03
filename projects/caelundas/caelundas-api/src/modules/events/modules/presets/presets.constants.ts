@@ -1,5 +1,5 @@
-import { TAG_OPERATORS } from "../filtering/modules/query-building/event-filter-fields.constants";
-import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+import { TAG_OPERATORS } from "../../../filtering/modules/query-building/event-filter-fields.constants";
+import { EventFilterCombinator } from "../../../filtering/modules/rules/event-filter-combinator.entities";
 
 import { anyOf } from "./presets.utilities";
 

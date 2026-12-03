@@ -85,4 +85,34 @@ describe(TagsService, () => {
     expect(element.children).toStrictEqual([]);
     expect(zodiac.operation).toBe("group");
   });
+
+  it("offers the roots a predicate keeps, ranked, and leaves a root without Zodiac as listed", async () => {
+    const { instance } = await buildTestingModule(TagsService);
+    const facets = instance.offer(
+      [
+        row({ id: "b", name: "Beta", rank: 2 }),
+        row({ id: "a", name: "Alpha", rank: 1 }),
+        row({ id: "c", is_sortable: false, name: "Gamma" }),
+        row({
+          depth: 1,
+          id: "element",
+          name: "Element",
+          parent_id: "a",
+          root_id: "a",
+        }),
+        row({ depth: 2, id: "deep", name: "Deep", root_id: "a" }),
+      ],
+      "sort",
+      (candidate) => candidate.is_sortable,
+    );
+
+    expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
+      "Alpha",
+      "Beta",
+    ]);
+    expect(facets[0]?.children.map((child) => child.tag.name)).toStrictEqual([
+      "Element",
+    ]);
+    expect(facets[0]?.operation).toBe("sort");
+  });
 });

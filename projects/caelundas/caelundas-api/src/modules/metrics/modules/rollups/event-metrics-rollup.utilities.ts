@@ -1,5 +1,5 @@
-import { TAG_FIELD_PREFIX } from "../../../events/modules/filtering/modules/query-building/event-filter-fields.constants";
-import { UUID_PATTERN } from "../../../events/modules/filtering/modules/values/event-filter-values.constants";
+import { TAG_FIELD_PREFIX } from "../../../filtering/modules/query-building/event-filter-fields.constants";
+import { UUID_PATTERN } from "../../../filtering/modules/values/event-filter-values.constants";
 import { collectMeasures } from "../../../measures/measures.utilities";
 import {
   compileMetricColumns,
@@ -17,7 +17,7 @@ import {
   ROLLUP_TOTAL_TARGET,
 } from "./event-metrics-rollup.constants";
 
-import type { EventGroupLevel } from "../../../events/modules/grouping/event-grouping.types";
+import type { EventGroupLevel } from "../../../grouping/grouping.types";
 import type { CatalogMeasure } from "../../../measures/measures.types";
 import type {
   CompiledEventMetricsQuery,

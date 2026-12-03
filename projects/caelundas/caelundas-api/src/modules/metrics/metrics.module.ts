@@ -1,6 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { EventsModule } from "../events/events.module";
+import { FilteringModule } from "../filtering/filtering.module";
+import { GroupingModule } from "../grouping/grouping.module";
 import { MeasuresModule } from "../measures/measures.module";
 
 import { MetricsResolver } from "./metrics.resolver";
@@ -15,7 +17,7 @@ import { EventMetricsQueryService } from "./modules/query-building/event-metrics
 @Module({
   controllers: [],
   exports: [MetricsService],
-  imports: [EventsModule, MeasuresModule],
+  imports: [EventsModule, FilteringModule, GroupingModule, MeasuresModule],
   providers: [
     EventMetricsFactsService,
     EventMetricsQueryService,

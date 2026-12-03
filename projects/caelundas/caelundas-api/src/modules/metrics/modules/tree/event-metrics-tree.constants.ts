@@ -1,4 +1,4 @@
-import { DURATION_BUCKETS } from "../../../events/modules/filtering/modules/query-building/event-filter-fields.constants";
+import { DURATION_BUCKETS } from "../../../filtering/modules/query-building/event-filter-fields.constants";
 
 // ♟️ Constants
 

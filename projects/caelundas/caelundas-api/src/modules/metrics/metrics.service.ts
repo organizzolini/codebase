@@ -1,10 +1,10 @@
 import { Inject, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
-import { EventFilterService } from "../events/modules/filtering/event-filter.service";
-import { TAG_FIELD_PREFIX } from "../events/modules/filtering/modules/query-building/event-filter-fields.constants";
-import { UUID_PATTERN } from "../events/modules/filtering/modules/values/event-filter-values.constants";
-import { EventGroupingService } from "../events/modules/grouping/event-grouping.service";
+import { FilteringService } from "../filtering/filtering.service";
+import { TAG_FIELD_PREFIX } from "../filtering/modules/query-building/event-filter-fields.constants";
+import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
+import { GroupingService } from "../grouping/grouping.service";
 import { METRIC_COLUMN_PREFIX } from "../measures/measures.constants";
 import { MeasuresService } from "../measures/measures.service";
 import { resolveMetrics } from "../measures/measures.utilities";
@@ -31,8 +31,8 @@ import {
   toMetricValues,
 } from "./modules/tree/event-metrics-tree.utilities";
 
-import type { EventGroupLevel } from "../events/modules/grouping/event-grouping.types";
 import type { PeriodInput } from "../events/modules/windows/period-input.entities";
+import type { EventGroupLevel } from "../grouping/grouping.types";
 import type {
   EventMetricsQueryRequest,
   EventMetricsRow,
@@ -55,10 +55,10 @@ export class MetricsService {
 
   constructor(
     @Inject(EventsService) private readonly eventsService: EventsService,
-    @Inject(EventFilterService)
-    private readonly filterService: EventFilterService,
-    @Inject(EventGroupingService)
-    private readonly groupingService: EventGroupingService,
+    @Inject(FilteringService)
+    private readonly filterService: FilteringService,
+    @Inject(GroupingService)
+    private readonly groupingService: GroupingService,
     @Inject(MeasuresService)
     private readonly catalogService: MeasuresService,
     @Inject(EventMetricsFactsService)

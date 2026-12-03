@@ -12,7 +12,7 @@ import {
 } from "../../../../../testing/events-application";
 import { tagRepository } from "../../../../../testing/tag-repository";
 import { EventsService } from "../../../events/events.service";
-import { EventFilterCombinator } from "../../../events/modules/filtering/modules/rules/event-filter-combinator.entities";
+import { EventFilterCombinator } from "../../../filtering/modules/rules/event-filter-combinator.entities";
 import { MetricsService } from "../../metrics.service";
 import { EventMetricsFactsService } from "../facts/event-metrics-facts.service";
 

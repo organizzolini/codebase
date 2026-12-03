@@ -1,8 +1,8 @@
 import { Field, ID, InputType } from "@nestjs/graphql";
 
-import { EventFilterGroupEntity } from "../../../events/modules/filtering/modules/rules/event-filter.entities";
-import { EventGroupLevelEntity } from "../../../events/modules/grouping/event-group-level.entities";
 import { PeriodInput } from "../../../events/modules/windows/period-input.entities";
+import { EventFilterGroupEntity } from "../../../filtering/modules/rules/event-filter.entities";
+import { EventGroupLevelEntity } from "../../../grouping/event-group-level.entities";
 
 // 📥 Inputs
 

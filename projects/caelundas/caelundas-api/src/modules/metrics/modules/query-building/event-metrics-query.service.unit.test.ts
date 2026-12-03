@@ -3,16 +3,16 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createRequest as request } from "../../../../../testing/metric-catalog";
-import { EventFilterService } from "../../../events/modules/filtering/event-filter.service";
-import { EventFilterCalendarFieldsService } from "../../../events/modules/filtering/modules/query-building/event-filter-calendar-fields.service";
-import { EventFilterParametersService } from "../../../events/modules/filtering/modules/query-building/event-filter-parameters.service";
-import { EventFilterNumbersService } from "../../../events/modules/filtering/modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "../../../events/modules/filtering/modules/values/event-filter-values.service";
-import { EventGroupingService } from "../../../events/modules/grouping/event-grouping.service";
+import { FilteringService } from "../../../filtering/filtering.service";
+import { EventFilterCalendarFieldsService } from "../../../filtering/modules/query-building/event-filter-calendar-fields.service";
+import { EventFilterParametersService } from "../../../filtering/modules/query-building/event-filter-parameters.service";
+import { EventFilterNumbersService } from "../../../filtering/modules/values/event-filter-numbers.service";
+import { EventFilterValuesService } from "../../../filtering/modules/values/event-filter-values.service";
+import { GroupingService } from "../../../grouping/grouping.service";
 
 import { EventMetricsQueryService } from "./event-metrics-query.service";
 
-import type { EventGroupLevel } from "../../../events/modules/grouping/event-grouping.types";
+import type { EventGroupLevel } from "../../../grouping/grouping.types";
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
@@ -40,9 +40,9 @@ describe(EventMetricsQueryService, () => {
     EventFilterCalendarFieldsService,
     EventFilterNumbersService,
     EventFilterParametersService,
-    EventFilterService,
+    FilteringService,
     EventFilterValuesService,
-    EventGroupingService,
+    GroupingService,
   ];
 
   beforeAll(async () => {

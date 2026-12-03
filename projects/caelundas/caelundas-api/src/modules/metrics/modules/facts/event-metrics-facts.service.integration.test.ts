@@ -12,15 +12,15 @@ import {
 } from "../../../../../testing/events-application";
 import { tagRepository } from "../../../../../testing/tag-repository";
 import { EventsService } from "../../../events/events.service";
-import { EventFilterCombinator } from "../../../events/modules/filtering/modules/rules/event-filter-combinator.entities";
+import { EventFilterCombinator } from "../../../filtering/modules/rules/event-filter-combinator.entities";
 import { MeasuresService } from "../../../measures/measures.service";
 import { MetricsService } from "../../metrics.service";
 
 import { EventMetricsFactsService } from "./event-metrics-facts.service";
 
 import type { EventsApplication } from "../../../../../testing/events-application";
-import type { EventFilterRuleEntity } from "../../../events/modules/filtering/modules/rules/event-filter-rule.entities";
-import type { EventFilterGroupEntity } from "../../../events/modules/filtering/modules/rules/event-filter.entities";
+import type { EventFilterRuleEntity } from "../../../filtering/modules/rules/event-filter-rule.entities";
+import type { EventFilterGroupEntity } from "../../../filtering/modules/rules/event-filter.entities";
 import type { EventMetricsInputEntity } from "../inputs/event-metrics-input.entities";
 import type { EventMetricGroupEntity } from "../results/event-metric-group.entities";
 

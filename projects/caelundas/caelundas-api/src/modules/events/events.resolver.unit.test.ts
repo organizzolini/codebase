@@ -2,17 +2,19 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
+import { EventFilterCalendarFieldsService } from "../filtering/modules/query-building/event-filter-calendar-fields.service";
+import { EventFilterParametersService } from "../filtering/modules/query-building/event-filter-parameters.service";
+import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
+import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
+import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
+import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
+import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
-import { EventFilterService } from "./modules/filtering/event-filter.service";
-import { EventFilterCalendarFieldsService } from "./modules/filtering/modules/query-building/event-filter-calendar-fields.service";
-import { EventFilterParametersService } from "./modules/filtering/modules/query-building/event-filter-parameters.service";
-import { EventFilterCombinator } from "./modules/filtering/modules/rules/event-filter-combinator.entities";
-import { EventFilterNumbersService } from "./modules/filtering/modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "./modules/filtering/modules/values/event-filter-values.service";
-import { MAXIMUM_GROUP_LEVELS } from "./modules/grouping/event-grouping.constants";
-import { EventGroupingService } from "./modules/grouping/event-grouping.service";
-import { TagFlagsService } from "./modules/tag-flags/tag-flags.service";
 import { CalendarWindow } from "./modules/windows/calendar-window.entities";
 
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
@@ -20,13 +22,20 @@ import type { EventsDatasetEntity } from "./events.entities";
 import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
 import type { ResolvedPreset } from "./modules/presets/presets.types";
 
-const sanitize = vi.fn<(inputs: unknown) => Promise<unknown>>(
-  async (inputs) => {
+const sanitizeFilter = vi.fn<(filter: unknown) => Promise<unknown>>(
+  async (filter) => {
     await Promise.resolve();
 
-    return inputs;
+    return filter;
   },
 );
+const sanitizeGrouping = vi.fn<
+  (levels: unknown, colorBy: unknown) => Promise<unknown>
+>(async (levels, colorBy) => {
+  await Promise.resolve();
+
+  return { colorBy, levels };
+});
 const describeDataset = vi.fn<() => Promise<EventsDatasetEntity | null>>();
 const findPresets = vi.fn<() => Promise<ResolvedPreset[]>>();
 const findFacets =
@@ -44,10 +53,17 @@ describe(EventsResolver, () => {
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
         EventFilterParametersService,
-        EventFilterService,
+        FilteringService,
         EventFilterValuesService,
-        EventGroupingService,
-        { provide: TagFlagsService, useValue: { sanitize } },
+        GroupingService,
+        {
+          provide: FilterableService,
+          useValue: { sanitize: sanitizeFilter },
+        },
+        {
+          provide: GroupableService,
+          useValue: { sanitize: sanitizeGrouping },
+        },
         {
           provide: EventsService,
           useValue: {
@@ -68,10 +84,17 @@ describe(EventsResolver, () => {
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
         EventFilterParametersService,
-        EventFilterService,
+        FilteringService,
         EventFilterValuesService,
-        EventGroupingService,
-        { provide: TagFlagsService, useValue: { sanitize } },
+        GroupingService,
+        {
+          provide: FilterableService,
+          useValue: { sanitize: sanitizeFilter },
+        },
+        {
+          provide: GroupableService,
+          useValue: { sanitize: sanitizeGrouping },
+        },
         { provide: EventsService, useValue: {} },
       ],
     });

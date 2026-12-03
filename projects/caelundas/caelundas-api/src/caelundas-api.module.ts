@@ -11,6 +11,8 @@ import { LoggerModule } from "@codebase/observability";
 import { environmentSchema } from "./caelundas-api.constants";
 import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
+import { FilteringModule } from "./modules/filtering/filtering.module";
+import { GroupingModule } from "./modules/grouping/grouping.module";
 import { HealthModule } from "./modules/health/health.module";
 import { MeasuresModule } from "./modules/measures/measures.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
@@ -42,6 +44,8 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     CorsModule,
     LoggerModule,
     EventsModule,
+    FilteringModule,
+    GroupingModule,
     HealthModule,
     MeasuresModule,
     MetricsModule,

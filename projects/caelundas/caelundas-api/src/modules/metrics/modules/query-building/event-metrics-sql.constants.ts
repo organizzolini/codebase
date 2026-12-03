@@ -1,4 +1,4 @@
-import { EVENTS_LOCAL_SQL } from "../../../events/modules/filtering/modules/query-building/event-filter-sql.constants";
+import { EVENTS_LOCAL_SQL } from "../../../filtering/modules/query-building/event-filter-sql.constants";
 import {
   PROGRESSIVE_TAG_PATH,
   TAG_INFO_SQL,

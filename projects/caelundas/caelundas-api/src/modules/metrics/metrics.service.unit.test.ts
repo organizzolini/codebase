@@ -4,12 +4,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createSeedCatalog } from "../../../testing/metric-catalog";
 import { EventsService } from "../events/events.service";
-import { EventFilterService } from "../events/modules/filtering/event-filter.service";
-import { EventFilterCalendarFieldsService } from "../events/modules/filtering/modules/query-building/event-filter-calendar-fields.service";
-import { EventFilterParametersService } from "../events/modules/filtering/modules/query-building/event-filter-parameters.service";
-import { EventFilterNumbersService } from "../events/modules/filtering/modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "../events/modules/filtering/modules/values/event-filter-values.service";
-import { EventGroupingService } from "../events/modules/grouping/event-grouping.service";
+import { FilteringService } from "../filtering/filtering.service";
+import { EventFilterCalendarFieldsService } from "../filtering/modules/query-building/event-filter-calendar-fields.service";
+import { EventFilterParametersService } from "../filtering/modules/query-building/event-filter-parameters.service";
+import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
+import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
+import { GroupingService } from "../grouping/grouping.service";
 import { MeasuresService } from "../measures/measures.service";
 
 import { MetricsService } from "./metrics.service";
@@ -47,9 +47,9 @@ describe(MetricsService, () => {
     EventFilterCalendarFieldsService,
     EventFilterNumbersService,
     EventFilterParametersService,
-    EventFilterService,
+    FilteringService,
     EventFilterValuesService,
-    EventGroupingService,
+    GroupingService,
     EventMetricsQueryService,
     {
       provide: MeasuresService,

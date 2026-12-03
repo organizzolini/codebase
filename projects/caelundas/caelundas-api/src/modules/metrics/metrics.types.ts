@@ -1,5 +1,5 @@
-import type { EventFilterGroup } from "../events/modules/filtering/event-filter.types";
-import type { EventGroupLevel } from "../events/modules/grouping/event-grouping.types";
+import type { EventFilterGroup } from "../filtering/filtering.types";
+import type { EventGroupLevel } from "../grouping/grouping.types";
 import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type { EventMetricGroupEntity } from "./modules/results/event-metric-group.entities";
 

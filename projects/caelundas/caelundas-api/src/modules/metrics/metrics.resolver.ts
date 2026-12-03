@@ -1,7 +1,8 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
-import { TagFlagsService } from "../events/modules/tag-flags/tag-flags.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { MeasuresService } from "../measures/measures.service";
 import { EventMetricCatalogEntity } from "../measures/modules/catalog/event-metrics-catalog.entities";
 
@@ -22,8 +23,10 @@ export class MetricsResolver {
     private readonly catalogService: MeasuresService,
     @Inject(MetricsService)
     private readonly metricsService: MetricsService,
-    @Inject(TagFlagsService)
-    private readonly tagFlagsService: TagFlagsService,
+    @Inject(FilterableService)
+    private readonly filterableService: FilterableService,
+    @Inject(GroupableService)
+    private readonly groupableService: GroupableService,
   ) {}
 
   // 🔎 Queries
@@ -52,13 +55,11 @@ export class MetricsResolver {
     @Arguments("input", { type: () => EventMetricsInputEntity })
     input: EventMetricsInputEntity,
   ): Promise<EventMetricsResultEntity> {
-    const clean = await this.tagFlagsService.sanitize({
-      filter: input.filter,
-      levels: input.grouping,
-    });
+    const filter = await this.filterableService.sanitize(input.filter);
+    const { levels } = await this.groupableService.sanitize(input.grouping);
 
-    input.filter = clean.filter ?? null;
-    input.grouping = clean.levels ?? null;
+    input.filter = filter ?? null;
+    input.grouping = levels ?? null;
 
     return this.metricsService.findMetrics(input);
   }

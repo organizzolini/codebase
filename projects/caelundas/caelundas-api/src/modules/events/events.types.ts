@@ -1,4 +1,4 @@
-import type { EventGroupLevel } from "./modules/grouping/event-grouping.types";
+import type { EventGroupLevel } from "../grouping/grouping.types";
 
 // 🏷️ Types
 

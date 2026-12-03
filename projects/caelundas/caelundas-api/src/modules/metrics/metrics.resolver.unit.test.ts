@@ -2,13 +2,15 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TagFlagsService } from "../events/modules/tag-flags/tag-flags.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { MeasuresService } from "../measures/measures.service";
 
 import { MetricsResolver } from "./metrics.resolver";
 import { MetricsService } from "./metrics.service";
 
-import type { TagInputs } from "../events/modules/tag-flags/tag-flags.types";
+import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import type { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
 import type { EventMetricCatalogEntity } from "../measures/modules/catalog/event-metrics-catalog.entities";
 import type { EventMetricsInputEntity } from "./modules/inputs/event-metrics-input.entities";
 import type { EventMetricsResultEntity } from "./modules/results/event-metrics-result.entities";
@@ -18,7 +20,18 @@ const findMetrics =
     (input: EventMetricsInputEntity) => Promise<EventMetricsResultEntity>
   >();
 const describeCatalog = vi.fn<() => Promise<EventMetricCatalogEntity>>();
-const sanitize = vi.fn<(inputs: TagInputs) => Promise<TagInputs>>();
+const sanitizeFilter =
+  vi.fn<
+    (
+      filter: EventFilterGroupEntity | null | undefined,
+    ) => Promise<EventFilterGroupEntity | null | undefined>
+  >();
+const sanitizeGrouping = vi.fn<
+  (levels: EventGroupLevelEntity[] | null | undefined) => Promise<{
+    colorBy: EventGroupLevelEntity | null;
+    levels: EventGroupLevelEntity[] | null | undefined;
+  }>
+>();
 
 describe(MetricsResolver, () => {
   let resolver: MetricsResolver;
@@ -31,7 +44,14 @@ describe(MetricsResolver, () => {
           provide: MeasuresService,
           useValue: { describe: describeCatalog },
         },
-        { provide: TagFlagsService, useValue: { sanitize } },
+        {
+          provide: FilterableService,
+          useValue: { sanitize: sanitizeFilter },
+        },
+        {
+          provide: GroupableService,
+          useValue: { sanitize: sanitizeGrouping },
+        },
       ],
     }));
   });
@@ -41,7 +61,14 @@ describe(MetricsResolver, () => {
       providers: [
         { provide: MetricsService, useValue: { findMetrics } },
         { provide: MeasuresService, useValue: { describe: describeCatalog } },
-        { provide: TagFlagsService, useValue: { sanitize } },
+        {
+          provide: FilterableService,
+          useValue: { sanitize: sanitizeFilter },
+        },
+        {
+          provide: GroupableService,
+          useValue: { sanitize: sanitizeGrouping },
+        },
       ],
     });
 
@@ -62,7 +89,8 @@ describe(MetricsResolver, () => {
     };
 
     findMetrics.mockResolvedValue(result);
-    sanitize.mockResolvedValue({});
+    sanitizeFilter.mockResolvedValue(undefined);
+    sanitizeGrouping.mockResolvedValue({ colorBy: null, levels: undefined });
 
     await expect(resolver.eventMetrics(input)).resolves.toBe(result);
     expect(findMetrics).toHaveBeenCalledWith(input);
@@ -78,11 +106,13 @@ describe(MetricsResolver, () => {
     };
 
     findMetrics.mockResolvedValue({ groups: [], timezone: "UTC", total: [] });
-    sanitize.mockResolvedValue({ filter: null, levels: [] });
+    sanitizeFilter.mockResolvedValue(null);
+    sanitizeGrouping.mockResolvedValue({ colorBy: null, levels: [] });
 
     await resolver.eventMetrics(input);
 
-    expect(sanitize).toHaveBeenCalledWith({ filter: undefined, levels: [] });
+    expect(sanitizeFilter).toHaveBeenCalledWith(undefined);
+    expect(sanitizeGrouping).toHaveBeenCalledWith([]);
     expect(findMetrics).toHaveBeenLastCalledWith(input);
     expect(input.filter).toBeNull();
     expect(input.grouping).toStrictEqual([]);

@@ -1,8 +1,7 @@
 import { z } from "zod";
 
+import { EVENTS_LOCAL_SQL } from "../filtering/modules/query-building/event-filter-sql.constants";
 import { TAG_INFO_SQL } from "../tags/tags.constants";
-
-import { EVENTS_LOCAL_SQL } from "./modules/filtering/modules/query-building/event-filter-sql.constants";
 
 // ♟️ Constants
 

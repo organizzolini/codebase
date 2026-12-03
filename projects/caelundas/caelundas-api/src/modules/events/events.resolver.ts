@@ -1,6 +1,12 @@
 import { Inject } from "@nestjs/common";
 import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
+import { FilteringService } from "../filtering/filtering.service";
+import { FilterableService } from "../filtering/modules/filterable/filterable.service";
+import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import { EventGroupingEntity } from "../grouping/event-grouping.entities";
+import { GroupingService } from "../grouping/grouping.service";
+import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 
 import {
@@ -10,13 +16,8 @@ import {
 import { EventsDatasetEntity } from "./events.entities";
 import { EventsService } from "./events.service";
 import { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import { EventFilterService } from "./modules/filtering/event-filter.service";
-import { EventFilterGroupEntity } from "./modules/filtering/modules/rules/event-filter.entities";
-import { EventGroupingEntity } from "./modules/grouping/event-grouping.entities";
-import { EventGroupingService } from "./modules/grouping/event-grouping.service";
 import { PresetEntity } from "./modules/presets/preset.entities";
 import { DEFAULT_PRESET_ID } from "./modules/presets/presets.constants";
-import { TagFlagsService } from "./modules/tag-flags/tag-flags.service";
 import { ViewEntity } from "./modules/views/view.entities";
 import { PeriodInput } from "./modules/windows/period-input.entities";
 import { WindowsArguments } from "./modules/windows/windows-arguments.entities";
@@ -30,12 +31,15 @@ export class EventsResolver {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(EventFilterService)
-    private readonly filterService: EventFilterService,
-    @Inject(EventGroupingService)
-    private readonly groupingService: EventGroupingService,
+    @Inject(FilteringService)
+    private readonly filterService: FilteringService,
+    @Inject(GroupingService)
+    private readonly groupingService: GroupingService,
     @Inject(EventsService) private readonly eventsService: EventsService,
-    @Inject(TagFlagsService) private readonly tagFlagsService: TagFlagsService,
+    @Inject(FilterableService)
+    private readonly filterableService: FilterableService,
+    @Inject(GroupableService)
+    private readonly groupableService: GroupableService,
   ) {}
   // 🔎 Queries
 
@@ -104,21 +108,16 @@ export class EventsResolver {
     })
     grouping?: EventGroupingEntity | null,
   ): Promise<CalendarEventEntity[]> {
-    const clean = await this.tagFlagsService.sanitize({
-      colorBy: grouping?.colorBy,
-      filter,
-      levels: grouping?.levels,
-    });
+    const cleanFilter = await this.filterableService.sanitize(filter);
+    const cleanGrouping = await this.groupableService.sanitize(
+      grouping?.levels,
+      grouping?.colorBy,
+    );
 
     return this.eventsService.findEvents(
       period,
-      this.filterService.parse(clean.filter),
-      {
-        grouping: this.groupingService.parse({
-          colorBy: clean.colorBy,
-          levels: clean.levels,
-        }),
-      },
+      this.filterService.parse(cleanFilter),
+      { grouping: this.groupingService.parse(cleanGrouping) },
     );
   }
 
@@ -140,11 +139,11 @@ export class EventsResolver {
     })
     filter?: EventFilterGroupEntity | null,
   ): Promise<EventFacetEntity[]> {
-    const clean = await this.tagFlagsService.sanitize({ filter });
+    const clean = await this.filterableService.sanitize(filter);
 
     return this.eventsService.findFacets(
       period,
-      this.filterService.parse(clean.filter),
+      this.filterService.parse(clean),
     );
   }
 

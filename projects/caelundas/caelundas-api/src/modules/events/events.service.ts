@@ -2,6 +2,8 @@ import { Inject, Injectable } from "@nestjs/common";
 import { InjectEntityManager } from "@nestjs/typeorm";
 import { EntityManager } from "typeorm";
 
+import { FilteringService } from "../filtering/filtering.service";
+import { GroupingService } from "../grouping/grouping.service";
 import { facetRowSchema } from "../tags/tags.constants";
 import { TagsService } from "../tags/tags.service";
 
@@ -13,17 +15,15 @@ import {
   FACETS_SQL,
   groupKeysSchema,
 } from "./events.constants";
-import { EventFilterService } from "./modules/filtering/event-filter.service";
-import { EventGroupingService } from "./modules/grouping/event-grouping.service";
 import { PresetsService } from "./modules/presets/presets.service";
 import { LAYOUT_WINDOWS } from "./modules/windows/windows.constants";
 import { WindowsService } from "./modules/windows/windows.service";
 
+import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventsReadOptions } from "./events.types";
 import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import type { EventFilterGroup } from "./modules/filtering/event-filter.types";
 import type { ResolvedPreset } from "./modules/presets/presets.types";
 import type { PeriodInput } from "./modules/windows/period-input.entities";
 import type { WindowsArguments } from "./modules/windows/windows-arguments.entities";
@@ -41,10 +41,10 @@ export class EventsService {
 
   constructor(
     @InjectEntityManager() private readonly manager: EntityManager,
-    @Inject(EventFilterService)
-    private readonly filterService: EventFilterService,
-    @Inject(EventGroupingService)
-    private readonly groupingService: EventGroupingService,
+    @Inject(FilteringService)
+    private readonly filterService: FilteringService,
+    @Inject(GroupingService)
+    private readonly groupingService: GroupingService,
     @Inject(PresetsService) private readonly presetsService: PresetsService,
     @Inject(TagsService) private readonly tagsService: TagsService,
     @Inject(WindowsService) private readonly windowsService: WindowsService,

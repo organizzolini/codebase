@@ -4,15 +4,15 @@ import { z } from "zod";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { FilteringService } from "../filtering/filtering.service";
+import { EventFilterCalendarFieldsService } from "../filtering/modules/query-building/event-filter-calendar-fields.service";
+import { EventFilterParametersService } from "../filtering/modules/query-building/event-filter-parameters.service";
+import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
+import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
+import { GroupingService } from "../grouping/grouping.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
-import { EventFilterService } from "./modules/filtering/event-filter.service";
-import { EventFilterCalendarFieldsService } from "./modules/filtering/modules/query-building/event-filter-calendar-fields.service";
-import { EventFilterParametersService } from "./modules/filtering/modules/query-building/event-filter-parameters.service";
-import { EventFilterNumbersService } from "./modules/filtering/modules/values/event-filter-numbers.service";
-import { EventFilterValuesService } from "./modules/filtering/modules/values/event-filter-values.service";
-import { EventGroupingService } from "./modules/grouping/event-grouping.service";
 import { Layout } from "./modules/layouts/layout.entities";
 import { PresetsService } from "./modules/presets/presets.service";
 import { CalendarWindow } from "./modules/windows/calendar-window.entities";
@@ -36,9 +36,9 @@ describe(EventsService, () => {
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
         EventFilterParametersService,
-        EventFilterService,
+        FilteringService,
         EventFilterValuesService,
-        EventGroupingService,
+        GroupingService,
         PresetsService,
         TagsService,
         WindowsService,
@@ -53,9 +53,9 @@ describe(EventsService, () => {
         EventFilterCalendarFieldsService,
         EventFilterNumbersService,
         EventFilterParametersService,
-        EventFilterService,
+        FilteringService,
         EventFilterValuesService,
-        EventGroupingService,
+        GroupingService,
         PresetsService,
         TagsService,
         WindowsService,
