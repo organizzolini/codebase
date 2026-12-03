@@ -4,6 +4,7 @@
     "@codebase/inference": "workspace:*",
     "@codebase/observability": "workspace:*",
     "@langchain/langgraph": "catalog:",
+    "@langchain/langgraph-checkpoint-postgres": "catalog:",
     "@mozilla/readability": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",

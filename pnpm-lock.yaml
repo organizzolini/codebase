@@ -255,6 +255,9 @@ catalogs:
     '@langchain/langgraph':
       specifier: ^1.7.5
       version: 1.7.5
+    '@langchain/langgraph-checkpoint-postgres':
+      specifier: ^1.1.4
+      version: 1.1.4
     '@langchain/openrouter':
       specifier: ^0.4.26
       version: 0.4.26
@@ -1493,6 +1496,9 @@ importers:
       '@langchain/langgraph':
         specifier: 'catalog:'
         version: 1.7.5(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(zod@4.6.7)
+      '@langchain/langgraph-checkpoint-postgres':
+        specifier: 'catalog:'
+        version: 1.1.4(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)))
       '@mozilla/readability':
         specifier: 'catalog:'
         version: 0.6.0
@@ -7708,6 +7714,13 @@ packages:
     engines: {node: '>=20'}
     peerDependencies:
       '@langchain/core': ^1.2.12
+
+  '@langchain/langgraph-checkpoint-postgres@1.1.4':
+    resolution: {integrity: sha512-ZP/4osFS/3x+54FrPO+W7wwEkT7cxFknr+QClnXsYuYxt81/5KiaDi4g3CEI+9bQXKbERlvQfXmp5dx470HiYw==}
+    engines: {node: '>=18'}
+    peerDependencies:
+      '@langchain/core': ^1.1.44
+      '@langchain/langgraph-checkpoint': ^1.2.0
 
   '@langchain/langgraph-checkpoint-sqlite@1.0.4':
     resolution: {integrity: sha512-tcfDU6mwy9Su7BQKjGLTrWPL2CZzaGwb5XzEttqRRhcI3g4P6a/S7qFoJf6jcP/vP71bere7JRDZPTzahhHqog==}
@@ -15189,6 +15202,10 @@ packages:
     resolution: {integrity: sha512-VpZrUqU5A69eQyW2c5CA1jtLecCsN2U/bD6VilrFDWq5+5UIEVO7nazS3TEcHf1zuPYO/sqGvUvW62g86RXZuA==}
     engines: {node: '>=4'}
 
+  postgres-array@3.0.4:
+    resolution: {integrity: sha512-nAUSGfSDGOaOAEGwqsRY27GPOea7CNipJPOA7lPbdEpx5Kg3qzdP0AaWC5MlhTWV9s4hFX39nomVZ+C4tnGOJQ==}
+    engines: {node: '>=12'}
+
   postgres-bytea@1.0.1:
     resolution: {integrity: sha512-5+5HqXnsZPE65IJZSMkZtURARZelel2oXUEO8rH83VS/hxH5vv1uHquPg5wZs8yMAfdv971IU+kcPUczi7NVBQ==}
     engines: {node: '>=0.10.0'}
@@ -20224,6 +20241,15 @@ snapshots:
       jose: 6.2.12
     transitivePeerDependencies:
       - supports-color
+
+  '@langchain/langgraph-checkpoint-postgres@1.1.4(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)))':
+    dependencies:
+      '@langchain/core': 1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      '@langchain/langgraph-checkpoint': 1.2.3(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))
+      pg: 8.23.0
+      postgres-array: 3.0.4
+    transitivePeerDependencies:
+      - pg-native
 
   '@langchain/langgraph-checkpoint-sqlite@1.0.4(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.23.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.23.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)))':
     dependencies:
@@ -28473,6 +28499,8 @@ snapshots:
       source-map-js: 1.2.2
 
   postgres-array@2.0.0: {}
+
+  postgres-array@3.0.4: {}
 
   postgres-bytea@1.0.1: {}
 
