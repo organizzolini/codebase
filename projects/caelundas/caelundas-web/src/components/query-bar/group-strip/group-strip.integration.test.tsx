@@ -54,7 +54,7 @@ function readGroupedTags(): string[] {
 
 describe("the Group menu from the default", () => {
   it("stays open across every pick, from the first to the last", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
 
     const strip = await screen.findByTestId("group-strip");
 

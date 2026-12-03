@@ -14,7 +14,7 @@ import type {
   EventFacetValue,
   OfferedValue,
   TagMenuFlag,
-} from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TagItemRow } from "../../group-strip.types";
 import type { EventGroupField } from "../event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";

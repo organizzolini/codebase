@@ -1,0 +1,277 @@
+import { describe, expect, it } from "vitest";
+
+import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
+import { EMPTY_EVENT_FILTER } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
+
+import { loadCalendar } from "./calendar-loader.utilities";
+
+// The view the API resolved against the fixture's tags, as it answers:
+// the events that stand still.
+const HIGHLIGHTS = {
+  description: "The events most worth a look.",
+  filter: {
+    combinator: "AND" as const,
+    groups: null,
+    rules: [
+      {
+        negated: false,
+        operator: "is_any_of",
+        path: ["tag:tag-aspect"],
+        values: ["tag-retrograde"],
+      },
+    ],
+  },
+  id: "highlights",
+  name: "Highlights",
+};
+const MARCH = { layout: "month", "layout.date": "2026-03-15" } as const;
+
+describe(loadCalendar, () => {
+  it("opens on the default view when the link names no filter", async () => {
+    serveCalendarApi({ defaultId: "highlights", views: [HIGHLIGHTS] });
+
+    const data = await loadCalendar(MARCH);
+
+    expect(data.filtered).toBe(true);
+    expect(data.filter?.rules).toHaveLength(1);
+    expect(data.events.map((event) => event.id)).toStrictEqual([
+      "event-mercury-retrograde",
+    ]);
+    expect(data.views.map((view) => view.id)).toStrictEqual(["highlights"]);
+  });
+
+  it("offers the views without opening on one the API has none default", async () => {
+    serveCalendarApi({ views: [HIGHLIGHTS] });
+
+    const data = await loadCalendar(MARCH);
+
+    expect(data.views).toHaveLength(1);
+    expect(data.filter).toBeUndefined();
+    expect(data.filtered).toBe(false);
+  });
+
+  it("shows every event when the link holds an empty filter", async () => {
+    const api = serveCalendarApi();
+    const data = await loadCalendar({ ...MARCH, filter: EMPTY_EVENT_FILTER });
+
+    expect(data.filtered).toBe(false);
+    expect(data.events.length).toBeGreaterThan(1);
+    expect(api.requests.events[0]?.filter).toBeNull();
+  });
+
+  it("reads the events with the filter the link holds, as the API's input", async () => {
+    const api = serveCalendarApi();
+    const data = await loadCalendar({
+      ...MARCH,
+      filter: {
+        combinator: "and",
+        id: "group",
+        rules: [
+          {
+            id: "rule",
+            operator: "is_any_of",
+            path: ["tag:tag-body"],
+            type: "rule",
+            value: ["tag-venus"],
+          },
+        ],
+        type: "group",
+      },
+    });
+
+    expect(data.filtered).toBe(true);
+    expect(api.requests.events[0]?.filter).toStrictEqual({
+      combinator: "AND",
+      rules: [
+        {
+          operator: "is_any_of",
+          path: ["tag:tag-body"],
+          values: ["tag-venus"],
+        },
+      ],
+    });
+    expect(data.events.map((event) => event.id)).toStrictEqual([
+      "event-mars-conjunct-venus",
+      "event-venus-ingress-aries",
+    ]);
+  });
+
+  it("reads the events' instants as dates and the dataset's span", async () => {
+    serveCalendarApi();
+
+    const data = await loadCalendar({ ...MARCH, filter: EMPTY_EVENT_FILTER });
+
+    expect(data.events[0]?.start).toBeInstanceOf(Date);
+    expect(data.dataset).toStrictEqual({
+      count: 6,
+      end: new Date("2026-06-21T08:24:00.000Z"),
+      start: new Date("2026-02-26T06:48:00.000Z"),
+      timezone: "America/New_York",
+    });
+  });
+
+  it("reports no dataset for an API that holds no events", async () => {
+    serveCalendarApi({ events: [] });
+
+    const data = await loadCalendar({ ...MARCH, filter: EMPTY_EVENT_FILTER });
+
+    expect(data.dataset).toBeNull();
+    expect(data.emptiness).toStrictEqual({ kind: "database" });
+  });
+
+  it("applies no filter when the data has none of the default's tags", async () => {
+    const api = serveCalendarApi();
+
+    const data = await loadCalendar(MARCH);
+
+    expect(data.filter).toBeUndefined();
+    expect(data.filtered).toBe(false);
+    expect(api.requests.views).toBe(1);
+  });
+
+  it("counts each tag's events only in the days the view shows", async () => {
+    const api = serveCalendarApi();
+    const countOf = (data: Awaited<ReturnType<typeof loadCalendar>>): number =>
+      data.facets
+        .flatMap((facet) => facet.values)
+        .find((value) => value.id === "tag-conjunct")?.count ?? -1;
+    // Mars conjunct Venus is on 4 March, so a day on either side of it holds
+    // it and a week in April does not.
+    const march = await loadCalendar({
+      layout: "day",
+      "layout.date": "2026-03-04",
+    });
+    const april = await loadCalendar({
+      layout: "week",
+      "layout.date": "2026-04-20",
+    });
+
+    expect(countOf(march)).toBe(1);
+    expect(countOf(april)).toBe(0);
+    expect(api.requests.facets).toHaveLength(2);
+  });
+
+  it("reads the counts again for each window, once", async () => {
+    const api = serveCalendarApi();
+
+    await loadCalendar({ layout: "day", "layout.date": "2026-03-04" });
+    await loadCalendar({ layout: "day", "layout.date": "2026-03-04" });
+    await loadCalendar({ layout: "day", "layout.date": "2026-03-05" });
+
+    expect(api.requests.facets).toHaveLength(2);
+  });
+
+  it("forgets a read that failed, so a retry asks the API again", async () => {
+    const api = serveCalendarApi();
+
+    api.fail("The API answered 500");
+
+    await expect(loadCalendar(MARCH)).rejects.toThrow("The API answered 500");
+
+    api.recover();
+
+    await expect(loadCalendar(MARCH)).resolves.toMatchObject({
+      dataset: { count: 6 },
+    });
+  });
+
+  it("resolves the link's grouping on every view, a month's included, which colors its events", async () => {
+    const api = serveCalendarApi();
+    const data = await loadCalendar({
+      ...MARCH,
+      filter: EMPTY_EVENT_FILTER,
+      group: [{ field: "tag:tag-body" }],
+    });
+    const conjunction = data.events.find(
+      (event) => event.id === "event-mars-conjunct-venus",
+    );
+
+    expect(data.grouping).toStrictEqual([{ field: "tag:tag-body" }]);
+    expect(api.requests.events[0]?.grouping).toStrictEqual({
+      levels: [{ field: "tag:tag-body" }],
+    });
+    expect(
+      conjunction?.groups[0]?.map(({ key }) => key).toSorted(),
+    ).toStrictEqual(["tag-mars", "tag-venus"]);
+  });
+
+  it("falls back to every tag root when the link's grouping names only fields the data lacks, or none", async () => {
+    serveCalendarApi();
+
+    const fallback = await loadCalendar(MARCH);
+    const missing = await loadCalendar({
+      ...MARCH,
+      group: [{ field: "tag:tag-missing" }],
+    });
+    const none = await loadCalendar({ ...MARCH, group: [] });
+
+    expect(fallback.grouping.length).toBeGreaterThan(1);
+    expect(missing.grouping).toStrictEqual(fallback.grouping);
+    expect(none.grouping).toStrictEqual(fallback.grouping);
+  });
+
+  it("resolves every tag root on every view, and reads the month's events by the first alone", async () => {
+    const api = serveCalendarApi();
+    const timeline = await loadCalendar({
+      layout: "timeline",
+      "layout.date": "2026-03-15",
+    });
+    const month = await loadCalendar(MARCH);
+
+    expect(month.grouping).toStrictEqual(timeline.grouping);
+    expect(month.grouping.length).toBeGreaterThan(1);
+    expect(api.requests.events[0]?.grouping?.levels?.length).toBeGreaterThan(1);
+    expect(api.requests.events[1]?.grouping?.levels).toHaveLength(1);
+  });
+
+  it("asks the API for the window the view shows around the day", async () => {
+    const api = serveCalendarApi();
+    const data = await loadCalendar({
+      layout: "table",
+      "layout.date": "2026-03-15",
+      "layout.days": 10,
+      "layout.scale": "week",
+    });
+
+    expect(api.requests.windows).toStrictEqual([
+      {
+        agendaDays: 10,
+        anchor: "2026-03-15T12:00:00.000Z",
+        layout: "AGENDA",
+        scale: "WEEK",
+      },
+    ]);
+    expect(data.period.start.getTime()).toBeLessThan(
+      new Date("2026-03-15T00:00:00.000Z").getTime(),
+    );
+  });
+
+  it("asks for the windows of both default views when the link names none", async () => {
+    const api = serveCalendarApi();
+
+    await loadCalendar({ "layout.date": "2026-03-15" });
+
+    expect(api.requests.windows[0]).toMatchObject({ layout: null });
+  });
+
+  it("keeps only the most recent windows, reading the oldest again", async () => {
+    const api = serveCalendarApi();
+    const day = (offset: number): string =>
+      `2026-03-${String(offset + 1).padStart(2, "0")}`;
+
+    // Past the reads the loader keeps, the first window has been let go.
+    await Array.from({ length: 26 }, (_, offset) => day(offset)).reduce(
+      async (previous, date) => {
+        await previous;
+        await loadCalendar({ layout: "day", "layout.date": date });
+      },
+      Promise.resolve(),
+    );
+
+    const reads = api.requests.facets.length;
+
+    await loadCalendar({ layout: "day", "layout.date": day(0) });
+
+    expect(api.requests.facets).toHaveLength(reads + 1);
+  });
+});

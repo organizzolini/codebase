@@ -1,4 +1,4 @@
-import type { CalendarEventGroup } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventGroup } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
 
 // 🏷️ Types
 

@@ -1,4 +1,4 @@
-import { formatCalendarDay } from "../../../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+import { formatCalendarDay } from "../../../../../../calendar-page/events-calendar/components/calendar-format/calendar-format.utilities";
 import { WEEKDAY_LABELS } from "../../../../../filter-strip/components/event-filter-model/event-filters.constants";
 import { DERIVED_GROUPS } from "../../event-groups.constants";
 

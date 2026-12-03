@@ -19,7 +19,7 @@ import { SelectStripFlow } from "../select-strip-flow/select-strip-flow";
 
 import { toMetricList, toMetricValue } from "./metric-select-strip.utilities";
 
-import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { StripFold } from "../../../query-bar/components/query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 

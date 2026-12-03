@@ -27,7 +27,7 @@ import {
   toDisplayValue,
 } from "./calendar-display-menu.utilities";
 
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

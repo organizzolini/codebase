@@ -7,9 +7,9 @@ const display = vi.hoisted(() => ({
   change: vi.fn<() => void>(),
   handlers: {
     handleColorsChange: vi.fn<() => void>(),
+    handleLayoutChange: vi.fn<(view: string) => void>(),
     handleScaleChange: vi.fn<() => void>(),
     handleSymbolsChange: vi.fn<() => void>(),
-    handleViewChange: vi.fn<(view: string) => void>(),
   },
 }));
 

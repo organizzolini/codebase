@@ -3,7 +3,7 @@ import {
   listEventTags,
 } from "../../../../event-query-menu.utilities";
 
-import type { CalendarEventRecord } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupField } from "../../../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { EventQueryItem } from "../../../../event-query-menu.types";
 import type { EventQueryTagRule } from "../../event-query-content.types";

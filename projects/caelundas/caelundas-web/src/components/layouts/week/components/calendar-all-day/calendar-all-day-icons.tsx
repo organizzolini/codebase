@@ -7,12 +7,12 @@ import {
 } from "@codebase/presentation";
 
 import { useFittingCount } from "../../../../../hooks/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count";
-import { CalendarGroupChip } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/calendar-group-chip";
-import { CalendarOpenGroups } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
+import { CalendarGroupChip } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/calendar-group-chip";
+import { CalendarOpenGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
 
 import { partitionGroups } from "./calendar-all-day.utilities";
 
-import type { CalendarEventGroup } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventGroup } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 

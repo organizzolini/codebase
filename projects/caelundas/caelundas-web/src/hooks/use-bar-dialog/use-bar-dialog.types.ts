@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TimelineBar } from "../../components/layouts/timeline/timeline.types";
 import type { GanttOccurrence } from "@codebase/presentation";
 import type { ReactNode } from "react";

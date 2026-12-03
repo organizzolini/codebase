@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
 import { getDefaultFilter } from "../../../hooks/use-filter-query/use-filter-query.utilities";
+import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
 import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 import { resolveMetrics } from "../../layouts/metrics/metrics.utilities";
 import { createEventFilterFields } from "../filter-strip/components/event-filter-model/event-filter-fields.utilities";
 import { toLinkedEventFilter } from "../filter-strip/components/event-filter-model/event-filter-tree.utilities";
@@ -27,8 +27,8 @@ import {
   parseFoldedStrips,
 } from "./components/query-strip-base/query-strip-base.utilities";
 
-import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { EventFacet } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";

@@ -8,7 +8,7 @@ import {
   PILL_LINE_HEIGHT,
 } from "./calendar-event-row.constants";
 
-import type { CalendarEventTag } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventTag } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 // 🔏 Private Functions
 

@@ -6,14 +6,14 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { CalendarDayLink } from "../../../../calendar-display/events-calendar/components/calendar-day-link/calendar-day-link";
-import { CalendarOpenGroups } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
-import { CalendarGroupSortContext } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { CalendarOverflowList } from "../../../../calendar-events/calendar-overflow-list/calendar-overflow-list";
+import { CalendarDayLink } from "../../../../calendar-page/events-calendar/components/calendar-day-link/calendar-day-link";
+import { CalendarOpenGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
+import { CalendarGroupSortContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { groupCalendarEvents } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { MONTH_GROUP_CAP } from "../../month.constants";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { DayOpener } from "../../month.types";
 import type { ReactNode } from "react";

@@ -17,7 +17,7 @@ import { PageMenu } from "./components/page-menu/page-menu";
 import { TITLE } from "./page-strip.constants";
 import { clampPages, getPageCount } from "./page-strip.utilities";
 
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -1,7 +1,7 @@
 import {
   deriveChildColor,
   readOklch,
-} from "../../../../calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-derive.utilities";
+} from "../../../../calendar-page/events-calendar/components/calendar-color-schemes/calendar-color-derive.utilities";
 import {
   GROUP_ROW_HEIGHT_REM,
   GROUP_TINT_PERCENT,
@@ -9,7 +9,7 @@ import {
 } from "../../table.constants";
 import { getNameTint } from "../table-name-cell/table-name-cell.utilities";
 
-import type { ColorLegendEntry } from "../../../../calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
+import type { ColorLegendEntry } from "../../../../calendar-page/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
 import type { EventGroupNode } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { TableRowModel } from "../../table.types";
 import type { CSSProperties } from "react";

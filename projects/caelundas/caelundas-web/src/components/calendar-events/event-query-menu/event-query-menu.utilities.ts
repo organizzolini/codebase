@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { formatCalendarDate } from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 import { TAG_FIELD_PREFIX } from "../../query-bar/filter-strip/components/event-filter-model/event-filters.constants";
 import { TagLead } from "../tag-lead/tag-lead";
 
@@ -13,7 +13,7 @@ import {
 import type {
   CalendarEventRecord,
   EventFacetValue,
-} from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   DerivedPeriodId,
   EventGroupField,

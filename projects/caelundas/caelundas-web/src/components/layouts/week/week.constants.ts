@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarEvent } from "@codebase/presentation";
 
 // ♟️ Constants

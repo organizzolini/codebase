@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { TagMenuFlag } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { TagMenuFlag } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 

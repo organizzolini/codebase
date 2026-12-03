@@ -1,7 +1,7 @@
 import type {
   CalendarEventGroupKey,
   CalendarEventRecord,
-} from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../event-group-model/event-groups.types";
 
 /**

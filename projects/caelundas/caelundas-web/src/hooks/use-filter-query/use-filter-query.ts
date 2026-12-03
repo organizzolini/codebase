@@ -48,7 +48,7 @@ export function useFilterQuery(
       onFilterChange(toLinkedEventFilter(next));
     }
   };
-  const handlePresetSelect = (next: EventFilterQuery): void => {
+  const handleViewSelect = (next: EventFilterQuery): void => {
     setQuery(next);
     onFilterChange(toLinkedEventFilter(next));
   };
@@ -57,8 +57,8 @@ export function useFilterQuery(
 
   // 🎁 Result
   return {
-    handlePresetSelect,
     handleQueryChange,
+    handleViewSelect,
     query,
   };
 }

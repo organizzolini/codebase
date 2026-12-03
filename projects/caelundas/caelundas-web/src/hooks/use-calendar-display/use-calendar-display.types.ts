@@ -1,7 +1,7 @@
-import type { TimelineScale } from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { CalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.types";
-import type { CalendarSearch } from "../use-calendar-search/calendar-search.types";
-import type { UseCalendarSearchResult } from "../use-calendar-search/use-calendar-search.types";
+import type { TimelineScale } from "../use-layout-params/layout-names.types";
+import type { UseLayoutParamsResult as UseLayoutParamsResult } from "../use-layout-params/use-layout-params.types";
+import type { SkyfieldParameters as SkyfieldParameters } from "../use-skyfield-params/use-skyfield-params.types";
 import type { UseSkyfieldSettingsResult } from "../use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.types";
 
 // 🏷️ Types
@@ -19,18 +19,18 @@ export interface UseCalendarDisplayResult {
   /**
    * Writes a change to the skyfield's settings to the link.
    */
-  change: (next: Partial<CalendarSearch>) => void;
+  change: (next: Partial<SkyfieldParameters>) => void;
   /**
    * The constellations the sky can draw, which its figures are picked from.
    */
   constellations: UseSkyfieldSettingsResult["constellations"];
   handlers: Pick<
-    UseCalendarSearchResult,
+    UseLayoutParamsResult,
     | "handleColorsChange"
     | "handleCompareChange"
+    | "handleLayoutChange"
     | "handleScaleChange"
     | "handleSymbolsChange"
-    | "handleViewChange"
   >;
   sky: UseSkyfieldSettingsResult["settings"];
   state: CalendarDisplayState;

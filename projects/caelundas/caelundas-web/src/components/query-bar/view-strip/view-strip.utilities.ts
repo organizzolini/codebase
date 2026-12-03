@@ -7,7 +7,7 @@ import { CUSTOM_ID, VIEWS } from "./view-strip.constants";
 import type {
   EventFacet,
   EventFacetValue,
-} from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterNode } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";

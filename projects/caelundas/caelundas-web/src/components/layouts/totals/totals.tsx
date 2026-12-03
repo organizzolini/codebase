@@ -4,7 +4,7 @@ import { Button } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricLayout } from "../../../hooks/use-metric-layout/use-metric-layout";
-import { SkeletonCards } from "../../calendar-display/calendar-skeleton/skeleton-cards";
+import { SkeletonCards } from "../../calendar-page/calendar-skeleton/skeleton-cards";
 
 import { TotalsCard } from "./components/totals-card/totals-card";
 import { toTotalsCards } from "./totals.utilities";

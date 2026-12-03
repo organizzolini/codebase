@@ -17,7 +17,6 @@ import {
 } from "./skyfield.constants";
 
 import type { SkyfieldInput } from "../../graphql/generated/operations";
-import type { CalendarSearch } from "../use-calendar-search/calendar-search.types";
 import type { WindowSize } from "./hooks/use-window-size/use-window-size.types";
 import type { FieldOfViewMeasurements } from "./skyfield.types";
 import type { SkyfieldDrawing, SkyfieldOverrides } from "./use-skyfield.types";
@@ -90,19 +89,6 @@ export function normalizeConstellationName(name: string): string {
     .trim()
     .toLowerCase()
     .replaceAll(/[\s-]+/gu, "_");
-}
-
-/**
- * A link without the old `sky` spelling of the skyfield keys, so a write leaves only the new.
- */
-export function omitOldSkyKeys(
-  search: Partial<CalendarSearch>,
-): Partial<CalendarSearch> {
-  return Object.fromEntries(
-    Object.entries(search).filter(
-      ([key]) => key !== "sky" && !key.startsWith("sky."),
-    ),
-  );
 }
 
 /**

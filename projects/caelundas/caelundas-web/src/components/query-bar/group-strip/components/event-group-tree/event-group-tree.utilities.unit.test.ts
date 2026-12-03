@@ -4,7 +4,7 @@ import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-ap
 import {
   findEvents,
   findFacets,
-} from "../../../../calendar-display/events-calendar/components/events-api/events-api.utilities";
+} from "../../../../calendar-page/events-calendar/components/events-api/events-api.utilities";
 import { formatDerivedKey } from "../event-group-model/components/event-group-labels/event-group-labels.utilities";
 import {
   createEventGroupFields,
@@ -17,7 +17,7 @@ import {
   sortEventGroups,
 } from "./event-group-tree.utilities";
 
-import type { EventFacet } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventFacet } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGrouping,
   EventGroupNode,

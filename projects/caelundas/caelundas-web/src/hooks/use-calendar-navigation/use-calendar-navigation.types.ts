@@ -2,7 +2,7 @@ import type { CalendarNavigation } from "../../components/calendar-controls/cale
 import type {
   LayoutName,
   TimelineScale,
-} from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
+} from "../use-layout-params/layout-names.types";
 
 // 🏷️ Types
 

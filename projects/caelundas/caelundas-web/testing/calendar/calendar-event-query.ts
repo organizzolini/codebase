@@ -3,12 +3,12 @@ import { vi } from "vitest";
 import { EMPTY_EVENT_FILTER } from "../../src/components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../../src/components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 
+import type { EventQueryValue } from "../../src/components/calendar-events/event-query-menu/event-query-menu.types";
 import type {
   CalendarEventRecord,
   EventFacet,
   EventFacetValue,
-} from "../../src/components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventQueryValue } from "../../src/components/calendar-events/event-query-menu/event-query-menu.types";
+} from "../../src/components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 /**
  * A tag of the fixture facets, one level beneath its parent's.

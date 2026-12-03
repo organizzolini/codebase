@@ -1,7 +1,7 @@
-import type { CalendarGroupReference } from "../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { LayoutName } from "../../../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { CalendarGroupReference } from "../../../../components/calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { LayoutName } from "../../../use-layout-params/layout-names.types";
 import type {
   CalendarEvent,
   EventCalendarOccurrence,

@@ -29,7 +29,7 @@ import type {
   EventFacetValue,
   OfferedValue,
   TagMenuFlag,
-} from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterField, EventFilterValue } from "./event-filters.types";
 import type {
   FilterOption,

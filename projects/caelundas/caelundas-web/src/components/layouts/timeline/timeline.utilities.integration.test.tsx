@@ -56,7 +56,7 @@ vi.setConfig({ testTimeout: 30_000 });
 
 describe("calendar timeline", () => {
   it("switches to the timeline from the toolbar", async () => {
-    await renderCalendarRoute("/?date=2026-03-04");
+    await renderCalendarRoute("/?layout.date=2026-03-04");
 
     await pickCalendarView("Timeline");
 
@@ -70,7 +70,7 @@ describe("calendar timeline", () => {
   // Each leaf group holds its events in a row of its own with no title, so it can collapse; only the first path of groups starts open.
   it("draws a row per body, counting their events", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -84,7 +84,7 @@ describe("calendar timeline", () => {
 
   it("nests a row per body under each aspect, counting their events", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-04&group=${NESTED_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -98,7 +98,7 @@ describe("calendar timeline", () => {
 
   it("collapses and expands a group", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-04&group=${NESTED_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
     );
 
     // The tree pane draws a group's caret toggle and, in its label, a second one: the first is the tree's own.
@@ -127,7 +127,7 @@ describe("calendar timeline", () => {
 
   it("collapses and expands every group of a chip's level from its menu", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-04&group=${NESTED_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
     );
 
     fireEvent.click(
@@ -158,7 +158,7 @@ describe("calendar timeline", () => {
 
   it("leads each group's name with its own symbol", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-04&group=${NESTED_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${NESTED_GROUPING}`,
     );
 
     const timeline = await screen.findByTestId("timeline");
@@ -177,7 +177,7 @@ describe("calendar timeline", () => {
     { end: "2027-01-02", scale: "year", start: "2025-12-31" },
   ])("reads only the days the $scale scale shows", async (expected) => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.scale=${expected.scale}&date=2026-03-04`,
+      `/?layout=timeline&layout.scale=${expected.scale}&layout.date=2026-03-04`,
     );
     const api = readServedApi();
 
@@ -196,7 +196,7 @@ describe("calendar timeline", () => {
     { scale: "Year", title: "2026" },
   ])("zooms out from a day to the $scale", async ({ scale, title }) => {
     await renderCalendarRoute(
-      "/?layout=timeline&layout.scale=day&date=2026-03-04",
+      "/?layout=timeline&layout.scale=day&layout.date=2026-03-04",
     );
 
     await pickTimelineScale(scale);
@@ -209,7 +209,7 @@ describe("calendar timeline", () => {
 
   it("rolls a whole year's events into its rows", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&layout.scale=year&date=2026-03-04&group=${BODY_GROUPING}`,
+      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${BODY_GROUPING}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([
@@ -224,7 +224,7 @@ describe("calendar timeline", () => {
 
   it("draws an instant as a circle and a span as a bar", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-04&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
     );
 
     const instants = await screen.findAllByRole("button", {
@@ -242,7 +242,7 @@ describe("calendar timeline", () => {
 
   it("clusters crowded markers into a count", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-10&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-10&group=${YEAR_GROUPING}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -263,7 +263,7 @@ describe("calendar timeline", () => {
 
   it("lists the events behind a count when it is clicked", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-10&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-10&group=${YEAR_GROUPING}`,
       {
         api: withBusyEvents("2026-03-10T14:00:00.000Z", 500),
       },
@@ -293,7 +293,7 @@ describe("calendar timeline", () => {
 
   it("opens one event by its name when its marker is clicked", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-04&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
     );
 
     fireEvent.click(
@@ -307,7 +307,7 @@ describe("calendar timeline", () => {
 
   it("draws every event in one row when grouped by a year alone", async () => {
     await renderCalendarRoute(
-      `/?layout=timeline&date=2026-03-04&group=${YEAR_GROUPING}`,
+      `/?layout=timeline&layout.date=2026-03-04&group=${YEAR_GROUPING}`,
     );
 
     // The events that overlap in time are drawn in a second lane beneath,
@@ -325,7 +325,7 @@ describe("calendar timeline", () => {
     );
 
     await renderCalendarRoute(
-      `/?layout=timeline&layout.scale=year&date=2026-03-04&group=${grouping}`,
+      `/?layout=timeline&layout.scale=year&layout.date=2026-03-04&group=${grouping}`,
     );
 
     await expect(findTimelineRows()).resolves.toStrictEqual([

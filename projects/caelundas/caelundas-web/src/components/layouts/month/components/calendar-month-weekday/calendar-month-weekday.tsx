@@ -1,4 +1,4 @@
-import { CalendarDayLink } from "../../../../calendar-display/events-calendar/components/calendar-day-link/calendar-day-link";
+import { CalendarDayLink } from "../../../../calendar-page/events-calendar/components/calendar-day-link/calendar-day-link";
 import { getFirstWeekdayDate } from "../../month.utilities";
 
 import type { DayOpener } from "../../month.types";

@@ -1,6 +1,6 @@
 import { useContext } from "react";
 
-import { formatEventWhen } from "../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+import { formatEventWhen } from "../../calendar-page/events-calendar/components/calendar-format/calendar-format.utilities";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
@@ -8,7 +8,7 @@ import { EventTagPills } from "../event-tag-pills/event-tag-pills";
 
 import { getCardGlyphs } from "./calendar-event-card.utilities";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

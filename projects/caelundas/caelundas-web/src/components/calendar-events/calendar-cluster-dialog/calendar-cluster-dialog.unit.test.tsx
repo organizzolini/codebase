@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { CalendarClusterDialog } from "./calendar-cluster-dialog";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 const MEMBER: CalendarEventRecord = {
   color: "#f43f5e",

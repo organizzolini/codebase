@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { formatCalendarDate } from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
@@ -8,7 +8,7 @@ import { CalendarMonthWeekday } from "./components/calendar-month-weekday/calend
 import { MONTH_CLASS_NAME, NOTHING, WEEKDAY_NAMES } from "./month.constants";
 import { getMonthGrid, indexMonthEvents } from "./month.utilities";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "../week/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./month.types";

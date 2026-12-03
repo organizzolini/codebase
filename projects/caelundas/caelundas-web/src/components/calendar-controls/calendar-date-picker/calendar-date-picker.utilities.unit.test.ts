@@ -156,18 +156,18 @@ describe("calendar date picker utilities", () => {
 
     it("gives the table the first day and the days it lists", () => {
       expect(toWindowSearch("table", november)).toStrictEqual({
-        date: "2026-11-01",
+        "layout.date": "2026-11-01",
         "layout.days": 30,
       });
     });
 
     it("gives the Charts and Totals the table's window", () => {
       expect(toWindowSearch("charts", november)).toStrictEqual({
-        date: "2026-11-01",
+        "layout.date": "2026-11-01",
         "layout.days": 30,
       });
       expect(toWindowSearch("totals", november)).toStrictEqual({
-        date: "2026-11-01",
+        "layout.date": "2026-11-01",
         "layout.days": 30,
       });
     });
@@ -206,13 +206,13 @@ describe("calendar date picker utilities", () => {
 
     it("opens the other views on the first day alone", () => {
       expect(toWindowSearch("month", november)).toStrictEqual({
-        date: "2026-11-01",
+        "layout.date": "2026-11-01",
       });
       expect(toWindowSearch("week", november)).toStrictEqual({
-        date: "2026-11-01",
+        "layout.date": "2026-11-01",
       });
       expect(toWindowSearch("day", november)).toStrictEqual({
-        date: "2026-11-01",
+        "layout.date": "2026-11-01",
       });
     });
   });

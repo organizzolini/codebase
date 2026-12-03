@@ -5,7 +5,7 @@ import { CalendarSymbolsContext } from "../../../../calendar-events/event-glyphs
 
 import { TableNameCell } from "./table-name-cell";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 const AT = new Date("2026-03-04T15:20:00.000Z");
 const SYMBOLIC: CalendarEventRecord = {

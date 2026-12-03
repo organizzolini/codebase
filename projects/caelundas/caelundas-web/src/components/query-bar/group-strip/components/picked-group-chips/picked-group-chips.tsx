@@ -7,7 +7,7 @@ import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 
 import { listPickedGroups } from "./picked-group-chips.utilities";
 
-import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

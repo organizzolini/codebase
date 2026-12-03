@@ -5,8 +5,8 @@ import {
   LAYOUT_NAMES,
   TIMELINE_SCALE_LABELS,
   TIMELINE_SCALES,
-} from "../../calendar-display/events-calendar/components/layout-names/layout-names.constants";
-import { parseLayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
+} from "../../../hooks/use-layout-params/layout-names.constants";
+import { parseLayoutName } from "../../../hooks/use-layout-params/layout-names.utilities";
 
 import {
   LAYOUT_ICONS,
@@ -19,7 +19,7 @@ import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-displ
 import type {
   LayoutName,
   TimelineScale,
-} from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+} from "../../../hooks/use-layout-params/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { LucideIcon } from "lucide-react";
 
@@ -44,14 +44,14 @@ export function applyLayoutLeaf(
     const next = parseLayoutName(value);
 
     if (next !== undefined) {
-      handlers.handleViewChange(next);
+      handlers.handleLayoutChange(next);
     }
   } else if (group === "scale") {
     const scale = TIMELINE_SCALES.find((candidate) => candidate === value);
 
     if (scale !== undefined) {
       if (layout !== "timeline") {
-        handlers.handleViewChange("timeline");
+        handlers.handleLayoutChange("timeline");
       }
 
       handlers.handleScaleChange(scale);

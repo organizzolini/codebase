@@ -37,7 +37,7 @@ describe("layout menu", () => {
   });
 
   it("opens the timeline's scales on selecting it and keeps them", async () => {
-    await renderCalendarRoute("/?date=2026-03-01&layout=table");
+    await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
     await findLayoutOption("Table");
 
     expect(screen.queryByRole("treeitem", { name: /^Quarter/u })).toBeNull();
@@ -54,7 +54,7 @@ describe("layout menu", () => {
   });
 
   it("writes the layout and the timeline's scale to the link, and the chip names the layout", async () => {
-    await renderCalendarRoute("/?date=2026-03-01&layout=table");
+    await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
     await pickCalendarView("Timeline");
 
     await waitFor(() => {

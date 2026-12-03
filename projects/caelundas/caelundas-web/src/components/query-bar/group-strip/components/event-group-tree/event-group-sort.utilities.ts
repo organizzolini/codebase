@@ -5,7 +5,7 @@ import { PATH_SEPARATOR, SORT_SIGNS } from "./event-group-tree.constants";
 import type {
   CalendarEventRecord,
   EventFacet,
-} from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../event-group-model/event-groups.types";
 import type {
   GroupSort,

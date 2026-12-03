@@ -1,4 +1,4 @@
-import { formatCalendarDate } from "../../../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 
 import {
   DAY_MILLISECONDS,
@@ -9,7 +9,7 @@ import {
   SECONDS_PER_PART,
 } from "./calendar-edges.constants";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EdgeBlocks, EdgeOptions } from "./calendar-edges.types";
 
 // 🔏 Private Functions

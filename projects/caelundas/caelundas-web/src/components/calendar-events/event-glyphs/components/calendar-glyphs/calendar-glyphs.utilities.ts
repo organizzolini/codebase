@@ -2,7 +2,7 @@ import { CLUSTER_ID_PREFIX } from "../../../../../hooks/use-calendar-grid-render
 
 import { SPACES, WORD_START } from "./calendar-glyphs.constants";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventLabel } from "./calendar-glyphs.types";
 
 // 🌎 Public Functions

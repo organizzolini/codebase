@@ -6,7 +6,7 @@ import {
   DialogTitle,
 } from "@codebase/presentation";
 
-import { VirtualList } from "../../calendar-display/virtual-list/virtual-list";
+import { VirtualList } from "../../calendar-page/virtual-list/virtual-list";
 import { CalendarEventRow } from "../calendar-event-row/calendar-event-row";
 
 import {
@@ -14,7 +14,7 @@ import {
   getRowHeight,
 } from "./calendar-cluster-dialog.utilities";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

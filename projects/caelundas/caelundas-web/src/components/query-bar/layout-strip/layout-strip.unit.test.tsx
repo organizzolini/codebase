@@ -5,8 +5,8 @@ import { LayoutStrip } from "./layout-strip";
 
 const display = vi.hoisted(() => ({
   handlers: {
+    handleLayoutChange: vi.fn<(layout: string) => void>(),
     handleScaleChange: vi.fn<() => void>(),
-    handleViewChange: vi.fn<(layout: string) => void>(),
   },
 }));
 
@@ -104,7 +104,7 @@ describe(LayoutStrip, () => {
 
     fireEvent.click(weeks.at(0) ?? document.body);
 
-    expect(display.handlers.handleViewChange).toHaveBeenCalledWith("week");
+    expect(display.handlers.handleLayoutChange).toHaveBeenCalledWith("week");
   });
 
   it("sets a timeline scale from the choices nested beneath the Timeline layout", async () => {
@@ -132,6 +132,6 @@ describe(LayoutStrip, () => {
     });
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Table/u }));
 
-    expect(display.handlers.handleViewChange).toHaveBeenCalledWith("table");
+    expect(display.handlers.handleLayoutChange).toHaveBeenCalledWith("table");
   });
 });

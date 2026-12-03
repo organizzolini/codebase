@@ -1,12 +1,12 @@
 import { Galaxy, GitCompareArrows, Palette, Sparkles } from "lucide-react";
 import { createElement } from "react";
 
+import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
 import {
   toConstellationsChange,
   toEclipticChange,
   toVisibilityChange,
 } from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.utilities";
-import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 
 import {
   CONSTELLATION_CHOICES,
@@ -21,9 +21,9 @@ import {
 } from "./calendar-display-sky.utilities";
 
 import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type { SkySearchChange } from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { ConstellationListing } from "../../../hooks/use-skyfield/skyfield.types";
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { DisplayChoices } from "./calendar-display-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { LucideIcon } from "lucide-react";

@@ -16,7 +16,7 @@ import {
   TIMELINE_VIEWPORT,
 } from "./timeline.constants";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGrouping,

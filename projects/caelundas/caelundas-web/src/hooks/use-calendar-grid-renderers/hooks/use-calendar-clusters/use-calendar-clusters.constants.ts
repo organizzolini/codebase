@@ -1,4 +1,4 @@
-import type { LayoutName } from "../../../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../use-layout-params/layout-names.types";
 
 // ♟️ Constants
 

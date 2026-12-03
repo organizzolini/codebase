@@ -39,7 +39,7 @@ export function filterGroup(
  * writes a search parameter that holds an object.
  */
 export function filterLink(date: string, filter: unknown): string {
-  return `/?date=${date}&filter=${encodeURIComponent(JSON.stringify(filter))}`;
+  return `/?layout.date=${date}&filter=${encodeURIComponent(JSON.stringify(filter))}`;
 }
 
 /**

@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
+import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
 import {
   parseMetrics,
   resolveMetrics,
@@ -24,7 +24,7 @@ import {
   TAG_SORT_PREFIX,
 } from "./sort-strip.constants";
 
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type {
   MetricCatalog,
   MetricDescriptor,

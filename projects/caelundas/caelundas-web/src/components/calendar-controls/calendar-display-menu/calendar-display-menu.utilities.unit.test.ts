@@ -53,9 +53,9 @@ function createHandlers(): UseCalendarDisplayResult["handlers"] {
   return {
     handleColorsChange: vi.fn<(enabled: boolean) => void>(),
     handleCompareChange: vi.fn<(enabled: boolean) => void>(),
+    handleLayoutChange: vi.fn<() => void>(),
     handleScaleChange: vi.fn<() => void>(),
     handleSymbolsChange: vi.fn<() => void>(),
-    handleViewChange: vi.fn<() => void>(),
   };
 }
 
@@ -243,7 +243,7 @@ describe("calendar-display-menu utilities", () => {
 
     it("leaves the layout to its own menu", () => {
       expect(
-        apply("calendar:week").handlers.handleViewChange,
+        apply("calendar:week").handlers.handleLayoutChange,
       ).not.toHaveBeenCalled();
       expect(
         apply("scale:year").handlers.handleScaleChange,

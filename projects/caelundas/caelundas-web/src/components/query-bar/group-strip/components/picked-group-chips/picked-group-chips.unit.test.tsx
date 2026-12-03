@@ -8,7 +8,7 @@ import {
 
 import { PickedGroupChips } from "./picked-group-chips";
 
-import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { TableGroupsValue } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 
 function renderChips(

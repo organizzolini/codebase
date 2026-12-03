@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { TagIconsContext } from "../tag-pill-label/tag-pill-label.constants";
 import { createTagIcons } from "../tag-pill-label/tag-pill-label.utilities";
 
-import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventFacet } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

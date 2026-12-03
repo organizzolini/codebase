@@ -10,9 +10,9 @@ import {
 } from "@codebase/presentation";
 
 import { useCalendarDisplay } from "../../../hooks/use-calendar-display/use-calendar-display";
+import { LAYOUT_LABELS } from "../../../hooks/use-layout-params/layout-names.constants";
 import { CHIP_CLASS_NAME } from "../../calendar-controls/calendar-display-menu/calendar-display-menu.constants";
 import { findToggledLeaf } from "../../calendar-controls/calendar-display-menu/calendar-display-menu.utilities";
-import { LAYOUT_LABELS } from "../../calendar-display/events-calendar/components/layout-names/layout-names.constants";
 import { QueryCascader } from "../../query-pickers/query-cascader/query-cascader";
 
 import {
@@ -29,7 +29,7 @@ import {
   toOpenBranches,
 } from "./layout-strip.utilities";
 
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

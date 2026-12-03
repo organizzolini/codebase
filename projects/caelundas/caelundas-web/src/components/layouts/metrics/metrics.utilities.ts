@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
+import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
 import { TagIcon } from "../../query-pickers/tag-icon/tag-icon";
 
 import { COMPACT_SPAN } from "./components/calendar-metrics-span/calendar-metrics-span.constants";
@@ -17,7 +17,7 @@ import {
   SHARE_FORMAT,
 } from "./metrics.constants";
 
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type {
   MetricCatalog,
   MetricChange,

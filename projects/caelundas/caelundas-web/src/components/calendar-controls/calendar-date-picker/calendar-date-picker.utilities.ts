@@ -1,14 +1,14 @@
-import { DAY_MILLISECONDS } from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.constants";
+import {
+  MAXIMUM_AGENDA_DAYS,
+  TIMELINE_SCALES,
+} from "../../../hooks/use-layout-params/layout-names.constants";
+import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
+import { DAY_MILLISECONDS } from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.constants";
 import {
   addCalendarDays,
   getViewWindows,
   parseCalendarDate,
-} from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
-import {
-  MAXIMUM_AGENDA_DAYS,
-  TIMELINE_SCALES,
-} from "../../calendar-display/events-calendar/components/layout-names/layout-names.constants";
-import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
+} from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 
 import {
   DATE_PICKER_MODES,
@@ -21,7 +21,7 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+} from "../../../hooks/use-layout-params/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,
@@ -289,16 +289,16 @@ export function toWindowSearch(
 ): DateWindowSearch {
   if (view === "table" || isMetricLayout(view)) {
     return {
-      date: range.from,
+      "layout.date": range.from,
       "layout.days": Math.min(MAXIMUM_AGENDA_DAYS, countRangeDays(range)),
     };
   }
 
   if (view === "timeline") {
-    return { date: range.from, "layout.scale": fitScale(range) };
+    return { "layout.date": range.from, "layout.scale": fitScale(range) };
   }
 
-  return { date: range.from };
+  return { "layout.date": range.from };
 }
 
 /**

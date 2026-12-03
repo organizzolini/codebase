@@ -1,9 +1,9 @@
+import { AGENDA_DAY_COUNT } from "../../../hooks/use-layout-params/layout-names.constants";
 import {
   addCalendarDays,
   formatCalendarDate,
   parseCalendarDate,
-} from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
-import { AGENDA_DAY_COUNT } from "../../calendar-display/events-calendar/components/layout-names/layout-names.constants";
+} from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 import { COMPACT_SPAN } from "../metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import { formatDurationSpan } from "../metrics/components/calendar-metrics-span/calendar-metrics-span.utilities";
 
@@ -18,7 +18,7 @@ import {
 } from "./table.constants";
 
 import type { CalendarNavigation } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGroupNode,

@@ -6,7 +6,7 @@ import {
   EmptyTitle,
 } from "@codebase/presentation";
 
-import { SkeletonBars } from "../../../../calendar-display/calendar-skeleton/skeleton-bars";
+import { SkeletonBars } from "../../../../calendar-page/calendar-skeleton/skeleton-bars";
 
 import type { ChartsNoticeKind } from "../../charts.types";
 import type { ReactNode } from "react";

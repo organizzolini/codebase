@@ -5,7 +5,7 @@ import { Gantt, GanttView } from "@codebase/presentation";
 import { useBarDialog } from "../../../hooks/use-bar-dialog/use-bar-dialog";
 import { useTimelineGroups } from "../../../hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
 import { useTimelineTree } from "../../../hooks/use-timeline-tree/use-timeline-tree";
-import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar-display/events-calendar/components/layout-names/calendar-surfaces.constants";
+import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar-page/events-calendar/calendar-surfaces.constants";
 import { createEventGroupFields } from "../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 import { createTagRanks } from "../../query-bar/group-strip/components/event-group-tree/event-group-sort.utilities";
 import { DEFAULT_SORTS } from "../../query-bar/sort-strip/sort-strip.constants";
@@ -40,7 +40,7 @@ import type { CalendarNavigation } from "../../calendar-controls/calendar-naviga
 import type {
   CalendarEventRecord,
   EventFacet,
-} from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupLevel } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.types";

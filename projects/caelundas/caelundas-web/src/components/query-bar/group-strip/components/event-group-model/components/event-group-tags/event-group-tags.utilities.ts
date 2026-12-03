@@ -2,7 +2,7 @@ import { createElement } from "react";
 
 import { TagLead } from "../../../../../../calendar-events/tag-lead/tag-lead";
 
-import type { EventFacetValue } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventFacetValue } from "../../../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupField, TagSummary } from "../../event-groups.types";
 
 // 🌎 Public Functions

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { TimelineBarCard } from "./timeline-bar-card";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TimelineBar } from "../../timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 

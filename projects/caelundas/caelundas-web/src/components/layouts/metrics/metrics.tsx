@@ -5,7 +5,7 @@ import { Totals } from "../totals/totals";
 import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 import { resolveMetrics } from "./metrics.utilities";
 
-import type { MetricLayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { MetricLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type { MetricLayoutProperties } from "./metrics-layout.types";
 import type { ReactNode } from "react";
 

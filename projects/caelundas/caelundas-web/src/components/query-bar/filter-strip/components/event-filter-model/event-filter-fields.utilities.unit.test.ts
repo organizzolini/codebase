@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
 import { findFixtureFacets } from "../../../../../../testing/calendar/calendar-facets";
 import { FIXTURE_TAGS } from "../../../../../../testing/calendar/calendar-fixture";
-import { findFacets } from "../../../../calendar-display/events-calendar/components/events-api/events-api.utilities";
+import { findFacets } from "../../../../calendar-page/events-calendar/components/events-api/events-api.utilities";
 
 import {
   createEventFilterFields,

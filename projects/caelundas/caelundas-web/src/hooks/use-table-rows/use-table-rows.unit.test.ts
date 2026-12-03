@@ -11,7 +11,7 @@ import { buildEventGroups } from "../../components/query-bar/group-strip/compone
 
 import { useTableRows } from "./use-table-rows";
 
-import type { CalendarEventRecord } from "../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableGroupsAction } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupNode } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { UseTableRowsOptions } from "./use-table-rows.types";

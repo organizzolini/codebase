@@ -4,14 +4,14 @@ import {
   formatDuration,
   formatEventSpan,
   formatEventTime,
-} from "../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+} from "../../calendar-page/events-calendar/components/calendar-format/calendar-format.utilities";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { EventQueryMenu } from "../event-query-menu/event-query-menu";
 import { EventTagPills } from "../event-tag-pills/event-tag-pills";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

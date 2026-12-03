@@ -20,8 +20,8 @@ describe(useFilterQuery, () => {
 
     expect(result.current.query).toStrictEqual(EMPTY_EVENT_FILTER);
     expect(result.current).toStrictEqual({
-      handlePresetSelect: expect.any(Function),
       handleQueryChange: expect.any(Function),
+      handleViewSelect: expect.any(Function),
       query: EMPTY_EVENT_FILTER,
     });
   });
@@ -43,7 +43,7 @@ describe(useFilterQuery, () => {
     );
 
     act(() => {
-      result.current.handlePresetSelect(filter);
+      result.current.handleViewSelect(filter);
     });
 
     expect(result.current.query).toStrictEqual(filter);

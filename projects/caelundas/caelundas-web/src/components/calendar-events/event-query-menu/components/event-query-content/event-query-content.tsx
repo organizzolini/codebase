@@ -9,7 +9,7 @@ import { buildFilterSections } from "./components/event-query-filter/event-query
 import { buildGroupSections } from "./components/event-query-group/event-query-group.utilities";
 import { buildSortSections } from "./components/event-query-sort/event-query-sort.utilities";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryValue } from "../../event-query-menu.types";
 import type { ReactNode } from "react";
 

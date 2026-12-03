@@ -6,7 +6,7 @@ import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calend
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { EventQueryMenu } from "../event-query-menu/event-query-menu";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -1,7 +1,7 @@
 import { NEXT_ALL_DAY_MODE } from "./calendar-all-day.constants";
 
-import type { CalendarEventGroup } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventGroup } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 

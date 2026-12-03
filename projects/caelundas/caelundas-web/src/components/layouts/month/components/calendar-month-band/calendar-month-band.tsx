@@ -1,12 +1,12 @@
 import { use, useMemo } from "react";
 
-import { CalendarOpenGroups } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
-import { CalendarGroupSortContext } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { CalendarOpenGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
+import { CalendarGroupSortContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { groupCalendarEvents } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { CalendarAllDayControl } from "../../../week/components/calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../week/components/calendar-all-day/calendar-all-day-icons";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "../../../week/components/calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";

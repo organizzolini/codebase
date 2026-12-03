@@ -37,7 +37,7 @@ describe("skyfield backdrop load failures", () => {
   it("draws nothing and reports a skyfield the API cannot draw, leaving the calendar", async () => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {});
 
-    await renderCalendarRoute("/?date=2026-03-01", {
+    await renderCalendarRoute("/?layout.date=2026-03-01", {
       api: { skyfieldError: "The catalog could not be read" },
     });
     await screen.findByRole("grid", { name: "March 2026" });

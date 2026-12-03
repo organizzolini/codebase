@@ -1,4 +1,4 @@
-import type { TimelineScale } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { TimelineScale } from "../../../hooks/use-layout-params/layout-names.types";
 
 // 🏷️ Types
 
@@ -25,7 +25,7 @@ export interface DateRangeValue {
  * What the picker writes: date, table days, timeline scale.
  */
 export interface DateWindowSearch {
-  date: string;
+  "layout.date": string;
   "layout.days"?: number;
   "layout.scale"?: TimelineScale;
 }

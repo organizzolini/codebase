@@ -1,13 +1,9 @@
-import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { useCallback } from "react";
+import { useRouterState } from "@tanstack/react-router";
 
+import { useSkyfieldParams } from "../../../use-skyfield-params/use-skyfield-params";
 import { CONSTELLATIONS } from "../../skyfield.constants";
-import {
-  omitOldSkyKeys,
-  readSkyfieldOverrides,
-} from "../../use-skyfield.utilities";
+import { readSkyfieldOverrides } from "../../use-skyfield.utilities";
 
-import type { CalendarSearch } from "../../../use-calendar-search/calendar-search.types";
 import type { UseSkyfieldSettingsResult } from "./use-skyfield-settings.types";
 
 // 🧩 Hook
@@ -22,20 +18,11 @@ export function useSkyfieldSettings(): UseSkyfieldSettingsResult {
       location: { search: Readonly<Record<string, unknown>> };
     }) => readSkyfieldOverrides(state.location.search),
   });
-  const navigate = useNavigate({ from: "/" });
+  const { change } = useSkyfieldParams();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const change = useCallback(
-    (next: Partial<CalendarSearch>): void => {
-      void navigate({
-        replace: true,
-        search: (previous) => ({ ...omitOldSkyKeys(previous), ...next }),
-      });
-    },
-    [navigate],
-  );
 
   // ♻️ Lifecycle
 

@@ -1,11 +1,11 @@
 import {
   addCalendarDays,
   formatCalendarDate,
-} from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+} from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 
 import { DAYS_PER_WEEK } from "./month.constants";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { MonthGrid, MonthIndex } from "./month.types";
 
 // 🔏 Private Functions

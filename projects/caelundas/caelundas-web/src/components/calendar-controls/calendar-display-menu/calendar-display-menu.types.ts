@@ -1,6 +1,6 @@
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type { ConstellationListing } from "../../../hooks/use-skyfield/skyfield.types";
 import type { SkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.types";
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { CalendarSymbols } from "../../calendar-events/event-glyphs/calendar-symbols.types";
 
 // 🏷️ Types

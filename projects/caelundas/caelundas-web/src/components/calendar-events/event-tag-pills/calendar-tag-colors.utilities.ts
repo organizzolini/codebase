@@ -1,11 +1,11 @@
-import { COLOR_PALETTE } from "../../calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants";
+import { COLOR_PALETTE } from "../../calendar-page/events-calendar/components/calendar-color-schemes/calendar-color-schemes.constants";
 
 import {
   PATH_SEPARATOR,
   TAG_ROOT_ORDER,
 } from "./calendar-tag-colors.constants";
 
-import type { CalendarEventTag } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventTag } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 // 🌎 Public Functions
 

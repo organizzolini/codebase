@@ -15,7 +15,7 @@ import { TagIcon } from "../../../../../../query-pickers/tag-icon/tag-icon";
 import { formatPeriodValue } from "../../../../event-query-menu.utilities";
 import { buildTagItems } from "../event-query-tags/event-query-tags.utilities";
 
-import type { CalendarEventRecord } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupLevel } from "../../../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventQueryItem,

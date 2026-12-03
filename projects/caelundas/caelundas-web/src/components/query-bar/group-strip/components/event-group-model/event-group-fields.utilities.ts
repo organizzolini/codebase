@@ -17,7 +17,7 @@ import { DERIVED_GROUPS } from "./event-groups.constants";
 import type {
   EventFacet,
   EventFacetValue,
-} from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGrouping,

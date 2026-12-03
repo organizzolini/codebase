@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { getEventLabel } from "./calendar-glyphs.utilities";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 function event(name: string, note = ""): CalendarEventRecord {
   return {

@@ -2,10 +2,10 @@ import { useId } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import { SkeletonBars } from "../../../../calendar-display/calendar-skeleton/skeleton-bars";
-import { SkeletonCards } from "../../../../calendar-display/calendar-skeleton/skeleton-cards";
+import { SkeletonBars } from "../../../../calendar-page/calendar-skeleton/skeleton-bars";
+import { SkeletonCards } from "../../../../calendar-page/calendar-skeleton/skeleton-cards";
 
-import type { MetricLayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { MetricLayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

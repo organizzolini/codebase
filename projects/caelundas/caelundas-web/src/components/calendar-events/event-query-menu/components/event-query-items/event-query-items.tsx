@@ -6,7 +6,7 @@ import { buildSortSections } from "../event-query-content/components/event-query
 import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
 import { stopMenuClick } from "../event-query-submenu/event-query-submenu.utilities";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryValue } from "../../event-query-menu.types";
 import type { ReactNode } from "react";
 

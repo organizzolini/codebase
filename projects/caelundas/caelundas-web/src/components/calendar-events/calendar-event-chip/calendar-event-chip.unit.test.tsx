@@ -5,7 +5,7 @@ import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constan
 
 import { CalendarEventChip } from "./calendar-event-chip";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 const EVENT: CalendarEventRecord = {
   color: null,

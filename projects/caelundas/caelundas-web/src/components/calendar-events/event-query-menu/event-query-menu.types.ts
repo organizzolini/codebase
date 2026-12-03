@@ -1,4 +1,4 @@
-import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventFacetValue } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterQuery } from "../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventGroupField,

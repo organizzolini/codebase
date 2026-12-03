@@ -59,7 +59,7 @@ nx run caelundas-web:codegen-watch    # Regenerate on change
 
 The schema is the committed `caelundas-api/src/schema.gql`, so codegen needs no running API. After changing the API's resolvers or types, regenerate it with `nx run caelundas-api:graphql-schema:write`.
 
-`src/components/calendar-display/events-calendar/components/events-api/events-api.utilities.ts` sends a generated
+`src/components/calendar-page/events-calendar/components/events-api/events-api.utilities.ts` sends a generated
 document to the API with `queryApi`. The API's address is the
 `VITE_CAELUNDAS_API_URL` build variable, `http://localhost:6173/graphql` when
 unset.
@@ -71,7 +71,7 @@ The calendar adds its data layer:
 ```text
 src/
   components/
-    calendar-display/            # events-calendar (with its grid, loader, API client, views,
+    calendar-page/            # events-calendar (with its grid, loader, API client, views,
                                  # windows, and formats), the table, the timeline, and virtual list
     query-bar/                   # the query bar, its layout, view, group, filter, sort, select and page
                                  # strips, and the strip base and facet they share
@@ -81,6 +81,9 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents and MSW handlers
   hooks/
+    use-layout-params/          # The layout, its look and day in the link, and the layout names
+    use-query-params/           # The query strips (filter, group, sort, select, fold) in the link
+    use-skyfield-params/        # The skyfield keys in the link
     use-skyfield/               # The night sky's link overrides, settings, and request
 testing/
   graphql-api.ts                 # Serves generated MSW handlers over the shared server
@@ -127,7 +130,7 @@ The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
 
-The views' route tests live in `src/components/calendar-display/events-calendar/components/layout-names/layout-names.utilities.integration.test.tsx`, beside
+The views' route tests live in `src/components/calendar-page/events-calendar/events-calendar.utilities.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
 
@@ -140,13 +143,13 @@ finished rules, Clear and the active filters as chips, with the view selector
 at the right. The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The views are month, week, day, table, and timeline, listed in
-  `src/components/calendar-display/events-calendar/components/layout-names/layout-names.constants.ts`; the app owns that list, so a view is
+  `src/hooks/use-layout-params/layout-names.constants.ts`; the app owns that list, so a view is
   added or cut there. The `layout` search parameter holds the one picked.
   Without it, the view follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right. A link
   from before the agenda and the three-day view were cut still opens: `layout=agenda`
   as the table, `layout=three-day` as the week (`RETIRED_LAYOUTS`).
-- Charts and Totals measure the events of the table's days (`date` and `layout.days`,
+- Charts and Totals measure the events of the table's days (`layout.date` and `layout.days`,
   the same window and the same filter and grouping) instead of listing them.
   `useEventMetrics` reads the API's `eventMetrics` query through `queryApi`,
   keyed by its input and keeping the last answer while the next loads;
@@ -159,12 +162,12 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   memory, and `useMetricCatalog()` hands every consumer `{ catalog, error, retry,
   status }`, where `catalog` holds `metrics` in the order the API returns them (the picker's order), `bySlug`, the
   `measures` and each layout's `defaults`, the web's `DEFAULT_METRICS` kept to those the catalog has. Until it is `ready` the metric layouts
-  show a skeleton, or the error with Retry, and ask for nothing. The `metrics`
+  show a skeleton, or the error with Retry, and ask for nothing. The `select.metrics`
   search parameter lists metric slugs (`total-duration`), and so does a `metric`
   sort; `parseMetrics` maps an old enum name through `OLD_METRIC_ALIASES`
   (`TOTAL_DURATION_MINUTES`) and drops what is no slug, and `resolveMetrics` drops
   the slugs the loaded catalog lacks, falling back to the layout's defaults.
-  `compare` asks for the period before. No group is ever hidden: the
+  `layout.compare` asks for the period before. No group is ever hidden: the
   table's and the timeline's trees are built from events, so a group exists
   only if an event in the days shown has its key, and the metric layouts show
   every group the API returns, empty ones too (a link still carrying the
@@ -195,7 +198,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   tags are excluded for real and the rule shows as a chip the user may edit or
   remove. The default (no `group`, or every root with no picked tags), an empty
   grouping, and a `tag:*` level own no rule. Both directions are in
-  `useCalendarSearch` (`use-calendar-search.utilities.ts`), in the same `navigate`
+  `useQueryParams` (`use-query-params.utilities.ts`), in the same `navigate`
   call as the edit: `handleGroupingChange` runs `applyGroupRules` over the link's
   filter (or the default preset's when the link has none), rewriting, adding or
   removing the owned rules, one per root, in the same history entry;
@@ -212,7 +215,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   A strip with no chip to fold, below a tablet for Filter, stays plain; the
   link keeps its entry for when chips return. Unselecting a table column also
   drops the sorts that need it (`dropHiddenSorts`).
-- Three widths are told apart, in `src/components/calendar-display/events-calendar/components/calendar-window/calendar-viewport.utilities.ts`: a
+- Three widths are told apart, in `src/components/calendar-page/events-calendar/components/calendar-window/calendar-viewport.utilities.ts`: a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky
@@ -225,7 +228,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   calendar or Gantt can read that, and the toolbar calls the latest report.
 - A busy `+N more` list is the app's own, windowed by
   `VirtualList` over the pure functions in
-  `src/components/calendar-display/virtual-list/calendar-virtual-window.utilities.ts`. An event is listed once, on
+  `src/components/calendar-page/virtual-list/calendar-virtual-window.utilities.ts`. An event is listed once, on
   the day it begins, or on the first day for one already under way. An open
   group's list (`CalendarGroupList`) has no cap and no "+N more": it shows every
   event, wrapping inline, so the all-day row scrolls within `ALL_DAY_MAX_HEIGHT`
@@ -233,7 +236,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
 - The month is drawn by the app (`Month`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header lists the events running through every day of the month once; the
-  day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
+  day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `layout.ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
   and day views keep the vendored time grid and replace its all-day row
   (`CalendarAllDay`) and day headings through its render props.
 - Busy cells show **facet groups**, never per-event bars or kind counters:
@@ -245,7 +248,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   the first key of its first level. Chips show the group's icon, name and count
   and open in place; the Sort strip's sorts order the groups and the events in
   them (`sortCalendarGroups`, no metric sorts). The week and day's all-day row
-  has three states, kept in the `ad` link parameter (`c` Icon, one slim row of
+  has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count chips; none Name, chips with icon, name and count; `e` Card,
   every group open as a card), which a reload ignores. One "All day" button
   draws the icon of the state the row is in; a click steps to the next (Icon to
@@ -260,7 +263,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   of exactly one event is drawn as a group like any other, with its chip or card and a count of
   one. Each group is colored by its own tag in the scheme (`createColorScheme`; a level
   under a `parent` gives each child of that tag a palette color), nothing when
-  `colors=false`.
+  `layout.colors=false`.
 - Right clicking an event (a chip, a list row, a timeline instant) opens a
   menu of Group by, Sort by and Filter by, each listing only what that event
   has: its tags with the tags above them, then its timings. `EventQueryMenu`
@@ -311,7 +314,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (`getViewWindows` in `src/components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
+  (`getViewWindows` in `src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
   keyed by window and filter. The table lists 30 days from the one it opens on, or
   as many as the `layout.days` search parameter holds, up to 366.
 - The route reads its search from the location and reloads with
@@ -358,7 +361,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   period. An event with several values, such as an aspect between two planets,
   takes the first in the legend's order; one with none keeps the color of its
   kind, the API storing no color of its own. With no `color`, events are colored by type, kind by kind
-  (`EVENT_COLOR_RULES`); `colors=false` draws none.
+  (`EVENT_COLOR_RULES`); `layout.colors=false` draws none.
 - The timeline is the vendored ReUI Gantt, composed in `Timeline`:
   a row per group, nested and collapsible, a tag group grouped below its
   root's children nested under each tag between, and a column counting each
@@ -455,10 +458,10 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   covered dates. It is announced as a status. When the filters are what
   emptied the period, "No events match the filters" offers Clear filters.
   While a reload runs the page is marked busy and the notice waits.
-- The `date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
+- The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
-  by the schemas in `src/hooks/use-calendar-search/calendar-search.constants.ts`; one that does not parse is
+  by the schemas in `src/hooks/use-query-params/use-query-params.constants.ts`; one that does not parse is
   dropped. `toEventFilterInput` in `src/components/query-bar/filter-strip/components/event-filter-model/` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
@@ -481,7 +484,7 @@ a drawer on a tablet, and a bottom sheet on a phone.
 
 No view is withheld at any width. One that stops working at some width is
 cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
-`src/components/calendar-display/events-calendar/components/layout-names/layout-names.constants.ts`, which the compiler then follows to
+`src/hooks/use-layout-params/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region
@@ -489,7 +492,7 @@ focusable by themselves.
 
 ## Key files
 
-- [src/components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types.ts](src/components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types.ts): The event, facet, dataset and window types the views share
-- [src/components/calendar-display/events-calendar/components/events-api/events-api.utilities.ts](src/components/calendar-display/events-calendar/components/events-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
+- [src/components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types.ts](src/components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types.ts): The event, facet, dataset and window types the views share
+- [src/components/calendar-page/events-calendar/components/events-api/events-api.utilities.ts](src/components/calendar-page/events-calendar/components/events-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

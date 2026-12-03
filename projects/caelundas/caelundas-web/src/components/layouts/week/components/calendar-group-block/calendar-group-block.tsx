@@ -1,15 +1,15 @@
 import { use } from "react";
 
-import { CalendarGroupChip } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/calendar-group-chip";
-import { getSubGroups } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
-import { CalendarGroupSortContext } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { CalendarGroupChip } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/calendar-group-chip";
+import { getSubGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
+import { CalendarGroupSortContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { groupCalendarEvents } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
 
-import type { SubGroups } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.types";
-import type { CalendarGroupReference } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { SubGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.types";
+import type { CalendarGroupReference } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 

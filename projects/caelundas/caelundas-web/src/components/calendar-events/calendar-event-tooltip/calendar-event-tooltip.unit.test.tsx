@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { CalendarEventTooltip } from "./calendar-event-tooltip";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 const EVENT: CalendarEventRecord = {
   color: null,

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
+import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
 import { NONE_OPEN } from "../../../hooks/use-metric-layout/use-metric-layout.constants";
-import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 import { TagIcon } from "../../query-pickers/tag-icon/tag-icon";
 import { listOfferedValues } from "../filter-strip/components/event-filter-model/event-filter-fields.utilities";
 
@@ -24,8 +24,8 @@ import {
 } from "./components/group-strip-items/group-strip-items.utilities";
 import { COLOR_HINT, GROUP_MENU, TAG_PARENT } from "./group-strip.constants";
 
-import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { EventFacetValue } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableGroupsValue } from "../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type {
   DerivedEdge,

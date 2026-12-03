@@ -1,7 +1,7 @@
 import {
   deriveChildColor,
   readOklch,
-} from "../../calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-derive.utilities";
+} from "../../calendar-page/events-calendar/components/calendar-color-schemes/calendar-color-derive.utilities";
 import {
   findMetricValue,
   formatMetricChange,

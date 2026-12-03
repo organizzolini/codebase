@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { DayOpener } from "../../components/layouts/month/month.types";
 import type { AllDayMode } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type { EventGrouping } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";

@@ -15,7 +15,7 @@ import type {
   CalendarEventRecord,
   EventFacet,
   EventFacetValue,
-} from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 const value = (
   id: string,

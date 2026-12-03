@@ -103,7 +103,7 @@ describe("display menu's sky options", () => {
   });
 
   it("hides the sky and shows it again, writing the link", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
     await findSky();
     await openBranches("Skyfield");
     fireEvent.click(await findOption("Show the skyfield"));
@@ -120,7 +120,7 @@ describe("display menu's sky options", () => {
   });
 
   it("draws the zodiac's figures alone, and all of them again", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
     const api = readServedApi();
 
     await findSky();
@@ -151,7 +151,7 @@ describe("display menu's sky options", () => {
   });
 
   it("hides one figure of all, naming the rest", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
     await findSky();
     await openBranches("Skyfield", "Constellations", "Other figures");
     fireEvent.click(await findOption("Orion"));
@@ -168,7 +168,7 @@ describe("display menu's sky options", () => {
   });
 
   it("sets a setting to one of its values", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
     await findSky();
     await openBranches("Skyfield", "Opacity");
     fireEvent.click(await findOption("0.5"));
@@ -179,7 +179,7 @@ describe("display menu's sky options", () => {
   });
 
   it("sets a color to one of its swatches", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
     await findSky();
     await openBranches("Skyfield", "Background", "Skyfield top color");
     fireEvent.click(await findOption("Amber"));
@@ -190,7 +190,9 @@ describe("display menu's sky options", () => {
   });
 
   it("offers no Hide empty groups option, and an old link naming it still opens", async () => {
-    await renderCalendarRoute("/?layout=table&date=2026-03-01&hideEmpty=true");
+    await renderCalendarRoute(
+      "/?layout=table&layout.date=2026-03-01&hideEmpty=true",
+    );
     await openBranches();
     await findOption("Colors");
 
@@ -204,7 +206,7 @@ describe("display menu's sky options", () => {
 
   it("ticks what the link sets, and puts the sky back to its default", async () => {
     await renderCalendarRoute(
-      "/?date=2026-03-01&skyfield.constellations=zodiac&skyfield.opacity=0.5",
+      "/?layout.date=2026-03-01&skyfield.constellations=zodiac&skyfield.opacity=0.5",
     );
     await findSky();
     await openBranches("Skyfield", "Constellations");

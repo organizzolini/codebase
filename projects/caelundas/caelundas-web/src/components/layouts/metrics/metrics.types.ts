@@ -1,5 +1,5 @@
 import type { EventMetricCatalogQuery } from "../../../graphql/generated/operations";
-import type { MetricLayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { MetricLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 
 // 🏷️ Types
 

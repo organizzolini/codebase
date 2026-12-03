@@ -11,7 +11,7 @@ import {
   CONSTANTS_CACHE,
   EVENTS_CACHE,
   FACETS_CACHE,
-} from "../src/components/calendar-display/events-calendar/components/calendar-loader/calendar-loader.constants";
+} from "../src/components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.constants";
 import { CATALOG_CACHE } from "../src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
 import { METRICS_CACHE } from "../src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.constants";
 

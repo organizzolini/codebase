@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { EVENT_ROW_MINIMUM_HEIGHT } from "./calendar-event-row.constants";
 import { getEventRowHeight } from "./calendar-event-row.utilities";
 
-import type { CalendarEventTag } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventTag } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 describe(getEventRowHeight, () => {
   const tags: CalendarEventTag[] = Array.from({ length: 8 }, (_, index) => ({

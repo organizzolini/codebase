@@ -3,7 +3,7 @@ import { summarizeTags } from "../event-group-model/components/event-group-tags/
 import { DEFAULT_GROUP_LABEL } from "../event-group-model/event-group-fields.constants";
 import { listPickedGroups } from "../picked-group-chips/picked-group-chips.utilities";
 
-import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { TableGroupsState } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { GroupRun } from "../../group-strip.types";
 import type {

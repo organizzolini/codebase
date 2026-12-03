@@ -6,7 +6,7 @@ import {
   ICON_BY_TAG_NAME,
 } from "./tag-pill-label.constants";
 
-import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventFacet } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TagLead } from "./tag-pill-label.types";
 
 // 🔏 Private Functions

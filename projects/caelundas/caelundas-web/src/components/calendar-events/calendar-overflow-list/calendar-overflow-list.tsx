@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { formatCalendarDay } from "../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
-import { VirtualList } from "../../calendar-display/virtual-list/virtual-list";
+import { formatCalendarDay } from "../../calendar-page/events-calendar/components/calendar-format/calendar-format.utilities";
+import { VirtualList } from "../../calendar-page/virtual-list/virtual-list";
 import { CalendarEventRow } from "../calendar-event-row/calendar-event-row";
 
 import {
@@ -10,7 +10,7 @@ import {
   listDayEvents,
 } from "./calendar-overflow-list.utilities";
 
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

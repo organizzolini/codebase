@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { getTagColor } from "./calendar-tag-colors.utilities";
 
-import type { CalendarEventTag } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventTag } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 
 const tag = (path: string): CalendarEventTag => ({
   depth: 0,

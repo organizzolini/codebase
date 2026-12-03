@@ -12,7 +12,7 @@ import {
   toTaggedIds,
 } from "./group-strip-items.utilities";
 
-import type { EventFacetValue } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventFacetValue } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TagItemRow } from "../../group-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 

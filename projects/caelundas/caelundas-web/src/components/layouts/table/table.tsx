@@ -7,8 +7,8 @@ import {
 
 import { Table as TableRoot } from "@codebase/presentation";
 
+import { AGENDA_DAY_COUNT } from "../../../hooks/use-layout-params/layout-names.constants";
 import { useTableRows } from "../../../hooks/use-table-rows/use-table-rows";
-import { AGENDA_DAY_COUNT } from "../../calendar-display/events-calendar/components/layout-names/layout-names.constants";
 import { createEventGroupFields } from "../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
@@ -27,7 +27,7 @@ import type { CalendarNavigation } from "../../calendar-controls/calendar-naviga
 import type {
   CalendarEventRecord,
   EventFacet,
-} from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupLevel } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { ReactNode, UIEvent } from "react";

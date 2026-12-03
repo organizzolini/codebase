@@ -1,4 +1,4 @@
-import type { CalendarSearch } from "../../../use-calendar-search/calendar-search.types";
+import type { SkyfieldParameters as SkyfieldParameters } from "../../../use-skyfield-params/use-skyfield-params.types";
 import type { SkyfieldOverrides } from "../../use-skyfield.types";
 
 // 🏷️ Types
@@ -28,12 +28,14 @@ export interface SkyColorControl {
 /**
  * A link key the sky menu sets, such as `skyfield.lat`.
  */
-export type SkyParameterKey = Extract<keyof CalendarSearch, `sky${string}`>;
+export type SkyParameterKey = keyof SkyfieldParameters;
 
 /**
  * Sky key changes: a value to set, or undefined to reset.
  */
-export type SkySearchChange = Partial<Pick<CalendarSearch, SkyParameterKey>>;
+export type SkySearchChange = Partial<
+  Pick<SkyfieldParameters, SkyParameterKey>
+>;
 
 /**
  * A slider control: its link key, field, range, step, and unit.

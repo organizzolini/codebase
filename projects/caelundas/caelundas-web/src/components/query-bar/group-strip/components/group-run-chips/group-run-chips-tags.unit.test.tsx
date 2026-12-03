@@ -6,7 +6,7 @@ import { createEventGroupFields } from "../event-group-model/event-group-fields.
 
 import { GroupRunChips } from "./group-run-chips";
 
-import type { EventFacetValue } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventFacetValue } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { GroupRun } from "../../group-strip.types";
 import type { EventGroupLevel } from "../event-group-model/event-groups.types";
 

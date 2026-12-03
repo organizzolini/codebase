@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { useSkyfieldSettings } from "./use-skyfield-settings";
 
-import type { CalendarSearch } from "../../../use-calendar-search/calendar-search.types";
+import type { SkyfieldParameters } from "../../../use-skyfield-params/use-skyfield-params.types";
 
 /**
  * The link the router reads, and the navigation the hook makes.
@@ -13,7 +13,7 @@ const router = vi.hoisted(() => ({
     vi.fn<
       (options: {
         replace: boolean;
-        search: (previous: CalendarSearch) => CalendarSearch;
+        search: (previous: SkyfieldParameters) => SkyfieldParameters;
       }) => Promise<void>
     >(),
   search: {},
@@ -57,10 +57,10 @@ describe(useSkyfieldSettings, () => {
 
     expect(options?.replace).toBe(true);
     expect(
-      options?.search({ date: "2026-03-01", "skyfield.top": "#102040" }),
+      options?.search({ "skyfield.lon": 5, "skyfield.top": "#102040" }),
     ).toStrictEqual({
-      date: "2026-03-01",
       "skyfield.lat": 60,
+      "skyfield.lon": 5,
       "skyfield.top": undefined,
     });
   });

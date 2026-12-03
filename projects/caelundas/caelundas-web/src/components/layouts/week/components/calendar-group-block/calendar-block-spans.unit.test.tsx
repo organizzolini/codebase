@@ -5,7 +5,7 @@ import { createRecord } from "../../../../../../testing/calendar/calendar-record
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
 
-import type { CalendarEventGroup } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventGroup } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
 
 const EARLY = createRecord(
   "early",

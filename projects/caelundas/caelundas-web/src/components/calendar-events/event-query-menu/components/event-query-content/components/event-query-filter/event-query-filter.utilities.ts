@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
-import { formatDuration } from "../../../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
-import { formatCalendarDate } from "../../../../../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatDuration } from "../../../../../../calendar-page/events-calendar/components/calendar-format/calendar-format.utilities";
+import { formatCalendarDate } from "../../../../../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 import { NUMERIC_TAG_NAME } from "../../../../../../query-bar/filter-strip/components/event-filter-model/event-filter-fields.constants";
 import {
   DERIVED_FIELD_IDS,
@@ -19,7 +19,7 @@ import { buildTagItems } from "../event-query-tags/event-query-tags.utilities";
 
 import { isPickOn, togglePick } from "./event-query-filter-rules.utilities";
 
-import type { CalendarEventRecord } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventQueryItem,
   EventQueryPick,

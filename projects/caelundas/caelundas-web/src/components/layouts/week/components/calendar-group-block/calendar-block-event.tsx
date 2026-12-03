@@ -1,11 +1,11 @@
-import { formatEventRange } from "../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
-import { getEventOutline } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
 import { CalendarEventChip } from "../../../../calendar-events/calendar-event-chip/calendar-event-chip";
 import { EventQueryMenu } from "../../../../calendar-events/event-query-menu/event-query-menu";
+import { formatEventRange } from "../../../../calendar-page/events-calendar/components/calendar-format/calendar-format.utilities";
+import { getEventOutline } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../table/components/table-name-cell/table-name-cell.utilities";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CSSProperties, ReactNode } from "react";
 
 // 🔖 Type

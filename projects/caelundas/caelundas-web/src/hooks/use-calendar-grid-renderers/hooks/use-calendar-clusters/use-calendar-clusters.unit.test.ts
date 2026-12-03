@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { useCalendarClusters } from "./use-calendar-clusters";
 
-import type { CalendarEventRecord } from "../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { LayoutName } from "../../../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { CalendarEventRecord } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { LayoutName } from "../../../use-layout-params/layout-names.types";
 
 function event(
   id: string,

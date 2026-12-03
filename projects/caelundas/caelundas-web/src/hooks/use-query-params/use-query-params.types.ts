@@ -1,0 +1,50 @@
+import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGrouping } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { ViewSelection } from "../../components/query-bar/view-strip/view-strip.types";
+
+// 🏷️ Types
+
+/**
+ * The URL parameters that say what the calendar queries: the query strips'.
+ */
+export interface QueryParameters {
+  /**
+   * The ReUI filter tree; no filter when absent.
+   */
+  filter?: EventFilterQuery | undefined;
+  /**
+   * The folded query strips, comma-separated (`select,group`); none folded when absent.
+   */
+  fold?: string | undefined;
+  /**
+   * The levels the table and the timeline group events by, outermost
+   * first, empty for none; each layout's default when absent.
+   */
+  group?: EventGrouping | undefined;
+  /**
+   * The columns the table shows, first first: `name`, `start`, `end`, or a tag's id; its default columns when absent.
+   */
+  "select.columns"?: readonly string[] | undefined;
+  /**
+   * The metrics the metric layouts measure, first first; each layout's defaults when absent.
+   */
+  "select.metrics"?: readonly string[] | undefined;
+  /**
+   * How the timeline orders its groups, the first sort first; by the first group's name when absent.
+   */
+  sort?: readonly GroupSort[] | undefined;
+}
+
+/**
+ * What the query strips write to the link.
+ */
+export interface UseQueryParamsResult {
+  handleColumnsChange: (columns: readonly string[] | undefined) => void;
+  handleFilterChange: (filter: EventFilterQuery) => void;
+  handleFoldChange: (fold: string | undefined) => void;
+  handleGroupingChange: (grouping: EventGrouping) => void;
+  handleMetricsChange: (metrics: readonly string[] | undefined) => void;
+  handleSortChange: (sort: readonly GroupSort[] | undefined) => void;
+  handleViewSelect: (selection: ViewSelection) => void;
+}

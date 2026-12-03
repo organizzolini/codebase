@@ -10,7 +10,7 @@ import {
 } from "./layout-strip.utilities";
 
 import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 
 /**
  * Applies a leaf from a view, returning the handlers it called.
@@ -22,9 +22,9 @@ function apply(
   const handlers: UseCalendarDisplayResult["handlers"] = {
     handleColorsChange: vi.fn<(enabled: boolean) => void>(),
     handleCompareChange: vi.fn<(enabled: boolean) => void>(),
+    handleLayoutChange: vi.fn<() => void>(),
     handleScaleChange: vi.fn<() => void>(),
     handleSymbolsChange: vi.fn<() => void>(),
-    handleViewChange: vi.fn<() => void>(),
   };
 
   applyLayoutLeaf(leaf, { handlers, layout });
@@ -128,10 +128,12 @@ describe("layout-strip utilities", () => {
 
   describe(applyLayoutLeaf, () => {
     it("sets the calendar view, and ignores one it does not know", () => {
-      expect(apply("calendar:week").handleViewChange).toHaveBeenCalledWith(
+      expect(apply("calendar:week").handleLayoutChange).toHaveBeenCalledWith(
         "week",
       );
-      expect(apply("calendar:narnia").handleViewChange).not.toHaveBeenCalled();
+      expect(
+        apply("calendar:narnia").handleLayoutChange,
+      ).not.toHaveBeenCalled();
     });
 
     it("sets the scale", () => {
@@ -143,14 +145,14 @@ describe("layout-strip utilities", () => {
     it("switches to the timeline when a scale is picked from another layout", () => {
       const handlers = apply("scale:week", "table");
 
-      expect(handlers.handleViewChange).toHaveBeenCalledWith("timeline");
+      expect(handlers.handleLayoutChange).toHaveBeenCalledWith("timeline");
       expect(handlers.handleScaleChange).toHaveBeenCalledWith("week");
-      expect(apply("scale:week").handleViewChange).not.toHaveBeenCalled();
+      expect(apply("scale:week").handleLayoutChange).not.toHaveBeenCalled();
     });
 
     it("ignores a scale it does not know, and a leaf that is neither", () => {
       expect(apply("scale:narnia").handleScaleChange).not.toHaveBeenCalled();
-      expect(apply("colors").handleViewChange).not.toHaveBeenCalled();
+      expect(apply("colors").handleLayoutChange).not.toHaveBeenCalled();
     });
   });
 });

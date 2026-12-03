@@ -14,7 +14,7 @@ import {
 import type {
   LayoutName,
   TimelineScale,
-} from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+} from "../../../hooks/use-layout-params/layout-names.types";
 import type { LucideIcon } from "lucide-react";
 
 // ♟️ Constants

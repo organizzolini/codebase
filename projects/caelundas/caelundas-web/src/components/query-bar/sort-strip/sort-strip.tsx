@@ -39,8 +39,8 @@ import {
   toSortValue,
 } from "./sort-strip.utilities";
 
-import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { EventFacet } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 import type { StripFold } from "../query-bar/components/query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";

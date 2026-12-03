@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useCalendarDisplay } from "./use-calendar-display";
 
-import type { CalendarSearch } from "../use-calendar-search/calendar-search.types";
+import type { LayoutParameters } from "../use-layout-params/use-layout-params.types";
 
 /**
  * The link the router reads, and the navigation the hooks make.
@@ -13,7 +13,7 @@ const router = vi.hoisted(() => ({
     vi.fn<
       (options: {
         replace: boolean;
-        search: (previous: CalendarSearch) => CalendarSearch;
+        search: (previous: LayoutParameters) => LayoutParameters;
       }) => Promise<void>
     >(),
   search: {},
@@ -47,10 +47,10 @@ describe(useCalendarDisplay, () => {
 
   it("reads what the link sets", () => {
     router.search = {
-      colors: false,
-      compare: true,
+      "layout.colors": false,
+      "layout.compare": true,
       "layout.scale": "week",
-      symbols: "emojis",
+      "layout.symbols": "emojis",
     };
 
     const { result } = renderHook(() => useCalendarDisplay("UTC"));
@@ -72,9 +72,9 @@ describe(useCalendarDisplay, () => {
       handlers: {
         handleColorsChange: expect.any(Function),
         handleCompareChange: expect.any(Function),
+        handleLayoutChange: expect.any(Function),
         handleScaleChange: expect.any(Function),
         handleSymbolsChange: expect.any(Function),
-        handleViewChange: expect.any(Function),
       },
       sky: expect.objectContaining({ off: false }),
       state: {

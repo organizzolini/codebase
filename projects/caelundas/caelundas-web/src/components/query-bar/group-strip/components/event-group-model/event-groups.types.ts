@@ -2,7 +2,7 @@ import type {
   CalendarEventRecord,
   EventFacetValue,
   TagMenuFlag,
-} from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { FilterOption } from "@codebase/presentation";
 import type { ReactNode } from "react";
 

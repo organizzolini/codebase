@@ -1,10 +1,6 @@
 import { HttpResponse } from "msw";
 
-import { getViewWindows } from "../../src/components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
-import {
-  layoutNameSchema,
-  timelineScaleSchema,
-} from "../../src/components/calendar-display/events-calendar/components/layout-names/layout-names.constants";
+import { getViewWindows } from "../../src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 import {
   mockDatasetQuery,
   mockEventMetricCatalogQuery,
@@ -15,6 +11,10 @@ import {
   mockViewsQuery,
   mockWindowsQuery,
 } from "../../src/graphql/generated/mocks";
+import {
+  layoutNameSchema,
+  timelineScaleSchema,
+} from "../../src/hooks/use-layout-params/layout-names.constants";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";

@@ -83,7 +83,7 @@ describe("index", () => {
   });
 
   it("shows the requested month as a grid under one toolbar row", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
 
     const grid = await screen.findByRole("grid", { name: "March 2026" });
     const toolbar = screen.getByTestId("calendar-toolbar");
@@ -101,7 +101,7 @@ describe("index", () => {
   });
 
   it("shows each event at its time in the observer's zone", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
 
     const event = await findMonthEvent(/^Mars Conjunct Venus/u);
 
@@ -114,7 +114,7 @@ describe("index", () => {
   });
 
   it("tells a span apart from an instant by its derived duration", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
 
     const [span] = await findMonthEvents(/^Mercury Retrograde/u);
 
@@ -127,7 +127,7 @@ describe("index", () => {
   });
 
   it("moves to the next month and reads its events", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
 
     const toolbar = await findToolbar();
 
@@ -140,7 +140,7 @@ describe("index", () => {
   });
 
   it("offers the covered dates for a month outside the data", async () => {
-    await renderCalendarRoute("/?date=2025-01-01");
+    await renderCalendarRoute("/?layout.date=2025-01-01");
 
     await screen.findByRole("grid", { name: "January 2025" });
 
@@ -158,7 +158,7 @@ describe("index", () => {
   });
 
   it("offers the last covered day for a month after the data", async () => {
-    await renderCalendarRoute("/?date=2030-01-01");
+    await renderCalendarRoute("/?layout.date=2030-01-01");
 
     await screen.findByRole("grid", { name: "January 2030" });
 
@@ -168,7 +168,7 @@ describe("index", () => {
   });
 
   it("says when a month inside the data holds no events", async () => {
-    await renderCalendarRoute("/?date=2026-05-01");
+    await renderCalendarRoute("/?layout.date=2026-05-01");
 
     await screen.findByRole("grid", { name: "May 2026" });
 
@@ -177,7 +177,7 @@ describe("index", () => {
   });
 
   it("shows a skeleton while the API answers", async () => {
-    await renderCalendarRoute("/?date=2026-03-01", {
+    await renderCalendarRoute("/?layout.date=2026-03-01", {
       api: { hang: true },
       waitForLoad: false,
     });
@@ -191,7 +191,7 @@ describe("index", () => {
     const api = serveCalendarApi();
 
     api.fail("The API answered 404");
-    await renderCalendarRoute("/?date=2026-03-01", { api });
+    await renderCalendarRoute("/?layout.date=2026-03-01", { api });
 
     await expect(
       screen.findByText("The events could not be loaded"),
@@ -206,7 +206,7 @@ describe("index", () => {
   });
 
   it("opens on today when the date in the link is not a date", async () => {
-    await renderCalendarRoute("/?date=2026-02-30");
+    await renderCalendarRoute("/?layout.date=2026-02-30");
 
     const today = new Date().toLocaleString("en-US", {
       month: "long",
@@ -219,7 +219,7 @@ describe("index", () => {
   });
 
   it("says when the API holds no events at all", async () => {
-    await renderCalendarRoute("/?date=2026-03-01", {
+    await renderCalendarRoute("/?layout.date=2026-03-01", {
       api: { events: [], tags: [] },
     });
 
@@ -340,7 +340,7 @@ describe("index", () => {
   });
 
   it("opens the Filter list over the calendar, with attributes to search", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
 
     fireEvent.click(
       within(await findToolbar()).getByRole("button", {
@@ -359,7 +359,7 @@ describe("index", () => {
     "filters the calendar by a value ticked in the Filter list",
     BUILDER_TEST,
     async () => {
-      await renderCalendarRoute("/?date=2026-03-01");
+      await renderCalendarRoute("/?layout.date=2026-03-01");
       fireEvent.click(
         within(await findToolbar()).getByRole("button", {
           name: /^Filter(,|$)/u,
@@ -454,7 +454,7 @@ describe("index", () => {
   });
 
   it("turns the colors off and on again from the Display menu", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
     await screen.findByRole("grid", { name: "March 2026" });
 
     // The switch starts on; each click turns it the other way.
@@ -478,7 +478,7 @@ describe("index", () => {
   });
 
   it("switches the symbols to emojis and back from the Display menu", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
     await screen.findByRole("heading", { level: 1 });
 
     for (const name of ["Emojis", "Glyphs"]) {
@@ -504,7 +504,7 @@ describe("index", () => {
   });
 
   it("draws the group strip from the link at once, not from the reload still running", async () => {
-    await renderCalendarRoute("/?date=2026-03-04");
+    await renderCalendarRoute("/?layout.date=2026-03-04");
     const router = getRenderedRouter();
 
     await screen.findByRole("button", { name: "Open the week of 2026-03-12" });
@@ -543,7 +543,9 @@ describe("index", () => {
       JSON.stringify([{ field: "month" }, { field: "end-month" }]),
     );
 
-    await renderCalendarRoute(`/?date=2026-03-04&layout=table&group=${group}`);
+    await renderCalendarRoute(
+      `/?layout.date=2026-03-04&layout=table&group=${group}`,
+    );
 
     const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
 
@@ -553,7 +555,7 @@ describe("index", () => {
   });
 
   it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
-    await renderCalendarRoute("/?date=2026-03-04&symbols=emojis");
+    await renderCalendarRoute("/?layout.date=2026-03-04&layout.symbols=emojis");
     const router = getRenderedRouter();
 
     fireEvent.click(
@@ -564,9 +566,9 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        date: "2026-03-12",
         layout: "week",
-        symbols: "emojis",
+        "layout.date": "2026-03-12",
+        "layout.symbols": "emojis",
       });
     });
 
@@ -576,15 +578,17 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        date: "2026-03-12",
         layout: "day",
-        symbols: "emojis",
+        "layout.date": "2026-03-12",
+        "layout.symbols": "emojis",
       });
     });
   });
 
   it("opens a day's level from its right-click menu, keeping the rest of the link", async () => {
-    await renderCalendarRoute("/?date=2026-03-04&symbols=emojis&ad=c");
+    await renderCalendarRoute(
+      "/?layout.date=2026-03-04&layout.symbols=emojis&layout.ad=c",
+    );
     const router = getRenderedRouter();
 
     fireEvent.contextMenu(
@@ -596,10 +600,10 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        ad: "c",
-        date: "2026-03-12",
         layout: "day",
-        symbols: "emojis",
+        "layout.ad": "c",
+        "layout.date": "2026-03-12",
+        "layout.symbols": "emojis",
       });
     });
 
@@ -612,14 +616,14 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
-        date: "2026-03-12",
         layout: "month",
+        "layout.date": "2026-03-12",
       });
     });
   });
 
   it("filters, groups and sorts by an event's tags and timings from its right-click menu", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
     const router = getRenderedRouter();
 
     fireEvent.contextMenu(await findPillTrigger());
@@ -661,7 +665,7 @@ describe("index", () => {
   });
 
   it("keeps the all-day state in the link, and never loads again for it", async () => {
-    await renderCalendarRoute("/?layout=week&date=2026-03-04");
+    await renderCalendarRoute("/?layout=week&layout.date=2026-03-04");
     const router = getRenderedRouter();
     const api = readServedApi();
 
@@ -670,13 +674,13 @@ describe("index", () => {
     );
     await screen.findByRole("button", { name: /^All day: Card/u });
 
-    expect(router.state.location.search).toMatchObject({ ad: "e" });
+    expect(router.state.location.search).toMatchObject({ "layout.ad": "e" });
     expect(api.requests.events).toHaveLength(1);
   });
 
   describe("sky link parameters", () => {
     it("keeps them through the calendar's own navigation", async () => {
-      await renderCalendarRoute("/?date=2026-03-01&skyfield.lat=51.5");
+      await renderCalendarRoute("/?layout.date=2026-03-01&skyfield.lat=51.5");
       const router = getRenderedRouter();
       const toolbar = await findToolbar();
 
@@ -685,13 +689,13 @@ describe("index", () => {
       await screen.findByRole("grid", { name: "April 2026" });
 
       expect(router.state.location.search).toMatchObject({
-        date: "2026-04-01",
+        "layout.date": "2026-04-01",
         "skyfield.lat": 51.5,
       });
     });
 
     it("does not run the loader again for a change to them alone", async () => {
-      await renderCalendarRoute("/?date=2026-03-01");
+      await renderCalendarRoute("/?layout.date=2026-03-01");
       const api = readServedApi();
       const router = getRenderedRouter();
 
@@ -713,7 +717,7 @@ describe("index", () => {
     });
 
     it("still runs the loader for a change to the calendar", async () => {
-      await renderCalendarRoute("/?date=2026-03-01&skyfield.lat=51.5");
+      await renderCalendarRoute("/?layout.date=2026-03-01&skyfield.lat=51.5");
       const api = readServedApi();
       const router = getRenderedRouter();
 
@@ -722,7 +726,7 @@ describe("index", () => {
       const loads = api.requests.windows.length;
 
       await router.navigate({
-        search: (previous) => ({ ...previous, date: "2026-04-01" }),
+        search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
         to: "/",
       });
 

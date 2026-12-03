@@ -6,7 +6,7 @@ import {
   TIMELINE_UNIT_WIDTHS,
 } from "./calendar-timeline-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TimelineBar } from "../../timeline.types";
 import type { GanttEvent, GanttScale } from "@codebase/presentation";
 

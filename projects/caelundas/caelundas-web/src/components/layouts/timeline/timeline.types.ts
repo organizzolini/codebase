@@ -1,4 +1,4 @@
-import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { GanttEvent, GanttResource } from "@codebase/presentation";
 

@@ -3,7 +3,7 @@
 import type {
   CalendarEventRecord,
   EventFacet,
-} from "../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableRowModel } from "../../components/layouts/table/table.types";
 import type {
   EventGroupField,

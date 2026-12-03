@@ -49,7 +49,7 @@ function readGroupRules(): LinkedRule[] {
 
 describe("the Group facet's filter rules", () => {
   it("adds a rule for an explicit pick, and removes it when the pick is cleared", async () => {
-    await renderCalendarRoute("/?date=2026-03-01");
+    await renderCalendarRoute("/?layout.date=2026-03-01");
 
     const strip = await screen.findByTestId("group-strip");
 
