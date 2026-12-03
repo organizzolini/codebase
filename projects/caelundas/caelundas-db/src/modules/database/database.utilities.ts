@@ -5,8 +5,6 @@ import { COORDINATE_SCALE } from "./database.constants";
 import type { Moment } from "moment-timezone";
 import type { ValueTransformer } from "typeorm";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -46,3 +44,5 @@ export function createMomentTransformer(): ValueTransformer {
           : value,
   };
 }
+
+// 🔏 Private Functions

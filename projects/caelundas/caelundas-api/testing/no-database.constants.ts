@@ -2,6 +2,8 @@ import { type Mock, vi } from "vitest";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
+// ♟️ Constants
+
 // 🌟 Stars
 
 const VEGA: Star = {

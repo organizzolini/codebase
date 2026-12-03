@@ -28,3 +28,5 @@ export function compareRankedPaths(
 
   return left.length === right.length ? 0 : -1;
 }
+
+// 🔏 Private Functions

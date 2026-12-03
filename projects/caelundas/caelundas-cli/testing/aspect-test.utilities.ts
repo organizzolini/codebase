@@ -6,6 +6,8 @@ import type { Body } from "../src/modules/caelundas/caelundas.types";
 import type { DetectedCalendarEvent } from "../src/modules/calendar-events/calendar-events.types";
 import type { CoordinateEphemeris } from "../src/modules/ephemeris/ephemeris.types";
 
+// 🌎 Public Functions
+
 /**
  * Canonical minute fixture frequently used by aspect detection tests.
  */
@@ -313,6 +315,8 @@ export function createProgressiveAspectEvent({
     tags: ["Astronomy", "Astrology", aspectTag, body1, body2, aspect, phase],
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Determine whether every canonical body has an ephemeris entry.

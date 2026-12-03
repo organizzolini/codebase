@@ -1,5 +1,7 @@
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 
+// 🌎 Public Functions
+
 /**
  * The events with each of the extra ones the sweep did not already detect, so
  * a boundary found on the window's edge counts once.
@@ -20,6 +22,8 @@ export function withEdgeEvents(
     }),
   ];
 }
+
+// 🔏 Private Functions
 
 /** An event's identity: its minute and its tags, in any order. */
 function eventKey(event: DetectedCalendarEvent): string {

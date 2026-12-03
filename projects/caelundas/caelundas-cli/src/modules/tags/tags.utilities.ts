@@ -15,6 +15,8 @@ import { TAG_ROOT } from "./tags.constants";
 
 import type { ClassifiableEvent, TagMap, TagPath } from "./tags.types";
 
+// 🌎 Public Functions
+
 /**
  * The tree nodes an event links to, as root-to-node paths; a raw tag no map knows becomes a root of its own.
  */
@@ -93,6 +95,8 @@ export function tagSlug(name: string): string {
 
   return slug;
 }
+
+// 🔏 Private Functions
 
 /**
  * The dignity of a traditional planet in the sign an ingress names: the strongest listing dignity, or peregrine.

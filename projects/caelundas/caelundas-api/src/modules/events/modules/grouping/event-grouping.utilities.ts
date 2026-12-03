@@ -15,3 +15,5 @@ export function createPeriodKeysSql(day: string, hour: string): PeriodKeysSql {
     year: `substr(${day}, 1, 4)`,
   };
 }
+
+// 🔏 Private Functions

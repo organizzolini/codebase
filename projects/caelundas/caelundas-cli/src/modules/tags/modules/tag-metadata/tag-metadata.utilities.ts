@@ -7,6 +7,8 @@ import { TAG_ICON_BY_NAME, TAG_METADATA } from "./tag-metadata.constants";
 
 import type { TagMenuFlags, TagMetadata } from "./tag-metadata.types";
 
+// 🌎 Public Functions
+
 /**
  * Whether each menu offers the node at `path`: every tag is grouped by, leaves included; structural tags are only grouped and sorted, applied ones filtered and grouped.
  */
@@ -42,6 +44,8 @@ export function tagMetadata(path: readonly string[]): TagMetadata {
         : null),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * The icon of the node at `path`: its own entry, else one for its name or its last word, else the nearest ancestor's.

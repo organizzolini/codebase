@@ -1,5 +1,3 @@
-// 🌎 Utilities
-
 import {
   METRIC_EXPRESSIONS_CLASS_DEFINITIONS,
   METRIC_EXPRESSIONS_COLUMNS,
@@ -19,6 +17,8 @@ import type {
   MetricExpressionTree,
 } from "./metric-expressions.types";
 import type { Metric, MetricExpression } from "@codebase/caelundas-db";
+
+// 🌎 Public Functions
 
 /**
  * Builds each metric's expression tree, by slug, with operands in position
@@ -132,6 +132,8 @@ export function spliceMetricExpressionsMarkdown(
 
   return [...lines.slice(0, start), block, ...lines.slice(end + 1)].join("\n");
 }
+
+// 🔏 Private Functions
 
 /** A node's declaration: its id and quoted label, in its class's shape. */
 function declarationOf({

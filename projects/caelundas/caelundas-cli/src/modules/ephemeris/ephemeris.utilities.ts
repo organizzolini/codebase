@@ -5,7 +5,7 @@ import { EphemerisUnavailableError } from "./ephemeris.constants";
 import type { SwissEphemerisSubject } from "./ephemeris.types";
 import type { Moment } from "moment-timezone";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Throws unless a `calc` or `pheno_ut` result came from the Swiss Ephemeris
@@ -34,3 +34,5 @@ export function assertSwissEphemerisResult(
 export function toEphemerisTimestamp(minute: Moment): string {
   return new Date(minute.valueOf()).toISOString();
 }
+
+// 🔏 Private Functions

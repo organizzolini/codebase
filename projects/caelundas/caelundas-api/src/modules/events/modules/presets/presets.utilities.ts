@@ -14,3 +14,5 @@ export function anyOf(root: string, paths: readonly string[]): PresetRule[] {
     root,
   }));
 }
+
+// 🔏 Private Functions

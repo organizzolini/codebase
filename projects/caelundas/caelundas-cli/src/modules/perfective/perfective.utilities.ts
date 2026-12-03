@@ -11,7 +11,7 @@ import type { Body } from "../caelundas/caelundas.types";
 import type { EphemerisNeeds } from "../ephemeris/ephemeris.types";
 import type { DetectorFamily } from "./perfective.types";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * The bodies and features a sweep of these families needs ephemerides for, in
@@ -54,3 +54,5 @@ export function ephemerisNeedsFor(
     illuminationBodies: illumination,
   };
 }
+
+// 🔏 Private Functions
