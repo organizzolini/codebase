@@ -411,6 +411,13 @@
       "members": ["seed"],
     },
     {
+      // Every concrete subject entity declares its own `subjectType`. The
+      // subject list reads it as `entity.subjectType` through the shared
+      // `Subject` base, a structural reference no class-member analysis follows.
+      "extends": "Subject",
+      "members": ["subjectType"],
+    },
+    {
       // `GrammaticalExample.parent` is the one relation every example table
       // declares for its own parent. Seeding reads it through the indexed type
       // `GrammaticalExample["parent"]` and the `{ parent: { id } }` where and
