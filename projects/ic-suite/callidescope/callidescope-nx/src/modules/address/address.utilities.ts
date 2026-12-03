@@ -6,7 +6,7 @@ import {
 } from "../plugin/plugin-context.utilities";
 import { resolveExecutorScope } from "../plugin/plugin.utilities";
 
-import type { AddressExecutorOptions } from "../../executors/address.types";
+import type { AddressExecutorOptions } from "./address.types";
 import type { ExecutorContext } from "@nx/devkit";
 
 // 🌎 Public Functions
