@@ -1,4 +1,4 @@
-import { execSync } from "node:child_process";
+import { execFileSync } from "node:child_process";
 import { existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
@@ -751,10 +751,11 @@ describe(PluginService, () => {
     });
 
     function hash(templatePaths = ["templates/widget"]): string {
-      return execSync(service.buildTemplateHashCommand(templatePaths), {
-        cwd: root,
-        encoding: "utf8",
-      });
+      return execFileSync(
+        process.execPath,
+        ["-e", service.buildTemplateHashProgram(templatePaths)],
+        { cwd: root, encoding: "utf8" },
+      );
     }
 
     it("prints the same digest for the same contents", () => {
@@ -790,6 +791,12 @@ describe(PluginService, () => {
 
     it("survives a quote in a path", () => {
       expect(() => hash(["it's"])).not.toThrow();
+    });
+
+    it("keeps a quote in a path out of the shell command", () => {
+      const command = service.buildTemplateHashCommand(["it's"]);
+
+      expect(command).toMatch(/^node -e '[^']+'$/);
     });
   });
 });

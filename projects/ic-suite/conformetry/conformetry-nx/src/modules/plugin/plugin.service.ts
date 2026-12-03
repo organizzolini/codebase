@@ -302,13 +302,19 @@ export class PluginService {
    * The program travels base64-encoded, so no path can alter the shell command.
    */
   public buildTemplateHashCommand(templatePaths: string[]): string {
-    const program = TEMPLATE_HASH_SOURCE.replace(
+    const encoded = Buffer.from(
+      this.buildTemplateHashProgram(templatePaths),
+    ).toString("base64");
+
+    return `node -e 'eval(Buffer.from("${encoded}","base64").toString())'`;
+  }
+
+  /** Builds the Node program that prints one digest of the template folders. */
+  public buildTemplateHashProgram(templatePaths: string[]): string {
+    return TEMPLATE_HASH_SOURCE.replace(
       "DIRECTORIES",
       JSON.stringify(templatePaths),
     );
-    const encoded = Buffer.from(program).toString("base64");
-
-    return `node -e 'eval(Buffer.from("${encoded}","base64").toString())'`;
   }
 
   /**
