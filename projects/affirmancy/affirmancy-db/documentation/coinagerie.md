@@ -8,7 +8,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **ace**: The first rank of a suit, held in `CardRank` in `card-rank.entity.ts` (Latin Solus, numeral I, Kether); an ace carries its own sign and planet on a tarot card.
 - **aett**: One of the three groups of eight runes of the Elder Futhark (Creation, Transformation, Divinity), held in `RuneAett` in `rune-aett.entity.ts`; the lookup name is the workbook's whole cell, such as "First: Creation (Frey and Freja)".
 - **af**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
-- **affirmation**: One generated sentence for a grammatical combination, held in `Affirmation` in `affirmation.entity.ts`; it is kept when it has validations and every one is valid.
+- **affirmation**: One generated sentence that passed validation, for a subject and a grammatical combination, held in `Affirmation` in `affirmation.entity.ts`; its `thread_id` names the run's LangGraph checkpoint thread.
 - **air**: The element of the Swords suit, held in `Element` in `element.entity.ts`; also what the Hebrew letter Aleph governs, so the Fool is Air through its letter.
 - **ajna**: The Sanskrit name of the Third Eye chakra, in the subject name "Third Eye Chakra (Ajna)" in `chakra.constants.ts`; the chakra of every tarot court card.
 - **aleph**: The first Hebrew letter in `hebrew-letter.constants.ts`, a Mother letter on path 11 from Kether to Chokmah that governs the element Air.
@@ -32,8 +32,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **clover**: The second Lenormand card, in `lenormand-first.constants.ts`; it carries the Six of Diamonds.
 - **composition**: The two primary elements and the operator a compound element is made of, held in `ElementComposition` in `element-composition.entity.ts`; Steam is Fire - Water.
 - **court**: A tarot Page, Knight, Queen or King; with the ace it carries its own sign and planet, where a pip card takes them from its decan.
-- **creatable**: Part of `PostgresqlCreatableEntity`, the base that adds only the creation columns; `AffirmationValidation` extends it because a verdict is never updated.
-- **criterion**: What a validator checked, held in `criterion` of `AffirmationValidation` in `affirmation-validation.entity.ts`: the grammar of the affirmation or its fit to the subject.
+- **criterion**: What a validator checked, the grammar of an affirmation or its fit to the subject; only the migration test uses it, to build verdict rows in the dropped `affirmation_validations` table.
 - **crossroad**: The Lenormand card whose `subjects.py` name is Crossroads and whose workbook name is Way, in `lenormand-second.constants.ts`; it carries the Queen of Diamonds.
 - **crown**: The seventh chakra in `chakra.constants.ts` (Sahasrara): 1000 petals, no seed syllable, color White, element Time and the Solfeggio tone Ti. Also the English name of the Sefirah Kether.
 - **cup**: The Cups suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Poculi, Water); a playing-card Club maps to it.
@@ -81,7 +80,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **modality**: The quality of a sign by its place in a season (Cardinal, Fixed, Mutable), held in `Modality` in `modality.entity.ts`; each sign links to one, and Ophiuchus to none.
 - **monday**: The weekday whose subject has order 1 in `weekday.constants.ts`, ruled by the Moon; the week starts here, as it does in `subjects.py`, not on Sunday.
 - **muladhara**: The Sanskrit name of the Root chakra, in the subject name "Root Chakra (Muladhara)" in `chakra.constants.ts`.
-- **neck**: The second body region (Taurus), used as a second subject in the generation tests.
+- **neck**: The second body region (Taurus), used as a second subject in the affirmation tests.
 - **north**: A compass direction, held in `Direction` in `direction.entity.ts` and linked from Earth; also the first word of the North Node subject in `astrology-node.constants.ts`.
 - **numerator**: The top of the fraction of a circle an aspect spans, held in `fractionNumerator` of `AstrologyAspect`; checked to be above zero.
 - **ophiuchus**: The thirteenth sign, order 13 in `astrology-sign.constants.ts`, which has an emoji and a symbol but no modality, polarity or dignity links.

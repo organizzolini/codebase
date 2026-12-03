@@ -1,13 +1,13 @@
 import { describeGrammar } from "../prompt/prompt.utilities";
+import { NO_TOKEN_USAGE } from "../research-graph/research-graph.constants";
 
 import {
   AFFIRMATION_MAXIMUM_ATTEMPTS,
   AFFIRMATION_MAXIMUM_DELAY_MILLISECONDS,
   AFFIRMATION_MINIMUM_DELAY_MILLISECONDS,
-  NO_TOKEN_USAGE,
 } from "./affirmation-graph.constants";
 
-import type { PromptGrammar } from "../prompt/prompt.types";
+import type { PromptGrammar, PromptGrammarValue } from "../prompt/prompt.types";
 import type { AffirmationGraphState } from "./affirmation-graph-node.types";
 import type { GrammarCombination } from "./affirmation-graph.types";
 import type { GrammaticalCombination } from "@codebase/affirmancy-db";
@@ -105,18 +105,27 @@ export function toGrammarCombination(
   examples: readonly string[],
 ): GrammarCombination {
   return {
-    aspect: combination.aspect,
-    deixis: combination.deixis,
+    aspect: toGrammarValue(combination.aspect),
+    deixis: toGrammarValue(combination.deixis),
     description: combination.description,
     emoji: combination.emoji,
     examples,
-    form: combination.form,
+    form: toGrammarValue(combination.form),
     id: combination.id,
-    mood: combination.mood,
-    number: combination.number,
-    person: combination.person,
-    polarity: combination.polarity,
-    tense: combination.tense,
-    voice: combination.voice,
+    mood: toGrammarValue(combination.mood),
+    number: toGrammarValue(combination.number),
+    person: toGrammarValue(combination.person),
+    polarity: toGrammarValue(combination.polarity),
+    tense: toGrammarValue(combination.tense),
+    voice: toGrammarValue(combination.voice),
   };
+}
+
+/** Keeps the name and rule of an axis value, so the saved state holds no row. */
+function toGrammarValue(
+  value: null | PromptGrammarValue | undefined,
+): null | PromptGrammarValue | undefined {
+  return value === null || value === undefined
+    ? value
+    : { description: value.description, name: value.name };
 }

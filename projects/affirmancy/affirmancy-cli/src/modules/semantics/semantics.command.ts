@@ -5,20 +5,24 @@ import { SemanticGraphService } from "@codebase/affirmancy-core";
 import { LoggerService } from "@codebase/observability";
 
 import { GenerationFailedError } from "../generate/generate.constants";
-import { describeSubject } from "../generate/generate.utilities";
+import {
+  describeFailedSubject,
+  describeSubject,
+} from "../generate/generate.utilities";
 import { PreflightService } from "../preflight/preflight.service";
 import { SubjectSelectionService } from "../subject-selection/subject-selection.service";
 import { collectValues } from "../subject-selection/subject-selection.utilities";
 
+import type { FailedSubject } from "../generate/generate.types";
 import type { SemanticsCommandOptions } from "./semantics.types";
 import type { SemanticGraphRun } from "@codebase/affirmancy-core";
 import type { Subject } from "@codebase/affirmancy-db";
 
 /**
  * Writes the semantic document of each chosen subject, one at a time, each
- * under a new `semantic` run. Choose with `--category <slug>` or `--subject
- * <slug>` (`<category>/<subject>` when shared). A failed subject is stored and
- * logged; the rest run, then the command fails once.
+ * as a new `semantic` run saved in LangGraph checkpoints. Choose with
+ * `--category <slug>` or `--subject <slug>` (`<category>/<subject>` when
+ * shared). A failed subject is logged; the rest run, then the command fails once.
  */
 @Command({
   description:
@@ -46,36 +50,43 @@ export class SemanticsCommand extends CommandRunner {
   // 🔏 Private Methods
 
   /**
-   * Writes the semantic document for one subject and logs the result; `false`
-   * when it failed.
+   * Writes the semantic document for one subject and logs the result; the
+   * failure when it failed.
    */
-  private async writeFor(subject: Subject): Promise<boolean> {
+  private async writeFor(subject: Subject): Promise<FailedSubject | undefined> {
     const description = describeSubject(subject);
 
     this.logger.info(`🌱 Researching ${description}`);
 
     try {
-      const { runId, tokenUsage }: SemanticGraphRun =
+      const { threadId, tokenUsage }: SemanticGraphRun =
         await this.semanticGraph.run(subject.id);
       const { inputTokens, outputTokens, totalTokens } = tokenUsage;
 
       this.logger.info(
-        `✅ Wrote semantic document for ${description}: run ${runId}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
+        `✅ Wrote semantic document for ${description}: run ${threadId}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
         undefined,
         {
-          runId,
           subject: `${subject.category.slug}/${subject.slug}`,
+          threadId,
           totalTokens,
         },
       );
 
-      return true;
+      return undefined;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      const failure = describeFailedSubject(subject, error);
 
-      this.logger.error(`❌ Failed ${description}: ${message}`);
+      this.logger.error(
+        `❌ Failed ${description}: ${message}`,
+        undefined,
+        failure.threadId === undefined
+          ? undefined
+          : { threadId: failure.threadId },
+      );
 
-      return false;
+      return failure;
     }
   }
 
@@ -117,16 +128,18 @@ export class SemanticsCommand extends CommandRunner {
     this.preflight.requireInferenceSettings();
     await this.preflight.requireSearxng();
 
-    const failedSubjects: string[] = [];
+    const failures: FailedSubject[] = [];
 
     for (const subject of subjects) {
-      if (!(await this.writeFor(subject))) {
-        failedSubjects.push(`${subject.category.slug}/${subject.slug}`);
+      const failure = await this.writeFor(subject);
+
+      if (failure !== undefined) {
+        failures.push(failure);
       }
     }
 
-    if (failedSubjects.length > 0) {
-      throw new GenerationFailedError(failedSubjects, subjects.length);
+    if (failures.length > 0) {
+      throw new GenerationFailedError(failures, subjects.length);
     }
   }
 }

@@ -2,8 +2,6 @@ import { Annotation } from "@langchain/langgraph";
 
 import { RESEARCH_STATE } from "../research-graph/research-graph.constants";
 
-import type { TokenUsage } from "@codebase/inference";
-
 // ♟️ Constants
 
 /** The node that writes the semantic document from the sources. */
@@ -14,6 +12,4 @@ export const SEMANTIC_GRAPH_STATE = Annotation.Root({
   ...RESEARCH_STATE.spec,
   /** The semantic document, in Markdown. */
   document: Annotation<string>(),
-  /** The tokens the model call used. */
-  tokenUsage: Annotation<TokenUsage>(),
 });

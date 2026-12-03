@@ -1,5 +1,6 @@
 agentic
 Apio
+checkpointer
 duckduckgo
 faiss
 Firecrawl
@@ -26,6 +27,8 @@ rerank
 searx
 searxng
 Serp
+superstep
+supersteps
 Tavily
 trafilatura
 vectorstore

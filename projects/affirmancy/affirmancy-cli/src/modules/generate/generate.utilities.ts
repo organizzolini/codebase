@@ -1,5 +1,19 @@
+import { RunFailedError } from "@codebase/affirmancy-core";
+
+import type { FailedSubject } from "./generate.types";
 import type { AffirmationGraphRun } from "@codebase/affirmancy-core";
 import type { Subject } from "@codebase/affirmancy-db";
+
+/** The subject as `<category>/<subject>`, with the thread id when the failure came from a started run. */
+export function describeFailedSubject(
+  subject: Subject,
+  error: unknown,
+): FailedSubject {
+  return {
+    subject: `${subject.category.slug}/${subject.slug}`,
+    ...(error instanceof RunFailedError ? { threadId: error.threadId } : {}),
+  };
+}
 
 /** How a subject is named in the output: the category and subject names, then the slugs a flag takes. */
 export function describeSubject(subject: Subject): string {

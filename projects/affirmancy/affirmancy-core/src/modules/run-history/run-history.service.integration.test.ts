@@ -1,0 +1,275 @@
+import { createMock } from "@golevelup/ts-vitest";
+import { Annotation, END, START, StateGraph } from "@langchain/langgraph";
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+
+import {
+  AFFIRMANCY_DATABASE_MIGRATIONS,
+  DATABASE_ENTITIES,
+  Subject,
+  SubjectService,
+} from "@codebase/affirmancy-db";
+import {
+  CheckpointerModule,
+  CheckpointerService,
+  InferenceService,
+} from "@codebase/inference";
+import { LoggerModule } from "@codebase/observability";
+import { startDatabaseTestingModule } from "@codebase/persistence/testing";
+
+import { PromptService } from "../prompt/prompt.service";
+import { ReferenceDocumentService } from "../reference-document/reference-document.service";
+import { RUN_APPLICATION } from "../research-graph/research-graph.constants";
+import { ResearchGraphService } from "../research-graph/research-graph.service";
+import { NoSourcesError } from "../research/research.constants";
+import { ResearchService } from "../research/research.service";
+import { SemanticGraphService } from "../semantic-graph/semantic-graph.service";
+
+import { RunNotFoundError } from "./run-history.constants";
+import { RunHistoryService } from "./run-history.service";
+
+import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+import type { DeepMocked } from "@golevelup/ts-vitest";
+import type { EntityManager } from "typeorm";
+
+const STARTUP_TIMEOUT_MILLISECONDS = 120_000;
+const USAGE = { inputTokens: 10, outputTokens: 5, totalTokens: 15 };
+
+let checkpointer: CheckpointerService;
+let database: DatabaseTestingModule;
+let history: RunHistoryService;
+let inference: DeepMocked<InferenceService>;
+let research: DeepMocked<ResearchService>;
+let reference: ReferenceDocumentService;
+let semantic: SemanticGraphService;
+let headSubjectId: string;
+let heartSubjectId: string;
+
+/** Saves a run that stopped after its first step, as a killed process would leave it. */
+async function leaveIncompleteRun(subjectId: string): Promise<string> {
+  const { configuration, threadId } = checkpointer.startThread({
+    application: RUN_APPLICATION,
+    categorySlug: "body-region",
+    kind: "affirmations",
+    subjectId,
+    subjectSlug: "head",
+  });
+  const state = Annotation.Root({ step: Annotation<string>() });
+
+  await new StateGraph(state)
+    .addNode("one", () => ({ step: "one" }))
+    .addNode("two", () => ({ step: "two" }))
+    .addEdge(START, "one")
+    .addEdge("one", "two")
+    .addEdge("two", END)
+    .compile({
+      checkpointer: await checkpointer.saver(),
+      interruptBefore: ["two"],
+    })
+    .invoke({}, configuration);
+
+  return threadId;
+}
+
+describe(RunHistoryService, () => {
+  beforeAll(async (): Promise<void> => {
+    inference = createMock<InferenceService>();
+    research = createMock<ResearchService>();
+    database = await startDatabaseTestingModule({
+      entities: [...DATABASE_ENTITIES],
+      imports: [
+        LoggerModule,
+        CheckpointerModule.forRoot({ project: "affirmancy" }),
+      ],
+      migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
+      project: "affirmancy",
+      providers: [
+        PromptService,
+        ReferenceDocumentService,
+        ResearchGraphService,
+        RunHistoryService,
+        SemanticGraphService,
+        SubjectService,
+        { provide: InferenceService, useValue: inference },
+        { provide: ResearchService, useValue: research },
+      ],
+    });
+    checkpointer = database.module.get(CheckpointerService);
+    history = database.module.get(RunHistoryService);
+    reference = database.module.get(ReferenceDocumentService);
+    semantic = database.module.get(SemanticGraphService);
+    await database.dataSource.transaction(
+      async (entityManager: EntityManager) => {
+        const subjects = database.module.get(SubjectService);
+
+        await subjects.seed(entityManager);
+        await subjects.seedSubjects(entityManager, "body-region", [
+          { name: "Head", order: 1, slug: "head" },
+          { name: "Heart", order: 2, slug: "heart" },
+        ]);
+      },
+    );
+    const head = await database
+      .repository(Subject)
+      .findOneByOrFail({ slug: "head" });
+    const heart = await database
+      .repository(Subject)
+      .findOneByOrFail({ slug: "heart" });
+
+    headSubjectId = head.id;
+    heartSubjectId = heart.id;
+  }, STARTUP_TIMEOUT_MILLISECONDS);
+
+  beforeEach(() => {
+    inference.generate.mockReset();
+    research.gatherSources.mockReset();
+    research.renderSources.mockReset();
+    research.requireSearxng.mockReset();
+    research.requireSearxng.mockResolvedValue(undefined);
+    research.gatherSources.mockResolvedValue([]);
+    research.renderSources.mockReturnValue("rendered sources");
+    inference.generate.mockResolvedValue({
+      output: "a document",
+      usage: USAGE,
+    });
+  });
+
+  afterAll(async (): Promise<void> => {
+    await database.close();
+  }, STARTUP_TIMEOUT_MILLISECONDS);
+
+  it("lists completed, failed and incomplete runs newest first, with their kind, subject and tokens", async () => {
+    expect.hasAssertions();
+
+    const completed = await semantic.run(headSubjectId);
+
+    research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
+
+    await expect(reference.run(heartSubjectId)).rejects.toMatchObject({
+      cause: new NoSourcesError("q"),
+      name: "RunFailedError",
+    });
+
+    const incomplete = await leaveIncompleteRun(headSubjectId);
+    const rows = await history.listRuns({ limit: 3 });
+
+    expect(rows.map(({ status }) => status)).toStrictEqual([
+      "incomplete",
+      "failed",
+      "completed",
+    ]);
+    expect(rows[0]).toMatchObject({
+      kind: "affirmations",
+      subjectSlug: "head",
+      threadId: incomplete,
+      totalTokens: 0,
+    });
+    expect(rows[1]).toMatchObject({
+      categorySlug: "body-region",
+      kind: "reference",
+      subjectSlug: "heart",
+    });
+    expect(rows[2]).toMatchObject({
+      kind: "semantic",
+      stepCount: 2,
+      threadId: completed.threadId,
+      totalTokens: 15,
+    });
+    expect(rows[2]?.startedAt.getTime()).toBeLessThan(
+      rows[0]?.startedAt.getTime() ?? 0,
+    );
+  });
+
+  it("filters by kind and by subject, and limits", async () => {
+    expect.hasAssertions();
+
+    const semanticRows = await history.listRuns({
+      kind: "semantic",
+      limit: 50,
+    });
+    const heartRows = await history.listRuns({
+      limit: 50,
+      subjectSlug: "heart",
+    });
+    const headSemantic = await history.listRuns({
+      kind: "semantic",
+      limit: 50,
+      subjectSlug: "head",
+    });
+    const newest = await history.listRuns({ limit: 1 });
+
+    expect(semanticRows.length).toBeGreaterThan(0);
+    expect(semanticRows.every(({ kind }) => kind === "semantic")).toBe(true);
+    expect(heartRows.length).toBeGreaterThan(0);
+    expect(heartRows.every(({ subjectSlug }) => subjectSlug === "heart")).toBe(
+      true,
+    );
+    expect(headSemantic.length).toBeGreaterThan(0);
+    expect(
+      headSemantic.every(
+        ({ kind, subjectSlug }) =>
+          kind === "semantic" && subjectSlug === "head",
+      ),
+    ).toBe(true);
+    expect(newest).toHaveLength(1);
+  });
+
+  it("does not list threads of other applications", async () => {
+    expect.hasAssertions();
+
+    const { configuration } = checkpointer.startThread({
+      application: "lexico",
+      kind: "semantic",
+    });
+    const state = Annotation.Root({ step: Annotation<string>() });
+
+    await new StateGraph(state)
+      .addNode("one", () => ({ step: "one" }))
+      .addEdge(START, "one")
+      .addEdge("one", END)
+      .compile({ checkpointer: await checkpointer.saver() })
+      .invoke({}, configuration);
+
+    const rows = await history.listRuns({ limit: 100 });
+
+    expect(
+      rows.every(
+        ({ threadId }) =>
+          threadId !== configuration.configurable?.["thread_id"],
+      ),
+    ).toBe(true);
+  });
+
+  it("views a failed run with its message, and an incomplete one without", async () => {
+    expect.hasAssertions();
+
+    research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
+
+    await expect(semantic.run(heartSubjectId)).rejects.toMatchObject({
+      cause: new NoSourcesError("q"),
+      name: "RunFailedError",
+    });
+
+    const [failed] = await history.listRuns({ limit: 1 });
+    const incomplete = await leaveIncompleteRun(headSubjectId);
+
+    await expect(
+      history.viewRun(failed?.threadId ?? ""),
+    ).resolves.toMatchObject({
+      errorMessage: "No content could be extracted for query: q",
+      status: "failed",
+    });
+
+    const view = await history.viewRun(incomplete);
+
+    expect(view.status).toBe("incomplete");
+    expect(view.errorMessage).toBeUndefined();
+  });
+
+  it("names the id of a run that is not there", async () => {
+    expect.hasAssertions();
+
+    await expect(history.viewRun("no-such-run")).rejects.toThrow(
+      new RunNotFoundError("no-such-run"),
+    );
+  });
+});

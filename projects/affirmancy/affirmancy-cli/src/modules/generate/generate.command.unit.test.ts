@@ -1,6 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AffirmationGraphService } from "@codebase/affirmancy-core";
+import {
+  AffirmationGraphService,
+  RunFailedError,
+} from "@codebase/affirmancy-core";
 import { Subject, SubjectCategory } from "@codebase/affirmancy-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -20,7 +23,7 @@ const moduleOptions = {
 };
 
 /** A finished run over two combinations that kept 4 and 3 affirmations; the first `exhausted` of them used every attempt. */
-function runOf(runId: string, exhausted: number): AffirmationGraphRun {
+function runOf(threadId: string, exhausted: number): AffirmationGraphRun {
   return {
     outcomes: [4, 3].map((keptCount, index) => ({
       attempts: index < exhausted ? 6 : 1,
@@ -29,7 +32,7 @@ function runOf(runId: string, exhausted: number): AffirmationGraphRun {
       keptCount,
       rejectedCount: 0,
     })),
-    runId,
+    threadId,
     tokenUsage: { inputTokens: 3000, outputTokens: 1321, totalTokens: 4321 },
     validationFailures: [],
   };
@@ -152,8 +155,8 @@ describe(GenerateCommand, () => {
         {
           exhaustedCombinations: 0,
           keptAffirmations: 7,
-          runId: "run-1",
           subject: "astrology-planet/mercury",
+          threadId: "run-1",
           totalTokens: 4321,
         },
       );
@@ -184,7 +187,9 @@ describe(GenerateCommand, () => {
 
       selection.select.mockResolvedValue([mercury, fehu, venus]);
       graph.run
-        .mockRejectedValueOnce(new Error("model said no"))
+        .mockRejectedValueOnce(
+          new RunFailedError("thread-1", new Error("model said no")),
+        )
         .mockResolvedValueOnce(runOf("run-2", 0))
         .mockRejectedValueOnce("plain failure");
 
@@ -192,7 +197,10 @@ describe(GenerateCommand, () => {
         command.run([], { subject: ["mercury", "fehu", "venus"] }),
       ).rejects.toThrow(
         new GenerationFailedError(
-          ["astrology-planet/mercury", "astrology-planet/venus"],
+          [
+            { subject: "astrology-planet/mercury", threadId: "thread-1" },
+            { subject: "astrology-planet/venus" },
+          ],
           3,
         ),
       );
@@ -200,9 +208,27 @@ describe(GenerateCommand, () => {
       expect(graph.run).toHaveBeenCalledTimes(3);
       expect(built.logger.error).toHaveBeenCalledWith(
         "❌ Failed Astrology Planet / Mercury (astrology-planet/mercury): model said no",
+        undefined,
+        { threadId: "thread-1" },
       );
       expect(built.logger.error).toHaveBeenCalledWith(
         "❌ Failed Astrology Planet / Venus (astrology-planet/venus): plain failure",
+        undefined,
+        undefined,
+      );
+    });
+
+    it("names where to read each failed run in the error message", () => {
+      expect(
+        new GenerationFailedError(
+          [
+            { subject: "rune/fehu", threadId: "thread-1" },
+            { subject: "rune/uruz" },
+          ],
+          2,
+        ).message,
+      ).toBe(
+        'Generation failed for 2 of 2 subjects: rune/fehu (see: view-run thread-1), rune/uruz. Each failed run is saved with its failure; read it with "view-run <thread id>".',
       );
     });
 

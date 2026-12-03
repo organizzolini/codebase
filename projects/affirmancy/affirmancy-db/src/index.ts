@@ -51,27 +51,8 @@ export { Season } from "./modules/element/modules/season/season.entity";
 export { TimeOfDay } from "./modules/element/modules/time-of-day/time-of-day.entity";
 export { GenerationModule } from "./modules/generation/generation.module";
 export { GenerationService } from "./modules/generation/generation.service";
-export type {
-  AddAffirmationInput,
-  AddCallInput,
-  AddDocumentInput,
-  AddSourceInput,
-  AddValidationInput,
-  CreateRunInput,
-  GenerationRunKind,
-  GenerationRunStatus,
-  LanguageModelCallStage,
-  LanguageModelCallTier,
-  RunDocumentKind,
-  ValidationCriterion,
-} from "./modules/generation/generation.types";
-export { AffirmationValidation } from "./modules/generation/modules/affirmation-validation/affirmation-validation.entity";
+export type { AddAffirmationsInput } from "./modules/generation/generation.types";
 export { Affirmation } from "./modules/generation/modules/affirmation/affirmation.entity";
-export { GenerationRun } from "./modules/generation/modules/generation-run/generation-run.entity";
-export { LanguageModelCall } from "./modules/generation/modules/language-model-call/language-model-call.entity";
-export { Model } from "./modules/generation/modules/model/model.entity";
-export { RunDocument } from "./modules/generation/modules/run-document/run-document.entity";
-export { RunSource } from "./modules/generation/modules/run-source/run-source.entity";
 export { GrammarModule } from "./modules/grammar/grammar.module";
 export { GrammarService } from "./modules/grammar/grammar.service";
 export { GrammaticalAspect } from "./modules/grammar/modules/grammatical-aspect/grammatical-aspect.entity";

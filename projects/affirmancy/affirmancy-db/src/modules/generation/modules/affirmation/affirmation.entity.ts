@@ -1,25 +1,39 @@
-import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
+import {
+  Check,
+  Column,
+  Entity,
+  Index,
+  JoinColumn,
+  ManyToOne,
+  Unique,
+} from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/bigint-number-transformer.constants";
 
 import type { GrammaticalCombination } from "../../../grammar/modules/grammatical-combination/grammatical-combination.entity";
-import type { GenerationRun } from "../generation-run/generation-run.entity";
+import type { Subject } from "../../../subject/modules/subject/subject.entity";
 import type { Relation } from "typeorm";
 
 /**
- * An affirmation a run generated for one grammatical combination. A rejected
- * one stays, with the validations that rejected it: an affirmation is kept when
- * it has validations and every one is valid. `position` counts the combination's
- * affirmations across all attempts, so it never repeats within a run.
+ * An affirmation that passed validation, for one grammatical combination of a
+ * subject. `thread_id` names the run's LangGraph checkpoint thread, which holds
+ * everything else about the run, so it has no foreign key. `position` counts
+ * the combination's stored affirmations in the run, from 1.
  */
 @Check("affirmation_position_positive", `"position" >= 1`)
 @Entity({
-  comment: "An affirmation a run generated for a grammatical combination",
+  comment:
+    "An affirmation that passed validation for a subject and a grammatical combination",
   name: "affirmations",
 })
-@Unique("affirmation_position", ["run", "grammaticalCombination", "position"])
+@Index(["subject"])
+@Unique("affirmation_position", [
+  "threadId",
+  "grammaticalCombination",
+  "position",
+])
 export class Affirmation extends PostgresqlUpdatableEntity {
   @JoinColumn({ name: "grammatical_combination_id" })
   @ManyToOne("GrammaticalCombination", {
@@ -35,10 +49,16 @@ export class Affirmation extends PostgresqlUpdatableEntity {
   })
   position!: number;
 
-  @JoinColumn({ name: "run_id" })
-  @ManyToOne("GenerationRun", { nullable: false, onDelete: "CASCADE" })
-  run!: Relation<GenerationRun>;
+  @JoinColumn({ name: "subject_id" })
+  @ManyToOne("Subject", { nullable: false, onDelete: "RESTRICT" })
+  subject!: Relation<Subject>;
 
   @Column("text", { comment: "The affirmation, without its trailing period" })
   text!: string;
+
+  @Column("uuid", {
+    comment: "The LangGraph thread of the run that wrote it; not a foreign key",
+    name: "thread_id",
+  })
+  threadId!: string;
 }

@@ -1,4 +1,5 @@
 import type { PromptGrammar } from "../prompt/prompt.types";
+import type { ModelCall } from "../research-graph/research-graph-call.types";
 import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
@@ -9,15 +10,36 @@ export interface AffirmationGraphOptions {
   readonly combinationIds?: readonly string[];
 }
 
-/** What `AffirmationGraphService.run` made: the stored run and how each combination went. */
+/** What `AffirmationGraphService.run` made: the run's thread and how each combination went. */
 export interface AffirmationGraphRun {
   /** One outcome per combination, in the order they ran. */
   readonly outcomes: readonly CombinationOutcome[];
-  readonly runId: string;
+  /** The LangGraph thread that holds the whole run; `view-run` reads it. */
+  readonly threadId: string;
   /** Every model call of the run, added up. */
   readonly tokenUsage: TokenUsage;
   /** Each rejected affirmation of the run, as `[grammar] 'text': reason`. */
   readonly validationFailures: readonly string[];
+}
+
+/** One written affirmation as the validators judged it. */
+export interface AffirmationReview {
+  /** The generation attempt that wrote it, from 1. */
+  readonly attempt: number;
+  readonly combinationId: string;
+  readonly grammar: ReviewVerdict;
+  /** True when both validators accepted it; only these are stored. */
+  readonly passed: boolean;
+  readonly subject: ReviewVerdict;
+  readonly text: string;
+}
+
+/** One written affirmation's review with the calls it took. */
+export interface CandidateReview {
+  readonly calls: readonly ModelCall[];
+  readonly failures: readonly string[];
+  readonly review: AffirmationReview;
+  readonly usages: readonly TokenUsage[];
 }
 
 /** How one grammatical combination ended. */
@@ -27,16 +49,10 @@ export interface CombinationOutcome {
   readonly combinationId: string;
   /** True when the last attempt still had a rejection or no affirmation. */
   readonly exhausted: boolean;
-  /** Affirmations that passed both validators, across all attempts. */
+  /** Affirmations that passed both validators, across all attempts; these were stored. */
   readonly keptCount: number;
   /** Affirmations a validator rejected, across all attempts. */
   readonly rejectedCount: number;
-}
-
-/** A written, stored affirmation awaiting its verdicts. */
-export interface GeneratedAffirmation {
-  readonly id: string;
-  readonly text: string;
 }
 
 /** A grammatical combination as the prompts read it, with its row id. */
@@ -47,8 +63,18 @@ export interface GrammarCombination extends PromptGrammar {
 /** Waits the given time; injected so tests do not sleep. */
 export type RetryDelay = (milliseconds: number) => Promise<void>;
 
-/** A validator's answer and what the call cost. */
+/** A validator's answer as the run keeps it. */
+export interface ReviewVerdict {
+  readonly reason: null | string;
+  readonly valid: boolean;
+}
+
+/** What a validator judges an affirmation on. */
+export type ValidationCriterion = "grammar" | "subject";
+
+/** A validator's answer, the record of the call and what it cost. */
 export interface Verdict {
+  readonly call: ModelCall;
   readonly reason: null | string | undefined;
   readonly usage: TokenUsage;
   readonly valid: boolean;

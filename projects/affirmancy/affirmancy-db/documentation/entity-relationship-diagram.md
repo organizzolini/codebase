@@ -6,8 +6,7 @@
 erDiagram
   direction LR
   affirmations }o--|| grammatical_combinations : grammaticalCombination
-  affirmations }o--|| generation_runs : run
-  affirmation_validations }o--|| affirmations : affirmation
+  affirmations }o--|| subjects : subject
   angelic_choirs }o--|| choir_spheres : sphere
   angelic_choirs ||--|| subjects : subject
   astrology_aspects }o--|| aspect_classes : aspectClass
@@ -48,7 +47,6 @@ erDiagram
   element_compositions }o--|| elements : secondElement
   gemstones }o--|| colors : color
   gemstones ||--|| subjects : subject
-  generation_runs }o--|| subjects : subject
   grammatical_aspect_examples }o--|| grammatical_aspects : parent
   grammatical_combinations }o--|| grammatical_aspects : aspect
   grammatical_combinations }o--|| grammatical_deixis : deixis
@@ -81,8 +79,6 @@ erDiagram
   hebrew_letters }o--|| astrology_signs : sign
   hebrew_letters ||--|| subjects : subject
   kabbalah_worlds ||--|| subjects : subject
-  language_model_calls }o--|| models : model
-  language_model_calls }o--|| generation_runs : run
   lenormand_cards }o--|| astrology_asteroids : asteroid
   lenormand_cards }o--|| chakras : chakra
   lenormand_cards }o--|| card_decks : deck
@@ -101,10 +97,8 @@ erDiagram
   palm_lines ||--|| subjects : subject
   playing_card_suits }o--|| card_suits : tarotSuit
   polarities ||--|| subjects : subject
-  run_documents }o--|| generation_runs : run
   runes }o--|| rune_aetts : aett
   runes ||--|| subjects : subject
-  run_sources }o--|| generation_runs : run
   sefirahs }o--|| chakras : chakra
   sefirahs }o--|| colors : color
   sefirahs ||--|| subjects : subject
@@ -134,17 +128,9 @@ erDiagram
     string createdBy "nullable"
     int position "not nullable"
     string text "not nullable"
+    string thread_id "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
-  }
-  affirmation_validations {
-    string id PK "not nullable"
-    int attempt "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    enum criterion "not nullable"
-    string reason "nullable"
-    boolean valid "not nullable"
   }
   angelic_choirs {
     string id PK "not nullable"
@@ -342,17 +328,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     int month "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
-  generation_runs {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string failureMessage "nullable"
-    date finishedAt "nullable"
-    enum kind "not nullable"
-    enum status "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -592,19 +567,6 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  language_model_calls {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    int input_tokens "not nullable"
-    int output_tokens "not nullable"
-    enum stage "not nullable"
-    float temperature "not nullable"
-    enum tier "not nullable"
-    int total_tokens "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
   lenormand_cards {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -625,14 +587,6 @@ erDiagram
     string chemical "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
-  models {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string name "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
@@ -670,15 +624,6 @@ erDiagram
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
-  run_documents {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    enum kind "not nullable"
-    string text "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-  }
   runes {
     string id PK "not nullable"
     date createdAt "not nullable"
@@ -698,18 +643,6 @@ erDiagram
     string symbol "nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
-  }
-  run_sources {
-    string id PK "not nullable"
-    date createdAt "not nullable"
-    string createdBy "nullable"
-    string extractor "not nullable"
-    int position "not nullable"
-    string text "not nullable"
-    string title "not nullable"
-    date updatedAt "not nullable"
-    string updatedBy "nullable"
-    string url "not nullable"
   }
   seasons {
     string id PK "not nullable"

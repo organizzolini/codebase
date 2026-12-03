@@ -1,15 +1,13 @@
 import { END, START, StateGraph } from "@langchain/langgraph";
 import { Injectable } from "@nestjs/common";
-import { DataSource } from "typeorm";
 
-import { GenerationService, Subject } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
 import { PromptService } from "../prompt/prompt.service";
 import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
-import { ResearchService } from "../research/research.service";
+import { invokeThread } from "../research-graph/research-graph.utilities";
 
 import {
   GENERATE_SEMANTIC_DOCUMENT_NODE,
@@ -25,19 +23,16 @@ import type {
 /**
  * Researches a subject and writes its semantic document (controlled-vocabulary
  * prose for embeddings): the Python pipeline's `search_sources` then
- * `generate_semantic_document`, as a LangGraph graph. Everything
- * the graph makes is stored under a new run, a failed one included.
+ * `generate_semantic_document`, as a LangGraph graph. The run is saved as
+ * checkpoints under one thread, a failed one included.
  */
 @Injectable()
 export class SemanticGraphService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly dataSource: DataSource,
-    private readonly generation: GenerationService,
     private readonly inference: InferenceService,
     private readonly prompts: PromptService,
-    private readonly research: ResearchService,
     private readonly researchGraph: ResearchGraphService,
     private readonly logger: LoggerService,
   ) {
@@ -50,38 +45,42 @@ export class SemanticGraphService {
 
   // 🔏 Private Methods
 
-  /** The Python pipeline's `generate_semantic_document`: writes the semantic document from the sources and stores it. */
+  /** The Python pipeline's `generate_semantic_document`: writes the semantic document from the sources. */
   private async generateDocument(
     state: SemanticGraphState,
   ): Promise<SemanticGraphUpdate> {
-    const result = await this.inference.generate(
-      "generative",
-      this.prompts.semanticGenerateDocumentFromSources({
-        sources: state.sources,
-        subject: state.subject,
-      }),
-    );
-
-    await this.researchGraph.recordCall({
-      runId: state.runId,
-      stage: "generate_semantic_document",
-      tier: "generative",
-      usage: result.usage,
+    const messages = this.prompts.semanticGenerateDocumentFromSources({
+      sources: state.sources,
+      subject: state.subject,
     });
-    await this.generation.addDocument(state.runId, {
-      kind: "semantic",
-      text: result.output,
-    });
+    const result = await this.inference.generate("generative", messages);
 
-    return { document: result.output, tokenUsage: result.usage };
+    return {
+      document: result.output,
+      modelCalls: [
+        {
+          answer: result.output,
+          messages,
+          stage: GENERATE_SEMANTIC_DOCUMENT_NODE,
+          tier: "generative",
+          usage: result.usage,
+        },
+      ],
+      tokenUsage: result.usage,
+    };
   }
 
-  /** Runs `search_sources` then `generate_semantic_document` over the run's state. */
-  private async invokeGraph(
-    runId: string,
-    subject: Subject,
-  ): Promise<SemanticGraphState> {
-    return new StateGraph(SEMANTIC_GRAPH_STATE)
+  // 🌎 Public Methods
+
+  /**
+   * Researches and writes the semantic document as one run, saved as
+   * checkpoints under a new thread. A failure leaves as a `RunFailedError`
+   * carrying the thread id; LangGraph records it on the thread as an error.
+   */
+  async run(subjectId: string): Promise<SemanticGraphRun> {
+    const { checkpointer, configuration, subject, threadId } =
+      await this.researchGraph.beginRun(subjectId, "semantic");
+    const graph = new StateGraph(SEMANTIC_GRAPH_STATE)
       .addNode(SEARCH_SOURCES_NODE, async (state) =>
         this.researchGraph.searchSources(state),
       )
@@ -91,37 +90,11 @@ export class SemanticGraphService {
       .addEdge(START, SEARCH_SOURCES_NODE)
       .addEdge(SEARCH_SOURCES_NODE, GENERATE_SEMANTIC_DOCUMENT_NODE)
       .addEdge(GENERATE_SEMANTIC_DOCUMENT_NODE, END)
-      .compile()
-      .invoke({ runId, subject });
-  }
+      .compile({ checkpointer });
+    const { document, tokenUsage } = await invokeThread(threadId, async () =>
+      graph.invoke({ subject, subjectId, threadId }, configuration),
+    );
 
-  // 🌎 Public Methods
-
-  /**
-   * Researches and writes the semantic document under a new run. A failure
-   * after the run exists marks it failed and rethrows.
-   */
-  async run(subjectId: string): Promise<SemanticGraphRun> {
-    await this.research.requireSearxng();
-
-    const subject = await this.dataSource.getRepository(Subject).findOneOrFail({
-      relations: { category: true },
-      where: { id: subjectId },
-    });
-    const runId = await this.generation.createRun({
-      kind: "semantic",
-      subjectId,
-    });
-
-    try {
-      const { document, tokenUsage } = await this.invokeGraph(runId, subject);
-
-      await this.generation.completeRun(runId);
-
-      return { document, runId, tokenUsage };
-    } catch (error) {
-      await this.researchGraph.failRun(runId, error);
-      throw error;
-    }
+    return { document, threadId, tokenUsage };
   }
 }

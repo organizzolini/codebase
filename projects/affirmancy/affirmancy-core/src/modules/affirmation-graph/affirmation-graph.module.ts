@@ -6,7 +6,6 @@ import { LoggerModule } from "@codebase/observability";
 
 import { PromptModule } from "../prompt/prompt.module";
 import { ResearchGraphModule } from "../research-graph/research-graph.module";
-import { ResearchModule } from "../research/research.module";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
@@ -14,8 +13,8 @@ import { sleep } from "./affirmation-graph.utilities";
 
 /**
  * Owns the graph that researches a subject, writes its reference document and
- * a validated set of affirmations for each grammatical combination, and the
- * run that stores what the graph made. The wait between attempts is provided
+ * a validated set of affirmations for each grammatical combination, saved as
+ * checkpoints, and stores the affirmations that passed. The wait between attempts is provided
  * under `AFFIRMATION_RETRY_DELAY`, a real sleep unless a test replaces it.
  */
 @Module({
@@ -27,7 +26,6 @@ import { sleep } from "./affirmation-graph.utilities";
     LoggerModule,
     PromptModule,
     ResearchGraphModule,
-    ResearchModule,
   ],
   providers: [
     AffirmationGraphService,

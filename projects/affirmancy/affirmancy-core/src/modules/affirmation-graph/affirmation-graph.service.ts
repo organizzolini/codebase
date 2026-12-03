@@ -6,7 +6,6 @@ import {
   GenerationService,
   GrammaticalCombination,
   GrammaticalCombinationExample,
-  Subject,
 } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
@@ -18,7 +17,7 @@ import {
 import { PromptService } from "../prompt/prompt.service";
 import { SEARCH_SOURCES_NODE } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
-import { ResearchService } from "../research/research.service";
+import { invokeThread } from "../research-graph/research-graph.utilities";
 
 import {
   AFFIRMATION_GRAPH_NODES,
@@ -41,24 +40,26 @@ import {
 import type {
   AffirmationGraphState,
   AffirmationGraphUpdate,
+  DocumentResult,
   DocumentStep,
   ValidationStep,
 } from "./affirmation-graph-node.types";
 import type {
   AffirmationGraphOptions,
   AffirmationGraphRun,
+  CandidateReview,
   GrammarCombination,
   RetryDelay,
   Verdict,
 } from "./affirmation-graph.types";
-import type { InferenceResult, TokenUsage } from "@codebase/inference";
 
 /**
  * The whole affirmation pipeline as one LangGraph graph: the Python pipeline's
  * `search_sources`, `analyze_sources`, `generate_document`,
  * `analyze_document`, then for each grammatical combination `generate_affirmations`
  * and the grammar and subject validators, retried up to six attempts with
- * exponential backoff. Everything it makes is stored under one new run.
+ * exponential backoff. The whole run is saved as LangGraph checkpoints under
+ * one thread; only the affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -69,7 +70,6 @@ export class AffirmationGraphService {
     private readonly generation: GenerationService,
     private readonly inference: InferenceService,
     private readonly prompts: PromptService,
-    private readonly research: ResearchService,
     private readonly researchGraph: ResearchGraphService,
     @Inject(AFFIRMATION_RETRY_DELAY)
     private readonly retryDelay: RetryDelay,
@@ -139,21 +139,60 @@ export class AffirmationGraphService {
     );
   }
 
-  /** Asks the validator tier whether one affirmation meets one criterion, and stores the verdict. */
+  /** Has both validators judge one written affirmation. */
+  private async reviewCandidate(
+    state: AffirmationGraphState,
+    combination: GrammarCombination,
+    text: string,
+  ): Promise<CandidateReview> {
+    const grammar = await this.validate({
+      combination,
+      criterion: "grammar",
+      state,
+      text,
+    });
+    const subject = await this.validate({
+      combination,
+      criterion: "subject",
+      state,
+      text,
+    });
+    const verdicts = [grammar, subject];
+
+    return {
+      calls: verdicts.map((verdict) => verdict.call),
+      failures: verdicts
+        .filter((verdict) => !verdict.valid)
+        .map((verdict) =>
+          describeValidationFailure(combination, text, verdict.reason),
+        ),
+      review: {
+        attempt: state.attempt,
+        combinationId: combination.id,
+        grammar: { reason: grammar.reason ?? null, valid: grammar.valid },
+        passed: grammar.valid && subject.valid,
+        subject: { reason: subject.reason ?? null, valid: subject.valid },
+        text,
+      },
+      usages: verdicts.map((verdict) => verdict.usage),
+    };
+  }
+
+  /** Asks the validator tier whether one affirmation meets one criterion. */
   private async validate({
-    affirmation,
     combination,
     criterion,
     state,
+    text,
   }: ValidationStep): Promise<Verdict> {
     const messages =
       criterion === "grammar"
         ? this.prompts.affirmationsValidateAffirmation({
-            affirmationText: affirmation.text,
+            affirmationText: text,
             grammar: combination,
           })
         : this.prompts.affirmationsValidateAffirmationSubject({
-            affirmationText: affirmation.text,
+            affirmationText: text,
             document: state.document,
             subject: state.subject,
           });
@@ -163,48 +202,39 @@ export class AffirmationGraphService {
       messages,
     );
 
-    await this.researchGraph.recordCall({
-      runId: state.runId,
-      stage: criterion === "grammar" ? "validate_grammar" : "validate_subject",
-      tier: "validator",
-      usage: result.usage,
-    });
-    await this.generation.addValidation(affirmation.id, {
-      attempt: state.attempt,
-      criterion,
-      reason: result.output.reason ?? null,
-      valid: result.output.valid,
-    });
-
     return {
+      call: {
+        answer: JSON.stringify(result.output),
+        messages,
+        stage:
+          criterion === "grammar" ? "validate_grammar" : "validate_subject",
+        tier: "validator",
+        usage: result.usage,
+      },
       reason: result.output.reason,
       usage: result.usage,
       valid: result.output.valid,
     };
   }
 
-  /** Calls the model for text, stores the call, and stores the text as the step's document. */
+  /** Calls the model for text and keeps the call. */
   private async writeDocument({
-    kind,
     messages,
     stage,
-    state,
     tier,
-  }: DocumentStep): Promise<InferenceResult<string>> {
+  }: DocumentStep): Promise<DocumentResult> {
     const result = await this.inference.generate(tier, messages);
 
-    await this.researchGraph.recordCall({
-      runId: state.runId,
-      stage,
-      tier,
-      usage: result.usage,
-    });
-    await this.generation.addDocument(state.runId, {
-      kind,
+    return {
+      call: {
+        answer: result.output,
+        messages,
+        stage,
+        tier,
+        usage: result.usage,
+      },
       text: result.output,
-    });
-
-    return result;
+    };
   }
 
   // 🌎 Public Methods
@@ -214,17 +244,19 @@ export class AffirmationGraphService {
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
     const result = await this.writeDocument({
-      kind: "document_analysis",
       messages: this.prompts.affirmationsAnalyzeDocument({
         document: state.document,
         subject: state.subject,
       }),
       stage: "analyze_document",
-      state,
       tier: "analytical",
     });
 
-    return { documentAnalysis: result.output, tokenUsage: result.usage };
+    return {
+      documentAnalysis: result.text,
+      modelCalls: [result.call],
+      tokenUsage: result.call.usage,
+    };
   }
 
   /** The Python pipeline's `analyze_sources`: a research brief from the pages. */
@@ -232,38 +264,50 @@ export class AffirmationGraphService {
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
     const result = await this.writeDocument({
-      kind: "source_analysis",
       messages: this.prompts.affirmationsAnalyzeSources({
         sources: state.sources,
         subject: state.subject,
       }),
       stage: "analyze_sources",
-      state,
       tier: "analytical",
     });
 
-    return { sourceAnalysis: result.output, tokenUsage: result.usage };
+    return {
+      modelCalls: [result.call],
+      sourceAnalysis: result.text,
+      tokenUsage: result.call.usage,
+    };
   }
 
   /**
-   * Ends the current combination: records how it went and points the graph at
-   * the next one with its per-combination counters reset.
+   * Ends the current combination: stores the affirmations that passed, records
+   * how it went and points the graph at the next one with its per-combination
+   * counters reset.
    */
-  finishCombination(state: AffirmationGraphState): AffirmationGraphUpdate {
+  async finishCombination(
+    state: AffirmationGraphState,
+  ): Promise<AffirmationGraphUpdate> {
     const combination = currentCombination(state);
+
+    if (state.keptTexts.length > 0) {
+      await this.generation.addAffirmations(state.subjectId, state.threadId, {
+        grammaticalCombinationId: combination.id,
+        texts: state.keptTexts,
+      });
+    }
 
     return {
       attempt: 0,
       attemptPassed: false,
       candidates: [],
       combinationIndex: state.combinationIndex + 1,
-      keptCount: 0,
+      keptTexts: [],
       outcomes: [
         {
           attempts: state.attempt,
           combinationId: combination.id,
           exhausted: !state.attemptPassed,
-          keptCount: state.keptCount,
+          keptCount: state.keptTexts.length,
           rejectedCount: state.rejectedCount,
         },
       ],
@@ -272,8 +316,8 @@ export class AffirmationGraphService {
   }
 
   /**
-   * One attempt at the current combination: waits out any backoff, asks the
-   * creative tier, stores each affirmation.
+   * One attempt at the current combination: waits out any backoff and asks
+   * the creative tier; nothing is stored until the validators have judged it.
    */
   async generateAffirmations(
     state: AffirmationGraphState,
@@ -284,45 +328,36 @@ export class AffirmationGraphService {
       await this.retryDelay(retryDelayMilliseconds(state.attempt));
     }
 
+    const messages = this.prompts.affirmationsGenerateAffirmations({
+      documentAnalysis: state.documentAnalysis,
+      grammar: combination,
+      subject: state.subject,
+    });
     const result = await this.inference.generateStructured(
       "creative",
       generatedAffirmationsSchema,
-      this.prompts.affirmationsGenerateAffirmations({
-        documentAnalysis: state.documentAnalysis,
-        grammar: combination,
-        subject: state.subject,
-      }),
+      messages,
     );
-
-    await this.researchGraph.recordCall({
-      runId: state.runId,
-      stage: "generate_affirmations",
-      tier: "creative",
-      usage: result.usage,
-    });
 
     // The prompt asks for a full set, but only the missing ones are used, so
     // kept ones never pass the target; a text that cleans to nothing is dropped.
-    const storedBefore = state.keptCount + state.rejectedCount;
-    const usable = result.output.affirmations
+    const candidates = result.output.affirmations
       .map((written) => cleanAffirmationText(written))
       .filter((text) => text !== "")
-      .slice(0, AFFIRMATIONS_PER_COMBINATION - state.keptCount);
-    const candidates = await Promise.all(
-      usable.map(async (text, offset) => {
-        const id = await this.generation.addAffirmation(state.runId, {
-          grammaticalCombinationId: combination.id,
-          position: storedBefore + offset + 1,
-          text,
-        });
-
-        return { id, text };
-      }),
-    );
+      .slice(0, AFFIRMATIONS_PER_COMBINATION - state.keptTexts.length);
 
     return {
       attempt: state.attempt + 1,
       candidates,
+      modelCalls: [
+        {
+          answer: JSON.stringify(result.output),
+          messages,
+          stage: "generate_affirmations",
+          tier: "creative",
+          usage: result.usage,
+        },
+      ],
       tokenUsage: result.usage,
     };
   }
@@ -332,38 +367,33 @@ export class AffirmationGraphService {
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
     const result = await this.writeDocument({
-      kind: "affirmations",
       messages: this.prompts.affirmationsGenerateDocument({
         sourceAnalysis: state.sourceAnalysis,
         subject: state.subject,
       }),
       stage: "generate_document",
-      state,
       tier: "generative",
     });
 
-    return { document: result.output, tokenUsage: result.usage };
+    return {
+      document: result.text,
+      modelCalls: [result.call],
+      tokenUsage: result.call.usage,
+    };
   }
 
   /**
-   * Researches and writes affirmations for each combination under a new run. A
-   * failure after the run exists marks it failed and rethrows.
+   * Researches and writes affirmations for each combination as one run, saved
+   * as checkpoints under a new thread. A failure leaves as a `RunFailedError`
+   * carrying the thread id; LangGraph records it on the thread as an error.
    */
   async run(
     subjectId: string,
     options: AffirmationGraphOptions = {},
   ): Promise<AffirmationGraphRun> {
-    await this.research.requireSearxng();
-
-    const subject = await this.dataSource.getRepository(Subject).findOneOrFail({
-      relations: { category: true },
-      where: { id: subjectId },
-    });
+    const { checkpointer, configuration, subject, threadId } =
+      await this.researchGraph.beginRun(subjectId, "affirmations");
     const combinations = await this.loadCombinations(options.combinationIds);
-    const runId = await this.generation.createRun({
-      kind: "affirmations",
-      subjectId,
-    });
     // A combination loops until it passes, runs out of attempts, or none are left.
     const nodes = AFFIRMATION_GRAPH_NODES;
 
@@ -386,7 +416,7 @@ export class AffirmationGraphService {
       .addNode(nodes.validateAffirmations, async (state) =>
         this.validateAffirmations(state),
       )
-      .addNode(nodes.finishCombination, (state) =>
+      .addNode(nodes.finishCombination, async (state) =>
         this.finishCombination(state),
       )
       .addEdge(START, SEARCH_SOURCES_NODE)
@@ -416,78 +446,56 @@ export class AffirmationGraphService {
             : END,
         [nodes.generateAffirmations, END],
       )
-      .compile();
+      .compile({ checkpointer });
+    const state = await invokeThread(threadId, async () =>
+      graph.invoke(
+        { combinations, subject, subjectId, threadId },
+        {
+          ...configuration,
+          recursionLimit: recursionLimitFor(combinations.length),
+        },
+      ),
+    );
 
-    try {
-      const state = await graph.invoke(
-        { combinations, runId, subject },
-        { recursionLimit: recursionLimitFor(combinations.length) },
-      );
-
-      await this.generation.completeRun(runId);
-
-      return {
-        outcomes: state.outcomes,
-        runId,
-        tokenUsage: state.tokenUsage,
-        validationFailures: state.validationFailures,
-      };
-    } catch (error) {
-      await this.researchGraph.failRun(runId, error);
-      throw error;
-    }
+    return {
+      outcomes: state.outcomes,
+      threadId,
+      tokenUsage: state.tokenUsage,
+      validationFailures: state.validationFailures,
+    };
   }
 
   /**
-   * Checks the latest attempt's affirmations against grammar and subject,
-   * storing every verdict; complete once enough are kept.
+   * Checks the latest attempt's affirmations against grammar and subject;
+   * complete once enough are kept.
    */
   async validateAffirmations(
     state: AffirmationGraphState,
   ): Promise<AffirmationGraphUpdate> {
     const combination = currentCombination(state);
-    const failures: string[] = [];
-    const usages: TokenUsage[] = [];
-    let kept = 0;
+    const candidates: CandidateReview[] = [];
 
-    for (const candidate of state.candidates) {
-      const grammar = await this.validate({
-        affirmation: candidate,
-        combination,
-        criterion: "grammar",
-        state,
-      });
-      const subject = await this.validate({
-        affirmation: candidate,
-        combination,
-        criterion: "subject",
-        state,
-      });
-
-      for (const verdict of [grammar, subject]) {
-        usages.push(verdict.usage);
-
-        if (!verdict.valid) {
-          failures.push(
-            describeValidationFailure(
-              combination,
-              candidate.text,
-              verdict.reason,
-            ),
-          );
-        }
-      }
-
-      kept += grammar.valid && subject.valid ? 1 : 0;
+    for (const text of state.candidates) {
+      candidates.push(await this.reviewCandidate(state, combination, text));
     }
 
-    const wanted = AFFIRMATIONS_PER_COMBINATION - state.keptCount;
+    const kept = candidates
+      .filter(({ review }) => review.passed)
+      .map(({ review }) => review.text);
+    const keptTexts = [...state.keptTexts, ...kept];
+    const wanted = AFFIRMATIONS_PER_COMBINATION - state.keptTexts.length;
+    const failures = candidates.flatMap((candidate) => candidate.failures);
 
     return {
-      attemptPassed: state.keptCount + kept >= AFFIRMATIONS_PER_COMBINATION,
-      keptCount: state.keptCount + kept,
-      rejectedCount: state.rejectedCount + state.candidates.length - kept,
-      tokenUsage: sumTokenUsage(usages),
+      attemptPassed: keptTexts.length >= AFFIRMATIONS_PER_COMBINATION,
+      keptTexts,
+      modelCalls: candidates.flatMap((candidate) => candidate.calls),
+      rejectedCount:
+        state.rejectedCount + state.candidates.length - kept.length,
+      reviews: candidates.map((candidate) => candidate.review),
+      tokenUsage: sumTokenUsage(
+        candidates.flatMap((candidate) => candidate.usages),
+      ),
       validationFailures:
         state.candidates.length < wanted
           ? [

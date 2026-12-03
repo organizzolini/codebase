@@ -1,35 +1,37 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { ConfigService } from "@nestjs/config";
+import { Injectable } from "@nestjs/common";
+import { DataSource } from "typeorm";
 
-import { GenerationService } from "@codebase/affirmancy-db";
-import { INFERENCE_TIER_TEMPERATURES } from "@codebase/inference";
+import { Subject } from "@codebase/affirmancy-db";
+import { CheckpointerService } from "@codebase/inference";
 import { LoggerService } from "@codebase/observability";
 
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchService } from "../research/research.service";
 
+import { RUN_APPLICATION } from "./research-graph.constants";
+
 import type {
-  RecordCallInput,
-  ResearchGraphConfiguration,
   ResearchState,
   ResearchUpdate,
+  RunKind,
+  RunMetadata,
+  RunStart,
 } from "./research-graph.types";
 
 /**
- * The research node and the run bookkeeping that every graph starting with
- * research reuses. A node is a method over the state, so a graph registers it
- * with `addNode(SEARCH_SOURCES_NODE, (state) => service.searchSources(state))`.
+ * The research node and the run start that every graph starting with research
+ * reuses. A node is a method over the state, so a graph registers it with
+ * `addNode(SEARCH_SOURCES_NODE, (state) => service.searchSources(state))`.
  */
 @Injectable()
 export class ResearchGraphService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly generation: GenerationService,
+    private readonly checkpointer: CheckpointerService,
+    private readonly dataSource: DataSource,
     private readonly prompts: PromptService,
     private readonly research: ResearchService,
-    @Inject(ConfigService)
-    private readonly configuration: ResearchGraphConfiguration,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(ResearchGraphService.name);
@@ -44,55 +46,48 @@ export class ResearchGraphService {
   // 🌎 Public Methods
 
   /**
-   * Marks the run failed and logs it; its own failure is swallowed so the
-   * original is rethrown.
+   * Starts a run: checks SearxNG, loads the subject and gives the run a new
+   * thread id with the metadata every checkpoint of it carries. Nothing is
+   * saved until the graph is invoked.
    */
-  async failRun(runId: string, error: unknown): Promise<void> {
-    const failureMessage =
-      error instanceof Error ? error.message : String(error);
+  async beginRun(subjectId: string, kind: RunKind): Promise<RunStart> {
+    await this.research.requireSearxng();
 
-    this.logger.error(`❌ Failed run ${runId}: ${failureMessage}`);
-
-    try {
-      await this.generation.failRun(runId, failureMessage);
-    } catch (recordingError) {
-      this.logger.error(
-        `❌ Failed to mark run ${runId} as failed: ${recordingError instanceof Error ? recordingError.message : String(recordingError)}`,
-      );
-    }
-  }
-
-  /** Stores one model call of the run: the configured model, the tier's temperature and the token counts. */
-  async recordCall({
-    runId,
-    stage,
-    tier,
-    usage,
-  }: RecordCallInput): Promise<void> {
-    await this.generation.addCall(runId, {
-      inputTokens: usage.inputTokens,
-      model: this.configuration.getOrThrow("OPENROUTER_MODEL"),
-      outputTokens: usage.outputTokens,
-      stage,
-      temperature: INFERENCE_TIER_TEMPERATURES[tier],
-      tier,
-      totalTokens: usage.totalTokens,
+    const subject = await this.dataSource.getRepository(Subject).findOneOrFail({
+      relations: { category: true },
+      where: { id: subjectId },
     });
+    const metadata: RunMetadata = {
+      application: RUN_APPLICATION,
+      categorySlug: subject.category.slug,
+      kind,
+      subjectId,
+      subjectSlug: subject.slug,
+    };
+
+    const { configuration, threadId } = this.checkpointer.startThread({
+      ...metadata,
+    });
+
+    return {
+      checkpointer: await this.checkpointer.saver(),
+      configuration,
+      subject: {
+        category: { name: subject.category.name },
+        name: subject.name,
+      },
+      subjectId,
+      threadId,
+    };
   }
 
   /**
-   * Searches for the subject, stores each readable page as a source, returns
-   * the query and rendered pages; fails with `NoSourcesError` if none.
+   * Searches for the subject and returns the query and the rendered pages;
+   * fails with `NoSourcesError` if none could be read.
    */
   async searchSources(state: ResearchState): Promise<ResearchUpdate> {
     const query = this.prompts.searchSourcesQuery(state.subject);
     const sources = await this.research.gatherSources(query);
-
-    await Promise.all(
-      sources.map(async (source) =>
-        this.generation.addSource(state.runId, source),
-      ),
-    );
 
     return { query, sources: this.research.renderSources(sources) };
   }

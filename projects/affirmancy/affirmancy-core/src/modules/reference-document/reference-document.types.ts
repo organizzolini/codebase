@@ -1,11 +1,14 @@
 import type { REFERENCE_DOCUMENT_STATE } from "./reference-document.constants";
+import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
 
-/** The stored run and its document. */
+/** The run's thread, its document and the tokens used. */
 export interface ReferenceDocumentRun {
   readonly document: string;
-  readonly runId: string;
+  /** The LangGraph thread that holds the whole run; `view-run` reads it. */
+  readonly threadId: string;
+  readonly tokenUsage: TokenUsage;
 }
 
 /** The state a reference document node reads. */

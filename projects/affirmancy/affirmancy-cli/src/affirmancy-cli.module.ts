@@ -6,8 +6,10 @@ import { LoggerModule } from "@codebase/observability";
 
 import { environmentSchema } from "./affirmancy-cli.constants";
 import { GenerateModule } from "./modules/generate/generate.module";
+import { ListRunsModule } from "./modules/list-runs/list-runs.module";
 import { SeedModule } from "./modules/seed/seed.module";
 import { SemanticsModule } from "./modules/semantics/semantics.module";
+import { ViewRunModule } from "./modules/view-run/view-run.module";
 
 /**
  * Root NestJS application module. Each command owns a module that imports what
@@ -24,8 +26,10 @@ import { SemanticsModule } from "./modules/semantics/semantics.module";
     DiscoveryModule,
     LoggerModule,
     GenerateModule,
+    ListRunsModule,
     SemanticsModule,
     SeedModule,
+    ViewRunModule,
   ],
 })
 export class MainModule {}

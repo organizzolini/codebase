@@ -4,6 +4,7 @@
 nx run persistence:postgres:up
 nx run affirmancy-db:migration:run
 nx run affirmancy-cli:start --args="seed"
+nx run affirmancy-cli:start:list-runs
 ```
 
 Copy `configuration/.env.default` to `configuration/.env` first. The connection is
@@ -17,12 +18,12 @@ first command.
 
 ## Environment
 
-| Variable                | Default                 | Used by                                                 |
-| ----------------------- | ----------------------- | ------------------------------------------------------- |
-| `AFFIRMANCY_POSTGRES_*` | the local container     | every command                                           |
-| `OPENROUTER_API_KEY`    | none                    | the commands that call a model; `seed` does not need it |
-| `OPENROUTER_MODEL`      | none                    | the commands that call a model; `seed` does not need it |
-| `SEARXNG_HOST`          | `http://localhost:8889` | research (`nx run infrastructure:searxng:up`)           |
+| Variable                | Default                 | Used by                                                          |
+| ----------------------- | ----------------------- | ---------------------------------------------------------------- |
+| `AFFIRMANCY_POSTGRES_*` | the local container     | every command; `seed`, `list-runs` and `view-run` need only this |
+| `OPENROUTER_API_KEY`    | none                    | `generate` and `semantics` (the commands that call a model)      |
+| `OPENROUTER_MODEL`      | none                    | `generate` and `semantics` (the commands that call a model)      |
+| `SEARXNG_HOST`          | `http://localhost:8889` | `generate` and `semantics` (`nx run infrastructure:searxng:up`)  |
 
 Set the OpenRouter variables to a real value or leave them out of `.env`: an empty value
 fails validation.
@@ -51,7 +52,11 @@ nx run affirmancy-cli:start:generate --args="--category chakra,rune --subject me
 
 `generate` researches each chosen subject and writes validated affirmations for every
 grammatical combination, one subject after another. Each subject gets a new
-`generation_run`; running it again never overwrites an earlier run.
+run, saved as LangGraph checkpoints under a new thread id; running it again never overwrites an
+earlier run. Only the affirmations that passed both validators are stored in the database
+(`affirmations`, with the run's thread id and the subject); everything else about the run
+(sources, documents, rejected attempts and their verdicts, model messages, tokens) stays in the
+checkpoints, and `view-run` shows it.
 
 | Flag                    | Meaning                                                                                                                                                                                                      |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -65,13 +70,13 @@ named subjects; a subject chosen twice runs once.
 
 It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` (checked first, naming what is
 missing) and SearxNG (checked once before any subject, so no run is created for nothing;
-the error names `nx run infrastructure:searxng:up`). For each subject it logs the run id, the
+the error names `nx run infrastructure:searxng:up`). For each subject it logs the run id (the thread id), the
 affirmations kept (summed over every combination), the combinations that used all their
 attempts without passing (when any), and the tokens used (total, input, output).
 
-A subject that fails is stored on its run (`generation_runs` with `status = 'failed'` and
-its `failure_message`) and logged; the remaining subjects still run, and then the
-command fails, naming each failed subject, so its exit code is non-zero. A combination that
+A subject that fails is logged and its run stays in the checkpoints as `failed`; the remaining
+subjects still run, and then the command fails, naming each failed subject with the thread id to
+read (`rune/fehu (see: view-run <thread id>)`), so its exit code is non-zero. A combination that
 exhausts its attempts is not a failure: it is reported, and the run succeeds.
 
 ## 🧭 Semantics
@@ -84,18 +89,83 @@ nx run affirmancy-cli:start:semantics --args="--subject tarot-card/the-fool --su
 
 `semantics` researches each chosen subject and writes its semantic document (the
 controlled-vocabulary prose used for embeddings), one subject after another. Each subject
-gets a new run of kind `semantic`; running it again never overwrites an earlier run.
+gets a new run of kind `semantic`, saved as checkpoints; running it again never overwrites an
+earlier run. The document is not stored in a table: `view-run` shows it.
 
 It takes the same subject flags as `generate` (`--category` and `--subject`, repeatable or
 comma separated, `<category>/<subject>` when a slug is shared), and at least one is required.
 It has no `--combination` flag, because a semantic document is not written per combination.
 
 It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` and SearxNG, checked before any run exists,
-as `generate` does. For each subject it logs the run id and the tokens used (total, input, output).
+as `generate` does. For each subject it logs the run id (the thread id) and the tokens used
+(total, input, output).
 
-A subject that fails is stored on its run (`generation_runs` with `kind = 'semantic'`,
-`status = 'failed'` and its `failure_message`) and logged; the remaining subjects still run, and
-then the command fails, naming each failed subject, so its exit code is non-zero.
+A subject that fails is logged and its run stays in the checkpoints as `failed`; the remaining
+subjects still run, and then the command fails, naming each failed subject with the thread id to
+read, so its exit code is non-zero.
+
+## 📜 List runs
+
+```bash
+nx run affirmancy-cli:start:list-runs
+nx run affirmancy-cli:start:list-runs --args="--kind semantic --subject fehu --limit 5"
+```
+
+`list-runs` lists earlier runs, newest first, from the LangGraph checkpoints. It needs only
+Postgres, not OpenRouter or SearxNG.
+
+| Flag                   | Meaning                                                            |
+| ---------------------- | ------------------------------------------------------------------ |
+| `-k, --kind <kind>`    | Only runs of this kind: `affirmations`, `reference` or `semantic`. |
+| `-s, --subject <slug>` | Only runs of the subject with this slug.                           |
+| `-l, --limit <count>`  | How many runs at most (a whole number of at least 1; default 20).  |
+
+```text
+THREAD ID                             KIND          SUBJECT    STATUS     STARTED               STEPS  TOKENS
+b425eba1-1eaf-419c-9be9-647101c8fb9c  affirmations  rune/fehu  completed  2026-12-02T14:03:11Z     12    6860
+21039549-0a27-4714-946e-e0fcce87cf94  affirmations  rune/fehu  failed     2026-12-02T13:58:40Z      7    6860
+```
+
+The status is derived from the newest checkpoint, never stored: `completed` when nothing is left
+to run, `failed` when a step raised an error, `incomplete` when the process was killed. With no
+match it prints `No runs match.`
+
+## 🔍 View run
+
+```bash
+nx run affirmancy-cli:start:view-run --args="b425eba1-1eaf-419c-9be9-647101c8fb9c"
+nx run affirmancy-cli:start:view-run --args="b425eba1-1eaf-419c-9be9-647101c8fb9c --messages"
+```
+
+`view-run <thread id>` prints one run: a header (kind, subject, status, start, steps and, for a
+failed run, the error), then the sources, each document the run wrote, the affirmations per
+grammatical combination with both validators' verdicts (`kept` or `rejected`, per attempt), the
+validation failures, and the token usage. `--messages` (`-m`) adds the model messages and answers
+of every step. An id that is not a UUID is rejected before any query, and an unknown id is an error
+naming it. It needs only Postgres.
+
+```text
+Run b425eba1-1eaf-419c-9be9-647101c8fb9c
+  Kind     affirmations
+  Subject  rune/fehu (3c1f0f0a-...)
+  Status   completed
+  Started  2026-12-02T14:03:11Z
+  Steps    12
+
+Sources
+  rendered sources
+
+Document: Reference document
+  the document
+
+Affirmations
+  Present, first person (…): 3 kept, 0 rejected, 1 attempt
+    kept (attempt 1): I welcome what I have
+      grammar: ok; subject: ok
+
+Usage
+  6860 tokens (5600 input, 1260 output)
+```
 
 ## Test
 

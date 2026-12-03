@@ -35,7 +35,7 @@ them.
 ## Subjects
 
 `src/modules/subject` holds `subject_categories` and the `subjects` supertype: one
-row per subject of any category, so a generation run needs a single subject id.
+row per subject of any category, so an affirmation needs a single subject id.
 The slug and the name are unique within a category, and so is the order,
 though the order is checked at commit (a deferrable constraint), so a seed in
 a transaction may shift or swap orders. `seedSubjects` throws on two seeds that
@@ -333,66 +333,46 @@ is any blank cell.
   `hand_regions.planet_id` is unique, so Luna sits on exactly one region. Table
   names: `hand_phalanxes` (the naming strategy pluralizes `phalanx` that way).
 
-## Generation runs
+## Affirmations and runs
 
-`src/modules/generation` holds what the pipeline stores: `models`,
-`generation_runs`, `run_sources`, `run_documents`, `language_model_calls`, `affirmations`
-and `affirmation_validations`. `GenerationService` is the only way the graphs and
-commands write them: inject it (through `GenerationModule`, which
-`DatabaseModule` exports) and never write the tables with repositories. Its
-inputs are plain objects, every method returns a row id and no entity leaves it.
-Each write commits on its own, so a run that fails halfway keeps everything it
-stored before; do not wrap a whole run in one transaction.
+`src/modules/generation` holds the only table the pipeline writes:
+`affirmations`, the sentences that passed validation. Nothing else about a run is
+stored in a table. A run is one LangGraph thread, and its sources, documents, model
+messages, failed attempts, verdicts and token usage live in the LangGraph
+Postgres checkpoints, found by the run's `thread_id` (a UUID the caller
+generates). The tables LangGraph creates for its checkpoints stay out of the entities and the diagram.
 
-- Flow: `createRun({ kind, subjectId })`, then `addSource`, `addDocument`,
-  `addCall`, `addAffirmation` and `addValidation` as the graph runs, then
-  `completeRun(runId)` or `failRun(runId, message)`. Both finish methods throw
-  when the run is not `running`, so a run is finished once. A re-run calls
-  `createRun` again: nothing is overwritten, and the runs of a subject are its
-  history.
-- Enumerations are real Postgres enums (`generation_run_kind`,
-  `generation_run_status`, `run_document_kind`, `language_model_call_stage`,
-  `language_model_call_tier`, `affirmation_validation_criterion`), with their values in
-  `generation.constants.ts` and a test that reads them back from the database.
-  The tier names repeat `@codebase/inference` (validator, analytical,
-  generative, creative) because this project does not depend on it; the stages
-  are the Python pipeline's node names. Adding a value takes a migration
-  (`ALTER TYPE ... ADD VALUE`).
-- Design call, one table per source and no shared page: a `run_sources` row
-  holds the url, title, extracted text and extractor, and belongs to one run.
-  The extracted text is that run's snapshot, and a re-run fetches again, so a
-  shared `sources` table would only save duplicated text at the price of a
-  second table and a question of when a page is stale. Position is unique within
-  the run.
-- Design call, documents: `run_documents.kind` is `affirmations` (the
-  reference document of an affirmations run), `semantic`, and the two analyses
-  the Python pipeline produces, `source_analysis` and `document_analysis`. A run has at
-  most one of each kind.
-- Design call, the state of a run: `status` is `running`, `succeeded` or
-  `failed`; the creation time is the start. Two checks tie the columns
-  together: `finished_at` is set exactly when the run is no longer running,
-  and `failure_message` exactly when it failed. A run that fails before it
-  stores anything is still stored.
-- Design call, rejected affirmations stay. An `affirmations` row is one
-  generated text for a grammatical combination, with a `position` that counts
-  the combination's affirmations across all attempts, so it never repeats in a
-  run. An `affirmation_validations` row is one verdict: the generation
-  `attempt` (from 1), the `criterion` (`grammar` or `subject`, the Python pipeline's two
-  validators), `valid` and an optional `reason`. An affirmation is kept when it
-  has verdicts and every one is valid; there is no stored flag, so nothing can
-  disagree with the verdicts. Verdicts are never updated, so that table has no
-  `updated_at` or `updated_by` (the other tables do; the longest base comment
-  line also would have broken the 120-character sqlfluff limit there).
-- `language_model_calls` has the stage, the tier, a model and the temperature, and the
-  three token counts as the inference service reports them (`total_tokens` is
-  not forced to equal the sum, since a provider may count reasoning tokens
-  apart). Calls of a run sort by `id`, a uuidv7. `addCall` takes the model id as
-  OpenRouter names it and adds the `models` row the first time.
-- A run points at the `subjects` supertype with one `subject_id` (RESTRICT), an
-  affirmation at its `grammatical_combinations` row (RESTRICT) and a call at its
-  model (RESTRICT). A run's own rows go with it (CASCADE).
-- Migration enum types are schema-qualified (`"affirmancy"."language_model_call_tier"`),
-  which is what the TypeORM generator writes. Keep it when you regenerate.
+`GenerationService` is the only way the graphs write `affirmations`: inject it
+(through `GenerationModule`, which `DatabaseModule` exports) and never write the
+table with a repository.
+
+- `addAffirmations(subjectId, threadId, { grammaticalCombinationId, texts })`
+  stores one combination's passing texts in a single statement, numbering them
+  from 1 in the order given, and returns the new ids. An empty `texts` stores
+  nothing. Call it once per combination and run: a second call for the same
+  thread and combination repeats positions 1 and fails on the unique constraint.
+- `findTexts(threadId, grammaticalCombinationId)` returns what a run stored for
+  a combination, in position order.
+- An affirmation has `subject_id` (RESTRICT, to the `subjects` supertype),
+  `grammatical_combination_id` (RESTRICT) and `thread_id`, a plain `uuid` column
+  with no foreign key because it names a checkpoint thread, not a row. Unique
+  `affirmation_position` is `(thread_id, grammatical_combination_id, position)`,
+  and `position` is checked `>= 1`. `subject_id` is indexed; the unique
+  constraint's index serves `thread_id`.
+- The earlier design stored runs, sources, documents, model calls, models and
+  verdicts in six tables with six enumerations. The migration
+  `1796256953485` backfilled `thread_id` from the old `run_id` and `subject_id`
+  from the run, deleted the affirmations that had no verdicts or a failed one
+  (only passing ones are kept now), and dropped the tables and enumerations. Its
+  `down` rebuilds them empty, with one succeeded run per thread and two valid
+  verdicts per stored affirmation. `affirmation.entity.integration.test.ts`
+  proves both directions by running the migrations up to the previous one,
+  inserting an old run, and then running the new one.
+- Migration enum types are schema-qualified (`"affirmancy"."name"`), which is what
+  the TypeORM generator writes. TypeORM did not generate the new unique
+  constraint, the backfill or the NOT NULL steps: the migration is hand-written, with
+  the timeouts squawk wants, a validated `CHECK` before each `SET NOT NULL`, and
+  the unique constraint adopting a prebuilt index. Keep those if you regenerate.
 
 ## Seeding order
 

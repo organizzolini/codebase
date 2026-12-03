@@ -17,6 +17,14 @@ each entity to `DATABASE_ENTITIES` in
 Keep migrations under `migrations/`. They are never run or synchronized on
 application startup.
 
+### Stored results
+
+The database stores only the end results of a run: the `affirmations` that passed
+validation, each with its subject and the `thread_id` of the run. Everything else
+about a run (sources, documents, model messages, failed attempts, token usage)
+lives in LangGraph checkpoints, found by that thread id. Write affirmations with
+`GenerationService.addAffirmations`.
+
 ### Entity relationship diagram
 
 The entity relationship diagram is generated from every TypeORM entity file

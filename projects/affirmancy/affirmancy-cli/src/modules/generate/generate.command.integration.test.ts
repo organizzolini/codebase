@@ -1,7 +1,9 @@
+import { ConfigService } from "@nestjs/config";
 import { CommandFactory, CommandRunnerService } from "nest-commander";
 import { DataSource } from "typeorm";
 import {
   afterAll,
+  afterEach,
   beforeAll,
   beforeEach,
   describe,
@@ -19,6 +21,8 @@ import {
 } from "@codebase/affirmancy-db";
 import { InferenceService } from "@codebase/inference";
 import { startPostgresContainer } from "@codebase/persistence/testing";
+
+import { runCommand, threadIdsIn } from "../../../testing/run-command";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { INestApplicationContext, Type } from "@nestjs/common";
@@ -57,6 +61,7 @@ interface GenerateRun {
 
 /** Stands in for SearxNG and the model. */
 interface Stubs {
+  readonly configuration: ConfigService;
   readonly inference: InferenceService;
   readonly research: ResearchService;
 }
@@ -66,6 +71,13 @@ let MainModule: Type<unknown>;
 let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
 let combinationId: string;
+
+/** Fails unless `list-runs` finds no run at all. */
+async function expectNoRuns(): Promise<void> {
+  const { output } = await runCommand(MainModule, ["list-runs"]);
+
+  expect(output).toBe("No runs match.\n");
+}
 
 /** Rows of a query against the container's database. */
 async function rows<Row>(query: string): Promise<Row[]> {
@@ -100,6 +112,7 @@ async function runGenerate(
 
   try {
     prepare({
+      configuration: application.get(ConfigService, { strict: false }),
       inference: application.get(InferenceService, { strict: false }),
       research: application.get(ResearchService, { strict: false }),
     });
@@ -174,6 +187,19 @@ function succeedingStubs({ inference, research }: Stubs): void {
     .mockResolvedValue({ output: { valid: true }, usage: VALIDATION_USAGE });
 }
 
+/**
+ * Makes the application read the setting as unset. The application caches what
+ * it read from configuration/.env when its module loads, so deleting the
+ * variable would leave a developer's own key in place.
+ */
+function withoutSetting(configuration: ConfigService, name: string): void {
+  const read: (key: string) => unknown = configuration.get.bind(configuration);
+
+  vi.spyOn(configuration, "get").mockImplementation((key: string) =>
+    key === name ? undefined : read(key),
+  );
+}
+
 describe("affirmancy-cli generate", () => {
   beforeAll(async () => {
     previousEnvironment = { ...process.env };
@@ -183,12 +209,17 @@ describe("affirmancy-cli generate", () => {
     });
     Object.assign(process.env, container.environment);
     ({ MainModule } = await import("../../affirmancy-cli.module"));
+
     await seedFixtures();
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   beforeEach(() => {
     process.env["OPENROUTER_API_KEY"] = "test-key";
     process.env["OPENROUTER_MODEL"] = MODEL;
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
   });
 
   afterAll(async () => {
@@ -208,9 +239,8 @@ describe("affirmancy-cli generate", () => {
     expect(failures.map(({ message }) => message)).toStrictEqual([
       "Choose the subjects with --category <slug> and/or --subject <slug>",
     ]);
-    await expect(
-      rows("SELECT id FROM affirmancy.generation_runs"),
-    ).resolves.toStrictEqual([]);
+
+    await expectNoRuns();
   });
 
   it("refuses an unknown category, naming it, before creating a run", async () => {
@@ -219,22 +249,23 @@ describe("affirmancy-cli generate", () => {
     expect(failures[0]?.message).toMatch(
       /^Unknown subject category "nonsense"\./u,
     );
-    await expect(
-      rows("SELECT id FROM affirmancy.generation_runs"),
-    ).resolves.toStrictEqual([]);
+
+    await expectNoRuns();
   });
 
   it("fails before creating a run when the OpenRouter key is not set", async () => {
-    Reflect.deleteProperty(process.env, "OPENROUTER_API_KEY");
-
-    const { failures } = await runGenerate(["--subject", "rune/fehu"]);
+    const { failures } = await runGenerate(
+      ["--subject", "rune/fehu"],
+      ({ configuration }) => {
+        withoutSetting(configuration, "OPENROUTER_API_KEY");
+      },
+    );
 
     expect(failures.map(({ message }) => message)).toStrictEqual([
       "OPENROUTER_API_KEY is not set. Set it in configuration/.env or the environment; the OpenRouter key and model come from infrastructure/terraform/openrouter.",
     ]);
-    await expect(
-      rows("SELECT id FROM affirmancy.generation_runs"),
-    ).resolves.toStrictEqual([]);
+
+    await expectNoRuns();
   });
 
   it("fails before creating a run, naming how to start it, when SearxNG is down", async () => {
@@ -250,37 +281,42 @@ describe("affirmancy-cli generate", () => {
     );
 
     expect(failures[0]?.message).toContain("nx run infrastructure:searxng:up");
-    await expect(
-      rows("SELECT id FROM affirmancy.generation_runs"),
-    ).resolves.toStrictEqual([]);
+
+    await expectNoRuns();
   });
 
-  it("stores a failed run, finishes the command and fails it, when the model breaks mid-run", async () => {
+  it("saves a failed run, finishes the command and fails it naming the run, when the model breaks mid-run", async () => {
     const { failures } = await runGenerate(
       ["--category", "rune", "--combination", combinationId],
-      ({ inference, research }) => {
-        succeedingStubs({ inference, research });
+      (stubs) => {
+        const { inference } = stubs;
+
+        succeedingStubs(stubs);
         vi.spyOn(inference, "generate").mockReset();
         vi.spyOn(inference, "generate").mockRejectedValue(
           new Error("model said no"),
         );
       },
     );
+    const listing = await runCommand(MainModule, ["list-runs"]);
+    const [threadId] = threadIdsIn(listing.output);
 
+    expect(threadIdsIn(listing.output)).toHaveLength(1);
+    expect(listing.output).toMatch(/rune\/fehu +failed /u);
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      "Generation failed for 1 of 1 subjects: rune/fehu. Each failed run is stored with its failure message (generation_runs where status is 'failed').",
+      `Generation failed for 1 of 1 subjects: rune/fehu (see: view-run ${threadId}). Each failed run is saved with its failure; read it with "view-run <thread id>".`,
     ]);
     await expect(
-      rows(
-        `SELECT r.status::text AS status, r.failure_message AS "failureMessage", s.slug
-         FROM affirmancy.generation_runs AS r JOIN affirmancy.subjects AS s ON s.id = r.subject_id`,
-      ),
-    ).resolves.toStrictEqual([
-      { failureMessage: "model said no", slug: "fehu", status: "failed" },
-    ]);
+      rows("SELECT id FROM affirmancy.affirmations"),
+    ).resolves.toStrictEqual([]);
+
+    const view = await runCommand(MainModule, ["view-run", threadId ?? ""]);
+
+    expect(view.output).toContain("  Status   failed\n");
+    expect(view.output).toContain("  Error    model said no\n");
   });
 
-  it("generates for one subject and stores the run, its documents, affirmations and token usage", async () => {
+  it("generates for one subject, stores only the passing affirmations under the run's thread, and view-run shows the run", async () => {
     const { failures } = await runGenerate([
       "--subject",
       "rune/fehu",
@@ -290,55 +326,57 @@ describe("affirmancy-cli generate", () => {
 
     expect(failures).toStrictEqual([]);
 
-    const runs = await rows<{
-      id: string;
-      kind: string;
+    const stored = await rows<{
       slug: string;
-      status: string;
+      text: string;
+      threadId: string;
     }>(
-      `SELECT r.id, r.kind::text AS kind, r.status::text AS status, s.slug
-       FROM affirmancy.generation_runs AS r JOIN affirmancy.subjects AS s ON s.id = r.subject_id
-       WHERE r.status = 'succeeded'`,
+      `SELECT a.text, a.thread_id::text AS "threadId", s.slug
+       FROM affirmancy.affirmations AS a JOIN affirmancy.subjects AS s ON s.id = a.subject_id
+       ORDER BY a.position`,
+    );
+    const [first] = stored;
+    const threadId = first?.threadId ?? "";
+
+    expect(stored).toStrictEqual(
+      [
+        "I welcome what I have",
+        "I am grateful for today",
+        "I trust the path",
+      ].map((text) => ({ slug: "fehu", text, threadId })),
     );
 
-    expect(runs).toHaveLength(1);
-    expect(runs[0]).toMatchObject({
-      kind: "affirmations",
-      slug: "fehu",
-      status: "succeeded",
-    });
-
-    const runId = runs[0]?.id ?? "";
-
-    await expect(
-      rows(
-        `SELECT kind::text AS kind FROM affirmancy.run_documents WHERE run_id = '${runId}' ORDER BY kind::text`,
-      ),
-    ).resolves.toHaveLength(3);
-    await expect(
-      rows(`SELECT url FROM affirmancy.run_sources WHERE run_id = '${runId}'`),
-    ).resolves.toStrictEqual([{ url: "https://a.test/fehu" }]);
-    await expect(
-      rows(
-        `SELECT text FROM affirmancy.affirmations WHERE run_id = '${runId}' ORDER BY position`,
-      ),
-    ).resolves.toStrictEqual([
-      { text: "I welcome what I have" },
-      { text: "I am grateful for today" },
-      { text: "I trust the path" },
+    const listing = await runCommand(MainModule, [
+      "list-runs",
+      "--kind",
+      "affirmations",
+      "--subject",
+      "fehu",
     ]);
-    await expect(
-      rows(
-        `SELECT sum(input_tokens)::int AS "inputTokens", sum(output_tokens)::int AS "outputTokens", sum(total_tokens)::int AS "totalTokens"
-         FROM affirmancy.language_model_calls WHERE run_id = '${runId}'`,
+
+    expect(listing.output).toMatch(
+      new RegExp(
+        `${threadId} +affirmations +rune/fehu +completed .* 6860\n`,
+        "u",
       ),
-    ).resolves.toStrictEqual([
-      {
-        inputTokens: 3 * 1200 + 800 + 6 * 200,
-        outputTokens: 3 * 340 + 120 + 6 * 20,
-        totalTokens: 3 * 1540 + 920 + 6 * 220,
-      },
+    );
+
+    const view = await runCommand(MainModule, [
+      "view-run",
+      threadId,
+      "--messages",
     ]);
+
+    expect(view.failures).toStrictEqual([]);
+    expect(view.output).toContain(`Run ${threadId}\n`);
+    expect(view.output).toContain("  Status   completed\n");
+    expect(view.output).toContain("Sources\n  rendered sources\n");
+    expect(view.output).toContain(
+      "Document: Reference document\n  the document\n",
+    );
+    expect(view.output).toContain("kept (attempt 1): I welcome what I have");
+    expect(view.output).toContain("  6860 tokens (5600 input, 1260 output)\n");
+    expect(view.output).toContain("Messages\n");
   });
 
   it("makes a new run each time it is invoked", async () => {
@@ -349,10 +387,12 @@ describe("affirmancy-cli generate", () => {
       combinationId,
     ]);
 
-    await expect(
-      rows(
-        "SELECT id FROM affirmancy.generation_runs WHERE status = 'succeeded'",
-      ),
-    ).resolves.toHaveLength(2);
+    const { output } = await runCommand(MainModule, [
+      "list-runs",
+      "--kind",
+      "affirmations",
+    ]);
+
+    expect(output.match(/ completed /gu)).toHaveLength(2);
   });
 });

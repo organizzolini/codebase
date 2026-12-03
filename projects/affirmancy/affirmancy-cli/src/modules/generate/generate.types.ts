@@ -1,5 +1,11 @@
 // 🏷️ Types
 
+/** A subject whose run failed, with the thread id of the run when one was started. */
+export interface FailedSubject {
+  readonly subject: string;
+  readonly threadId?: string;
+}
+
 /** The flags `generate` takes; each is collected from repeated or comma-separated uses. */
 export interface GenerateCommandOptions {
   /** Category slugs. */

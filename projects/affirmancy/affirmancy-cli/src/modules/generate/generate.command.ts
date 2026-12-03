@@ -9,16 +9,20 @@ import { SubjectSelectionService } from "../subject-selection/subject-selection.
 import { collectValues } from "../subject-selection/subject-selection.utilities";
 
 import { GenerationFailedError } from "./generate.constants";
-import { describeSubject, summarizeRun } from "./generate.utilities";
+import {
+  describeFailedSubject,
+  describeSubject,
+  summarizeRun,
+} from "./generate.utilities";
 
-import type { GenerateCommandOptions } from "./generate.types";
+import type { FailedSubject, GenerateCommandOptions } from "./generate.types";
 import type { Subject } from "@codebase/affirmancy-db";
 
 /**
  * Researches each chosen subject and writes validated affirmations, one at a
- * time, each under a new `generation_run`. Choose with `--category <slug>` or
- * `--subject <slug>` (`<category>/<subject>` when shared). A failed subject is
- * stored and logged; the rest run, then the command fails once.
+ * time, each as a new run saved in LangGraph checkpoints. Choose with
+ * `--category <slug>` or `--subject <slug>` (`<category>/<subject>` when
+ * shared). A failed subject is logged; the rest run, then the command fails once.
  */
 @Command({
   description:
@@ -45,11 +49,11 @@ export class GenerateCommand extends CommandRunner {
 
   // 🔏 Private Methods
 
-  /** Generates for one subject and logs the result; `false` when it failed. */
+  /** Generates for one subject and logs the result; the failure when it failed. */
   private async generateFor(
     subject: Subject,
     combinationIds: readonly string[] | undefined,
-  ): Promise<boolean> {
+  ): Promise<FailedSubject | undefined> {
     const description = describeSubject(subject);
 
     this.logger.info(`🌱 Generating for ${description}`);
@@ -67,24 +71,31 @@ export class GenerateCommand extends CommandRunner {
           : `, ${exhaustedCombinations} ${exhaustedCombinations === 1 ? "combination" : "combinations"} exhausted`;
 
       this.logger.info(
-        `✅ Generated ${description}: run ${run.runId}, ${keptAffirmations} affirmations kept${exhausted}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
+        `✅ Generated ${description}: run ${run.threadId}, ${keptAffirmations} affirmations kept${exhausted}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
         undefined,
         {
           exhaustedCombinations,
           keptAffirmations,
-          runId: run.runId,
           subject: `${subject.category.slug}/${subject.slug}`,
+          threadId: run.threadId,
           totalTokens,
         },
       );
 
-      return true;
+      return undefined;
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
+      const failure = describeFailedSubject(subject, error);
 
-      this.logger.error(`❌ Failed ${description}: ${message}`);
+      this.logger.error(
+        `❌ Failed ${description}: ${message}`,
+        undefined,
+        failure.threadId === undefined
+          ? undefined
+          : { threadId: failure.threadId },
+      );
 
-      return false;
+      return failure;
     }
   }
 
@@ -136,16 +147,18 @@ export class GenerateCommand extends CommandRunner {
     this.preflight.requireInferenceSettings();
     await this.preflight.requireSearxng();
 
-    const failedSubjects: string[] = [];
+    const failures: FailedSubject[] = [];
 
     for (const subject of subjects) {
-      if (!(await this.generateFor(subject, options.combination))) {
-        failedSubjects.push(`${subject.category.slug}/${subject.slug}`);
+      const failure = await this.generateFor(subject, options.combination);
+
+      if (failure !== undefined) {
+        failures.push(failure);
       }
     }
 
-    if (failedSubjects.length > 0) {
-      throw new GenerationFailedError(failedSubjects, subjects.length);
+    if (failures.length > 0) {
+      throw new GenerationFailedError(failures, subjects.length);
     }
   }
 }

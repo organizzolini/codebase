@@ -1,6 +1,9 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { SemanticGraphService } from "@codebase/affirmancy-core";
+import {
+  RunFailedError,
+  SemanticGraphService,
+} from "@codebase/affirmancy-core";
 import { Subject, SubjectCategory } from "@codebase/affirmancy-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -20,10 +23,10 @@ const moduleOptions = {
 };
 
 /** A finished semantic run that used 4321 tokens. */
-function runOf(runId: string): SemanticGraphRun {
+function runOf(threadId: string): SemanticGraphRun {
   return {
     document: "the semantic document",
-    runId,
+    threadId,
     tokenUsage: { inputTokens: 3000, outputTokens: 1321, totalTokens: 4321 },
   };
 }
@@ -133,15 +136,15 @@ describe(SemanticsCommand, () => {
         "✅ Wrote semantic document for Astrology Planet / Mercury (astrology-planet/mercury): run run-1, 4321 tokens (3000 input, 1321 output)",
         undefined,
         {
-          runId: "run-1",
           subject: "astrology-planet/mercury",
+          threadId: "run-1",
           totalTokens: 4321,
         },
       );
       expect(built.logger.info).toHaveBeenCalledWith(
         expect.stringContaining("run run-2, 4321 tokens"),
         undefined,
-        expect.objectContaining({ runId: "run-2" }),
+        expect.objectContaining({ threadId: "run-2" }),
       );
     });
 
@@ -150,7 +153,9 @@ describe(SemanticsCommand, () => {
 
       selection.select.mockResolvedValue([mercury, fehu, venus]);
       semantics.run
-        .mockRejectedValueOnce(new Error("model said no"))
+        .mockRejectedValueOnce(
+          new RunFailedError("thread-1", new Error("model said no")),
+        )
         .mockResolvedValueOnce(runOf("run-2"))
         .mockRejectedValueOnce("plain failure");
 
@@ -158,7 +163,10 @@ describe(SemanticsCommand, () => {
         command.run([], { subject: ["mercury", "fehu", "venus"] }),
       ).rejects.toThrow(
         new GenerationFailedError(
-          ["astrology-planet/mercury", "astrology-planet/venus"],
+          [
+            { subject: "astrology-planet/mercury", threadId: "thread-1" },
+            { subject: "astrology-planet/venus" },
+          ],
           3,
         ),
       );
@@ -166,9 +174,13 @@ describe(SemanticsCommand, () => {
       expect(semantics.run).toHaveBeenCalledTimes(3);
       expect(built.logger.error).toHaveBeenCalledWith(
         "❌ Failed Astrology Planet / Mercury (astrology-planet/mercury): model said no",
+        undefined,
+        { threadId: "thread-1" },
       );
       expect(built.logger.error).toHaveBeenCalledWith(
         "❌ Failed Astrology Planet / Venus (astrology-planet/venus): plain failure",
+        undefined,
+        undefined,
       );
     });
 

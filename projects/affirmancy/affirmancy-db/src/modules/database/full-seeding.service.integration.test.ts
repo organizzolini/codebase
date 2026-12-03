@@ -46,15 +46,7 @@ async function seedEveryModule(): Promise<void> {
 }
 
 /** The pipeline's tables, which the seed never writes. */
-const PIPELINE_TABLE_NAMES = [
-  "affirmation_validations",
-  "affirmations",
-  "generation_runs",
-  "language_model_calls",
-  "models",
-  "run_documents",
-  "run_sources",
-];
+const PIPELINE_TABLE_NAMES = ["affirmations"];
 
 /** Every row of every table, so two snapshots can be compared. */
 async function snapshotEveryTable(): Promise<Record<string, unknown[]>> {
@@ -157,7 +149,7 @@ describe("seeding every module", () => {
   );
 
   it(
-    "leaves the pipeline tables empty, since only a run writes them",
+    "leaves the affirmations table empty, since only a run writes it",
     async () => {
       const snapshot = await snapshotEveryTable();
 

@@ -15,10 +15,12 @@ export { AffirmationGraphService } from "./modules/affirmation-graph/affirmation
 export type {
   AffirmationGraphOptions,
   AffirmationGraphRun,
+  AffirmationReview,
   CombinationOutcome,
-  GeneratedAffirmation,
   GrammarCombination,
   RetryDelay,
+  ReviewVerdict,
+  ValidationCriterion,
 } from "./modules/affirmation-graph/affirmation-graph.types";
 export {
   affirmationSchema,
@@ -54,16 +56,23 @@ export type {
   ReferenceDocumentState,
   ReferenceDocumentUpdate,
 } from "./modules/reference-document/reference-document.types";
+export type { ModelCall } from "./modules/research-graph/research-graph-call.types";
 export {
+  NO_TOKEN_USAGE,
   RESEARCH_STATE,
+  RUN_APPLICATION,
+  RUN_KINDS,
+  RunFailedError,
   SEARCH_SOURCES_NODE,
 } from "./modules/research-graph/research-graph.constants";
 export { ResearchGraphModule } from "./modules/research-graph/research-graph.module";
 export { ResearchGraphService } from "./modules/research-graph/research-graph.service";
 export type {
-  RecordCallInput,
   ResearchState,
   ResearchUpdate,
+  RunKind,
+  RunMetadata,
+  RunStart,
 } from "./modules/research-graph/research-graph.types";
 export {
   affirmancyEnvironmentSchema,
@@ -78,6 +87,20 @@ export {
 export { ResearchModule } from "./modules/research/research.module";
 export { ResearchService } from "./modules/research/research.service";
 export type { ResearchSource } from "./modules/research/research.types";
+export { RunNotFoundError } from "./modules/run-history/run-history.constants";
+export { RunHistoryModule } from "./modules/run-history/run-history.module";
+export { RunHistoryService } from "./modules/run-history/run-history.service";
+export type {
+  ListRunsOptions,
+  RunCombination,
+  RunDocument,
+  RunModelCall,
+  RunRow,
+  RunState,
+  RunStep,
+  RunView,
+  ViewRunOptions,
+} from "./modules/run-history/run-history.types";
 export {
   SEARXNG_RESULT_COUNT,
   SEARXNG_START_COMMAND,

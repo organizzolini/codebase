@@ -1,9 +1,8 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { ConfigService } from "@nestjs/config";
-import { describe, expect, it } from "vitest";
+import { DataSource } from "typeorm";
+import { describe, expect, it, vi } from "vitest";
 
-import { GenerationService } from "@codebase/affirmancy-db";
-import { INFERENCE_TIER_TEMPERATURES } from "@codebase/inference";
+import { CheckpointerService } from "@codebase/inference";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -11,16 +10,14 @@ import { PromptService } from "../prompt/prompt.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
 
+import { RUN_APPLICATION } from "./research-graph.constants";
 import { ResearchGraphService } from "./research-graph.service";
 
 import type { ResearchSource } from "../research/research.types";
 import type { ResearchState } from "./research-graph.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const MODEL = "test/model";
-const RUN_ID = "run-1";
 const SUBJECT = { category: { name: "Tarot Card" }, name: "The Fool" };
-
 const SOURCES: ResearchSource[] = [
   {
     extractor: "readability",
@@ -29,32 +26,17 @@ const SOURCES: ResearchSource[] = [
     title: "The Fool",
     url: "https://a.test/fool",
   },
-  {
-    extractor: "readability",
-    position: 5,
-    text: "Card zero of the Major Arcana.",
-    title: "Zero",
-    url: "https://b.test/zero",
-  },
 ];
 
 interface Built {
-  generation: DeepMocked<GenerationService>;
+  checkpointer: DeepMocked<CheckpointerService>;
   prompts: DeepMocked<PromptService>;
   research: DeepMocked<ResearchService>;
   service: ResearchGraphService;
 }
 
 const moduleOptions = {
-  mocks: [GenerationService, PromptService, ResearchService],
-  providers: [
-    {
-      provide: ConfigService,
-      useValue: createMock<ConfigService>({
-        getOrThrow: (): string => MODEL,
-      }),
-    },
-  ],
+  mocks: [CheckpointerService, DataSource, PromptService, ResearchService],
 };
 
 async function build(): Promise<Built> {
@@ -64,7 +46,7 @@ async function build(): Promise<Built> {
   );
 
   return {
-    generation: mock(GenerationService),
+    checkpointer: mock(CheckpointerService),
     prompts: mock(PromptService),
     research: mock(ResearchService),
     service: instance,
@@ -72,7 +54,15 @@ async function build(): Promise<Built> {
 }
 
 function stateOf(): ResearchState {
-  return { query: "", runId: RUN_ID, sources: "", subject: SUBJECT };
+  return {
+    modelCalls: [],
+    query: "",
+    sources: "",
+    subject: SUBJECT,
+    subjectId: "subject-1",
+    threadId: "thread-1",
+    tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
+  };
 }
 
 describe(ResearchGraphService, () => {
@@ -96,6 +86,7 @@ describe(ResearchGraphService, () => {
       expect.hasAssertions();
 
       const built = await build();
+
       built.prompts.searchSourcesQuery.mockReturnValue("the query");
       built.research.gatherSources.mockResolvedValue(SOURCES);
       built.research.renderSources.mockReturnValue("rendered sources");
@@ -111,24 +102,11 @@ describe(ResearchGraphService, () => {
       });
     });
 
-    it("stores every source of the run at its result position", async () => {
+    it("lets the research's failure through", async () => {
       expect.hasAssertions();
 
       const built = await build();
-      built.research.gatherSources.mockResolvedValue(SOURCES);
 
-      await built.service.searchSources(stateOf());
-
-      expect(built.generation.addSource.mock.calls).toStrictEqual([
-        [RUN_ID, SOURCES[0]],
-        [RUN_ID, SOURCES[1]],
-      ]);
-    });
-
-    it("lets the research's failure through, storing nothing", async () => {
-      expect.hasAssertions();
-
-      const built = await build();
       built.research.gatherSources.mockRejectedValue(
         new NoSourcesError("the query"),
       );
@@ -136,33 +114,88 @@ describe(ResearchGraphService, () => {
       await expect(built.service.searchSources(stateOf())).rejects.toThrow(
         NoSourcesError,
       );
-      expect(built.generation.addSource).not.toHaveBeenCalled();
     });
   });
 
-  describe("recordCall", () => {
-    it("stores a call with the configured model, the tier's temperature and the token counts", async () => {
+  describe("beginRun", () => {
+    async function buildWithSubject(): Promise<Built> {
+      const { instance, mock } = await buildTestingModule(
+        ResearchGraphService,
+        {
+          mocks: [CheckpointerService, PromptService, ResearchService],
+          providers: [
+            {
+              provide: DataSource,
+              useValue: createMock<DataSource>({
+                getRepository: () => ({
+                  findOneOrFail: vi
+                    .fn<() => Promise<Record<string, unknown>>>()
+                    .mockResolvedValue({
+                      category: { name: "Tarot Card", slug: "tarot-card" },
+                      name: "The Fool",
+                      slug: "the-fool",
+                    }),
+                }),
+              }),
+            },
+          ],
+        },
+      );
+
+      return {
+        checkpointer: mock(CheckpointerService),
+        prompts: mock(PromptService),
+        research: mock(ResearchService),
+        service: instance,
+      };
+    }
+
+    it("checks SearxNG, loads the subject and starts a thread carrying the run's metadata", async () => {
       expect.hasAssertions();
 
-      const built = await build();
-      built.generation.addCall.mockResolvedValue("call-1");
+      const built = await buildWithSubject();
+      const saver =
+        createMock<Awaited<ReturnType<CheckpointerService["saver"]>>>();
+      const configuration = { configurable: { thread_id: "thread-1" } };
 
-      await built.service.recordCall({
-        runId: RUN_ID,
-        stage: "generate_document",
-        tier: "generative",
-        usage: { inputTokens: 100, outputTokens: 40, totalTokens: 140 },
+      built.research.requireSearxng.mockResolvedValue(undefined);
+      built.checkpointer.startThread.mockReturnValue({
+        configuration,
+        threadId: "thread-1",
       });
+      built.checkpointer.saver.mockResolvedValue(saver);
 
-      expect(built.generation.addCall).toHaveBeenCalledWith(RUN_ID, {
-        inputTokens: 100,
-        model: MODEL,
-        outputTokens: 40,
-        stage: "generate_document",
-        temperature: INFERENCE_TIER_TEMPERATURES.generative,
-        tier: "generative",
-        totalTokens: 140,
+      await expect(
+        built.service.beginRun("subject-1", "semantic"),
+      ).resolves.toStrictEqual({
+        checkpointer: saver,
+        configuration,
+        subject: SUBJECT,
+        subjectId: "subject-1",
+        threadId: "thread-1",
       });
+      expect(built.checkpointer.startThread).toHaveBeenCalledWith({
+        application: RUN_APPLICATION,
+        categorySlug: "tarot-card",
+        kind: "semantic",
+        subjectId: "subject-1",
+        subjectSlug: "the-fool",
+      });
+    });
+
+    it("starts nothing when SearxNG is down", async () => {
+      expect.hasAssertions();
+
+      const built = await buildWithSubject();
+
+      built.research.requireSearxng.mockRejectedValue(
+        new Error("run searxng:up"),
+      );
+
+      await expect(
+        built.service.beginRun("subject-1", "reference"),
+      ).rejects.toThrow("run searxng:up");
+      expect(built.checkpointer.startThread).not.toHaveBeenCalled();
     });
   });
 });

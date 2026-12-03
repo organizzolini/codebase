@@ -76,14 +76,17 @@ describe("affirmation graph utilities", () => {
       ],
       document: "",
       documentAnalysis: "",
-      keptCount: 0,
+      keptTexts: [],
+      modelCalls: [],
       outcomes: [],
       query: "",
       rejectedCount: 0,
-      runId: "run-1",
+      reviews: [],
       sourceAnalysis: "",
       sources: "",
       subject: { category: { name: "Body Region" }, name: "Head" },
+      subjectId: "subject-1",
+      threadId: "thread-1",
       tokenUsage: { inputTokens: 0, outputTokens: 0, totalTokens: 0 },
       validationFailures: [],
     };
@@ -204,6 +207,25 @@ describe("affirmation graph utilities", () => {
         polarity: undefined,
         tense: null,
         voice: undefined,
+      });
+    });
+
+    it("keeps only the name and rule of an axis value, so the saved state holds no row", () => {
+      const row = Object.assign(new GrammaticalCombination(), {
+        description: "Asserts a present state",
+        emoji: "⭐",
+        id: "combination-1",
+        mood: {
+          createdAt: new Date(0),
+          description: "States a fact",
+          id: "mood-1",
+          name: "INDICATIVE",
+        },
+      });
+
+      expect(toGrammarCombination(row, []).mood).toStrictEqual({
+        description: "States a fact",
+        name: "INDICATIVE",
       });
     });
   });

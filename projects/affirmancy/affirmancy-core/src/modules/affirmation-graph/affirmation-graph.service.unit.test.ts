@@ -9,7 +9,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
-import { ResearchService } from "../research/research.service";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
@@ -20,7 +19,6 @@ const moduleOptions = {
     InferenceService,
     PromptService,
     ResearchGraphService,
-    ResearchService,
   ],
   providers: [
     { provide: DataSource, useValue: createMock<DataSource>() },

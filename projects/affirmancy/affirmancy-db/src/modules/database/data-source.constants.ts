@@ -11,6 +11,7 @@ import { Migration1796190916445 } from "../../../migrations/1796190916445-migrat
 import { Migration1796191752973 } from "../../../migrations/1796191752973-migration";
 import { Migration1796193216719 } from "../../../migrations/1796193216719-migration";
 import { Migration1796203118967 } from "../../../migrations/1796203118967-migration";
+import { Migration1796256953485 } from "../../../migrations/1796256953485-migration";
 import { AspectClass } from "../astrology/modules/aspect-class/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/modules/astrology-aspect/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
@@ -44,13 +45,7 @@ import { Metal } from "../element/modules/metal/metal.entity";
 import { NumberSubject } from "../element/modules/number-subject/number-subject.entity";
 import { Season } from "../element/modules/season/season.entity";
 import { TimeOfDay } from "../element/modules/time-of-day/time-of-day.entity";
-import { AffirmationValidation } from "../generation/modules/affirmation-validation/affirmation-validation.entity";
 import { Affirmation } from "../generation/modules/affirmation/affirmation.entity";
-import { GenerationRun } from "../generation/modules/generation-run/generation-run.entity";
-import { LanguageModelCall } from "../generation/modules/language-model-call/language-model-call.entity";
-import { Model } from "../generation/modules/model/model.entity";
-import { RunDocument } from "../generation/modules/run-document/run-document.entity";
-import { RunSource } from "../generation/modules/run-source/run-source.entity";
 import { GrammaticalAspectExample } from "../grammar/modules/grammatical-aspect/grammatical-aspect-example.entity";
 import { GrammaticalAspect } from "../grammar/modules/grammatical-aspect/grammatical-aspect.entity";
 import { GrammaticalCombinationExample } from "../grammar/modules/grammatical-combination/grammatical-combination-example.entity";
@@ -154,13 +149,7 @@ export const DATABASE_ENTITIES = [
   Sin,
   ChoirSphere,
   AngelicChoir,
-  Model,
-  GenerationRun,
-  RunSource,
-  RunDocument,
-  LanguageModelCall,
   Affirmation,
-  AffirmationValidation,
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
@@ -174,6 +163,7 @@ export const AFFIRMANCY_DATABASE_MIGRATIONS = [
   Migration1796191752973,
   Migration1796193216719,
   Migration1796203118967,
+  Migration1796256953485,
 ] as const;
 
 export const databaseDataSource = createDataSource({

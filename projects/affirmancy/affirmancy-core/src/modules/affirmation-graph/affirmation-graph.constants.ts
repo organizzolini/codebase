@@ -3,11 +3,10 @@ import { Annotation } from "@langchain/langgraph";
 import { RESEARCH_STATE } from "../research-graph/research-graph.constants";
 
 import type {
+  AffirmationReview,
   CombinationOutcome,
-  GeneratedAffirmation,
   GrammarCombination,
 } from "./affirmation-graph.types";
-import type { TokenUsage } from "@codebase/inference";
 
 // ♟️ Constants
 
@@ -36,13 +35,6 @@ export const AFFIRMATION_GRAPH_NODES = {
   validateAffirmations: "validate_affirmations",
 } as const;
 
-/** Token counts before any call. */
-export const NO_TOKEN_USAGE: TokenUsage = {
-  inputTokens: 0,
-  outputTokens: 0,
-  totalTokens: 0,
-};
-
 /**
  * Research state plus the pipeline's fields; per-combination ones reset on
  * `finish_combination`.
@@ -59,8 +51,8 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
     default: () => false,
     reducer: (_current, update) => update,
   }),
-  /** The latest attempt's stored affirmations. */
-  candidates: Annotation<readonly GeneratedAffirmation[]>({
+  /** The latest attempt's affirmations, cleaned, awaiting the validators. */
+  candidates: Annotation<readonly string[]>({
     default: () => [],
     reducer: (_current, update) => update,
   }),
@@ -75,9 +67,9 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   document: Annotation<string>(),
   /** The analysis of the reference document the affirmation prompt reads. */
   documentAnalysis: Annotation<string>(),
-  /** Affirmations of the current combination that passed both validators, across attempts. */
-  keptCount: Annotation<number>({
-    default: () => 0,
+  /** Affirmations of the current combination that passed both validators, across attempts; stored when it finishes. */
+  keptTexts: Annotation<readonly string[]>({
+    default: () => [],
     reducer: (_current, update) => update,
   }),
   /** How each finished combination went. */
@@ -92,14 +84,10 @@ export const AFFIRMATION_GRAPH_STATE = Annotation.Root({
   }),
   /** The analysis of the researched sources the document prompt reads. */
   sourceAnalysis: Annotation<string>(),
-  /** Every model call so far, added up. */
-  tokenUsage: Annotation<TokenUsage>({
-    default: () => NO_TOKEN_USAGE,
-    reducer: (current, update) => ({
-      inputTokens: current.inputTokens + update.inputTokens,
-      outputTokens: current.outputTokens + update.outputTokens,
-      totalTokens: current.totalTokens + update.totalTokens,
-    }),
+  /** Every affirmation a validator judged, with both verdicts. */
+  reviews: Annotation<readonly AffirmationReview[]>({
+    default: () => [],
+    reducer: (current, update) => [...current, ...update],
   }),
   /** Every rejection so far, as `[grammar] 'text': reason`. */
   validationFailures: Annotation<readonly string[]>({

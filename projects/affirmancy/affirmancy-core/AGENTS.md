@@ -6,8 +6,9 @@ The pipeline pieces of `affirmancy` that are not storage and not a command: the
 prompts, the Zod shapes the model's answers are checked against, the research
 environment and the LangGraph.js graphs. It is a library (`@codebase/affirmancy-core`, private):
 no command, no server. `affirmancy-cli` and a later API and web UI build on it.
-It depends on `@codebase/inference` (the model) and `@codebase/affirmancy-db`
-(the entities the inputs are shaped like and the run tables the graphs write).
+It depends on `@codebase/inference` (the model, and the Postgres checkpointer
+that saves every run) and `@codebase/affirmancy-db` (the entities the inputs are
+shaped like and the affirmations the graphs store).
 
 ## Modules
 
@@ -46,68 +47,110 @@ It depends on `@codebase/inference` (the model) and `@codebase/affirmancy-db`
   schema.
 - `research-graph`: `ResearchGraphService` holds what every graph that begins
   with research shares: the `RESEARCH_STATE` annotation, the `search_sources`
-  node (`searchSources`) and `recordCall`, which stores one model call.
+  node (`searchSources`) and `beginRun`, which starts a run's thread.
 - `reference-document`: `ReferenceDocumentService.run(subjectId)` runs the graph
-  `search_sources` then `generate_document` and stores the run.
+  `search_sources` then `generate_document` as one thread.
 - `affirmation-graph`: `AffirmationGraphService.run(subjectId, options?)` runs the
-  whole affirmation pipeline under one new run (see "Affirmation graph").
+  whole affirmation pipeline as one thread (see "Affirmation graph").
 - `semantic-graph`: `SemanticGraphService.run(subjectId)` researches a subject and
-  writes its semantic document under a new run (see "Semantic graph").
+  writes its semantic document as one thread (see "Semantic graph").
+- `run-history`: `RunHistoryService.listRuns` and `viewRun` read the runs back
+  from their checkpoints (see "Run history").
 
 ## Graphs
 
 A graph is a LangGraph.js `StateGraph` over an `Annotation.Root` state. A node
 is a method of an injectable service, a plain async function over the state
 that calls `InferenceService` and `PromptService`; a graph registers it with
-`addNode(NAME, async (state) => service.node(state))`. Nodes store what they
-make as they make it (`GenerationService`, one commit per write), so a run that
-fails keeps its earlier sources, documents and calls.
+`addNode(NAME, async (state) => service.node(state))`.
 
-- A run is created before the graph starts and finished after it. `run` calls
-  `requireSearxng` and loads the subject first, so a missing SearxNG or an
-  unknown subject fails with no run stored. Once the run exists, an error marks
-  it `failed` with the error's message and is rethrown; a re-run is a new run.
-  If marking it failed fails too (the database is down), that is logged and the
-  original error is the one rethrown.
-- Every model call goes through `ResearchGraphService.recordCall({ runId, stage,
-  tier, usage })`, which stores the configured `OPENROUTER_MODEL`, the tier's
-  temperature and the token counts.
-- A model-calling node asks `InferenceService` for a tier and passes the usage
-  straight to `recordCall`; it never builds a client or counts tokens itself.
+- A run is a checkpoint thread. Nothing about it is stored in tables: each graph
+  is compiled with the application's `PostgresSaver` (from
+  `CheckpointerService` in `@codebase/inference`) and invoked with
+  `configurable.thread_id` and metadata. `ResearchGraphService.beginRun(subjectId,
+kind)` does both: it checks SearxNG, loads the subject and returns the saver,
+  the invoke configuration and the subject. The metadata every checkpoint keeps
+  is `{ application: "affirmancy", kind, subjectId, subjectSlug, categorySlug }`
+  (`RunMetadata`), which is how `listRuns` finds the application's threads.
+- A missing SearxNG or an unknown subject fails in `beginRun`, before the first
+  checkpoint, so it leaves no thread. A later error leaves `run` as a
+  `RunFailedError` (`invokeThread`, `research-graph.utilities.ts`): the original
+  message, the original error as `cause`, and the `threadId`, so a caller can
+  point at `view-run <thread id>`. LangGraph has already saved it as the failed
+  step's error, which `viewRun` reports as `failed` with its message. A re-run
+  is a new thread.
+- Model calls and tokens are state, not rows. A model-calling node returns its
+  call in the `modelCalls` channel (`ModelCall`: `stage`, `tier`, the messages,
+  the `answer` and the `usage`) and the token counts it cost in `tokenUsage`;
+  the reducers append the calls and add the counts. A node asks
+  `InferenceService` for a tier; it never builds a client or counts tokens
+  itself. `threadId` is in the state too, so a node that stores something can
+  name the thread it belongs to.
+- The only thing stored outside the checkpoints is the affirmations that passed
+  both validators: `GenerationService.addAffirmations(subjectId, threadId,
+{ grammaticalCombinationId, texts })`, once per combination, when the
+  combination finishes. A run that fails midway stores the affirmations of the
+  combinations it finished.
+- Each run resolves with its `threadId`, which is what `view-run` takes.
 
 ### Reusing the research node
 
-`RESEARCH_STATE` (`runId`, `subject`, `query`, `sources`) and
-`ResearchGraphService.searchSources` are the reusable unit. The affirmation graph
-(#2643) and the semantic graph (#2644) start the same way:
+`RESEARCH_STATE` (`modelCalls`, `query`, `sources`, `subject`, `subjectId`,
+`threadId`, `tokenUsage`) and `ResearchGraphService.searchSources` are the
+reusable unit. The affirmation graph and the semantic graph start the same way:
 
 ```ts
-const STATE = Annotation.Root({ ...RESEARCH_STATE.spec, document: Annotation<string>() });
+const STATE = Annotation.Root({
+  ...RESEARCH_STATE.spec,
+  document: Annotation<string>(),
+});
 
 new StateGraph(STATE)
-  .addNode(SEARCH_SOURCES_NODE, async (state) => researchGraph.searchSources(state))
-  // ...their own nodes, each calling researchGraph.recordCall for a model call
+  .addNode(SEARCH_SOURCES_NODE, async (state) =>
+    researchGraph.searchSources(state),
+  )
+  // ...their own nodes, each returning its model call in `modelCalls`
   .addEdge(START, SEARCH_SOURCES_NODE)
+  .compile({ checkpointer: run.checkpointer });
 ```
 
 A graph spreads `RESEARCH_STATE.spec` into its own state and adds the fields it
-produces. Its module imports `ResearchGraphModule`. `search_sources` stores the
-sources (positions are the SearxNG result positions) and returns the query and
-the rendered sources; it does not know which document follows, so the semantic
-graph reuses it unchanged and swaps `generate_document` for the semantic prompt.
-`ReferenceDocumentService` completes its run as `succeeded` because the
-reference document is all this graph makes; the affirmation graph extends the
-same pipeline under one run and completes it at its own end.
+produces. Its module imports `ResearchGraphModule`. `search_sources` returns the
+query and the rendered sources; it does not know which document follows, so the
+semantic graph reuses it unchanged and swaps `generate_document` for the
+semantic prompt. The reference document graph ends after its document; the
+affirmation graph extends the same pipeline in the one thread.
+
+## Run history
+
+`RunHistoryService` (`RunHistoryModule`) reads the runs back. It is a thin typed
+layer over `ThreadHistoryService` in `@codebase/inference`, which knows threads
+and checkpoints but nothing about what a graph put in them.
+
+- `listRuns({ kind?, subjectSlug?, limit })` resolves `RunRow[]`, newest first:
+  `{ threadId, kind, subjectSlug, categorySlug, status, startedAt, stepCount,
+totalTokens }`. It only lists threads whose metadata names this application.
+- `viewRun(threadId, { includeMessages? })` resolves a `RunView`: the row, the
+  `subjectId`, `tokenUsage`, `documents` (titled by kind), `sources`, the
+  `combinations` with every affirmation the validators judged and how each
+  combination ended, `validationFailures`, the failed step's `errorMessage`, and
+  with `includeMessages` the model calls of each step (`steps`). An id that is
+  not a run of this application throws `RunNotFoundError`, naming it.
+- Status comes from the newest checkpoint: `failed` when a task's error was
+  recorded, `incomplete` when a node was still waiting to run (the process was
+  killed, or the graph was interrupted), otherwise `completed`.
+- The final state is read with lenient Zod schemas (`runStateSchema`): every
+  section is optional because a failed run stops before some of them.
 
 ## Affirmation graph
 
 `AffirmationGraphService.run(subjectId, { combinationIds? })` ports the Python pipeline's
 last graph and is what `affirmancy-cli generate` calls. It does not call
 `ReferenceDocumentService`: that service writes a document straight from the
-sources and completes its own run, while this pipeline goes through the source
-analysis. It reuses `searchSources` and `recordCall` and owns one run, from
-`createRun` to `completeRun` or `failRun`, with the same failure rules as the
-reference document graph.
+sources, while this pipeline goes through the source analysis. It reuses
+`searchSources` and `beginRun` and owns one thread, with the same failure rules
+as the reference document graph. It resolves `{ outcomes, threadId, tokenUsage,
+validationFailures }`.
 
 ```text
 search_sources -> analyze_sources -> generate_document -> analyze_document
@@ -117,11 +160,11 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
 ```
 
 - Tiers: analyses analytical, the document generative, affirmations creative,
-  both validators validator. Every call stores a `language_model_calls` row
-  through `recordCall` (stages `analyze_sources`, `generate_document`,
-  `analyze_document`, `generate_affirmations`, `validate_grammar`,
-  `validate_subject`). The two analyses are stored as `source_analysis` and
-  `document_analysis` run documents, the document as `affirmations`.
+  both validators validator. Every call is added to `modelCalls` with its stage
+  (`analyze_sources`, `generate_document`, `analyze_document`,
+  `generate_affirmations`, `validate_grammar`, `validate_subject`). The two
+  analyses and the document are the `sourceAnalysis`, `documentAnalysis` and
+  `document` channels.
 - Structured output goes through `InferenceService.generateStructured` with
   `generatedAffirmationsSchema` and `validationResultSchema`. LangChain renders the
   schema's input side, so the trailing-period transform is no obstacle, and no
@@ -144,29 +187,30 @@ search_sources -> analyze_sources -> generate_document -> analyze_document
   being stored or checked, so a combination never keeps more than 3. A text that
   `cleanAffirmationText` reduces to nothing is dropped and counts toward the
   shortfall, and a shortfall is recorded in `validationFailures` (`[grammar]
-  no affirmations were written`, or `[grammar] 2 of 3 wanted affirmations were
-  written`).
-- Storage: each written affirmation is an `affirmations` row at the next
-  `position` for its combination (counted across attempts), and each validator
-  answer is an `affirmation_validations` row (`attempt`, `criterion` grammar or
-  subject, `valid`, `reason`). Both criteria are always asked. Rejected
-  affirmations stay; an affirmation is kept when it has verdicts and all are
-  valid, so passing ones of a failed attempt count as kept.
+no affirmations were written`, or `[grammar] 2 of 3 wanted affirmations were
+written`).
+- Storage: every written affirmation and each validator's verdict is kept in
+  the `reviews` channel (`AffirmationReview`: the attempt, the text, the grammar
+  and subject verdicts, `passed`) and so lives in the checkpoints. Both
+  criteria are always asked. Only passing affirmations reach the database:
+  when a combination finishes, `finish_combination` calls
+  `GenerationService.addAffirmations` once with its kept texts, so a
+  combination that kept none stores nothing. Rejected affirmations and
+  their reasons stay in the thread.
 - A combination that uses all 6 attempts without 3 kept is `exhausted` in its
-  `CombinationOutcome`; the run still completes `succeeded`. Only an error (a
-  model that fails past `InferenceService`'s own retries, a missing source)
-  fails the run.
+  `CombinationOutcome`; the run still completes. Only an error (a model that
+  fails past `InferenceService`'s own retries, a missing source) fails the run.
 - LangGraph's default recursion limit is 25 steps, so `run` sets one from the
   number of combinations (`recursionLimitFor`).
 - `combinationIds` limits the run to some `grammatical_combinations`; absent, it
   writes for all of them, in id order. An empty list, an id that matches no
   combination (the error names it), or a database with no combination at all
-  fails before the run is created.
+  fails before the thread is created.
 
 ## Semantic graph
 
 `SemanticGraphService.run(subjectId)` ports `semantics.ipynb` and is what the
-`semantics` command (#2647) calls. It resolves `{ document, runId, tokenUsage }`.
+`semantics` command (#2647) calls. It resolves `{ document, threadId, tokenUsage }`.
 
 ```text
 search_sources -> generate_semantic_document
@@ -181,14 +225,14 @@ search_sources -> generate_semantic_document
 - Tier: the Python pipeline has one model at temperature 0.24, the same as the
   reference document, so the call is `generative`. The stage is
   `generate_semantic_document` (the Python pipeline's node name, already in the stage
-  enum); the document is stored as kind `semantic`; the run is kind `semantic`.
+  enum); the document is the `document` channel; the run is kind `semantic`.
 - Research is Task 16's `searchSources`, unchanged. Failure rules are those of
-  the reference document graph (no run for a missing SearxNG or unknown
-  subject; afterwards `failRun` with the message and rethrow).
+  the reference document graph (no thread for a missing SearxNG or unknown
+  subject; afterwards the error propagates and the thread reads `failed`).
 - Left out on purpose: the Python pipeline's local embedding model, the embeddings
   matrix and the vector-math cells (they read Markdown files from disk and are
   analysis, not generation), and `write_semantics_document_markdown` (the
-  document is stored in `run_documents`, not written to a file).
+  document is in the thread's state, not written to a file).
 
 ## Source extraction
 
@@ -208,18 +252,18 @@ tarot 14, chakras 14, runes 10, Sefirot 8). The other 49 were not fetched:
 30 hostless `http:///go/v1/...` links, 10 HTTP 403, 3 closed sockets, 3 YouTube
 header overflows, 2 PDFs, 1 HTTP 502.
 
-| Measure | Trafilatura | Readability, plain `textContent` | Readability + table-aware serializer (shipped) | defuddle |
-| --- | --- | --- | --- | --- |
-| Distinct-word retention vs Trafilatura, mean (75 pages of 50+ words) | 100% | 91.1% | 91.7% | 90.2% |
-| Retention, median | 100% | 99.7% | 99.9% | 99.9% |
-| Pages at 90% or more retention | n/a | n/a | 66 of 75 | 62 of 75 |
-| Probe recall against raw page text, mean (47 relevant pages) | 80.6% | 83.0% | 83.0% | 83.2% |
-| Recall against the union of the three real extractors (57 pages) | 93.3% | 95.7% | 95.7% | 94.6% |
-| Empty results (of 81) | 2 | 2 | 2 | 4 |
-| Pages with table rows (of 28 with a `<table>`) | 15 | 0 | 14 | 13 |
-| Table rows in total | 377 | 0 | 273 | 481, counting `---` separator lines |
-| Runtime median / mean / max, ms | 8 / 27 / 453 | n/a | 37 / 66 / 662 | 99 / 256 / 3875 |
-| Runtime over 81 pages | 2.2 s | n/a | 5.3 s | 20.7 s |
+| Measure                                                              | Trafilatura  | Readability, plain `textContent` | Readability + table-aware serializer (shipped) | defuddle                            |
+| -------------------------------------------------------------------- | ------------ | -------------------------------- | ---------------------------------------------- | ----------------------------------- |
+| Distinct-word retention vs Trafilatura, mean (75 pages of 50+ words) | 100%         | 91.1%                            | 91.7%                                          | 90.2%                               |
+| Retention, median                                                    | 100%         | 99.7%                            | 99.9%                                          | 99.9%                               |
+| Pages at 90% or more retention                                       | n/a          | n/a                              | 66 of 75                                       | 62 of 75                            |
+| Probe recall against raw page text, mean (47 relevant pages)         | 80.6%        | 83.0%                            | 83.0%                                          | 83.2%                               |
+| Recall against the union of the three real extractors (57 pages)     | 93.3%        | 95.7%                            | 95.7%                                          | 94.6%                               |
+| Empty results (of 81)                                                | 2            | 2                                | 2                                              | 4                                   |
+| Pages with table rows (of 28 with a `<table>`)                       | 15           | 0                                | 14                                             | 13                                  |
+| Table rows in total                                                  | 377          | 0                                | 273                                            | 481, counting `---` separator lines |
+| Runtime median / mean / max, ms                                      | 8 / 27 / 453 | n/a                              | 37 / 66 / 662                                  | 99 / 256 / 3875                     |
+| Runtime over 81 pages                                                | 2.2 s        | n/a                              | 5.3 s                                          | 20.7 s                              |
 
 Runtimes for the two JavaScript extractors include the jsdom parse; defuddle is
 about 3.5 times slower than Readability at the median. Probe recall means the
