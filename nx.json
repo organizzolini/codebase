@@ -1489,7 +1489,7 @@
         "command": "pnpm exec vitest run --config configuration/vitest.config.ts",
         "cwd": "{projectRoot}"
       },
-      "outputs": ["{workspaceRoot}/coverage/{projectRoot}"]
+      "outputs": ["{projectRoot}/coverage/lcov.info"]
     },
     "vulture": [
       {
