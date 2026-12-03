@@ -256,7 +256,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   // generator belongs is stated exactly once.
   {
     description:
-      "A nest-commander command module template — command, module, constants, types, and unit test — for an existing NestJS command-line project",
+      "A nest-commander command module template — command, module, and unit test — for an existing NestJS command-line project",
     inputs: defineInputs({
       name: z.string().describe("Module name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
@@ -290,7 +290,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A GraphQL module template — resolver, entities, args/input types, factories, constants, and unit test — for an existing NestJS project",
+      "A GraphQL module template — resolver, entities, factories, and unit test — for an existing NestJS project",
     inputs: defineInputs({
       name: z.string().describe("Module name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
@@ -349,7 +349,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A plain service module template — module, service, constants, types, and unit test — for an existing NestJS project",
+      "A plain service module template — module, service, and unit test — for an existing NestJS project",
     inputs: defineInputs({
       name: z.string().describe("Module name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
@@ -369,7 +369,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   // test is `.integration.test.tsx` and `index.tsx` fits only its own template.
   {
     description:
-      "A React component folder — the component, its types, constants, and utilities, and its unit test — in a feature folder under src/components of an existing React application",
+      "A React component folder — the component and its unit test — in a feature folder under src/components of an existing React application",
     inputs: defineInputs({
       name: z.string().describe("Component name in kebab-case"),
       project: z.string().describe("Parent project name in kebab-case"),
@@ -409,7 +409,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A React hook folder — the hook, the result type it returns, its constants and utilities, and its unit test — in src/hooks of an existing React application",
+      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application",
     inputs: defineInputs({
       name: z
         .string()
