@@ -2,7 +2,7 @@ import {
   generatedEdgeOf,
   isGraphEntity,
 } from "../render-entities/render-entities-generated.utilities";
-import { escapeName } from "../render-options/render-options-reads.utilities";
+import { escapeName } from "../render-options/render-options.utilities";
 
 import { RENDER_TREES_PATH_PARENT_PATTERN } from "./render-trees.constants";
 import { requireTreeMetadata } from "./render-trees.utilities";

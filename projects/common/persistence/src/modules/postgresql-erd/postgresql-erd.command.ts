@@ -10,10 +10,8 @@ import {
   PostgresqlErdCheckError,
   PostgresqlErdOptionsError,
 } from "./postgresql-erd.constants";
-import {
-  readPostgresqlErdModel,
-  splicePostgresqlErdMarkdown,
-} from "./postgresql-erd.utilities";
+import { PostgresqlErdService } from "./postgresql-erd.service";
+import { splicePostgresqlErdMarkdown } from "./postgresql-erd.utilities";
 
 import type {
   PostgresqlErdCommandOptions,
@@ -30,7 +28,10 @@ import type {
 export class PostgresqlErdCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly logger: LoggerService,
+    private readonly service: PostgresqlErdService,
+  ) {
     super();
     this.logger.setContext(PostgresqlErdCommand.name);
   }
@@ -142,7 +143,7 @@ export class PostgresqlErdCommand extends CommandRunner {
     options: PostgresqlErdCommandOptions,
   ): Promise<void> {
     const plan = this.plan(options);
-    const model = await readPostgresqlErdModel(plan.entities);
+    const model = await this.service.readModel(plan.entities);
     const files: PostgresqlErdOutputFile[] = [];
 
     if (plan.outputJson !== undefined) {

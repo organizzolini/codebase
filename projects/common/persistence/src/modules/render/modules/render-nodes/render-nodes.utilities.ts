@@ -1,7 +1,7 @@
 import { singleEdgeProperty } from "../render-entities/render-entities-records.utilities";
 import { RenderEntitiesEdgeError } from "../render-entities/render-entities.constants";
-import { escapeName } from "../render-options/render-options-reads.utilities";
 import { RENDER_BATCH_SIZE } from "../render-options/render-options.constants";
+import { escapeName } from "../render-options/render-options.utilities";
 
 import {
   RENDER_NODES_ROW_SCHEMA,

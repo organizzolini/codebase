@@ -8,7 +8,6 @@ export type {
 } from "./modules/postgresql-erd/postgresql-erd.types";
 export {
   isPostgresqlErdMarkdownCurrent,
-  readPostgresqlErdModel,
   renderPostgresqlErdModel,
   splicePostgresqlErdMarkdown,
 } from "./modules/postgresql-erd/postgresql-erd.utilities";

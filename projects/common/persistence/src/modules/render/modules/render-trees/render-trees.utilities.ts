@@ -1,4 +1,4 @@
-import { truncationParts } from "../render-mermaid/render-mermaid-truncations.utilities";
+import { truncationParts } from "../render-mermaid/render-mermaid.utilities";
 
 import { renderTreesPageMessage } from "./render-trees.constants";
 

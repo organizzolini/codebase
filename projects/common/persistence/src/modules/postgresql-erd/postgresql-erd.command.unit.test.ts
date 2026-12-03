@@ -6,16 +6,22 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { runCliCommandLine } from "../../../testing/command-line-runner";
 
 import { PostgresqlErdCommand } from "./postgresql-erd.command";
+import { PostgresqlErdService } from "./postgresql-erd.service";
+
+const options = { providers: [PostgresqlErdService] };
 
 describe(PostgresqlErdCommand, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PostgresqlErdCommand);
+    const { instance } = await buildTestingModule(
+      PostgresqlErdCommand,
+      options,
+    );
 
     expect(instance).toBeInstanceOf(PostgresqlErdCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(PostgresqlErdCommand);
+    await expectLoggerContext(PostgresqlErdCommand, options);
   });
 
   describe("validates options before reading entities", () => {

@@ -2,15 +2,24 @@ import { Injectable } from "@nestjs/common";
 
 import { assertGraphColumnNames } from "../render-options/render-options-columns.utilities";
 
+import { generatedEdgeOf } from "./render-entities-generated.utilities";
 import {
-  edgeCandidates,
-  pickEdgeCandidate,
-} from "./render-entities-edges.utilities";
+  COMMAND_OF_KIND,
+  DECORATOR_OF_KIND,
+  renderEntitiesEdgeWrongKindMessage,
+  RenderEntitiesError,
+  renderEntitiesNoEdgeMessage,
+  renderEntitiesNoEdgeTableMessage,
+  renderEntitiesSeveralEdgesMessage,
+} from "./render-entities.constants";
 import {
   createGraphDataSource,
   entityColumnNames,
+  entityTableName,
+  getGraphEdgeDeclaration,
   getGraphEdgeMetadata,
   importEntityClasses,
+  listGraphEdgeEntities,
   pickTreeCandidate,
   resolveEntityFiles,
   treeCandidates,
@@ -23,6 +32,7 @@ import type {
   GraphSort,
 } from "../render-options/render-options.types";
 import type {
+  GraphEdgeCandidate,
   GraphEdgeKind,
   GraphEdgeMetadata,
   GraphEdgePick,
@@ -31,7 +41,7 @@ import type {
   GraphTreePick,
   GraphTreeTarget,
 } from "./render-entities.types";
-import type { DataSource } from "typeorm";
+import type { DataSource, NamingStrategyInterface } from "typeorm";
 
 /**
  * Finds the entity files a graph command's `--entities` globs name, imports
@@ -48,6 +58,100 @@ export class RenderEntitiesService {
   // 🔑 Public Fields
 
   // 🔏 Private Methods
+
+  /**
+   * The one of `named` of one of `kinds`.
+   * @throws RenderEntitiesError when none, or several, is.
+   */
+  private drawnEdge(
+    named: readonly [GraphEdgeCandidate, ...GraphEdgeCandidate[]],
+    command: string,
+    kinds: readonly GraphEdgeKind[],
+  ): GraphEdgeCandidate {
+    const drawn = named.filter((candidate) => kinds.includes(candidate.kind));
+    const [only, ...others] = drawn;
+    if (only === undefined) {
+      throw new RenderEntitiesError(
+        renderEntitiesEdgeWrongKindMessage(
+          this.tableNames(named),
+          command,
+          COMMAND_OF_KIND[named[0].kind],
+        ),
+      );
+    }
+    if (others.length > 0) {
+      throw new RenderEntitiesError(
+        renderEntitiesSeveralEdgesMessage(
+          kinds.map((kind) => DECORATOR_OF_KIND[kind]),
+          this.tableNames(drawn),
+        ),
+      );
+    }
+    return only;
+  }
+
+  /** The graph entities among `entities`, each with kind and table; a generated edge is listed under its graph's table. */
+  private edgeCandidates(
+    entities: readonly GraphEntity[],
+    namingStrategy: NamingStrategyInterface,
+  ): GraphEdgeCandidate[] {
+    const candidates: GraphEdgeCandidate[] = [];
+    for (const entity of listGraphEdgeEntities(entities)) {
+      candidates.push({
+        entity: generatedEdgeOf(entity)?.edge ?? entity,
+        kind: getGraphEdgeDeclaration(entity).kind,
+        tableName: entityTableName(entity, namingStrategy),
+      });
+    }
+    return candidates;
+  }
+
+  /**
+   * The edge entities `table` names, or all of them without it.
+   * @throws RenderEntitiesError when there are none.
+   */
+  private namedEdges(
+    candidates: readonly GraphEdgeCandidate[],
+    table: string | undefined,
+    globs: readonly string[],
+  ): [GraphEdgeCandidate, ...GraphEdgeCandidate[]] {
+    const named =
+      table === undefined
+        ? candidates
+        : candidates.filter((candidate) => candidate.tableName === table);
+    const [first, ...rest] = named;
+    if (first !== undefined) return [first, ...rest];
+
+    throw new RenderEntitiesError(
+      table === undefined
+        ? renderEntitiesNoEdgeMessage(globs)
+        : renderEntitiesNoEdgeTableMessage(table, this.tableNames(candidates)),
+    );
+  }
+
+  /** The one edge entity of `kinds` the command draws; `table` picks among several. */
+  private pickEdgeCandidate(
+    candidates: readonly GraphEdgeCandidate[],
+    {
+      command,
+      globs,
+      kinds,
+      table,
+    }: {
+      readonly command: string;
+      readonly globs: readonly string[];
+      readonly kinds: readonly GraphEdgeKind[];
+      readonly table: string | undefined;
+    },
+  ): GraphEdgeCandidate {
+    const named = this.namedEdges(candidates, table, globs);
+    return this.drawnEdge(named, command, kinds);
+  }
+
+  /** The table name of each candidate, in order. */
+  private tableNames(candidates: readonly GraphEdgeCandidate[]): string[] {
+    return candidates.map((candidate) => candidate.tableName);
+  }
 
   // 🌎 Public Methods
 
@@ -94,12 +198,15 @@ export class RenderEntitiesService {
     namingStrategy,
     table,
   }: GraphEdgePick): GraphEntity {
-    return pickEdgeCandidate(edgeCandidates(entities, namingStrategy), {
-      command,
-      globs,
-      kinds,
-      table,
-    }).entity;
+    return this.pickEdgeCandidate(
+      this.edgeCandidates(entities, namingStrategy),
+      {
+        command,
+        globs,
+        kinds,
+        table,
+      },
+    ).entity;
   }
 
   /**
