@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** One end of an edge, seen from the point it leaves. */
 export interface HalfEdge {
   readonly edge: number;

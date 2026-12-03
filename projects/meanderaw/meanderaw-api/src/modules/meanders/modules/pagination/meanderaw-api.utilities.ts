@@ -4,6 +4,8 @@ import { PageInfo } from "./meanderaw-api.entities";
 
 import type { ClassConstructor, Connection, Edge } from "./meanderaw-api.types";
 
+// 🌎 Public Functions
+
 /**
  * Creates a Relay Connection containing edges, page info, and total count.
  */
@@ -108,3 +110,5 @@ export function Paginated<T>(
 export function toCursor(data: unknown): string {
   return Buffer.from(JSON.stringify(data), "utf8").toString("base64url");
 }
+
+// 🔏 Private Functions
