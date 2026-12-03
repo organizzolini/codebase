@@ -1,5 +1,5 @@
 // `obj` is the field name the EDCS API returns, not an abbreviation this code chose.
-// cspell:ignore obj
+// cspell:ignore obj fundort inschrifttyp datierung
 
 import * as fs from "node:fs/promises";
 import path from "node:path";
@@ -16,7 +16,6 @@ import {
   MINIMUM_RECORDS_FOR_WARNING,
   MISSING_SHARE_WARNING,
 } from "./epigraphik-datenbank-clauss-slaby.constants";
-import { buildEdcsAttributes } from "./epigraphik-datenbank-clauss-slaby.utilities";
 
 import type {
   EdcsRun,
@@ -45,6 +44,21 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
     bookText.childTexts = [];
     run.booksMap.set(province, bookText);
     run.author.texts.push(bookText);
+  }
+
+  /** Frontmatter keys for the province and each attribute; a missing one is undefined. */
+  private buildEdcsAttributes(
+    object: EpigraphikDatenbankRecord["obj"],
+    province: string,
+  ): Record<string, number | string | undefined> {
+    return {
+      end_year: object.datierung_bis ?? undefined,
+      find_spot: object.fundort ?? undefined,
+      inscription_type: object.inschrifttyp ?? undefined,
+      material: object.material ?? undefined,
+      province,
+      start_year: object.datierung_von ?? undefined,
+    };
   }
 
   /**
@@ -78,7 +92,7 @@ export class EpigraphikDatenbankClaussSlabyLibraryService {
       cleanedText = cleanedText.replaceAll(/<[^>]*>?/gm, "");
     } while (cleanedText !== previousText);
     run.records++;
-    const attributes = buildEdcsAttributes(object, province);
+    const attributes = this.buildEdcsAttributes(object, province);
     for (const [key, value] of Object.entries(attributes)) {
       if (value === undefined) run.missing[key] = (run.missing[key] ?? 0) + 1;
     }
