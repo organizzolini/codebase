@@ -1,5 +1,7 @@
 import { createElement } from "react";
+
 import { TagIcon } from "../../../tag-icon/tag-icon";
+
 import {
   DATE_RANGE_EDITOR,
   DERIVED_FIELD_IDS,
@@ -8,6 +10,7 @@ import {
   TAG_OPERATORS,
   WEEKDAYS,
 } from "./event-filters.constants";
+
 import type { EventFilterField } from "./event-filters.types";
 import type { FilterOperator } from "@codebase/presentation";
 
