@@ -2,6 +2,8 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.23.3](https://github.com/organizzolini/codebase/compare/v6.23.2...v6.23.3) (2026-12-03)
+
 ## [6.23.2](https://github.com/organizzolini/codebase/compare/v6.23.1...v6.23.2) (2026-12-03)
 
 ### 🐛 Bug Fixes
