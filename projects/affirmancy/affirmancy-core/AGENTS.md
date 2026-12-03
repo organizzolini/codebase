@@ -15,8 +15,8 @@ shaped like and the affirmations the graphs store).
 Every folder under `src/modules` is a module, and a module nests the modules
 that belong to it under its own `modules` folder. `research` nests the web
 research toolchain (`searxng`, `source-download` and `source-extraction`).
-`research-graph` nests the two graphs that begin with its research
-(`semantic-graph` and `affirmation-graph`). `prompt`, `reference-document` and
+`research-graph` nests the graph that begins with its research
+(`affirmation-graph`). `prompt`, `reference-document` and
 `affirmancy-threads` stay at the top. The names below are module names, not
 folder paths.
 
@@ -61,8 +61,6 @@ folder paths.
   `search_sources` then `generate_document` as one thread.
 - `affirmation-graph`: `AffirmationGraphService.run(subjectReference, options?)` runs the
   whole affirmation pipeline as one thread (see "Affirmation graph").
-- `semantic-graph`: `SemanticGraphService.run(subjectReference)` researches a subject and
-  writes its semantic document as one thread (see "Semantic graph").
 - `affirmancy-threads`: `AffirmancyThreadsService.listThreads` and `viewThread` read the threads
   back from their checkpoints (see "Affirmancy threads").
 
@@ -110,7 +108,7 @@ kind)` does both: it checks SearxNG, loads the subject and returns the saver,
 
 `RESEARCH_STATE` (`modelCalls`, `query`, `sources`, `subject`, `subjectId`, `subjectType`,
 `threadId`, `tokenUsage`) and `ResearchGraphService.searchSources` are the
-reusable unit. The affirmation graph and the semantic graph start the same way:
+reusable unit. The affirmation graph and the reference document graph start the same way:
 
 ```ts
 const STATE = Annotation.Root({
@@ -129,10 +127,9 @@ new StateGraph(STATE)
 
 A graph spreads `RESEARCH_STATE.spec` into its own state and adds the fields it
 produces. Its module imports `ResearchGraphModule`. `search_sources` returns the
-query and the rendered sources; it does not know which document follows, so the
-semantic graph reuses it unchanged and swaps `generate_document` for the
-semantic prompt. The reference document graph ends after its document; the
-affirmation graph extends the same pipeline in the one thread.
+query and the rendered sources; it does not know which document follows. The
+reference document graph ends after its document; the affirmation graph extends
+the same pipeline in the one thread.
 
 ## Affirmancy threads
 
@@ -219,33 +216,6 @@ written`).
   writes for all of them, in id order. An empty list, an id that matches no
   grammar (the error names it), or a database with no grammar at all
   fails before the thread is created.
-
-## Semantic graph
-
-`SemanticGraphService.run(subjectReference)` ports `semantics.ipynb` and is what the
-`semantics` command (#2647) calls. It resolves `{ document, threadId, tokenUsage }`.
-
-```text
-search_sources -> generate_semantic_document
-```
-
-- Which Python pipeline graph: the Python pipeline has three (sources straight to the
-  document, sources through an analysis, and the embeddings cells). The issue
-  asks for one `semantic` thread document, so this is the first, the direct one,
-  and the Task 16 note ("swap `generate_document` for
-  `semanticGenerateDocumentFromSources`"). The analysis variant
-  was not ported: nothing calls it, so it would be dead code.
-- Tier: the Python pipeline has one model at temperature 0.24, the same as the
-  reference document, so the call is `generative`. The stage is
-  `generate_semantic_document` (the Python pipeline's node name, already in the stage
-  enum); the document is the `document` channel; the thread is kind `semantic`.
-- Research is Task 16's `searchSources`, unchanged. Failure rules are those of
-  the reference document graph (no thread for a missing SearxNG or unknown
-  subject; afterwards the error propagates and the thread reads `failed`).
-- Left out on purpose: the Python pipeline's local embedding model, the embeddings
-  matrix and the vector-math cells (they read Markdown files from disk and are
-  analysis, not generation), and `write_semantics_document_markdown` (the
-  document is in the thread's state, not written to a file).
 
 ## Source extraction
 

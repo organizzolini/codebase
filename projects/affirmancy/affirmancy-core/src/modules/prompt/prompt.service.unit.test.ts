@@ -45,17 +45,6 @@ describe(PromptService, () => {
     ).toStrictEqual(EXPECTED_MESSAGES.affirmationsGenerateDocumentFromSources);
   });
 
-  it("renders the semantic document prompt over search results", async () => {
-    const service = await buildService();
-
-    expect(
-      service.semanticGenerateDocumentFromSources({
-        sources: "SOURCES TEXT",
-        subject: SUBJECT,
-      }),
-    ).toStrictEqual(EXPECTED_MESSAGES.semanticGenerateDocumentFromSources);
-  });
-
   it("renders the affirmations source analysis prompt", async () => {
     const service = await buildService();
 

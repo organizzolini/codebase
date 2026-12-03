@@ -29,7 +29,7 @@ describe("run table formatting", () => {
           THREAD,
           {
             ...THREAD,
-            kind: "semantic",
+            kind: "reference",
             status: "failed",
             stepCount: 1,
             subjectSlug: "mercury",
@@ -41,7 +41,7 @@ describe("run table formatting", () => {
       ).toStrictEqual([
         "THREAD ID                             KIND          SUBJECT                   STATUS     STARTED               STEPS  TOKENS",
         "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11  affirmations  rune/fehu                 completed  2026-12-02T14:03:11Z     12    6860",
-        "9d3c2b1a-0000-4000-8000-000000000001  semantic      astrology-planet/mercury  failed     2026-12-02T14:03:11Z      1      15",
+        "9d3c2b1a-0000-4000-8000-000000000001  reference     astrology-planet/mercury  failed     2026-12-02T14:03:11Z      1      15",
       ]);
     });
 

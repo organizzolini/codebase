@@ -32,15 +32,17 @@ graph LR
 <!-- codependix:start name="codependix-nestjs-modules" -->
 ```mermaid
 flowchart LR
+  AffirmancyThreadsModule
   AffirmationGraphModule
   AstrologyModule
   BodyModule
   CardModule
+  CheckpointerModule([CheckpointerModule])
   ChristianityModule
   DatabaseModule
   DiscoveryModule
   ElementModule
-  GenerateModule
+  GenerateAffirmationsModule
   GenerationModule
   GrammarModule
   HandModule
@@ -48,6 +50,7 @@ flowchart LR
   KabbalahModule
   LoggerModule([LoggerModule])
   MainModule
+  MusicModule
   PostgresqlModule
   PreflightModule
   PromptModule
@@ -55,18 +58,17 @@ flowchart LR
   ResearchModule
   SearxngModule
   SeedModule
-  SemanticGraphModule
-  SemanticsModule
   SourceDownloadModule
   SourceExtractionModule
   SubjectModule
   SubjectSelectionModule
+  ThreadModule
+  ThreadsModule
   TypeOrmModule
   AffirmationGraphModule --> DatabaseModule
   AffirmationGraphModule --> InferenceModule
   AffirmationGraphModule --> PromptModule
   AffirmationGraphModule --> ResearchGraphModule
-  AffirmationGraphModule --> ResearchModule
   AstrologyModule --> SubjectModule
   BodyModule --> SubjectModule
   CardModule --> SubjectModule
@@ -80,18 +82,21 @@ flowchart LR
   DatabaseModule --> GrammarModule
   DatabaseModule --> HandModule
   DatabaseModule --> KabbalahModule
+  DatabaseModule --> MusicModule
   DatabaseModule --> PostgresqlModule
   DatabaseModule --> SubjectModule
   ElementModule --> SubjectModule
-  GenerateModule --> AffirmationGraphModule
-  GenerateModule --> PreflightModule
-  GenerateModule --> SubjectSelectionModule
+  GenerateAffirmationsModule --> AffirmationGraphModule
+  GenerateAffirmationsModule --> PreflightModule
+  GenerateAffirmationsModule --> SubjectSelectionModule
   HandModule --> SubjectModule
   KabbalahModule --> SubjectModule
   MainModule --> DiscoveryModule
-  MainModule --> GenerateModule
+  MainModule --> GenerateAffirmationsModule
   MainModule --> SeedModule
-  MainModule --> SemanticsModule
+  MainModule --> ThreadModule
+  MainModule --> ThreadsModule
+  MusicModule --> SubjectModule
   PostgresqlModule --> TypeOrmModule
   PreflightModule --> ResearchModule
   ResearchGraphModule --> DatabaseModule
@@ -101,15 +106,9 @@ flowchart LR
   ResearchModule --> SourceDownloadModule
   ResearchModule --> SourceExtractionModule
   SeedModule --> DatabaseModule
-  SemanticGraphModule --> DatabaseModule
-  SemanticGraphModule --> InferenceModule
-  SemanticGraphModule --> PromptModule
-  SemanticGraphModule --> ResearchGraphModule
-  SemanticGraphModule --> ResearchModule
-  SemanticsModule --> PreflightModule
-  SemanticsModule --> SemanticGraphModule
-  SemanticsModule --> SubjectSelectionModule
   SubjectSelectionModule --> DatabaseModule
+  ThreadModule --> AffirmancyThreadsModule
+  ThreadsModule --> AffirmancyThreadsModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -133,13 +132,13 @@ graph LR
   file_src_affirmancy_cli_module_ts["src/affirmancy-cli.module.ts"]
   file_src_affirmancy_cli_repl_ts["src/affirmancy-cli.repl.ts"]
   file_src_affirmancy_cli_repl_unit_test_ts["src/affirmancy-cli.repl.unit.test.ts"]
-  file_src_modules_generate_generate_command_integration_test_ts["src/modules/generate/generate.command.integration.test.ts"]
-  file_src_modules_generate_generate_command_ts["src/modules/generate/generate.command.ts"]
-  file_src_modules_generate_generate_command_unit_test_ts["src/modules/generate/generate.command.unit.test.ts"]
-  file_src_modules_generate_generate_constants_ts["src/modules/generate/generate.constants.ts"]
-  file_src_modules_generate_generate_module_ts["src/modules/generate/generate.module.ts"]
-  file_src_modules_generate_generate_types_ts["src/modules/generate/generate.types.ts"]
-  file_src_modules_generate_generate_utilities_ts["src/modules/generate/generate.utilities.ts"]
+  file_src_modules_generate_affirmations_generate_affirmations_command_integration_test_ts["src/modules/generate-affirmations/generate-affirmations.command.integration.test.ts"]
+  file_src_modules_generate_affirmations_generate_affirmations_command_ts["src/modules/generate-affirmations/generate-affirmations.command.ts"]
+  file_src_modules_generate_affirmations_generate_affirmations_command_unit_test_ts["src/modules/generate-affirmations/generate-affirmations.command.unit.test.ts"]
+  file_src_modules_generate_affirmations_generate_affirmations_constants_ts["src/modules/generate-affirmations/generate-affirmations.constants.ts"]
+  file_src_modules_generate_affirmations_generate_affirmations_module_ts["src/modules/generate-affirmations/generate-affirmations.module.ts"]
+  file_src_modules_generate_affirmations_generate_affirmations_types_ts["src/modules/generate-affirmations/generate-affirmations.types.ts"]
+  file_src_modules_generate_affirmations_generate_affirmations_utilities_ts["src/modules/generate-affirmations/generate-affirmations.utilities.ts"]
   file_src_modules_preflight_preflight_constants_ts["src/modules/preflight/preflight.constants.ts"]
   file_src_modules_preflight_preflight_module_ts["src/modules/preflight/preflight.module.ts"]
   file_src_modules_preflight_preflight_service_ts["src/modules/preflight/preflight.service.ts"]
@@ -151,12 +150,6 @@ graph LR
   file_src_modules_seed_seed_constants_ts["src/modules/seed/seed.constants.ts"]
   file_src_modules_seed_seed_module_ts["src/modules/seed/seed.module.ts"]
   file_src_modules_seed_seed_types_ts["src/modules/seed/seed.types.ts"]
-  file_src_modules_semantics_semantics_command_integration_test_ts["src/modules/semantics/semantics.command.integration.test.ts"]
-  file_src_modules_semantics_semantics_command_ts["src/modules/semantics/semantics.command.ts"]
-  file_src_modules_semantics_semantics_command_unit_test_ts["src/modules/semantics/semantics.command.unit.test.ts"]
-  file_src_modules_semantics_semantics_constants_ts["src/modules/semantics/semantics.constants.ts"]
-  file_src_modules_semantics_semantics_module_ts["src/modules/semantics/semantics.module.ts"]
-  file_src_modules_semantics_semantics_types_ts["src/modules/semantics/semantics.types.ts"]
   file_src_modules_subject_selection_subject_selection_constants_ts["src/modules/subject-selection/subject-selection.constants.ts"]
   file_src_modules_subject_selection_subject_selection_module_ts["src/modules/subject-selection/subject-selection.module.ts"]
   file_src_modules_subject_selection_subject_selection_service_integration_test_ts["src/modules/subject-selection/subject-selection.service.integration.test.ts"]
@@ -165,54 +158,89 @@ graph LR
   file_src_modules_subject_selection_subject_selection_types_ts["src/modules/subject-selection/subject-selection.types.ts"]
   file_src_modules_subject_selection_subject_selection_utilities_ts["src/modules/subject-selection/subject-selection.utilities.ts"]
   file_src_modules_subject_selection_subject_selection_utilities_unit_test_ts["src/modules/subject-selection/subject-selection.utilities.unit.test.ts"]
+  file_src_modules_thread_modules_threads_threads_command_integration_test_ts["src/modules/thread/modules/threads/threads.command.integration.test.ts"]
+  file_src_modules_thread_modules_threads_threads_command_ts["src/modules/thread/modules/threads/threads.command.ts"]
+  file_src_modules_thread_modules_threads_threads_command_unit_test_ts["src/modules/thread/modules/threads/threads.command.unit.test.ts"]
+  file_src_modules_thread_modules_threads_threads_constants_ts["src/modules/thread/modules/threads/threads.constants.ts"]
+  file_src_modules_thread_modules_threads_threads_module_ts["src/modules/thread/modules/threads/threads.module.ts"]
+  file_src_modules_thread_modules_threads_threads_types_ts["src/modules/thread/modules/threads/threads.types.ts"]
+  file_src_modules_thread_modules_threads_threads_utilities_ts["src/modules/thread/modules/threads/threads.utilities.ts"]
+  file_src_modules_thread_modules_threads_threads_utilities_unit_test_ts["src/modules/thread/modules/threads/threads.utilities.unit.test.ts"]
+  file_src_modules_thread_thread_command_integration_test_ts["src/modules/thread/thread.command.integration.test.ts"]
+  file_src_modules_thread_thread_command_ts["src/modules/thread/thread.command.ts"]
+  file_src_modules_thread_thread_command_unit_test_ts["src/modules/thread/thread.command.unit.test.ts"]
+  file_src_modules_thread_thread_constants_ts["src/modules/thread/thread.constants.ts"]
+  file_src_modules_thread_thread_module_ts["src/modules/thread/thread.module.ts"]
+  file_src_modules_thread_thread_types_ts["src/modules/thread/thread.types.ts"]
+  file_src_modules_thread_thread_utilities_ts["src/modules/thread/thread.utilities.ts"]
+  file_src_modules_thread_thread_utilities_unit_test_ts["src/modules/thread/thread.utilities.unit.test.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
+  file_testing_run_command_ts["testing/run-command.ts"]
+  file_testing_standard_output_ts["testing/standard-output.ts"]
   file_src_affirmancy_cli_main_end_to_end_test_ts --> file_src_affirmancy_cli_constants_ts
   file_src_affirmancy_cli_main_ts --> file_src_affirmancy_cli_module_ts
   file_src_affirmancy_cli_module_ts --> file_src_affirmancy_cli_constants_ts
-  file_src_affirmancy_cli_module_ts --> file_src_modules_generate_generate_module_ts
+  file_src_affirmancy_cli_module_ts --> file_src_modules_generate_affirmations_generate_affirmations_module_ts
   file_src_affirmancy_cli_module_ts --> file_src_modules_seed_seed_module_ts
-  file_src_affirmancy_cli_module_ts --> file_src_modules_semantics_semantics_module_ts
+  file_src_affirmancy_cli_module_ts --> file_src_modules_thread_modules_threads_threads_module_ts
+  file_src_affirmancy_cli_module_ts --> file_src_modules_thread_thread_module_ts
   file_src_affirmancy_cli_repl_ts --> file_src_affirmancy_cli_module_ts
-  file_src_modules_generate_generate_command_ts --> file_src_modules_generate_generate_constants_ts
-  file_src_modules_generate_generate_command_ts --> file_src_modules_generate_generate_types_ts
-  file_src_modules_generate_generate_command_ts --> file_src_modules_generate_generate_utilities_ts
-  file_src_modules_generate_generate_command_ts --> file_src_modules_preflight_preflight_service_ts
-  file_src_modules_generate_generate_command_ts --> file_src_modules_subject_selection_subject_selection_service_ts
-  file_src_modules_generate_generate_command_ts --> file_src_modules_subject_selection_subject_selection_utilities_ts
-  file_src_modules_generate_generate_command_unit_test_ts --> file_src_modules_generate_generate_command_ts
-  file_src_modules_generate_generate_command_unit_test_ts --> file_src_modules_generate_generate_constants_ts
-  file_src_modules_generate_generate_command_unit_test_ts --> file_src_modules_preflight_preflight_service_ts
-  file_src_modules_generate_generate_command_unit_test_ts --> file_src_modules_subject_selection_subject_selection_service_ts
-  file_src_modules_generate_generate_module_ts --> file_src_modules_generate_generate_command_ts
-  file_src_modules_generate_generate_module_ts --> file_src_modules_preflight_preflight_module_ts
-  file_src_modules_generate_generate_module_ts --> file_src_modules_subject_selection_subject_selection_module_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_integration_test_ts --> file_testing_run_command_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_generate_affirmations_generate_affirmations_constants_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_generate_affirmations_generate_affirmations_types_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_generate_affirmations_generate_affirmations_utilities_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_preflight_preflight_service_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_subject_selection_subject_selection_service_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_subject_selection_subject_selection_types_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_ts --> file_src_modules_subject_selection_subject_selection_utilities_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_unit_test_ts --> file_src_modules_generate_affirmations_generate_affirmations_command_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_unit_test_ts --> file_src_modules_generate_affirmations_generate_affirmations_constants_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_unit_test_ts --> file_src_modules_preflight_preflight_service_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_unit_test_ts --> file_src_modules_subject_selection_subject_selection_service_ts
+  file_src_modules_generate_affirmations_generate_affirmations_command_unit_test_ts --> file_src_modules_subject_selection_subject_selection_types_ts
+  file_src_modules_generate_affirmations_generate_affirmations_constants_ts --> file_src_modules_generate_affirmations_generate_affirmations_types_ts
+  file_src_modules_generate_affirmations_generate_affirmations_module_ts --> file_src_modules_generate_affirmations_generate_affirmations_command_ts
+  file_src_modules_generate_affirmations_generate_affirmations_module_ts --> file_src_modules_preflight_preflight_module_ts
+  file_src_modules_generate_affirmations_generate_affirmations_module_ts --> file_src_modules_subject_selection_subject_selection_module_ts
+  file_src_modules_generate_affirmations_generate_affirmations_utilities_ts --> file_src_modules_generate_affirmations_generate_affirmations_types_ts
+  file_src_modules_generate_affirmations_generate_affirmations_utilities_ts --> file_src_modules_subject_selection_subject_selection_types_ts
   file_src_modules_preflight_preflight_module_ts --> file_src_modules_preflight_preflight_service_ts
   file_src_modules_preflight_preflight_service_ts --> file_src_modules_preflight_preflight_constants_ts
   file_src_modules_preflight_preflight_service_unit_test_ts --> file_src_modules_preflight_preflight_service_ts
   file_src_modules_seed_seed_command_ts --> file_src_modules_seed_seed_constants_ts
   file_src_modules_seed_seed_command_unit_test_ts --> file_src_modules_seed_seed_command_ts
   file_src_modules_seed_seed_command_unit_test_ts --> file_src_modules_seed_seed_constants_ts
-  file_src_modules_seed_seed_command_unit_test_ts --> file_src_modules_seed_seed_types_ts
   file_src_modules_seed_seed_constants_ts --> file_src_modules_seed_seed_types_ts
   file_src_modules_seed_seed_module_ts --> file_src_modules_seed_seed_command_ts
-  file_src_modules_semantics_semantics_command_ts --> file_src_modules_generate_generate_constants_ts
-  file_src_modules_semantics_semantics_command_ts --> file_src_modules_generate_generate_utilities_ts
-  file_src_modules_semantics_semantics_command_ts --> file_src_modules_preflight_preflight_service_ts
-  file_src_modules_semantics_semantics_command_ts --> file_src_modules_semantics_semantics_types_ts
-  file_src_modules_semantics_semantics_command_ts --> file_src_modules_subject_selection_subject_selection_service_ts
-  file_src_modules_semantics_semantics_command_ts --> file_src_modules_subject_selection_subject_selection_utilities_ts
-  file_src_modules_semantics_semantics_command_unit_test_ts --> file_src_modules_generate_generate_constants_ts
-  file_src_modules_semantics_semantics_command_unit_test_ts --> file_src_modules_preflight_preflight_service_ts
-  file_src_modules_semantics_semantics_command_unit_test_ts --> file_src_modules_semantics_semantics_command_ts
-  file_src_modules_semantics_semantics_command_unit_test_ts --> file_src_modules_subject_selection_subject_selection_service_ts
-  file_src_modules_semantics_semantics_module_ts --> file_src_modules_preflight_preflight_module_ts
-  file_src_modules_semantics_semantics_module_ts --> file_src_modules_semantics_semantics_command_ts
-  file_src_modules_semantics_semantics_module_ts --> file_src_modules_subject_selection_subject_selection_module_ts
   file_src_modules_subject_selection_subject_selection_module_ts --> file_src_modules_subject_selection_subject_selection_service_ts
+  file_src_modules_subject_selection_subject_selection_service_integration_test_ts --> file_src_modules_subject_selection_subject_selection_constants_ts
   file_src_modules_subject_selection_subject_selection_service_integration_test_ts --> file_src_modules_subject_selection_subject_selection_service_ts
+  file_src_modules_subject_selection_subject_selection_service_integration_test_ts --> file_src_modules_subject_selection_subject_selection_types_ts
   file_src_modules_subject_selection_subject_selection_service_ts --> file_src_modules_subject_selection_subject_selection_constants_ts
   file_src_modules_subject_selection_subject_selection_service_ts --> file_src_modules_subject_selection_subject_selection_types_ts
   file_src_modules_subject_selection_subject_selection_service_unit_test_ts --> file_src_modules_subject_selection_subject_selection_service_ts
   file_src_modules_subject_selection_subject_selection_utilities_unit_test_ts --> file_src_modules_subject_selection_subject_selection_utilities_ts
+  file_src_modules_thread_modules_threads_threads_command_integration_test_ts --> file_testing_run_command_ts
+  file_src_modules_thread_modules_threads_threads_command_ts --> file_src_modules_thread_modules_threads_threads_constants_ts
+  file_src_modules_thread_modules_threads_threads_command_ts --> file_src_modules_thread_modules_threads_threads_types_ts
+  file_src_modules_thread_modules_threads_threads_command_ts --> file_src_modules_thread_modules_threads_threads_utilities_ts
+  file_src_modules_thread_modules_threads_threads_command_unit_test_ts --> file_src_modules_thread_modules_threads_threads_command_ts
+  file_src_modules_thread_modules_threads_threads_command_unit_test_ts --> file_src_modules_thread_modules_threads_threads_constants_ts
+  file_src_modules_thread_modules_threads_threads_command_unit_test_ts --> file_testing_standard_output_ts
+  file_src_modules_thread_modules_threads_threads_module_ts --> file_src_modules_thread_modules_threads_threads_command_ts
+  file_src_modules_thread_modules_threads_threads_utilities_ts --> file_src_modules_thread_modules_threads_threads_constants_ts
+  file_src_modules_thread_modules_threads_threads_utilities_unit_test_ts --> file_src_modules_thread_modules_threads_threads_utilities_ts
+  file_src_modules_thread_thread_command_integration_test_ts --> file_testing_run_command_ts
+  file_src_modules_thread_thread_command_ts --> file_src_modules_thread_thread_constants_ts
+  file_src_modules_thread_thread_command_ts --> file_src_modules_thread_thread_types_ts
+  file_src_modules_thread_thread_command_ts --> file_src_modules_thread_thread_utilities_ts
+  file_src_modules_thread_thread_command_unit_test_ts --> file_src_modules_thread_thread_command_ts
+  file_src_modules_thread_thread_command_unit_test_ts --> file_src_modules_thread_thread_constants_ts
+  file_src_modules_thread_thread_command_unit_test_ts --> file_testing_standard_output_ts
+  file_src_modules_thread_thread_module_ts --> file_src_modules_thread_thread_command_ts
+  file_src_modules_thread_thread_utilities_ts --> file_src_modules_thread_modules_threads_threads_utilities_ts
+  file_src_modules_thread_thread_utilities_ts --> file_src_modules_thread_thread_constants_ts
+  file_src_modules_thread_thread_utilities_unit_test_ts --> file_src_modules_thread_thread_utilities_ts
+  file_testing_run_command_ts --> file_testing_standard_output_ts
 ```
 <!-- codependix:end name="codependix-file-imports" -->

@@ -72,17 +72,6 @@ export type {
   ReviewVerdict,
   ValidationCriterion,
 } from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.types";
-export {
-  GENERATE_SEMANTIC_DOCUMENT_NODE,
-  SEMANTIC_GRAPH_STATE,
-} from "./modules/research-graph/modules/semantic-graph/semantic-graph.constants";
-export { SemanticGraphModule } from "./modules/research-graph/modules/semantic-graph/semantic-graph.module";
-export { SemanticGraphService } from "./modules/research-graph/modules/semantic-graph/semantic-graph.service";
-export type {
-  SemanticGraphRun,
-  SemanticGraphState,
-  SemanticGraphUpdate,
-} from "./modules/research-graph/modules/semantic-graph/semantic-graph.types";
 export type { ModelCall } from "./modules/research-graph/research-graph-call.types";
 export {
   NO_TOKEN_USAGE,

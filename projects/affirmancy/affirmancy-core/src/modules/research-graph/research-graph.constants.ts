@@ -24,8 +24,8 @@ export class ThreadFailedError extends Error {
   }
 }
 
-/** The three kinds of thread, one per graph. */
-export const THREAD_KINDS = ["affirmations", "reference", "semantic"] as const;
+/** The two kinds of thread, one per graph. */
+export const THREAD_KINDS = ["affirmations", "reference"] as const;
 
 /** Token counts before any call. */
 export const NO_TOKEN_USAGE: TokenUsage = {

@@ -63,13 +63,13 @@ describe(ThreadsCommand, () => {
     it("accepts each thread kind", () => {
       expect(command.parseKind("affirmations")).toBe("affirmations");
       expect(command.parseKind("reference")).toBe("reference");
-      expect(command.parseKind("semantic")).toBe("semantic");
+      expect(command.parseKind("reference")).toBe("reference");
     });
 
     it("refuses another kind, naming the choices", () => {
       expect(() => command.parseKind("poem")).toThrow(
         new InvalidThreadOptionError(
-          '--kind must be one of affirmations, reference, semantic, not "poem"',
+          '--kind must be one of affirmations, reference, not "poem"',
         ),
       );
     });
@@ -115,11 +115,11 @@ describe(ThreadsCommand, () => {
       history.listThreads.mockResolvedValue([THREAD]);
 
       await captureStandardOutput(async () =>
-        command.run([], { kind: "semantic", limit: 3, subject: "fehu" }),
+        command.run([], { kind: "reference", limit: 3, subject: "fehu" }),
       );
 
       expect(history.listThreads).toHaveBeenCalledExactlyOnceWith({
-        kind: "semantic",
+        kind: "reference",
         limit: 3,
         subjectSlug: "fehu",
       });

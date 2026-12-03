@@ -35,12 +35,7 @@ export function documentsOf(
           ["Reference document", state.document],
           ["Document analysis", state.documentAnalysis],
         ]
-      : [
-          [
-            kind === "semantic" ? "Semantic document" : "Reference document",
-            state.document,
-          ],
-        ];
+      : [["Reference document", state.document]];
 
   return titles.flatMap(([title, text]) =>
     text === undefined ? [] : [{ text, title }],

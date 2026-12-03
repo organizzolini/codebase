@@ -18,12 +18,12 @@ first command.
 
 ## Environment
 
-| Variable                | Default                 | Used by                                                                      |
-| ----------------------- | ----------------------- | ---------------------------------------------------------------------------- |
-| `AFFIRMANCY_POSTGRES_*` | the local container     | every command; `seed`, `threads` and `thread` need only this                 |
-| `OPENROUTER_API_KEY`    | none                    | `generate-affirmations` and `semantics` (the commands that call a model)     |
-| `OPENROUTER_MODEL`      | none                    | `generate-affirmations` and `semantics` (the commands that call a model)     |
-| `SEARXNG_HOST`          | `http://localhost:8889` | `generate-affirmations` and `semantics` (`nx run infrastructure:searxng:up`) |
+| Variable                | Default                 | Used by                                                      |
+| ----------------------- | ----------------------- | ------------------------------------------------------------ |
+| `AFFIRMANCY_POSTGRES_*` | the local container     | every command; `seed`, `threads` and `thread` need only this |
+| `OPENROUTER_API_KEY`    | none                    | `generate-affirmations` (the command that calls a model)     |
+| `OPENROUTER_MODEL`      | none                    | `generate-affirmations` (the command that calls a model)     |
+| `SEARXNG_HOST`          | `http://localhost:8889` | `generate-affirmations` (`nx run infrastructure:searxng:up`) |
 
 Set the OpenRouter variables to a real value or leave them out of `.env`: an empty value
 fails validation.
@@ -79,46 +79,21 @@ subjects still run, and then the command fails, naming each failed subject with 
 read (`rune/fehu (see: thread <thread id>)`), so its exit code is non-zero. A grammar that
 exhausts its attempts is not a failure: it is reported, and the thread succeeds.
 
-## 🧭 Semantics
-
-```bash
-nx run infrastructure:searxng:up
-nx run affirmancy-cli:start:semantics --args="--type rune"
-nx run affirmancy-cli:start:semantics --args="--subject tarot-card/the-fool --subject rune/fehu"
-```
-
-`semantics` researches each chosen subject and writes its semantic document (the
-controlled-vocabulary prose used for embeddings), one subject after another. Each subject
-gets a new thread of kind `semantic`, saved as checkpoints; running it again never overwrites an
-earlier thread. The document is not stored in a table: `thread` shows it.
-
-It takes the same subject flags as `generate-affirmations` (`--type` and `--subject`, repeatable or
-comma separated, `<type>/<subject>` when a slug is shared), and at least one is required.
-It has no `--grammar` flag, because a semantic document is not written per grammar.
-
-It needs `OPENROUTER_API_KEY` and `OPENROUTER_MODEL` and SearxNG, checked before any thread exists,
-as `generate-affirmations` does. For each subject it logs the thread id and the tokens used
-(total, input, output).
-
-A subject that fails is logged and its thread stays in the checkpoints as `failed`; the remaining
-subjects still run, and then the command fails, naming each failed subject with the thread id to
-read, so its exit code is non-zero.
-
 ## 📜 List threads
 
 ```bash
 nx run affirmancy-cli:start:threads
-nx run affirmancy-cli:start:threads --args="--kind semantic --subject fehu --limit 5"
+nx run affirmancy-cli:start:threads --args="--kind reference --subject fehu --limit 5"
 ```
 
 `threads` lists earlier threads, newest first, from the LangGraph checkpoints. It needs only
 Postgres, not OpenRouter or SearxNG.
 
-| Flag                   | Meaning                                                               |
-| ---------------------- | --------------------------------------------------------------------- |
-| `-k, --kind <kind>`    | Only threads of this kind: `affirmations`, `reference` or `semantic`. |
-| `-s, --subject <slug>` | Only threads of the subject with this slug.                           |
-| `-l, --limit <count>`  | How many threads at most (a whole number of at least 1; default 20).  |
+| Flag                   | Meaning                                                              |
+| ---------------------- | -------------------------------------------------------------------- |
+| `-k, --kind <kind>`    | Only threads of this kind: `affirmations` or `reference`.            |
+| `-s, --subject <slug>` | Only threads of the subject with this slug.                          |
+| `-l, --limit <count>`  | How many threads at most (a whole number of at least 1; default 20). |
 
 ```text
 THREAD ID                             KIND          SUBJECT    STATUS     STARTED               STEPS  TOKENS

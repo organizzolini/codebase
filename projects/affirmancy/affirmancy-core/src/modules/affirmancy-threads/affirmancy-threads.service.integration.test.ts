@@ -19,7 +19,6 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { PromptService } from "../prompt/prompt.service";
 import { ReferenceDocumentService } from "../reference-document/reference-document.service";
-import { SemanticGraphService } from "../research-graph/modules/semantic-graph/semantic-graph.service";
 import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { NoSourcesError } from "../research/research.constants";
@@ -41,7 +40,6 @@ let history: AffirmancyThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let reference: ReferenceDocumentService;
-let semantic: SemanticGraphService;
 let headSubject: SubjectReference;
 let heartSubject: SubjectReference;
 
@@ -88,7 +86,6 @@ describe(AffirmancyThreadsService, () => {
         ReferenceDocumentService,
         ResearchGraphService,
         AffirmancyThreadsService,
-        SemanticGraphService,
         SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
@@ -97,7 +94,6 @@ describe(AffirmancyThreadsService, () => {
     checkpointer = database.module.get(CheckpointerService);
     history = database.module.get(AffirmancyThreadsService);
     reference = database.module.get(ReferenceDocumentService);
-    semantic = database.module.get(SemanticGraphService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);
@@ -139,7 +135,7 @@ describe(AffirmancyThreadsService, () => {
   it("lists completed, failed and incomplete threads newest first, with their kind, subject and tokens", async () => {
     expect.hasAssertions();
 
-    const completed = await semantic.run(headSubject);
+    const completed = await reference.run(headSubject);
 
     research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
 
@@ -168,7 +164,7 @@ describe(AffirmancyThreadsService, () => {
       subjectType: "color",
     });
     expect(rows[2]).toMatchObject({
-      kind: "semantic",
+      kind: "reference",
       stepCount: 2,
       threadId: completed.threadId,
       totalTokens: 15,
@@ -181,32 +177,32 @@ describe(AffirmancyThreadsService, () => {
   it("filters by kind and by subject, and limits", async () => {
     expect.hasAssertions();
 
-    const semanticRows = await history.listThreads({
-      kind: "semantic",
+    const referenceRows = await history.listThreads({
+      kind: "reference",
       limit: 50,
     });
     const heartRows = await history.listThreads({
       limit: 50,
       subjectSlug: "heart",
     });
-    const headSemantic = await history.listThreads({
-      kind: "semantic",
+    const headReference = await history.listThreads({
+      kind: "reference",
       limit: 50,
       subjectSlug: "head",
     });
     const newest = await history.listThreads({ limit: 1 });
 
-    expect(semanticRows.length).toBeGreaterThan(0);
-    expect(semanticRows.every(({ kind }) => kind === "semantic")).toBe(true);
+    expect(referenceRows.length).toBeGreaterThan(0);
+    expect(referenceRows.every(({ kind }) => kind === "reference")).toBe(true);
     expect(heartRows.length).toBeGreaterThan(0);
     expect(heartRows.every(({ subjectSlug }) => subjectSlug === "heart")).toBe(
       true,
     );
-    expect(headSemantic.length).toBeGreaterThan(0);
+    expect(headReference.length).toBeGreaterThan(0);
     expect(
-      headSemantic.every(
+      headReference.every(
         ({ kind, subjectSlug }) =>
-          kind === "semantic" && subjectSlug === "head",
+          kind === "reference" && subjectSlug === "head",
       ),
     ).toBe(true);
     expect(newest).toHaveLength(1);
@@ -217,7 +213,7 @@ describe(AffirmancyThreadsService, () => {
 
     const { configuration } = checkpointer.startThread({
       application: "lexico",
-      kind: "semantic",
+      kind: "reference",
     });
     const state = Annotation.Root({ step: Annotation<string>() });
 
@@ -243,7 +239,7 @@ describe(AffirmancyThreadsService, () => {
 
     research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
 
-    await expect(semantic.run(heartSubject)).rejects.toMatchObject({
+    await expect(reference.run(heartSubject)).rejects.toMatchObject({
       cause: new NoSourcesError("q"),
       name: "ThreadFailedError",
     });

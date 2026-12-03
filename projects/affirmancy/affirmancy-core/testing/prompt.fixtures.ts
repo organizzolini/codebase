@@ -532,39 +532,6 @@ If invalid: {"valid": false, "reason": "brief explanation"}`,
       role: "user",
     },
   ],
-  semanticGenerateDocumentFromSources: [
-    {
-      content: `You are a reference document writer for spiritual subjects. Summarize web search results into a flowing prose reference document.
-Output ONLY plain text in flowing paragraphs. Do NOT use any markdown formatting — no headings, no bullet points, no tables, no bold, no italic, no code fences.
-Target length 1000 words maximum.
-This document will be used for semantic vector embedding, so use a controlled, consistent vocabulary of archetypal and psychological terms (e.g., active/receptive, expanding/contracting, light/shadow, structured/formless, conscious/unconscious, ascending/descending, individual/collective).
-Every sentence should encode precise conceptual content. Avoid narrative filler.
-Use only the provided search results as the source of truth. Do not use prior knowledge.`,
-      role: "system",
-    },
-    {
-      content: `Web search results for "The Fool" (Tarot Card):
-
-SOURCES TEXT
-
----
-
-Write a reference document about the meaning of "The Fool" (Tarot Cards) using the search results above.
-
-Your response must be plain flowing prose with NO markdown formatting whatsoever — no headings, no bullet points, no numbered lists, no tables, no bold, no italic, no code fences. Write in connected paragraphs only.
-
-Address these semantic facets in order, using consistent archetypal vocabulary so this document is comparable with others in the same corpus:
-
-First, state the core archetype or principle that "The Fool" most purely embodies. Then describe its energetic character using precise descriptors — active or receptive, expanding or contracting, concentrated or diffuse, light or shadow, structured or formless. Describe its psychological and emotional dimension: what inner state, emotion, or psychic process does it represent?
-
-Next, explicitly describe how "The Fool" relates to, contrasts with, or builds upon other Tarot Cards. Name specific subjects where meaningful — e.g., what it stands in polarity with, what it follows from, what it leads toward.
-
-Then describe how the meaning of "The Fool" expresses itself across life domains: love, relationships, work, finances, health, and fortune. Root each application in the core archetype rather than listing generic advice.
-
-Finally, describe the key symbols and images associated with "The Fool", explaining specifically why each symbol carries this meaning and what aspect of the core archetype it embodies.`,
-      role: "user",
-    },
-  ],
 } as const;
 
 export const EXPECTED_SEARCH_QUERY = `"The Fool" Tarot Card meaning interpretation significance symbolism themes`;

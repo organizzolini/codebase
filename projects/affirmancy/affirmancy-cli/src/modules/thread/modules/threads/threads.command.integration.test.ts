@@ -51,7 +51,7 @@ describe("affirmancy-cli threads", () => {
     const { failures } = await runCommand(MainModule, [
       "threads",
       "--kind",
-      "semantic",
+      "reference",
       "--subject",
       "fehu",
       "--limit",
@@ -69,7 +69,7 @@ describe("affirmancy-cli threads", () => {
     ]);
 
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      '--kind must be one of affirmations, reference, semantic, not "poem"',
+      '--kind must be one of affirmations, reference, not "poem"',
     ]);
   });
 

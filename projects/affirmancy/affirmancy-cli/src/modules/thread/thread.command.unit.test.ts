@@ -21,7 +21,7 @@ const THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
 const VIEW: ThreadView = {
   documents: [],
   grammars: [],
-  kind: "semantic",
+  kind: "reference",
   startedAt: new Date("2026-12-02T14:03:11Z"),
   status: "completed",
   stepCount: 3,
@@ -81,7 +81,7 @@ describe(ThreadCommand, () => {
       expect(output).toMatch(
         new RegExp(String.raw`^Thread ${THREAD_ID}\n`, "u"),
       );
-      expect(output).toContain("  Kind     semantic\n");
+      expect(output).toContain("  Kind     reference\n");
     });
 
     it("asks for the messages when --messages is given", async () => {

@@ -150,14 +150,4 @@ export class PromptService {
       this.subjectValues(subject),
     );
   }
-
-  /** Writes the semantic document straight from search results. */
-  semanticGenerateDocumentFromSources(
-    input: PromptSourcesInput,
-  ): PromptMessage[] {
-    return this.messages(PROMPT_TEMPLATES.semanticGenerateDocumentFromSources, {
-      ...this.subjectValues(input.subject),
-      sources: input.sources,
-    });
-  }
 }

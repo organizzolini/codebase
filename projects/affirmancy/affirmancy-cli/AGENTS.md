@@ -10,8 +10,6 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   an empty database. See "Seed command".
 - `generate-affirmations` (`src/modules/generate-affirmations`): researches the chosen subjects and writes
   their affirmations, one new thread each. See "Generate affirmations command".
-- `semantics` (`src/modules/semantics`): writes the semantic document of each chosen
-  subject, one new thread each. See "Semantics command".
 - `threads` (`src/modules/thread/modules/threads`) and `thread` (`src/modules/thread`):
   list and read earlier threads from the LangGraph checkpoints. See "Thread commands".
 
@@ -77,7 +75,7 @@ thread <thread id>, N affirmations kept[, M grammars exhausted], T tokens (I inp
   with the numbers also as structured fields. The logger requires a message to begin
   with a verb, after the emoji, which is why failures read `Failed <subject>: ...`.
 
-### Shared subject selection (reused by `semantics`)
+### Shared subject selection
 
 - `SubjectSelectionModule` / `SubjectSelectionService.select({ typeNames,
 subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjectType`,
@@ -92,21 +90,7 @@ subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjec
 - `collectValues(value, previous)` (`subject-selection.utilities.ts`) is the parser for a
   repeatable, comma-separated flag; each `@Option` method returns it.
 - `PreflightModule` / `PreflightService`: `requireInferenceSettings()` and
-  `requireSearxng()`. Both commands that call a model use them.
-
-## Semantics command
-
-- `SemanticsCommand` mirrors `generate-affirmations`: the same subject flags (no `--grammar`), the same
-  order (select, then `PreflightService.requireInferenceSettings()` and `requireSearxng()`, then
-  one thread per subject) and the same failure ruling (continue, then fail once). It calls
-  `SemanticGraphService.run(subjectId)`, which owns the thread; the document lives only in its checkpoints.
-- Design calls: it reuses `GenerationFailedError` and `describeSubject` from `generate-affirmations` instead of
-  a sibling copy, because its message already fits a semantic thread. The report line reads `Wrote semantic document for ...` so it satisfies the
-  logger's verb rule and says what was produced. The graph runs its own SearxNG check too; the
-  command's upfront check is kept so the failure comes before any subject is selected or run.
-- Tests: the unit test stubs the graph, preflight and selection; the integration test uses the
-  real application module over Postgres, with inference and research stubbed, and asserts through
-  `threads` and `thread` (a `semantic` thread, its document, the logged tokens).
+  `requireSearxng()`. `generate-affirmations`, the command that calls a model, uses them.
 
 ## Thread commands
 
@@ -124,7 +108,7 @@ subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjec
   `formatThreadView` builds the sections; each is left out when it has nothing.
 - Tests: unit tests per command and per utilities file, plus integration tests against a Postgres
   container. `testing/run-command.ts` runs a command through the real runner and captures standard
-  output; the `generate-affirmations` and `semantics` integration tests use it to check `threads` and `thread`
+  output; the `generate-affirmations` integration test uses it to check `threads` and `thread`
   after a command. The OpenRouter-key test makes `ConfigService.get` return nothing for the key, because
   the application caches what it read from `configuration/.env` when its module loads.
 
@@ -139,7 +123,7 @@ validates when the module file loads, and the workspace's `codependix-bound`
 gate loads every module file with no key set, so a required key fails
 `guard-code` everywhere; and `seed` calls no model, so it should start without
 one. `InferenceService` reads them with `getOrThrow` on the first model call, so
-`generate-affirmations` and `semantics` fail naming the missing variable (they also check up front,
+`generate-affirmations` fails naming the missing variable (it also checks up front,
 so the failure comes before any SearxNG work). An empty value
 still fails validation, which is why `.env.default` leaves them commented out.
 
@@ -148,10 +132,9 @@ still fails validation, which is why `.env.default` leaves them commented out.
 1. Generate it: `nx g conformetry:nestjs-command-module --name=<command>
 --project=affirmancy-cli` (command, module, constants, types, unit test).
 2. Give its `@Command` a `description`, and import the modules it needs in its
-   own module: `generate-affirmations` and `semantics` import `DatabaseModule` from
+   own module: `generate-affirmations` imports `DatabaseModule` from
    `@codebase/affirmancy-db` and the graph modules from
-   `@codebase/affirmancy-core` (`AffirmationGraphModule`, `ResearchGraphModule`,
-   `SemanticGraphModule`), which bring `InferenceModule`, `ResearchModule` and
+   `@codebase/affirmancy-core` (`AffirmationGraphModule`, `ResearchGraphModule`), which bring `InferenceModule`, `ResearchModule` and
    `LoggerModule` with them. `MainModule` does not import them itself.
 3. Import the module in `MainModule` (`src/affirmancy-cli.module.ts`).
 4. Add a configuration under `start` in `project.json`, as `seed` has.

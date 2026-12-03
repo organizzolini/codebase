@@ -116,10 +116,7 @@ describe("run history utilities", () => {
       ]);
     });
 
-    it("titles the document of the other kinds, and skips what is not written yet", () => {
-      expect(documentsOf("semantic", state)).toStrictEqual([
-        { text: "the document", title: "Semantic document" },
-      ]);
+    it("titles the document of a reference thread, and skips what is not written yet", () => {
       expect(documentsOf("reference", state)).toStrictEqual([
         { text: "the document", title: "Reference document" },
       ]);

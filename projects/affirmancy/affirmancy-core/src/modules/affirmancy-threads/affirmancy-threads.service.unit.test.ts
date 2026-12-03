@@ -10,7 +10,7 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const METADATA = {
   application: "affirmancy",
-  kind: "semantic",
+  kind: "reference",
   subjectId: "subject-1",
   subjectSlug: "head",
   subjectType: "color",
@@ -18,7 +18,7 @@ const METADATA = {
 const CALL = {
   answer: "text",
   messages: [{ content: "write", role: "user" }],
-  stage: "generate_semantic_document",
+  stage: "generate_document",
   tier: "generative",
   usage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 },
 };
@@ -72,7 +72,7 @@ describe(AffirmancyThreadsService, () => {
       ]);
 
       const rows = await service.listThreads({
-        kind: "semantic",
+        kind: "reference",
         limit: 5,
         subjectSlug: "head",
       });
@@ -81,12 +81,12 @@ describe(AffirmancyThreadsService, () => {
         limit: 5,
         metadata: {
           application: "affirmancy",
-          kind: "semantic",
+          kind: "reference",
           subjectSlug: "head",
         },
       });
       expect(rows).toHaveLength(1);
-      expect(rows[0]).toMatchObject({ kind: "semantic", totalTokens: 3 });
+      expect(rows[0]).toMatchObject({ kind: "reference", totalTokens: 3 });
     });
 
     it("filters by application alone when no kind or subject is given", async () => {
@@ -117,10 +117,10 @@ describe(AffirmancyThreadsService, () => {
       );
 
       await expect(service.viewThread("thread-1")).resolves.toStrictEqual({
-        documents: [{ text: "text", title: "Semantic document" }],
+        documents: [{ text: "text", title: "Reference document" }],
         errorMessage: "boom",
         grammars: [],
-        kind: "semantic",
+        kind: "reference",
         sources: "pages",
         startedAt: new Date("2026-12-02T10:00:00Z"),
         status: "failed",
