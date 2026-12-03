@@ -57,7 +57,7 @@ export interface ViewLevelReference {
 /**
  * A view resolved against the data.
  */
-export interface ViewResolved extends ViewSelection {
+export interface ViewMatch extends ViewSelection {
   description: string;
   icon: string;
   id: string;

@@ -63,7 +63,7 @@ export interface EventsCalendarProperties {
    */
   columns?: readonly string[] | undefined;
   /**
-   * Narrows the calendar for a phone: the toolbar lists the views in a menu,
+   * Narrows the calendar for a phone: the toolbar lists the layouts in a menu,
    * and the week scrolls sideways under a sticky hour column.
    */
   compact?: boolean;
@@ -97,6 +97,10 @@ export interface EventsCalendarProperties {
    */
   groupOrder?: null | readonly GroupOrder[] | undefined;
   /**
+   * The month when absent.
+   */
+  layout?: LayoutName;
+  /**
    * The metrics the metric layouts measure, first first; the Charts defaults when absent.
    */
   metrics?: readonly string[] | undefined;
@@ -115,7 +119,7 @@ export interface EventsCalendarProperties {
    */
   onDateChange: (date: Date) => void;
   /**
-   * Called when a month's day or a week's day heading opens the view below it.
+   * Called when a month's day or a week's day heading opens the layout below it.
    */
   onDayOpen?: DayOpener | undefined;
   /**
@@ -135,16 +139,12 @@ export interface EventsCalendarProperties {
    */
   sort?: readonly GroupSort[] | undefined;
   timeZone: string;
-  /**
-   * The month when absent.
-   */
-  view?: LayoutName;
 }
 
 // 🧩 Component
 
 /**
- * Renders one toolbar row over the picked view: the timeline as a Gantt, the table as rows, every other view in the event calendar.
+ * Renders one toolbar row over the picked layout: the timeline as a Gantt, the table as rows, every other layout in the event calendar.
  */
 export function EventsCalendar(
   properties: Readonly<EventsCalendarProperties>,
@@ -160,22 +160,22 @@ export function EventsCalendar(
     facets,
     filters,
     grouping,
+    layout = "month",
     onColumnsChange,
     onDateChange,
     onSortChange,
     scale = DEFAULT_TIMELINE_SCALE,
     sort,
     timeZone,
-    view = "month",
   } = properties;
 
   // 🪝 Hooks
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     agendaDays,
     anchor,
+    layout,
     scale,
     timeZone,
-    view,
   });
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const scheme = useMemo(
@@ -224,11 +224,11 @@ export function EventsCalendar(
       >
         <CalendarToolbar
           compact={compact}
-          datePicker={createDatePicker({ ...properties, scale, view })}
+          datePicker={createDatePicker({ ...properties, layout, scale })}
           filters={filters}
           navigation={navigation}
         />
-        {view === "table" ? (
+        {layout === "table" ? (
           <Table
             {...shared}
             agendaDays={agendaDays}
@@ -239,7 +239,7 @@ export function EventsCalendar(
             onColumnsChange={onColumnsChange}
             onSortChange={onSortChange}
           />
-        ) : view === "timeline" ? (
+        ) : layout === "timeline" ? (
           <Timeline
             {...shared}
             compact={compact}
@@ -247,14 +247,14 @@ export function EventsCalendar(
             {...groups}
             scale={scale}
           />
-        ) : isMetricLayout(view) ? (
+        ) : isMetricLayout(layout) ? (
           <Metrics
             {...shared}
             agendaDays={agendaDays}
             compare={properties.compare}
             filter={properties.eventFilter}
             {...groups}
-            layout={view}
+            layout={layout}
             metrics={properties.metrics}
             onSortChange={onSortChange}
           />
@@ -265,7 +265,7 @@ export function EventsCalendar(
             compact={compact}
             events={events}
             {...groups}
-            layout={view}
+            layout={layout}
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
           />

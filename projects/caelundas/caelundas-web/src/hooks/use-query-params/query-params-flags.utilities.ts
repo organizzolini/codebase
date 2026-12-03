@@ -9,7 +9,7 @@ import type {
   EventGroupLevel,
 } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
-import type { QueryParameters as QueryParameters } from "./use-query-params.types";
+import type { QueryParameters } from "./use-query-params.types";
 
 // 🔏 Private Functions
 

@@ -22,10 +22,10 @@ const LISTING = [
 const CHOICES: DisplayChoices = {
   colors: true,
   compare: false,
+  layout: "timeline",
   listing: LISTING,
   sky: readSkyfieldOverrides({}),
   symbols: "glyphs",
-  view: "timeline",
 };
 
 /**
@@ -95,8 +95,8 @@ describe("calendar-display-menu utilities", () => {
     });
 
     it("offers Compare to previous period only for the metric layouts", () => {
-      const labels = (view: "charts" | "table" | "totals"): string[] =>
-        createDisplayItems({ listing: LISTING, view }).map(
+      const labels = (layout: "charts" | "table" | "totals"): string[] =>
+        createDisplayItems({ layout, listing: LISTING }).map(
           (item) => item.label,
         );
 
@@ -133,8 +133,8 @@ describe("calendar-display-menu utilities", () => {
     });
 
     it("offers no Hide empty groups option on any layout", () => {
-      for (const view of ["table", "timeline", "charts", "month"] as const) {
-        const values = createDisplayItems({ listing: LISTING, view }).map(
+      for (const layout of ["table", "timeline", "charts", "month"] as const) {
+        const values = createDisplayItems({ layout, listing: LISTING }).map(
           (item) => item.value,
         );
 
@@ -187,13 +187,13 @@ describe("calendar-display-menu utilities", () => {
 
     it("ticks the comparison only on the metric layouts", () => {
       expect(
-        toDisplayValue({ ...CHOICES, compare: true, view: "charts" }),
+        toDisplayValue({ ...CHOICES, compare: true, layout: "charts" }),
       ).toContain("compare");
       expect(
-        toDisplayValue({ ...CHOICES, compare: true, view: "table" }),
+        toDisplayValue({ ...CHOICES, compare: true, layout: "table" }),
       ).not.toContain("compare");
       expect(
-        toDisplayValue({ ...CHOICES, compare: false, view: "totals" }),
+        toDisplayValue({ ...CHOICES, compare: false, layout: "totals" }),
       ).not.toContain("compare");
     });
 
@@ -201,11 +201,11 @@ describe("calendar-display-menu utilities", () => {
       const value = toDisplayValue({
         ...CHOICES,
         colors: false,
+        layout: "week",
         sky: readSkyfieldOverrides({
           skyfield: "off",
           "skyfield.ecliptic": false,
         }),
-        view: "week",
       });
 
       expect(value).not.toContain("colors");

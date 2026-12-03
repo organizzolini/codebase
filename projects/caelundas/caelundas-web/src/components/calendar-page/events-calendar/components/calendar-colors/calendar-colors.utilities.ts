@@ -6,7 +6,7 @@ import type { EventColorRule } from "./calendar-colors.types";
 // 🌎 Public Functions
 
 /**
- * Draws each event in the color `colorOf` gives it, or in none when colors are off so views use their default.
+ * Draws each event in the color `colorOf` gives it, or in none when colors are off so layouts use their default.
  */
 export function colorEvents(
   events: readonly CalendarEventRecord[],

@@ -7,8 +7,8 @@ import {
   BUILDER_WAIT,
   findDisplayRow,
   findLayoutOption,
-  pickCalendarView,
-  readCalendarView,
+  pickCalendarLayout,
+  readCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
 import { filterGroup, tagRule } from "../../../../testing/event-filters";
 import { CATALOG } from "../../../../testing/metrics/metric-catalog";
@@ -39,7 +39,7 @@ describe("metric layouts", () => {
       await expect(
         screen.findAllByTestId(LOADED_TEST_ID[view]),
       ).resolves.not.toHaveLength(0);
-      await expect(readCalendarView()).resolves.toBe(label);
+      await expect(readCalendarLayout()).resolves.toBe(label);
 
       const [request] = readServedApi().requests.metrics;
 
@@ -60,10 +60,10 @@ describe("metric layouts", () => {
     await expect(findLayoutOption("Charts")).resolves.toBeDefined();
     await expect(findLayoutOption("Totals")).resolves.toBeDefined();
 
-    await pickCalendarView("Totals");
+    await pickCalendarLayout("Totals");
 
     await expect(screen.findByTestId("totals")).resolves.toBeDefined();
-    await expect(readCalendarView()).resolves.toBe("Totals");
+    await expect(readCalendarLayout()).resolves.toBe("Totals");
   });
 
   it("lists the metrics in the Select strip, with no Page strip", async () => {

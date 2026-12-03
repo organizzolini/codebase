@@ -4,10 +4,10 @@ import { toWindowSearch } from "../../components/calendar-controls/calendar-date
 import { formatCalendarDate } from "../../components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 import { toAllDaySearch } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 
-import type { QueryParameters as QueryParameters } from "../use-query-params/use-query-params.types";
+import type { QueryParameters } from "../use-query-params/use-query-params.types";
 import type {
-  LayoutParameters as LayoutParameters,
-  UseLayoutParamsResult as UseLayoutParamsResult,
+  LayoutParameters,
+  UseLayoutParamsResult,
 } from "./use-layout-params.types";
 
 // 🧩 Hook
@@ -68,7 +68,7 @@ export function useLayoutParams(timeZone: string): UseLayoutParamsResult {
     handleRangeChange: (layout, range) => {
       // The table's days and the timeline's scale are the layout's own; the other
       // layouts open on the range's first day, and keep what they are.
-      updateSearch(toWindowSearch(layout, range));
+      updateSearch({ ...toWindowSearch(layout, range), page: undefined });
     },
     handleScaleChange: (scale) => {
       updateSearch({ "layout.scale": scale });

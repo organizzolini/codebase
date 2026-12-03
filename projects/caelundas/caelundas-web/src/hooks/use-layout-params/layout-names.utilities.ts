@@ -14,7 +14,7 @@ import type {
 import type { CalendarView } from "@codebase/presentation";
 
 /**
- * The view to show when the link names none: the table, which reads at a
+ * The layout to show when the link names none: the table, which reads at a
  * phone's width, or the whole month on anything wider.
  */
 export function getDefaultLayout(isWide: boolean): LayoutName {
@@ -22,18 +22,19 @@ export function getDefaultLayout(isWide: boolean): LayoutName {
 }
 
 /**
- * Whether a view measures the events, drawing metrics and not the events.
+ * Whether a layout measures the events, drawing metrics and not the events.
  */
 export function isMetricLayout(
-  view: LayoutName | undefined,
-): view is MetricLayoutName {
+  layout: LayoutName | undefined,
+): layout is MetricLayoutName {
   return (
-    view !== undefined && (METRIC_LAYOUTS as readonly string[]).includes(view)
+    layout !== undefined &&
+    (METRIC_LAYOUTS as readonly string[]).includes(layout)
   );
 }
 
 /**
- * Reads a value as a view, or nothing; a retired view's name opens its replacement.
+ * Reads a value as a layout, or nothing; a retired layout's name opens its replacement.
  */
 export function parseLayoutName(value: unknown): LayoutName | undefined {
   const name =

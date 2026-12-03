@@ -15,8 +15,8 @@ describe("events-calendar utilities", () => {
       expect(
         createDatePicker({
           ...context,
+          layout: "table",
           onRangeChange: undefined,
-          view: "table",
         }),
       ).toBeUndefined();
     });
@@ -25,15 +25,15 @@ describe("events-calendar utilities", () => {
       const onRangeChange = vi.fn<() => void>();
       const picker = createDatePicker({
         ...context,
+        layout: "charts",
         onRangeChange,
-        view: "charts",
       });
 
       expect(picker).toStrictEqual({
+        layout: "charts",
         onApply: onRangeChange,
         range: { from: "2026-03-04", to: "2026-03-17" },
         timeZone: "America/New_York",
-        view: "charts",
       });
     });
   });

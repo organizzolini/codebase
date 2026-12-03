@@ -28,8 +28,8 @@ import {
   findEventMetrics,
   findEventPage,
   findFacets,
+  findLayoutWindows,
   findViews,
-  findViewWindows,
   queryApi,
 } from "./events-api.utilities";
 
@@ -443,11 +443,11 @@ describe("events api", () => {
     );
 
     await expect(
-      findViewWindows({
+      findLayoutWindows({
         agendaDays: 7,
         anchor: new Date(period.start),
+        layout: "day",
         scale: "quarter",
-        view: "day",
       }),
     ).resolves.toStrictEqual({
       read: { end: new Date(period.end), start: new Date(period.start) },

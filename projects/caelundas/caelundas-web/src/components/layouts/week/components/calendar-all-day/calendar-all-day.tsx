@@ -1,7 +1,7 @@
 import { use, useMemo } from "react";
 
 import { CalendarOpenGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
-import { CalendarGroupSortContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { CellGroupOrderingContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { formatCalendarDate } from "../../../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 
@@ -53,7 +53,7 @@ export function CalendarAllDay(
   } = properties;
 
   // 🪝 Hooks
-  const { aggregates, isSorted, roots } = use(CalendarGroupSortContext);
+  const { aggregates, isSorted, roots } = use(CellGroupOrderingContext);
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
     const built: {

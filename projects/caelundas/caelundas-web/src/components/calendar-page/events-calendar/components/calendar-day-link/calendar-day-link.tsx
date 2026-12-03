@@ -50,7 +50,7 @@ export interface CalendarDayLinkProperties {
 // 🧩 Component
 
 /**
- * A day's heading: a button opening the view below it, and a menu of the day, week and month on a right click.
+ * A day's heading: a button opening the layout below it, and a menu of the day, week and month on a right click.
  */
 export function CalendarDayLink(
   properties: Readonly<CalendarDayLinkProperties>,

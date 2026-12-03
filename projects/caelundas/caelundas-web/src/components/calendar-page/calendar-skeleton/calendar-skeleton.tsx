@@ -17,22 +17,22 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The view it stands in for; the default view when absent.
+ * The layout it stands in for; the default layout when absent.
  */
 export interface CalendarSkeletonProperties {
   className?: string;
-  view?: LayoutName | undefined;
+  layout?: LayoutName | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the shape of the view the page opens on, shown while the events load.
+ * Renders the shape of the layout the page opens on, shown while the events load.
  */
 export function CalendarSkeleton(
   properties: Readonly<CalendarSkeletonProperties>,
 ): ReactNode {
-  const { className, view } = properties;
+  const { className, layout } = properties;
 
   // 🪝 Hooks
   // The skeleton is the pending component, so the build's shell page renders
@@ -45,7 +45,7 @@ export function CalendarSkeleton(
   );
 
   // 🏗 Setup
-  const shown = view ?? getDefaultLayout(isWide);
+  const shown = layout ?? getDefaultLayout(isWide);
 
   // 💪 Handlers
 
@@ -68,8 +68,8 @@ export function CalendarSkeleton(
         role="status"
       >
         <span className="sr-only">Loading events</span>
-        <SkeletonToolbar view={shown} />
-        <SkeletonBody view={shown} />
+        <SkeletonToolbar layout={shown} />
+        <SkeletonBody layout={shown} />
       </div>
     </div>
   );

@@ -9,9 +9,9 @@ import {
 import {
   BUILDER_WAIT,
   findToolbar,
-  pickCalendarView,
+  pickCalendarLayout,
   pickTimelineScale,
-  readCalendarView,
+  readCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../testing/render-route";
 
@@ -58,10 +58,10 @@ describe("calendar timeline", () => {
   it("switches to the timeline from the toolbar", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-04");
 
-    await pickCalendarView("Timeline");
+    await pickCalendarLayout("Timeline");
 
     await expect(screen.findByTestId("timeline")).resolves.toBeDefined();
-    await expect(readCalendarView()).resolves.toBe("Timeline");
+    await expect(readCalendarLayout()).resolves.toBe("Timeline");
     expect(
       within(await findToolbar()).getByRole("heading", { name: "March 2026" }),
     ).toBeDefined();

@@ -9,7 +9,7 @@ import type { DateRangeValue } from "../../calendar-date-picker.types";
 const RANGE = { from: "2026-11-24", to: "2026-12-23" };
 
 /** Renders the panel, handing back the Apply and close handlers. */
-function renderPanel(view?: LayoutName): {
+function renderPanel(layout?: LayoutName): {
   onApply: (range: DateRangeValue) => void;
   onClose: () => void;
 } {
@@ -18,11 +18,11 @@ function renderPanel(view?: LayoutName): {
 
   render(
     <DatePickerPanel
+      layout={layout}
       onApply={onApply}
       onClose={onClose}
       range={RANGE}
       timeZone="UTC"
-      view={view}
     />,
   );
 

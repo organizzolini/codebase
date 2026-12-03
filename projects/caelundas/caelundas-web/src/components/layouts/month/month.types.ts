@@ -3,14 +3,14 @@ import type { CalendarEventRecord } from "../../calendar-page/events-calendar/co
 // 🏷️ Types
 
 /**
- * A view that shows a day: its day, week or month.
+ * A layout that shows a day: its day, week or month.
  */
 export type DayLevel = "day" | "month" | "week";
 
 /**
- * Asks for the view below a day, with the day as `YYYY-MM-DD`.
+ * Asks for the layout below a day, with the day as `YYYY-MM-DD`.
  */
-export type DayOpener = (view: DayLevel, day: string) => void;
+export type DayOpener = (layout: DayLevel, day: string) => void;
 
 /**
  * The days a month draws, by week, and its own ends.

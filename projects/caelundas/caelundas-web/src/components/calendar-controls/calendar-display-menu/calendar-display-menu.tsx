@@ -32,11 +32,11 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** Props: zone, and the view shown. */
+/** Props: zone, and the layout shown. */
 export interface CalendarDisplayMenuProperties {
   className?: string;
+  layout: LayoutName;
   timeZone: string;
-  view: LayoutName;
 }
 
 // 🧩 Component
@@ -45,7 +45,7 @@ export interface CalendarDisplayMenuProperties {
 export function CalendarDisplayMenu(
   properties: Readonly<CalendarDisplayMenuProperties>,
 ): ReactNode {
-  const { className, timeZone, view } = properties;
+  const { className, layout, timeZone } = properties;
 
   // 🪝 Hooks
   const { change, constellations, handlers, sky, state } =
@@ -54,7 +54,7 @@ export function CalendarDisplayMenu(
   const [opened, setOpened] = useState<string[]>([SYMBOLS_BRANCH]);
 
   // 🏗 Setup
-  const choices = { ...state, listing: constellations, sky, view };
+  const choices = { ...state, layout, listing: constellations, sky };
   const items = createDisplayItems(choices);
   const value = toDisplayValue(choices);
   const SymbolsIcon = SYMBOL_CHOICES[state.symbols].icon;

@@ -5,13 +5,13 @@ import { EventCalendar, EventCalendarContent } from "@codebase/presentation";
 import { useCalendarClusters } from "../../../hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
 import { useCalendarGridRenderers } from "../../../hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
 import { toEventCalendarView } from "../../../hooks/use-layout-params/layout-names.utilities";
-import { CalendarGroupSortContext } from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { CellGroupOrderingContext } from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
 import {
   getRootOrder,
   toGroupSort,
 } from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { NO_NATIVE_TOOLTIP } from "../../calendar-page/events-calendar/events-calendar.constants";
-import { getViewLayout } from "../../calendar-page/events-calendar/events-calendar.utilities";
+import { getLayoutGeometry } from "../../calendar-page/events-calendar/events-calendar.utilities";
 import { Month } from "../month/month";
 
 import { WeekNavigation } from "./week-navigation";
@@ -100,9 +100,9 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
     events,
     groupColors,
     grouping,
+    layout,
     roots,
     timeZone,
-    view: layout,
   });
   const renderers = useCalendarGridRenderers({
     allDayMode,
@@ -117,7 +117,7 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
 
   // 🏗 Setup
   const calendarView = toEventCalendarView(layout);
-  const geometry = getViewLayout(layout, compact);
+  const geometry = getLayoutGeometry(layout, compact);
 
   // 💪 Handlers
 
@@ -130,7 +130,7 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
       data-testid="week"
       style={{ display: "contents" }}
     >
-      <CalendarGroupSortContext value={groupSort}>
+      <CellGroupOrderingContext value={groupSort}>
         <EventCalendar<CalendarEventRecord>
           {...renderers}
           className="min-h-0 flex-1 [--ec-event-min-h:2.25rem]"
@@ -162,7 +162,7 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
             ) : undefined}
           </EventCalendarContent>
         </EventCalendar>
-      </CalendarGroupSortContext>
+      </CellGroupOrderingContext>
     </div>
   );
 }

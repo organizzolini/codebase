@@ -9,7 +9,7 @@ import { getEventOutline } from "../calendar-group-list/calendar-group-list.util
 import type { EventGrouping } from "../../../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type {
   CalendarEventGroup,
-  CalendarGroupSort,
+  CellGroupOrdering,
 } from "../../../calendar-groups/calendar-groups.types";
 import type { SubGroups } from "./calendar-open-groups.types";
 import type { CSSProperties } from "react";
@@ -53,7 +53,7 @@ export function getSubGroups(
     colors: ReadonlyMap<string, string> | undefined;
     grouping: EventGrouping | undefined;
     level: number;
-    sort: CalendarGroupSort;
+    sort: CellGroupOrdering;
   }>,
 ): SubGroups {
   const { colors, grouping, level, sort } = options;

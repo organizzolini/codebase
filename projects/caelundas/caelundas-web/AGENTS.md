@@ -216,7 +216,18 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   are ignored, `getCalendarReloadKey` leaves it out, so folding never reloads).
   A strip with no chip to fold, below a tablet for Filter, stays plain; the
   link keeps its entry for when chips return. Unselecting a table column also
-  drops the sorts that need it (`dropHiddenSorts`).
+  drops the sorts that need it (`dropHiddenSorts`), and, like a new range, takes
+  the page back to the first.
+- **Deviations from the query spec (#2755).** The `select` argument is sent only
+  for the table layout (`toQueriedSelect`), since month, week and timeline need
+  names, times and tags whatever the Select strip says. A `metric` sort is not
+  applied on the table, timeline or month until the metrics read lands (13c): the
+  API rejects the metric key on events, so `toEventSortInput` leaves it out of
+  the sent sort. The Sort strip offers a metric sort only on the metric layouts
+  (charts, totals), never on those three; a link carrying one keeps it in the
+  link and the chip, and it takes effect on a metric layout. A month cell's
+  "+N more" list keeps the order the events arrive in, which is the Sort
+  strip's, or start then name when none is set.
 - Three widths are told apart, in `src/components/calendar-page/events-calendar/components/calendar-window/calendar-viewport.utilities.ts`: a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
@@ -316,7 +327,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (`getViewWindows` in `src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
+  (`getLayoutWindows` in `src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
   keyed by window and filter. The table lists 30 days from the one it opens on, or
   as many as the `layout.days` search parameter holds, up to 366.
 - The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): `layout=table` sends `eventPage` a `page` (`page` from 1 and `page.size`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. The page's groups are the API's counted tree: `keepListedGroups` keeps its top-level groups, in its order and with its counts, which the headers and the Show more rows show; the events of each group are still gathered from the page's events. A group's own Show more row loads its events `DEFAULT_PAGE_SIZE` at a time.

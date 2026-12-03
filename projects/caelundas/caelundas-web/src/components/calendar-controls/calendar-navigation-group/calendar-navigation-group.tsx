@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The view's navigation, and whether the title may shrink.
+ * The layout's navigation, and whether the title may shrink.
  */
 export interface CalendarNavigationGroupProperties {
   className?: string;
@@ -33,7 +33,7 @@ export interface CalendarNavigationGroupProperties {
 // 🧩 Component
 
 /**
- * Renders Today, then previous and next buttons around the period's title; the title holds one width for every view.
+ * Renders Today, then previous and next buttons around the period's title; the title holds one width for every layout.
  */
 export function CalendarNavigationGroup(
   properties: Readonly<CalendarNavigationGroupProperties>,

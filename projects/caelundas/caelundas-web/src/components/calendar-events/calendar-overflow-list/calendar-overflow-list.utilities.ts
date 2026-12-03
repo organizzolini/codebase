@@ -2,7 +2,6 @@ import {
   getDayListing,
   getDayRange,
 } from "../../layouts/table/table.utilities";
-import { compareNatural } from "../../query-bar/group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
 import { getEventRowHeight } from "../calendar-event-row/calendar-event-row.utilities";
 
 import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
@@ -29,7 +28,7 @@ export function getRowHeight(
 }
 
 /**
- * The day's events by start then name, each once; one begun earlier is marked ongoing.
+ * The day's events in the order given, each once; one begun earlier is marked ongoing.
  */
 export function listDayEvents(
   events: readonly CalendarEventRecord[],
@@ -39,7 +38,7 @@ export function listDayEvents(
   const range = getDayRange(day, timeZone, 1);
   const rows: { ongoing: boolean; record: CalendarEventRecord }[] = [];
 
-  for (const record of events.toSorted(compareStarts)) {
+  for (const record of events) {
     const listing = getDayListing(record, range);
 
     if (listing !== null) {
@@ -48,17 +47,4 @@ export function listDayEvents(
   }
 
   return rows;
-}
-
-/**
- * Orders events by when they begin, then by name.
- */
-function compareStarts(
-  left: CalendarEventRecord,
-  right: CalendarEventRecord,
-): number {
-  return (
-    left.start.getTime() - right.start.getTime() ||
-    compareNatural(left.name, right.name)
-  );
 }

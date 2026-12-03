@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { CalendarGroupSort } from "./calendar-groups.types";
+import type { CellGroupOrdering } from "./calendar-groups.types";
 
 // ♟️ Constants
 
@@ -27,7 +27,7 @@ export const EVENT_SORT_KEYS: ReadonlySet<string> = new Set([
 /**
  * Whether a sort ordered the events, and the roots' order.
  */
-export const CalendarGroupSortContext = createContext<CalendarGroupSort>({
+export const CellGroupOrderingContext = createContext<CellGroupOrdering>({
   aggregates: [],
   isSorted: false,
   roots: undefined,

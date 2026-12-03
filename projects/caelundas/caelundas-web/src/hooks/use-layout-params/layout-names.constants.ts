@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 /**
- * Every view the calendar offers, in the order the toolbar lists them.
+ * Every layout the calendar offers, in the order the toolbar lists them.
  */
 export const LAYOUT_NAMES = [
   "month",
@@ -14,7 +14,7 @@ export const LAYOUT_NAMES = [
 ] as const;
 
 /**
- * What the toolbar calls each view.
+ * What the toolbar calls each layout.
  */
 export const LAYOUT_LABELS: Readonly<
   Record<(typeof LAYOUT_NAMES)[number], string>
@@ -29,7 +29,7 @@ export const LAYOUT_LABELS: Readonly<
 };
 
 /**
- * How an empty notice names the days each view shows.
+ * How an empty notice names the days each layout shows.
  */
 export const LAYOUT_PERIODS: Readonly<
   Record<(typeof LAYOUT_NAMES)[number], string>
@@ -90,7 +90,7 @@ export const DEFAULT_TIMELINE_SCALE: (typeof TIMELINE_SCALES)[number] = "month";
 export const layoutNameSchema = z.enum(LAYOUT_NAMES);
 
 /**
- * Retired view names and the views they open.
+ * Retired layout names and the layouts they open.
  */
 export const RETIRED_LAYOUTS: Readonly<Record<string, string>> = {
   agenda: "table",

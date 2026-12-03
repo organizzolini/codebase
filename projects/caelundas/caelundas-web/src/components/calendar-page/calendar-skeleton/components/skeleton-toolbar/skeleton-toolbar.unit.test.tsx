@@ -9,7 +9,7 @@ describe(SkeletonToolbar, () => {
     render(
       <SkeletonToolbar
         className="skeleton-toolbar"
-        view="table"
+        layout="table"
       />,
     );
 
@@ -19,7 +19,7 @@ describe(SkeletonToolbar, () => {
   });
 
   it("draws a chip for each control, none of them interactive", () => {
-    render(<SkeletonToolbar view="table" />);
+    render(<SkeletonToolbar layout="table" />);
 
     const toolbar = screen.getByTestId("skeleton-toolbar");
 
@@ -36,8 +36,8 @@ describe(SkeletonToolbar, () => {
     ["timeline", "md:h-29"],
   ] as const)(
     "holds six rows on a phone and the %s view's rows on a tablet",
-    (view, height) => {
-      render(<SkeletonToolbar view={view} />);
+    (layout, height) => {
+      render(<SkeletonToolbar layout={layout} />);
 
       const { className } = screen.getByTestId("skeleton-toolbar");
 

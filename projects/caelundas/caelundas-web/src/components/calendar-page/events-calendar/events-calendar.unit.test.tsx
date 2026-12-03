@@ -41,7 +41,7 @@ describe(EventsCalendar, () => {
     const { rerender } = renderWithCatalog(
       <EventsCalendar
         {...properties}
-        view="month"
+        layout="month"
       />,
     );
     const toolbar = screen.getByTestId("calendar-toolbar");
@@ -52,7 +52,7 @@ describe(EventsCalendar, () => {
     rerender(
       <EventsCalendar
         {...properties}
-        view="timeline"
+        layout="timeline"
       />,
     );
 
@@ -62,7 +62,7 @@ describe(EventsCalendar, () => {
     rerender(
       <EventsCalendar
         {...properties}
-        view="week"
+        layout="week"
       />,
     );
 
@@ -74,7 +74,7 @@ describe(EventsCalendar, () => {
     ["totals", "totals"],
   ] as const)(
     "draws the %s layout, and keeps the toolbar, over the table's days",
-    async (view, testId) => {
+    async (layout, testId) => {
       serveCalendarApi();
       renderWithCatalog(
         <EventsCalendar
@@ -82,10 +82,10 @@ describe(EventsCalendar, () => {
           events={[]}
           facets={[]}
           grouping={[{ field: "tag:body" }]}
+          layout={layout}
           metrics={["events"]}
           onDateChange={() => {}}
           timeZone="America/New_York"
-          view={view}
           compare
         />,
       );
@@ -104,7 +104,7 @@ describe(EventsCalendar, () => {
 
   it.each(["month", "timeline"] as const)(
     "moves the %s view from the toolbar's buttons",
-    (view) => {
+    (layout) => {
       const onDateChange = vi.fn<(date: Date) => void>();
 
       renderWithCatalog(
@@ -113,9 +113,9 @@ describe(EventsCalendar, () => {
           events={[]}
           facets={[]}
           grouping={[]}
+          layout={layout}
           onDateChange={onDateChange}
           timeZone="America/New_York"
-          view={view}
         />,
       );
 
@@ -157,9 +157,9 @@ describe(EventsCalendar, () => {
           events={[INGRESS]}
           facets={[]}
           grouping={[]}
+          layout="week"
           onDateChange={() => {}}
           timeZone="America/New_York"
-          view="week"
         />,
       );
     }

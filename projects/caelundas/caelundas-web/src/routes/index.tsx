@@ -51,8 +51,8 @@ import type { EventFacet } from "../components/calendar-page/events-calendar/com
 import type { PageData } from "../components/calendar-page/events-calendar/components/events-api/events-api.types";
 import type { ResolvedView } from "../components/query-bar/view-strip/components/views/views.types";
 import type { LayoutName } from "../hooks/use-layout-params/layout-names.types";
-import type { UseLayoutParamsResult as UseLayoutParamsResult } from "../hooks/use-layout-params/use-layout-params.types";
-import type { UseQueryParamsResult as UseQueryParamsResult } from "../hooks/use-query-params/use-query-params.types";
+import type { UseLayoutParamsResult } from "../hooks/use-layout-params/use-layout-params.types";
+import type { UseQueryParamsResult } from "../hooks/use-query-params/use-query-params.types";
 
 // 🧭 Route
 
@@ -136,7 +136,7 @@ function IndexLoadingMore(
 /**
  * Renders the landing page's heading.
  */
-// The calendar fills the viewport in the data's zone; the view the link names wins, else a phone opens on the table, wider on month.
+// The calendar fills the viewport in the data's zone; the layout the link names wins, else a phone opens on the table, wider on month.
 function IndexPage(): ReactNode {
   // 🪝 Hooks
   const loaded = useCalendarPages(Route.useLoaderData());
@@ -151,7 +151,7 @@ function IndexPage(): ReactNode {
   const isReloading = Route.useMatch({
     select: (match) => match.isFetching !== false || loaded.isLoadingMore,
   });
-  // The day and view follow the link at once; the events they show catch up
+  // The day and layout follow the link at once; the events they show catch up
   // when the reload behind them lands.
   const day = search["layout.date"];
   const anchor = useMemo(() => parseCalendarDate(day, new Date()), [day]);
@@ -161,15 +161,15 @@ function IndexPage(): ReactNode {
   );
 
   // 🏗 Setup
-  const view = search.layout ?? getDefaultLayout(isWide);
+  const layout = search.layout ?? getDefaultLayout(isWide);
   const timeZone = readTimeZone(loaded.dataset);
-  const menu = { className: "contents", timeZone, view };
+  const menu = { className: "contents", layout, timeZone };
 
   // 💪 Handlers
   const layoutHandlers = useLayoutParams(timeZone);
   const queryHandlers = useQueryParams(loaded.facets, {
     effectiveFilter: loaded.filter,
-    unoffered: Route.useLoaderData().unoffered,
+    unoffered: loaded.unoffered,
   });
   const handlers = { ...layoutHandlers, ...queryHandlers };
   const agendaDays = search["layout.days"] ?? AGENDA_DAY_COUNT;
@@ -222,29 +222,29 @@ function IndexPage(): ReactNode {
                     <IndexQueryControls
                       facets={loaded.facets}
                       handlers={handlers}
+                      layout={layout}
                       menu={menu}
                       page={loaded.page}
                       search={search}
-                      view={view}
                       views={loaded.views}
                     />
                   }
                   firstPosition={loaded.firstPosition}
                   grouping={loaded.grouping}
-                  groupOrder={Route.useLoaderData().groupOrder}
+                  groupOrder={loaded.groupOrder}
+                  layout={layout}
                   metrics={search["select.metrics"]}
                   onAllDayModeChange={handlers.handleAllDayModeChange}
                   onColumnsChange={handlers.handleColumnsChange}
                   onDateChange={handlers.handleDateChange}
                   onDayOpen={handlers.handleDayOpen}
                   onRangeChange={(range) => {
-                    handlers.handleRangeChange(view, range);
+                    handlers.handleRangeChange(layout, range);
                   }}
                   onSortChange={handlers.handleSortChange}
                   scale={search["layout.scale"]}
                   sort={search.sort}
                   timeZone={timeZone}
-                  view={view}
                 />
               </EventQueryContext>
             </TableGroupsProvider>
@@ -259,7 +259,7 @@ function IndexPage(): ReactNode {
             handlers.handleFilterChange(EMPTY_EVENT_FILTER);
           }}
           onJump={handlers.handleDateChange}
-          period={LAYOUT_PERIODS[view]}
+          period={LAYOUT_PERIODS[layout]}
         />
       )}
     </section>
@@ -267,10 +267,10 @@ function IndexPage(): ReactNode {
 }
 
 /**
- * Renders the skeleton of the view the link names while the first load runs.
+ * Renders the skeleton of the layout the link names while the first load runs.
  */
 function IndexPending(): ReactNode {
-  return <CalendarSkeleton view={Route.useSearch().layout} />;
+  return <CalendarSkeleton layout={Route.useSearch().layout} />;
 }
 
 /**
@@ -280,14 +280,14 @@ function IndexQueryControls(
   properties: Readonly<{
     facets: readonly EventFacet[];
     handlers: UseLayoutParamsResult & UseQueryParamsResult;
-    menu: { className: string; timeZone: string; view: LayoutName };
+    layout: LayoutName;
+    menu: { className: string; layout: LayoutName; timeZone: string };
     page: null | PageData;
     search: ReturnType<typeof readCalendarSearch>;
-    view: LayoutName;
     views: readonly ResolvedView[];
   }>,
 ): ReactNode {
-  const { facets, handlers, menu, page, search, view, views } = properties;
+  const { facets, handlers, layout, menu, page, search, views } = properties;
 
   return (
     <QueryBar
@@ -299,11 +299,11 @@ function IndexQueryControls(
       fold={search.fold}
       grouping={search.group ?? []}
       isDefaultGrouping={search.group === undefined}
-      layout={view}
+      layout={layout}
       layoutStrip={
         <LayoutStrip
           className={menu.className}
-          layout={menu.view}
+          layout={menu.layout}
           timeZone={menu.timeZone}
         />
       }

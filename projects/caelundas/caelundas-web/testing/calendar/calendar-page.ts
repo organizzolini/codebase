@@ -187,7 +187,7 @@ export async function findToolbar(): Promise<HTMLElement> {
 /**
  * Picks a calendar view by its label from the Layout menu.
  */
-export async function pickCalendarView(label: string): Promise<void> {
+export async function pickCalendarLayout(label: string): Promise<void> {
   fireEvent.click(await findLayoutOption(label));
 }
 
@@ -253,7 +253,7 @@ export function queryMonthEvents(name: RegExp): HTMLElement[] {
 /**
  * What the toolbar's Layout chip says is shown, such as "Week".
  */
-export async function readCalendarView(): Promise<string> {
+export async function readCalendarLayout(): Promise<string> {
   const group = await within(await findToolbar()).findByRole("group", {
     name: "Layout",
   });

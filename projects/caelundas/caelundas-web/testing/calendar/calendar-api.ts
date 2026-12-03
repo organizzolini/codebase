@@ -1,6 +1,6 @@
 import { HttpResponse } from "msw";
 
-import { getViewWindows } from "../../src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
+import { getLayoutWindows } from "../../src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 import { createEventGroupFields } from "../../src/components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 import { buildEventGroups } from "../../src/components/query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
 import {
@@ -693,7 +693,7 @@ function findWindows(variables: WindowsQueryVariables): {
   read: { end: string; start: string };
   visible: { end: string; start: string };
 } {
-  const { read, visible } = getViewWindows(
+  const { read, visible } = getLayoutWindows(
     variables.layout === null || variables.layout === undefined
       ? undefined
       : // The API's agenda window is the table's.

@@ -17,6 +17,10 @@ import type { ReactNode } from "react";
  */
 export interface CalendarDatePickerProperties {
   className?: string;
+  /**
+   * The layout shown, which limits the modes offered.
+   */
+  layout?: LayoutName | undefined;
   onApply: (range: DateRangeValue) => void;
   onOpenChange: (open: boolean) => void;
   open: boolean;
@@ -30,22 +34,19 @@ export interface CalendarDatePickerProperties {
    * Styles the title's button.
    */
   triggerClassName?: string;
-  /**
-   * The layout shown, which limits the modes offered.
-   */
-  view?: LayoutName | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders the title as a button opening a popover to pick the view's days.
+ * Renders the title as a button opening a popover to pick the layout's days.
  */
 export function CalendarDatePicker(
   properties: Readonly<CalendarDatePickerProperties>,
 ): ReactNode {
   const {
     className,
+    layout,
     onApply,
     onOpenChange,
     open,
@@ -53,7 +54,6 @@ export function CalendarDatePicker(
     timeZone,
     title,
     triggerClassName,
-    view,
   } = properties;
 
   // 🪝 Hooks
@@ -92,13 +92,13 @@ export function CalendarDatePicker(
           sideOffset={8}
         >
           <DatePickerPanel
+            layout={layout}
             onApply={onApply}
             onClose={() => {
               onOpenChange(false);
             }}
             range={range}
             timeZone={timeZone}
-            view={view}
           />
         </PopoverContent>
       </Popover>

@@ -43,7 +43,7 @@ export interface CalendarGroupReference {
 /**
  * The default roots, and whether a sort orders the events.
  */
-export interface CalendarGroupSort {
+export interface CellGroupOrdering {
   /**
    * The sorts that measure a group, such as count; the cell orders them.
    */

@@ -9,7 +9,7 @@ import {
   BUILDER_TEST,
   BUILDER_WAIT,
   findToolbar,
-  pickCalendarView,
+  pickCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 import { renderCalendarRoute } from "../../../../testing/render-route";
@@ -175,8 +175,8 @@ describe("charts layout", () => {
         1,
       );
 
-      await pickCalendarView("Table");
-      await pickCalendarView("Charts");
+      await pickCalendarLayout("Table");
+      await pickCalendarLayout("Charts");
 
       await waitFor(() => {
         expect(
@@ -271,11 +271,11 @@ describe("charts layout", () => {
       // The strip lists the opened group beside the Tags chip.
       await expect(findChipMenu("Alpha options")).resolves.toBeDefined();
 
-      await pickCalendarView("Table");
+      await pickCalendarLayout("Table");
       await screen.findByTestId("table");
 
       // The mocked events' groups have other ids than the mocked metrics', so the table lists no chip of its own here; the chart's come back with it.
-      await pickCalendarView("Charts");
+      await pickCalendarLayout("Charts");
       await screen.findAllByRole("button", { name: "One: 4" }, BUILDER_WAIT);
 
       fireEvent.click(await findChipMenu("Alpha options"));

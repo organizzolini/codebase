@@ -9,8 +9,8 @@ import {
 import {
   findDayCell,
   findToolbar,
-  pickCalendarView,
-  readCalendarView,
+  pickCalendarLayout,
+  readCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../testing/render-route";
 import { setViewportWidth } from "../../../../testing/viewport";
@@ -36,13 +36,13 @@ describe("calendar views", () => {
   it("switches to the week view from the toolbar", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-04");
 
-    await pickCalendarView("Week");
+    await pickCalendarLayout("Week");
 
     await expect(
       screen.findByRole("button", { name: /^Mars Conjunct Venus, 10:20\sAM/u }),
     ).resolves.toBeDefined();
     expect(screen.queryByRole("grid", { name: "March 2026" })).toBeNull();
-    await expect(readCalendarView()).resolves.toBe("Week");
+    await expect(readCalendarLayout()).resolves.toBe("Week");
   });
 
   it.each([
@@ -122,7 +122,7 @@ describe("calendar views", () => {
     await renderCalendarRoute("/?layout=agenda&layout.date=2026-03-04");
 
     await expect(screen.findByTestId("table")).resolves.toBeDefined();
-    await expect(readCalendarView()).resolves.toBe("Table");
+    await expect(readCalendarLayout()).resolves.toBe("Table");
   });
 
   it("opens a link to the retired three-day view as the week", async () => {
@@ -131,14 +131,14 @@ describe("calendar views", () => {
     await expect(
       screen.findByRole("button", { name: /^Mars Conjunct Venus, 10:20\sAM/u }),
     ).resolves.toBeDefined();
-    await expect(readCalendarView()).resolves.toBe("Week");
+    await expect(readCalendarLayout()).resolves.toBe("Week");
   });
 
   it("picks a view from the toolbar's menu on a phone", async () => {
     setViewportWidth(375);
     await renderCalendarRoute("/?layout.date=2026-03-04");
 
-    await pickCalendarView("Month");
+    await pickCalendarLayout("Month");
 
     await expect(
       screen.findByRole("grid", { name: "March 2026" }),

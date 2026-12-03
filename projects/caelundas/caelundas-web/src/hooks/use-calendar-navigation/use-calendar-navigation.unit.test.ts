@@ -9,7 +9,7 @@ function renderNavigation(anchor: Date): {
   result: { current: ReturnType<typeof useCalendarNavigation> };
 } {
   return renderHook(() =>
-    useCalendarNavigation({ anchor, timeZone: "UTC", view: "week" }),
+    useCalendarNavigation({ anchor, layout: "week", timeZone: "UTC" }),
   );
 }
 
@@ -18,8 +18,8 @@ describe(useCalendarNavigation, () => {
     const { result } = renderHook(() =>
       useCalendarNavigation({
         anchor: new Date(),
+        layout: "week",
         timeZone: "UTC",
-        view: "week",
       }),
     );
 

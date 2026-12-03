@@ -25,17 +25,18 @@ function event(
 }
 
 describe(listDayEvents, () => {
-  it("orders events that begin together by name", () => {
+  it("keeps the order the events arrive in, the Sort strip's, not its own", () => {
     const rows = listDayEvents(
       [
         event("b", "Venus", "2026-03-04T10:00:00.000Z"),
+        event("c", "Earth", "2026-03-04T09:00:00.000Z"),
         event("a", "Mars", "2026-03-04T10:00:00.000Z"),
       ],
       "2026-03-04",
       "UTC",
     );
 
-    expect(rows.map(({ record }) => record.id)).toStrictEqual(["a", "b"]);
+    expect(rows.map(({ record }) => record.id)).toStrictEqual(["b", "c", "a"]);
   });
 
   it("lists an event under way when the day began as ongoing, and leaves out another day's", () => {

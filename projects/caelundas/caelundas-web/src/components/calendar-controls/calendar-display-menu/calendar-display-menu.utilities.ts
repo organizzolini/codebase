@@ -96,8 +96,8 @@ export function applyDisplayLeaf(
  */
 export function createDisplayItems(
   choices: Readonly<{
+    layout?: LayoutName;
     listing: readonly ConstellationListing[];
-    view?: LayoutName;
   }>,
 ): CascaderNode[] {
   return describeItems([
@@ -117,7 +117,7 @@ export function createDisplayItems(
       label: "Colors",
       value: "colors",
     },
-    ...(isMetricLayout(choices.view)
+    ...(isMetricLayout(choices.layout)
       ? [
           {
             icon: toIcon(GitCompareArrows),
@@ -173,7 +173,7 @@ export function toDisplayValue(choices: DisplayChoices): string[] {
   return [
     `symbols:${choices.symbols}`,
     ...(choices.colors ? ["colors"] : []),
-    ...(choices.compare && isMetricLayout(choices.view) ? ["compare"] : []),
+    ...(choices.compare && isMetricLayout(choices.layout) ? ["compare"] : []),
     `constellations:${describeConstellations(choices.sky.constellations)}`,
     ...toSkyValue(choices.sky, choices.listing),
   ];

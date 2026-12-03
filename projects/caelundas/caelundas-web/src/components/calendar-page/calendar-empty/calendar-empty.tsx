@@ -33,7 +33,7 @@ export interface CalendarEmptyProperties {
    */
   onJump: (date: Date) => void;
   /**
-   * The days the view shows, as a phrase such as "this week"; "this month"
+   * The days the layout shows, as a phrase such as "this week"; "this month"
    * when absent.
    */
   period?: string | undefined;

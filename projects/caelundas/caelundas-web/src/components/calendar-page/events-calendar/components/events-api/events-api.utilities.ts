@@ -40,8 +40,8 @@ import type {
   Period,
 } from "../calendar-loader/calendar-records.types";
 import type {
-  ViewWindows,
-  ViewWindowSearch,
+  LayoutWindows,
+  LayoutWindowSearch,
 } from "../calendar-window/calendar-window.types";
 import type {
   EventPageRead,
@@ -145,6 +145,32 @@ export async function findFacets(period?: Period): Promise<EventFacet[]> {
 }
 
 /**
+ * Reads the days a view shows around a day, and the period of events to read
+ * for them, a day wider either side.
+ */
+export async function findLayoutWindows(
+  search: LayoutWindowSearch,
+): Promise<LayoutWindows> {
+  const { windows } = await queryApi(WindowsDocument, {
+    agendaDays: search.agendaDays ?? null,
+    anchor: search.anchor.toISOString(),
+    layout: search.layout === undefined ? null : API_LAYOUTS[search.layout],
+    scale: search.scale === undefined ? null : API_SCALES[search.scale],
+  });
+
+  return {
+    read: {
+      end: new Date(windows.read.end),
+      start: new Date(windows.read.start),
+    },
+    visible: {
+      end: new Date(windows.visible.end),
+      start: new Date(windows.visible.start),
+    },
+  };
+}
+
+/**
  * Reads the catalog of metrics the API measures: what each is called, shows, measures and how it adds up.
  */
 export async function findMetricCatalog(): Promise<
@@ -161,32 +187,6 @@ export async function findMetricCatalog(): Promise<
  */
 export async function findViews(): Promise<ViewsQuery> {
   return queryApi(ViewsDocument, {});
-}
-
-/**
- * Reads the days a view shows around a day, and the period of events to read
- * for them, a day wider either side.
- */
-export async function findViewWindows(
-  search: ViewWindowSearch,
-): Promise<ViewWindows> {
-  const { windows } = await queryApi(WindowsDocument, {
-    agendaDays: search.agendaDays ?? null,
-    anchor: search.anchor.toISOString(),
-    layout: search.view === undefined ? null : API_LAYOUTS[search.view],
-    scale: search.scale === undefined ? null : API_SCALES[search.scale],
-  });
-
-  return {
-    read: {
-      end: new Date(windows.read.end),
-      start: new Date(windows.read.start),
-    },
-    visible: {
-      end: new Date(windows.visible.end),
-      start: new Date(windows.visible.start),
-    },
-  };
 }
 
 /**

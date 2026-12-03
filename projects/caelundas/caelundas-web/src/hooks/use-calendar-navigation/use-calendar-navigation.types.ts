@@ -7,22 +7,22 @@ import type {
 // 🏷️ Types
 
 /**
- * The view on screen and its anchor day.
+ * The layout on screen and its anchor day.
  */
 export interface UseCalendarNavigationProperties {
   agendaDays?: number | undefined;
   anchor: Date;
+  layout: LayoutName;
   scale?: TimelineScale | undefined;
   timeZone: string;
-  view: LayoutName;
 }
 
 /**
- * The toolbar's navigation, and where the views report theirs.
+ * The toolbar's navigation, and where the layouts report theirs.
  */
 export interface UseCalendarNavigationResult {
   /**
-   * Handed each view's own navigation, which only a child of it can read.
+   * Handed each layout's own navigation, which only a child of it can read.
    */
   handleNavigationChange: (reported: CalendarNavigation) => void;
   navigation: CalendarNavigation;

@@ -6,7 +6,7 @@ import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.ut
 import { DAY_MILLISECONDS } from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.constants";
 import {
   addCalendarDays,
-  getViewWindows,
+  getLayoutWindows,
   parseCalendarDate,
 } from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
 
@@ -94,16 +94,16 @@ export function getGridCursor(mode: GridMode, range: DateRangeValue): number {
  * What a layout that shows one unit says of a longer span: it opens on the start.
  */
 export function getLayoutHint(
-  view: LayoutName,
+  layout: LayoutName,
   mode: DatePickerMode,
 ): string | undefined {
-  const unit = LAYOUT_UNITS[view];
+  const unit = LAYOUT_UNITS[layout];
 
   if (unit === undefined || MODE_RANKS[mode] <= MODE_RANKS[unit]) {
     return undefined;
   }
 
-  return `The ${view} view shows the ${unit} of the start.`;
+  return `The ${layout} view shows the ${unit} of the start.`;
 }
 
 /**
@@ -139,10 +139,10 @@ export function getPeriod(
 }
 
 /**
- * The days a view shows now, which the picker opens on: the month view's own month, not its leading and trailing days.
+ * The days a layout shows now, which the picker opens on: the month layout's own month, not its leading and trailing days.
  */
 export function getPickerRange(
-  view: LayoutName,
+  layout: LayoutName,
   anchor: Date,
   options: Readonly<{
     agendaDays?: number | undefined;
@@ -151,11 +151,11 @@ export function getPickerRange(
 ): DateRangeValue {
   const day = toDay(anchor.getTime());
 
-  if (view === "month") {
+  if (layout === "month") {
     return getPeriod("month", day);
   }
 
-  const { visible } = getViewWindows(view, anchor, options);
+  const { visible } = getLayoutWindows(layout, anchor, options);
 
   return {
     from: toDay(visible.start.getTime()),
@@ -173,8 +173,8 @@ export function isGridMode(mode: DatePickerMode): mode is GridMode {
 /**
  * The modes a layout can show: none finer than the unit it draws.
  */
-export function listOfferedModes(view: LayoutName): DatePickerMode[] {
-  const minimum = MODE_RANKS[LAYOUT_UNITS[view] ?? "day"];
+export function listOfferedModes(layout: LayoutName): DatePickerMode[] {
+  const minimum = MODE_RANKS[LAYOUT_UNITS[layout] ?? "day"];
   const modes: DatePickerMode[] = [];
 
   for (const option of DATE_PICKER_MODES) {
@@ -236,9 +236,9 @@ export function listWeekCells(cursor: string): PeriodCell[] {
  */
 export function resolveMode(
   mode: DatePickerMode,
-  view: LayoutName,
+  layout: LayoutName,
 ): DatePickerMode {
-  const offered = listOfferedModes(view);
+  const offered = listOfferedModes(layout);
 
   return offered.includes(mode) ? mode : (offered[0] ?? "day");
 }
@@ -284,17 +284,17 @@ export function toLocalDay(date: Date): string {
  * The link's window for a range: the table's days, the timeline's fitting scale, or the first day.
  */
 export function toWindowSearch(
-  view: LayoutName,
+  layout: LayoutName,
   range: DateRangeValue,
 ): DateWindowSearch {
-  if (view === "table" || isMetricLayout(view)) {
+  if (layout === "table" || isMetricLayout(layout)) {
     return {
       "layout.date": range.from,
       "layout.days": Math.min(MAXIMUM_AGENDA_DAYS, countRangeDays(range)),
     };
   }
 
-  if (view === "timeline") {
+  if (layout === "timeline") {
     return { "layout.date": range.from, "layout.scale": fitScale(range) };
   }
 
@@ -319,7 +319,7 @@ function fitScale(range: DateRangeValue): TimelineScale {
   const anchor = parseCalendarDate(range.from, new Date());
 
   for (const scale of TIMELINE_SCALES) {
-    const { visible } = getViewWindows("timeline", anchor, { scale });
+    const { visible } = getLayoutWindows("timeline", anchor, { scale });
 
     if (visible.end.getTime() > toUtc(range.to)) {
       return scale;

@@ -14,12 +14,12 @@ import type {
 // 🧩 Hook
 
 /**
- * Holds the toolbar's navigation in one place above every view, so switching views keeps the focus on its view selector.
+ * Holds the toolbar's navigation in one place above every layout, so switching layouts keeps the focus on its layout selector.
  */
 export function useCalendarNavigation(
   properties: Readonly<UseCalendarNavigationProperties>,
 ): UseCalendarNavigationResult {
-  const { agendaDays, anchor, scale, timeZone, view } = properties;
+  const { agendaDays, anchor, layout, scale, timeZone } = properties;
 
   // 🪝 Hooks
   const [title, setTitle] = useState("");
@@ -30,8 +30,8 @@ export function useCalendarNavigation(
   // call stack of every render.
   const isToday = isDayShown(formatCalendarDate(new Date(), timeZone), {
     anchor,
+    layout,
     options: { agendaDays, scale },
-    view,
   });
   const navigation = useMemo<CalendarNavigation>(
     () => ({

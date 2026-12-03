@@ -23,8 +23,8 @@ import {
   findEventGroups,
   findEventPage,
   findFacets,
+  findLayoutWindows,
   findViews,
-  findViewWindows,
 } from "../events-api/events-api.utilities";
 
 import {
@@ -375,11 +375,11 @@ async function resolveWindows(search: CalendarSearch): Promise<{
 
   return {
     anchor,
-    ...(await findViewWindows({
+    ...(await findLayoutWindows({
       agendaDays: search["layout.days"],
       anchor,
+      layout: search.layout,
       scale: search["layout.scale"],
-      view: search.layout,
     })),
   };
 }

@@ -32,11 +32,11 @@ export interface ClusterOptions {
   colors?: ReadonlyMap<string, string> | undefined;
   enabled: boolean;
   /**
-   * The first and last day the view shows, as `YYYY-MM-DD`.
+   * The first and last day the layout shows, as `YYYY-MM-DD`.
    */
   firstDay: string;
   /**
-   * Minutes apart that events in a day may start and still cluster; views with room keep it short.
+   * Minutes apart that events in a day may start and still cluster; layouts with room keep it short.
    */
   gapMinutes: number;
   /**
@@ -46,7 +46,7 @@ export interface ClusterOptions {
   lastDay: string;
   /**
    * The fewest events that make a cluster; fewer are left as they are, so a
-   * view with room merges only what would crowd it.
+   * layout with room merges only what would crowd it.
    */
   minimum: number;
   timeZone: string;

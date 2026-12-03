@@ -10,7 +10,7 @@ import {
   calendarDateSchema,
 } from "./use-layout-params.constants";
 
-import type { LayoutParameters as LayoutParameters } from "./use-layout-params.types";
+import type { LayoutParameters } from "./use-layout-params.types";
 
 // 🔏 Private Functions
 

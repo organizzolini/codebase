@@ -169,6 +169,7 @@ describe(useLayoutParams, () => {
     expect(readWritten().search).toStrictEqual({
       "layout.date": "2026-11-01",
       "layout.days": 30,
+      page: undefined,
     });
 
     result.current.handleRangeChange("timeline", november);
@@ -176,11 +177,15 @@ describe(useLayoutParams, () => {
     expect(readWritten().search).toStrictEqual({
       "layout.date": "2026-11-01",
       "layout.scale": "month",
+      page: undefined,
     });
 
     result.current.handleRangeChange("month", november);
 
-    expect(readWritten().search).toStrictEqual({ "layout.date": "2026-11-01" });
+    expect(readWritten().search).toStrictEqual({
+      "layout.date": "2026-11-01",
+      page: undefined,
+    });
 
     // The metric layouts read the table's days.
     result.current.handleRangeChange("charts", november);
@@ -188,6 +193,7 @@ describe(useLayoutParams, () => {
     expect(readWritten().search).toStrictEqual({
       "layout.date": "2026-11-01",
       "layout.days": 30,
+      page: undefined,
     });
 
     result.current.handleRangeChange("totals", november);
@@ -195,6 +201,7 @@ describe(useLayoutParams, () => {
     expect(readWritten().search).toStrictEqual({
       "layout.date": "2026-11-01",
       "layout.days": 30,
+      page: undefined,
     });
   });
 });

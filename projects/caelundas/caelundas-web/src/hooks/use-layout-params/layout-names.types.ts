@@ -13,7 +13,7 @@ export type GridLayoutName = Exclude<
 >;
 
 /**
- * A link view name; the constants list defines the views.
+ * A link layout name; the constants list defines the layouts.
  */
 export type LayoutName = (typeof LAYOUT_NAMES)[number];
 

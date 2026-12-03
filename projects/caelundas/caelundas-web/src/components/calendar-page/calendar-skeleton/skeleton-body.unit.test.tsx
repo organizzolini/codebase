@@ -8,7 +8,7 @@ describe(SkeletonBody, () => {
     render(
       <SkeletonBody
         className="skeleton-body"
-        view="month"
+        layout="month"
       />,
     );
 
@@ -16,7 +16,7 @@ describe(SkeletonBody, () => {
   });
 
   it("draws six weeks of seven days for the month", () => {
-    render(<SkeletonBody view="month" />);
+    render(<SkeletonBody layout="month" />);
 
     expect(screen.getAllByTestId("skeleton-month-day")).toHaveLength(42);
   });
@@ -28,8 +28,8 @@ describe(SkeletonBody, () => {
     ["totals", "skeleton-cards"],
     ["week", "skeleton-columns"],
     ["day", "skeleton-columns"],
-  ] as const)("draws the %s view's own stand-in", (view, testId) => {
-    render(<SkeletonBody view={view} />);
+  ] as const)("draws the %s layout's own stand-in", (layout, testId) => {
+    render(<SkeletonBody layout={layout} />);
 
     expect(screen.getByTestId(testId)).toBeDefined();
   });

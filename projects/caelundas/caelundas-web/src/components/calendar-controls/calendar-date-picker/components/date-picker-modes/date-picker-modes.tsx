@@ -14,12 +14,12 @@ import type { ReactNode } from "react";
  */
 export interface DatePickerModesProperties {
   className?: string;
-  mode: DatePickerMode;
-  onModeChange: (mode: DatePickerMode) => void;
   /**
    * The layout whose modes show; all when absent.
    */
-  view?: LayoutName | undefined;
+  layout?: LayoutName | undefined;
+  mode: DatePickerMode;
+  onModeChange: (mode: DatePickerMode) => void;
 }
 
 // 🧩 Component
@@ -30,12 +30,12 @@ export interface DatePickerModesProperties {
 export function DatePickerModes(
   properties: Readonly<DatePickerModesProperties>,
 ): ReactNode {
-  const { className, mode, onModeChange, view = "table" } = properties;
+  const { className, layout = "table", mode, onModeChange } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const offered = listOfferedModes(view);
+  const offered = listOfferedModes(layout);
   const options = DATE_PICKER_MODES.filter((option) =>
     offered.includes(option.id),
   );

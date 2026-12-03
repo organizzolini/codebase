@@ -20,7 +20,7 @@ import type {
   CalendarEventGroup,
   CalendarGroupBucket,
   CalendarGroupReference,
-  CalendarGroupSort,
+  CellGroupOrdering,
 } from "./calendar-groups.types";
 
 /**
@@ -70,7 +70,7 @@ export function getRootOrder(
 export function groupCalendarEvents(
   events: readonly CalendarEventRecord[],
   options: Readonly<
-    Partial<CalendarGroupSort> & {
+    Partial<CellGroupOrdering> & {
       colors?: ReadonlyMap<string, string> | undefined;
       grouping: EventGrouping;
       level?: number;
@@ -115,7 +115,7 @@ export function isDefaultGrouping(grouping: EventGrouping): boolean {
 export function toGroupSort(
   sorts: readonly GroupSort[] | undefined,
   roots: ReadonlyMap<string, number> | undefined,
-): CalendarGroupSort {
+): CellGroupOrdering {
   const levels = sorts ?? [];
   const aggregates: GroupSort[] = [];
 

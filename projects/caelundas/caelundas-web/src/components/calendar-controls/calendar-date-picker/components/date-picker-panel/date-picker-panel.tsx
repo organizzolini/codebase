@@ -30,14 +30,14 @@ import type { ReactNode } from "react";
  */
 export interface DatePickerPanelProperties {
   className?: string;
+  /**
+   * The layout limiting what is offered; none when absent.
+   */
+  layout?: LayoutName | undefined;
   onApply: (range: DateRangeValue) => void;
   onClose: () => void;
   range: DateRangeValue;
   timeZone: string;
-  /**
-   * The layout limiting what is offered; none when absent.
-   */
-  view?: LayoutName | undefined;
 }
 
 // 🧩 Component
@@ -50,11 +50,11 @@ export function DatePickerPanel(
 ): ReactNode {
   const {
     className,
+    layout = "table",
     onApply,
     onClose,
     range,
     timeZone,
-    view = "table",
   } = properties;
 
   // 🪝 Hooks
@@ -65,7 +65,7 @@ export function DatePickerPanel(
   const [today] = useState(() => formatCalendarDate(new Date(), timeZone));
 
   // 🏗 Setup
-  const mode = resolveMode(pickedMode, view);
+  const mode = resolveMode(pickedMode, layout);
 
   // 💪 Handlers
   const handleCommit = (next: DateRangeValue): void => {
@@ -103,9 +103,9 @@ export function DatePickerPanel(
       <div className="flex w-full max-w-full min-w-0 flex-col items-center gap-2 p-2 md:w-[30rem]">
         <DatePickerModes
           className="flex flex-wrap justify-center gap-1"
+          layout={layout}
           mode={mode}
           onModeChange={handleModeChange}
-          view={view}
         />
         {mode === "day" ? (
           <Calendar
@@ -141,7 +141,7 @@ export function DatePickerPanel(
       </div>
       <DatePickerFooter
         className="flex flex-wrap items-center justify-between gap-2 border-t p-2"
-        hint={getLayoutHint(view, mode)}
+        hint={getLayoutHint(layout, mode)}
         onToday={() => {
           handleCommit(getPeriod(mode, today));
         }}

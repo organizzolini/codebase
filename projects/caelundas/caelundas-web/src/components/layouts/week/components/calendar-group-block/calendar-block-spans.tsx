@@ -3,7 +3,7 @@ import { use } from "react";
 import { CalendarGroupChip } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/calendar-group-chip";
 import { getEventOutline } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
 import { getSubGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
-import { CalendarGroupSortContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { CellGroupOrderingContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../table/components/table-name-cell/table-name-cell.utilities";
 
@@ -50,7 +50,7 @@ export function CalendarBlockSpans(
     properties;
 
   // 🪝 Hooks
-  const sort = use(CalendarGroupSortContext);
+  const sort = use(CellGroupOrderingContext);
 
   // 🏗 Setup
   const groupLayout = placeSpans(getSpansOf(groups), GROUP_MINIMUM_MINUTES);

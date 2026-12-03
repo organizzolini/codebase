@@ -14,11 +14,11 @@ export interface DisplayChoices {
    * Whether the metric layouts compare with the period before.
    */
   compare: boolean;
+  layout: LayoutName;
   /**
    * The constellations the sky can draw.
    */
   listing: readonly ConstellationListing[];
   sky: SkyfieldOverrides;
   symbols: CalendarSymbols;
-  view: LayoutName;
 }

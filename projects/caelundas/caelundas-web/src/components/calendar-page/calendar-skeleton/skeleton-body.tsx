@@ -12,29 +12,29 @@ import type { ReactNode } from "react";
 // 🔖 Type
 
 /**
- * The view whose body the skeleton stands in for.
+ * The layout whose body the skeleton stands in for.
  */
 export interface SkeletonBodyProperties {
   className?: string;
-  view: LayoutName;
+  layout: LayoutName;
 }
 
 // 🧩 Component
 
 /**
- * Draws the body of the skeleton for one view.
+ * Draws the body of the skeleton for one layout.
  */
 export function SkeletonBody(
   properties: Readonly<SkeletonBodyProperties>,
 ): ReactNode {
-  const { className, view } = properties;
+  const { className, layout } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
   let content: ReactNode;
 
-  switch (view) {
+  switch (layout) {
     case "charts": {
       content = (
         <div className="min-h-0 flex-1 overflow-hidden">
@@ -70,7 +70,7 @@ export function SkeletonBody(
     }
     case "day":
     case "week": {
-      content = <SkeletonColumns count={COLUMN_COUNTS[view]} />;
+      content = <SkeletonColumns count={COLUMN_COUNTS[layout]} />;
     }
   }
 

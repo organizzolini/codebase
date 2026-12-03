@@ -5,25 +5,25 @@ import type {
 import type { Period } from "../calendar-loader/calendar-records.types";
 
 /**
- * Options for the view's days: agenda length and timeline scale.
+ * Options for the layout's days: agenda length and timeline scale.
  */
-export interface ViewWindowOptions {
+export interface LayoutWindowOptions {
   agendaDays?: number | undefined;
   scale?: TimelineScale | undefined;
 }
 
 /**
- * The view's days, and the period read around them.
+ * The layout's days, and the period read around them.
  */
-export interface ViewWindows {
+export interface LayoutWindows {
   read: Period;
   visible: Period;
 }
 
 /**
- * The API query for a view's days: anchor, view, and options.
+ * The API query for a layout's days: anchor, layout, and options.
  */
-export interface ViewWindowSearch extends ViewWindowOptions {
+export interface LayoutWindowSearch extends LayoutWindowOptions {
   anchor: Date;
-  view?: LayoutName | undefined;
+  layout?: LayoutName | undefined;
 }

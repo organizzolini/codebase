@@ -11,7 +11,7 @@ export const CLUSTERED_VIEWS: ReadonlySet<LayoutName> = new Set([
 ]);
 
 /**
- * Gap and minimum count per view for merging.
+ * Gap and minimum count per layout for merging.
  */
 export const CLUSTER_TUNING = {
   day: { gapMinutes: 10, minimum: 4 },

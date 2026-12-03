@@ -76,12 +76,12 @@ describe(CalendarDatePicker, () => {
   it("hides the modes its layout cannot show", () => {
     render(
       <CalendarDatePicker
+        layout="month"
         onApply={() => {}}
         onOpenChange={() => {}}
         range={RANGE}
         timeZone="UTC"
         title="Title"
-        view="month"
         open
       />,
     );

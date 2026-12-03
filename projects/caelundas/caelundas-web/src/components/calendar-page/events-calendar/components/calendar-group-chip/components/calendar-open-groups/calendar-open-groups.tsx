@@ -1,6 +1,6 @@
 import { use, useState } from "react";
 
-import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
+import { CellGroupOrderingContext } from "../../../calendar-groups/calendar-groups.constants";
 import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
 
 import { CalendarGroupCard } from "./calendar-group-card";
@@ -83,7 +83,7 @@ export function CalendarOpenGroups(
   } = properties;
 
   // 🪝 Hooks
-  const sort = use(CalendarGroupSortContext);
+  const sort = use(CellGroupOrderingContext);
   const [toggled, setToggled] = useState<ReadonlySet<string>>(() =>
     getInitialOpen(initialOpen),
   );

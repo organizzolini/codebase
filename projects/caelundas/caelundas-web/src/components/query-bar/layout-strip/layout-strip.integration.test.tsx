@@ -3,9 +3,9 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
   findLayoutOption,
-  pickCalendarView,
+  pickCalendarLayout,
   pickTimelineScale,
-  readCalendarView,
+  readCalendarLayout,
 } from "../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../testing/render-route";
 import { getRouter } from "../../../router";
@@ -55,13 +55,13 @@ describe("layout menu", () => {
 
   it("writes the layout and the timeline's scale to the link, and the chip names the layout", async () => {
     await renderCalendarRoute("/?layout.date=2026-03-01&layout=table");
-    await pickCalendarView("Timeline");
+    await pickCalendarLayout("Timeline");
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({ layout: "timeline" });
     });
 
-    await expect(readCalendarView()).resolves.toBe("Timeline");
+    await expect(readCalendarLayout()).resolves.toBe("Timeline");
 
     await pickTimelineScale("Quarter");
 

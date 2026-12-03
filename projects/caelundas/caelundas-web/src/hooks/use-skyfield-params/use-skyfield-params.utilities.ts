@@ -4,7 +4,7 @@ import {
 } from "./use-skyfield-params.constants";
 
 import type {
-  SkyfieldParameters as SkyfieldParameters,
+  SkyfieldParameters,
   SkySearchValue,
 } from "./use-skyfield-params.types";
 

@@ -7,7 +7,7 @@ const display = vi.hoisted(() => ({
   change: vi.fn<() => void>(),
   handlers: {
     handleColorsChange: vi.fn<() => void>(),
-    handleLayoutChange: vi.fn<(view: string) => void>(),
+    handleLayoutChange: vi.fn<(layout: string) => void>(),
     handleScaleChange: vi.fn<() => void>(),
     handleSymbolsChange: vi.fn<() => void>(),
   },
@@ -37,8 +37,8 @@ vi.mock(
 );
 
 const PROPERTIES = {
+  layout: "timeline",
   timeZone: "UTC",
-  view: "timeline",
 } as const;
 
 describe(CalendarDisplayMenu, () => {

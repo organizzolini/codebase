@@ -9,7 +9,7 @@ import {
 import { CalendarOverflowList } from "../../../../calendar-events/calendar-overflow-list/calendar-overflow-list";
 import { CalendarDayLink } from "../../../../calendar-page/events-calendar/components/calendar-day-link/calendar-day-link";
 import { CalendarOpenGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
-import { CalendarGroupSortContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { CellGroupOrderingContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { MONTH_GROUP_CAP } from "../../month.constants";
 
@@ -56,7 +56,7 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
-  const { aggregates, isSorted, roots } = use(CalendarGroupSortContext);
+  const { aggregates, isSorted, roots } = use(CellGroupOrderingContext);
   const groups = useMemo(
     () =>
       groupCalendarEvents(events, {

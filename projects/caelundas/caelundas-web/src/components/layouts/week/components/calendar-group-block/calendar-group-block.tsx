@@ -2,7 +2,7 @@ import { use } from "react";
 
 import { CalendarGroupChip } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/calendar-group-chip";
 import { getSubGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
-import { CalendarGroupSortContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { CellGroupOrderingContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
@@ -42,7 +42,7 @@ export function CalendarGroupBlock(
     properties;
 
   // 🪝 Hooks
-  const sort = use(CalendarGroupSortContext);
+  const sort = use(CellGroupOrderingContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const [whole] = expanded
     ? groupCalendarEvents(members, {

@@ -11,11 +11,11 @@ export type CalendarDatePickerBinding = Omit<
 >;
 
 /**
- * Moves the view and titles its period: calendar or timeline.
+ * Moves the layout and titles its period: calendar or timeline.
  */
 export interface CalendarNavigation {
   /**
-   * Whether the days the view shows include today, when the Today button
+   * Whether the days the layout shows include today, when the Today button
    * has nowhere to go and is switched off.
    */
   isToday?: boolean;

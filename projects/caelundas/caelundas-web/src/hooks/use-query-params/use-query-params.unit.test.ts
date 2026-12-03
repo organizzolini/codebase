@@ -210,7 +210,11 @@ describe(useQueryParams, () => {
 
       expect(readWritten()).toStrictEqual({
         replace: false,
-        search: { "select.columns": ["name", "start"], sort: undefined },
+        search: {
+          page: undefined,
+          "select.columns": ["name", "start"],
+          sort: undefined,
+        },
       });
     });
 
@@ -220,6 +224,7 @@ describe(useQueryParams, () => {
       result.current.handleColumnsChange(["name", "start"]);
 
       expect(readWritten({ sort: SORTS }).search).toStrictEqual({
+        page: undefined,
         "select.columns": ["name", "start"],
         sort: [SORTS[0], SORTS[2]],
       });

@@ -13,8 +13,8 @@ import { toFilterSearch, toGroupSearch } from "./use-query-params.utilities";
 import type { EventFacet } from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type {
-  QueryParameters as QueryParameters,
-  UseQueryParamsResult as UseQueryParamsResult,
+  QueryParameters,
+  UseQueryParamsResult,
 } from "./use-query-params.types";
 
 // 🧩 Hook
@@ -66,6 +66,7 @@ export function useQueryParams(
         replace: false,
         search: (previous) => ({
           ...previous,
+          page: undefined,
           "select.columns": columns,
           sort: dropHiddenSorts(
             previous.sort,

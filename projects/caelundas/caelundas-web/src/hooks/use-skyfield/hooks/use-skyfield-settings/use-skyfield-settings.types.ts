@@ -1,4 +1,4 @@
-import type { SkyfieldParameters as SkyfieldParameters } from "../../../use-skyfield-params/use-skyfield-params.types";
+import type { SkyfieldParameters } from "../../../use-skyfield-params/use-skyfield-params.types";
 import type { ConstellationListing } from "../../skyfield.types";
 import type { SkyfieldOverrides } from "../../use-skyfield.types";
 

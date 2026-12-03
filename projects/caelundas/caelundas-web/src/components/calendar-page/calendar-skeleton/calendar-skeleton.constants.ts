@@ -32,7 +32,7 @@ export const CHART_KEYS = listKeys("chart", CHART_COLUMNS.length);
 export const CARD_KEYS = listKeys("card", 6);
 
 /**
- * Each view's skeleton layout: grid, columns, list, bars, cards, or timeline.
+ * Each layout's skeleton layout: grid, columns, list, bars, cards, or timeline.
  */
 export const LAYOUTS: Readonly<
   Record<

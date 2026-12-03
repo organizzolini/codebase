@@ -32,7 +32,7 @@ const at = (id: string, minute: number): CalendarEventRecord =>
 const EVENTS = [at("a", 0), at("b", 5), at("c", 10)];
 
 function render(
-  view: LayoutName,
+  layout: LayoutName,
   events: readonly CalendarEventRecord[] = EVENTS,
   overrides: { compact?: boolean } = {},
 ): ReturnType<
@@ -43,8 +43,8 @@ function render(
       anchor: new Date(Date.UTC(2026, 2, 4)),
       events,
       grouping: [],
+      layout,
       timeZone: "UTC",
-      view,
       ...overrides,
     }),
   );
@@ -66,8 +66,8 @@ describe(useCalendarClusters, () => {
         anchor: new Date(Date.UTC(2026, 2, 4)),
         events: [],
         grouping: [],
+        layout: "week",
         timeZone: "UTC",
-        view: "week",
       }),
     );
 

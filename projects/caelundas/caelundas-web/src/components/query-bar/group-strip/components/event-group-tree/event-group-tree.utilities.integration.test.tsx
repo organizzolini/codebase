@@ -5,7 +5,7 @@ import { readServedApi } from "../../../../../../testing/calendar/calendar-api";
 import {
   BUILDER_WAIT,
   findToolbar,
-  pickCalendarView,
+  pickCalendarLayout,
 } from "../../../../../../testing/calendar/calendar-page";
 import { renderCalendarRoute } from "../../../../../../testing/render-route";
 
@@ -172,7 +172,7 @@ describe("event grouping", () => {
   it("carries the grouping from the table to the timeline", async () => {
     await renderCalendarRoute(groupedLink("2026-03-04", [{ field: "month" }]));
 
-    await pickCalendarView("Timeline");
+    await pickCalendarLayout("Timeline");
 
     await expect(screen.findByTestId("timeline")).resolves.toBeDefined();
 
@@ -191,9 +191,9 @@ describe("event grouping", () => {
         expect(simple.getAttribute("aria-expanded")).toBe("false");
       });
 
-      await pickCalendarView(layout);
+      await pickCalendarLayout(layout);
       await screen.findByTestId(layout.toLowerCase());
-      await pickCalendarView("Table");
+      await pickCalendarLayout("Table");
 
       const back = await screen.findByRole("button", { name: "Simple" });
 

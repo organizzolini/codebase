@@ -15,7 +15,7 @@ import type {
   ViewChoice,
   ViewDefinition,
   ViewLevelReference,
-  ViewResolved,
+  ViewMatch,
   ViewSelection,
   ViewTagsReference,
 } from "./view-strip.types";
@@ -26,7 +26,7 @@ import type {
 
 /** The id of the view the link's filter, group and sort match, or custom; the API input, not ids, decides whether trees filter alike. */
 export function findActiveViewId(
-  views: readonly ViewResolved[],
+  views: readonly ViewMatch[],
   current: Readonly<ViewSelection>,
 ): string {
   const key = toSelectionKey(current);
@@ -42,7 +42,7 @@ export function findActiveViewId(
 
 /** What a view writes to the link, or nothing for a view the data lacks. */
 export function getViewSelection(
-  views: readonly ViewResolved[],
+  views: readonly ViewMatch[],
   id: string | undefined,
 ): undefined | ViewSelection {
   for (const view of views) {
@@ -55,7 +55,7 @@ export function getViewSelection(
 }
 
 /** What can be picked: the views the data has the tags for. */
-export function listViewChoices(views: readonly ViewResolved[]): ViewChoice[] {
+export function listViewChoices(views: readonly ViewMatch[]): ViewChoice[] {
   return views.map((view) => ({
     description: view.description,
     icon: view.icon,
@@ -65,8 +65,8 @@ export function listViewChoices(views: readonly ViewResolved[]): ViewChoice[] {
 }
 
 /** The views the data can show, in menu order, leaving out any whose tags it lacks. */
-export function resolveViews(facets: readonly EventFacet[]): ViewResolved[] {
-  const views: ViewResolved[] = [];
+export function resolveViews(facets: readonly EventFacet[]): ViewMatch[] {
+  const views: ViewMatch[] = [];
 
   for (const definition of VIEWS) {
     const rules = resolveRules(definition, facets);

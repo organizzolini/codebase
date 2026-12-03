@@ -136,7 +136,7 @@ function createStandIn(
 }
 
 /**
- * The day an event inside one day of the view falls on, else null.
+ * The day an event inside one day of the layout falls on, else null.
  */
 function getRunDay(
   startDay: string,

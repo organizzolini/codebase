@@ -24,36 +24,37 @@ export function createDatePicker(
   context: Readonly<{
     agendaDays?: number | undefined;
     anchor: Date;
+    layout: LayoutName;
     onRangeChange?: ((range: DateRangeValue) => void) | undefined;
     scale: TimelineScale;
     timeZone: string;
-    view: LayoutName;
   }>,
 ): CalendarToolbarProperties["datePicker"] {
-  const { agendaDays, anchor, onRangeChange, scale, timeZone, view } = context;
+  const { agendaDays, anchor, layout, onRangeChange, scale, timeZone } =
+    context;
 
   return onRangeChange === undefined
     ? undefined
     : {
+        layout,
         onApply: onRangeChange,
-        range: getPickerRange(view, anchor, { agendaDays, scale }),
+        range: getPickerRange(layout, anchor, { agendaDays, scale }),
         timeZone,
-        view,
       };
 }
 
 /**
- * How a view lays out: a phone's week scrolls sideways under a sticky hour column; every other view scrolls inside itself.
+ * How a layout lays out: a phone's week scrolls sideways under a sticky hour column; every other layout scrolls inside itself.
  */
-export function getViewLayout(
-  view: LayoutName,
+export function getLayoutGeometry(
+  layout: LayoutName,
   compact: boolean,
 ): {
   classNames: Record<string, string>;
   contentClassName: string | undefined;
   scrollMode: "contained" | "page";
 } {
-  return compact && view === "week"
+  return compact && layout === "week"
     ? {
         classNames: SCROLLING_WEEK_CLASS_NAMES,
         contentClassName: "overflow-auto",

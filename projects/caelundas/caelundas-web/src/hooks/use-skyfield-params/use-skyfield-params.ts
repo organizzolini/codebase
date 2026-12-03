@@ -4,8 +4,8 @@ import { useCallback } from "react";
 import { omitOldSkyKeys } from "./use-skyfield-params.utilities";
 
 import type {
-  SkyfieldParameters as SkyfieldParameters,
-  UseSkyfieldParamsResult as UseSkyfieldParamsResult,
+  SkyfieldParameters,
+  UseSkyfieldParamsResult,
 } from "./use-skyfield-params.types";
 
 // 🧩 Hook

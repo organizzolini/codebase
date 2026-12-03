@@ -5,7 +5,7 @@ import { createBusyEvents } from "../../../../../../testing/calendar/calendar-fi
 import { EMPTY_EVENT_FILTER } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
 import {
-  getViewWindows,
+  getLayoutWindows,
   parseCalendarDate,
 } from "../calendar-window/calendar-window.utilities";
 import { findEventPage } from "../events-api/events-api.utilities";
@@ -552,7 +552,7 @@ describe(loadCalendar, () => {
       });
 
       it("draws no empty notice on a metric layout whose first page holds only buffer events", async () => {
-        const { visible } = getViewWindows(
+        const { visible } = getLayoutWindows(
           "charts",
           new Date("2026-03-01T00:00:00.000Z"),
         );
@@ -620,7 +620,7 @@ describe(loadCalendar, () => {
         events: createBusyEvents("2026-03-12T14:00:00.000Z", 3),
       });
       const data = await loadCalendar({ ...DAY, filter: VENUS });
-      const { visible } = getViewWindows(
+      const { visible } = getLayoutWindows(
         "day",
         parseCalendarDate("2026-03-12", new Date()),
       );

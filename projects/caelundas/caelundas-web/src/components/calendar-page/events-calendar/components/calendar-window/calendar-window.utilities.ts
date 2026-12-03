@@ -18,7 +18,10 @@ import type {
   TimelineScale,
 } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { Period } from "../calendar-loader/calendar-records.types";
-import type { ViewWindowOptions, ViewWindows } from "./calendar-window.types";
+import type {
+  LayoutWindowOptions,
+  LayoutWindows,
+} from "./calendar-window.types";
 
 /**
  * The calendar day a number of days after a `YYYY-MM-DD` one, or before it
@@ -49,17 +52,17 @@ export function formatCalendarDate(date: Date, timeZone: string): string {
 }
 
 /**
- * The view's days as UTC midnights, and the period read around them. With no
- * view, both width defaults are covered.
+ * The layout's days as UTC midnights, and the period read around them. With no
+ * layout, both width defaults are covered.
  */
-export function getViewWindows(
-  view: LayoutName | undefined,
+export function getLayoutWindows(
+  layout: LayoutName | undefined,
   anchor: Date,
-  options: ViewWindowOptions = {},
-): ViewWindows {
-  if (view === undefined) {
-    const month = getViewWindows("month", anchor);
-    const table = getViewWindows("table", anchor, options);
+  options: LayoutWindowOptions = {},
+): LayoutWindows {
+  if (layout === undefined) {
+    const month = getLayoutWindows("month", anchor);
+    const table = getLayoutWindows("table", anchor, options);
 
     return {
       read: joinPeriods(month.read, table.read),
@@ -68,9 +71,9 @@ export function getViewWindows(
   }
 
   const visible =
-    view === "timeline"
+    layout === "timeline"
       ? getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor)
-      : getVisibleDays(view, anchor, options.agendaDays ?? AGENDA_DAY_COUNT);
+      : getVisibleDays(layout, anchor, options.agendaDays ?? AGENDA_DAY_COUNT);
 
   return {
     read: {
@@ -94,21 +97,25 @@ export function getZonedMidnight(day: string, timeZone: string): Date {
 }
 
 /**
- * Whether a day, as `YYYY-MM-DD`, is among those a view shows around the day
+ * Whether a day, as `YYYY-MM-DD`, is among those a layout shows around the day
  * it opens on.
  */
 export function isDayShown(
   day: string,
   shown: Readonly<{
     anchor: Date;
-    options?: ViewWindowOptions;
-    view: LayoutName;
+    layout: LayoutName;
+    options?: LayoutWindowOptions;
   }>,
 ): boolean {
-  const { visible } = getViewWindows(shown.view, shown.anchor, shown.options);
+  const { visible } = getLayoutWindows(
+    shown.layout,
+    shown.anchor,
+    shown.options,
+  );
 
   // The days are UTC midnights standing for calendar days, so their ISO dates
-  // are the days the view shows.
+  // are the days the layout shows.
   return (
     day >= visible.start.toISOString().slice(0, 10) &&
     day <= new Date(visible.end.getTime() - 1).toISOString().slice(0, 10)
@@ -180,10 +187,10 @@ function getTimelineDays(scale: TimelineScale, anchor: Date): Period {
 }
 
 /**
- * The days a view shows, from UTC midnight to UTC midnight.
+ * The days a layout shows, from UTC midnight to UTC midnight.
  */
 function getVisibleDays(
-  view: Exclude<LayoutName, "timeline">,
+  layout: Exclude<LayoutName, "timeline">,
   anchor: Date,
   agendaDays: number,
 ): Period {
@@ -195,7 +202,7 @@ function getVisibleDays(
     ),
   );
 
-  if (view === "month") {
+  if (layout === "month") {
     const first = new Date(
       Date.UTC(anchor.getUTCFullYear(), anchor.getUTCMonth(), 1),
     );
@@ -209,7 +216,7 @@ function getVisibleDays(
     };
   }
 
-  if (view === "week") {
+  if (layout === "week") {
     // Weeks start on Sunday, as the calendar draws them.
     const sunday = shiftDays(day, -day.getUTCDay());
 
@@ -221,7 +228,7 @@ function getVisibleDays(
     day: 1,
     table: agendaDays,
     totals: agendaDays,
-  }[view];
+  }[layout];
 
   return { end: shiftDays(day, length), start: day };
 }
