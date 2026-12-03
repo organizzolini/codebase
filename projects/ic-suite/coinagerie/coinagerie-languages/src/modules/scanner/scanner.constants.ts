@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { LexicalRule } from "./scanner.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Numbers like `10px`, skipped so their letters are not names. */
 export const NUMBER_RULE: LexicalRule = {

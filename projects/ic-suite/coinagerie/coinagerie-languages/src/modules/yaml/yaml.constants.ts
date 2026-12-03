@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { YamlHit, YamlRule } from "./yaml.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The extensions YAML documents are written with. */
 export const YAML_EXTENSIONS: readonly string[] = [".yaml", ".yml"];

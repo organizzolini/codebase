@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Name this plugin is registered under in a workspace's `nx.json`. */
 export const COINAGERIE_NX_PLUGIN_NAME = "@coinagerie/nx";

@@ -1,8 +1,9 @@
-// ♟️ Constants
-
 import { NUMBER_RULE } from "../scanner/scanner.constants";
-
 import type { LexicalGrammar } from "../scanner/scanner.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The extensions HCL configuration is written with. */
 export const HCL_EXTENSIONS: readonly string[] = [".hcl", ".tf", ".tfvars"];

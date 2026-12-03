@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { LexicalGrammar } from "../scanner/scanner.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The extensions JSON documents are written with. */
 export const JSON_EXTENSIONS: readonly string[] = [".json", ".jsonc"];
