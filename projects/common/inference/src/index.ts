@@ -1,5 +1,22 @@
 // 📤 Exports
 
+export { CHECKPOINTER_OPTIONS } from "./modules/checkpointer/checkpointer.constants";
+export { CheckpointerModule } from "./modules/checkpointer/checkpointer.module";
+export { CheckpointerService } from "./modules/checkpointer/checkpointer.service";
+export type {
+  CheckpointerModuleOptions,
+  ThreadStart,
+} from "./modules/checkpointer/checkpointer.types";
+export { ThreadNotFoundError } from "./modules/checkpointer/thread-history.constants";
+export { ThreadHistoryService } from "./modules/checkpointer/thread-history.service";
+export type {
+  ListThreadsOptions,
+  ReadThreadOptions,
+  ThreadDetails,
+  ThreadStatus,
+  ThreadStep,
+  ThreadSummary,
+} from "./modules/checkpointer/thread-history.types";
 export {
   INFERENCE_TIER_TEMPERATURES,
   inferenceEnvironmentSchema,

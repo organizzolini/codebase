@@ -1,17 +1,21 @@
 {
   "dependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/persistence": "workspace:*",
     "@langchain/core": "catalog:",
+    "@langchain/langgraph": "catalog:",
+    "@langchain/langgraph-checkpoint-postgres": "catalog:",
     "@langchain/openrouter": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/config": "catalog:",
+    "@nestjs/testing": "catalog:",
     "reflect-metadata": "catalog:",
+    "typeorm": "catalog:",
     "zod": "catalog:"
   },
   "devDependencies": {
     "@codebase/testing": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
-    "@nestjs/testing": "catalog:",
     "@nx/eslint-plugin": "catalog:",
     "@swc/helpers": "catalog:",
     "@types/node": "catalog:",

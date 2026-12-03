@@ -1496,9 +1496,6 @@ importers:
       '@langchain/langgraph':
         specifier: 'catalog:'
         version: 1.7.5(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(zod@4.6.7)
-      '@langchain/langgraph-checkpoint-postgres':
-        specifier: 'catalog:'
-        version: 1.1.4(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)))
       '@mozilla/readability':
         specifier: 'catalog:'
         version: 0.6.0
@@ -1961,9 +1958,18 @@ importers:
       '@codebase/observability':
         specifier: workspace:*
         version: link:../observability
+      '@codebase/persistence':
+        specifier: workspace:*
+        version: link:../persistence
       '@langchain/core':
         specifier: 'catalog:'
         version: 1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)
+      '@langchain/langgraph':
+        specifier: 'catalog:'
+        version: 1.7.5(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(zod@4.6.7)
+      '@langchain/langgraph-checkpoint-postgres':
+        specifier: 'catalog:'
+        version: 1.1.4(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@langchain/langgraph-checkpoint@1.2.3(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0)))
       '@langchain/openrouter':
         specifier: 'catalog:'
         version: 0.4.26(@aws-sdk/credential-provider-node@3.972.84)(@langchain/core@1.5.1(@opentelemetry/api@1.10.0)(openai@7.64.0(@aws-sdk/credential-provider-node@3.972.84)(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7))(ws@8.23.0))(@smithy/signature-v4@5.7.3)(google-auth-library@11.1.0(supports-color@8.1.1))(undici@6.29.1)(ws@8.23.0)(zod@4.6.7)
@@ -1973,9 +1979,15 @@ importers:
       '@nestjs/config':
         specifier: 'catalog:'
         version: 12.0.1(@nestjs/common@12.1.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(rxjs@7.8.2)
+      '@nestjs/testing':
+        specifier: 'catalog:'
+        version: 12.1.0(@nestjs/common@12.1.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.1.0)(@nestjs/platform-express@12.1.0)
       reflect-metadata:
         specifier: 'catalog:'
         version: 0.2.2
+      typeorm:
+        specifier: 'catalog:'
+        version: 1.1.1(babel-plugin-macros@3.1.0)(better-sqlite3@12.11.1)(pg@8.23.0)(supports-color@8.1.1)
       zod:
         specifier: 'catalog:'
         version: 4.6.7
@@ -1986,9 +1998,6 @@ importers:
       '@golevelup/ts-vitest':
         specifier: 'catalog:'
         version: 4.0.0
-      '@nestjs/testing':
-        specifier: 'catalog:'
-        version: 12.1.0(@nestjs/common@12.1.0(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@8.1.1))(@nestjs/core@12.1.0)(@nestjs/platform-express@12.1.0)
       '@nx/eslint-plugin':
         specifier: 'catalog:'
         version: 24.0.0(@babel/traverse@7.29.8(supports-color@8.1.1))(@swc-node/register@1.12.1(@swc/core@1.16.2(@swc/helpers@0.5.23))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.2(@swc/helpers@0.5.23))(@typescript-eslint/parser@8.70.1(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(supports-color@8.1.1)(typescript@6.0.3))(eslint-config-prettier@10.1.8(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1)))(eslint@10.11.0(jiti@2.7.0)(supports-color@8.1.1))(nx@24.0.0(patch_hash=02d747bd93aea300955436be29dc083b9fc89e2ee1bbaca0100d643f925880fc)(@swc-node/register@1.12.1(@swc/core@1.16.2(@swc/helpers@0.5.23))(@swc/types@0.1.28)(supports-color@8.1.1)(typescript@6.0.3))(@swc/core@1.16.2(@swc/helpers@0.5.23)))(supports-color@8.1.1)(typescript@6.0.3)(verdaccio@7.1.0(supports-color@8.1.1)(typanion@3.14.0))

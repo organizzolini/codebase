@@ -1,10 +1,12 @@
 # inference
 
 The shared OpenRouter chat model for any NestJS project here, built on
-`@langchain/openrouter`. It is a library: no command, no server. A consumer
+`@langchain/openrouter`, and the Postgres checkpointer LangGraph graphs save
+their runs with. It is a library: no command, no server. A consumer
 imports `InferenceModule` and validates its environment with
 `inferenceEnvironmentSchema` (`OPENROUTER_API_KEY` and `OPENROUTER_MODEL`, the
-model id) in its root `ConfigModule`.
+model id) in its root `ConfigModule`. An application that runs graphs also
+imports `CheckpointerModule.forRoot({ project })`.
 
 ## Modules
 
@@ -23,5 +25,32 @@ model id) in its root `ConfigModule`.
   attempt carries `AbortSignal.timeout(INFERENCE_TIMEOUT_MILLISECONDS)` (two
   minutes, in `inference.constants.ts`), so a stalled request throws a
   `TimeoutError`, which the loop retries.
+- `checkpointer`: `CheckpointerModule.forRoot({ project })` (global, like
+  `PostgresqlModule.forRoot`) provides `CheckpointerService`. It connects with
+  `<PROJECT>_POSTGRES_*` through `postgresConnection` from
+  `@codebase/persistence`, in the schema the project's connection names.
+  `saver()` resolves the one `PostgresSaver` and runs `setup()` once, lazily, so
+  importing the module never connects; a failed setup closes the pool and the
+  next call tries again. `startThread(metadata, threadId?)` returns
+  `{ configuration, threadId }`: a UUID unless one is given and the config that
+  makes a graph save under it. The shutdown hook ends the pool. LangGraph.js hands
+  `config.metadata` to `put` but does not copy it into the checkpoint's
+  metadata, so the saver is wrapped (`withConfigMetadata`) to merge it in;
+  without that a thread cannot be found again by what it is about.
+- `thread-history`: `ThreadHistoryService` reads threads back and knows nothing
+  of any graph. `listThreads({ metadata?, limit })` finds threads whose
+  checkpoint metadata contains `metadata` (a JSON `@>` match), newest first, with
+  `{ threadId, metadata, startedAt, stepCount, status, values, errorMessage? }`.
+  `readThread(threadId, { messagesChannel? })` returns the same, and with
+  `messagesChannel` the messages each step added to that state channel; an
+  unknown id throws `ThreadNotFoundError`. Status comes from the newest
+  checkpoint: `failed` when a task's error is recorded (a pending write on the
+  `__error__` channel), `incomplete` when a node is still waiting (a
+  `__start__` or `branch:to:*` channel), otherwise `completed`. The listing is
+  SQL over the checkpoint table because the saver can only list one thread's
+  checkpoints; it goes through a TypeORM `DataSource` because `pg` ships no
+  types here.
 
-Tests mock `ChatOpenRouter`; nothing touches the network.
+Tests mock `ChatOpenRouter`; nothing touches the network. The checkpointer and
+history tests run on a real Postgres through testcontainers
+(`testing/checkpointer-database.fixture.ts`).

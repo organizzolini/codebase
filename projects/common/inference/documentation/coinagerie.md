@@ -5,10 +5,17 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **analytical**:
+- **checkpoint**: One saved state of a thread: LangGraph writes one to the `checkpoints` table after each step, with its metadata and channel values, and `ThreadHistoryService` reads a thread's newest one to tell how the thread ended.
+- **checkpointer**: The `CheckpointerService` that owns the one `PostgresSaver` an application's graphs save checkpoints with; it opens the saver lazily on first use and ends its connection pool at shutdown.
 - **creative**:
+- **framework**: LangGraph's and LangSmith's own config keys (`langgraph_*`, `ls_*` and `thread_id`), which `FRAMEWORK_METADATA_PATTERN` keeps out of the metadata saved on a checkpoint.
 - **generative**:
+- **how**: The parameter of `runThread` in `thread-history.service.integration.test.ts` that picks how the test graph ends: `complete`, `fail` or `interrupt`.
+- **interrupt**: To stop a graph before a named node with `interruptBefore`; the thread-history tests use it to leave an `incomplete` thread.
 - **invoke**:
+- **langgraph**: The graph library, `@langchain/langgraph`, whose state graphs the checkpointer saves; `ThreadHistoryService` reads the channels and pending writes it records.
 - **runnable**:
+- **saver**: LangGraph's name for the store that keeps checkpoints; `CheckpointerService.saver()` resolves the `PostgresSaver`, set up once.
 - **temperature**: How freely the model samples, fixed per tier in `INFERENCE_TIER_TEMPERATURES` in `inference.constants.ts`: 0.06 validator, 0.12 analytical, 0.24 generative, 0.48 creative.
 
 <!-- coinagerie:end -->
