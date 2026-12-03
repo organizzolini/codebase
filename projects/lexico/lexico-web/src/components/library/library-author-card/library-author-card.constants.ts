@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The inscription attributes a search can match, in the order they are shown. */
 export const ATTRIBUTE_FIELDS = [

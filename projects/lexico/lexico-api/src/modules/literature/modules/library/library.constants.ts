@@ -1,14 +1,37 @@
 import { z } from "zod";
-
 import { authorEra, textCollection } from "@codebase/lexico-db";
-
 import {
   LibraryGroupField,
   LibrarySortDirection,
   LibrarySortField,
 } from "./modules/sort/library-sort.entities";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+/** One author era, as the stored value. */
+const eraSchema = z.enum(authorEra);
+
+/** An inclusive range, with the check that its bounds are in order. */
+const rangeSchema = z
+  .object({
+    max: z.number().int().nullish(),
+    min: z.number().int().nullish(),
+  })
+  .refine(
+    (range) =>
+      typeof range.min !== "number" ||
+      typeof range.max !== "number" ||
+      range.min <= range.max,
+    { message: "A range's min must not exceed its max" },
+  );
+
+/** Validates the groups, listed outermost first. */
+const groupSchema = z
+  .array(z.enum(LibraryGroupField))
+  .max(Object.keys(LibraryGroupField).length * 2)
+  .nullish();
+
+// 🌎 Public Constants
 
 /** The page a library request gets when it names no page size. */
 export const LIBRARY_DEFAULT_PAGE_SIZE = 24;
@@ -107,27 +130,10 @@ export const LIBRARY_SORT_RANKS: Partial<
 };
 
 /** A text value a filter or search may hold. */
-const textSchema = z.string().max(LIBRARY_MAX_SEARCH_LENGTH);
-
-/** One author era, as the stored value. */
-const eraSchema = z.enum(authorEra);
-
-/** An inclusive range, with the check that its bounds are in order. */
-const rangeSchema = z
-  .object({
-    max: z.number().int().nullish(),
-    min: z.number().int().nullish(),
-  })
-  .refine(
-    (range) =>
-      typeof range.min !== "number" ||
-      typeof range.max !== "number" ||
-      range.min <= range.max,
-    { message: "A range's min must not exceed its max" },
-  );
+export const textSchema = z.string().max(LIBRARY_MAX_SEARCH_LENGTH);
 
 /** Validates the filters; an absent filter keeps every author and Text. */
-const filtersSchema = z
+export const filtersSchema = z
   .object({
     authorYears: rangeSchema.nullish(),
     eras: z.array(eraSchema).max(LIBRARY_MAX_FILTER_VALUES).nullish(),
@@ -145,7 +151,7 @@ const filtersSchema = z
   .nullish();
 
 /** Validates the sorts, listed in order; an absent direction is ascending. */
-const sortSchema = z
+export const sortSchema = z
   .array(
     z.object({
       direction: z.enum(LibrarySortDirection).nullish(),
@@ -153,12 +159,6 @@ const sortSchema = z
     }),
   )
   .max(LIBRARY_MAX_SORTS)
-  .nullish();
-
-/** Validates the groups, listed outermost first. */
-const groupSchema = z
-  .array(z.enum(LibraryGroupField))
-  .max(Object.keys(LibraryGroupField).length * 2)
   .nullish();
 
 /** Validates the arguments of one page of a Text's children. */

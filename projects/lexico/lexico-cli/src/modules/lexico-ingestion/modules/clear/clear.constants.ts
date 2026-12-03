@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 export const clearPromptResponseSchema = z.object({
   dictionary: z.boolean().optional(),

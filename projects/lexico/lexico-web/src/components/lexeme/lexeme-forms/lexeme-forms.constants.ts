@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Parts of speech with a forms table, and its kind. */
 export const TABLE_KINDS: Readonly<

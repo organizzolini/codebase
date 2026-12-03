@@ -1,6 +1,8 @@
 import * as z from "zod/mini";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The word a history entry recorded, validated at the server function boundary. */
 export const getHistoryLexemeInputSchema = z.object({

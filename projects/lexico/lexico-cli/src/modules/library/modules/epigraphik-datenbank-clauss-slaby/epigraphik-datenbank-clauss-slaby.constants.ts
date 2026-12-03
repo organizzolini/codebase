@@ -3,16 +3,18 @@
 
 import { z } from "zod";
 
-// ♟️ Constants
-
-export const epigraphikDatenbankChunkResponseSchema = z.object({
-  data: z.array(z.unknown()),
-});
+// 🔏 Private Constants
 
 /** An optional attribute; a wrong-shaped value reads as absent. */
 const optionalAttribute = <T extends z.ZodType>(
   schema: T,
 ): z.ZodCatch<z.ZodOptional<z.ZodNullable<T>>> => schema.nullish().catch(null);
+
+// 🌎 Public Constants
+
+export const epigraphikDatenbankChunkResponseSchema = z.object({
+  data: z.array(z.unknown()),
+});
 
 // Attribute field names are unverified against the live API (it returned 403), so a wrong name
 // nulls that attribute; the run's coverage log and warning expose it.

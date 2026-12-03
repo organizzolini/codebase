@@ -2,7 +2,9 @@ import { z } from "zod";
 
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 // 🌱 Add environment schema fields here
 export const environmentSchema = z.object({

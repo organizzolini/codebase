@@ -3,7 +3,9 @@ import { LIBRARY_ATTRIBUTE_ICONS } from "../library-sort/library-sort.constants"
 
 import type { FilterOperator } from "@codebase/presentation";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Names the Filter button for a reader who cannot see its icon. */
 export const FILTER_BUTTON_LABEL = "Filter";

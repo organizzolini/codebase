@@ -1,6 +1,8 @@
 import type { PartitionCounts } from "./literature.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** A parent with no children counts nothing. */
 export const EMPTY_PARTITION_COUNTS: PartitionCounts = {

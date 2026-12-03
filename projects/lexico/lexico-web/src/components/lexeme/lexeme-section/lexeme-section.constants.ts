@@ -1,6 +1,8 @@
 import { ChevronDown, ChevronsDown, ChevronUp } from "lucide-react";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The caret for each state: down to open, double down for the preview, up to close. */
 export const CARETS = {

@@ -5,7 +5,9 @@ import { findHistoryLexeme } from "./history-lexeme.utilities";
 
 import type { LexemeResult } from "../../lexeme/lexeme-card/lexeme-card.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /**
  * Loads the lexeme a history entry recorded, as a search result card shows it.

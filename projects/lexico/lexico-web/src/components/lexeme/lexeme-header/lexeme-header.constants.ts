@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Parts of speech whose inflection is by declension and gender. */
 export const DECLINED_PARTS_OF_SPEECH: ReadonlySet<string> = new Set([

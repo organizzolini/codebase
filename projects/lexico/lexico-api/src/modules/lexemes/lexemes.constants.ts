@@ -13,7 +13,9 @@ import { PrepositionInflectionType } from "./modules/inflections/preposition-inf
 import { UninflectedInflectionType } from "./modules/inflections/uninflected-inflection.entities";
 import { VerbInflectionType } from "./modules/inflections/verb-inflection.entities";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Concrete types no resolver names, so `Form` interfaces resolve. */
 export const ORPHANED_GRAPHQL_TYPES = [
