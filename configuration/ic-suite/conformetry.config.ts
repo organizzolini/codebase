@@ -36,11 +36,9 @@ function defineInputs(
   return inputs;
 }
 
-/**
- * The instance groups of a TypeScript file generator: modules in NestJS
- * projects, components and hooks in React projects, `testing` folders in both,
- * and the one untagged project that holds modules without a framework tag.
- */
+// The instance groups of a TypeScript file generator: modules in NestJS
+// projects, components and hooks in React projects, `testing` folders in both,
+// and the one untagged project that holds modules without a framework tag.
 function defineFileInstances(suffix: string): ConformetryNxInstanceGroup[] {
   const within = (...folders: string[]): string[] =>
     folders.map((folder) => `${folder}/**/*.${suffix}.ts`);
