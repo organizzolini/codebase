@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { CssResult } from "./css.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The at-rule name a media query uses. */
 export const CSS_MEDIA_AT_RULE = "media";

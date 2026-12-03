@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { HclResult } from "./hcl.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Matches a block header, capturing the kind of block it opens. */
 export const HCL_BLOCK_PATTERN = /^([A-Za-z_]\w*)\s+(?:"[^"]*"\s*)*\{/;

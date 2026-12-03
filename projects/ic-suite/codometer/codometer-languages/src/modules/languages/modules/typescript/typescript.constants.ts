@@ -1,12 +1,13 @@
-// ♟️ Constants
-
 import tsCompiler from "typescript";
-
 import type { TypescriptResult } from "./typescript.types";
 import type {
   CodometerSymbolKind,
   CodometerSymbolModifier,
 } from "@codometer/core";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Declaration kind per syntax kind; class-body callables count as `method`. */
 export const SYMBOL_KIND_BY_SYNTAX_KIND: Partial<

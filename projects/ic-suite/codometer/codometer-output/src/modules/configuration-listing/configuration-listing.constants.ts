@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Placeholder for an empty limit cell, never leaving it blank. */
 export const ABSENT_LABEL = "—";

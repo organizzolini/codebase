@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { PythonResult } from "./python.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 export const EMPTY_PYTHON_RESULT: PythonResult = {
   classes: 0,

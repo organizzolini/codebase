@@ -1,4 +1,4 @@
-// ♟️ Constants
+// 🔏 Private Constants
 
 import {
   CODOMETER_SEVERITIES,
@@ -152,6 +152,8 @@ const markdownOutputSchema = z
         "Markdown output needs a path, a write function, or both — otherwise nothing names the file to write.",
     },
   );
+
+// 🌎 Public Constants
 
 /** Validates a configuration file; Zod silently drops removed fields. */
 export const codometerConfigurationSchema = z

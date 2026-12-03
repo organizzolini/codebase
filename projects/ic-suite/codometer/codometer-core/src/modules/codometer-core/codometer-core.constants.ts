@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 // 🚨 Errors
 
 /** Raised when an explicitly named configuration file does not exist. */
@@ -51,7 +49,10 @@ export class UnknownConfigurationFileTypeError extends Error {
     this.name = "UnknownConfigurationFileTypeError";
   }
 }
-// ♟️ Constants
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Badge groups a counter renders into; misspellings fail the configuration. */
 export const CODOMETER_STATISTIC_GROUPS = [
