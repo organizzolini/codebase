@@ -1,6 +1,6 @@
-// ♟️ Constants
-
 import { z } from "zod";
+
+// ♟️ Constants
 
 export const corpusScriptorumTreeNodeSchema = z.object({
   path: z.string(),

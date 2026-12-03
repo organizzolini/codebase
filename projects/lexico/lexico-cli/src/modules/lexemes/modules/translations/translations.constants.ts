@@ -1,4 +1,5 @@
 // ♟️ Constants
+
 /**
  * Constants for translation skipping
  */

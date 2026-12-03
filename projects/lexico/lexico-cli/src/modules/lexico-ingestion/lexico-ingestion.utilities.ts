@@ -8,6 +8,8 @@ import type {
   SelectChoiceArguments,
 } from "./lexico-ingestion.types";
 
+// 🌎 Public Functions
+
 /**
  * Returns the text given to a flag, or `undefined` when the flag was omitted,
  * passed bare, or passed an empty value.
@@ -71,3 +73,5 @@ export async function selectChoice({
 
   return choice === NO_SELECTION_CHOICE ? undefined : choice;
 }
+
+// 🔏 Private Functions

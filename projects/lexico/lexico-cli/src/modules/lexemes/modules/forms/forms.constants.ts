@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import {
   formCaseValues,
   formGerundCaseValues,
@@ -13,6 +11,8 @@ import {
   type PartOfSpeech,
   partOfSpeechEnumValues,
 } from "@codebase/lexico-db";
+
+// ♟️ Constants
 
 const isNormalizableStringArray = (
   values: readonly (number | string)[] | Readonly<Record<string, never>>,

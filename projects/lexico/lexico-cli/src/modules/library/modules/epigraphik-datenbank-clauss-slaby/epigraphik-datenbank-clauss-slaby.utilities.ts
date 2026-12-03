@@ -3,6 +3,8 @@
 
 import type { EpigraphikDatenbankRecord } from "./epigraphik-datenbank-clauss-slaby.types";
 
+// 🌎 Public Functions
+
 /** Frontmatter keys for the province and each attribute; a missing one is undefined. */
 export function buildEdcsAttributes(
   object: EpigraphikDatenbankRecord["obj"],
@@ -17,3 +19,5 @@ export function buildEdcsAttributes(
     start_year: object.datierung_von ?? undefined,
   };
 }
+
+// 🔏 Private Functions

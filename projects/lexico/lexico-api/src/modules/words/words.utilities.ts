@@ -20,6 +20,8 @@ import type {
 import type { MappedFields } from "@codebase/interface";
 import type { Word, WordForm, WordLexeme } from "@codebase/lexico-db";
 
+// 🌎 Public Functions
+
 /**
  * Maps a word-form link, with its form and word joined, to the type a lexeme
  * exposes it as.
@@ -57,3 +59,5 @@ export function toWordType(word: Word): WordType {
     wordLexemes: mapRelationConnection(word.wordLexemes, toWordLexemeType),
   } satisfies MappedFields<WordType, WordRelationField>);
 }
+
+// 🔏 Private Functions

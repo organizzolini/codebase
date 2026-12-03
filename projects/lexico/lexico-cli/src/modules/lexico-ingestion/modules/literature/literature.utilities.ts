@@ -21,6 +21,8 @@ import type { Author, AuthorEra, Text, Token } from "@codebase/lexico-db";
 import type { Repository } from "typeorm";
 import type { QueryDeepPartialEntity } from "typeorm/query-builder/QueryPartialEntity.js";
 
+// 🌎 Public Functions
+
 /**
  * Waits as long as Wikidata's Retry-After header asks, else doubles the request delay for each
  * try, never longer than the cap.
@@ -136,6 +138,8 @@ export async function removeReplacedTexts(
   await repository.softDelete(replaced.map((text) => text.id));
   return replaced.length;
 }
+
+// 🔏 Private Functions
 
 /** The earliest usable year among a field's values in every row. */
 function earliestYear(

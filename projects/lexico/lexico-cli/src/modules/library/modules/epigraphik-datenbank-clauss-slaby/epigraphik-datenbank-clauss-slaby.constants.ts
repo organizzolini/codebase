@@ -1,9 +1,9 @@
-// ♟️ Constants
-
 // `obj` is the field name the EDCS API returns, not an abbreviation this code chose.
 // cspell:ignore obj fundort inschrifttyp datierung
 
 import { z } from "zod";
+
+// ♟️ Constants
 
 export const epigraphikDatenbankChunkResponseSchema = z.object({
   data: z.array(z.unknown()),

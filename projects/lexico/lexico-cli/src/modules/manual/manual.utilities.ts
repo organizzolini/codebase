@@ -13,6 +13,8 @@ import {
 
 import { MANUAL_FORM_WORDS } from "./manual.constants";
 
+// 🌎 Public Functions
+
 /**
  * Builds adjectival forms for manual lexeme ingestion.
  */
@@ -251,6 +253,8 @@ export function buildRomanNumeralTemplate(): Lexeme {
 
   return lexeme;
 }
+
+// 🔏 Private Functions
 
 /**
  * Creates a strongly-typed adjectival form from string form dimensions.

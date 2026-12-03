@@ -8,6 +8,8 @@ import {
   LibrarySortField,
 } from "./modules/sort/library-sort.entities";
 
+// ♟️ Constants
+
 /** The page a library request gets when it names no page size. */
 export const LIBRARY_DEFAULT_PAGE_SIZE = 24;
 

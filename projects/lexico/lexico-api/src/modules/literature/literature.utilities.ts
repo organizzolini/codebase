@@ -33,6 +33,8 @@ import type {
 import type { Connection, MappedFields } from "@codebase/interface";
 import type { Author, Line, Text, Token } from "@codebase/lexico-db";
 
+// 🌎 Public Functions
+
 /** Returns a connection holding no edges and counting nothing. */
 export function createEmptyConnection<T>(): Connection<T> {
   return createConnection<T>({
@@ -187,6 +189,8 @@ export function toTokenType(token: Token): TokenType {
     word: mapNullableRelation(token.word, toWordType),
   } satisfies MappedFields<TokenType, TokenRelationField>);
 }
+
+// 🔏 Private Functions
 
 /**
  * Reads the row a cursor claims to name, or null when the cursor is absent or

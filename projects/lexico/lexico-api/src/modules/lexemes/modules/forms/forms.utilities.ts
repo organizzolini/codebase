@@ -22,6 +22,8 @@ import { SupineFormType } from "./supine-form.entities";
 import type { FormType } from "./form.entities";
 import type { GraphQLFields } from "@codebase/interface";
 
+// 🌎 Public Functions
+
 /**
  * Maps a form entity to the GraphQL type of its own kind, the class the
  * `Form` interface resolves a returned form by.
@@ -54,6 +56,8 @@ export function toFormType(form: Form): FormType {
   }
   return toNonFiniteFormType(form);
 }
+
+// 🔏 Private Functions
 
 /** Maps the verbal-noun, participle, infinitive, and adverb forms. */
 function toNonFiniteFormType(form: Form): FormType {

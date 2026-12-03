@@ -1,10 +1,10 @@
-// ♟️ Constants
-
 import type {
   ManualDeletionLexeme,
   ManualPraenomenAbbreviation,
 } from "./manual.types";
 import type { Form } from "@codebase/lexico-db";
+
+// ♟️ Constants
 
 export const MANUAL_LEXEMES_TO_DELETE: readonly ManualDeletionLexeme[] = [
   { disambiguator: 0, lemma: "qui" },

@@ -39,6 +39,8 @@ import type {
 } from "./search.types";
 import type { GraphQLFields } from "@codebase/interface";
 
+// 🌎 Public Functions
+
 /**
  * Decomposes possible Latin enclitic suffixes (-que, -ve, -ne) from a query string.
  */
@@ -156,6 +158,8 @@ export function toLexemeSearchResult(
 export function toRankedScore(key: unknown): number {
   return -Number(key);
 }
+
+// 🔏 Private Functions
 
 /**
  * Formats nominal, adjectival, and participial declined forms.

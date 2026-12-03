@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import {
   adjectiveDeclensionValues,
   adjectiveDegreeValues,
@@ -9,6 +7,8 @@ import {
   prepositionCases,
   verbConjugationValues,
 } from "@codebase/lexico-db";
+
+// ♟️ Constants
 
 const isCompactStringArray = (
   values: readonly (number | string)[] | Readonly<Record<string, never>>,

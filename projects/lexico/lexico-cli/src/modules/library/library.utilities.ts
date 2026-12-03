@@ -10,6 +10,8 @@ import {
 
 import type { TextCollection } from "@codebase/lexico-db";
 
+// 🌎 Public Functions
+
 /**
  * Clean up common Latin Library boilerplate patterns.
  */
@@ -165,3 +167,5 @@ export function toBoundedTitle(title: string): string {
   const boundary = title.slice(0, length + 1).lastIndexOf(" ");
   return `${title.slice(0, boundary > 0 ? boundary : length).trimEnd()}…`;
 }
+
+// 🔏 Private Functions

@@ -21,6 +21,8 @@ import type {
   Translation,
 } from "@codebase/lexico-db";
 
+// 🌎 Public Functions
+
 /** Maps a lexeme entity, and each relation it loaded, to its GraphQL type. */
 export function toLexemeType(lexeme: Lexeme): LexemeType {
   return Object.assign(new LexemeType(), {
@@ -77,3 +79,5 @@ export function toTranslationType(translation: Translation): TranslationType {
     data: translation.data,
   } satisfies GraphQLFields<TranslationType>);
 }
+
+// 🔏 Private Functions

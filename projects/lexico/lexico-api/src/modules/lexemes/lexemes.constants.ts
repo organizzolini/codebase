@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import { AdjectivalFormType } from "./modules/forms/adjectival-form.entities";
 import { AdverbFormType } from "./modules/forms/adverb-form.entities";
 import { FiniteVerbFormType } from "./modules/forms/finite-verb-form.entities";
@@ -14,6 +12,8 @@ import { NounInflectionType } from "./modules/inflections/noun-inflection.entiti
 import { PrepositionInflectionType } from "./modules/inflections/preposition-inflection.entities";
 import { UninflectedInflectionType } from "./modules/inflections/uninflected-inflection.entities";
 import { VerbInflectionType } from "./modules/inflections/verb-inflection.entities";
+
+// ♟️ Constants
 
 /** Concrete types no resolver names, so `Form` interfaces resolve. */
 export const ORPHANED_GRAPHQL_TYPES = [

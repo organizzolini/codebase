@@ -14,6 +14,8 @@ import {
 
 import { WordCandidateType } from "./word-candidate.entities";
 
+// 🌎 Public Functions
+
 /**
  * Describes a form the way a grammar book words it, such as "ablative
  * singular" or "present indicative active third singular".
@@ -72,6 +74,8 @@ export function toWordCandidates(
     }),
   );
 }
+
+// 🔏 Private Functions
 
 /** Describes the non-finite verb forms, gerunds, supines, and adverbs. */
 function describeVerbalForm(form: Form): string {

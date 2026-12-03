@@ -25,6 +25,8 @@ import type {
 } from "../../literature.types";
 import type { Connection } from "@codebase/interface";
 
+// 🌎 Public Functions
+
 /**
  * Batches relation connection requests in one tick into a single call paging all parents together. Answers are cached per request.
  */
@@ -116,6 +118,8 @@ export async function paginateQueryByParent<Entity extends IdentifiedEntity>(
   }
   return connections;
 }
+
+// 🔏 Private Functions
 
 /**
  * Builds one parent's connection and its neighbor flags, as `paginateQuery` does. A `before` cursor always leaves a next page.

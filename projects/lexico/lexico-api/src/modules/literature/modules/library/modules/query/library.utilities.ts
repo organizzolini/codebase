@@ -35,6 +35,8 @@ import type {
 } from "../sort/library-sort.entities";
 import type { ZodError } from "zod";
 
+// 🌎 Public Functions
+
 /**
  * Escapes a search term for a LIKE pattern, so that `%` and `_` match
  * themselves and only the wildcards the query adds match anything.
@@ -175,6 +177,8 @@ export function toLibraryTextsPageType(
     totalCount: page.totalCount,
   });
 }
+
+// 🔏 Private Functions
 
 /** The bad-user-input error that reports every problem in some arguments. */
 function badInput(error: ZodError): GraphQLError {

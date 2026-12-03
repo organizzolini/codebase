@@ -35,6 +35,8 @@ import { Token } from "../literature/token.entity";
 
 import { DATABASE_PROJECT } from "./database.constants";
 
+// ♟️ Constants
+
 export const DATABASE_ENTITIES = [
   Lexeme,
   Inflection,

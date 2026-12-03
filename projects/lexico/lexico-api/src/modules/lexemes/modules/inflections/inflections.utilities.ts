@@ -18,6 +18,8 @@ import { VerbInflectionType } from "./verb-inflection.entities";
 import type { InflectionType } from "./inflection.entities";
 import type { GraphQLFields } from "@codebase/interface";
 
+// 🌎 Public Functions
+
 /**
  * Maps an inflection entity to the GraphQL type of its own part of speech,
  * the class the `Inflection` interface resolves a returned inflection by.
@@ -46,6 +48,8 @@ export function toInflectionType(inflection: Inflection): InflectionType {
   }
   return toInvariableInflectionType(inflection);
 }
+
+// 🔏 Private Functions
 
 /** Maps the adverb, preposition, and uninflected inflections. */
 function toInvariableInflectionType(inflection: Inflection): InflectionType {
