@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.24.0](https://github.com/organizzolini/codebase/compare/v6.23.4...v6.24.0) (2026-12-03)
+
+### ✨ Features
+
+* **caelundas:** ✨ write events as the run goes and store every instant ([#2834](https://github.com/organizzolini/codebase/issues/2834)) ([86bed06](https://github.com/organizzolini/codebase/commit/86bed06a77112cec1663a5aa042e3e646e20ec15)), closes [#2829](https://github.com/organizzolini/codebase/issues/2829)
+
+### 🐛 Bug Fixes
+
+* **deployments:** 🐛 upload only the workspace coverage reports ([#2838](https://github.com/organizzolini/codebase/issues/2838)) ([238a096](https://github.com/organizzolini/codebase/commit/238a096c3c9efdee7c51454b902b56c60141bcd7)), closes [#2831](https://github.com/organizzolini/codebase/issues/2831) [#2837](https://github.com/organizzolini/codebase/issues/2837) [#2831](https://github.com/organizzolini/codebase/issues/2831)
+
 ## [6.23.4](https://github.com/organizzolini/codebase/compare/v6.23.3...v6.23.4) (2026-12-03)
 
 ### 📝 Documentation
