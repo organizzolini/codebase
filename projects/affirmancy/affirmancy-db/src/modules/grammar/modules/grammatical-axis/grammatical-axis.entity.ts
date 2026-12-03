@@ -1,8 +1,14 @@
-import { Column } from "typeorm";
+import { Check, Column } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
+import {
+  SLUG_CHECK_EXPRESSION,
+  SLUG_CHECK_NAME,
+} from "../../../database/database.constants";
+
 /** The columns every grammatical axis table shares: a named value with a note for the model. */
+@Check(SLUG_CHECK_NAME, SLUG_CHECK_EXPRESSION)
 export abstract class GrammaticalAxis extends PostgresqlUpdatableEntity {
   @Column("varchar", {
     comment: "The value's display name, in Title Case (e.g. 'Indicative')",

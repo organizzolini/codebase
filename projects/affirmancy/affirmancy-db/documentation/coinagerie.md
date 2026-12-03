@@ -9,6 +9,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **affirmation**: One generated sentence that passed validation, for a subject and a grammar, held in `Affirmation` in `affirmation.entity.ts`; its `thread_id` names the run's LangGraph checkpoint thread.
 - **air**: The element of the Swords suit, held in `Element` in `element.entity.ts`; also what the Hebrew letter Aleph governs, so the Fool is Air through its letter.
 - **ajna**: The Sanskrit name of the Third Eye chakra, in the subject name "Third Eye Chakra (Ajna)" in `chakra.constants.ts`; the chakra of every tarot court card.
+- **alchemical**: The Unicode block U+1F700 to U+1F77F of alchemical symbols such as 🜁 (Air), which are text glyphs: a `symbol` may use them and an `emoji` may not, as `SYMBOL_CHECK_PATTERN` and `EMOJI_CHECK_PATTERN` in `database.constants.ts` say.
 - **aleph**: The first Hebrew letter in `hebrew-letter.constants.ts`, a Mother letter on path 11 from Kether to Chokmah that governs the element Air.
 - **anahata**: The Sanskrit name of the Heart chakra, in the subject name "Heart Chakra (Anahata)" in `chakra.constants.ts`.
 - **angel**: The lowest of the nine angelic choirs, named Angels in `angelic-choir.constants.ts` (Latin Angeli, order 1, Third sphere), held in `AngelicChoir` in `angelic-choir.entity.ts`.
@@ -47,17 +48,22 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **emperor**: The fourth major arcana, whose Hebrew letter is Heh (named He in `hebrew-letter.constants.ts`); through it the card derives the sign Aries.
 - **exaltation**: The sign where a planet is honored, a strength just below its domicile, held as the `exaltationPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`. The workbook swapped this column with detriment; the seeds hold the corrected table.
 - **fa**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
+- **face**: The word in `GRINNING_FACE` (U+1F600) in `symbolic.entity.integration.test.ts`, a sample that the emoji check accepts and the symbol check rejects.
 - **fall**: The sign where a planet is weakest in honor because it opposes its exaltation, held as the `fallPlanet` link of `AstrologySign` in `astrology-sign.entity.ts`; not the season or an act of falling.
+- **fehu**: The first Elder Futhark rune, ᚠ (U+16A0), used in `symbolic.entity.integration.test.ts` as a sample text symbol; its subject row is in `rune.constants.ts`.
+- **fifteen**: The last word of `VARIATION_SELECTOR_FIFTEEN` (U+FE0E) in `symbolic.entity.integration.test.ts`, the selector that asks for text and that a `symbol` may carry; the emoji selector U+FE0F is `sixteen`.
 - **finger**: One of the five fingers of the hand, held in `HandFinger` in `hand-finger.entity.ts`; a mount links to one, and a phalanx belongs to one (the thumb has none, since it has two phalanges).
 - **fire**: The first primary element in `element.constants.ts` (order 3 in `subjects.py`), with the season Summer, the time Noon, the direction South and the world Atziluth.
 - **garnet**: The first gemstone in `gemstone.constants.ts`, born in January and colored Red.
 - **gentleman**: A Lenormand card in `lenormand-second.constants.ts` that duplicates the Man with the opposite polarity, as the workbook has it; both carry the Ace of Hearts.
 - **grammar**: One affirmation grammar: a choice of one value, or none, on each of the nine axes, stored as a `Grammar`. The `src/modules/grammar` module owns the tables and `GrammarService.seed`.
 - **grammatical**: Prefix of every table and entity for the grammar axes and the grammars built from them, such as `GrammaticalMood` and `grammatical_moods`.
+- **grin**: The first word of `GRINNING_FACE` (U+1F600) in `symbolic.entity.integration.test.ts`, the sample emoji used to show what a symbol must not be.
 - **he**: The fifth Hebrew letter as `subjects.py` spells it (the workbook says Heh), a Simple letter on path 15 that governs the sign Aries by the Golden Dawn assignment.
 - **hebrew**: Two things share this word. The Hebrew letter is one of the 22 letters, each a path of the Tree of Life, held in `HebrewLetter` in `hebrew-letter.entity.ts`. The Hebrew name of a Sefirah (such as כתר) is held in `hebrewName` of `Sefirah` in `sefirah.entity.ts`.
 - **hod**: The eighth Sefirah, Hod (Splendor), in `sefirah.constants.ts`; the Sefirah of every Eight in the tarot and of four Lenormand cards (Tower, Fox, Book and Letter).
 - **initially**: Part of the `DEFERRABLE INITIALLY DEFERRED` constraint attribute: the check starts out waiting until commit instead of running per row.
+- **joiner**: The zero-width joiner U+200D, which fuses emoji into one, as in the rainbow flag; the emoji check allows it only between two emoji.
 - **kether**: The first Sefirah in `sefirah.constants.ts`, Crown, in the world Atziluth with the color White and the Crown chakra; the first end of the paths of Aleph, Beth and Gimel.
 - **lady**: A Lenormand card that duplicates the Woman with the opposite polarity; both carry the Ace of Spades.
 - **letter**: Two things share this word. The Hebrew letter is a subject held in `HebrewLetter` in `hebrew-letter.entity.ts`. The `letter` column of `Rune` in `rune.entity.ts` is the rune's Latin transliteration (such as Th, or J/Y for Jera).
@@ -87,6 +93,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pluto**: The tenth planet in `astrology-planet.constants.ts`; it stays a planet here, whatever astronomy says.
 - **polarity**: Two things share this word. The grammatical polarity axis is whether a sentence affirms or negates, held in `GrammaticalPolarity` in `grammatical-polarity.entity.ts`. The astrology polarity is Positive or Negative, held in `Polarity` in `polarity.entity.ts`; the workbook calls them Active and Passive, and Active maps to Positive.
 - **quincunx**: The aspect of 150 degrees, five twelfths of a circle, in `astrology-aspect.constants.ts`; its fraction was lost to a date in the workbook and recovered from the angle.
+- **rainbow**: The rainbow emoji U+1F308 in `symbolic.entity.integration.test.ts`, the end of the rainbow flag sequence (flag, U+FE0F, joiner, rainbow) that the emoji check must accept.
 - **rider**: The first Lenormand card, in `lenormand-first.constants.ts`; it carries the Nine of Hearts.
 - **ruler**: The planet or asteroid a Lenormand card is tied to, held in `planet` and `asteroid` of `LenormandCard`, never both; the Cross has only a ruler, Lilith, and no sign.
 - **sacral**: The second chakra, "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`; the chakra of the Ten of Cups and the other Cups pips.
@@ -101,7 +108,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sixteen**: The last word of `VARIATION_SELECTOR_SIXTEEN` (U+FE0F) in `full-seeding.service.integration.test.ts`, the character the emoji uniqueness test strips before comparing; also the number subject Sixteen.
 - **slugify**: The shared function in `database.utilities.ts` that turns a display name into its lower kebab case slug, so a seed derives the slug from the name.
 - **solar**: The first word of the Solar Plexus chakra, "Solar Plexus Chakra (Manipura)" in `chakra.constants.ts`.
+- **spade**: The word in `PLAYING_CARD_ACE_OF_SPADES` (U+1F0A1) in `symbolic.entity.integration.test.ts`, a playing card, which is a text glyph a `symbol` may use; the Spades suit itself is a row of `PlayingCardSuit`.
 - **sphere**: One of the three triads of angelic choirs (First, Second, Third), held in `ChoirSphere` in `choir-sphere.entity.ts`; each choir links to one.
+- **splay**: The word in `HAND_WITH_FINGERS_SPLAYED` (U+1F590) in `symbolic.entity.integration.test.ts`, the hand emoji paired with a ring to test an emoji of two pictographs.
 - **steam**: A compound element in `element.constants.ts`, Fire - Water, with the emoji ♨️.
 - **strengthen**: The element operator whose sign is `*`, held as a row of `ElementOperator` in `element-operator.entity.ts`; Fire has it as its operator and Energy is Fire * Fire.
 - **suit**: A tarot suit or the Major Arcana, held in `CardSuit` in `card-suit.entity.ts` with its Latin name and element; a playing-card suit is separate, in `PlayingCardSuit`, and maps to one.

@@ -1,6 +1,13 @@
-import { Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
+import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
+
+import {
+  EMOJI_CHECK_EXPRESSION,
+  EMOJI_CHECK_NAME,
+  SLUG_CHECK_EXPRESSION,
+  SLUG_CHECK_NAME,
+} from "../../../database/database.constants";
 
 import type { GrammaticalAspect } from "../grammatical-aspect/grammatical-aspect.entity";
 import type { GrammaticalDeixis } from "../grammatical-deixis/grammatical-deixis.entity";
@@ -18,6 +25,8 @@ import type { Relation } from "typeorm";
  * name and slug from the values. No two rows choose the same values; the
  * migration adds `NULLS NOT DISTINCT`.
  */
+@Check(EMOJI_CHECK_NAME, EMOJI_CHECK_EXPRESSION)
+@Check(SLUG_CHECK_NAME, SLUG_CHECK_EXPRESSION)
 @Entity({
   comment: "An affirmation grammar: one value, or none, on each axis",
   name: "grammars",

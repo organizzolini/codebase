@@ -154,7 +154,7 @@ describe(GrammarService, () => {
       const base = { note: TEST_NOTE };
       const labelled = (label: string): Record<string, string> => ({
         ...base,
-        emoji: `🧪${label}`,
+        emoji: "🧪",
         name: `Test ${label}`,
         slug: `test-${label}`,
       });
@@ -259,7 +259,7 @@ describe(GrammarService, () => {
         `DELETE FROM "${SCHEMA_NAME}"."grammatical_tense_examples" WHERE rank = 2`,
       );
       await database.dataSource.query(
-        `UPDATE "${SCHEMA_NAME}"."grammars" SET emoji = 'x' WHERE emoji = '💡'`,
+        `UPDATE "${SCHEMA_NAME}"."grammars" SET emoji = '🧪' WHERE emoji = '💡'`,
       );
 
       await expect(projectSeededContent()).resolves.not.toStrictEqual(before);

@@ -1,5 +1,6 @@
 import { Check, Column, Entity } from "typeorm";
 
+import { EMOJI_CHECK_PATTERN } from "../../../database/database.constants";
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 import { Subject } from "../../../subject/modules/subject/subject.entity";
 
@@ -7,6 +8,10 @@ import { Subject } from "../../../subject/modules/subject/subject.entity";
  * The Solfeggio subjects. Each is a tone of the major scale, so the tone's
  * pitch, interval, ratio, mode and function are columns here, not a table.
  */
+@Check(
+  "solfeggio_interval_emoji_characters",
+  `"interval_emoji" ~ '${EMOJI_CHECK_PATTERN}'`,
+)
 @Check(
   "solfeggio_ratio_positive",
   '"ratio_numerator" > 0 AND "ratio_denominator" > 0',

@@ -72,6 +72,14 @@ const EMOJI_PRESENTATION_PATTERN = /\p{Emoji_Presentation}(?!\uFE0E)/u;
 /** The kebab-case form: lower-case ASCII words joined by single hyphens. */
 const KEBAB_CASE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
+/** Whether a symbol would show as an emoji: it has U+FE0F or an unqualified default-emoji glyph. */
+function isEmojiPresentation(symbol: string): boolean {
+  return (
+    symbol.includes(VARIATION_SELECTOR_SIXTEEN) ||
+    EMOJI_PRESENTATION_PATTERN.test(symbol)
+  );
+}
+
 /** Every name and slug of every table that has both, tagged with its table. */
 async function listNamesAndSlugs(): Promise<
   { name: string; slug: string; tableName: string }[]
@@ -122,6 +130,30 @@ async function listSubjectLabels(): Promise<
         symbol,
       })),
     );
+  }
+
+  return rows;
+}
+
+/** Every stated symbol of every table that has the column, lookups and subjects alike. */
+async function listSymbols(): Promise<
+  { name: string; symbol: string; tableName: string }[]
+> {
+  const tables: { table_name: string }[] = await database.dataSource.query(
+    `SELECT table_name FROM information_schema.columns
+      WHERE table_schema = $1 AND column_name = 'symbol' ORDER BY table_name`,
+    [SCHEMA_NAME],
+  );
+  const rows: { name: string; symbol: string; tableName: string }[] = [];
+
+  for (const { table_name: tableName } of tables) {
+    const tableRows: { name: string; symbol: string }[] =
+      await database.dataSource.query(
+        `SELECT name, symbol FROM "${SCHEMA_NAME}"."${tableName}"
+          WHERE symbol IS NOT NULL ORDER BY name`,
+      );
+
+    rows.push(...tableRows.map((row) => ({ ...row, tableName })));
   }
 
   return rows;
@@ -336,23 +368,25 @@ describe("seeding every module", () => {
   );
 
   it(
-    "stores every symbol as a text character, never as an emoji",
+    "stores every symbol, of any table, as a text character, never as an emoji",
     async () => {
-      const labels = await listSubjectLabels();
-      const emojiSymbols = labels.filter(({ symbol }) => {
-        if (symbol === null) {
-          return false;
-        }
+      const ariesCodePoint = 0x26_48;
+      const textSelector = String.fromCodePoint(0xfe_0e);
+      const aries = String.fromCodePoint(ariesCodePoint);
 
-        if (symbol.includes(VARIATION_SELECTOR_SIXTEEN)) {
-          return true;
-        }
+      // The pattern must see a bare default-emoji glyph, and accept it asked for text.
+      expect(EMOJI_PRESENTATION_PATTERN.test(aries)).toBe(true);
+      expect(EMOJI_PRESENTATION_PATTERN.test(`${aries}${textSelector}`)).toBe(
+        false,
+      );
 
-        return EMOJI_PRESENTATION_PATTERN.test(symbol);
-      });
+      const symbols = await listSymbols();
+      const emojiSymbols = symbols.filter(({ symbol }) =>
+        isEmojiPresentation(symbol),
+      );
 
       expect(
-        emojiSymbols.map(({ name, subjectType }) => `${subjectType}/${name}`),
+        emojiSymbols.map(({ name, tableName }) => `${tableName}/${name}`),
       ).toStrictEqual([]);
     },
     AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,

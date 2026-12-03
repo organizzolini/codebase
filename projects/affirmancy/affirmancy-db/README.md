@@ -17,6 +17,16 @@ each entity to `DATABASE_ENTITIES` in
 Keep migrations under `migrations/`. They are never run or synchronized on
 application startup.
 
+### Checked text columns
+
+Postgres checks every row, so a bad value fails the insert. A `slug` is lower
+kebab case (`the-fool`). An `emoji` is only emoji: pictographs, a variation
+selector, skin tones, keycap digits, flags and zero-width joined sequences; null passes
+where the column is optional. A `symbol` is a text glyph: no white space, no
+U+FE0F and nothing from the emoji-only blocks, so a zodiac sign is stored as
+U+2648 followed by U+FE0E, never as an emoji. The entities declare the checks and
+`database.constants.ts` holds the patterns.
+
 ### Stored results
 
 The database stores only the end results of a run: the `affirmations` that passed

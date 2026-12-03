@@ -47,7 +47,9 @@ them.
 The migrations are one fresh initial migration, generated from the entities. When
 the schema changes before anything has shipped, regenerate it (delete the files, then run `affirmancy-db:migration:generate`
 against a scratch database, never `affirmancy_development`) and re-apply the hand edits
-above. `data-source.constants.integration.test.ts` runs it up and down and fails when
+above. The generate target also runs `eslint --fix` over the project; format the migration
+by hand instead, then run `sqlfluff-format:write` for the extracted SQL. Setting
+`AFFIRMANCY_POSTGRES_DATABASE` points the command at the scratch database. `data-source.constants.integration.test.ts` runs it up and down and fails when
 the entities would change anything.
 
 ## Subjects
@@ -92,9 +94,29 @@ disagree.
   four words that ends in a full stop. Values are stored exactly as given, variation
   selectors included. A `symbol` is a text character, never an emoji: it carries no
   U+FE0F, and a character that shows as an emoji by default (the zodiac glyphs) is
-  followed by U+FE0E. It is null where Unicode has no real character for the subject;
-  `full-seeding.service.integration.test.ts` asserts all of this. A coloured circle or
+  followed by U+FE0E (U+2648 to U+2653 and U+26CE, Ophiuchus, are such glyphs: the
+  text selector is the only way to ask for text, and no other zodiac code points
+  exist). It is null where Unicode has no real character for the subject;
+  `full-seeding.service.integration.test.ts` asserts all of this over every table
+  with a `symbol`, lookups included, not only the subject tables. A coloured circle or
   square is an emoji only for a color, never for a weekday or anything else.
+- Postgres checks the text columns, declared with `@Check` on the base classes so
+  each concrete table gets its own copy of the constraint (same name in each table).
+  The patterns are in `database.constants.ts`. `slug_kebab_case`:
+  `^[a-z0-9]+(-[a-z0-9]+)*$`, on `Subject`, `LookupBase`, `GrammaticalAxis` and `Grammar`.
+  `emoji_characters`: one or more units, each a keycap (`[0-9#*]` U+FE0F U+20E3) or pictographs
+  (U+1F000 to U+1FAFF without the alchemical U+1F700 to U+1F77F, the U+2600 to U+27BF,
+  U+2300 to U+23FF and U+2B00 to U+2BFF blocks, some arrows, and a few single code
+  points), each with optional U+FE0F and skin tones, joined by U+200D; flags are two
+  regional indicators. It is on `Subject`, `LookupBase`, `Grammar` and `Solfeggio`'s
+  `interval_emoji` (null passes). The block ranges let through some non-emoji
+  pictographs such as the planet glyphs; the check blocks letters, digits, white
+  space and punctuation, not every text glyph. `symbol_text_characters`: one or
+  more characters, none white space, U+FE0F or in U+1F300 to U+1F6FF and U+1F780 to
+  U+1FAFF (null passes); ASCII letters and digits stay legal, because aspect symbols
+  such as `N2` and the number symbols are ASCII. A bare default-emoji code point such
+  as U+2648 without U+FE0E is not caught by the check, only by the seeded symbol test.
+  `symbolic.entity.integration.test.ts` inserts accepted and rejected values.
 - Seed through `SubjectService`, never with a second helper. A module's seed
   builds its rows and calls, inside the caller's transaction:
   - `seedSubjects(entityManager, SubjectEntity, seeds, columnsOf)` with
