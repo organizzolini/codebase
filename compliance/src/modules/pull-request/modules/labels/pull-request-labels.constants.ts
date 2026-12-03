@@ -1,4 +1,5 @@
 import { z } from "zod";
+
 import type { ConventionalLabel } from "./pull-request-labels.types";
 
 // 🔏 Private Constants
