@@ -1,3 +1,5 @@
+// ♟️ Constants
+
 /** The only parent environment variables a sandboxed command inherits. */
 export const INHERITED_ENVIRONMENT_KEYS: readonly string[] = [
   "HOME",

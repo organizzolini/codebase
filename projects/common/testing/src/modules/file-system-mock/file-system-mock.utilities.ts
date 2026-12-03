@@ -4,6 +4,8 @@ import { FILE_SYSTEM_FUNCTIONS } from "./file-system-mock.constants";
 
 import type { FileSystemMock } from "./file-system-mock.types";
 
+// 🌎 Public Functions
+
 /** Builds a file-system `vi.mock` factory's module, served as named and `default` exports; given the real module, functions are spies running for real. */
 export function mockFileSystem(
   actual?: Readonly<Record<string, unknown>>,
@@ -22,6 +24,8 @@ export function mockFileSystem(
 
   return { ...members, default: members };
 }
+
+// 🔏 Private Functions
 
 /** Whether a module member is a function, which a spy can wrap. */
 function isFunction(

@@ -3,6 +3,8 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 import type { ModuleMetadata, Provider, Type } from "@nestjs/common";
 import type { TestingModule } from "@nestjs/testing";
 
+// 🏷️ Types
+
 /**
  * A compiled testing module and the class under test, resolved from it.
  */

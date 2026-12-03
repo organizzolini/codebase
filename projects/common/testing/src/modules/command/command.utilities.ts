@@ -8,6 +8,8 @@ import {
 
 import type { Command } from "./command.types";
 
+// 🌎 Public Functions
+
 /**
  * Describes one child process: chain `inDirectory`, `withEnvironment` and
  * `withTimeout`, then `run` it. It never throws on a failing command.
@@ -82,3 +84,5 @@ export function sanitizeEnvironment(
 export function withoutNodeWarnings(stderr: string): string {
   return stderr.replace(NODE_WARNING_PATTERN, "");
 }
+
+// 🔏 Private Functions

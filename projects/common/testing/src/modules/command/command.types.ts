@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** A child process being described, fluently, before it runs. */
 export interface Command {
   /** Sets the directory the command runs in; `node_modules/.bin` there is on its `PATH`. */
