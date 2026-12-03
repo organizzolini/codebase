@@ -30,6 +30,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **progressive**:
 - **retrograde**: Sample tag and event in the integration tests, standing for a planet's apparent backward motion.
 - **sky**:
+- **skyfield**: The new name of the night-sky tables, which mirror the old ones until a later migration drops them.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.
 - **temporality**: Inline expression classing an event as `Instant` when its start equals its end, and `Duration` otherwise.
