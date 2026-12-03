@@ -1,10 +1,29 @@
-// ♟️ Constants
-
 import { z } from "zod";
-
 import { assertNoCollisions } from "./configuration.utilities";
-
 import type { GeneratorHook } from "@conformetry/core";
+
+// 🔏 Private Constants
+
+/** Any JSON value, used to accept arbitrary JSON Schema input fragments. */
+const jsonSchemaDefinitionSchema: z.ZodType = z.lazy(() => {
+  return z.union([
+    z.string(),
+    z.number(),
+    z.boolean(),
+    z.null(),
+    z.array(jsonSchemaDefinitionSchema),
+    z.record(z.string(), jsonSchemaDefinitionSchema),
+  ]);
+});
+
+/** A function hook; Zod can only check it is callable. */
+const generatorHookSchema = (hookName: string): z.ZodType<GeneratorHook> => {
+  return z.custom<GeneratorHook>((value) => typeof value === "function", {
+    message: `The ${hookName} hook must be a function`,
+  });
+};
+
+// 🌎 Public Constants
 
 /**
  * Raised when a run names no configuration file.
@@ -42,25 +61,6 @@ export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([
   ".mts",
   ".ts",
 ]);
-
-/** Any JSON value, used to accept arbitrary JSON Schema input fragments. */
-const jsonSchemaDefinitionSchema: z.ZodType = z.lazy(() => {
-  return z.union([
-    z.string(),
-    z.number(),
-    z.boolean(),
-    z.null(),
-    z.array(jsonSchemaDefinitionSchema),
-    z.record(z.string(), jsonSchemaDefinitionSchema),
-  ]);
-});
-
-/** A function hook; Zod can only check it is callable. */
-const generatorHookSchema = (hookName: string): z.ZodType<GeneratorHook> => {
-  return z.custom<GeneratorHook>((value) => typeof value === "function", {
-    message: `The ${hookName} hook must be a function`,
-  });
-};
 
 /** Generator list from a config file; undeclared keys are reported. */
 export const conformetryConfigurationSchema = z

@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { LanguageValidatorDescriptor } from "@conformetry/core";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Extensions the TypeScript validator claims. */
 export const TYPESCRIPT_VALIDATOR_FILE_EXTENSIONS = [".ts", ".tsx"];

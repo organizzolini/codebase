@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { LanguageValidatorDescriptor } from "@conformetry/core";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Extensions the Jupyter validator claims. */
 export const JUPYTER_VALIDATOR_FILE_EXTENSIONS = [".ipynb"];
