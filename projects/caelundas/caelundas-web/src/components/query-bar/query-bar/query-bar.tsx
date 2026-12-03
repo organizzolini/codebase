@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
-import { getDefaultFilter } from "../../../hooks/use-filter-query/use-filter-query.utilities";
 import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
 import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { getDefaultFilter } from "../../../hooks/use-query-params/hooks/use-filter-query/use-filter-query.utilities";
 import { resolveMetrics } from "../../layouts/metrics/metrics.utilities";
 import { createEventFilterFields } from "../filter-strip/components/event-filter-model/event-filter-fields.utilities";
 import { toLinkedEventFilter } from "../filter-strip/components/event-filter-model/event-filter-tree.utilities";

@@ -3,7 +3,7 @@ import type { QueryParameters as QueryParameters } from "../../../hooks/use-quer
 import type { SkyfieldParameters as SkyfieldParameters } from "../../../hooks/use-skyfield-params/use-skyfield-params.types";
 
 /**
- * The calendar's URL search parameters: the query strips', the layout's and the skyfield's.
+ * The calendar's URL search parameters: query strips, layout, and skyfield.
  */
 export type CalendarSearch = LayoutParameters &
   QueryParameters &

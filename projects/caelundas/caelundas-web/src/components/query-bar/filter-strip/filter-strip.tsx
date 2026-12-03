@@ -9,7 +9,7 @@ import {
   useMediaQuery,
 } from "@codebase/presentation";
 
-import { useFilterQuery } from "../../../hooks/use-filter-query/use-filter-query";
+import { useFilterQuery } from "../../../hooks/use-query-params/hooks/use-filter-query/use-filter-query";
 import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
 import { OpenDatePickerContext } from "../../calendar-controls/calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationSlot } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-slot.constants";

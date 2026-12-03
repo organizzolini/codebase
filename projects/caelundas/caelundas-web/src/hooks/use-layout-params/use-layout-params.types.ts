@@ -7,7 +7,7 @@ import type { LayoutName, TimelineScale } from "./layout-names.types";
 // 🏷️ Types
 
 /**
- * The URL parameters of the layout: which one shows, what day it opens on, and how it looks.
+ * Layout parameters: which layout shows, its start day, and its look.
  */
 export interface LayoutParameters {
   /**

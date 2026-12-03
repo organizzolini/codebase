@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 /**
- * The URL parameters of the skyfield backdrop, named here so search validation keeps them.
+ * Skyfield backdrop URL parameters, which search validation keeps.
  */
 export interface SkyfieldParameters {
   skyfield?: SkySearchValue | undefined;

@@ -3,7 +3,7 @@ import type { CalendarEventRecord } from "../../calendar-page/events-calendar/co
 // 🏷️ Types
 
 /**
- * What the week draws its events under: whether it is the month, and each block's long event.
+ * Whether it is the month, and each block's long event.
  */
 export interface CalendarEventsContext {
   isMonth: boolean;

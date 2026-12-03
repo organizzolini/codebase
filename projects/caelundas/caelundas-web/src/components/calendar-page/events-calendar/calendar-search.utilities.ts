@@ -29,7 +29,7 @@ export function readCalendarSearch(
 }
 
 /**
- * Reads the calendar's search parameters, one reader per hook; a value that does not parse falls back to its default, so a stale link still opens.
+ * Reads every search parameter, one reader per hook; a bad value falls back to its default.
  */
 export function validateCalendarSearch(
   search: Readonly<Record<string, unknown>>,

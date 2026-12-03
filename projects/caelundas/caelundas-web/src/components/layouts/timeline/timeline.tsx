@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Gantt, GanttView } from "@codebase/presentation";
 
-import { useBarDialog } from "../../../hooks/use-bar-dialog/use-bar-dialog";
+import { useBarDialog } from "../../../hooks/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog";
 import { useTimelineGroups } from "../../../hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
 import { useTimelineTree } from "../../../hooks/use-timeline-tree/use-timeline-tree";
 import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar-page/events-calendar/calendar-surfaces.constants";

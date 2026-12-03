@@ -1,15 +1,15 @@
 import { useState } from "react";
 
-import { toEventFilterInput } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-input.utilities";
+import { toEventFilterInput } from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import {
   isSameEventFilter,
   toLinkedEventFilter,
-} from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.utilities";
+} from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.utilities";
 
 import { getDefaultFilter } from "./use-filter-query.utilities";
 
-import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
-import type { ResolvedView } from "../../components/query-bar/view-strip/components/views/views.types";
+import type { EventFilterQuery } from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { ResolvedView } from "../../../../components/query-bar/view-strip/components/views/views.types";
 import type { UseFilterQueryResult } from "./use-filter-query.types";
 
 // 🧩 Hook

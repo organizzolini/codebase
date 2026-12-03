@@ -9,7 +9,7 @@ export const skySearchValueSchema = z.union([
 ]);
 
 /**
- * Every key of the skyfield backdrop, in the order the link lists them.
+ * Skyfield backdrop keys, in the order the link lists them.
  */
 export const SKYFIELD_KEYS = [
   "skyfield",

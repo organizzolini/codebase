@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
-import { fieldRule, filterGroup } from "../../../testing/event-filters";
-import { EMPTY_EVENT_FILTER } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { DEFAULT_VIEW_ID } from "../../components/query-bar/view-strip/components/views/views.constants";
+import { fieldRule, filterGroup } from "../../../../../testing/event-filters";
+import { EMPTY_EVENT_FILTER } from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { DEFAULT_VIEW_ID } from "../../../../components/query-bar/view-strip/components/views/views.constants";
 
 import { getDefaultFilter } from "./use-filter-query.utilities";
 
