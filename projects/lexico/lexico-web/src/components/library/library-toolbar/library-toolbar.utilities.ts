@@ -19,7 +19,7 @@ import {
 } from "./library-toolbar.constants";
 
 import type { LibraryFilterParameters } from "../library-grid/library-grid.types";
-import type { LibraryOption } from "./library-option-menu.types";
+import type { LibraryOption } from "../library-sort/components/library-option-menu/library-option-menu.types";
 import type {
   LibraryFacetKey,
   LibraryFacetsResult,

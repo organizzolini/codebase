@@ -2,7 +2,7 @@ import { ListTree } from "lucide-react";
 
 import { LibraryChip } from "../../library-strip/library-chip/library-chip";
 import { moveValue } from "../../library-strip/library-chip/library-chip.utilities";
-import { LibraryOptionMenu } from "../library-toolbar/library-option-menu";
+import { LibraryOptionMenu } from "../library-sort/components/library-option-menu/library-option-menu";
 
 import {
   LIBRARY_GROUP_DETAILS,

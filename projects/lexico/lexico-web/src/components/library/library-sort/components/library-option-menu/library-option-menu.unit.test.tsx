@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { Sunrise, Sunset } from "lucide-react";
 import { describe, expect, it, vi } from "vitest";
 
-import { stubAnimations } from "../../../../testing/animations";
+import { stubAnimations } from "../../../../../../testing/animations";
 
 import { LibraryOptionMenu } from "./library-option-menu";
 

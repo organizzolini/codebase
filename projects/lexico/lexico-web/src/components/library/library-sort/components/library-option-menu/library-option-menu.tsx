@@ -12,8 +12,8 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { LIBRARY_STRIP_CHIPS } from "./library-toolbar.constants";
-import { toCascaderItems } from "./library-toolbar.utilities";
+import { LIBRARY_STRIP_CHIPS } from "../../../library-toolbar/library-toolbar.constants";
+import { toCascaderItems } from "../../../library-toolbar/library-toolbar.utilities";
 
 import type { LibraryOption } from "./library-option-menu.types";
 import type { LucideIcon } from "lucide-react";

@@ -17,8 +17,10 @@ import {
   User,
   WholeWord,
 } from "lucide-react";
+
 import { LibrarySortField } from "../../../graphql/generated/operations";
-import type { LibraryOption } from "../library-toolbar/library-option-menu.types";
+
+import type { LibraryOption } from "./components/library-option-menu/library-option-menu.types";
 import type { LibrarySortOption } from "./library-sort.types";
 import type { LucideIcon } from "lucide-react";
 

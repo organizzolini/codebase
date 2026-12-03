@@ -3,8 +3,8 @@ import { ArrowDown, ArrowDownUp, ArrowUp } from "lucide-react";
 import { LibrarySortDirection } from "../../../graphql/generated/operations";
 import { LibraryChip } from "../../library-strip/library-chip/library-chip";
 import { moveValue } from "../../library-strip/library-chip/library-chip.utilities";
-import { LibraryOptionMenu } from "../library-toolbar/library-option-menu";
 
+import { LibraryOptionMenu } from "./components/library-option-menu/library-option-menu";
 import {
   LIBRARY_SORT_FIELDS,
   LIBRARY_SORT_MENU_OPTIONS,
