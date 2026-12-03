@@ -1,8 +1,8 @@
+import type { symbolByStellium } from "../../../caelundas/symbol-caelundas.constants";
+
 // 🔏 Private Constants
 
 // 🌎 Public Constants
-
-import type { symbolByStellium } from "../../../caelundas/symbol-caelundas.constants";
 
 /** The smallest stellium: three bodies, joined by three conjunctions. */
 export const MINIMUM_STELLIUM_BODIES = 3;

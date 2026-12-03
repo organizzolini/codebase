@@ -1,28 +1,26 @@
-// 🔏 Private Constants
-
-// 🌎 Public Constants
 import { constants, set_ephe_path } from "sweph";
-
 import {
   azimuthElevationBodies,
   bodies,
   distanceBodies,
   illuminationBodies,
 } from "../caelundas/caelundas.constants";
-
 import {
   DOWNLOAD_COMMAND,
   EPHEMERIS_FIRST_YEAR,
   EPHEMERIS_LAST_YEAR,
 } from "./modules/ephemeris-download/ephemeris-download.constants";
 import { resolveEphemerisDirectory } from "./modules/ephemeris-download/ephemeris-download.utilities";
-
 import type { Asteroid, Node, Planet } from "../caelundas/caelundas.types";
 import type {
   AzimuthElevationEphemerisBody,
   EphemerisNeeds,
   SwissEphemerisSubject,
 } from "./ephemeris.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Every body, and every feature's bodies: what a sweep of all families needs. */
 export const allEphemerisNeeds: EphemerisNeeds = {
@@ -37,31 +35,40 @@ export const allEphemerisNeeds: EphemerisNeeds = {
  * neighboring minutes for each body of each pair, so a few hundred cover a sweep.
  */
 export const TIMESTAMP_CACHE_LIMIT = 512;
+
 /** Kilometers in one astronomical unit (IAU 2012). */
 export const KILOMETERS_PER_ASTRONOMICAL_UNIT = 149_597_870.7;
+
 /** Mean radius of the Sun and Moon, in kilometers. */
 export const radiusKilometersByHorizonBody: Record<
   AzimuthElevationEphemerisBody,
   number
 > = { moon: 1737.4, sun: 695_700 };
+
 /**
  * Standard horizon refraction, 34′ as the US Naval Observatory uses it.
  */
 export const HORIZON_REFRACTION_DEGREES = 34 / 60;
+
 /** Swiss Ephemeris flag for converting ecliptic coordinates to horizontal (azimuth/elevation). */
 export const ECLIPTIC_TO_HORIZONTAL_FLAG: number = constants.SE_ECL2HOR;
+
 /**
  * Observer height above sea level, in meters; USNO ignores elevation.
  */
 export const OBSERVER_ELEVATION_METERS = 0;
+
 /** Swiss Ephemeris flag selecting the proleptic Gregorian calendar for Julian Day conversions. */
 export const GREGORIAN_CALENDAR_FLAG: number = constants.SE_GREG_CAL;
+
 /** Swiss Ephemeris flag requesting osculating (instantaneous) orbital elements for the Moon. */
 export const OSCULATING_ORBITAL_ELEMENTS_FLAG: number =
   constants.SE_NODBIT_OSCU;
+
 /** Swiss Ephemeris flags for every body: built-in files and velocity. */
 export const SWISS_EPHEMERIS_FLAGS: number =
   constants.SEFLG_SWIEPH | constants.SEFLG_SPEED;
+
 /**
  * {@link SWISS_EPHEMERIS_FLAGS} plus `SEFLG_TOPOCTR`: observer-topocentric, parallax included.
  */

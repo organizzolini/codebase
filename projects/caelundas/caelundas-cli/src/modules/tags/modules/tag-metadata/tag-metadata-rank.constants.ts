@@ -1,8 +1,8 @@
+import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
+
 // 🔏 Private Constants
 
 // 🌎 Public Constants
-
-import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 
 /**
  * Each node's children in rank order, by parent path; roots under "".
