@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+// ♟️ Constants
+
 /** Input variables read by deployment commands; each is optional. */
 export const environmentSchema = z.object({
   DRY_RUN: z.string().optional(),

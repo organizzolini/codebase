@@ -1,6 +1,6 @@
-// 🏷️ Types
-
 import type { Document } from "yaml";
+
+// 🏷️ Types
 
 /** A Helm values file that names an image of this repository. */
 export interface ImageValues {

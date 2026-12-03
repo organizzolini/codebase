@@ -1,7 +1,7 @@
-// 🏷️ Types
-
 import type { releaseConfigurationSchema } from "./semantic-release.constants";
 import type { z } from "zod";
+
+// 🏷️ Types
 
 /** The release configuration, as far as this module reads it. */
 export type ReleaseConfiguration = z.infer<typeof releaseConfigurationSchema>;
