@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The package manager that resolves the OpenWiki binary the workspace pins. */
 export const OPENWIKI_EXECUTABLE = "pnpm";
