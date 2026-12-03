@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Where `pack` leaves tarballs, relative to the workspace root. */
 export const TARBALL_DIRECTORY = "dist/tarballs";

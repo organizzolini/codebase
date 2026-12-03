@@ -1,6 +1,8 @@
 import path from "node:path";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The dist-tag published packages carry unless a test names another. */
 export const DEFAULT_REGISTRY_TAG = "e2e";

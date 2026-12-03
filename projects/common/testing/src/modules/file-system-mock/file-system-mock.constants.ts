@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The file-system functions a bare mock stubs, from `node:fs` and `node:fs/promises`. */
 export const FILE_SYSTEM_FUNCTIONS = [
