@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.25.0](https://github.com/organizzolini/codebase/compare/v6.24.1...v6.25.0) (2026-12-03)
+
+### ✨ Features
+
+* **affirmancy,inference:** ✨ convert affirmancy to a nestjs cli on openrouter and postgres ([#2753](https://github.com/organizzolini/codebase/issues/2753)) ([2a19145](https://github.com/organizzolini/codebase/commit/2a191455d82ab1da5838c57a7eda87dc5b31e0b7)), closes [#2752](https://github.com/organizzolini/codebase/issues/2752) [#2626](https://github.com/organizzolini/codebase/issues/2626) [#2625](https://github.com/organizzolini/codebase/issues/2625) [#2752](https://github.com/organizzolini/codebase/issues/2752)
+
 ## [6.24.1](https://github.com/organizzolini/codebase/compare/v6.24.0...v6.24.1) (2026-12-03)
 
 ### ♻️ Code Refactoring
