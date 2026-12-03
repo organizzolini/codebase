@@ -1,7 +1,7 @@
 import type {
   ChartBar,
   ChartSegment,
-} from "../src/components/calendar-display/calendar-charts/calendar-charts.types";
+} from "../src/components/layouts/charts/charts.types";
 
 // A bar of two pieces, 4 and 2 events, for the charts' tests to draw, change and compare.
 

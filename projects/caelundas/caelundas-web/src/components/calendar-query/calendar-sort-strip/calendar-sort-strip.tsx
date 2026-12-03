@@ -40,7 +40,7 @@ import {
 import { SortChip } from "./components/sort-chip/sort-chip";
 
 import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { GroupSort } from "../calendar-group-strip/components/event-group-tree/event-group-tree.types";
 import type { StripFold } from "../calendar-group-strip/components/strip-fold-button/strip-fold-button.types";
 import type { ReactNode } from "react";
@@ -63,7 +63,7 @@ export interface CalendarSortStripProperties {
   metrics?: readonly string[] | undefined;
   onSortChange: (sort: GroupSort[] | undefined) => void;
   sort: readonly GroupSort[] | undefined;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

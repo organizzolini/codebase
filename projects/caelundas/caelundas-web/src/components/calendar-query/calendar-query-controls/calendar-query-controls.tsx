@@ -2,8 +2,8 @@ import { useMemo } from "react";
 
 import { getDefaultFilter } from "../../../hooks/use-filter-query/use-filter-query.utilities";
 import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { resolveMetrics } from "../../calendar-display/calendar-metrics/calendar-metrics.utilities";
-import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
+import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
+import { resolveMetrics } from "../../layouts/metrics/metrics.utilities";
 import { CalendarFilters } from "../calendar-filters/calendar-filters";
 import { createEventFilterFields } from "../calendar-filters/components/event-filter-model/event-filter-fields.utilities";
 import { toLinkedEventFilter } from "../calendar-filters/components/event-filter-model/event-filter-tree.utilities";
@@ -27,7 +27,7 @@ import { CalendarSortStrip } from "../calendar-sort-strip/calendar-sort-strip";
 import { CalendarViewStrip } from "../calendar-view-strip/calendar-view-strip";
 
 import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { EventFilterQuery } from "../calendar-filters/components/event-filter-model/event-filters.types";
 import type { ResolvedPreset } from "../calendar-filters/components/presets/presets.types";
 import type { EventGroupLevel } from "../calendar-group-strip/components/event-group-model/event-groups.types";
@@ -76,7 +76,7 @@ export interface CalendarQueryControlsProperties {
   onViewChange: (selection: ViewSelection) => void;
   presets: readonly ResolvedPreset[];
   sort: readonly GroupSort[] | undefined;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component
@@ -161,7 +161,7 @@ export function CalendarQueryControls(
         className="contents"
         view={view}
       />
-      {isMetricView(view) ? (
+      {isMetricLayout(view) ? (
         <MetricSelectStrip
           className="contents"
           fold={folds.select}

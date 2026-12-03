@@ -1,6 +1,6 @@
 import type { CalendarGroupReference } from "../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { EventGrouping } from "../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type {
   CalendarEvent,
@@ -32,7 +32,7 @@ export interface UseCalendarClustersProperties {
    */
   roots?: ReadonlyMap<string, number> | undefined;
   timeZone: string;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 /**

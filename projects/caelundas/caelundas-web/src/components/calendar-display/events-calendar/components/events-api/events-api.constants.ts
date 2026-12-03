@@ -5,9 +5,9 @@ import type {
   Layout,
 } from "../../../../../graphql/generated/operations";
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "../calendar-views/calendar-views.types";
+} from "../layout-names/layout-names.types";
 
 // ♟️ Constants
 
@@ -27,7 +27,7 @@ export const responseSchema = z.object({
 /**
  * The API's name for each layout the link names.
  */
-export const API_LAYOUTS: Readonly<Record<CalendarViewName, Layout>> = {
+export const API_LAYOUTS: Readonly<Record<LayoutName, Layout>> = {
   // The metric layouts read the table's days.
   charts: "AGENDA",
   day: "DAY",

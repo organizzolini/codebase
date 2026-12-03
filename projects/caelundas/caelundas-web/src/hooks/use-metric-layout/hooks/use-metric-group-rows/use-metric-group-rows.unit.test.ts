@@ -6,7 +6,7 @@ import { useMetricGroupRows } from "./use-metric-group-rows";
 import type {
   EventMetricsData,
   MetricGroup,
-} from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+} from "../../../../components/layouts/metrics/metrics.types";
 
 function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   return {

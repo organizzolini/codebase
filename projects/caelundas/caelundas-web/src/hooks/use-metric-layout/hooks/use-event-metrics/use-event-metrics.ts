@@ -1,11 +1,11 @@
 import { useEffect, useState } from "react";
 
-import { getDayRange } from "../../../../components/calendar-display/calendar-table/calendar-table.utilities";
-import { AGENDA_DAY_COUNT } from "../../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
 import { formatCalendarDate } from "../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import { findEventMetrics } from "../../../../components/calendar-display/events-calendar/components/events-api/events-api.utilities";
+import { AGENDA_DAY_COUNT } from "../../../../components/calendar-display/events-calendar/components/layout-names/layout-names.constants";
 import { toEventFilterInput } from "../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-input.utilities";
 import { toEventGroupingInput } from "../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-input.utilities";
+import { getDayRange } from "../../../../components/layouts/table/table.utilities";
 
 import { METRICS_CACHE, NOTHING_SETTLED } from "./use-event-metrics.constants";
 import {
@@ -16,7 +16,7 @@ import {
   toZonedMidnight,
 } from "./use-event-metrics.utilities";
 
-import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
 import type { EventMetricsInput } from "../../../../graphql/generated/operations";
 import type {
   SettledMetrics,

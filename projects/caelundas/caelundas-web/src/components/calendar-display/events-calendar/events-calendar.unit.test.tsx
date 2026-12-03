@@ -70,8 +70,8 @@ describe(EventsCalendar, () => {
   });
 
   it.each([
-    ["charts", "calendar-charts"],
-    ["totals", "calendar-totals"],
+    ["charts", "charts"],
+    ["totals", "totals"],
   ] as const)(
     "draws the %s layout, and keeps the toolbar, over the table's days",
     async (view, testId) => {

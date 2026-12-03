@@ -9,22 +9,19 @@ import { CalendarDisplayMenu } from "../components/calendar-controls/calendar-di
 import { CalendarLayoutMenu } from "../components/calendar-controls/calendar-layout-menu/calendar-layout-menu";
 import { CalendarEmpty } from "../components/calendar-display/calendar-empty/calendar-empty";
 import { CalendarError } from "../components/calendar-display/calendar-error/calendar-error";
-import { MetricCatalogProvider } from "../components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider";
 import { CalendarSkeleton } from "../components/calendar-display/calendar-skeleton/calendar-skeleton";
-import { TableGroupsProvider } from "../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider";
-import { parseAllDayMode } from "../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.utilities";
 import { loadedKeys } from "../components/calendar-display/events-calendar/components/calendar-loader/calendar-loader.constants";
 import { loadCalendar } from "../components/calendar-display/events-calendar/components/calendar-loader/calendar-loader.utilities";
-import {
-  AGENDA_DAY_COUNT,
-  CALENDAR_VIEW_PERIODS,
-} from "../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
-import { getDefaultCalendarView } from "../components/calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
 import {
   isWideViewport,
   subscribeToViewport,
 } from "../components/calendar-display/events-calendar/components/calendar-window/calendar-viewport.utilities";
 import { parseCalendarDate } from "../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import {
+  AGENDA_DAY_COUNT,
+  LAYOUT_PERIODS,
+} from "../components/calendar-display/events-calendar/components/layout-names/layout-names.constants";
+import { getDefaultLayout } from "../components/calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 import { EventsCalendar } from "../components/calendar-display/events-calendar/events-calendar";
 import { readTimeZone } from "../components/calendar-display/events-calendar/events-calendar.utilities";
 import {
@@ -36,6 +33,9 @@ import { TagIconsProvider } from "../components/calendar-events/tag-icons-provid
 import { EMPTY_EVENT_FILTER } from "../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { CalendarQueryControls } from "../components/calendar-query/calendar-query-controls/calendar-query-controls";
+import { MetricCatalogProvider } from "../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider";
+import { TableGroupsProvider } from "../components/layouts/table/components/table-groups-provider/table-groups-provider";
+import { parseAllDayMode } from "../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 import { dropUnofferedTags } from "../hooks/use-calendar-search/calendar-search-flags.utilities";
 import {
   getCalendarReloadKey,
@@ -45,7 +45,7 @@ import {
 import { useCalendarSearch } from "../hooks/use-calendar-search/use-calendar-search";
 
 import type { EventFacet } from "../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { ResolvedPreset } from "../components/calendar-query/calendar-filters/components/presets/presets.types";
 import type { UseCalendarSearchResult } from "../hooks/use-calendar-search/use-calendar-search.types";
 
@@ -139,7 +139,7 @@ function IndexPage(): ReactNode {
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 
   // 🏗 Setup
-  const view = search.layout ?? getDefaultCalendarView(isWide);
+  const view = search.layout ?? getDefaultLayout(isWide);
   const timeZone = readTimeZone(dataset);
   const menu = { className: "contents", timeZone, view };
 
@@ -231,7 +231,7 @@ function IndexPage(): ReactNode {
             handlers.handleFilterChange(EMPTY_EVENT_FILTER);
           }}
           onJump={handlers.handleDateChange}
-          period={CALENDAR_VIEW_PERIODS[view]}
+          period={LAYOUT_PERIODS[view]}
         />
       )}
     </section>
@@ -252,10 +252,10 @@ function IndexQueryControls(
   properties: Readonly<{
     facets: readonly EventFacet[];
     handlers: UseCalendarSearchResult;
-    menu: { className: string; timeZone: string; view: CalendarViewName };
+    menu: { className: string; timeZone: string; view: LayoutName };
     presets: readonly ResolvedPreset[];
     search: ReturnType<typeof readCalendarSearch>;
-    view: CalendarViewName;
+    view: LayoutName;
   }>,
 ): ReactNode {
   const { facets, handlers, menu, presets, search, view } = properties;

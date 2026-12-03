@@ -1,10 +1,10 @@
 import { HttpResponse } from "msw";
 
-import {
-  calendarViewSchema,
-  timelineScaleSchema,
-} from "../../src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
 import { getViewWindows } from "../../src/components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import {
+  layoutNameSchema,
+  timelineScaleSchema,
+} from "../../src/components/calendar-display/events-calendar/components/layout-names/layout-names.constants";
 import {
   mockDatasetQuery,
   mockEventMetricCatalogQuery,
@@ -551,7 +551,7 @@ function findWindows(variables: WindowsQueryVariables): {
     variables.layout === null || variables.layout === undefined
       ? undefined
       : // The API's agenda window is the table's.
-        calendarViewSchema.parse(
+        layoutNameSchema.parse(
           variables.layout === "AGENDA"
             ? "table"
             : variables.layout.toLowerCase().replace("_", "-"),

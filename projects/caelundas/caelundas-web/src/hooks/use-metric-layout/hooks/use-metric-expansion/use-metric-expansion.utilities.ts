@@ -1,5 +1,5 @@
-import type { MetricGroup } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
-import type { PickedGroup } from "../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
+import type { MetricGroup } from "../../../../components/layouts/metrics/metrics.types";
+import type { PickedGroup } from "../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
 
 // 🌎 Public Functions
 

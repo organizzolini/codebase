@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { addSortMetrics, keepShownTotals } from "./use-metric-layout.utilities";
 
-import type { EventMetricsData } from "../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { EventMetricsData } from "../../components/layouts/metrics/metrics.types";
 
 describe("use-metric-layout utilities", () => {
   describe(addSortMetrics, () => {

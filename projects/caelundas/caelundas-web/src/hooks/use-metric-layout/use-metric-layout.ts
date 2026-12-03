@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 
-import { sortMetricGroups } from "../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
-import { createTableNavigation } from "../../components/calendar-display/calendar-table/calendar-table.utilities";
-import { AGENDA_DAY_COUNT } from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
+import { AGENDA_DAY_COUNT } from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.constants";
+import { sortMetricGroups } from "../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
+import { createTableNavigation } from "../../components/layouts/table/table.utilities";
 
 import { useEventMetrics } from "./hooks/use-event-metrics/use-event-metrics";
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";

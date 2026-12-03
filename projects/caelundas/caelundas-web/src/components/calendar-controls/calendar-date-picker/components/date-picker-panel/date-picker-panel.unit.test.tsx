@@ -3,13 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { DatePickerPanel } from "./date-picker-panel";
 
-import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { DateRangeValue } from "../../calendar-date-picker.types";
 
 const RANGE = { from: "2026-11-24", to: "2026-12-23" };
 
 /** Renders the panel, handing back the Apply and close handlers. */
-function renderPanel(view?: CalendarViewName): {
+function renderPanel(view?: LayoutName): {
   onApply: (range: DateRangeValue) => void;
   onClose: () => void;
 } {

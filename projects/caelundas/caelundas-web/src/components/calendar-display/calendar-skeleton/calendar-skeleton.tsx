@@ -1,17 +1,17 @@
 import { useSyncExternalStore } from "react";
 
-import { getDefaultCalendarView } from "../events-calendar/components/calendar-views/calendar-views.utilities";
 import {
   isWideViewport,
   subscribeToViewport,
 } from "../events-calendar/components/calendar-window/calendar-viewport.utilities";
+import { getDefaultLayout } from "../events-calendar/components/layout-names/layout-names.utilities";
 
 import { LAYOUTS, REDUCED_MOTION } from "./calendar-skeleton.constants";
 import { isWideOnServer } from "./calendar-skeleton.utilities";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
 import { SkeletonBody } from "./skeleton-body";
 
-import type { CalendarViewName } from "../events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../events-calendar/components/layout-names/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -21,7 +21,7 @@ import type { ReactNode } from "react";
  */
 export interface CalendarSkeletonProperties {
   className?: string;
-  view?: CalendarViewName | undefined;
+  view?: LayoutName | undefined;
 }
 
 // 🧩 Component
@@ -45,7 +45,7 @@ export function CalendarSkeleton(
   );
 
   // 🏗 Setup
-  const shown = view ?? getDefaultCalendarView(isWide);
+  const shown = view ?? getDefaultLayout(isWide);
 
   // 💪 Handlers
 

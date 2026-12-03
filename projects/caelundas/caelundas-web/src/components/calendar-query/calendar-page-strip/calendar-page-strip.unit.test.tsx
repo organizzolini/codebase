@@ -5,11 +5,11 @@ import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
   UNPROVIDED_TABLE_GROUPS,
-} from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+} from "../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 
 import { CalendarPageStrip } from "./calendar-page-strip";
 
-import type { TableGroupsAction } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
+import type { TableGroupsAction } from "../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 
 function renderStrip(
   state: Partial<typeof INITIAL_TABLE_GROUPS> = {},

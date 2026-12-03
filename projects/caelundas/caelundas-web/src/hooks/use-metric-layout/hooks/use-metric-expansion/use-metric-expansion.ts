@@ -1,16 +1,16 @@
 import { use, useEffect, useReducer } from "react";
 
-import { describeMetricGroups } from "../../../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
+import { describeMetricGroups } from "../../../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import { reduceTableGroups } from "../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.utilities";
+} from "../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { reduceTableGroups } from "../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
 import { NONE_OPEN } from "../../use-metric-layout.constants";
 
 import { toPickedGroup } from "./use-metric-expansion.utilities";
 
-import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 
 // 🧩 Hook

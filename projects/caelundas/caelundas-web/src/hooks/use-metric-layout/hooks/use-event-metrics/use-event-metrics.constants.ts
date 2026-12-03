@@ -1,4 +1,4 @@
-import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
 import type { SettledMetrics } from "./use-event-metrics.types";
 
 // ♟️ Constants

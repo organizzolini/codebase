@@ -12,7 +12,7 @@ import {
   toZonedMidnight,
 } from "./use-event-metrics.utilities";
 
-import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
 
 const ANSWER: EventMetricsData = { groups: [], timezone: "UTC", total: [] };
 

@@ -2,7 +2,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 
 import { Button, ButtonGroup, ButtonGroupText } from "@codebase/presentation";
 
-import { SURFACE_CLASS_NAMES } from "../../calendar-display/events-calendar/components/calendar-views/calendar-surfaces.constants";
+import { SURFACE_CLASS_NAMES } from "../../calendar-display/events-calendar/components/layout-names/calendar-surfaces.constants";
 import { CalendarDatePicker } from "../calendar-date-picker/calendar-date-picker";
 
 import type {

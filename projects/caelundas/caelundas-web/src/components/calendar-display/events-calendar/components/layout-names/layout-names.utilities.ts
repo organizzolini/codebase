@@ -1,0 +1,57 @@
+import {
+  layoutNameSchema,
+  METRIC_LAYOUTS,
+  RETIRED_LAYOUTS,
+  timelineScaleSchema,
+} from "./layout-names.constants";
+
+import type {
+  GridLayoutName,
+  LayoutName,
+  MetricLayoutName,
+  TimelineScale,
+} from "./layout-names.types";
+import type { CalendarView } from "@codebase/presentation";
+
+/**
+ * The view to show when the link names none: the table, which reads at a
+ * phone's width, or the whole month on anything wider.
+ */
+export function getDefaultLayout(isWide: boolean): LayoutName {
+  return isWide ? "month" : "table";
+}
+
+/**
+ * Whether a view measures the events, drawing metrics and not the events.
+ */
+export function isMetricLayout(
+  view: LayoutName | undefined,
+): view is MetricLayoutName {
+  return (
+    view !== undefined && (METRIC_LAYOUTS as readonly string[]).includes(view)
+  );
+}
+
+/**
+ * Reads a value as a view, or nothing; a retired view's name opens its replacement.
+ */
+export function parseLayoutName(value: unknown): LayoutName | undefined {
+  const name =
+    typeof value === "string" ? (RETIRED_LAYOUTS[value] ?? value) : value;
+
+  return layoutNameSchema.safeParse(name).data;
+}
+
+/**
+ * Reads a value as a timeline scale, or nothing when it names none.
+ */
+export function parseTimelineScale(value: unknown): TimelineScale | undefined {
+  return timelineScaleSchema.safeParse(value).data;
+}
+
+/**
+ * The calendar's view for one of the app's; the table, timeline and metric layouts have none.
+ */
+export function toEventCalendarView(view: GridLayoutName): CalendarView {
+  return view;
+}

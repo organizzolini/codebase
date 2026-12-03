@@ -6,7 +6,6 @@ import {
   resolveEventGrouping,
 } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { toEventGroupingInput } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-input.utilities";
-import { isMetricView } from "../calendar-views/calendar-views.utilities";
 import { parseCalendarDate } from "../calendar-window/calendar-window.utilities";
 import {
   describeDataset,
@@ -15,6 +14,7 @@ import {
   findViews,
   findViewWindows,
 } from "../events-api/events-api.utilities";
+import { isMetricLayout } from "../layout-names/layout-names.utilities";
 
 import {
   CACHED_READS,
@@ -263,7 +263,7 @@ function toQueriedGrouping(
   const isSectioned =
     search.layout === "timeline" ||
     search.layout === "table" ||
-    isMetricView(search.layout);
+    isMetricLayout(search.layout);
 
   return toEventGroupingInput(
     search.group === undefined && search.layout !== undefined && !isSectioned

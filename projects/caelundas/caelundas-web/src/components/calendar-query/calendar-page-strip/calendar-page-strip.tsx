@@ -11,13 +11,13 @@ import {
 
 import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
-import { TableGroupsContext } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+import { TableGroupsContext } from "../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 
 import { TITLE } from "./calendar-page-strip.constants";
 import { clampPages, getPageCount } from "./calendar-page-strip.utilities";
 import { PageMenu } from "./components/page-menu/page-menu";
 
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -25,7 +25,7 @@ import type { ReactNode } from "react";
 /** The view, which has pages only in the table. */
 export interface CalendarPageStripProperties {
   className?: string;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

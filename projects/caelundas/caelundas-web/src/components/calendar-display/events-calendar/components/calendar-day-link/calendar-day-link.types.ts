@@ -1,4 +1,4 @@
-import type { DayLevel } from "../calendar-month/calendar-month.types";
+import type { DayLevel } from "../../../../layouts/month/month.types";
 import type { LucideIcon } from "lucide-react";
 
 // 🏷️ Types

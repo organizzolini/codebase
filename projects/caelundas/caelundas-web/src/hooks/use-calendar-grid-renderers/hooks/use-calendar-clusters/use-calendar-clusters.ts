@@ -1,13 +1,13 @@
 import { useCallback, useMemo, useState } from "react";
 
-import { toCalendarEvents } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/calendar-grid.utilities";
-import { addEdgeBlocks } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-edges/calendar-edges.utilities";
-import { getOpenBlockMinutes } from "../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-group-block/calendar-group-block.utilities";
 import {
   createGroupOf,
   isDefaultGrouping,
 } from "../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { getViewWindows } from "../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { addEdgeBlocks } from "../../../../components/layouts/week/components/calendar-edges/calendar-edges.utilities";
+import { getOpenBlockMinutes } from "../../../../components/layouts/week/components/calendar-group-block/calendar-group-block.utilities";
+import { toCalendarEvents } from "../../../../components/layouts/week/week.utilities";
 
 import { CLUSTER_ID_PREFIX } from "./calendar-clusters.constants";
 import { clusterEvents } from "./calendar-clusters.utilities";

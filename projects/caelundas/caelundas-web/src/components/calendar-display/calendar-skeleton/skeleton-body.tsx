@@ -6,7 +6,7 @@ import { SkeletonTimeline } from "./components/skeleton-timeline/skeleton-timeli
 import { SkeletonBars } from "./skeleton-bars";
 import { SkeletonCards } from "./skeleton-cards";
 
-import type { CalendarViewName } from "../events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../events-calendar/components/layout-names/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
  */
 export interface SkeletonBodyProperties {
   className?: string;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

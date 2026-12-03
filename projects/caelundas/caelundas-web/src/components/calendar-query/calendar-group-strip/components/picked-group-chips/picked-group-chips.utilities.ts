@@ -1,7 +1,7 @@
 import type {
   PickedGroup,
   TableGroupsState,
-} from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
+} from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 
 // 🌎 Public Functions
 

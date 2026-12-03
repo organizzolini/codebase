@@ -10,7 +10,7 @@ import { listDayLevelItems } from "./calendar-day-link.utilities";
 import type {
   DayLevel,
   DayOpener,
-} from "../calendar-month/calendar-month.types";
+} from "../../../../layouts/month/month.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

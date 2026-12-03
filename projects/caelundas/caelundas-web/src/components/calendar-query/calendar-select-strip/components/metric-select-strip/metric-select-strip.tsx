@@ -8,8 +8,8 @@ import {
 } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { METRIC_BRANCHES } from "../../../../calendar-display/calendar-metrics/calendar-metrics.constants";
-import { getMetricOptions } from "../../../../calendar-display/calendar-metrics/calendar-metrics.utilities";
+import { METRIC_BRANCHES } from "../../../../layouts/metrics/metrics.constants";
+import { getMetricOptions } from "../../../../layouts/metrics/metrics.utilities";
 import { ChipMenu } from "../../../calendar-group-strip/components/chip-menu/chip-menu";
 import { moveListItem } from "../../../calendar-group-strip/components/chip-menu/chip-menu.utilities";
 import { QueryCascader } from "../../../query-cascader/query-cascader";
@@ -19,7 +19,7 @@ import { SelectStripFlow } from "../select-strip-flow/select-strip-flow";
 
 import { toMetricList, toMetricValue } from "./metric-select-strip.utilities";
 
-import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { StripFold } from "../../../calendar-group-strip/components/strip-fold-button/strip-fold-button.types";
 import type { ReactNode } from "react";
 
@@ -35,7 +35,7 @@ export interface MetricSelectStripProperties {
     | ((metrics: readonly string[] | undefined) => void)
     | undefined;
   /** The layout the metrics are for; the Charts do not offer dates. */
-  view?: CalendarViewName | undefined;
+  view?: LayoutName | undefined;
 }
 
 // 🧩 Component

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
 import { NONE_OPEN } from "../../../hooks/use-metric-layout/use-metric-layout.constants";
-import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
+import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 import { listOfferedValues } from "../calendar-filters/components/event-filter-model/event-filter-fields.utilities";
 import { TagIcon } from "../tag-icon/tag-icon";
 
@@ -28,9 +28,9 @@ import {
   TEMPORALITY_ROOT,
 } from "./components/event-group-model/event-groups.constants";
 
-import type { TableGroupsValue } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
 import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { TableGroupsValue } from "../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { TagItemsMenu } from "./calendar-group-strip.types";
 import type {
   DerivedEdge,
@@ -135,7 +135,7 @@ export function createTagParent(roots: CascaderNode[]): CascaderNode {
 
 /** What a chip's menu offers for its run's levels: collapse all, expand all, in the table and timeline. */
 export function getCollapseHandlers(
-  view: CalendarViewName,
+  view: LayoutName,
   groups: TableGroupsValue,
   levels: readonly number[],
 ): {
@@ -145,7 +145,7 @@ export function getCollapseHandlers(
   const hasGroups = hasGroupRows(view);
   // The Charts and Totals show only the top-level groups until a group is toggled, whatever lazy first path the state holds.
   const base =
-    isMetricView(view) && !groups.state.touched ? NONE_OPEN : undefined;
+    isMetricLayout(view) && !groups.state.touched ? NONE_OPEN : undefined;
 
   return {
     onCollapseAll:
@@ -166,7 +166,7 @@ export function getCollapseHandlers(
 /**
  * What the strip says where the first group only colors: the month, week and day have no rows to section.
  */
-export function getGroupHint(view: CalendarViewName): string | undefined {
+export function getGroupHint(view: LayoutName): string | undefined {
   return hasGroupRows(view) ? undefined : COLOR_HINT;
 }
 
@@ -175,8 +175,8 @@ export function getGroupHint(view: CalendarViewName): string | undefined {
 /**
  * Whether a view has groups of rows to open and close: the table, the timeline and the metric layouts.
  */
-export function hasGroupRows(view: CalendarViewName): boolean {
-  return view === "table" || view === "timeline" || isMetricView(view);
+export function hasGroupRows(view: LayoutName): boolean {
+  return view === "table" || view === "timeline" || isMetricLayout(view);
 }
 
 /** The name a level's chip shows: its field's label, then the tag whose children it groups by when that is not the root's own. */

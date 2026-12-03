@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   getCellText,
   resolveColumns,
-} from "../../calendar-display/calendar-table/calendar-table.utilities";
+} from "../../layouts/table/table.utilities";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 
 import {

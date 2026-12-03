@@ -6,7 +6,7 @@ import {
 
 import { DatePickerPanel } from "./components/date-picker-panel/date-picker-panel";
 
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { DateRangeValue } from "./calendar-date-picker.types";
 import type { ReactNode } from "react";
 
@@ -33,7 +33,7 @@ export interface CalendarDatePickerProperties {
   /**
    * The layout shown, which limits the modes offered.
    */
-  view?: CalendarViewName | undefined;
+  view?: LayoutName | undefined;
 }
 
 // 🧩 Component

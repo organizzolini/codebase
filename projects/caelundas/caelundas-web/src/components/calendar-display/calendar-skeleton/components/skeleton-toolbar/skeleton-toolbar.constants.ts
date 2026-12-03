@@ -1,11 +1,11 @@
-import type { CalendarViewName } from "../../../events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../events-calendar/components/layout-names/layout-names.types";
 
 // ♟️ Constants
 
 /**
  * The toolbar's tablet height: four rows with a Select strip, else three.
  */
-export const TOOLBAR_HEIGHTS: Readonly<Record<CalendarViewName, string>> = {
+export const TOOLBAR_HEIGHTS: Readonly<Record<LayoutName, string>> = {
   charts: "md:h-38",
   day: "md:h-29",
   month: "md:h-29",

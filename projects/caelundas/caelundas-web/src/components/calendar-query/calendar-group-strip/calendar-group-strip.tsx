@@ -11,7 +11,7 @@ import {
 
 import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
-import { TableGroupsContext } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+import { TableGroupsContext } from "../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
 
@@ -38,7 +38,7 @@ import { PickedGroupChips } from "./components/picked-group-chips/picked-group-c
 import { StripFoldSection } from "./components/strip-fold-button/strip-fold-section";
 
 import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 import type { StripFold } from "./components/strip-fold-button/strip-fold-button.types";
 import type { ReactNode } from "react";
@@ -57,7 +57,7 @@ export interface CalendarGroupStripProperties {
   /** Whether the link names no grouping, so one "Tags" chip, which stays, stands for every root. */
   isDefaultGrouping?: boolean | undefined;
   onGroupingChange: (grouping: EventGroupLevel[]) => void;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

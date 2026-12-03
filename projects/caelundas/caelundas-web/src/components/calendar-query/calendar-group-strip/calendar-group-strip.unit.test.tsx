@@ -4,12 +4,12 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+} from "../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 
 import { CalendarGroupStrip } from "./calendar-group-strip";
 
-import type { TableGroupsValue } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { TableGroupsValue } from "../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 import type { StripFold } from "./components/strip-fold-button/strip-fold-button.types";
 
@@ -35,7 +35,7 @@ const TYPE: EventGroupLevel = { field: "tag:type" };
 function renderStrip(
   grouping: EventGroupLevel[] = [],
   isDefaultGrouping = false,
-  view: CalendarViewName = "timeline",
+  view: LayoutName = "timeline",
 ): {
   onGroupingChange: ReturnType<
     typeof vi.fn<(grouping: EventGroupLevel[]) => void>

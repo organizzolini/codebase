@@ -16,7 +16,7 @@ import { DatePickerModes } from "../date-picker-modes/date-picker-modes";
 import { DatePickerPeriods } from "../date-picker-periods/date-picker-periods";
 import { DatePickerWeeks } from "../date-picker-weeks/date-picker-weeks";
 
-import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,
@@ -37,7 +37,7 @@ export interface DatePickerPanelProperties {
   /**
    * The layout limiting what is offered; none when absent.
    */
-  view?: CalendarViewName | undefined;
+  view?: LayoutName | undefined;
 }
 
 // 🧩 Component

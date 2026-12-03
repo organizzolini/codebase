@@ -6,7 +6,7 @@ import {
   ZONE_FORMATS,
 } from "./use-event-metrics.constants";
 
-import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
 import type { EventMetricsInput } from "../../../../graphql/generated/operations";
 
 // 🔏 Private Functions

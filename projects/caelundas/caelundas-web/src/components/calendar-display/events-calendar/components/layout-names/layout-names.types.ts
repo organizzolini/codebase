@@ -1,0 +1,28 @@
+import type {
+  LAYOUT_NAMES,
+  METRIC_LAYOUTS,
+  TIMELINE_SCALES,
+} from "./layout-names.constants";
+
+/**
+ * A view the event calendar draws; the rest are the app's.
+ */
+export type GridLayoutName = Exclude<
+  LayoutName,
+  "table" | "timeline" | MetricLayoutName
+>;
+
+/**
+ * A link view name; the constants list defines the views.
+ */
+export type LayoutName = (typeof LAYOUT_NAMES)[number];
+
+/**
+ * A layout of metrics about the events, not the events.
+ */
+export type MetricLayoutName = (typeof METRIC_LAYOUTS)[number];
+
+/**
+ * A span the timeline shows at once, as the link names it.
+ */
+export type TimelineScale = (typeof TIMELINE_SCALES)[number];

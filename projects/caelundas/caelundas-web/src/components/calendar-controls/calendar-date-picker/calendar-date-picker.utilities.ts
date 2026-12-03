@@ -1,14 +1,14 @@
-import {
-  MAXIMUM_AGENDA_DAYS,
-  TIMELINE_SCALES,
-} from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
-import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
 import { DAY_MILLISECONDS } from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.constants";
 import {
   addCalendarDays,
   getViewWindows,
   parseCalendarDate,
 } from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import {
+  MAXIMUM_AGENDA_DAYS,
+  TIMELINE_SCALES,
+} from "../../calendar-display/events-calendar/components/layout-names/layout-names.constants";
+import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 
 import {
   DATE_PICKER_MODES,
@@ -19,9 +19,9 @@ import {
 } from "./calendar-date-picker.constants";
 
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+} from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type {
   DatePickerMode,
   DateRangeValue,
@@ -94,7 +94,7 @@ export function getGridCursor(mode: GridMode, range: DateRangeValue): number {
  * What a layout that shows one unit says of a longer span: it opens on the start.
  */
 export function getLayoutHint(
-  view: CalendarViewName,
+  view: LayoutName,
   mode: DatePickerMode,
 ): string | undefined {
   const unit = LAYOUT_UNITS[view];
@@ -142,7 +142,7 @@ export function getPeriod(
  * The days a view shows now, which the picker opens on: the month view's own month, not its leading and trailing days.
  */
 export function getPickerRange(
-  view: CalendarViewName,
+  view: LayoutName,
   anchor: Date,
   options: Readonly<{
     agendaDays?: number | undefined;
@@ -173,7 +173,7 @@ export function isGridMode(mode: DatePickerMode): mode is GridMode {
 /**
  * The modes a layout can show: none finer than the unit it draws.
  */
-export function listOfferedModes(view: CalendarViewName): DatePickerMode[] {
+export function listOfferedModes(view: LayoutName): DatePickerMode[] {
   const minimum = MODE_RANKS[LAYOUT_UNITS[view] ?? "day"];
   const modes: DatePickerMode[] = [];
 
@@ -236,7 +236,7 @@ export function listWeekCells(cursor: string): PeriodCell[] {
  */
 export function resolveMode(
   mode: DatePickerMode,
-  view: CalendarViewName,
+  view: LayoutName,
 ): DatePickerMode {
   const offered = listOfferedModes(view);
 
@@ -284,10 +284,10 @@ export function toLocalDay(date: Date): string {
  * The link's window for a range: the table's days, the timeline's fitting scale, or the first day.
  */
 export function toWindowSearch(
-  view: CalendarViewName,
+  view: LayoutName,
   range: DateRangeValue,
 ): DateWindowSearch {
-  if (view === "table" || isMetricView(view)) {
+  if (view === "table" || isMetricLayout(view)) {
     return {
       date: range.from,
       "layout.days": Math.min(MAXIMUM_AGENDA_DAYS, countRangeDays(range)),

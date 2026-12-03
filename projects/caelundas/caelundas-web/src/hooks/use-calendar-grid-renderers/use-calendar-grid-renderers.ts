@@ -5,10 +5,10 @@ import {
   describeEvent,
   formatDayHeading,
 } from "../../components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
-import { CalendarGridEvent } from "../../components/calendar-display/events-calendar/components/calendar-grid/calendar-grid-event";
-import { CalendarAllDay } from "../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day";
 import { formatCalendarDate } from "../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import { CalendarOverflowList } from "../../components/calendar-events/calendar-overflow-list/calendar-overflow-list";
+import { CalendarAllDay } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day";
+import { WeekEvent } from "../../components/layouts/week/components/week-event/week-event";
 
 import type { CalendarEventRecord } from "../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
@@ -47,7 +47,7 @@ export function useCalendarGridRenderers(
 
       return event.data === undefined
         ? event.title
-        : createElement(CalendarGridEvent, {
+        : createElement(WeekEvent, {
             description: describeEvent(
               clustered.origins.get(eventId) ?? event.data,
             ),

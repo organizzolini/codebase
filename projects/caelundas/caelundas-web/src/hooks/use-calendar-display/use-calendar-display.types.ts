@@ -1,4 +1,4 @@
-import type { TimelineScale } from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { TimelineScale } from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { CalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.types";
 import type { CalendarSearch } from "../use-calendar-search/calendar-search.types";
 import type { UseCalendarSearchResult } from "../use-calendar-search/use-calendar-search.types";

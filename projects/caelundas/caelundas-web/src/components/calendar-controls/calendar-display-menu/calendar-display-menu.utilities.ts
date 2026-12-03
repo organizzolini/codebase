@@ -6,7 +6,7 @@ import {
   toEclipticChange,
   toVisibilityChange,
 } from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.utilities";
-import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
+import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 
 import {
   CONSTELLATION_CHOICES,
@@ -23,7 +23,7 @@ import {
 import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
 import type { SkySearchChange } from "../../../hooks/use-skyfield/hooks/use-skyfield-controls/skyfield-controls.types";
 import type { ConstellationListing } from "../../../hooks/use-skyfield/skyfield.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { DisplayChoices } from "./calendar-display-menu.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { LucideIcon } from "lucide-react";
@@ -97,7 +97,7 @@ export function applyDisplayLeaf(
 export function createDisplayItems(
   choices: Readonly<{
     listing: readonly ConstellationListing[];
-    view?: CalendarViewName;
+    view?: LayoutName;
   }>,
 ): CascaderNode[] {
   return describeItems([
@@ -117,7 +117,7 @@ export function createDisplayItems(
       label: "Colors",
       value: "colors",
     },
-    ...(isMetricView(choices.view)
+    ...(isMetricLayout(choices.view)
       ? [
           {
             icon: toIcon(GitCompareArrows),
@@ -173,7 +173,7 @@ export function toDisplayValue(choices: DisplayChoices): string[] {
   return [
     `symbols:${choices.symbols}`,
     ...(choices.colors ? ["colors"] : []),
-    ...(choices.compare && isMetricView(choices.view) ? ["compare"] : []),
+    ...(choices.compare && isMetricLayout(choices.view) ? ["compare"] : []),
     `constellations:${describeConstellations(choices.sky.constellations)}`,
     ...toSkyValue(choices.sky, choices.listing),
   ];

@@ -7,23 +7,6 @@ import {
 } from "react";
 
 import {
-  listTableEvents,
-  toTableRows,
-} from "../../components/calendar-display/calendar-table/calendar-table.utilities";
-import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
-} from "../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import { reduceTableGroups } from "../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.utilities";
-import {
-  getLevelIcons,
-  listFirstPath,
-  listGroupIds,
-  listGroupLevels,
-  toListStats,
-  toResetKey,
-} from "../../components/calendar-display/calendar-table/table-groups.utilities";
-import {
   createTagRanks,
   sortListedEvents,
 } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
@@ -31,6 +14,23 @@ import {
   buildEventGroups,
   sortEventGroups,
 } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import {
+  INITIAL_TABLE_GROUPS,
+  TableGroupsContext,
+} from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { reduceTableGroups } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
+import {
+  getLevelIcons,
+  listFirstPath,
+  listGroupIds,
+  listGroupLevels,
+  toListStats,
+  toResetKey,
+} from "../../components/layouts/table/table-groups.utilities";
+import {
+  listTableEvents,
+  toTableRows,
+} from "../../components/layouts/table/table.utilities";
 
 import { ID_SEPARATOR } from "./use-table-rows.constants";
 

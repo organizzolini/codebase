@@ -3,7 +3,7 @@ import { Button } from "@codebase/presentation";
 import { DATE_PICKER_MODES } from "../../calendar-date-picker.constants";
 import { listOfferedModes } from "../../calendar-date-picker.utilities";
 
-import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { DatePickerMode } from "../../calendar-date-picker.types";
 import type { ReactNode } from "react";
 
@@ -19,7 +19,7 @@ export interface DatePickerModesProperties {
   /**
    * The layout whose modes show; all when absent.
    */
-  view?: CalendarViewName | undefined;
+  view?: LayoutName | undefined;
 }
 
 // 🧩 Component

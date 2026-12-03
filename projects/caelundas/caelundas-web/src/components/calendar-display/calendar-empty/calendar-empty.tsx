@@ -7,7 +7,7 @@ import {
   EmptyTitle,
 } from "@codebase/presentation";
 
-import { SURFACE_CLASS_NAMES } from "../events-calendar/components/calendar-views/calendar-surfaces.constants";
+import { SURFACE_CLASS_NAMES } from "../events-calendar/components/layout-names/calendar-surfaces.constants";
 
 import { EMPTY_DESCRIPTIONS, EMPTY_TITLES } from "./calendar-empty.constants";
 import { OutsideDataset } from "./outside-dataset";

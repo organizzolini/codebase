@@ -1,6 +1,6 @@
 import type { ConstellationListing } from "../../../hooks/use-skyfield/skyfield.types";
 import type { SkyfieldOverrides } from "../../../hooks/use-skyfield/use-skyfield.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { CalendarSymbols } from "../../calendar-events/event-glyphs/calendar-symbols.types";
 
 // 🏷️ Types
@@ -20,5 +20,5 @@ export interface DisplayChoices {
   listing: readonly ConstellationListing[];
   sky: SkyfieldOverrides;
   symbols: CalendarSymbols;
-  view: CalendarViewName;
+  view: LayoutName;
 }

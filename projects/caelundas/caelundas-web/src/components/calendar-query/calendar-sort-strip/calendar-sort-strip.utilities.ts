@@ -1,10 +1,10 @@
 import { createElement } from "react";
 
+import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 import {
   parseMetrics,
   resolveMetrics,
-} from "../../calendar-display/calendar-metrics/calendar-metrics.utilities";
-import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
+} from "../../layouts/metrics/metrics.utilities";
 import { createGroupItems } from "../calendar-group-strip/calendar-group-strip.utilities";
 import { isOfferedRow } from "../calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
 import { moveListItem } from "../calendar-group-strip/components/chip-menu/chip-menu.utilities";
@@ -24,11 +24,11 @@ import {
   TAG_SORT_PREFIX,
 } from "./calendar-sort-strip.constants";
 
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type {
   MetricCatalog,
   MetricDescriptor,
-} from "../../calendar-display/calendar-metrics/calendar-metrics.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+} from "../../layouts/metrics/metrics.types";
 import type { EventGroupField } from "../calendar-group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../calendar-group-strip/components/event-group-tree/event-group-tree.types";
 import type { SortChipProperties } from "./components/sort-chip/sort-chip";
@@ -171,7 +171,7 @@ export function createSortItems(
  * The choices a view offers: the metric layouts' own, in the table those of the columns selected, else every one.
  */
 export function createViewSortItems(
-  view: CalendarViewName,
+  view: LayoutName,
   context: Readonly<{
     columns: readonly string[] | undefined;
     fields: readonly EventGroupField[];
@@ -179,7 +179,7 @@ export function createViewSortItems(
   }>,
   catalog: Readonly<MetricCatalog>,
 ): CascaderNode[] {
-  if (isMetricView(view)) {
+  if (isMetricLayout(view)) {
     return createMetricSortItems(
       resolveMetrics(catalog, view, context.metrics),
       catalog.bySlug,

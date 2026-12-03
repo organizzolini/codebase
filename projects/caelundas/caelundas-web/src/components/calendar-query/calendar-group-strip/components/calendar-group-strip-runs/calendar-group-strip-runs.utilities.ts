@@ -3,8 +3,8 @@ import { summarizeTags } from "../event-group-model/components/event-group-tags/
 import { DEFAULT_GROUP_LABEL } from "../event-group-model/event-group-fields.constants";
 import { listPickedGroups } from "../picked-group-chips/picked-group-chips.utilities";
 
-import type { TableGroupsState } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
-import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { TableGroupsState } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { GroupRun } from "../../calendar-group-strip.types";
 import type {
   EventGroupField,
@@ -77,7 +77,7 @@ export function listGroupChipNames(
     isDefaultGrouping: boolean;
     runs: readonly GroupRun[];
     state: Pick<TableGroupsState, "groupIds" | "picked">;
-    view: CalendarViewName;
+    view: LayoutName;
   }>,
 ): string[] {
   const names = chips.isDefaultGrouping ? [DEFAULT_GROUP_LABEL] : [];

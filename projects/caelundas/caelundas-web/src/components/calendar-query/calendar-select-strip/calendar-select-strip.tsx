@@ -2,12 +2,12 @@ import { useMemo } from "react";
 
 import { Button } from "@codebase/presentation";
 
+import { TagLead } from "../../calendar-events/tag-lead/tag-lead";
 import {
   DEFAULT_COLUMN_IDS,
   NO_COLUMNS,
-} from "../../calendar-display/calendar-table/calendar-table.constants";
-import { resolveColumns } from "../../calendar-display/calendar-table/calendar-table.utilities";
-import { TagLead } from "../../calendar-events/tag-lead/tag-lead";
+} from "../../layouts/table/table.constants";
+import { resolveColumns } from "../../layouts/table/table.utilities";
 import { ChipMenu } from "../calendar-group-strip/components/chip-menu/chip-menu";
 import { moveListItem } from "../calendar-group-strip/components/chip-menu/chip-menu.utilities";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
@@ -21,7 +21,7 @@ import { ColumnPicker } from "./components/column-picker/column-picker";
 import { SelectStripFlow } from "./components/select-strip-flow/select-strip-flow";
 
 import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { StripFold } from "../calendar-group-strip/components/strip-fold-button/strip-fold-button.types";
 import type { ReactNode } from "react";
 
@@ -35,7 +35,7 @@ export interface CalendarSelectStripProperties {
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
   onColumnsChange: (columns: readonly string[] | undefined) => void;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

@@ -1,12 +1,7 @@
-import { parseMetrics } from "../../components/calendar-display/calendar-metrics/calendar-metrics.utilities";
 import {
-  parseAllDayMode,
-  toAllDaySearch,
-} from "../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.utilities";
-import {
-  parseCalendarView,
+  parseLayoutName,
   parseTimelineScale,
-} from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
+} from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 import { parseCalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.utilities";
 import { normalizeEventFilter } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.utilities";
 import { MAXIMUM_GROUP_LEVELS } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
@@ -14,6 +9,11 @@ import {
   parseFoldedStrips,
   toFoldSearch,
 } from "../../components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities";
+import { parseMetrics } from "../../components/layouts/metrics/metrics.utilities";
+import {
+  parseAllDayMode,
+  toAllDaySearch,
+} from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 
 import {
   agendaDaysSchema,
@@ -163,7 +163,7 @@ function readDisplaySearch(
         : undefined,
     columns: parseColumns(search["columns"]),
     fold: toFoldSearch(parseFoldedStrips(search["fold"])),
-    layout: parseCalendarView(search["layout"]),
+    layout: parseLayoutName(search["layout"]),
     "layout.scale": parseTimelineScale(search["layout.scale"]),
     symbols: parseCalendarSymbols(search["symbols"]),
   };

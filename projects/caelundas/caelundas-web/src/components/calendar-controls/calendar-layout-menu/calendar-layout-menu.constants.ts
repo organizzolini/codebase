@@ -12,9 +12,9 @@ import {
 } from "lucide-react";
 
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+} from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { LucideIcon } from "lucide-react";
 
 // ♟️ Constants
@@ -40,7 +40,7 @@ export const SCALE_DESCRIPTIONS: Readonly<Record<TimelineScale, string>> = {
 /**
  * What each calendar view shows.
  */
-export const VIEW_DESCRIPTIONS: Readonly<Record<CalendarViewName, string>> = {
+export const VIEW_DESCRIPTIONS: Readonly<Record<LayoutName, string>> = {
   charts: "Bar charts of metrics over the groups, stacked by subgroup.",
   day: "One day by the hour.",
   month: "Every day of the month in a grid, with its events as chips.",
@@ -64,7 +64,7 @@ export const SCALE_ICONS: Readonly<Record<TimelineScale, LucideIcon>> = {
 /**
  * The icon each calendar view carries beside its name.
  */
-export const VIEW_ICONS: Readonly<Record<CalendarViewName, LucideIcon>> = {
+export const VIEW_ICONS: Readonly<Record<LayoutName, LucideIcon>> = {
   charts: ChartColumn,
   day: Square,
   month: CalendarDays,

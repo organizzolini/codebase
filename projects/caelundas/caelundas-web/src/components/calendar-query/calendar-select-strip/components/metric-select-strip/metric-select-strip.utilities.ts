@@ -1,4 +1,4 @@
-import { parseMetrics } from "../../../../calendar-display/calendar-metrics/calendar-metrics.utilities";
+import { parseMetrics } from "../../../../layouts/metrics/metrics.utilities";
 
 import type { CascaderNode } from "@codebase/presentation";
 

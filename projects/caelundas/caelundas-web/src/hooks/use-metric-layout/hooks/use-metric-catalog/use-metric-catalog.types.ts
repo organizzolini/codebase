@@ -1,4 +1,4 @@
-import type { MetricCatalog } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { MetricCatalog } from "../../../../components/layouts/metrics/metrics.types";
 
 // 🏷️ Types
 

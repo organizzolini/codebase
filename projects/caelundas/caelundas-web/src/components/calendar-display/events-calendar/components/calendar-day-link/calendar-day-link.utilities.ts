@@ -1,6 +1,6 @@
 import { DAY_LEVELS } from "./calendar-day-link.constants";
 
-import type { DayLevel } from "../calendar-month/calendar-month.types";
+import type { DayLevel } from "../../../../layouts/month/month.types";
 import type { DayLevelItem } from "./calendar-day-link.types";
 
 // 🌎 Public Functions

@@ -1,7 +1,7 @@
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+} from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { EventFilterQuery } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type { EventGrouping } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
@@ -46,7 +46,7 @@ export interface CalendarSearch {
   /**
    * The layout the calendar shows; the month when absent.
    */
-  layout?: CalendarViewName | undefined;
+  layout?: LayoutName | undefined;
   /**
    * How many days the table lists, grown as it scrolls; a month's worth
    * when absent.

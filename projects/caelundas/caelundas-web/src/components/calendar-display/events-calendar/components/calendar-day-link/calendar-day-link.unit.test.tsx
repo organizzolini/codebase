@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { CalendarDayLink } from "./calendar-day-link";
 import { listDayLevelItems } from "./calendar-day-link.utilities";
 
-import type { DayOpener } from "../calendar-month/calendar-month.types";
+import type { DayOpener } from "../../../../layouts/month/month.types";
 
 function renderLink(
   properties: {

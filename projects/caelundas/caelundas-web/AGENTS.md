@@ -126,7 +126,7 @@ The calendar's tests call `renderCalendarRoute` from `testing/render-route.tsx`,
 which first serves the mocked calendar API, or the one a test passes, and then
 renders through that same function.
 
-The views' route tests live in `src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.utilities.integration.test.tsx`, beside
+The views' route tests live in `src/components/calendar-display/events-calendar/components/layout-names/layout-names.utilities.integration.test.tsx`, beside
 the route's own, only to keep each file under the line limit; shared steps
 live in `testing/calendar/calendar-page.ts`.
 
@@ -139,12 +139,12 @@ finished rules, Clear and the active filters as chips, with the view selector
 at the right. The menus' triggers carry an icon and no arrow. Times render in the zone the dataset's events carry.
 
 - The views are month, week, day, table, and timeline, listed in
-  `src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants.ts`; the app owns that list, so a view is
+  `src/components/calendar-display/events-calendar/components/layout-names/layout-names.constants.ts`; the app owns that list, so a view is
   added or cut there. The `layout` search parameter holds the one picked.
   Without it, the view follows the width: the table below 768 pixels, the
   month above, read synchronously so the first render is already right. A link
   from before the agenda and the three-day view were cut still opens: `layout=agenda`
-  as the table, `layout=three-day` as the week (`RETIRED_VIEWS`).
+  as the table, `layout=three-day` as the week (`RETIRED_LAYOUTS`).
 - Charts and Totals measure the events of the table's days (`date` and `layout.days`,
   the same window and the same filter and grouping) instead of listing them.
   `useEventMetrics` reads the API's `eventMetrics` query through `queryApi`,
@@ -174,7 +174,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   clustering of crowded hours in the day and week views is always on (the retired
   `clusters` parameter is ignored and dropped from a rewritten link). A metric's unit drives its formatting in
   `formatMetricValue`, `formatMetricValueCompact` and `formatMetricChange`
-  (`src/components/calendar-display/calendar-metrics/`): `DURATION` is minutes
+  (`src/components/layouts/metrics/`): `DURATION` is minutes
   written as years down to minutes, `COUNT` a separated number (a change names the
   metric's lowercased name, singular for one), `NONE` a percent on a 0 to 100 scale (a change in points) and
   `INSTANT` epoch milliseconds as a date and time in the dataset's zone. The picker
@@ -229,7 +229,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   group's list (`CalendarGroupList`) has no cap and no "+N more": it shows every
   event, wrapping inline, so the all-day row scrolls within `ALL_DAY_MAX_HEIGHT`
   and a month cell or bar scrolls or grows rather than truncating.
-- The month is drawn by the app (`CalendarMonth`), not the vendored calendar,
+- The month is drawn by the app (`Month`), not the vendored calendar,
   which is handed no events for it. An "All month" bar above the weekday
   header lists the events running through every day of the month once; the
   day cells do not repeat them. An All week bar above each week lists the events running through its whole Sunday to Saturday, which its day cells do not repeat (a month-long event is in All month alone, and a week with none has no bar). The weeks share the height there is, each cell scrolling inside itself rather than into the next; the bars' one button is the all-day row's, and the one `ad` state is every bar's. A weekday name opens the week of the month's first day, and its menu the first date of that weekday in the month or that date's week. The week
@@ -358,7 +358,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   takes the first in the legend's order; one with none keeps the color of its
   kind, the API storing no color of its own. With no `color`, events are colored by type, kind by kind
   (`EVENT_COLOR_RULES`); `colors=false` draws none.
-- The timeline is the vendored ReUI Gantt, composed in `CalendarTimeline`:
+- The timeline is the vendored ReUI Gantt, composed in `Timeline`:
   a row per group, nested and collapsible, a tag group grouped below its
   root's children nested under each tag between, and a column counting each
   row's events. The `layout.scale` search parameter holds the span it shows, from a
@@ -367,14 +367,14 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   Instants are drawn as circles, and a cluster of them as a circle holding its count, at their moment, spans as bars of their
   true length, and markers closer than one marker's width at the scale and
   zoom shown are clustered into a count
-  (`src/components/calendar-display/calendar-timeline/components/timeline-clusters/calendar-timeline-clusters.utilities.ts`). Bars that still overlap
+  (`src/components/layouts/timeline/components/timeline-clusters/calendar-timeline-clusters.utilities.ts`). Bars that still overlap
   are packed into lanes (`calendar-timeline-lanes.ts`): a row that needs more
   than one gets a row without a title beneath it for each further lane, so
   nothing is drawn over anything else. Lanes are packed over every bar of the
   row, not only those on screen, so scrolling never moves a row.
 - The Gantt draws every row and bar it is handed, windowing neither, so the
   timeline hands bars only to the rows scrolled into view and a few beyond
-  (`src/components/calendar-display/calendar-timeline/components/timeline-window/calendar-timeline-window.utilities.ts`). Rows keep one track
+  (`src/components/layouts/timeline/components/timeline-window/calendar-timeline-window.utilities.ts`). Rows keep one track
   each, so a row's height stays put as its bars come and go; overlapping
   bars in one row are drawn over each other rather than stacked.
 
@@ -479,8 +479,8 @@ a drawer on a tablet, and a bottom sheet on a phone.
 | Timeline  | Works, tight: about three days beside the rows | Works        | Works          |
 
 No view is withheld at any width. One that stops working at some width is
-cut by deleting it from `CALENDAR_VIEWS` and the records keyed by it in
-`src/components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants.ts`, which the compiler then follows to
+cut by deleting it from `LAYOUT_NAMES` and the records keyed by it in
+`src/components/calendar-display/events-calendar/components/layout-names/layout-names.constants.ts`, which the compiler then follows to
 every other place that names it. Not checked: the "+N more" list of a busy
 month, as the seeded data holds no busy day, and keyboard-only scrolling of the
 table and the timeline in browsers that do not make a scrollable region

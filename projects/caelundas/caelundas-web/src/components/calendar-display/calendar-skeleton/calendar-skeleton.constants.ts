@@ -1,6 +1,6 @@
 import { listKeys } from "./calendar-skeleton.utilities";
 
-import type { CalendarViewName } from "../events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../events-calendar/components/layout-names/layout-names.types";
 
 // ♟️ Constants
 
@@ -36,7 +36,7 @@ export const CARD_KEYS = listKeys("card", 6);
  */
 export const LAYOUTS: Readonly<
   Record<
-    CalendarViewName,
+    LayoutName,
     "bars" | "cards" | "columns" | "grid" | "list" | "timeline"
   >
 > = {

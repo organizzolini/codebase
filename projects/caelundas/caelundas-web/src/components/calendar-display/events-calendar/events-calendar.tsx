@@ -3,38 +3,38 @@ import { useMemo } from "react";
 import { useCalendarNavigation } from "../../../hooks/use-calendar-navigation/use-calendar-navigation";
 import { CalendarToolbar } from "../../calendar-controls/calendar-toolbar/calendar-toolbar";
 import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { CalendarMetrics } from "../calendar-metrics/calendar-metrics";
-import { CalendarTable } from "../calendar-table/calendar-table";
-import { createGroupColors } from "../calendar-table/components/table-group-row/table-group-row.utilities";
-import { CalendarTimeline } from "../calendar-timeline/calendar-timeline";
+import { Metrics } from "../../layouts/metrics/metrics";
+import { createGroupColors } from "../../layouts/table/components/table-group-row/table-group-row.utilities";
+import { Table } from "../../layouts/table/table";
+import { Timeline } from "../../layouts/timeline/timeline";
+import { Week } from "../../layouts/week/week";
 
 import { createColorScheme } from "./components/calendar-color-schemes/calendar-color-schemes.utilities";
 import { colorEvents } from "./components/calendar-colors/calendar-colors.utilities";
-import { CalendarGrid } from "./components/calendar-grid/calendar-grid";
 import {
   EDGE_CLASS_NAMES,
   OPAQUE_CLASS_NAMES,
   STICKY_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
-} from "./components/calendar-views/calendar-surfaces.constants";
-import { DEFAULT_TIMELINE_SCALE } from "./components/calendar-views/calendar-views.constants";
-import { isMetricView } from "./components/calendar-views/calendar-views.utilities";
+} from "./components/layout-names/calendar-surfaces.constants";
+import { DEFAULT_TIMELINE_SCALE } from "./components/layout-names/layout-names.constants";
+import { isMetricLayout } from "./components/layout-names/layout-names.utilities";
 import { createDatePicker } from "./events-calendar.utilities";
 
 import type { DateRangeValue } from "../../calendar-controls/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
-import type { AllDayMode } from "./components/calendar-grid/components/calendar-all-day/calendar-all-day.types";
+import type { DayOpener } from "../../layouts/month/month.types";
+import type { AllDayMode } from "../../layouts/week/components/calendar-all-day/calendar-all-day.types";
 import type {
   CalendarEventRecord,
   EventFacet,
 } from "./components/calendar-loader/calendar-records.types";
-import type { DayOpener } from "./components/calendar-month/calendar-month.types";
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "./components/calendar-views/calendar-views.types";
+} from "./components/layout-names/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -129,7 +129,7 @@ export interface EventsCalendarProperties {
   /**
    * The month when absent.
    */
-  view?: CalendarViewName;
+  view?: LayoutName;
 }
 
 // 🧩 Component
@@ -220,7 +220,7 @@ export function EventsCalendar(
           navigation={navigation}
         />
         {view === "table" ? (
-          <CalendarTable
+          <Table
             {...shared}
             agendaDays={agendaDays}
             columns={columns}
@@ -230,34 +230,34 @@ export function EventsCalendar(
             onSortChange={onSortChange}
           />
         ) : view === "timeline" ? (
-          <CalendarTimeline
+          <Timeline
             {...shared}
             compact={compact}
             events={events}
             {...groups}
             scale={scale}
           />
-        ) : isMetricView(view) ? (
-          <CalendarMetrics
+        ) : isMetricLayout(view) ? (
+          <Metrics
             {...shared}
             agendaDays={agendaDays}
             compare={properties.compare}
             filter={properties.eventFilter}
             {...groups}
+            layout={view}
             metrics={properties.metrics}
             onSortChange={onSortChange}
-            view={view}
           />
         ) : (
-          <CalendarGrid
+          <Week
             {...shared}
             allDayMode={properties.allDayMode}
             compact={compact}
             events={events}
             {...groups}
+            layout={view}
             onAllDayModeChange={properties.onAllDayModeChange}
             onOpenDay={properties.onDayOpen}
-            view={view}
           />
         )}
       </div>

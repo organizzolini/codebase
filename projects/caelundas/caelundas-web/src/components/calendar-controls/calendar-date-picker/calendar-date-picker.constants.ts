@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { DatePickerMode } from "./calendar-date-picker.types";
 
 // ♟️ Constants
@@ -23,7 +23,7 @@ export const DATE_PICKER_MODES: readonly {
 
 /** The unit a layout draws from the start date. */
 export const LAYOUT_UNITS: Readonly<
-  Partial<Record<CalendarViewName, DatePickerMode>>
+  Partial<Record<LayoutName, DatePickerMode>>
 > = {
   day: "day",
   month: "month",

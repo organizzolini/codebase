@@ -1,8 +1,8 @@
 import type { CalendarNavigation } from "../../components/calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+} from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
 
 // 🏷️ Types
 
@@ -14,7 +14,7 @@ export interface UseCalendarNavigationProperties {
   anchor: Date;
   scale?: TimelineScale | undefined;
   timeZone: string;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 /**

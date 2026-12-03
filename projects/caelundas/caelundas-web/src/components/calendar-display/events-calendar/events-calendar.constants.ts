@@ -1,7 +1,7 @@
 import {
   SURFACE_CLASS_NAMES,
   VENDORED_SURFACE_CLASS_NAMES,
-} from "./components/calendar-views/calendar-surfaces.constants";
+} from "./components/layout-names/calendar-surfaces.constants";
 
 // ♟️ Constants
 

@@ -4,7 +4,7 @@ import { listKeys } from "../../calendar-skeleton.utilities";
 
 import { TOOLBAR_CHIPS, TOOLBAR_HEIGHTS } from "./skeleton-toolbar.constants";
 
-import type { CalendarViewName } from "../../../events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../events-calendar/components/layout-names/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
  */
 export interface SkeletonToolbarProperties {
   className?: string;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

@@ -25,7 +25,7 @@ import type {
   FacetsQuery,
   ViewsQuery,
 } from "../../../../../graphql/generated/operations";
-import type { EventMetricsData } from "../../../calendar-metrics/calendar-metrics.types";
+import type { EventMetricsData } from "../../../../layouts/metrics/metrics.types";
 import type {
   CalendarEventRecord,
   EventFacet,

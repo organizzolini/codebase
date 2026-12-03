@@ -9,9 +9,9 @@ import type { DateRangeValue } from "../../calendar-controls/calendar-date-picke
 import type { CalendarToolbarProperties } from "../../calendar-controls/calendar-toolbar/calendar-toolbar";
 import type { EventsDataset } from "./components/calendar-loader/calendar-records.types";
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "./components/calendar-views/calendar-views.types";
+} from "./components/layout-names/layout-names.types";
 
 // 🔏 Private Functions
 
@@ -27,7 +27,7 @@ export function createDatePicker(
     onRangeChange?: ((range: DateRangeValue) => void) | undefined;
     scale: TimelineScale;
     timeZone: string;
-    view: CalendarViewName;
+    view: LayoutName;
   }>,
 ): CalendarToolbarProperties["datePicker"] {
   const { agendaDays, anchor, onRangeChange, scale, timeZone, view } = context;
@@ -46,7 +46,7 @@ export function createDatePicker(
  * How a view lays out: a phone's week scrolls sideways under a sticky hour column; every other view scrolls inside itself.
  */
 export function getViewLayout(
-  view: CalendarViewName,
+  view: LayoutName,
   compact: boolean,
 ): {
   classNames: Record<string, string>;

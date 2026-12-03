@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { INITIAL_TABLE_GROUPS } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+import { INITIAL_TABLE_GROUPS } from "../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 
 import {
   createGroupItems,
@@ -12,7 +12,7 @@ import {
 } from "./calendar-group-strip.utilities";
 import { createEventGroupFields } from "./components/event-group-model/event-group-fields.utilities";
 
-import type { TableGroupsValue } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
+import type { TableGroupsValue } from "../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 
 const FIELDS = createEventGroupFields([

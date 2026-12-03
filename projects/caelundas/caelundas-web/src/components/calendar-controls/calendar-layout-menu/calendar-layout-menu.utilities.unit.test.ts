@@ -10,14 +10,14 @@ import {
 } from "./calendar-layout-menu.utilities";
 
 import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 
 /**
  * Applies a leaf from a view, returning the handlers it called.
  */
 function apply(
   leaf: string,
-  view: CalendarViewName = "timeline",
+  view: LayoutName = "timeline",
 ): UseCalendarDisplayResult["handlers"] {
   const handlers: UseCalendarDisplayResult["handlers"] = {
     handleColorsChange: vi.fn<(enabled: boolean) => void>(),

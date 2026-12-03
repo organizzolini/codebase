@@ -1,8 +1,8 @@
 import type { Period } from "../calendar-loader/calendar-records.types";
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "../calendar-views/calendar-views.types";
+} from "../layout-names/layout-names.types";
 
 /**
  * Options for the view's days: agenda length and timeline scale.
@@ -25,5 +25,5 @@ export interface ViewWindows {
  */
 export interface ViewWindowSearch extends ViewWindowOptions {
   anchor: Date;
-  view?: CalendarViewName | undefined;
+  view?: LayoutName | undefined;
 }

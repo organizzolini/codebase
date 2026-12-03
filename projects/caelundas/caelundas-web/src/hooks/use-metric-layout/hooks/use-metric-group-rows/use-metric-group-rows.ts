@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
-import { flattenMetricGroups } from "../../../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
+import { flattenMetricGroups } from "../../../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 
-import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
+import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
 import type { UseMetricGroupRowsResult } from "./use-metric-group-rows.types";
 
 // 🧩 Hook

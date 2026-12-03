@@ -1,4 +1,4 @@
-import { DEFAULT_COLUMN_IDS } from "../../calendar-display/calendar-table/calendar-table.constants";
+import { DEFAULT_COLUMN_IDS } from "../../layouts/table/table.constants";
 import { DERIVED_FIELD_IDS } from "../calendar-filters/components/event-filter-model/event-filters.constants";
 import { SORT_OPTIONS } from "../calendar-sort-strip/calendar-sort-strip.constants";
 

@@ -4,15 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+} from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 
 import { PickedGroupChips } from "./picked-group-chips";
 
-import type { TableGroupsValue } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
-import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
+import type { TableGroupsValue } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 
 function renderChips(
-  view: CalendarViewName,
+  view: LayoutName,
   dispatch = vi.fn<TableGroupsValue["dispatch"]>(),
 ): typeof dispatch {
   const value: TableGroupsValue = {

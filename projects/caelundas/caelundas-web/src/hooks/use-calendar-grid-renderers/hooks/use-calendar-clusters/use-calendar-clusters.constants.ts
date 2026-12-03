@@ -1,11 +1,11 @@
-import type { CalendarViewName } from "../../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
 
 // ♟️ Constants
 
 /**
  * Views whose busy days merge; the month has its own list.
  */
-export const CLUSTERED_VIEWS: ReadonlySet<CalendarViewName> = new Set([
+export const CLUSTERED_VIEWS: ReadonlySet<LayoutName> = new Set([
   "day",
   "week",
 ]);

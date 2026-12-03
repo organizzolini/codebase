@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { TreePanelBase } from "../../components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.types";
+import type { TreePanelBase } from "../../components/layouts/timeline/components/timeline-tree-width/timeline-tree-width.types";
 import type { CSSProperties } from "react";
 
 /**

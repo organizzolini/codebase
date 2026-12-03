@@ -1,6 +1,6 @@
 import { Button, ButtonGroup, Checkbox } from "@codebase/presentation";
 
-import { PAGE_LIMITS } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+import { PAGE_LIMITS } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import {
   getPageRange,
   toLoadedPages,

@@ -1,7 +1,7 @@
 import {
   AGENDA_DAY_COUNT,
   DEFAULT_TIMELINE_SCALE,
-} from "../calendar-views/calendar-views.constants";
+} from "../layout-names/layout-names.constants";
 
 import {
   BUFFER_DAYS,
@@ -14,9 +14,9 @@ import {
 
 import type { Period } from "../calendar-loader/calendar-records.types";
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "../calendar-views/calendar-views.types";
+} from "../layout-names/layout-names.types";
 import type { ViewWindowOptions, ViewWindows } from "./calendar-window.types";
 
 /**
@@ -52,7 +52,7 @@ export function formatCalendarDate(date: Date, timeZone: string): string {
  * view, both width defaults are covered.
  */
 export function getViewWindows(
-  view: CalendarViewName | undefined,
+  view: LayoutName | undefined,
   anchor: Date,
   options: ViewWindowOptions = {},
 ): ViewWindows {
@@ -89,7 +89,7 @@ export function isDayShown(
   shown: Readonly<{
     anchor: Date;
     options?: ViewWindowOptions;
-    view: CalendarViewName;
+    view: LayoutName;
   }>,
 ): boolean {
   const { visible } = getViewWindows(shown.view, shown.anchor, shown.options);
@@ -170,7 +170,7 @@ function getTimelineDays(scale: TimelineScale, anchor: Date): Period {
  * The days a view shows, from UTC midnight to UTC midnight.
  */
 function getVisibleDays(
-  view: Exclude<CalendarViewName, "timeline">,
+  view: Exclude<LayoutName, "timeline">,
   anchor: Date,
   agendaDays: number,
 ): Period {

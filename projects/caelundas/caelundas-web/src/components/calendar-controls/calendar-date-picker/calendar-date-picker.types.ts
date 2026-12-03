@@ -1,4 +1,4 @@
-import type { TimelineScale } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { TimelineScale } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 
 // 🏷️ Types
 

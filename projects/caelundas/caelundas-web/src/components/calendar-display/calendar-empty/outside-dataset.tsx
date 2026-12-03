@@ -7,7 +7,7 @@ import {
   EmptyTitle,
 } from "@codebase/presentation";
 
-import { SURFACE_CLASS_NAMES } from "../events-calendar/components/calendar-views/calendar-surfaces.constants";
+import { SURFACE_CLASS_NAMES } from "../events-calendar/components/layout-names/calendar-surfaces.constants";
 
 import type { EventsDataset } from "../events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";

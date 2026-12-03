@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { DEFAULT_TIMELINE_SCALE } from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
+import { DEFAULT_TIMELINE_SCALE } from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.constants";
 import { DEFAULT_CALENDAR_SYMBOLS } from "../../components/calendar-events/event-glyphs/calendar-symbols.constants";
 import { readCalendarSearch } from "../use-calendar-search/calendar-search.utilities";
 import { useCalendarSearch } from "../use-calendar-search/use-calendar-search";

@@ -1,13 +1,13 @@
 import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
-import { TableGroupsContext } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+import { TableGroupsContext } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import { hasGroupRows } from "../../calendar-group-strip.utilities";
 import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 
 import { listPickedGroups } from "./picked-group-chips.utilities";
 
-import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
  * The view whose groups the chips stand for.
  */
 export interface PickedGroupChipsProperties {
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

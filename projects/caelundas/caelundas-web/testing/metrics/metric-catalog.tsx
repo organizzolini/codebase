@@ -1,14 +1,14 @@
 import { render } from "@testing-library/react";
 
-import { MetricCatalogContext } from "../../src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
-import { buildMetricCatalog } from "../../src/components/calendar-display/calendar-metrics/components/metric-catalog-provider/metric-catalog-provider.utilities";
+import { MetricCatalogContext } from "../../src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
+import { buildMetricCatalog } from "../../src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.utilities";
 
 import { METRIC_CATALOG_FIXTURE } from "./metric-catalog-fixture";
 
 import type {
   MetricCatalog,
   MetricDescriptor,
-} from "../../src/components/calendar-display/calendar-metrics/calendar-metrics.types";
+} from "../../src/components/layouts/metrics/metrics.types";
 import type { RenderOptions, RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";
 

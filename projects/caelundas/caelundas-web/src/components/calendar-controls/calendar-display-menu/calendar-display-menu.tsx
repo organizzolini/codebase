@@ -27,7 +27,7 @@ import {
   toDisplayValue,
 } from "./calendar-display-menu.utilities";
 
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -36,7 +36,7 @@ import type { ReactNode } from "react";
 export interface CalendarDisplayMenuProperties {
   className?: string;
   timeZone: string;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

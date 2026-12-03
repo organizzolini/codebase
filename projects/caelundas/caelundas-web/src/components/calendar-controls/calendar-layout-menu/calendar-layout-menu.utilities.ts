@@ -1,12 +1,12 @@
 import { createElement } from "react";
 
 import {
-  CALENDAR_VIEW_LABELS,
-  CALENDAR_VIEWS,
+  LAYOUT_LABELS,
+  LAYOUT_NAMES,
   TIMELINE_SCALE_LABELS,
   TIMELINE_SCALES,
-} from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
-import { parseCalendarView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
+} from "../../calendar-display/events-calendar/components/layout-names/layout-names.constants";
+import { parseLayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 
 import {
   SCALE_DESCRIPTIONS,
@@ -17,9 +17,9 @@ import {
 
 import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
 import type {
-  CalendarViewName,
+  LayoutName,
   TimelineScale,
-} from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+} from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { CascaderNode } from "@codebase/presentation";
 import type { LucideIcon } from "lucide-react";
 
@@ -32,7 +32,7 @@ export function applyLayoutLeaf(
   leaf: string,
   context: Readonly<{
     handlers: UseCalendarDisplayResult["handlers"];
-    view: CalendarViewName;
+    view: LayoutName;
   }>,
 ): void {
   const { handlers, view } = context;
@@ -41,7 +41,7 @@ export function applyLayoutLeaf(
   const value = leaf.slice(colon + 1);
 
   if (group === "calendar") {
-    const next = parseCalendarView(value);
+    const next = parseLayoutName(value);
 
     if (next !== undefined) {
       handlers.handleViewChange(next);
@@ -63,7 +63,7 @@ export function applyLayoutLeaf(
  * The layouts as radio rows, the timeline's scales nested beneath it.
  */
 export function createLayoutItems(): CascaderNode[] {
-  return CALENDAR_VIEWS.map((value) => toViewItem(value));
+  return LAYOUT_NAMES.map((value) => toViewItem(value));
 }
 
 // 🌎 Public Functions
@@ -78,7 +78,7 @@ export function isLayoutChoice(): boolean {
 /**
  * The branches that stay open whatever is closed: the timeline while it is the layout.
  */
-export function toForcedBranches(view: CalendarViewName): string[] {
+export function toForcedBranches(view: LayoutName): string[] {
   return view === "timeline" ? ["calendar:timeline"] : [];
 }
 
@@ -86,7 +86,7 @@ export function toForcedBranches(view: CalendarViewName): string[] {
  * What to tick in the list: the layout shown, and the timeline's scale while it is.
  */
 export function toLayoutValue(
-  view: CalendarViewName,
+  view: LayoutName,
   scale: TimelineScale,
 ): string[] {
   return [
@@ -100,7 +100,7 @@ export function toLayoutValue(
  */
 export function toOpenBranches(
   opened: readonly string[],
-  view: CalendarViewName,
+  view: LayoutName,
 ): string[] {
   return [...new Set([...opened, ...toForcedBranches(view)])];
 }
@@ -115,7 +115,7 @@ function toIcon(icon: LucideIcon): CascaderNode["icon"] {
 /**
  * A view as a radio row; the timeline carries its scales beneath it.
  */
-function toViewItem(value: CalendarViewName): CascaderNode {
+function toViewItem(value: LayoutName): CascaderNode {
   return {
     ...(value === "timeline"
       ? {
@@ -130,7 +130,7 @@ function toViewItem(value: CalendarViewName): CascaderNode {
       : {}),
     description: VIEW_DESCRIPTIONS[value],
     icon: toIcon(VIEW_ICONS[value]),
-    label: CALENDAR_VIEW_LABELS[value],
+    label: LAYOUT_LABELS[value],
     radio: true,
     value: `calendar:${value}`,
   };

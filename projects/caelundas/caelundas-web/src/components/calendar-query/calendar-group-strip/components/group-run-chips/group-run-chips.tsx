@@ -1,7 +1,7 @@
 import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
-import { TableGroupsContext } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+import { TableGroupsContext } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import {
   getCollapseHandlers,
   toGroupValue,
@@ -29,7 +29,7 @@ import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 
 import { FIRST_CHIP_KEY } from "./group-run-chips.constants";
 
-import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { GroupRun } from "../../calendar-group-strip.types";
 import type {
   EventGroupField,
@@ -59,7 +59,7 @@ export interface GroupRunChipsProperties {
    */
   runLevels: readonly (readonly number[])[];
   runs: readonly GroupRun[];
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component

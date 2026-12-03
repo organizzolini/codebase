@@ -10,7 +10,7 @@ import {
 } from "@codebase/presentation";
 
 import { useCalendarDisplay } from "../../../hooks/use-calendar-display/use-calendar-display";
-import { CALENDAR_VIEW_LABELS } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
+import { LAYOUT_LABELS } from "../../calendar-display/events-calendar/components/layout-names/layout-names.constants";
 import { QueryCascader } from "../../calendar-query/query-cascader/query-cascader";
 import { CHIP_CLASS_NAME } from "../calendar-display-menu/calendar-display-menu.constants";
 import { findToggledLeaf } from "../calendar-display-menu/calendar-display-menu.utilities";
@@ -29,7 +29,7 @@ import {
   toOpenBranches,
 } from "./calendar-layout-menu.utilities";
 
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { LayoutName } from "../../calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -38,7 +38,7 @@ import type { ReactNode } from "react";
 export interface CalendarLayoutMenuProperties {
   className?: string;
   timeZone: string;
-  view: CalendarViewName;
+  view: LayoutName;
 }
 
 // 🧩 Component
@@ -127,7 +127,7 @@ export function CalendarLayoutMenu(
           variant="outline"
         >
           <ViewIcon aria-hidden="true" />
-          {CALENDAR_VIEW_LABELS[view]}
+          {LAYOUT_LABELS[view]}
         </Button>
       </ButtonGroup>
     </div>
