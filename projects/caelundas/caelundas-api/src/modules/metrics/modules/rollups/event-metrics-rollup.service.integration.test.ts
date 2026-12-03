@@ -11,7 +11,6 @@ import {
   startEventsApplication,
 } from "../../../../../testing/events-application";
 import { tagRepository } from "../../../../../testing/tag-repository";
-import { EventsService } from "../../../events/events.service";
 import { EventFilterCombinator } from "../../../filtering/modules/rules/event-filter-combinator.entities";
 import { MetricsService } from "../../metrics.service";
 import { EventMetricsFactsService } from "../facts/event-metrics-facts.service";
@@ -164,7 +163,6 @@ function normalize(value: unknown): unknown {
 // over the default 5 s on a loaded CI run, so 60 s (temporary).
 describe("event metrics rollups", { timeout: 60_000 }, () => {
   let application: EventsApplication;
-  let eventsService: EventsService;
   let fallback = false;
   let metricsService: MetricsService;
   let queries: string[] = [];
@@ -262,21 +260,18 @@ describe("event metrics rollups", { timeout: 60_000 }, () => {
 
   beforeAll(async () => {
     application = await startEventsApplication();
-    eventsService = application.database.module.get(EventsService, {
-      strict: false,
-    });
     metricsService = application.database.module.get(MetricsService, {
       strict: false,
     });
 
-    const select = eventsService.select.bind(eventsService);
+    const select = metricsService.select.bind(metricsService);
     const factsService = application.database.module.get(
       EventMetricsFactsService,
       { strict: false },
     );
     const compile = factsService.compile.bind(factsService);
 
-    vi.spyOn(eventsService, "select").mockImplementation(
+    vi.spyOn(metricsService, "select").mockImplementation(
       async (sql, parameters, schema) => {
         queries.push(sql);
 

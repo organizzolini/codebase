@@ -1,4 +1,4 @@
-import { Layout } from "../layouts/layout.entities";
+import { Layout } from "../../layout.entities";
 
 import { CalendarWindow } from "./calendar-window.entities";
 import { TimelineScale } from "./timeline-scale.entities";

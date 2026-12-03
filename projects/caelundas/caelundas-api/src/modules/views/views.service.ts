@@ -1,25 +1,35 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAG_FIELD_PREFIX } from "../../../filtering/modules/query-building/event-filter-fields.constants";
-import { EventFilterCombinator } from "../../../filtering/modules/rules/event-filter-combinator.entities";
+import { TAG_FIELD_PREFIX } from "../filtering/modules/query-building/event-filter-fields.constants";
+import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 
-import { PRESETS } from "./presets.constants";
+import { PRESETS } from "./views.constants";
 
-import type { EventFilterRuleEntity } from "../../../filtering/modules/rules/event-filter-rule.entities";
-import type { EventFilterGroupEntity } from "../../../filtering/modules/rules/event-filter.entities";
-import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
+import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
+import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
+import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type {
   PresetGroup,
   PresetRule,
   ResolveContext,
   ResolvedPreset,
-} from "./presets.types";
+} from "./views.types";
 
 /**
- * Resolves the named presets the calendar offers against the tags the data has.
+ * Resolves the named views the calendar offers against the tags the data has.
  */
 @Injectable()
-export class PresetsService {
+export class ViewsService {
+  // 🏗 Dependency Injection
+
+  constructor() {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
   /**
    * Resolves a group's rules and nested groups, dropping any with no matching tag.
    */
@@ -99,6 +109,8 @@ export class PresetsService {
       values: tagIds,
     };
   }
+
+  // 🌎 Public Methods
 
   /**
    * Resolves presets in menu order, dropping any whose tags the data lacks.

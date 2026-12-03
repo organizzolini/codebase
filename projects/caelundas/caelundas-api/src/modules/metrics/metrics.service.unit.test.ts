@@ -1,9 +1,10 @@
+import { getEntityManagerToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { z } from "zod";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createSeedCatalog } from "../../../testing/metric-catalog";
-import { EventsService } from "../events/events.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/query-building/event-filter-calendar-fields.service";
 import { EventFilterParametersService } from "../filtering/modules/query-building/event-filter-parameters.service";
@@ -24,7 +25,7 @@ const MARS = "0199b1a0-0000-7000-8000-000000000001";
 
 const select = vi.fn<(...parameters: unknown[]) => Promise<unknown[]>>();
 const compileFacts = vi.fn<EventMetricsFactsService["compile"]>();
-const describeDataset = vi.fn<() => Promise<null | { timezone: string }>>();
+const findTimezone = vi.fn<() => Promise<null | string>>();
 
 /** An input for March, with the parts given changed. */
 function input(
@@ -61,8 +62,8 @@ describe(MetricsService, () => {
     },
     { provide: EventMetricsFactsService, useValue: { compile: compileFacts } },
     {
-      provide: EventsService,
-      useValue: { describeDataset, select },
+      provide: getEntityManagerToken(),
+      useValue: { query: vi.fn<() => Promise<unknown[]>>() },
     },
   ];
 
@@ -70,6 +71,8 @@ describe(MetricsService, () => {
     ({ instance: service } = await buildTestingModule(MetricsService, {
       providers,
     }));
+    vi.spyOn(service, "select").mockImplementation(select);
+    vi.spyOn(service, "findTimezone").mockImplementation(findTimezone);
   });
 
   beforeEach(() => {
@@ -77,8 +80,8 @@ describe(MetricsService, () => {
     compileFacts.mockReset();
     // The facts answer nothing unless a test says so, leaving the events.
     compileFacts.mockReturnValue(null);
-    describeDataset.mockReset();
-    describeDataset.mockResolvedValue({ timezone: "Europe/London" });
+    findTimezone.mockReset();
+    findTimezone.mockResolvedValue("Europe/London");
   });
 
   it("resolves with its dependencies", async () => {
@@ -111,7 +114,7 @@ describe(MetricsService, () => {
     expect.hasAssertions();
 
     select.mockResolvedValue([]);
-    describeDataset.mockResolvedValue(null);
+    findTimezone.mockResolvedValue(null);
 
     const result = await service.findMetrics(input());
 
@@ -384,5 +387,43 @@ describe(MetricsService, () => {
         }),
       ),
     ).rejects.toThrow(/too_big/);
+  });
+
+  describe("reading the database", () => {
+    const query =
+      vi.fn<(sql: string, parameters: unknown[]) => Promise<unknown[]>>();
+    let reader: MetricsService;
+
+    beforeAll(async () => {
+      ({ instance: reader } = await buildTestingModule(MetricsService, {
+        providers: [
+          ...providers.slice(0, -1),
+          { provide: getEntityManagerToken(), useValue: { query } },
+        ],
+      }));
+    });
+
+    it("runs a statement with its parameters and parses each row", async () => {
+      expect.hasAssertions();
+
+      query.mockResolvedValueOnce([{ count: "3" }]);
+
+      await expect(
+        reader.select("select 1", [7], z.object({ count: z.coerce.number() })),
+      ).resolves.toStrictEqual([{ count: 3 }]);
+      expect(query).toHaveBeenCalledWith("select 1", [7]);
+    });
+
+    it("reads the zone most events were computed in, or none", async () => {
+      expect.hasAssertions();
+
+      query.mockResolvedValueOnce([{ timezone: "Europe/London" }]);
+
+      await expect(reader.findTimezone()).resolves.toBe("Europe/London");
+
+      query.mockResolvedValueOnce([]);
+
+      await expect(reader.findTimezone()).resolves.toBeNull();
+    });
   });
 });

@@ -13,11 +13,6 @@ import { GroupingService } from "../grouping/grouping.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
-import { Layout } from "./modules/layouts/layout.entities";
-import { PresetsService } from "./modules/presets/presets.service";
-import { CalendarWindow } from "./modules/windows/calendar-window.entities";
-import { TimelineScale } from "./modules/windows/timeline-scale.entities";
-import { WindowsService } from "./modules/windows/windows.service";
 
 import type { EntityManager } from "typeorm";
 
@@ -39,9 +34,7 @@ describe(EventsService, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingService,
-        PresetsService,
         TagsService,
-        WindowsService,
         { provide: getEntityManagerToken(), useValue: { query, transaction } },
       ],
     }));
@@ -56,9 +49,7 @@ describe(EventsService, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingService,
-        PresetsService,
         TagsService,
-        WindowsService,
         { provide: getEntityManagerToken(), useValue: { query } },
       ],
     });
@@ -75,42 +66,6 @@ describe(EventsService, () => {
       service.select("select 1", [7], z.object({ count: z.coerce.number() })),
     ).resolves.toStrictEqual([{ count: 3 }, { count: 4 }]);
     expect(query).toHaveBeenCalledWith("select 1", [7]);
-  });
-
-  it("works out the windows a view and a timeline scale read", () => {
-    expect.hasAssertions();
-
-    expect(
-      service.findWindows({
-        anchor: "2026-10-22T12:00:00.000Z",
-        scale: TimelineScale.YEAR,
-        window: CalendarWindow.TIMELINE,
-      }).visible,
-    ).toStrictEqual({
-      end: new Date("2027-01-01T00:00:00.000Z"),
-      start: new Date("2026-01-01T00:00:00.000Z"),
-    });
-    expect(
-      service.findWindows({ anchor: new Date("2026-10-22T12:00:00Z") })
-        .columnMinutes,
-    ).toBeNull();
-  });
-
-  it("reads a layout as the window it names, ahead of the window", () => {
-    expect.hasAssertions();
-
-    expect(
-      service.findWindows({
-        anchor: "2026-10-22T12:00:00.000Z",
-        layout: Layout.WEEK,
-        window: CalendarWindow.MONTH,
-      }).visible,
-    ).toStrictEqual(
-      service.findWindows({
-        anchor: "2026-10-22T12:00:00.000Z",
-        window: CalendarWindow.WEEK,
-      }).visible,
-    );
   });
 
   it("describes the dataset from its single row", async () => {
@@ -653,40 +608,5 @@ describe(EventsService, () => {
     await expect(
       service.select("select 1", [], z.object({ count: z.coerce.number() })),
     ).rejects.toThrow(z.ZodError);
-  });
-
-  it("resolves the presets against the tags of the whole dataset", async () => {
-    expect.hasAssertions();
-
-    query.mockResolvedValueOnce([
-      {
-        count: "0",
-        depth: "0",
-        id: "planetary",
-        name: "Planetary",
-        path_below_root: "",
-        root_id: "planetary",
-        slug: "planetary",
-        tag_rank: "00000:Planetary",
-      },
-      {
-        count: "3",
-        depth: "1",
-        id: "direction",
-        name: "Direction",
-        path_below_root: "Direction",
-        root_id: "planetary",
-        slug: "direction",
-        tag_rank: "00000:Planetary / 00000:Direction",
-      },
-    ]);
-
-    const presets = await service.findPresets();
-
-    expect(presets.map(({ id }) => id)).toStrictEqual([
-      "highlights",
-      "planetary-cycles",
-    ]);
-    expect(query).toHaveBeenLastCalledWith(expect.any(String), [null, null]);
   });
 });

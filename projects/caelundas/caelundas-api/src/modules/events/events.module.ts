@@ -6,8 +6,6 @@ import { TagsModule } from "../tags/tags.module";
 
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
-import { PresetsService } from "./modules/presets/presets.service";
-import { WindowsService } from "./modules/windows/windows.service";
 
 /**
  * Events module: reads the calendar's events, tag facets and dataset span
@@ -18,6 +16,6 @@ import { WindowsService } from "./modules/windows/windows.service";
   controllers: [],
   exports: [EventsService],
   imports: [FilteringModule, GroupingModule, TagsModule],
-  providers: [EventsResolver, EventsService, PresetsService, WindowsService],
+  providers: [EventsResolver, EventsService],
 })
 export class EventsModule {}

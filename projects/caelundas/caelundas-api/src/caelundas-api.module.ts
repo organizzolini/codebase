@@ -14,11 +14,15 @@ import { EventsModule } from "./modules/events/events.module";
 import { FilteringModule } from "./modules/filtering/filtering.module";
 import { GroupingModule } from "./modules/grouping/grouping.module";
 import { HealthModule } from "./modules/health/health.module";
+import { LayoutsModule } from "./modules/layouts/layouts.module";
 import { MeasuresModule } from "./modules/measures/measures.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
 import { NightSkyModule } from "./modules/night-sky/night-sky.module";
+import { SelectingModule } from "./modules/selecting/selecting.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
+import { SortingModule } from "./modules/sorting/sorting.module";
 import { TagsModule } from "./modules/tags/tags.module";
+import { ViewsModule } from "./modules/views/views.module";
 
 import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
 
@@ -47,11 +51,15 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     FilteringModule,
     GroupingModule,
     HealthModule,
+    LayoutsModule,
     MeasuresModule,
     MetricsModule,
     NightSkyModule,
+    SelectingModule,
     SkyfieldModule,
+    SortingModule,
     TagsModule,
+    ViewsModule,
   ],
 })
 export class CaelundasApiModule implements NestModule {

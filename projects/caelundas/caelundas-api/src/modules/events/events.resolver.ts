@@ -7,6 +7,7 @@ import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.
 import { EventGroupingEntity } from "../grouping/event-grouping.entities";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
+import { PeriodInput } from "../layouts/modules/periods/period-input.entities";
 import { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 
 import {
@@ -16,12 +17,6 @@ import {
 import { EventsDatasetEntity } from "./events.entities";
 import { EventsService } from "./events.service";
 import { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import { PresetEntity } from "./modules/presets/preset.entities";
-import { DEFAULT_PRESET_ID } from "./modules/presets/presets.constants";
-import { ViewEntity } from "./modules/views/view.entities";
-import { PeriodInput } from "./modules/windows/period-input.entities";
-import { WindowsArguments } from "./modules/windows/windows-arguments.entities";
-import { WindowsEntity } from "./modules/windows/windows.entities";
 
 /**
  * Serves the dataset, events and facets queries over the Caelundas Postgres.
@@ -54,34 +49,6 @@ export class EventsResolver {
   })
   public async dataset(): Promise<EventsDatasetEntity | null> {
     return this.eventsService.describeDataset();
-  }
-
-  /**
-   * The preset the calendar opens on.
-   */
-  @Query(() => PresetEntity, {
-    description:
-      "The preset the calendar opens on, or null when the data has none of the tags it names.",
-    name: "defaultPreset",
-    nullable: true,
-  })
-  public async defaultPreset(): Promise<null | PresetEntity> {
-    const presets = await this.eventsService.findPresets();
-
-    return presets.find(({ id }) => id === DEFAULT_PRESET_ID) ?? null;
-  }
-
-  /**
-   * The view the calendar opens on.
-   */
-  @Query(() => ViewEntity, {
-    description:
-      "The view the calendar opens on, or null when the data has none of the tags it names.",
-    name: "defaultView",
-    nullable: true,
-  })
-  public async defaultView(): Promise<null | ViewEntity> {
-    return this.defaultPreset();
   }
 
   /**
@@ -147,41 +114,6 @@ export class EventsResolver {
     );
   }
 
-  /**
-   * The named presets.
-   */
-  @Query(() => [PresetEntity], {
-    description:
-      "The named filters the calendar offers, resolved against the tags the data has: a preset naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
-    name: "presets",
-  })
-  public async presets(): Promise<PresetEntity[]> {
-    return this.eventsService.findPresets();
-  }
-
-  /**
-   * The saved named queries.
-   */
-  @Query(() => [ViewEntity], {
-    description:
-      "The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
-    name: "views",
-  })
-  public async views(): Promise<ViewEntity[]> {
-    return this.presets();
-  }
-
-  /**
-   * The days a view shows and the period to read events for.
-   */
-  @Query(() => WindowsEntity, {
-    description:
-      "The days a calendar view or a timeline scale shows around a day, and the period of events to read for them, a day wider either side: pass it to events and facets so only the span the view draws is read.",
-    name: "windows",
-  })
-  public windows(@Arguments() args: WindowsArguments): WindowsEntity {
-    return this.eventsService.findWindows(args);
-  }
   // 🖋️ Mutations
   // 🔗 Relations
 }

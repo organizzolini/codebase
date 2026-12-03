@@ -24,3 +24,15 @@ export const TAG_NAMES_SQL = `select t.id::text as id, t."name" from tags t wher
 
 /** One row of {@link TAG_NAMES_SQL}. */
 export const tagNameRowSchema = z.object({ id: z.string(), name: z.string() });
+
+/** The zone most events were computed in, the one the app shows. */
+export const TIMEZONE_SQL = `
+  select z.timezone
+  from calendar_events z
+  group by z.timezone
+  order by count(*) desc, z.timezone collate "C"
+  limit 1
+`;
+
+/** One row of {@link TIMEZONE_SQL}. */
+export const timezoneRowSchema = z.object({ timezone: z.string() });

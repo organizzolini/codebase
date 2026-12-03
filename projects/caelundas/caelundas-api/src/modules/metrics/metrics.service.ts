@@ -1,6 +1,6 @@
 import { Inject, Injectable } from "@nestjs/common";
+import { InjectEntityManager } from "@nestjs/typeorm";
 
-import { EventsService } from "../events/events.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { TAG_FIELD_PREFIX } from "../filtering/modules/query-building/event-filter-fields.constants";
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
@@ -14,6 +14,8 @@ import {
   metricValueSchema,
   TAG_NAMES_SQL,
   tagNameRowSchema,
+  TIMEZONE_SQL,
+  timezoneRowSchema,
 } from "./metrics.constants";
 import { factsRowSchema } from "./modules/facts/event-metrics-facts.constants";
 import { EventMetricsFactsService } from "./modules/facts/event-metrics-facts.service";
@@ -31,8 +33,8 @@ import {
   toMetricValues,
 } from "./modules/tree/event-metrics-tree.utilities";
 
-import type { PeriodInput } from "../events/modules/windows/period-input.entities";
 import type { EventGroupLevel } from "../grouping/grouping.types";
+import type { PeriodInput } from "../layouts/modules/periods/period-input.entities";
 import type {
   EventMetricsQueryRequest,
   EventMetricsRow,
@@ -44,6 +46,8 @@ import type {
 } from "./modules/facts/event-metrics-facts.types";
 import type { EventMetricsInputEntity } from "./modules/inputs/event-metrics-input.entities";
 import type { EventMetricsResultEntity } from "./modules/results/event-metrics-result.entities";
+import type { EntityManager } from "typeorm";
+import type { z } from "zod";
 
 /**
  * Measures the events in a period and filter, over the whole set and over the
@@ -54,7 +58,7 @@ export class MetricsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(EventsService) private readonly eventsService: EventsService,
+    @InjectEntityManager() private readonly manager: EntityManager,
     @Inject(FilteringService)
     private readonly filterService: FilteringService,
     @Inject(GroupingService)
@@ -102,11 +106,7 @@ export class MetricsService {
     }
 
     const { parameters, sql } = compileRollupGuard(request);
-    const [row] = await this.eventsService.select(
-      sql,
-      parameters,
-      rollupZoneSchema,
-    );
+    const [row] = await this.select(sql, parameters, rollupZoneSchema);
 
     return row?.timezone ?? null;
   }
@@ -122,7 +122,7 @@ export class MetricsService {
     const facts = this.compileFacts(request, zone);
 
     if (facts !== null) {
-      const rows = await this.eventsService.select(
+      const rows = await this.select(
         facts.sql,
         facts.parameters,
         factsRowSchema,
@@ -176,11 +176,7 @@ export class MetricsService {
       return new Map();
     }
 
-    const rows = await this.eventsService.select(
-      TAG_NAMES_SQL,
-      [[...ids]],
-      tagNameRowSchema,
-    );
+    const rows = await this.select(TAG_NAMES_SQL, [[...ids]], tagNameRowSchema);
 
     return new Map(rows.map(({ id, name }) => [id, name]));
   }
@@ -195,11 +191,7 @@ export class MetricsService {
   ): Promise<EventMetricsRow[]> {
     const rollup = zone === null ? null : compileRollupRead(request, zone);
     const { parameters, sql } = rollup ?? this.queryService.compile(request);
-    const rows = await this.eventsService.select(
-      sql,
-      parameters,
-      metricRowSchema,
-    );
+    const rows = await this.select(sql, parameters, metricRowSchema);
 
     return rows.map((row) => ({
       id: row.id,
@@ -259,11 +251,11 @@ export class MetricsService {
       tagRoot: input.tagRoot ?? null,
     };
     const zone = await this.findZone(base);
-    const [{ children, levels: rows, total }, names, dataset] =
+    const [{ children, levels: rows, total }, names, timezone] =
       await Promise.all([
         this.measure(base, zone),
         this.readNames(grouping),
-        this.eventsService.describeDataset(),
+        this.findTimezone(),
       ]);
 
     return {
@@ -275,12 +267,35 @@ export class MetricsService {
         names,
         rows,
       }),
-      timezone: dataset?.timezone ?? "UTC",
+      timezone: timezone ?? "UTC",
       total: toMetricValues(metrics, {
         compare,
         current: total.find(({ period }) => period === 0)?.values,
         previous: total.find(({ period }) => period === 1)?.values,
       }),
     };
+  }
+
+  /**
+   * The zone most events were computed in, or null when there is no event.
+   */
+  public async findTimezone(): Promise<null | string> {
+    const [row] = await this.select(TIMEZONE_SQL, [], timezoneRowSchema);
+
+    return row?.timezone ?? null;
+  }
+
+  /**
+   * Runs one statement and parses each row with `schema`, failing on
+   * unexpected shapes.
+   */
+  public async select<Row>(
+    sql: string,
+    parameters: readonly unknown[],
+    schema: z.ZodType<Row>,
+  ): Promise<Row[]> {
+    const rows = await this.manager.query<unknown[]>(sql, [...parameters]);
+
+    return rows.map((row) => schema.parse(row));
   }
 }

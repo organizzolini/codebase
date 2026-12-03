@@ -15,19 +15,13 @@ import {
   FACETS_SQL,
   groupKeysSchema,
 } from "./events.constants";
-import { PresetsService } from "./modules/presets/presets.service";
-import { LAYOUT_WINDOWS } from "./modules/windows/windows.constants";
-import { WindowsService } from "./modules/windows/windows.service";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
+import type { PeriodInput } from "../layouts/modules/periods/period-input.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventsReadOptions } from "./events.types";
 import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import type { ResolvedPreset } from "./modules/presets/presets.types";
-import type { PeriodInput } from "./modules/windows/period-input.entities";
-import type { WindowsArguments } from "./modules/windows/windows-arguments.entities";
-import type { Windows } from "./modules/windows/windows.types";
 import type { z } from "zod";
 
 /**
@@ -45,9 +39,7 @@ export class EventsService {
     private readonly filterService: FilteringService,
     @Inject(GroupingService)
     private readonly groupingService: GroupingService,
-    @Inject(PresetsService) private readonly presetsService: PresetsService,
     @Inject(TagsService) private readonly tagsService: TagsService,
-    @Inject(WindowsService) private readonly windowsService: WindowsService,
   ) {}
 
   // 🔐 Private Fields
@@ -141,27 +133,6 @@ export class EventsService {
     );
 
     return this.tagsService.toFacets(rows);
-  }
-
-  /**
-   * The named presets resolved against the tags the whole
-   * dataset has, in menu order.
-   */
-  public async findPresets(): Promise<ResolvedPreset[]> {
-    return this.presetsService.resolve(await this.findFacets());
-  }
-
-  /**
-   * The days a calendar view or a timeline scale shows around a day, and the
-   * period of events to read for them.
-   */
-  public findWindows(args: WindowsArguments): Windows {
-    const window = args.layout ? LAYOUT_WINDOWS[args.layout] : args.window;
-
-    return this.windowsService.getWindows(window, new Date(args.anchor), {
-      agendaDays: args.agendaDays,
-      scale: args.scale,
-    });
   }
 
   /**

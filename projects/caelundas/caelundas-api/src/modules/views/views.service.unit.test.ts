@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { DEFAULT_PRESET_ID, PRESETS } from "./presets.constants";
-import { PresetsService } from "./presets.service";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import type { EventFacetEntity } from "../../../tags/modules/facets/event-facet.entities";
+import { DEFAULT_PRESET_ID, PRESETS } from "./views.constants";
+import { ViewsService } from "./views.service";
+
+import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 
 /** A tag root with a tag for each path beneath it, each id `root:path`. */
 function facet(id: string, name: string, paths: string[]): EventFacetEntity {
@@ -37,7 +39,7 @@ function facet(id: string, name: string, paths: string[]): EventFacetEntity {
   };
 }
 
-const service = new PresetsService();
+const service = new ViewsService();
 
 const FACETS = [
   facet("aspect", "Aspect", ["Simple / Major"]),
@@ -46,7 +48,15 @@ const FACETS = [
   facet("sign", "Sign", ["Transit", "Transit / Full"]),
 ];
 
-describe(PresetsService, () => {
+describe(ViewsService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(ViewsService);
+
+    expect(instance).toBeInstanceOf(ViewsService);
+  });
+
   it("names the tags of the data in place of the names it was written with", () => {
     expect.hasAssertions();
 

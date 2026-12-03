@@ -4,9 +4,9 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   seedEvents,
   startEventsApplication,
-} from "../../../../../testing/events-application";
+} from "../../../testing/events-application";
 
-import type { EventsApplication } from "../../../../../testing/events-application";
+import type { EventsApplication } from "../../../testing/events-application";
 
 /** The two windows of one windows answer, as ISO instants. */
 interface Windows {
@@ -20,7 +20,7 @@ interface Windows {
  * period it answers, so a view or a timeline scale reads only the span it
  * shows.
  */
-describe("events windows end-to-end suite", { timeout: 60_000 }, () => {
+describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
 
   /** The windows of one view or scale around an anchor. */

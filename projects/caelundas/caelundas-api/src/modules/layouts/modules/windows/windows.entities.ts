@@ -1,6 +1,6 @@
 import { Field, Float, ObjectType } from "@nestjs/graphql";
 
-import { PeriodEntity } from "./period.entities";
+import { PeriodEntity } from "../periods/period.entities";
 
 // 🧬 Entities
 

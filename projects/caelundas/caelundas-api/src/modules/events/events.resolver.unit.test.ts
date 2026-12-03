@@ -15,12 +15,10 @@ import { GroupableService } from "../grouping/modules/groupable/groupable.servic
 
 import { EventsResolver } from "./events.resolver";
 import { EventsService } from "./events.service";
-import { CalendarWindow } from "./modules/windows/calendar-window.entities";
 
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { CalendarEventEntity } from "./modules/calendar-event/calendar-event.entities";
-import type { ResolvedPreset } from "./modules/presets/presets.types";
 
 const sanitizeFilter = vi.fn<(filter: unknown) => Promise<unknown>>(
   async (filter) => {
@@ -37,10 +35,8 @@ const sanitizeGrouping = vi.fn<
   return { colorBy, levels };
 });
 const describeDataset = vi.fn<() => Promise<EventsDatasetEntity | null>>();
-const findPresets = vi.fn<() => Promise<ResolvedPreset[]>>();
 const findFacets =
   vi.fn<(...parameters: unknown[]) => Promise<EventFacetEntity[]>>();
-const findWindows = vi.fn<(...parameters: unknown[]) => unknown>();
 const findEvents =
   vi.fn<(...parameters: unknown[]) => Promise<CalendarEventEntity[]>>();
 
@@ -70,8 +66,6 @@ describe(EventsResolver, () => {
             describeDataset,
             findEvents,
             findFacets,
-            findPresets,
-            findWindows,
           },
         },
       ],
@@ -210,25 +204,6 @@ describe(EventsResolver, () => {
     ).rejects.toThrow(/too_big/u);
   });
 
-  it("answers the windows query with the service's windows", () => {
-    expect.hasAssertions();
-
-    const windows = { columnMinutes: null, read: {}, visible: {} };
-
-    findWindows.mockReturnValueOnce(windows);
-
-    expect(
-      resolver.windows({
-        anchor: "2026-10-22T12:00:00.000Z",
-        window: CalendarWindow.WEEK,
-      }),
-    ).toBe(windows);
-    expect(findWindows).toHaveBeenCalledWith({
-      anchor: "2026-10-22T12:00:00.000Z",
-      window: "week",
-    });
-  });
-
   it("answers the facets query over the period, or over everything without one", async () => {
     expect.hasAssertions();
 
@@ -245,55 +220,5 @@ describe(EventsResolver, () => {
     await resolver.facets();
 
     expect(findFacets).toHaveBeenLastCalledWith(undefined, null);
-  });
-
-  it("serves the presets the service resolved", async () => {
-    expect.hasAssertions();
-
-    const preset: ResolvedPreset = {
-      description: "Everything notable",
-      filter: { combinator: EventFilterCombinator.AND, groups: [], rules: [] },
-      id: "highlights",
-      name: "Highlights",
-    };
-    const other = { ...preset, id: "major-aspects" };
-
-    findPresets.mockResolvedValue([other, preset]);
-
-    await expect(resolver.presets()).resolves.toStrictEqual([other, preset]);
-    await expect(resolver.defaultPreset()).resolves.toBe(preset);
-  });
-
-  it("serves the views beside the presets, from the same resolution", async () => {
-    expect.hasAssertions();
-
-    const view: ResolvedPreset = {
-      description: "Everything notable",
-      filter: { combinator: EventFilterCombinator.AND, groups: [], rules: [] },
-      id: "highlights",
-      name: "Highlights",
-    };
-    const other = { ...view, id: "major-aspects" };
-
-    findPresets.mockResolvedValue([other, view]);
-
-    await expect(resolver.views()).resolves.toStrictEqual([other, view]);
-    await expect(resolver.defaultView()).resolves.toBe(view);
-  });
-
-  it("answers no default view when the data cannot serve it", async () => {
-    expect.hasAssertions();
-
-    findPresets.mockResolvedValue([]);
-
-    await expect(resolver.defaultView()).resolves.toBeNull();
-  });
-
-  it("answers no default preset when the data cannot serve it", async () => {
-    expect.hasAssertions();
-
-    findPresets.mockResolvedValue([]);
-
-    await expect(resolver.defaultPreset()).resolves.toBeNull();
   });
 });
