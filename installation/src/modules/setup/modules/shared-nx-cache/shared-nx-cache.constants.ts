@@ -3,7 +3,9 @@ import path from "node:path";
 
 import type { EvictionLimits } from "./shared-nx-cache.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The port the server listens on unless `--port` says otherwise. */
 export const DEFAULT_PORT = 19_750;

@@ -1,6 +1,8 @@
 import type { Command } from "../../../../../process-runner/process-runner.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Application whose `requires-python` states the version; the template must match. */
 export const APPLICATION_PYPROJECT = "projects/affirmancy/pyproject.toml";

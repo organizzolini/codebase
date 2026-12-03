@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The manifest the workspace root keeps, relative to the working directory. */
 export const MANIFEST_FILE = "package.json";

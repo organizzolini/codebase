@@ -1,6 +1,8 @@
 import type { ReleaseArchiveTool } from "./release-archives.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Linux archive tools a test keeps level with the devcontainer. */
 export const RELEASE_ARCHIVE_TOOLS: readonly ReleaseArchiveTool[] = [

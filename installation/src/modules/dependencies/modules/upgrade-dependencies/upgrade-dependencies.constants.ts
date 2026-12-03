@@ -1,7 +1,18 @@
 import type { Command } from "../../../process-runner/process-runner.types";
 import type { UpgradeStep } from "./upgrade-dependencies.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+/** Formats upgrades, so the commit hook does not reformat them. */
+const FORMAT_UPGRADED_FILES: Command = [
+  "pnpm",
+  "exec",
+  "nx",
+  "run",
+  "configuration:oxfmt:write",
+];
+
+// 🌎 Public Constants
 
 /** How many of a failed step's last lines the pull request quotes. */
 export const TAIL_LINES = 20;
@@ -31,15 +42,6 @@ export const LINE_CHARACTERS = 160;
 
 /** What the pull request says the ReUI step did. */
 export const REUI_SUMMARY = "ReUI skill refreshed";
-
-/** Formats upgrades, so the commit hook does not reformat them. */
-const FORMAT_UPGRADED_FILES: Command = [
-  "pnpm",
-  "exec",
-  "nx",
-  "run",
-  "configuration:oxfmt:write",
-];
 
 /** Printed when skipped steps are all the run shows. */
 export const NOTHING_SHIPPED_MESSAGE =

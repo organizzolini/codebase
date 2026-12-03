@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The bucket the shared Nx cache lives in, as `infrastructure/terraform/linode` names it. */
 export const REMOTE_CACHE_BUCKET = "organizzolini-codebase-nx-cache";

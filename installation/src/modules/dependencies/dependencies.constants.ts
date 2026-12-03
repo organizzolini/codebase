@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Where Terraform's configuration lives, relative to the workspace root. */
 export const TERRAFORM_DIRECTORY = "infrastructure/terraform";
