@@ -9,6 +9,7 @@ import {
   DAY_MILLISECONDS,
   MONTH_LEADING_DAYS,
   MONTH_TRAILING_DAYS,
+  OFFSET_FORMATS,
   WEEK_DAYS,
 } from "./calendar-window.constants";
 
@@ -78,6 +79,18 @@ export function getViewWindows(
     },
     visible,
   };
+}
+
+/**
+ * The instant a `YYYY-MM-DD` day begins in a zone, which is its own midnight and not UTC's.
+ */
+export function getZonedMidnight(day: string, timeZone: string): Date {
+  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+  const wall = Date.UTC(year, month - 1, date);
+  // The offset is read at the guess, then again at the instant it gives, which settles a day whose offset changes.
+  const guess = wall - getZoneOffset(wall, timeZone);
+
+  return new Date(wall - getZoneOffset(guess, timeZone));
 }
 
 /**
@@ -211,6 +224,27 @@ function getVisibleDays(
   }[view];
 
   return { end: shiftDays(day, length), start: day };
+}
+
+/**
+ * How many milliseconds the zone's clock is ahead of UTC at an instant.
+ */
+function getZoneOffset(at: number, timeZone: string): number {
+  let format = OFFSET_FORMATS.get(timeZone);
+
+  if (format === undefined) {
+    // Swedish writes `YYYY-MM-DD HH:mm:ss`, which reads back as a UTC instant.
+    format = new Intl.DateTimeFormat("sv-SE", {
+      dateStyle: "short",
+      timeStyle: "medium",
+      timeZone,
+    });
+    OFFSET_FORMATS.set(timeZone, format);
+  }
+
+  const clock = Date.parse(`${format.format(at).replace(" ", "T")}Z`);
+
+  return clock - Math.floor(at / 1000) * 1000;
 }
 
 /**

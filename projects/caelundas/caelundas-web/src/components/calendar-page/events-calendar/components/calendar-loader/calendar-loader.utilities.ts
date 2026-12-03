@@ -10,7 +10,14 @@ import { DEFAULT_PAGE_SIZE } from "../../../../query-bar/page-strip/page-strip.c
 import { toEventSelectInput } from "../../../../query-bar/select-strip/select-strip-scope.utilities";
 import { toEventSortInput } from "../../../../query-bar/sort-strip/sort-strip.utilities";
 import { toView } from "../../../../query-bar/view-strip/components/views/views.utilities";
-import { parseCalendarDate } from "../calendar-window/calendar-window.utilities";
+import { readTimeZone } from "../../events-calendar.utilities";
+import { DAY_MILLISECONDS } from "../calendar-window/calendar-window.constants";
+import {
+  addCalendarDays,
+  formatCalendarDate,
+  getZonedMidnight,
+  parseCalendarDate,
+} from "../calendar-window/calendar-window.utilities";
 import {
   describeDataset,
   findEventGroups,
@@ -58,12 +65,11 @@ export async function loadCalendar(
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
   const grouping = resolveGrouping(search, facets);
-  const { events, groupOrder, page } = await readEvents(search, {
-    filter,
-    grouping,
-    read,
-    visible,
-  });
+  const { events, groupOrder, page } = await readEvents(
+    search,
+    toQueries(search, { filter, grouping, read }),
+    { anchor, timeZone: readTimeZone(dataset), visible },
+  );
   const emptiness = await describeEmptiness({
     dataset,
     events,
@@ -229,24 +235,14 @@ async function readConstants(): Promise<{
  */
 async function readEvents(
   search: CalendarSearch,
-  context: Readonly<{
-    filter: EventsReadQuery["filter"];
-    grouping: readonly EventGroupLevel[];
-    read: Period;
-    visible: Period;
-  }>,
+  queries: Readonly<{ query: EventsReadQuery; selected: EventsReadQuery }>,
+  context: Readonly<{ anchor: Date; timeZone: string; visible: Period }>,
 ): Promise<{
   events: CalendarEventRecord[];
   groupOrder: GroupOrder[] | null;
   page: null | PageData;
 }> {
-  const query = {
-    filter: context.filter,
-    grouping: toQueriedGrouping(search, context.grouping),
-    period: context.read,
-    sort: toQueriedSort(search),
-  };
-  const selected = { ...query, select: toQueriedSelect(search) };
+  const { query, selected } = queries;
 
   if (search.layout === "table") {
     const paged = {
@@ -255,19 +251,12 @@ async function readEvents(
         number: search.page ?? 1,
         size: search["page.size"] ?? DEFAULT_PAGE_SIZE,
       },
-      period: context.visible,
+      period: toTablePeriod(context),
     };
-    const read = await readCached(
-      PAGES_CACHE,
-      JSON.stringify(paged),
-      async () => findEventPage(paged),
-    );
 
-    return {
-      events: read.events,
-      groupOrder: read.groupOrder,
-      page: read.page,
-    };
+    return readCached(PAGES_CACHE, JSON.stringify(paged), async () =>
+      findEventPage(paged),
+    );
   }
 
   const ordered = toGroupQuery(query);
@@ -371,4 +360,47 @@ function toQueriedSort(
   const levels = isOrdered ? toEventSortInput(search.sort ?? []) : [];
 
   return levels.length > 0 ? levels : undefined;
+}
+
+/**
+ * The events query a view reads: the period, the filter, grouping and sort, and the columns selected.
+ */
+function toQueries(
+  search: CalendarSearch,
+  context: Readonly<{
+    filter: EventsReadQuery["filter"];
+    grouping: readonly EventGroupLevel[];
+    read: Period;
+  }>,
+): { query: EventsReadQuery; selected: EventsReadQuery } {
+  const query = {
+    filter: context.filter,
+    grouping: toQueriedGrouping(search, context.grouping),
+    period: context.read,
+    sort: toQueriedSort(search),
+  };
+
+  return { query, selected: { ...query, select: toQueriedSelect(search) } };
+}
+
+/**
+ * The table's days between the data's zone midnights, not UTC's, so the server counts what the table lists.
+ */
+function toTablePeriod(
+  context: Readonly<{
+    anchor: Date;
+    timeZone: string;
+    visible: Period;
+  }>,
+): Period {
+  const from = formatCalendarDate(context.anchor, context.timeZone);
+  const days = Math.round(
+    (context.visible.end.getTime() - context.visible.start.getTime()) /
+      DAY_MILLISECONDS,
+  );
+
+  return {
+    end: getZonedMidnight(addCalendarDays(from, days), context.timeZone),
+    start: getZonedMidnight(from, context.timeZone),
+  };
 }

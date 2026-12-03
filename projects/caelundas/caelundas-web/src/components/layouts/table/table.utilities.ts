@@ -4,6 +4,7 @@ import {
   formatCalendarDate,
   parseCalendarDate,
 } from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../query-bar/page-strip/page-strip.constants";
 import { COMPACT_SPAN } from "../metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import { formatDurationSpan } from "../metrics/components/calendar-metrics-span/calendar-metrics-span.utilities";
 
@@ -13,7 +14,6 @@ import {
   DEFAULT_COLUMN_IDS,
   FLAT_LIST_ID,
   NO_LIMITS,
-  PAGE_SIZE,
   TIME_FORMATS,
 } from "./table.constants";
 
@@ -218,34 +218,6 @@ export function isTimeColumn(column: TableColumn): boolean {
 }
 
 /**
- * The events the table lists: those listed within the days from the anchor, in the data's zone.
- */
-export function listTableEvents(
-  context: Readonly<{
-    anchor: Date;
-    dayCount: number;
-    events: readonly CalendarEventRecord[];
-    timeZone: string;
-  }>,
-): CalendarEventRecord[] {
-  const range = getDayRange(
-    formatCalendarDate(context.anchor, context.timeZone),
-    context.timeZone,
-    context.dayCount,
-  );
-  const listed: CalendarEventRecord[] = [];
-
-  // A loop rather than a filter callback, which would count as one more frame.
-  for (const record of context.events) {
-    if (getDayListing(record, range) !== null) {
-      listed.push(record);
-    }
-  }
-
-  return listed;
-}
-
-/**
  * The columns a link's ids name, in order; unknown ids are left out and none means the defaults.
  */
 export function resolveColumns(
@@ -327,6 +299,7 @@ export function toTableRows(
         events: node.events,
         listId: node.id,
         paging: view,
+        total: node.count,
       });
     } else if (expanded) {
       pending.push(
@@ -350,10 +323,12 @@ function appendEvents(
     events: readonly CalendarEventRecord[];
     listId: string;
     paging: Readonly<TablePaging>;
+    total?: number;
   }>,
 ): void {
   const { firstPosition = 1, limits = NO_LIMITS } = list.paging;
   const isFlat = list.listId === FLAT_LIST_ID;
+  const total = list.total ?? list.events.length;
   const limit = getListLimit(list.listId, list.events.length, limits);
 
   for (const [index, record] of list.events.slice(0, limit).entries()) {
@@ -366,16 +341,16 @@ function appendEvents(
     });
   }
 
-  if (list.events.length > limit) {
+  if (total > limit) {
     rows.push({
       depth: list.depth,
       groupId: list.listId,
       id: `${list.listId}|more`,
       kind: "more",
-      next: Math.min(PAGE_SIZE, list.events.length - limit),
-      remaining: list.events.length - limit,
+      next: Math.min(DEFAULT_PAGE_SIZE, total - limit),
+      remaining: total - limit,
       shown: limit,
-      total: list.events.length,
+      total,
     });
   }
 }
@@ -425,7 +400,7 @@ function getListLimit(
 ): number {
   return listId === FLAT_LIST_ID
     ? count
-    : Math.max(PAGE_SIZE, limits.get(listId) ?? 0);
+    : Math.max(DEFAULT_PAGE_SIZE, limits.get(listId) ?? 0);
 }
 
 /**

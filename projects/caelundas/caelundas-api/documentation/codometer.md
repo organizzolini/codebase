@@ -177,7 +177,7 @@
 ![Setter JSDoc Budget](https://img.shields.io/badge/Setter_JSDoc_Budget-0-16a34a?style=flat-square)
 ![Signature JSDoc Budget](https://img.shields.io/badge/Signature_JSDoc_Budget-0-ea580c?style=flat-square)
 ![Type JSDoc Budget](https://img.shields.io/badge/Type_JSDoc_Budget-1-db2777?style=flat-square)
-![Variable JSDoc Budget](https://img.shields.io/badge/Variable_JSDoc_Budget-11-0ea5e9?style=flat-square)
+![Variable JSDoc Budget](https://img.shields.io/badge/Variable_JSDoc_Budget-10-0ea5e9?style=flat-square)
 
 ### Jupyter
 
@@ -265,7 +265,6 @@
 - `src/modules/grouping/grouping.constants.ts:16` — measured 13
 - `src/modules/grouping/grouping.constants.ts:22` — measured 14
 - `src/modules/grouping/grouping.constants.ts:56` — measured 13
-- `src/modules/paging/paging.constants.ts:6` — measured 13
 - `src/modules/paging/paging.constants.ts:12` — measured 14
 - `src/modules/sorting/sorting.constants.ts:9` — measured 16
 - `src/modules/sorting/sorting.constants.ts:25` — measured 13

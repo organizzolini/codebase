@@ -6,6 +6,8 @@ import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 
+import type { FixtureEvent } from "../../../../../../testing/calendar/calendar-fixture";
+
 // The view the API resolved against the fixture's tags, as it answers:
 // the events that stand still.
 const HIGHLIGHTS = {
@@ -229,7 +231,7 @@ describe(loadCalendar, () => {
       expect(api.requests.events).toHaveLength(0);
       expect(api.requests.eventGroups).toHaveLength(0);
       expect(data.groupOrder).toStrictEqual([
-        { children: [], id: "/0:tag-venus" },
+        { children: [], count: 1, id: "/0:tag-venus" },
       ]);
     });
 
@@ -398,7 +400,7 @@ describe(loadCalendar, () => {
         size: 100,
       });
       expect(data.page).toMatchObject({ count: 1, number: 1, size: 100 });
-      expect(data.page?.total).toBe(data.events.length);
+      expect(data.page?.total).toBe(data.groupOrder?.length);
     });
 
     it("reads the page and size the link names, and answers where the page sits", async () => {
@@ -414,8 +416,40 @@ describe(loadCalendar, () => {
         number: 2,
         size: 1,
       });
-      expect(data.events).toHaveLength(1);
+      expect(data.groupOrder).toHaveLength(1);
       expect(data.page).toMatchObject({ number: 2, size: 1 });
+    });
+
+    it("reads the table's days as the data's zone midnights, so an evening is on its own day", async () => {
+      const zone = "America/New_York";
+      const event = (id: string, start: string): FixtureEvent => ({
+        end: start,
+        id,
+        name: id,
+        note: "",
+        start,
+        tagIds: ["tag-mars"],
+        timezone: zone,
+      });
+      const api = serveCalendarApi({
+        events: [
+          // 22:00 on 3 March and on 4 March, New York time.
+          event("evening-before", "2026-03-04T03:00:00.000Z"),
+          event("evening", "2026-03-05T03:00:00.000Z"),
+        ],
+      });
+      const data = await loadCalendar({
+        layout: "table",
+        "layout.date": "2026-03-04",
+        "layout.days": 1,
+      });
+
+      expect(api.requests.eventPages[0]?.period).toStrictEqual({
+        end: "2026-03-05T05:00:00.000Z",
+        start: "2026-03-04T05:00:00.000Z",
+      });
+      expect(data.events.map((one) => one.id)).toStrictEqual(["evening"]);
+      expect(data.page?.total).toBe(data.groupOrder?.length);
     });
 
     it("reads every other layout whole, without a page", async () => {

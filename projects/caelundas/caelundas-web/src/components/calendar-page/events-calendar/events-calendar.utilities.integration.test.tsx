@@ -147,29 +147,30 @@ describe("calendar views", () => {
 
   it.each([
     {
-      end: "2026-04-16",
+      end: "2026-04-16T00:00:00.000Z",
       link: "month&layout.date=2026-03-04",
-      start: "2026-02-21",
+      start: "2026-02-21T00:00:00.000Z",
     },
     {
-      end: "2026-03-09",
+      end: "2026-03-09T00:00:00.000Z",
       link: "week&layout.date=2026-03-04",
-      start: "2026-02-28",
+      start: "2026-02-28T00:00:00.000Z",
     },
     {
-      end: "2026-03-06",
+      end: "2026-03-06T00:00:00.000Z",
       link: "day&layout.date=2026-03-04",
-      start: "2026-03-03",
+      start: "2026-03-03T00:00:00.000Z",
     },
     {
-      end: "2026-04-03",
+      // The table's days are the data's own, New York's midnights.
+      end: "2026-04-03T04:00:00.000Z",
       link: "table&layout.date=2026-03-04",
-      start: "2026-03-04",
+      start: "2026-03-04T05:00:00.000Z",
     },
     {
-      end: "2026-06-02",
+      end: "2026-06-02T04:00:00.000Z",
       link: "table&layout.date=2026-03-04&layout.days=90",
-      start: "2026-03-04",
+      start: "2026-03-04T05:00:00.000Z",
     },
   ])("reads only the days the $link view shows", async (expected) => {
     await renderCalendarRoute(`/?layout=${expected.link}`);
@@ -178,10 +179,7 @@ describe("calendar views", () => {
     const reads = [...api.requests.events, ...api.requests.eventPages];
 
     expect(reads.map(({ period }) => period)).toStrictEqual([
-      {
-        end: `${expected.end}T00:00:00.000Z`,
-        start: `${expected.start}T00:00:00.000Z`,
-      },
+      { end: expected.end, start: expected.start },
     ]);
   });
 
@@ -192,7 +190,7 @@ describe("calendar views", () => {
     const api = readServedApi();
 
     expect(api.requests.eventPages[0]?.period.end).toBe(
-      "2026-04-03T00:00:00.000Z",
+      "2026-04-03T04:00:00.000Z",
     );
   });
 

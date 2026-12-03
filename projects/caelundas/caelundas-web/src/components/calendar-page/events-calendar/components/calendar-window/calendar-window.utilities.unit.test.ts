@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   getViewWindows,
+  getZonedMidnight,
   isDayShown,
   parseCalendarDate,
 } from "./calendar-window.utilities";
@@ -92,5 +93,28 @@ describe(isDayShown, () => {
         view: "timeline",
       }),
     ).toBe(false);
+  });
+
+  describe(getZonedMidnight, () => {
+    it("begins a day at the zone's own midnight, behind UTC, ahead of it, and in UTC", () => {
+      expect(
+        getZonedMidnight("2026-03-04", "America/New_York").toISOString(),
+      ).toBe("2026-03-04T05:00:00.000Z");
+      expect(getZonedMidnight("2026-03-04", "Asia/Tokyo").toISOString()).toBe(
+        "2026-03-03T15:00:00.000Z",
+      );
+      expect(getZonedMidnight("2026-03-04", "UTC").toISOString()).toBe(
+        "2026-03-04T00:00:00.000Z",
+      );
+    });
+
+    it("follows the zone's offset across a change to summer time", () => {
+      expect(
+        getZonedMidnight("2026-03-08", "America/New_York").toISOString(),
+      ).toBe("2026-03-08T05:00:00.000Z");
+      expect(
+        getZonedMidnight("2026-03-09", "America/New_York").toISOString(),
+      ).toBe("2026-03-09T04:00:00.000Z");
+    });
   });
 });

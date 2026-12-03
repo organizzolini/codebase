@@ -17,7 +17,7 @@ import type {
  */
 export interface EventPageRead {
   events: CalendarEventRecord[];
-  groupOrder: GroupOrder[] | null;
+  groupOrder: GroupOrder[];
   page: PageData;
 }
 

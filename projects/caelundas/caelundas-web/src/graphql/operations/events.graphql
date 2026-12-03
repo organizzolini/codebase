@@ -39,15 +39,15 @@ query EventPage(
       size
     }
     groups {
-      ...GroupOrderNode
+      ...PageGroupNode
       children {
-        ...GroupOrderNode
+        ...PageGroupNode
         children {
-          ...GroupOrderNode
+          ...PageGroupNode
           children {
-            ...GroupOrderNode
+            ...PageGroupNode
             children {
-              ...GroupOrderNode
+              ...PageGroupNode
             }
           }
         }
@@ -81,4 +81,9 @@ fragment CalendarEventFields on CalendarEvent {
     name
     path
   }
+}
+
+fragment PageGroupNode on EventGroupNode {
+  id
+  count
 }

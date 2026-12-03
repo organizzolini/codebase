@@ -1,6 +1,8 @@
 import { HttpResponse } from "msw";
 
 import { getViewWindows } from "../../src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
+import { createEventGroupFields } from "../../src/components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
+import { buildEventGroups } from "../../src/components/query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,
@@ -129,6 +131,15 @@ interface Appearance {
 }
 
 /**
+ * A page's group with its count and the groups beneath.
+ */
+interface PageGroup {
+  children: PageGroup[];
+  count: number;
+  id: string;
+}
+
+/**
  * The tag tree's lookups: each tag's ancestors, depth, root and full path.
  */
 interface Tree {
@@ -234,7 +245,14 @@ export function serveCalendarApi(
       return answer(() => {
         const found = findEvents(events, tree, variables);
         const { number, size } = variables.page ?? { number: 1, size: 100 };
-        const groups = options.eventGroups ?? [];
+        const groups = findPageGroups(found, {
+          eventGroups: options.eventGroups,
+          facets: findFacets(events, tree, roots, {
+            filter: variables.filter,
+            period: variables.period,
+          }),
+          levels: variables.grouping?.levels ?? [],
+        });
         const rows = groups.length > 0 ? groups : found;
         const count = Math.max(1, Math.ceil(rows.length / size));
         const place = Math.min(number, count);
@@ -597,6 +615,63 @@ function findGroupKeys(
 
     return place === undefined ? [] : [asKey(id, place.path)];
   });
+}
+
+/**
+ * The page's groups as the API counts them: its own tree, or the order a test fixes.
+ */
+function findPageGroups(
+  found: EventsQuery["events"],
+  context: Readonly<{
+    eventGroups: EventGroupsQuery["eventGroups"] | undefined;
+    facets: FacetsQuery["facets"];
+    levels: readonly EventGroupLevelInput[];
+  }>,
+): PageGroup[] {
+  if (context.levels.length === 0) {
+    return [];
+  }
+
+  const records = found.map((event) => ({
+    color: null,
+    durationMinutes: event.durationMinutes ?? 0,
+    end: new Date(event.end),
+    groups: event.groups,
+    id: event.id,
+    name: event.name ?? "",
+    note: event.note,
+    start: new Date(event.start),
+    tags: event.tags,
+    timezone: event.timezone,
+  }));
+  const built = buildEventGroups(
+    records,
+    context.levels.map((level) => ({
+      ...(typeof level.depth === "number" ? { depth: level.depth } : {}),
+      field: level.field,
+      ...(typeof level.parent === "string" ? { parent: level.parent } : {}),
+      tags: [...(level.tags ?? [])],
+    })),
+    createEventGroupFields(context.facets),
+  );
+  const counts = new Map<string, number>();
+  const queue = [...built];
+
+  for (let node = queue.shift(); node !== undefined; node = queue.shift()) {
+    counts.set(node.id, node.count);
+    queue.push(...node.children);
+  }
+
+  const count = (group: {
+    children?: readonly { id: string }[] | undefined;
+    id: string;
+  }): PageGroup => ({
+    children: (group.children ?? []).map((child) => count(child)),
+    count: counts.get(group.id) ?? 0,
+    id: group.id,
+  });
+
+  return (context.eventGroups ?? built).map((group) => count(group));
 }
 
 /**

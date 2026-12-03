@@ -3,7 +3,7 @@
 export const TITLE = "Page";
 
 /**
- * The rows a page holds when the link names no size.
+ * Rows a page holds by default, and a group's Show more step.
  */
 export const DEFAULT_PAGE_SIZE = 100;
 

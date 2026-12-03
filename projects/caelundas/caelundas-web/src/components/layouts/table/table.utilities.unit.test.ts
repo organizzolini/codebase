@@ -17,7 +17,6 @@ import {
   getColumnWidth,
   getTableWidth,
   getTagCellEntries,
-  listTableEvents,
   resolveColumns,
   toggleExpanded,
   toTableRows,
@@ -378,6 +377,19 @@ describe("calendar-table utilities", () => {
       expect(rows.filter((row) => row.kind === "event")).toHaveLength(200);
     });
 
+    it("counts what the more row has left from the group's own count, which the API gave", () => {
+      const rows = toTableRows(
+        [{ ...group("a", { events: many.slice(0, 120) }), count: 130 }],
+        many,
+        { expanded: new Set(["a"]) },
+      );
+
+      expect(rows.find((row) => row.kind === "more")).toMatchObject({
+        remaining: 30,
+        total: 130,
+      });
+    });
+
     it("shows what a group's own Show more row loaded, and no row when all show", () => {
       const rows = toTableRows([group("a", { events: many })], many, {
         expanded: new Set(["a"]),
@@ -437,23 +449,6 @@ describe("calendar-table utilities", () => {
     });
   });
 
-  describe(listTableEvents, () => {
-    it("keeps only the events in the range, in the order given", () => {
-      const listed = listTableEvents({
-        anchor: new Date("2026-03-01T12:00:00.000Z"),
-        dayCount: 30,
-        events: [
-          record("late", "2026-03-09T10:00:00.000Z"),
-          record("early", "2026-03-01T10:00:00.000Z"),
-          record("outside", "2027-01-01T10:00:00.000Z"),
-        ],
-        timeZone: "UTC",
-      });
-
-      expect(listed.map((event) => event.id)).toStrictEqual(["late", "early"]);
-    });
-  });
-
   describe(listGroupIds, () => {
     it("names every group at every level, so a group inside a closed one counts", () => {
       const ids = listGroupIds([
@@ -499,6 +494,21 @@ describe("calendar-table utilities", () => {
     it("keeps every group when the API listed none", () => {
       expect(keepListedGroups(groups, null)).toStrictEqual(groups);
       expect(keepListedGroups(groups, undefined)).toStrictEqual(groups);
+    });
+
+    it("takes each kept group's count, at every level, from the API", () => {
+      const inner = { ...group("a1", {}), count: 1 };
+      const kept = keepListedGroups(
+        [{ ...group("a", { children: [inner] }), count: 1 }, group("b", {})],
+        [{ children: [{ count: 7, id: "a1" }], count: 9, id: "a" }],
+      );
+
+      expect(kept.map((node) => node.count)).toStrictEqual([9]);
+      expect(kept[0]?.children[0]?.count).toBe(7);
+    });
+
+    it("keeps nothing when the API listed an empty page", () => {
+      expect(keepListedGroups(groups, [])).toStrictEqual([]);
     });
 
     it("keeps only the groups the API put on the page, in the order built", () => {

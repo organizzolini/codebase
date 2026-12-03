@@ -229,9 +229,11 @@ export type EventPageQueryVariables = Exact<{
 }>;
 
 
-export type EventPageQuery = { eventPage: { total: number, page: { count: number, number: number, size: number }, groups: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string, children: Array<{ id: string }> }> }> }> }>, events: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
+export type EventPageQuery = { eventPage: { total: number, page: { count: number, number: number, size: number }, groups: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number, children: Array<{ id: string, count: number }> }> }> }> }>, events: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> } };
 
 export type CalendarEventFieldsFragment = { note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> };
+
+export type PageGroupNodeFragment = { id: string, count: number };
 
 export type FacetsQueryVariables = Exact<{
   period?: PeriodInput | null | undefined;

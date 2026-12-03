@@ -19,10 +19,7 @@ import {
   listGroupLevels,
   toResetKey,
 } from "../../components/layouts/table/table-groups.utilities";
-import {
-  listTableEvents,
-  toTableRows,
-} from "../../components/layouts/table/table.utilities";
+import { toTableRows } from "../../components/layouts/table/table.utilities";
 import {
   buildEventGroups,
   orderEventGroups,
@@ -62,22 +59,18 @@ export function useTableRows(
     reduceTableGroups,
     INITIAL_TABLE_GROUPS,
   );
-  const { groups, listed } = useMemo(() => {
-    const inRange = listTableEvents({ anchor, dayCount, events, timeZone });
-
-    return {
-      // An event may belong to a group on another page: only the page's groups stay.
-      groups: orderEventGroups(
+  // The API cut the page, sorted its events and counted its groups: only the page's groups stay, in its order and with its counts.
+  const groups = useMemo(
+    () =>
+      orderEventGroups(
         keepListedGroups(
-          buildEventGroups(inRange, grouping, fields),
+          buildEventGroups(events, grouping, fields),
           groupOrder,
         ),
         groupOrder,
       ),
-      // The API orders the events, by the sort when the link has one.
-      listed: inRange,
-    };
-  }, [anchor, dayCount, events, fields, groupOrder, grouping, timeZone]);
+    [events, fields, groupOrder, grouping],
+  );
   const { idsKey, levelsKey, pathKey, resetKey, tiersKey } = useMemo(() => {
     const ids = listGroupIds(groups).join(ID_SEPARATOR);
 
@@ -90,13 +83,13 @@ export function useTableRows(
         dayCount,
         grouping,
         idsKey: ids,
-        listed,
+        listed: events,
         sort,
         timeZone,
       }),
       tiersKey: listGroupLevels(groups).join(ID_SEPARATOR),
     };
-  }, [anchor, dayCount, grouping, groups, listed, sort, timeZone]);
+  }, [anchor, dayCount, events, grouping, groups, sort, timeZone]);
   // The ids as lists again, made anew only when they differ, so the reset below fires on a real change and not on every new array.
   const { firstPath, groupIds, groupLevels, levelIcons } = useMemo(
     () => ({
@@ -115,13 +108,13 @@ export function useTableRows(
     : { dispatch: dispatchOwn, state: own };
   const rows = useMemo(
     () =>
-      toTableRows(groups, listed, {
+      toTableRows(groups, events, {
         expanded: state.expanded,
         firstPosition,
         isOrdered: true,
         limits: state.limits,
       }),
-    [firstPosition, groups, listed, state.expanded, state.limits],
+    [events, firstPosition, groups, state.expanded, state.limits],
   );
 
   // 💪 Handlers

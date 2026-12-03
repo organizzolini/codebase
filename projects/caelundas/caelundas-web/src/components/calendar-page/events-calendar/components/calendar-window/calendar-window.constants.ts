@@ -1,5 +1,8 @@
 export const DAY_MILLISECONDS = 86_400_000;
 
+// One formatter per zone for the offset, built once for the same reason.
+export const OFFSET_FORMATS = new Map<string, Intl.DateTimeFormat>();
+
 // One formatter per zone: the agenda formats every event's day, and building
 // a formatter costs far more than using one.
 export const DATE_FORMATS = new Map<string, Intl.DateTimeFormat>();

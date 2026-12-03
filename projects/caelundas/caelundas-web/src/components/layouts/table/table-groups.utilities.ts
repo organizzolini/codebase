@@ -77,7 +77,7 @@ export function getLevelIcons(levelsKey: string): (string | undefined)[] {
 }
 
 /**
- * The groups the API listed on the page, by id; one its list lacks belongs to another page.
+ * The groups the API listed on the page, each with the API's count; one its list lacks belongs to another page.
  */
 export function keepListedGroups(
   groups: readonly EventGroupNode[],
@@ -87,18 +87,13 @@ export function keepListedGroups(
     return [...groups];
   }
 
-  const ids = new Set<string>();
+  const counts = indexListedCounts(listed);
+  const kept = groups.filter((node) => counts.has(node.id));
+  const pending = [...kept];
 
-  for (const entry of listed) {
-    ids.add(entry.id);
-  }
-
-  const kept: EventGroupNode[] = [];
-
-  for (const node of groups) {
-    if (ids.has(node.id)) {
-      kept.push(node);
-    }
+  for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
+    node.count = counts.get(node.id) ?? node.count;
+    pending.push(...node.children);
   }
 
   return kept;
@@ -184,6 +179,24 @@ function addCellValues(
           timeZone,
         ),
   );
+}
+
+/**
+ * Every group the API listed, at every level, by id, with the count it gave.
+ */
+function indexListedCounts(
+  listed: readonly GroupOrder[],
+): Map<string, number | undefined> {
+  const counts = new Map<string, number | undefined>();
+  const queue = [...listed];
+
+  // A loop rather than recursion keeps the stack flat however deep it goes.
+  for (let entry = queue.shift(); entry !== undefined; entry = queue.shift()) {
+    counts.set(entry.id, entry.count);
+    queue.push(...(entry.children ?? []));
+  }
+
+  return counts;
 }
 
 /**

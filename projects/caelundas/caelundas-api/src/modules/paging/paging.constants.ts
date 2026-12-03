@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // ♟️ Constants
 
-/** How many top-level rows a page holds when a query names no page. */
+/** Rows a page holds by default; mirrors the web's DEFAULT_PAGE_SIZE. */
 export const DEFAULT_PAGE_SIZE = 100;
 
 /** The most top-level rows one page may hold. */

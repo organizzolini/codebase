@@ -139,6 +139,8 @@ export interface EventsDataset {
  */
 export interface GroupOrder {
   children?: readonly GroupOrder[];
+  /** How many distinct events the group holds, when the API counted them. */
+  count?: number;
   id: string;
 }
 

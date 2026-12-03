@@ -1,4 +1,4 @@
-import { PAGE_SIZE } from "../../table.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../query-bar/page-strip/page-strip.constants";
 import { toggleExpanded } from "../../table.utilities";
 
 import type {
@@ -65,7 +65,7 @@ export function reduceTableGroups(
     ...state,
     limits: new Map([
       ...state.limits,
-      [action.listId, action.shown + PAGE_SIZE],
+      [action.listId, action.shown + DEFAULT_PAGE_SIZE],
     ]),
   };
 }

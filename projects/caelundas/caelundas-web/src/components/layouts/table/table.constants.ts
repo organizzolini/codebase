@@ -56,11 +56,6 @@ export const PILL_CLASS_NAME =
   "bg-background inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5";
 
 /**
- * How many events of a group show before its Show more row.
- */
-export const PAGE_SIZE = 100;
-
-/**
  * The list key of the events when they are not grouped.
  */
 export const FLAT_LIST_ID = "flat";

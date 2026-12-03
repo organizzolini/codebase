@@ -114,7 +114,7 @@ export async function findEventPage(
 
   return {
     events,
-    groupOrder: eventPage.groups.length === 0 ? null : eventPage.groups,
+    groupOrder: eventPage.groups,
     page: { ...eventPage.page, total: eventPage.total },
   };
 }
