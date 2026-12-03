@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Input variables read by deployment commands; each is optional. */
 export const environmentSchema = z.object({
