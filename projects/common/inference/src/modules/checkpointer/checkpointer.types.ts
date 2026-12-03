@@ -13,7 +13,7 @@ export interface CheckpointerModuleOptions {
   readonly project: string;
 }
 
-/** A new thread: its id and the config to invoke a graph with. */
+/** A new thread: its id and the config to invoke with. */
 export interface ThreadStart {
   /** Holds `configurable.thread_id` and the metadata every checkpoint of the thread keeps. */
   readonly configuration: RunnableConfig;

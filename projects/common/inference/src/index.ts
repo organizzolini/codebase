@@ -7,8 +7,8 @@ export type {
   CheckpointerModuleOptions,
   ThreadStart,
 } from "./modules/checkpointer/checkpointer.types";
-export { ThreadNotFoundError } from "./modules/checkpointer/thread-history.constants";
-export { ThreadHistoryService } from "./modules/checkpointer/thread-history.service";
+export { ThreadNotFoundError } from "./modules/checkpointer/modules/thread-history/thread-history.constants";
+export { ThreadHistoryService } from "./modules/checkpointer/modules/thread-history/thread-history.service";
 export type {
   ListThreadsOptions,
   ReadThreadOptions,
@@ -16,7 +16,7 @@ export type {
   ThreadStatus,
   ThreadStep,
   ThreadSummary,
-} from "./modules/checkpointer/thread-history.types";
+} from "./modules/checkpointer/modules/thread-history/thread-history.types";
 export {
   INFERENCE_TIER_TEMPERATURES,
   inferenceEnvironmentSchema,

@@ -12,11 +12,7 @@ export function connectionString(connection: PostgresConnection): string {
   return `postgresql://${login}@${connection.host}:${String(connection.port)}/${encodeURIComponent(connection.database)}`;
 }
 
-/**
- * Makes the saver keep the config's metadata on every checkpoint. LangGraph.js
- * hands `config.metadata` to `put` but does not copy it into the checkpoint's
- * metadata, which is where a thread is found again by what it is about.
- */
+/** Makes the saver keep the config's metadata on every checkpoint, so threads can be found by it; LangGraph.js does not copy it. */
 export function withConfigMetadata(saver: PostgresSaver): PostgresSaver {
   const put = saver.put.bind(saver);
 

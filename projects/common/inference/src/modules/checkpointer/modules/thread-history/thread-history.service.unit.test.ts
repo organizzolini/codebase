@@ -3,7 +3,8 @@ import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { CheckpointerService } from "./checkpointer.service";
+import { CheckpointerService } from "../../checkpointer.service";
+
 import { ThreadNotFoundError } from "./thread-history.constants";
 import { ThreadHistoryService } from "./thread-history.service";
 

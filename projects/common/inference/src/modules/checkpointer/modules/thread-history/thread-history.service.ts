@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { CheckpointerService } from "./checkpointer.service";
+import { CheckpointerService } from "../../checkpointer.service";
+
 import { ThreadNotFoundError } from "./thread-history.constants";
 import {
   errorMessageOf,
@@ -68,10 +69,7 @@ export class ThreadHistoryService {
     return steps;
   }
 
-  /**
-   * One row per thread, found with SQL: the saver can list checkpoints but
-   * not distinct threads, so this groups them and reads the start and size.
-   */
+  /** One row per thread, found with SQL because the saver cannot list distinct threads. */
   private async selectThreads({
     limit,
     metadata = {},

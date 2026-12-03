@@ -4,13 +4,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS,
   startCheckpointerDatabase,
-} from "../../../testing/checkpointer-database.fixture";
+} from "../../../../../testing/checkpointer-database.fixture";
+import { CheckpointerService } from "../../checkpointer.service";
 
-import { CheckpointerService } from "./checkpointer.service";
 import { ThreadNotFoundError } from "./thread-history.constants";
 import { ThreadHistoryService } from "./thread-history.service";
 
-import type { CheckpointerDatabase } from "../../../testing/checkpointer-database.fixture";
+import type { CheckpointerDatabase } from "../../../../../testing/checkpointer-database.fixture";
 
 const STATE = Annotation.Root({
   messages: Annotation<string[]>({

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { CHECKPOINTER_OPTIONS } from "./checkpointer.constants";
 import { CheckpointerModule } from "./checkpointer.module";
-import { ThreadHistoryService } from "./thread-history.service";
+import { ThreadHistoryService } from "./modules/thread-history/thread-history.service";
 
 describe(CheckpointerModule, () => {
   const dynamicModule = CheckpointerModule.forRoot({ project: "affirmancy" });

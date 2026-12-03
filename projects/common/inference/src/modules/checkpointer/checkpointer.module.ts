@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { CHECKPOINTER_OPTIONS } from "./checkpointer.constants";
 import { CheckpointerService } from "./checkpointer.service";
-import { ThreadHistoryService } from "./thread-history.service";
+import { ThreadHistoryService } from "./modules/thread-history/thread-history.service";
 
 import type { CheckpointerModuleOptions } from "./checkpointer.types";
 import type { DynamicModule } from "@nestjs/common";

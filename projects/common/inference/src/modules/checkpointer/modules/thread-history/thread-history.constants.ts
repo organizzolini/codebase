@@ -5,7 +5,7 @@ import { z } from "zod";
 /** The pending-write channel LangGraph records a failed task under. */
 export const ERROR_CHANNEL = "__error__";
 
-/** Channels that are LangGraph's own bookkeeping: the entry point and a pending node's trigger. */
+/** LangGraph's own bookkeeping channels: entry point and pending triggers. */
 export const PENDING_CHANNEL_PATTERN = /^(?:__start__|branch:to:.*)$/u;
 
 /** What a recorded error carries. */

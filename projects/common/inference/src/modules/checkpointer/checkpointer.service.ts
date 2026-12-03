@@ -141,10 +141,7 @@ export class CheckpointerService implements OnModuleDestroy {
     }
   }
 
-  /**
-   * A new thread: a UUID unless one is given, and the config that makes a
-   * graph save under it with `metadata` kept on every checkpoint.
-   */
+  /** A new thread: a UUID unless given, and the config that saves a graph under it with `metadata` on every checkpoint. */
   startThread(
     metadata: Record<string, unknown>,
     threadId: string = randomUUID(),
