@@ -1,6 +1,7 @@
 // 🏷️ Types
 import type { DetectedCalendarEvent } from "../../../calendar-events/calendar-events.types";
 import type { Input } from "../../../input/input.types";
+import type { DetectorFamily } from "../../../perfective/perfective.types";
 import type { Moment } from "moment-timezone";
 
 /** The two neighboring minutes a state change falls between. */
@@ -43,6 +44,8 @@ export interface EdgeEventsArguments {
 
 /** A family that finds the boundary events just outside a sweep. */
 export interface EdgeEventsFinder {
+  /** The detector family it serves, so a sweep limited to others skips it. */
+  readonly family: DetectorFamily;
   /**
    * The boundary events the sweep's window cut off, at their true minute, for
    * the progressive pass to pair with the ones it detected.

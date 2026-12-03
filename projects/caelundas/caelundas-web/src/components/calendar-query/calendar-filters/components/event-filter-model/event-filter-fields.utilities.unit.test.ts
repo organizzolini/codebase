@@ -227,7 +227,7 @@ describe(createEventFilterFields, () => {
     expect(counts["tag-conjunct"]).toBe(1);
     expect(counts["tag-retrograde"]).toBe(1);
     expect(counts["tag-square"]).toBe(0);
-    expect(counts["tag-ingress"]).toBe(0);
+    expect(counts["tag-transit"]).toBe(0);
   });
 
   it("describes every field, those of the data's roots and the derived ones", async () => {

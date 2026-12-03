@@ -211,6 +211,43 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       });
     });
 
+    it("reads the end day, week and month where the event was observed", async () => {
+      expect.hasAssertions();
+
+      // Mars Retrograde starts at 22:30 on the 4th in New York and ends at
+      // midnight, the 5th; Equinox Watch ends at midnight, the 21st, in London.
+      await expect(derive("end-day")).resolves.toStrictEqual({
+        [EQUINOX_WATCH]: "2026-03-21",
+        [MARS_RETROGRADE]: "2026-03-05",
+        [MOON_CONJUNCT_MARS]: "2026-03-10",
+        [SUN_ENTERS_ARIES]: "2026-03-20",
+      });
+      await expect(derive("end-week")).resolves.toMatchObject({
+        [EQUINOX_WATCH]: "2026-03-15",
+        [MARS_RETROGRADE]: "2026-03-01",
+      });
+      await expect(derive("end-month")).resolves.toMatchObject({
+        [MARS_RETROGRADE]: "2026-03",
+      });
+    });
+
+    it("reads the end weekday and hour, an instant's end being its start", async () => {
+      expect.hasAssertions();
+
+      await expect(derive("end-weekday")).resolves.toStrictEqual({
+        [EQUINOX_WATCH]: "6",
+        [MARS_RETROGRADE]: "4",
+        [MOON_CONJUNCT_MARS]: "2",
+        [SUN_ENTERS_ARIES]: "5",
+      });
+      await expect(derive("end-hour")).resolves.toStrictEqual({
+        [EQUINOX_WATCH]: "00",
+        [MARS_RETROGRADE]: "00",
+        [MOON_CONJUNCT_MARS]: "08",
+        [SUN_ENTERS_ARIES]: "05",
+      });
+    });
+
     it("reads the duration bucket", async () => {
       expect.hasAssertions();
 

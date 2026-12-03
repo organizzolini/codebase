@@ -45,4 +45,4 @@ Every list query returns a Relay connection. `@codebase/interface` provides the 
 
 ## When the Schema Will Not Generate
 
-Check that `autoSchemaFile` in `GraphQLModule.forRoot` is the API's `GRAPHQL_SCHEMA_FILE` constant, and that every type carries `@ObjectType()` and its fields `@Field()`. The APIs set `playground: false`; explore a schema through an introspection query or the emitted schema file.
+Check that every type carries `@ObjectType()` and its fields `@Field()`. The APIs set `playground: false`; explore a schema through an introspection query or the committed `src/schema.gql` (`nx run <api>:graphql-schema:write` regenerates it).

@@ -605,6 +605,28 @@ describe(EphemerisService, () => {
     });
   });
 
+  describe("getEphemerides needs", () => {
+    it("computes only the bodies and features it is given", () => {
+      const spy = vi.spyOn(service, "computeAllEphemerides");
+      const needs = {
+        azimuthElevationBodies: ["sun" as const],
+        coordinateBodies: ["sun" as const],
+        distanceBodies: [],
+        illuminationBodies: [],
+      };
+
+      service.getEphemerides({
+        coordinates: [-74.006, 40.7128],
+        end: moment.utc("2024-03-21T00:01:00.000Z"),
+        needs,
+        start: moment.utc("2024-03-21T00:00:00.000Z"),
+        timezone: "UTC",
+      });
+
+      expect(spy).toHaveBeenCalledWith(expect.objectContaining(needs));
+    });
+  });
+
   describe("getLongitudesWindow", () => {
     it("returns previous/current/next longitude values", () => {
       const ephemeris: CoordinateEphemeris = {

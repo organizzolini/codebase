@@ -1,12 +1,12 @@
 import { use, useMemo } from "react";
 
-import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
 import { CalendarOpenGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../calendar-groups/calendar-groups.utilities";
 import { formatCalendarDate } from "../../../calendar-window/calendar-window.utilities";
 
 import { CalendarAllDayControl } from "./calendar-all-day-control";
+import { CalendarAllDayIcons } from "./calendar-all-day-icons";
 import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
 import { getAllDayRecords } from "./calendar-all-day.utilities";
 
@@ -36,7 +36,7 @@ export interface CalendarAllDayProperties {
 // 🧩 Component
 
 /**
- * Renders the all-day row: each day's events as one slim row of counts, openable groups, or every event, with its control.
+ * Renders the all-day row as Icon chips, Name chips or open Cards, beside its one button.
  */
 export function CalendarAllDay(
   properties: Readonly<CalendarAllDayProperties>,
@@ -92,17 +92,22 @@ export function CalendarAllDay(
   // 🎨 Markup
   return (
     <div
-      className={`flex min-w-0 flex-1 ${className ?? ""}`}
+      className={`flex min-h-9 min-w-0 flex-1 ${className ?? ""}`}
       data-mode={mode}
       data-testid="calendar-all-day"
     >
-      <CalendarAllDayControl
-        className="text-muted-foreground flex w-(--ec-gutter-width,4.5rem) shrink-0 justify-end overflow-hidden border-e px-1 pt-1.5"
-        mode={mode}
-        onModeChange={onModeChange}
-      />
       <div
-        className={`grid min-w-0 flex-1 overflow-y-auto ${isContracted ? "" : ALL_DAY_MAX_HEIGHT}`}
+        className="text-muted-foreground flex w-(--ec-gutter-width,4.5rem) shrink-0 flex-col overflow-hidden border-e px-0.5 py-1.5"
+        data-testid="calendar-all-day-gutter"
+      >
+        <CalendarAllDayControl
+          className="w-full"
+          mode={mode}
+          onModeChange={onModeChange}
+        />
+      </div>
+      <div
+        className={`grid min-w-0 flex-1 overflow-y-auto ${ALL_DAY_MAX_HEIGHT}`}
         style={{
           gridTemplateColumns: `repeat(${String(days.length)}, minmax(0, 1fr))`,
         }}
@@ -114,18 +119,13 @@ export function CalendarAllDay(
             data-slot="event-calendar-all-day-cell"
           >
             {isContracted ? (
-              <div className="flex gap-1 overflow-hidden">
-                {column.groups.map((group) => (
-                  <CalendarGroupChip
-                    key={group.id}
-                    className="h-6 shrink-0"
-                    color={group.color}
-                    count={group.events.length}
-                    group={group}
-                    dense
-                  />
-                ))}
-              </div>
+              <CalendarAllDayIcons
+                day={column.day}
+                groupColors={groupColors}
+                grouping={grouping}
+                groups={column.groups}
+                timeZone={timeZone}
+              />
             ) : (
               <CalendarOpenGroups
                 key={mode}

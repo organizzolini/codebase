@@ -59,6 +59,17 @@ function getRenderedRouter(): ReturnType<typeof getRouter> {
 // times that.
 vi.setConfig({ testTimeout: 45_000 });
 
+/**
+ * The box of the month's Mars Conjunct Venus pill that its right-click menu hangs on, which holds the chip.
+ */
+async function findPillTrigger(): Promise<HTMLElement> {
+  const event = await findMonthEvent(/^Mars Conjunct Venus/u);
+
+  return within(event.closest("li") ?? document.body).getByTestId(
+    "event-query-trigger",
+  );
+}
+
 describe("index", () => {
   it("renders its page", async () => {
     serveCalendarApi();
@@ -216,7 +227,7 @@ describe("index", () => {
 
     expect(screen.getByText("No events yet")).toBeDefined();
     expect(
-      screen.queryAllByRole("button", { name: /Conjunct|Ingress/u }),
+      screen.queryAllByRole("button", { name: /Conjunct|Transit/u }),
     ).toHaveLength(0);
   });
 
@@ -338,9 +349,9 @@ describe("index", () => {
     );
 
     await expect(screen.findByTestId("filter-cascader")).resolves.toBeDefined();
-    expect(screen.getByPlaceholderText("Search attributes")).toBeDefined();
+    expect(screen.getByPlaceholderText("Filter by...")).toBeDefined();
     await expect(
-      screen.findByRole("treeitem", { name: /^Body/u }),
+      screen.findByRole("treeitem", { name: /^Pick Body/u }),
     ).resolves.toBeDefined();
   });
 
@@ -354,8 +365,15 @@ describe("index", () => {
           name: /^Filter(,|$)/u,
         }),
       );
+      // A parent's row opens from any press but its box, which ticks every value beneath it.
+      const body = await screen.findByRole(
+        "treeitem",
+        { name: /^Pick Body/u },
+        BUILDER_WAIT,
+      );
+
       fireEvent.click(
-        await screen.findByRole("treeitem", { name: /^Body/u }, BUILDER_WAIT),
+        body.querySelector('[data-slot="cascader-item-expander"]') ?? body,
       );
       fireEvent.click(
         await screen.findByRole(
@@ -485,6 +503,59 @@ describe("index", () => {
     expect(queryMonthEvent(/^Mars Conjunct Venus/u)).toBeNull();
   });
 
+  it("draws the group strip from the link at once, not from the reload still running", async () => {
+    await renderCalendarRoute("/?date=2026-03-04");
+    const router = getRenderedRouter();
+
+    await screen.findByRole("button", { name: "Open the week of 2026-03-12" });
+
+    // While the loader runs, its grouping is still the default's, which the strip would name by its internal id.
+    let sawInternalId = false;
+    const observer = new MutationObserver(() => {
+      sawInternalId ||= document.body.textContent.includes("tag:*");
+    });
+
+    observer.observe(document.body, {
+      characterData: true,
+      childList: true,
+      subtree: true,
+    });
+    await router.navigate({
+      search: (previous) => ({
+        ...previous,
+        group: [{ field: "tag:tag-zodiac" }],
+      }),
+      to: "/",
+    });
+
+    await waitFor(() => {
+      expect(
+        within(screen.getByTestId("calendar-group-strip")).getByText("Sign"),
+      ).toBeDefined();
+    }, BUILDER_WAIT);
+    observer.disconnect();
+
+    expect(sawInternalId).toBe(false);
+  });
+
+  it("names the start's and the end's period as the link holds them, a bare id being the start's", async () => {
+    const group = encodeURIComponent(
+      JSON.stringify([{ field: "month" }, { field: "end-month" }]),
+    );
+
+    await renderCalendarRoute(`/?date=2026-03-04&view=table&group=${group}`);
+
+    const strip = await screen.findByTestId(
+      "calendar-group-strip",
+      {},
+      BUILDER_WAIT,
+    );
+
+    await within(strip).findByText("Start / Month", {}, BUILDER_WAIT);
+
+    expect(within(strip).getByText("End / Month")).toBeDefined();
+  });
+
   it("opens the week from a month's day and the day from the week's heading, keeping the rest of the link", async () => {
     await renderCalendarRoute("/?date=2026-03-04&symbols=emojis");
     const router = getRenderedRouter();
@@ -551,15 +622,57 @@ describe("index", () => {
     });
   });
 
+  it("filters, groups and sorts by an event's tags and timings from its right-click menu", async () => {
+    await renderCalendarRoute("/?date=2026-03-01");
+    const router = getRenderedRouter();
+
+    fireEvent.contextMenu(await findPillTrigger());
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Filter by" }));
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /^Mars/u }),
+    );
+
+    await waitFor(() => {
+      expect(JSON.stringify(router.state.location.search.filter)).toContain(
+        "tag-mars",
+      );
+    });
+
+    fireEvent.contextMenu(await findPillTrigger());
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Sort by" }));
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /^Duration/u }),
+    );
+
+    await waitFor(() => {
+      expect(router.state.location.search.sort).toStrictEqual([
+        { direction: "asc", key: "order" },
+        { direction: "asc", key: "duration" },
+      ]);
+    });
+
+    fireEvent.contextMenu(await findPillTrigger());
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Group by" }));
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: /^Start · Month/u }),
+    );
+
+    await waitFor(() => {
+      expect(JSON.stringify(router.state.location.search.group)).toContain(
+        "month",
+      );
+    });
+  });
+
   it("keeps the all-day state in the link, and never loads again for it", async () => {
     await renderCalendarRoute("/?view=week&date=2026-03-04");
     const router = getRenderedRouter();
     const api = readServedApi();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /^All day: grouped/u }),
+      await screen.findByRole("button", { name: /^All day: Name/u }),
     );
-    await screen.findByRole("button", { name: /^All day: every event/u });
+    await screen.findByRole("button", { name: /^All day: Card/u });
 
     expect(router.state.location.search).toMatchObject({ ad: "e" });
     expect(api.requests.events).toHaveLength(1);

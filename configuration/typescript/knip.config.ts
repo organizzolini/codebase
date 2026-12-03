@@ -81,7 +81,6 @@ const config: KnipConfig = {
     "@semantic-release/npm", // semantic-release plugin
     "@semantic-release/release-notes-generator", // semantic-release plugin
     "@semantic-release/changelog", // semantic-release plugin
-    "@semantic-release/exec", // semantic-release plugin
     "@semantic-release/git", // semantic-release plugin
     "@swc/helpers", // SWC runtime helpers, required by @swc-node/register for compiled TS
     "commitlint-plugin-gitmoji", // commitlint plugin, referenced as string in plugins array
@@ -194,8 +193,6 @@ const config: KnipConfig = {
 
     // caelundas-api: NestJS GraphQL API
     "projects/caelundas/caelundas-api": {
-      // The `schema` target runs this by path from project.json, never by import.
-      entry: ["src/modules/schema/schema.utilities.ts"],
       ignoreDependencies: [
         // Apollo 5's Express integration, which @nestjs/apollo resolves by
         // name at startup; without it GraphQLModule refuses to boot.
@@ -289,6 +286,21 @@ const config: KnipConfig = {
       ],
       ignore: ["src/components/**", "src/hooks/**", "src/lib/**"],
       project: ["src/**/*.ts", "src/**/*.tsx"],
+    },
+
+    // interface: Shared GraphQL package and its command line. Each API's
+    // `schema` target runs the entry file by path, never by import.
+    "projects/common/interface": {
+      entry: ["src/interface.main.ts", "src/interface.repl.ts"],
+      // The command-project template lists these as devDependencies: the
+      // command line is run by path through `@swc-node/register` (`@swc/core`
+      // compiles for it), and `@codebase/observability` is the logger it boots.
+      ignoreDependencies: [
+        "@codebase/observability",
+        "@swc-node/register",
+        "@swc/core",
+      ],
+      project: ["src/**/*.ts", "testing/**/*.ts"],
     },
 
     // persistence: Shared Postgres package and its command line. The migration

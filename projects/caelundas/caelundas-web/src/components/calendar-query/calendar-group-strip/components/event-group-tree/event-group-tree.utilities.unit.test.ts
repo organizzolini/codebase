@@ -5,11 +5,11 @@ import {
   findEvents,
   findFacets,
 } from "../../../../calendar-display/events-calendar/components/events-api/events-api.utilities";
+import { formatDerivedKey } from "../event-group-model/components/event-group-labels/event-group-labels.utilities";
 import {
   createEventGroupFields,
   getDefaultGrouping,
 } from "../event-group-model/event-group-fields.utilities";
-import { formatDerivedKey } from "../event-group-model/event-group-labels.utilities";
 
 import { createTagRanks } from "./event-group-sort.utilities";
 import {
@@ -74,7 +74,7 @@ describe("event group tree", () => {
         ["Body 6", ["Mars 2", "Mercury 1", "Saturn 1", "Sun 2", "Venus 2"]],
         ["Element 2", ["Fire 2"]],
         ["Planetary 1", [["Direction 1", ["Retrograde Period 1"]]]],
-        ["Sign 3", ["Aries 2", "Ingress 3"]],
+        ["Sign 3", ["Aries 2", "Transit 3"]],
       ]);
     });
 
@@ -139,7 +139,7 @@ describe("event group tree", () => {
 
       expect(summarize(tree)).toStrictEqual([
         "Aries 2",
-        "Ingress 3",
+        "Transit 3",
         "No Sign 3",
       ]);
     });
@@ -196,6 +196,8 @@ describe("event group tree", () => {
         field: "day",
         key: "2026-03-25",
       },
+      { expected: "March 2026", field: "end-month", key: "2026-03" },
+      { expected: "11 PM", field: "end-hour", key: "23" },
       { expected: "Wednesday", field: "weekday", key: "3" },
       { expected: "12 AM", field: "hour", key: "00" },
       { expected: "11 PM", field: "hour", key: "23" },

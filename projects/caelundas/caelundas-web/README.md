@@ -42,7 +42,7 @@ The browser calls the API directly, so the API must allow this app's origin.
 the documents in `src/graphql/operations/` and the committed schema
 `caelundas-api/src/schema.gql`. Neither generating nor building
 needs the API running. After changing the API's resolvers or types, regenerate
-the schema with `nx run caelundas-api:schema:write`.
+the schema with `nx run caelundas-api:graphql-schema:write`.
 
 The metrics the Charts and Totals measure are not listed here: their names,
 icons, notes, units and defaults are loaded from the API's `eventMetricCatalog`
@@ -67,7 +67,7 @@ IMAGE_TAG=local nx run caelundas-web:docker:build   # loads the image into the l
 nx run caelundas-web:docker:push                  # tags it with package.json version, skips a tag the registry has
 ```
 
-The image is `ghcr.io/organizzolini/caelundas-web:<IMAGE_TAG>` for `linux/amd64`, built from the workspace root with the shared [application/Dockerfile](../../../infrastructure/docker/application/Dockerfile), through this project's own [docker-compose.yml](infrastructure/docker-compose.yml), which the shared `docker` target in `nx.json` runs. Its Helm values live beside it in [helm-values.yaml](infrastructure/helm-values.yaml), layered over the shared chart's base values. It serves the single-page app, built with its shell rendered ahead of time, from `dist/client` with `nginxinc/nginx-unprivileged` on port 8080 as UID 101, using the nginx server block shared under `infrastructure/docker/nginx/`. Client-side routes fall back to `index.html`, which is never cached, and hashed files under `/assets/` are cached as immutable. The API address is baked in at build time from `VITE_CAELUNDAS_API_URL`, default `https://caelundas.organizzolini.net/graphql`; set it in the environment to build against another API. Set `IMAGE_CA_BUNDLE` to a PEM file to trust a TLS-inspecting proxy during the build.
+The image is `ghcr.io/organizzolini/caelundas-web:<IMAGE_TAG>` for `linux/amd64`, built from the workspace root with the [application/web.Dockerfile](../../../infrastructure/docker/application/web.Dockerfile), through this project's own [docker-compose.yml](infrastructure/docker-compose.yml), which the shared `docker` target in `nx.json` runs. Its Helm values live beside it in [helm-values.yaml](infrastructure/helm-values.yaml), layered over the shared chart's base values. It serves the single-page app, built with its shell rendered ahead of time, from `dist/client` with `nginxinc/nginx-unprivileged` on port 8080 as UID 101, using the nginx server block shared under `infrastructure/docker/nginx/`. Client-side routes fall back to `index.html`, which is never cached, and hashed files under `/assets/` are cached as immutable. The API address is baked in at build time from `VITE_CAELUNDAS_API_URL`, default `https://caelundas.organizzolini.net/graphql`; set it in the environment to build against another API. Set `IMAGE_CA_BUNDLE` to a PEM file to trust a TLS-inspecting proxy during the build.
 
 Size: 92.3 MB (92,269,231 bytes), on `nginxinc/nginx-unprivileged:1.30.6-alpine3.24`.
 

@@ -148,7 +148,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     it("matches an event carrying the tag or any tag beneath it", async () => {
       expect.hasAssertions();
 
-      const { aspect, direction, major, simple, stay } = tags;
+      const { aspect, direction, full, major, simple } = tags;
 
       await expect(
         keepWhere(tagRule(aspect, "is_any_of", [major.id])),
@@ -158,7 +158,7 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
         keepWhere(
-          tagRule(aspect, "is_any_of", [simple.id, stay.id, direction.id]),
+          tagRule(aspect, "is_any_of", [simple.id, full.id, direction.id]),
         ),
       ).resolves.toStrictEqual([
         MARS_RETROGRADE,
@@ -170,13 +170,13 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     it("requires all of the picked tags for has_all_of", async () => {
       expect.hasAssertions();
 
-      const { aspect, major, moon, signStay } = tags;
+      const { aspect, major, moon, sign } = tags;
 
       await expect(
         keepWhere(tagRule(aspect, "has_all_of", [major.id, moon.id])),
       ).resolves.toStrictEqual([MOON_CONJUNCT_MARS]);
       await expect(
-        keepWhere(tagRule(aspect, "has_all_of", [major.id, signStay.id])),
+        keepWhere(tagRule(aspect, "has_all_of", [major.id, sign.id])),
       ).resolves.toStrictEqual([]);
     });
 
@@ -623,8 +623,8 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
               {
                 negated: false,
                 operator: "is_any_of",
-                path: [`tag:${tags.ingress.id}`],
-                values: [tags.signStay.id],
+                path: [`tag:${tags.sign.id}`],
+                values: [tags.full.id],
               },
               notTheMoon,
             ],
@@ -644,6 +644,38 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
         ],
         rules: [],
       });
+    });
+
+    it("keeps the events of a tag and of a sign together, not either of them", async () => {
+      expect.hasAssertions();
+
+      const sorted = async (...ids: string[]): Promise<string[]> => {
+        const names = await keepWhere(tagRule(tags.sign, "is_any_of", ids));
+
+        return names.toSorted();
+      };
+
+      await expect(sorted(tags.full.id, tags.aries.id)).resolves.toStrictEqual([
+        "Sun Enters Aries",
+      ]);
+      await expect(
+        sorted(tags.full.id, tags.aries.id, tags.taurus.id),
+      ).resolves.toStrictEqual(["Mars Retrograde", "Sun Enters Aries"]);
+      await expect(
+        sorted(tags.aries.id, tags.taurus.id),
+      ).resolves.toStrictEqual([
+        "Equinox Watch",
+        "Mars Retrograde",
+        "Sun Enters Aries",
+      ]);
+      await expect(sorted(tags.full.id)).resolves.toStrictEqual([
+        "Mars Retrograde",
+        "Sun Enters Aries",
+      ]);
+      await expect(sorted(tags.transit.id)).resolves.toStrictEqual([
+        "Mars Retrograde",
+        "Sun Enters Aries",
+      ]);
     });
 
     it("leaves out a preset none of whose tags exist", async () => {
@@ -678,11 +710,18 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     const duration = await repository.save(
       repository.create({ name: "Duration", slug: "duration" }),
     );
+    const progressive = await repository.save(
+      repository.create({
+        name: "Progressive",
+        parent: duration,
+        slug: "progressive",
+      }),
+    );
     const hours = await repository.save(
-      repository.create({ name: "Hours", parent: duration, slug: "hours" }),
+      repository.create({ name: "Hours", parent: progressive, slug: "hours" }),
     );
     const days = await repository.save(
-      repository.create({ name: "Days", parent: duration, slug: "days" }),
+      repository.create({ name: "Days", parent: progressive, slug: "days" }),
     );
 
     for (const [name, unit] of [

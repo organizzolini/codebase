@@ -41,6 +41,10 @@ export interface CalendarDayLinkProperties {
    * Opens a level of the day from the menu; there is no menu without it.
    */
   onOpenDay?: DayOpener | undefined;
+  /**
+   * What the menu's items name, such as a weekday, so each reads apart from the next heading's.
+   */
+  subject?: string | undefined;
 }
 
 // 🧩 Component
@@ -59,12 +63,13 @@ export function CalendarDayLink(
     level,
     onOpen,
     onOpenDay,
+    subject,
   } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const classes = `hover:bg-accent cursor-pointer rounded-md no-underline outline-none focus-visible:ring-2 focus-visible:ring-ring ${className}`;
+  const classes = `hover:bg-muted hover:text-foreground dark:hover:bg-muted/50 cursor-pointer rounded-lg no-underline outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 ${className}`;
   const heading =
     onOpen === undefined ? (
       <span
@@ -117,6 +122,9 @@ export function CalendarDayLink(
             <ContextMenuItem
               key={target}
               aria-current={isCurrent ? "true" : undefined}
+              aria-label={
+                subject === undefined ? undefined : `${item}, ${subject}`
+              }
               disabled={isCurrent}
               onClick={() => {
                 onOpenDay(target, day);

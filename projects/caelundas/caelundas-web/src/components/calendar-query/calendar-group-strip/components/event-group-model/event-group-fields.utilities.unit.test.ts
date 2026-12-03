@@ -48,10 +48,34 @@ describe("event group fields", () => {
         "day",
         "weekday",
         "hour",
+        "end-year",
+        "end-quarter",
+        "end-month",
+        "end-week",
+        "end-day",
+        "end-weekday",
+        "end-hour",
       ]);
       expect(
         fields.find(({ id }) => id === "tag:tag-aspect")?.levels,
       ).toStrictEqual([["Simple"], ["Major"], ["Conjunct", "Square"]]);
+    });
+  });
+
+  describe("derived fields", () => {
+    it("names a period of the start and of the end, nested beneath their edge", () => {
+      expect(fieldOf("month")).toMatchObject({
+        description: "The month an event starts in",
+        edge: "start",
+        label: "Start / Month",
+        menuLabel: "Month",
+      });
+      expect(fieldOf("end-month")).toMatchObject({
+        description: "The month an event ends in",
+        edge: "end",
+        label: "End / Month",
+        menuLabel: "Month",
+      });
     });
   });
 

@@ -41,6 +41,8 @@ export class MonthlyLunarCycleEdgesService implements EdgeEventsFinder {
 
   // 🔑 Public Fields
 
+  readonly family = "lunarCycle" as const;
+
   // 🔏 Private Methods
 
   /** Detects the apsis at a minute, from the Moon's radial speed around it. */

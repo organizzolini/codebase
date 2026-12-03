@@ -2,6 +2,91 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.23.1](https://github.com/organizzolini/codebase/compare/v6.23.0...v6.23.1) (2026-12-02)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ cut the moment overhead from aspect detection ([#2746](https://github.com/organizzolini/codebase/issues/2746)) ([d8a1e85](https://github.com/organizzolini/codebase/commit/d8a1e85bc2978b8b7e3fc4791cb884ca59213b74)), closes [#2745](https://github.com/organizzolini/codebase/issues/2745)
+
+### 📝 Documentation
+
+* **documentation:** 📝 write down how to find and fix slow tests ([#2750](https://github.com/organizzolini/codebase/issues/2750)) ([cc37eb0](https://github.com/organizzolini/codebase/commit/cc37eb02609a73932e6407484c2446f017133439)), closes [#2749](https://github.com/organizzolini/codebase/issues/2749)
+
+## [6.23.0](https://github.com/organizzolini/codebase/compare/v6.22.4...v6.23.0) (2026-12-02)
+
+### ✨ Features
+
+* **caelundas:** ✨ refine tag names, menu flags, Start and End groups and facet chip menus ([#2709](https://github.com/organizzolini/codebase/issues/2709)) ([cea20c5](https://github.com/organizzolini/codebase/commit/cea20c5efa1eafbf8c0845f0629147e9be813224)), closes [#2708](https://github.com/organizzolini/codebase/issues/2708)
+
+## [6.22.4](https://github.com/organizzolini/codebase/compare/v6.22.3...v6.22.4) (2026-12-02)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ compute only the ephemerides a sweep's families read ([#2742](https://github.com/organizzolini/codebase/issues/2742)) ([4e61d95](https://github.com/organizzolini/codebase/commit/4e61d955f225284c56d4664fb2a92daef5bda521)), closes [#2741](https://github.com/organizzolini/codebase/issues/2741)
+
+## [6.22.3](https://github.com/organizzolini/codebase/compare/v6.22.2...v6.22.3) (2026-12-01)
+
+## [6.22.2](https://github.com/organizzolini/codebase/compare/v6.22.1...v6.22.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 stop BuildKit's default attestations when the images are pushed ([#2730](https://github.com/organizzolini/codebase/issues/2730)) ([17a4eb6](https://github.com/organizzolini/codebase/commit/17a4eb6a11234a83ea5a6f5d6082702122f779f3)), closes [#2729](https://github.com/organizzolini/codebase/issues/2729)
+* **dependencies:** 🐛 override minimatch and ws to their patched versions ([#2736](https://github.com/organizzolini/codebase/issues/2736)) ([f54c2b5](https://github.com/organizzolini/codebase/commit/f54c2b5860ec922d5586f0a3d1a74dd6d6cb71a3)), closes [#2735](https://github.com/organizzolini/codebase/issues/2735)
+* **dependencies:** 🐛 override tar to its patched 8.0.0, inside the cooldown ([#2738](https://github.com/organizzolini/codebase/issues/2738)) ([af92bae](https://github.com/organizzolini/codebase/commit/af92bae7dd8e445f8b8da112262a28c5e1c094c7)), closes [#2737](https://github.com/organizzolini/codebase/issues/2737)
+
+## [6.22.1](https://github.com/organizzolini/codebase/compare/v6.22.0...v6.22.1) (2026-12-01)
+
+### ⚡ Performance Improvements
+
+* **caelundas:** ⚡️ skip progressive work for families a sweep leaves out ([#2732](https://github.com/organizzolini/codebase/issues/2732)) ([21feabb](https://github.com/organizzolini/codebase/commit/21feabb8da055ded539d8142e20a2f3870a8dc7a)), closes [#2731](https://github.com/organizzolini/codebase/issues/2731)
+
+## [6.22.0](https://github.com/organizzolini/codebase/compare/v6.21.0...v6.22.0) (2026-12-01)
+
+### ✨ Features
+
+* **interface,lexico,meanderaw:** ✨ generate every API's GraphQL schema with one shared command ([#2702](https://github.com/organizzolini/codebase/issues/2702)) ([f41f6e9](https://github.com/organizzolini/codebase/commit/f41f6e9b8db72ad38d5a57dc4791a06f55952c6d)), closes [#2697](https://github.com/organizzolini/codebase/issues/2697) [#2697](https://github.com/organizzolini/codebase/issues/2697) [#2701](https://github.com/organizzolini/codebase/issues/2701)
+
+## [6.21.0](https://github.com/organizzolini/codebase/compare/v6.20.0...v6.21.0) (2026-12-01)
+
+### ✨ Features
+
+* **deployment,deployments,configuration:** ✨ attest each pushed image with GitHub build provenance ([#2720](https://github.com/organizzolini/codebase/issues/2720)) ([8af235e](https://github.com/organizzolini/codebase/commit/8af235e58a8bcc9d130bd088682ad2c778dd999b)), closes [#2719](https://github.com/organizzolini/codebase/issues/2719)
+
+## [6.20.0](https://github.com/organizzolini/codebase/compare/v6.19.4...v6.20.0) (2026-12-01)
+
+### ✨ Features
+
+* **installation:** ✨ download the cluster kubeconfig into .kube/config ([#2728](https://github.com/organizzolini/codebase/issues/2728)) ([7714bcb](https://github.com/organizzolini/codebase/commit/7714bcb881d9ae440ffbb2fcf1035afa02d9806f)), closes [#2727](https://github.com/organizzolini/codebase/issues/2727)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override glob and cross-spawn to their patched versions ([#2722](https://github.com/organizzolini/codebase/issues/2722)) ([c4309ac](https://github.com/organizzolini/codebase/commit/c4309accb8378376ba25dc6d7d483d3fece008bf)), closes [#2721](https://github.com/organizzolini/codebase/issues/2721)
+
+## [6.19.4](https://github.com/organizzolini/codebase/compare/v6.19.3...v6.19.4) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **configuration:** 🐛 leave the app version out of the GraphQL API and TanStack templates ([#2726](https://github.com/organizzolini/codebase/issues/2726)) ([c6a12eb](https://github.com/organizzolini/codebase/commit/c6a12ebec68aeb40e8b32f355a59090f7aa69bda)), closes [#2725](https://github.com/organizzolini/codebase/issues/2725)
+
+## [6.19.3](https://github.com/organizzolini/codebase/compare/v6.19.2...v6.19.3) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **persistence:** 🐛 start every sync log message with a verb ([#2724](https://github.com/organizzolini/codebase/issues/2724)) ([9afe3cb](https://github.com/organizzolini/codebase/commit/9afe3cb7482a3eef11b2adeb3082b075deed0752)), closes [#2723](https://github.com/organizzolini/codebase/issues/2723) [#2718](https://github.com/organizzolini/codebase/issues/2718)
+
+## [6.19.2](https://github.com/organizzolini/codebase/compare/v6.19.1...v6.19.2) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas,deployment:** 🐛 push the images without provenance attestations ([#2716](https://github.com/organizzolini/codebase/issues/2716)) ([87246d0](https://github.com/organizzolini/codebase/commit/87246d0ca213ee982091bf848dba4df9b60d3f09)), closes [#2713](https://github.com/organizzolini/codebase/issues/2713)
+* **persistence:** 🐛 skip typeorm_metadata when syncing every table ([#2718](https://github.com/organizzolini/codebase/issues/2718)) ([21c9257](https://github.com/organizzolini/codebase/commit/21c9257913a11cb65a9d8a5263e6f65b8c991919)), closes [#2717](https://github.com/organizzolini/codebase/issues/2717) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
+## [6.19.1](https://github.com/organizzolini/codebase/compare/v6.19.0...v6.19.1) (2026-12-01)
+
+### 🐛 Bug Fixes
+
+* **caelundas:** 🐛 write the cli args as a block list ([#2712](https://github.com/organizzolini/codebase/issues/2712)) ([6be6140](https://github.com/organizzolini/codebase/commit/6be61409ef4d99889e204613b6b9990f5430dc6d)), closes [#2711](https://github.com/organizzolini/codebase/issues/2711) [#2705](https://github.com/organizzolini/codebase/issues/2705)
+
 ## [6.19.0](https://github.com/organizzolini/codebase/compare/v6.18.2...v6.19.0) (2026-12-01)
 
 ### ✨ Features

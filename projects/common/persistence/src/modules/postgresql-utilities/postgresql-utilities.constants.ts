@@ -90,13 +90,13 @@ export const POSTGRES_REFERENCING_TABLES_SCHEMA = z.array(
   z.object({ table: z.string() }),
 );
 
-/** TypeORM's default migrations table, which records a database's own history. */
-export const POSTGRES_MIGRATIONS_TABLE = "migrations";
+/** The `migrations` and `typeorm_metadata` tables, which a sync leaves out. */
+export const POSTGRES_SKIPPED_TABLES = ["migrations", "typeorm_metadata"];
 
-/** The base tables of schema `$1`, but the migrations table `$2`, sorted. */
+/** The base tables of schema `$1`, but the skipped tables `$2`, sorted. */
 export const POSTGRES_SCHEMA_TABLES_SQL = `SELECT table_name AS "table"
 FROM information_schema.tables
-WHERE table_schema = $1 AND table_type = 'BASE TABLE' AND table_name <> $2
+WHERE table_schema = $1 AND table_type = 'BASE TABLE' AND table_name <> ALL ($2::text[])
 ORDER BY 1`;
 
 /** The rows `POSTGRES_SCHEMA_TABLES_SQL` resolves. */

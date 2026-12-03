@@ -129,7 +129,7 @@ describe(CalendarLayoutMenu, () => {
   it("finds a layout by searching for it", async () => {
     render(<CalendarLayoutMenu {...PROPERTIES} />);
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
-    fireEvent.change(await screen.findByPlaceholderText("Search layouts"), {
+    fireEvent.change(await screen.findByPlaceholderText("Search layouts..."), {
       target: { value: "table" },
     });
     fireEvent.click(await screen.findByRole("treeitem", { name: /^Table/u }));

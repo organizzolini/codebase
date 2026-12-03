@@ -65,7 +65,7 @@ jobs:
           # Keep `targets` equal to `guard-code`'s `dependsOn` in `nx.json`, less
           # the gates with legs below: a gate named in no leg is checked by nothing.
           - target: guard-code
-            targets: agent-instructions,catalog-manifests,coinagerie-check,lockfile,project-ports,pull-request-template,readme-projects,skill-descriptions,typeorm-migration-sql,vscode-extensions
+            targets: agent-instructions,catalog-manifests,coinagerie-check,graphql-schema,lockfile,project-ports,pull-request-template,readme-projects,skill-descriptions,typeorm-migration-sql,vscode-extensions
             name: Guard
             emoji: 💂
           - target: callidescope-restrict
@@ -77,9 +77,6 @@ jobs:
           - target: erd
             name: Diagram Entity Relationships
             emoji: 🗃️
-          - target: schema
-            name: Print GraphQL Schemas
-            emoji: 🧬
           # The codometer limits that need no build: comment budgets and directory
           # ceilings. Compiled sizes stay with Build, which measures after building.
           - target: codometer-limit
@@ -114,11 +111,11 @@ jobs:
             emoji: 🧑‍🔬
             exclude: "*,!projects/caelundas/**"
             shard: caelundas
-            # A cold run (no cached test output) takes 8 to 12 minutes, so the
-            # default 12 cancels it on any change that invalidates the cache.
-            # Temporary 30: the web and CLI suites exceeded 15 on a 4 vCPU
-            # runner; lower it once they are faster.
-            timeout-minutes: 30
+            # A cold run (no cached test output) takes up to about 15 minutes,
+            # set by the web suite (815s) since the CLI's end-to-end tests
+            # run in 5 to 8 minutes, so the default 12 cancels it on any
+            # change that invalidates the cache. 20 leaves room.
+            timeout-minutes: 20
           - target: test-code
             name: Test IC Suite
             emoji: 🧑‍🔬

@@ -1,6 +1,7 @@
 import {
   MINUTES_PER_DAY,
   MINUTES_PER_HOUR,
+  MINUTES_PER_YEAR,
   UNIT_FORMATS,
 } from "./calendar-format.constants";
 
@@ -65,21 +66,40 @@ export function formatDuration(minutes: number): string {
 }
 
 /**
- * Writes the day and time an event begins and ends in a zone, such as
- * "Mar 4, 2:03 AM – Mar 5, 7:40 AM".
+ * Writes the times an event runs between, such as "10:20 AM – 11:05 AM"; an instant is its time alone.
+ */
+export function formatEventRange(
+  event: Readonly<{ end: Date; start: Date }>,
+  timeZone: string,
+): string {
+  const start = formatEventTime(event.start, timeZone);
+
+  return event.end.getTime() === event.start.getTime()
+    ? start
+    : `${start} – ${formatEventTime(event.end, timeZone)}`;
+}
+
+/**
+ * Writes an event's start and end in a zone, adding years when it crosses one.
  */
 export function formatEventSpan(
   start: Date,
   end: Date,
   timeZone: string,
 ): string {
-  return `${formatEventStamp(start, timeZone)} – ${formatEventStamp(end, timeZone)}`;
+  const withYear =
+    end.getTime() - start.getTime() >= MINUTES_PER_YEAR * 60_000 ||
+    readYear(start, timeZone) !== readYear(end, timeZone);
+
+  return `${formatEventStamp(start, timeZone, withYear)} – ${formatEventStamp(end, timeZone, withYear)}`;
 }
 
-/**
- * Writes the day and time of one moment in a zone, such as "Mar 4, 2:03 AM".
- */
-export function formatEventStamp(date: Date, timeZone: string): string {
+/** Writes one moment's day and time in a zone, with the year on request. */
+export function formatEventStamp(
+  date: Date,
+  timeZone: string,
+  withYear = false,
+): string {
   return date
     .toLocaleString("en-US", {
       day: "numeric",
@@ -87,6 +107,7 @@ export function formatEventStamp(date: Date, timeZone: string): string {
       minute: "2-digit",
       month: "short",
       timeZone,
+      ...(withYear && { year: "numeric" }),
     })
     .replaceAll(" ", " ");
 }
@@ -113,4 +134,11 @@ export function formatEventWhen(event: CalendarEventRecord): string {
   }
 
   return `${formatEventSpan(event.start, event.end, event.timezone)} · ${formatDuration(event.durationMinutes)}`;
+}
+
+/**
+ * Reads the calendar year of an instant in a zone.
+ */
+function readYear(date: Date, timeZone: string): string {
+  return date.toLocaleDateString("en-US", { timeZone, year: "numeric" });
 }

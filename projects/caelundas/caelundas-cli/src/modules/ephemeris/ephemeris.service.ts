@@ -1,14 +1,13 @@
 import { Injectable } from "@nestjs/common";
 
-import {
-  azimuthElevationBodies as allAzimuthElevationBodies,
-  bodies as allBodies,
-  distanceBodies as allDistanceBodies,
-  illuminationBodies as allIlluminationBodies,
-} from "../caelundas/caelundas.constants";
 import { typedFromEntries } from "../caelundas/caelundas.types";
 
-import { initializeSwissEphemeris } from "./ephemeris.constants";
+import {
+  allEphemerisNeeds,
+  initializeSwissEphemeris,
+  TIMESTAMP_CACHE_LIMIT,
+} from "./ephemeris.constants";
+import { toEphemerisTimestamp } from "./ephemeris.utilities";
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
@@ -25,6 +24,7 @@ import type {
   Coordinates,
   DistanceEphemeris,
   DistanceEphemerisBody,
+  EphemerisNeeds,
   HorizonPosition,
   IlluminationEphemeris,
   IlluminationEphemerisBody,
@@ -52,6 +52,10 @@ export class EphemerisService {
   }
 
   // 🔐 Private Fields
+
+  /** Timestamps made so far, by the minute's epoch milliseconds. */
+  private readonly timestampByMinute = new Map<number, string>();
+
   // 🔑 Public Fields
   // 🔏 Private Methods
 
@@ -87,6 +91,21 @@ export class EphemerisService {
    */
   private getTimeService(): EphemerisTimeService {
     return this.ephemerisTimeService;
+  }
+
+  /** The ephemeris key of a minute, remembered while a few hundred are in use. */
+  private getTimestamp(minute: Moment): string {
+    const epoch = minute.valueOf();
+    const remembered = this.timestampByMinute.get(epoch);
+    if (remembered !== undefined) {
+      return remembered;
+    }
+    if (this.timestampByMinute.size >= TIMESTAMP_CACHE_LIMIT) {
+      this.timestampByMinute.clear();
+    }
+    const timestamp = toEphemerisTimestamp(minute);
+    this.timestampByMinute.set(epoch, timestamp);
+    return timestamp;
   }
 
   // 🌎 Public Methods
@@ -304,6 +323,8 @@ export class EphemerisService {
   public getEphemerides(args: {
     coordinates: Coordinates;
     end: Moment;
+    /** What to compute; every body and feature when left out. */
+    needs?: EphemerisNeeds;
     start: Moment;
     timezone: string;
   }): {
@@ -312,17 +333,9 @@ export class EphemerisService {
     distanceEphemerisByBody: Record<Body, DistanceEphemeris>;
     illuminationEphemerisByBody: Record<Body, IlluminationEphemeris>;
   } {
-    const { coordinates, end, start } = args;
+    const { coordinates, end, needs = allEphemerisNeeds, start } = args;
 
-    return this.computeAllEphemerides({
-      azimuthElevationBodies: allAzimuthElevationBodies,
-      coordinateBodies: allBodies,
-      coordinates,
-      distanceBodies: allDistanceBodies,
-      end,
-      illuminationBodies: allIlluminationBodies,
-      start,
-    });
+    return this.computeAllEphemerides({ ...needs, coordinates, end, start });
   }
 
   /**
@@ -381,17 +394,17 @@ export class EphemerisService {
     return {
       current: this.getCoordinateFromEphemeris(
         ephemeris,
-        minute.toISOString(),
+        this.getTimestamp(minute),
         "longitude",
       ),
       next: this.getCoordinateFromEphemeris(
         ephemeris,
-        next.toISOString(),
+        this.getTimestamp(next),
         "longitude",
       ),
       previous: this.getCoordinateFromEphemeris(
         ephemeris,
-        previous.toISOString(),
+        this.getTimestamp(previous),
         "longitude",
       ),
     };

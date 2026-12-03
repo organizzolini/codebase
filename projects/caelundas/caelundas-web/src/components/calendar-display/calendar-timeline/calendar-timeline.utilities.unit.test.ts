@@ -20,7 +20,7 @@ vi.mock(
 /**
  * The timeline's rows for a tree with empty groups among it, as the titles of the rows read.
  */
-function listRowTitles(hideEmpty: boolean): {
+function listRowTitles(): {
   bars: number;
   counts: number[];
   titles: string[];
@@ -33,7 +33,6 @@ function listRowTitles(hideEmpty: boolean): {
 
   const rows = toTimelineRows([record(0), record(1)], [{ field: "year" }], {
     fields: [],
-    hideEmpty,
   });
   const titles: string[] = [];
 
@@ -89,40 +88,15 @@ function record(minute: number): CalendarEventRecord {
 }
 
 describe(toTimelineRows, () => {
-  it("makes a row for every group, empty ones too, until asked", () => {
-    const { titles } = listRowTitles(false);
+  it("makes a row for every group, empty ones too, always", () => {
+    const { titles } = listRowTitles();
 
     expect(titles).toStrictEqual(["full", "empty", "hollow"]);
   });
 
-  it("leaves out the rows of groups with no events, so the rest pack", () => {
-    const { bars, counts, titles } = listRowTitles(true);
-
-    expect(titles).toStrictEqual(["full"]);
-    expect(counts).toStrictEqual([2]);
-    expect(bars).toBe(2);
-  });
-
-  it("colors the groups that stay as if the empty ones were there", () => {
-    vi.mocked(buildEventGroups).mockReturnValueOnce([
-      node("empty", []),
-      node("full", [record(0)]),
-    ]);
-
-    const rows = toTimelineRows([record(0)], [{ field: "year" }], {
-      fields: [],
-      hideEmpty: true,
-      tagColors: new Map([["full", "red"]]),
-    });
-
-    expect(rows.groups.get("/0:full")?.color).toBe("red");
-    expect(rows.groups.has("/0:empty")).toBe(false);
-  });
-
-  it("lists every event on one row when ungrouped, hiding or not", () => {
+  it("lists every event on one row when ungrouped", () => {
     const rows = toTimelineRows([record(0)], [], {
       fields: [],
-      hideEmpty: true,
     });
 
     expect(rows.resources).toHaveLength(1);

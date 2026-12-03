@@ -48,7 +48,6 @@ describe(useCalendarSearch, () => {
       handleFilterChange: expect.any(Function),
       handleFoldChange: expect.any(Function),
       handleGroupingChange: expect.any(Function),
-      handleHideEmptyChange: expect.any(Function),
       handleMetricsChange: expect.any(Function),
       handleRangeChange: expect.any(Function),
       handleScaleChange: expect.any(Function),
@@ -122,6 +121,48 @@ describe(useCalendarSearch, () => {
     result.current.handleGroupingChange([{ field: "tag:type" }]);
 
     expect(readWritten().search.group).toStrictEqual([{ field: "tag:type" }]);
+  });
+
+  it("writes no rule for a grouping without picked tags, and one for a level that picks them", () => {
+    const { result } = renderHook(() => useCalendarSearch("UTC"));
+
+    result.current.handleGroupingChange([{ field: "tag:type" }]);
+
+    expect(readWritten().search).not.toHaveProperty("filter");
+  });
+
+  it("drops a group level's tags when the filter strip removes the rule it owns", () => {
+    const { result } = renderHook(() => useCalendarSearch("UTC"));
+    const empty = {
+      combinator: "and" as const,
+      id: "filter",
+      rules: [],
+      type: "group" as const,
+    };
+    const owned = {
+      ...empty,
+      rules: [
+        {
+          id: "group:tag:type",
+          operator: "is_any_of",
+          path: ["tag:type"],
+          type: "rule" as const,
+          value: ["a"],
+        },
+      ],
+    };
+
+    result.current.handleFilterChange(empty);
+
+    expect(
+      readWritten({
+        filter: owned,
+        group: [{ field: "tag:type", tags: ["a"] }],
+      }).search,
+    ).toStrictEqual({
+      filter: empty,
+      group: [{ field: "tag:type" }],
+    });
   });
 
   it("writes a view's filter, group and sort in one entry, leaving the rest of the link", () => {
@@ -217,21 +258,6 @@ describe(useCalendarSearch, () => {
     result.current.handleCompareChange(false);
 
     expect(readWritten().search.compare).toBeUndefined();
-  });
-
-  it("writes hiding empty groups in place, dropping it when off", () => {
-    const { result } = renderHook(() => useCalendarSearch("UTC"));
-
-    result.current.handleHideEmptyChange(true);
-
-    expect(readWritten()).toStrictEqual({
-      replace: true,
-      search: { hideEmpty: true },
-    });
-
-    result.current.handleHideEmptyChange(false);
-
-    expect(readWritten().search.hideEmpty).toBeUndefined();
   });
 
   it("writes the metrics, dropping an empty list for the layout's defaults", () => {

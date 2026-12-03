@@ -6,10 +6,7 @@ import { GraphQLModule } from "@nestjs/graphql";
 
 import { LoggerModule } from "@codebase/observability";
 
-import {
-  environmentSchema,
-  GRAPHQL_SCHEMA_FILE,
-} from "./{{nameKebabCase}}.constants";
+import { environmentSchema } from "./{{nameKebabCase}}.constants";
 import { CorsModule } from "./modules/cors/cors.module";
 
 /**
@@ -24,9 +21,10 @@ import { CorsModule } from "./modules/cors/cors.module";
         environmentSchema.parse(config),
     }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
-      autoSchemaFile: GRAPHQL_SCHEMA_FILE,
+      autoSchemaFile: true,
       driver: ApolloDriver,
       playground: false,
+      sortSchema: true,
       plugins: [ApolloServerPluginLandingPageLocalDefault()],
     }),
     CorsModule,

@@ -7,7 +7,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import {
   createTemporaryDirectory,
+  failed,
   FakeProcessRunner,
+  succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -33,15 +35,28 @@ describe(PushImagesCommand, () => {
   const moduleOptions = { mocks: [PushImagesService] };
   const originalExitCode = process.exitCode;
 
-  /** Runs the command over a runner whose push exits with `pushStatus`. */
-  const runCommand = async (pushStatus = 0): Promise<void> => {
+  /** Runs the command over a full or empty registry, pushes exiting `pushStatus`. */
+  const runCommand = async (
+    pushStatus = 0,
+    registryHolds = true,
+  ): Promise<void> => {
+    const answer = registryHolds ? succeeded() : failed();
+    const script = Object.fromEntries(
+      ["caelundas-api:0.0.4", "caelundas-cli:1.2.3", "caelundas-web:0.1.0"].map(
+        (image) => [
+          `docker buildx imagetools inspect ghcr.io/organizzolini/${image}`,
+          answer,
+        ],
+      ),
+    );
+
     const { module } = await buildTestingModule(PushImagesCommand, {
       providers: [
         PushImagesService,
         { provide: ConfigService, useValue: new ConfigService() },
         {
           provide: ProcessRunnerService,
-          useValue: new FakeProcessRunner({}, pushStatus),
+          useValue: new FakeProcessRunner(script, pushStatus),
         },
       ],
     });
@@ -60,8 +75,14 @@ describe(PushImagesCommand, () => {
       [CLI_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-cli\n",
       "projects/caelundas/caelundas-api/package.json": '{"version":"0.0.4"}',
+      "projects/caelundas/caelundas-api/project.json":
+        '{"tags": ["container:image"]}',
       "projects/caelundas/caelundas-cli/package.json": '{"version":"1.2.3"}',
+      "projects/caelundas/caelundas-cli/project.json":
+        '{"tags": ["container:image"]}',
       "projects/caelundas/caelundas-web/package.json": '{"version":"0.1.0"}',
+      "projects/caelundas/caelundas-web/project.json":
+        '{"tags": ["container:image"]}',
       [WEB_VALUES]:
         "image:\n  repository: ghcr.io/organizzolini/caelundas-web\n",
     });
@@ -120,7 +141,7 @@ describe(PushImagesCommand, () => {
   it("exits with the push's code when a push fails", async () => {
     expect.hasAssertions();
 
-    await runCommand(2);
+    await runCommand(2, false);
 
     expect(process.exitCode).toBe(2);
   });

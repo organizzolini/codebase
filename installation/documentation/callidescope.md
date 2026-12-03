@@ -6,13 +6,13 @@ Call stacks traced through `installation`, deepest first. Each frame shows what 
 
 | Measure | Value |
 | --- | --- |
-| Callables | 351 |
-| Files | 129 |
-| Calls traced | 592 |
-| Call stacks | 18 |
+| Callables | 376 |
+| Files | 136 |
+| Calls traced | 643 |
+| Call stacks | 19 |
 | Deepest stack | 13 |
 | Stacks through recursion | 0 |
-| Unfollowable calls | 18 |
+| Unfollowable calls | 19 |
 
 ### Limits
 
@@ -30,9 +30,9 @@ What this project is judged against, as declared in its own `callidescope.config
 ```text
 🚀 SetupCommand.run(): Promise<void> [installation/src/modules/setup/setup.command.ts:40]
    ↳ Sets up the machine.
-  └─> SetupService.setUp(): Promise<void> [installation/src/modules/setup/setup.service.ts:99]
+  └─> SetupService.setUp(): Promise<void> [installation/src/modules/setup/setup.service.ts:102]
      ↳ Runs the steps for this operating system, stopping at the first that fails.
-    └─> SetupService.setUpMac(): Promise<void> [installation/src/modules/setup/setup.service.ts:82]
+    └─> SetupService.setUpMac(): Promise<void> [installation/src/modules/setup/setup.service.ts:84]
        ↳ Sets up a developer's Mac.
       └─> SoftwareService.installSoftware(): Promise<void> [installation/src/modules/software/software.service.ts:61]
          ↳ Installs what this operating system gets, then makes SSH signatures verifiable.
@@ -108,7 +108,7 @@ What this project is judged against, as declared in its own `callidescope.config
 ```
 
 <details>
-<summary>15 more call stacks</summary>
+<summary>16 more call stacks</summary>
 
 **4. `InstalledSkillsCommand.run`** — depth 9 · decorated-method
 
@@ -227,7 +227,22 @@ What this project is judged against, as declared in its own `callidescope.config
            ↳ Runs `git` with these arguments in the current directory, returning whether it started, its status, and its output.
 ```
 
-**11. `UpgradeDependenciesService.upgrade`** — depth 5 · orphan-root
+**11. `KubeconfigCommand.run`** — depth 5 · decorated-method
+
+```text
+🚀 KubeconfigCommand.run(): Promise<void> [installation/src/modules/setup/modules/kubeconfig/kubeconfig.command.ts:40]
+   ↳ Downloads the kubeconfig.
+  └─> KubeconfigService.downloadKubeconfig(): void [installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.ts:103]
+     ↳ Downloads the kubeconfig, unless this workspace has one or cannot get it.
+    └─> KubeconfigService.download(): string | undefined [installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.ts:71]
+       ↳ The decoded kubeconfig of the cluster, or nothing after saying why.
+      └─> KubeconfigService.ask(args: string[]): unknown [installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.ts:50]
+         ↳ Runs `linode-cli` and returns its parsed JSON, or says why it cannot.
+        └─> ProcessRunnerService.run(command: string, args: string[], options?: ProcessOptions): ProcessResult [installation/src/modules/process-runner/process-runner.service.ts:107]
+           ↳ Runs a command.
+```
+
+**12. `UpgradeDependenciesService.upgrade`** — depth 5 · orphan-root
 
 ```text
 🚀 UpgradeDependenciesService.upgrade(): Promise<string> [installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.ts:68]
@@ -240,7 +255,7 @@ What this project is judged against, as declared in its own `callidescope.config
         └─> UpdateReuiSkillService.map(…)(…): { content: Buffer<ArrayBuffer>; path: string; } [installation/src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.service.ts:71]
 ```
 
-**12. `EnvironmentFilesCommand.run`** — depth 4 · decorated-method
+**13. `EnvironmentFilesCommand.run`** — depth 4 · decorated-method
 
 ```text
 🚀 EnvironmentFilesCommand.run(): Promise<void> [installation/src/modules/environment-files/environment-files.command.ts:39]
@@ -253,7 +268,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Runs a command.
 ```
 
-**13. `SessionBranchNameCommand.run`** — depth 4 · decorated-method
+**14. `SessionBranchNameCommand.run`** — depth 4 · decorated-method
 
 ```text
 🚀 SessionBranchNameCommand.run(): Promise<void> [installation/src/modules/session-branch-name/session-branch-name.command.ts:46]
@@ -266,7 +281,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Runs `git` with these arguments in the current directory, returning whether it started, its status, and its output.
 ```
 
-**14. `RemoteCacheCommand.run`** — depth 4 · decorated-method
+**15. `RemoteCacheCommand.run`** — depth 4 · decorated-method
 
 ```text
 🚀 RemoteCacheCommand.run(): Promise<void> [installation/src/modules/setup/modules/remote-cache/remote-cache.command.ts:40]
@@ -279,7 +294,7 @@ What this project is judged against, as declared in its own `callidescope.config
          ↳ Runs a command.
 ```
 
-**15. `run`** — depth 4 · orphan-root
+**16. `run`** — depth 4 · orphan-root
 
 ```text
 🚀 run(command: ProcessCommand): ProcessResult [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:65]
@@ -288,7 +303,7 @@ What this project is judged against, as declared in its own `callidescope.config
       └─> isLockfileDirty(): boolean [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:38]
 ```
 
-**16. `VscodeSettingsCommand.run`** — depth 3 · decorated-method
+**17. `VscodeSettingsCommand.run`** — depth 3 · decorated-method
 
 ```text
 🚀 VscodeSettingsCommand.run(passedParameters: string[], _options?: Record<string, unknown>): Promise<void> [installation/src/modules/shell-configuration/modules/vscode-settings/vscode-settings.command.ts:87]
@@ -299,7 +314,7 @@ What this project is judged against, as declared in its own `callidescope.config
        ↳ Reads the Machine settings, which do not exist until something writes them.
 ```
 
-**17. `SharedNxCacheServerService.close`** — depth ≥ 3 · orphan-root
+**18. `SharedNxCacheServerService.close`** — depth ≥ 3 · orphan-root
 
 ```text
 🚀 SharedNxCacheServerService.close(): Promise<void> [installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-server.service.ts:242]
@@ -307,7 +322,7 @@ What this project is judged against, as declared in its own `callidescope.config
     └─> SharedNxCacheServerService.close(…)(): void [installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-server.service.ts:245]
 ```
 
-**18. `lockSkills`** — depth 2 · orphan-root
+**19. `lockSkills`** — depth 2 · orphan-root
 
 ```text
 🚀 lockSkills(workspace: string, skillNames: string[]): void [installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:86]
@@ -322,26 +337,30 @@ What this project is judged against, as declared in its own `callidescope.config
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `renderPullRequestBody` | 8 | `flatMap(…)`, `filter(…)`, `map(…)`, `map(…)`, `filter(…)`, `map(…)`, `map(…)`, `flatMap(…)` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.utilities.ts:14` |
-| `ReleaseArchivesService.install` | 8 | `ReporterService.print`, `ProcessRunnerService.locate`, `ReleaseArchivesService.resolveArchitecture`, `ReleaseArchivesService.resolveTemplate`, `ProcessRunnerService.runOrThrow`, `ReleaseArchivesService.fetch`, `ReleaseArchivesService.place`, `ProcessRunnerService.run` | `installation/src/modules/release-archives/release-archives.service.ts:159` |
+| `ReleaseArchivesService.install` | 8 | `ReporterService.print`, `ProcessRunnerService.locate`, `ReleaseArchivesService.resolveArchitecture`, `ReleaseArchivesService.resolveTemplate`, `ProcessRunnerService.runOrThrow`, `ReleaseArchivesService.fetch`, `ReleaseArchivesService.place`, `ProcessRunnerService.run` | `installation/src/modules/release-archives/release-archives.service.ts:162` |
 | `UpgradeDependenciesService.attempt` | 7 | `UpgradeDependenciesService.snapshot`, `UpgradeDependenciesService.work`, `UpgradeDependenciesService.git`, `warningsOf`, `UpgradeDependenciesService.undo`, `unrestoredMessage`, `UpgradeDependenciesService.tail` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.ts:169` |
 
 <details>
-<summary>183 more callables</summary>
+<summary>193 more callables</summary>
 
 | Callable | Breadth | Calls directly | Location |
 | --- | --- | --- | --- |
 | `RemoteCacheService.setUpRemoteCache` | 7 | `RemoteCacheService.environmentFile`, `ReporterService.print`, `alreadyConfiguredMessage`, `ProcessRunnerService.locate`, `RemoteCacheService.createKey`, `RemoteCacheService.writeEnvironmentFile`, `keyCreatedMessage` | `installation/src/modules/setup/modules/remote-cache/remote-cache.service.ts:142` |
 | `ShellConfigurationService.configureStartupFile` | 7 | `ReporterService.print`, `ShellConfigurationService.appendBlock`, `ShellConfigurationService.buildNvmBlock`, `ShellConfigurationService.findNvmPrefix`, `ShellConfigurationService.appendCompletions`, `ShellConfigurationService.appendTerraformCompletion`, `ShellConfigurationService.removeProcessesBlock` | `installation/src/modules/shell-configuration/shell-configuration.service.ts:99` |
 | `SoftwareLinuxService.installLinuxTools` | 7 | `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt`, `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt(…)`, `SoftwareLinuxService.attempt(…)` | `installation/src/modules/software/modules/platform/software-linux.service.ts:54` |
+| `SetupService.setUpMac` | 7 | `ShellConfigurationService.configureShell`, `SoftwareService.installSoftware`, `EnvironmentFilesService.createEnvironmentFiles`, `RemoteCacheService.setUpRemoteCache`, `KubeconfigService.downloadKubeconfig`, `DependenciesService.installDependencies`, `SetupService.printCompletion` | `installation/src/modules/setup/setup.service.ts:84` |
 | `InstalledSkillsService.restoreSkills` | 6 | `InstalledSkillsService.git`, `InstalledSkillsService.hasChanges`, `InstalledSkillsService.findCleanSkillFolders`, `InstalledSkillsService.runRestore`, `InstalledSkillsService.revertTrackedChanges`, `InstalledSkillsService.verifyRestoration` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills.service.ts:188` |
 | `UpdateReuiSkillService.refresh` | 6 | `UpdateReuiSkillService.fetchBundle`, `UpdateReuiSkillService.readLock`, `UpdateReuiSkillService.hashFiles`, `UpdateReuiSkillService.readInstalledFiles`, `ReporterService.print`, `UpdateReuiSkillService.install` | `installation/src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.service.ts:152` |
 | `SshSigningService.configureSshSigning` | 6 | `SshSigningService.readGitSetting`, `ReporterService.print`, `SshSigningService.installSshKeygen`, `SshSigningService.readSignerKey`, `SshSigningService.writeAllowedSigners`, `ProcessRunnerService.runOrThrow` | `installation/src/modules/ssh-signing/ssh-signing.service.ts:134` |
 | `SoftwareDockerService.installDocker` | 6 | `ReporterService.print`, `ProcessRunnerService.locate`, `ProcessRunnerService.runOrThrow`, `SoftwareDockerService.isRunning`, `SoftwareDockerService.readVersion`, `SoftwareDockerService.startDaemon` | `installation/src/modules/software/modules/runtimes/software-docker.service.ts:76` |
 | `SoftwareOllamaService.installOllama` | 6 | `SoftwareBrewService.installOrCheck`, `ReporterService.print`, `SoftwareOllamaService.isRunning`, `SoftwareOllamaService.start`, `SoftwareOllamaService.waitUntilReady`, `ProcessRunnerService.runOrThrow` | `installation/src/modules/software/modules/runtimes/software-ollama.service.ts:80` |
+| `SoftwareHelmPluginsService.install` | 6 | `ReporterService.print`, `SoftwareHelmPluginsService.isInstalled`, `ProcessRunnerService.platform`, `ProcessRunnerService.runOrThrow`, `SoftwareHelmPluginsService.fetch`, `ProcessRunnerService.run` | `installation/src/modules/software/modules/tooling/software-helm-plugins.service.ts:100` |
+| `SoftwareNamedService.installTool` | 6 | `SoftwareNamedService.filter(…)`, `ReleaseArchivesService.install`, `SoftwareNamedService.filter(…)`, `SoftwareGoToolsService.install`, `SoftwareNamedService.filter(…)`, `SoftwareHelmPluginsService.install` | `installation/src/modules/software/modules/tooling/software-named.service.ts:81` |
+| `SoftwareNamedService.validate` | 6 | `SoftwareNamedService.filter(…)`, `unknownNamesMessage`, `ProcessRunnerService.platform`, `SoftwareNamedService.find(…)`, `SoftwareNamedService.expand`, `archiveToolOnMacMessage` | `installation/src/modules/software/modules/tooling/software-named.service.ts:100` |
 | `SoftwareService.installWithHomebrew` | 6 | `SoftwarePythonService.installPython`, `SoftwareOllamaService.installOllama`, `SoftwareDockerService.installDocker`, `SoftwareGpgService.installGpgSigning`, `SoftwareInfraService.installInfrastructureTools`, `SoftwareDatabaseService.installDatabaseTools` | `installation/src/modules/software/software.service.ts:49` |
-| `SetupService.setUpMac` | 6 | `ShellConfigurationService.configureShell`, `SoftwareService.installSoftware`, `EnvironmentFilesService.createEnvironmentFiles`, `RemoteCacheService.setUpRemoteCache`, `DependenciesService.installDependencies`, `SetupService.printCompletion` | `installation/src/modules/setup/setup.service.ts:82` |
 | `DependenciesService.writeKubeconfig` | 5 | `ReporterService.print`, `DependenciesService.readEnvironmentFile`, `DependenciesService.importCluster`, `DependenciesService.toClusterId`, `DependenciesService.readKubeconfig` | `installation/src/modules/dependencies/dependencies.service.ts:156` |
 | `UpgradePythonService.upgrade` | 5 | `UpgradePythonService.newest`, `currentVersion`, `withRequiredVersion`, `withToolVersions`, `ProcessRunnerService.captureSequence` | `installation/src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-python/upgrade-python.service.ts:74` |
+| `KubeconfigService.downloadKubeconfig` | 5 | `ReporterService.print`, `alreadyConfiguredMessage`, `ProcessRunnerService.locate`, `KubeconfigService.download`, `kubeconfigCreatedMessage` | `installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.ts:103` |
 | `RemoteCacheService.createKey` | 5 | `ProcessRunnerService.run`, `RemoteCacheService.keyLabel`, `ReporterService.print`, `keyFailedMessage`, `RemoteCacheService.parse` | `installation/src/modules/setup/modules/remote-cache/remote-cache.service.ts:53` |
 | `SharedNxCacheStorageService.evict` | 5 | `SharedNxCacheStorageService.measure`, `SharedNxCacheStorageService.toSorted(…)`, `SharedNxCacheStorageService.filter(…)`, `SharedNxCacheStorageService.reduce(…)`, `SharedNxCacheStorageService.map(…)` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-storage.service.ts:121` |
 | `SharedNxCacheStorageService.write` | 5 | `SharedNxCacheStorageService.prepare`, `SharedNxCacheStorageService.on(…)`, `SharedNxCacheStorageService.entryPath`, `SharedNxCacheStorageService.explainFailure`, `SharedNxCacheStorageService.discard` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-storage.service.ts:194` |
@@ -351,7 +370,6 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SoftwareDockerService.startDaemon` | 5 | `ReporterService.print`, `ProcessRunnerService.runOrThrow`, `SoftwareDockerService.isRunning`, `ProcessRunnerService.sleep`, `SoftwareDockerService.readVersion` | `installation/src/modules/software/modules/runtimes/software-docker.service.ts:48` |
 | `SoftwareGpgService.installGpgSigning` | 5 | `SoftwareGpgService.installGpg`, `SoftwareGpgService.configureAgent`, `ReporterService.print`, `SoftwareGpgService.findSigningKeyId`, `SoftwareGpgService.configureSigning` | `installation/src/modules/software/modules/tooling/software-gpg.service.ts:150` |
 | `SoftwareInfraService.buildVersionLines` | 5 | `SoftwareInfraService.read`, `SoftwareInfraService.readMerged`, `SoftwareInfraService.readTerraformVersion`, `SoftwareInfraService.readTrivyVersion`, `SoftwareInfraService.readKubectlVersion` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:34` |
-| `SoftwareNamedService.validate` | 5 | `SoftwareNamedService.filter(…)`, `unknownNamesMessage`, `ProcessRunnerService.platform`, `SoftwareNamedService.find(…)`, `archiveToolOnMacMessage` | `installation/src/modules/software/modules/tooling/software-named.service.ts:80` |
 | `DependenciesService.installDependencies` | 4 | `ReporterService.print`, `ProcessRunnerService.runOrThrow`, `DependenciesService.resetNxCache`, `DependenciesService.writeKubeconfig` | `installation/src/modules/dependencies/dependencies.service.ts:189` |
 | `InstalledSkillsCommand.write` | 4 | `InstalledSkillsCommand.isSet`, `InstalledSkillsService.findMissingSkills`, `InstalledSkillsCommand.announceRestoration`, `InstalledSkillsService.restoreSkills` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills.command.ts:126` |
 | `UpgradeNodeService.upgrade` | 4 | `UpgradeNodeService.fetchReleases`, `UpgradeNodeService.toSorted(…)`, `UpgradeNodeService.filter(…)`, `PackageManifestService.replace` | `installation/src/modules/dependencies/modules/upgrade-dependencies/modules/upgrade-node/upgrade-node.service.ts:55` |
@@ -371,29 +389,31 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SoftwareDatabaseService.installSquawk` | 4 | `ReporterService.print`, `ProcessRunnerService.locate`, `ProcessRunnerService.runOrThrow`, `SoftwareDatabaseService.readVersion` | `installation/src/modules/software/modules/tooling/software-database.service.ts:208` |
 | `SoftwareOllamaService.start` | 4 | `ReporterService.print`, `ProcessRunnerService.run`, `ProcessRunnerService.runOrThrow`, `ProcessRunnerService.startDetached` | `installation/src/modules/software/modules/runtimes/software-ollama.service.ts:50` |
 | `SoftwareGpgService.installGpg` | 4 | `ReporterService.print`, `ProcessRunnerService.locate`, `ProcessRunnerService.runOrThrow`, `ProcessRunnerService.run` | `installation/src/modules/software/modules/tooling/software-gpg.service.ts:123` |
+| `SoftwareNamedService.install` | 4 | `SoftwareNamedService.validate`, `SoftwareNamedService.expand`, `SoftwareNamedService.installPostgresClient`, `SoftwareNamedService.installTool` | `installation/src/modules/software/modules/tooling/software-named.service.ts:122` |
 | `SoftwareService.installSoftware` | 4 | `ProcessRunnerService.platform`, `SoftwareService.installWithHomebrew`, `SoftwareLinuxService.installLinuxTools`, `SshSigningService.configureSshSigning` | `installation/src/modules/software/software.service.ts:61` |
-| `SetupService.setUpLinux` | 4 | `EnvironmentFilesService.createEnvironmentFiles`, `SoftwareService.installSoftware`, `LocalServicesService.startLocalServices`, `ReporterService.print` | `installation/src/modules/setup/setup.service.ts:73` |
+| `SetupService.setUpLinux` | 4 | `EnvironmentFilesService.createEnvironmentFiles`, `SoftwareService.installSoftware`, `LocalServicesService.startLocalServices`, `ReporterService.print` | `installation/src/modules/setup/setup.service.ts:75` |
 | `DependenciesService.importCluster` | 3 | `ProcessRunnerService.run`, `ReporterService.print`, `ProcessRunnerService.runOrThrow` | `installation/src/modules/dependencies/dependencies.service.ts:55` |
 | `InstalledSkillsService.findCleanSkillFolders` | 3 | `InstalledSkillsService.filter(…)`, `InstalledSkillsService.map(…)`, `InstalledSkillsService.readLockedSkillNames` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills.service.ts:48` |
 | `InstalledSkillsCommand.check` | 3 | `InstalledSkillsService.findMissingSkills`, `InstalledSkillsCommand.print`, `InstalledSkillsCommand.isCloudAgent` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills.command.ts:67` |
 | `UpdateReuiSkillService.fetchBundle` | 3 | `UpdateReuiSkillService.map(…)`, `UpdateReuiSkillService.find(…)`, `UpdateReuiSkillService.some(…)` | `installation/src/modules/dependencies/modules/installed-skills/modules/update-reui-skill/update-reui-skill.service.ts:53` |
 | `UpgradeDependenciesService.undo` | 3 | `ProcessRunnerService.capture`, `ProcessRunnerService.captureSequence`, `UpgradeDependenciesService.tail` | `installation/src/modules/dependencies/modules/upgrade-dependencies/upgrade-dependencies.service.ts:121` |
 | `LocalServicesService.startLocalServices` | 3 | `LocalServicesService.ensureDaemon`, `ReporterService.print`, `ProcessRunnerService.run` | `installation/src/modules/local-services/local-services.service.ts:110` |
+| `KubeconfigService.ask` | 3 | `ProcessRunnerService.run`, `ReporterService.print`, `linodeFailedMessage` | `installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.ts:50` |
+| `KubeconfigService.download` | 3 | `KubeconfigService.ask`, `KubeconfigService.find(…)`, `ReporterService.print` | `installation/src/modules/setup/modules/kubeconfig/kubeconfig.service.ts:71` |
 | `SharedNxCacheRemoteService.store` | 3 | `SharedNxCacheRemoteService.target`, `SharedNxCacheRemoteService.writable`, `SharedNxCacheRemoteService.send` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-remote.service.ts:120` |
 | `SharedNxCacheStorageService.exists` | 3 | `SharedNxCacheStorageService.catch(…)`, `SharedNxCacheStorageService.then(…)`, `SharedNxCacheStorageService.entryPath` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-storage.service.ts:169` |
 | `SharedNxCacheServerService.start` | 3 | `SharedNxCacheServerService.createServer(…)`, `SharedNxCacheServerService.anonymous`, `SharedNxCacheServerService.evict` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-server.service.ts:215` |
 | `SharedNxCacheCommand.run` | 3 | `SharedNxCacheServerService.start`, `ReporterService.print`, `SharedNxCacheCommand.anonymous` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache.command.ts:76` |
 | `ShellConfigurationService.appendCompletions` | 3 | `ShellConfigurationService.readStartupFile`, `ShellConfigurationService.map(…)`, `ShellConfigurationService.filter(…)` | `installation/src/modules/shell-configuration/shell-configuration.service.ts:58` |
 | `ShellConfigurationService.configureShell` | 3 | `ReporterService.print`, `ShellConfigurationService.configureStartupFile`, `ShellConfigurationService.printManualInstructions` | `installation/src/modules/shell-configuration/shell-configuration.service.ts:164` |
-| `ReleaseArchivesService.verify` | 3 | `ProcessRunnerService.runOrThrow`, `ReleaseArchivesService.resolveTemplate`, `ReleaseArchivesService.findPublishedChecksum` | `installation/src/modules/release-archives/release-archives.service.ts:133` |
+| `ReleaseArchivesService.verify` | 3 | `ProcessRunnerService.runOrThrow`, `ReleaseArchivesService.resolveTemplate`, `ReleaseArchivesService.findPublishedChecksum` | `installation/src/modules/release-archives/release-archives.service.ts:136` |
 | `SshSigningService.installSshKeygen` | 3 | `ProcessRunnerService.locate`, `ReporterService.print`, `ProcessRunnerService.run` | `installation/src/modules/ssh-signing/ssh-signing.service.ts:46` |
 | `SoftwareDatabaseService.installPostgresWithApt` | 3 | `SoftwareDatabaseService.addAptRepository`, `SoftwareDatabaseService.asRoot`, `SoftwareDatabaseService.linkPostgresTools` | `installation/src/modules/software/modules/tooling/software-database.service.ts:130` |
 | `SoftwareOllamaService.waitUntilReady` | 3 | `ReporterService.print`, `SoftwareOllamaService.isRunning`, `ProcessRunnerService.sleep` | `installation/src/modules/software/modules/runtimes/software-ollama.service.ts:65` |
+| `SoftwareGoToolsService.install` | 3 | `ReporterService.print`, `ProcessRunnerService.locate`, `ProcessRunnerService.runOrThrow` | `installation/src/modules/software/modules/tooling/software-go-tools.service.ts:41` |
 | `SoftwareGpgService.configureSigning` | 3 | `ReporterService.print`, `ProcessRunnerService.run`, `ProcessRunnerService.runOrThrow` | `installation/src/modules/software/modules/tooling/software-gpg.service.ts:68` |
 | `SoftwareInfraService.installInfrastructureTools` | 3 | `SoftwareBrewService.installOrCheck`, `ReporterService.print`, `SoftwareInfraService.buildVersionLines` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:107` |
-| `SoftwareNamedService.installArchiveTool` | 3 | `SoftwareNamedService.find(…)`, `unknownNamesMessage`, `ReleaseArchivesService.install` | `installation/src/modules/software/modules/tooling/software-named.service.ts:54` |
-| `SoftwareNamedService.install` | 3 | `SoftwareNamedService.validate`, `SoftwareNamedService.installPostgresClient`, `SoftwareNamedService.installArchiveTool` | `installation/src/modules/software/modules/tooling/software-named.service.ts:100` |
-| `SetupService.setUp` | 3 | `ProcessRunnerService.platform`, `SetupService.setUpMac`, `SetupService.setUpLinux` | `installation/src/modules/setup/setup.service.ts:99` |
+| `SetupService.setUp` | 3 | `ProcessRunnerService.platform`, `SetupService.setUpMac`, `SetupService.setUpLinux` | `installation/src/modules/setup/setup.service.ts:102` |
 | `VscodeSettingsCommand.synchronize` | 3 | `VscodeSettingsCommand.readMachineSettings`, `VscodeSettingsCommand.findDrift`, `VscodeSettingsCommand.write` | `installation/src/modules/shell-configuration/modules/vscode-settings/vscode-settings.command.ts:109` |
 | `DependenciesService.resetNxCache` | 2 | `ReporterService.print`, `ProcessRunnerService.runOrThrow` | `installation/src/modules/dependencies/dependencies.service.ts:134` |
 | `InstalledSkillsService.revertTrackedChanges` | 2 | `InstalledSkillsService.hasChanges`, `InstalledSkillsService.git` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills.service.ts:85` |
@@ -427,9 +447,11 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SoftwareDatabaseService.installDatabaseTools` | 2 | `SoftwareDatabaseService.installSquawk`, `SoftwareDatabaseService.installPostgres` | `installation/src/modules/software/modules/tooling/software-database.service.ts:180` |
 | `SoftwareGpgService.configureAgent` | 2 | `ReporterService.print`, `ProcessRunnerService.runOrThrow` | `installation/src/modules/software/modules/tooling/software-gpg.service.ts:39` |
 | `SoftwareGpgService.findSigningKeyId` | 2 | `ProcessRunnerService.run`, `SoftwareGpgService.find(…)` | `installation/src/modules/software/modules/tooling/software-gpg.service.ts:106` |
-| `SoftwareNamedService.installPostgresClient` | 2 | `SoftwareDatabaseService.installPostgres`, `ProcessRunnerService.run` | `installation/src/modules/software/modules/tooling/software-named.service.ts:67` |
+| `SoftwareHelmPluginsService.fetch` | 2 | `ProcessRunnerService.runOrThrow`, `SoftwareHelmPluginsService.dropInstallHook` | `installation/src/modules/software/modules/tooling/software-helm-plugins.service.ts:48` |
+| `SoftwareHelmPluginsService.isInstalled` | 2 | `SoftwareHelmPluginsService.some(…)`, `ProcessRunnerService.run` | `installation/src/modules/software/modules/tooling/software-helm-plugins.service.ts:89` |
+| `SoftwareNamedService.installPostgresClient` | 2 | `SoftwareDatabaseService.installPostgres`, `ProcessRunnerService.run` | `installation/src/modules/software/modules/tooling/software-named.service.ts:68` |
 | `SoftwareCommand.run` | 2 | `SoftwareNamedService.install`, `SoftwareService.installSoftware` | `installation/src/modules/software/software.command.ts:43` |
-| `SetupService.printCompletion` | 2 | `SetupService.find(…)`, `ReporterService.print` | `installation/src/modules/setup/setup.service.ts:49` |
+| `SetupService.printCompletion` | 2 | `SetupService.find(…)`, `ReporterService.print` | `installation/src/modules/setup/setup.service.ts:51` |
 | `run` | 2 | `answerGit`, `restore` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:65` |
 | `ProcessRunnerService.captureSequence` | 1 | `ProcessRunnerService.capture` | `installation/src/modules/process-runner/process-runner.service.ts:61` |
 | `ProcessRunnerService.runOrThrow` | 1 | `ProcessRunnerService.run` | `installation/src/modules/process-runner/process-runner.service.ts:134` |
@@ -468,6 +490,7 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SessionWorktreeNameService.isIgnored` | 1 | `SessionWorktreeNameGitService.run` | `installation/src/modules/session-worktree-name/session-worktree-name.service.ts:66` |
 | `SessionWorktreeNameService.readGit` | 1 | `SessionWorktreeNameGitService.run` | `installation/src/modules/session-worktree-name/session-worktree-name.service.ts:79` |
 | `SessionWorktreeNameCommand.run` | 1 | `SessionWorktreeNameService.findViolations` | `installation/src/modules/session-worktree-name/session-worktree-name.command.ts:45` |
+| `KubeconfigCommand.run` | 1 | `KubeconfigService.downloadKubeconfig` | `installation/src/modules/setup/modules/kubeconfig/kubeconfig.command.ts:40` |
 | `RemoteCacheCommand.run` | 1 | `RemoteCacheService.setUpRemoteCache` | `installation/src/modules/setup/modules/remote-cache/remote-cache.command.ts:40` |
 | `SharedNxCacheRemoteService.enabled` | 1 | `SharedNxCacheRemoteService.target` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-remote.service.ts:88` |
 | `SharedNxCacheRemoteService.writable` | 1 | `SharedNxCacheRemoteService.enabled` | `installation/src/modules/setup/modules/shared-nx-cache/shared-nx-cache-remote.service.ts:153` |
@@ -483,8 +506,8 @@ What this project is judged against, as declared in its own `callidescope.config
 | `ShellConfigurationService.removeProcessesBlock` | 1 | `ShellConfigurationService.readStartupFile` | `installation/src/modules/shell-configuration/shell-configuration.service.ts:149` |
 | `ShellConfigurationCommand.run` | 1 | `ShellConfigurationService.configureShell` | `installation/src/modules/shell-configuration/shell-configuration.command.ts:40` |
 | `ReleaseArchivesService.download` | 1 | `ProcessRunnerService.runOrThrow` | `installation/src/modules/release-archives/release-archives.service.ts:41` |
-| `ReleaseArchivesService.resolveArchitecture` | 1 | `ProcessRunnerService.platform` | `installation/src/modules/release-archives/release-archives.service.ts:91` |
-| `ReleaseArchivesService.unpack` | 1 | `ProcessRunnerService.runOrThrow` | `installation/src/modules/release-archives/release-archives.service.ts:118` |
+| `ReleaseArchivesService.resolveArchitecture` | 1 | `ProcessRunnerService.platform` | `installation/src/modules/release-archives/release-archives.service.ts:94` |
+| `ReleaseArchivesService.unpack` | 1 | `ProcessRunnerService.runOrThrow` | `installation/src/modules/release-archives/release-archives.service.ts:121` |
 | `readSshPublicKey` | 1 | `readString` | `installation/src/modules/ssh-signing/ssh-signing.utilities.ts:21` |
 | `SshSigningService.readGitSetting` | 1 | `ProcessRunnerService.run` | `installation/src/modules/ssh-signing/ssh-signing.service.ts:81` |
 | `SshSigningService.writeAllowedSigners` | 1 | `formatAllowedSigner` | `installation/src/modules/ssh-signing/ssh-signing.service.ts:111` |
@@ -502,11 +525,13 @@ What this project is judged against, as declared in its own `callidescope.config
 | `SoftwareDockerService.isRunning` | 1 | `ProcessRunnerService.run` | `installation/src/modules/software/modules/runtimes/software-docker.service.ts:34` |
 | `SoftwareDockerService.readVersion` | 1 | `ProcessRunnerService.run` | `installation/src/modules/software/modules/runtimes/software-docker.service.ts:41` |
 | `SoftwareOllamaService.isRunning` | 1 | `ProcessRunnerService.run` | `installation/src/modules/software/modules/runtimes/software-ollama.service.ts:41` |
+| `SoftwareHelmPluginsService.dropInstallHook` | 1 | `SoftwareHelmPluginsService.findIndex(…)` | `installation/src/modules/software/modules/tooling/software-helm-plugins.service.ts:38` |
 | `SoftwareInfraService.read` | 1 | `ProcessRunnerService.run` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:52` |
 | `SoftwareInfraService.readKubectlVersion` | 1 | `SoftwareInfraService.read` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:59` |
 | `SoftwareInfraService.readMerged` | 1 | `ProcessRunnerService.run` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:67` |
 | `SoftwareInfraService.readTerraformVersion` | 1 | `SoftwareInfraService.read` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:74` |
 | `SoftwareInfraService.readTrivyVersion` | 1 | `SoftwareInfraService.readMerged` | `installation/src/modules/software/modules/tooling/software-infra.service.ts:96` |
+| `SoftwareNamedService.expand` | 1 | `SoftwareNamedService.flatMap(…)` | `installation/src/modules/software/modules/tooling/software-named.service.ts:61` |
 | `SetupCommand.run` | 1 | `SetupService.setUp` | `installation/src/modules/setup/setup.command.ts:40` |
 | `VscodeSettingsCommand.run` | 1 | `VscodeSettingsCommand.synchronize` | `installation/src/modules/shell-configuration/modules/vscode-settings/vscode-settings.command.ts:87` |
 | `restore` | 1 | `installSkill` | `installation/src/modules/dependencies/modules/installed-skills/installed-skills-fixtures.utilities.ts:21` |

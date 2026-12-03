@@ -181,13 +181,13 @@ describe(validateCalendarSearch, () => {
     }
   });
 
-  it("reads hiding empty groups turned on, and leaves it off for anything else", () => {
-    expect(validateCalendarSearch({ hideEmpty: true }).hideEmpty).toBe(true);
-    expect(validateCalendarSearch({ hideEmpty: "true" }).hideEmpty).toBe(true);
-
-    for (const hideEmpty of [undefined, false, "false", 1, null, "yes"]) {
-      expect(validateCalendarSearch({ hideEmpty }).hideEmpty).toBeUndefined();
-    }
+  it("ignores the removed hideEmpty parameter, so an old link still opens", () => {
+    expect(validateCalendarSearch({ hideEmpty: true })).not.toHaveProperty(
+      "hideEmpty",
+    );
+    expect(validateCalendarSearch({ hideEmpty: "true" })).not.toHaveProperty(
+      "hideEmpty",
+    );
   });
 
   it("reads a sort by a metric, an old name as its slug, and forgets a metric that is no slug", () => {
@@ -214,12 +214,11 @@ describe(validateCalendarSearch, () => {
     ).toBeUndefined();
   });
 
-  it("keeps the metrics, comparison, hidden groups and folded strips out of what decides a reload", () => {
+  it("keeps the metrics, comparison and folded strips out of what decides a reload", () => {
     expect(
       getCalendarReloadKey({
         compare: true,
         fold: "select",
-        hideEmpty: true,
         metrics: ["SPANS"],
       }),
     ).toBe(getCalendarReloadKey({ metrics: ["EVENTS"] }));

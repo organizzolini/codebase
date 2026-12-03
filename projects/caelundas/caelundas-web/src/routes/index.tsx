@@ -31,6 +31,7 @@ import {
   CalendarSymbolsContext,
   DEFAULT_CALENDAR_SYMBOLS,
 } from "../components/calendar-events/event-glyphs/calendar-symbols.constants";
+import { EventQueryContext } from "../components/calendar-events/event-query-menu/event-query-menu.constants";
 import { TagIconsProvider } from "../components/calendar-events/tag-icons-provider/tag-icons-provider";
 import { EMPTY_EVENT_FILTER } from "../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
@@ -42,6 +43,11 @@ import {
   validateCalendarSearch,
 } from "../hooks/use-calendar-search/calendar-search.utilities";
 import { useCalendarSearch } from "../hooks/use-calendar-search/use-calendar-search";
+
+import type { EventFacet } from "../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarViewName } from "../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { ResolvedPreset } from "../components/calendar-query/calendar-filters/components/presets/presets.types";
+import type { UseCalendarSearchResult } from "../hooks/use-calendar-search/use-calendar-search.types";
 
 // 🧭 Route
 
@@ -130,18 +136,29 @@ function IndexPage(): ReactNode {
     [search.date],
   );
 
+  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+
   // 🏗 Setup
   const view = search.view ?? getDefaultCalendarView(isWide);
   const timeZone = readTimeZone(dataset);
   const menu = { className: "contents", timeZone, view };
 
   // 💪 Handlers
-  const handlers = useCalendarSearch(
-    timeZone,
-    facets,
-    Route.useLoaderData().unoffered,
-  );
+  const handlers = useCalendarSearch(timeZone, facets, {
+    effectiveFilter: filter,
+    unoffered: Route.useLoaderData().unoffered,
+  });
   const agendaDays = search.days ?? AGENDA_DAY_COUNT;
+  const eventQuery = {
+    fields,
+    filter: filter ?? EMPTY_EVENT_FILTER,
+    grouping: search.group ?? [],
+    isDefaultGrouping: search.group === undefined,
+    onFilterChange: handlers.handleFilterChange,
+    onGroupingChange: handlers.handleGroupingChange,
+    onSortChange: handlers.handleSortChange,
+    sort: search.sort,
+  };
 
   // ♻️ Lifecycle
 
@@ -163,58 +180,45 @@ function IndexPage(): ReactNode {
             facets={facets}
           >
             <TableGroupsProvider className="contents">
-              <EventsCalendar
-                agendaDays={agendaDays}
-                allDayMode={parseAllDayMode(search.ad)}
-                anchor={anchor}
-                className="min-h-0 flex-1"
-                colors={search.colors !== false}
-                columns={search.columns}
-                compact={!isWide}
-                compare={search.compare === true}
-                eventFilter={filter}
-                events={events}
-                facets={facets}
-                filters={
-                  <CalendarQueryControls
-                    className="contents"
-                    columns={search.columns}
-                    display={<CalendarDisplayMenu {...menu} />}
-                    facets={facets}
-                    filter={search.filter}
-                    fold={search.fold}
-                    grouping={grouping}
-                    isDefaultGrouping={search.group === undefined}
-                    layout={<CalendarLayoutMenu {...menu} />}
-                    metrics={search.metrics}
-                    onColumnsChange={handlers.handleColumnsChange}
-                    onFilterChange={handlers.handleFilterChange}
-                    onFoldChange={handlers.handleFoldChange}
-                    onGroupingChange={handlers.handleGroupingChange}
-                    onMetricsChange={handlers.handleMetricsChange}
-                    onSortChange={handlers.handleSortChange}
-                    onViewChange={handlers.handleViewPresetChange}
-                    presets={presets}
-                    sort={search.sort}
-                    view={view}
-                  />
-                }
-                grouping={grouping}
-                hideEmpty={search.hideEmpty === true}
-                metrics={search.metrics}
-                onAllDayModeChange={handlers.handleAllDayModeChange}
-                onColumnsChange={handlers.handleColumnsChange}
-                onDateChange={handlers.handleDateChange}
-                onDayOpen={handlers.handleDayOpen}
-                onRangeChange={(range) => {
-                  handlers.handleRangeChange(view, range);
-                }}
-                onSortChange={handlers.handleSortChange}
-                scale={search.scale}
-                sort={search.sort}
-                timeZone={timeZone}
-                view={view}
-              />
+              <EventQueryContext value={eventQuery}>
+                <EventsCalendar
+                  agendaDays={agendaDays}
+                  allDayMode={parseAllDayMode(search.ad)}
+                  anchor={anchor}
+                  className="min-h-0 flex-1"
+                  colors={search.colors !== false}
+                  columns={search.columns}
+                  compact={!isWide}
+                  compare={search.compare === true}
+                  eventFilter={filter}
+                  events={events}
+                  facets={facets}
+                  filters={
+                    <IndexQueryControls
+                      facets={facets}
+                      handlers={handlers}
+                      menu={menu}
+                      presets={presets}
+                      search={search}
+                      view={view}
+                    />
+                  }
+                  grouping={grouping}
+                  metrics={search.metrics}
+                  onAllDayModeChange={handlers.handleAllDayModeChange}
+                  onColumnsChange={handlers.handleColumnsChange}
+                  onDateChange={handlers.handleDateChange}
+                  onDayOpen={handlers.handleDayOpen}
+                  onRangeChange={(range) => {
+                    handlers.handleRangeChange(view, range);
+                  }}
+                  onSortChange={handlers.handleSortChange}
+                  scale={search.scale}
+                  sort={search.sort}
+                  timeZone={timeZone}
+                  view={view}
+                />
+              </EventQueryContext>
             </TableGroupsProvider>
           </TagIconsProvider>
         </MetricCatalogProvider>
@@ -239,4 +243,45 @@ function IndexPage(): ReactNode {
  */
 function IndexPending(): ReactNode {
   return <CalendarSkeleton view={Route.useSearch().view} />;
+}
+
+/**
+ * Renders the query controls the toolbar holds, from the link and the handlers that write it.
+ */
+function IndexQueryControls(
+  properties: Readonly<{
+    facets: readonly EventFacet[];
+    handlers: UseCalendarSearchResult;
+    menu: { className: string; timeZone: string; view: CalendarViewName };
+    presets: readonly ResolvedPreset[];
+    search: ReturnType<typeof readCalendarSearch>;
+    view: CalendarViewName;
+  }>,
+): ReactNode {
+  const { facets, handlers, menu, presets, search, view } = properties;
+
+  return (
+    <CalendarQueryControls
+      className="contents"
+      columns={search.columns}
+      display={<CalendarDisplayMenu {...menu} />}
+      facets={facets}
+      filter={search.filter}
+      fold={search.fold}
+      grouping={search.group ?? []}
+      isDefaultGrouping={search.group === undefined}
+      layout={<CalendarLayoutMenu {...menu} />}
+      metrics={search.metrics}
+      onColumnsChange={handlers.handleColumnsChange}
+      onFilterChange={handlers.handleFilterChange}
+      onFoldChange={handlers.handleFoldChange}
+      onGroupingChange={handlers.handleGroupingChange}
+      onMetricsChange={handlers.handleMetricsChange}
+      onSortChange={handlers.handleSortChange}
+      onViewChange={handlers.handleViewPresetChange}
+      presets={presets}
+      sort={search.sort}
+      view={view}
+    />
+  );
 }

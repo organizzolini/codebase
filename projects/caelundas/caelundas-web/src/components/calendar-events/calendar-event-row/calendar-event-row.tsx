@@ -8,6 +8,7 @@ import {
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
+import { EventQueryMenu } from "../event-query-menu/event-query-menu";
 import { EventTagPills } from "../event-tag-pills/event-tag-pills";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
@@ -58,47 +59,49 @@ export function CalendarEventRow(
       className={className}
       data-testid="calendar-event-row"
     >
-      <article
-        aria-label={`${record.name}, ${time}`}
-        className="flex h-full items-center gap-3 border-b px-4 py-2"
-      >
-        <span className="text-muted-foreground w-20 shrink-0 text-xs tabular-nums">
-          {ongoing ? "Ongoing" : time}
-        </span>
-        <span
-          aria-hidden="true"
-          className="bg-primary size-2 shrink-0 rounded-full"
-          style={
-            record.color === null ? undefined : { background: record.color }
-          }
-        />
-        <span className="flex min-w-0 flex-col">
-          <span className="flex items-center gap-2 truncate text-sm font-medium">
-            {glyphs === name ? null : (
-              <span className="shrink-0 px-1 text-[1.5em] leading-none">
-                {symbols === "glyphs" ? (
-                  <EventGlyphs
-                    glyphs={glyphs}
-                    name={name}
-                  />
-                ) : (
-                  glyphs
-                )}
-              </span>
-            )}
-            <span className="truncate">{name}</span>
+      <EventQueryMenu event={record}>
+        <article
+          aria-label={`${record.name}, ${time}`}
+          className="flex h-full items-center gap-3 border-b px-4 py-2"
+        >
+          <span className="text-muted-foreground w-20 shrink-0 text-xs tabular-nums">
+            {ongoing ? "Ongoing" : time}
           </span>
-          <span className="text-muted-foreground truncate text-xs">
-            {record.durationMinutes === 0
-              ? formatDuration(record.durationMinutes)
-              : `${formatEventSpan(record.start, record.end, timeZone)} · ${formatDuration(record.durationMinutes)}`}
-          </span>
-          <EventTagPills
-            className="mt-1 min-w-0"
-            tags={record.tags}
+          <span
+            aria-hidden="true"
+            className="bg-primary size-2 shrink-0 rounded-full"
+            style={
+              record.color === null ? undefined : { background: record.color }
+            }
           />
-        </span>
-      </article>
+          <span className="flex min-w-0 flex-col">
+            <span className="flex items-center gap-2 truncate text-sm font-medium">
+              {glyphs === name ? null : (
+                <span className="shrink-0 px-1 text-[1.5em] leading-none">
+                  {symbols === "glyphs" ? (
+                    <EventGlyphs
+                      glyphs={glyphs}
+                      name={name}
+                    />
+                  ) : (
+                    glyphs
+                  )}
+                </span>
+              )}
+              <span className="truncate">{name}</span>
+            </span>
+            <span className="text-muted-foreground truncate text-xs">
+              {record.durationMinutes === 0
+                ? formatDuration(record.durationMinutes)
+                : `${formatEventSpan(record.start, record.end, timeZone)} · ${formatDuration(record.durationMinutes)}`}
+            </span>
+            <EventTagPills
+              className="mt-1 min-w-0"
+              tags={record.tags}
+            />
+          </span>
+        </article>
+      </EventQueryMenu>
     </div>
   );
 }

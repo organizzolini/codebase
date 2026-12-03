@@ -83,8 +83,6 @@ export const DISPLAY_DESCRIPTIONS: Readonly<Record<string, string>> = {
   "constellations:all": "Draw every figure.",
   "constellations:none": "Draw no figures.",
   "constellations:zodiac": "Draw only the zodiac figures.",
-  hideEmpty:
-    "Leave out groups with no events in these days, on the table, timeline, charts and totals.",
   "sky:ecliptic": "Draw the sun's path across the sky.",
   "sky:reset": "Put every skyfield setting back to its default.",
   "sky:visible": "Draw the night sky behind the calendar.",

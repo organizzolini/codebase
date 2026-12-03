@@ -369,8 +369,8 @@ describe(useMetricLayout, () => {
     ]);
   });
 
-  describe("hiding empty groups", () => {
-    it("shows every group, empty ones too, until asked", async () => {
+  describe("empty groups", () => {
+    it("shows every group, empty ones too, always", async () => {
       expect.hasAssertions();
 
       serveCalendarApi({ emptyGroups: true });
@@ -389,93 +389,6 @@ describe(useMetricLayout, () => {
         "/0:beta",
         "/0:zero",
         "/0:hollow",
-      ]);
-    });
-
-    it("leaves out the groups with no events, and those with only empty subgroups", async () => {
-      expect.hasAssertions();
-
-      serveCalendarApi({ emptyGroups: true });
-
-      const options = createOptions({
-        hideEmpty: true,
-        rootsUntilTouched: true,
-      });
-      const { result } = renderHook(() => useMetricLayout(options), {
-        wrapper,
-      });
-
-      await waitFor(() => {
-        expect(result.current.status).toBe("ready");
-      });
-
-      expect(result.current.rows.map((row) => row.group.id)).toStrictEqual([
-        "/0:alpha",
-        "/0:beta",
-      ]);
-
-      act(() => {
-        result.current.toggle("/0:alpha");
-      });
-
-      // Void, the empty subgroup, is gone, and the total is the API's.
-      expect(result.current.rows.map((row) => row.group.id)).toStrictEqual([
-        "/0:alpha/1:one",
-        "/0:alpha/1:two",
-        "/0:beta",
-      ]);
-      expect(result.current.data?.total[0]?.value).toBe(10);
-    });
-
-    it("keeps the empty groups among the ones colors are shaped from", async () => {
-      expect.hasAssertions();
-
-      serveCalendarApi({ emptyGroups: true });
-
-      const options = createOptions({ hideEmpty: true });
-      const { result } = renderHook(() => useMetricLayout(options), {
-        wrapper,
-      });
-
-      await waitFor(() => {
-        expect(result.current.status).toBe("ready");
-      });
-
-      expect(result.current.colorGroups.map((group) => group.id)).toStrictEqual(
-        ["/0:alpha", "/0:beta", "/0:zero", "/0:hollow"],
-      );
-      expect(
-        result.current.data?.groups.map((group) => group.id),
-      ).toStrictEqual(["/0:alpha", "/0:beta"]);
-    });
-
-    it("reads the event count to tell, without totalling it, when events are not shown", async () => {
-      expect.hasAssertions();
-
-      const api = serveCalendarApi({ emptyGroups: true });
-      const options = createOptions({
-        hideEmpty: true,
-        metrics: ["duration"],
-        rootsUntilTouched: true,
-      });
-      const { result } = renderHook(() => useMetricLayout(options), {
-        wrapper,
-      });
-
-      await waitFor(() => {
-        expect(result.current.status).toBe("ready");
-      });
-
-      expect(api.requests.metrics.at(-1)?.metrics).toStrictEqual([
-        "duration",
-        "events",
-      ]);
-      expect(
-        result.current.data?.total.map((value) => value.metric),
-      ).toStrictEqual(["duration"]);
-      expect(result.current.rows.map((row) => row.group.id)).toStrictEqual([
-        "/0:alpha",
-        "/0:beta",
       ]);
     });
   });

@@ -76,7 +76,7 @@ export function mapPlanetaryPhases(args: {
   stageByPhase?: Readonly<Record<string, string>>;
 }): TagMap {
   const { marker, phases, planet, planetPaths, stageByPhase = {} } = args;
-  const markerPath: TagPath = [TAG_ROOT.planetary, "Phase", marker];
+  const markerPath: TagPath = [TAG_ROOT.planetary, "Synodic", marker];
 
   return {
     [marker]: [markerPath, ...planetPaths],

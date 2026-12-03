@@ -11,15 +11,16 @@ services:
     image: ghcr.io/organizzolini/caelundas-cli:${IMAGE_TAG:-local}
     build:
       context: ../../../..
-      dockerfile: infrastructure/docker/application/Dockerfile
+      dockerfile: infrastructure/docker/application/cli.Dockerfile
       platforms: [linux/amd64]
+      # No BuildKit provenance: it adds two untagged versions to each tag in GHCR. The release attests the image through GitHub.
+      provenance: false
       labels:
         org.opencontainers.image.source: https://github.com/organizzolini/codebase
       secrets: [ca-bundle]
-      target: node
       args:
         PROJECT: caelundas-cli
-        PROJECT_DIRECTORY: projects/caelundas/caelundas-cli
+        DIRECTORY: projects/caelundas/caelundas-cli
         ENTRY: caelundas-cli.main.js
         REBUILT_PACKAGES: sweph
         # The Swiss Ephemeris files are fetched at build time, so a run never downloads them.

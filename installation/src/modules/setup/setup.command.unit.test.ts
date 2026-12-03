@@ -28,6 +28,7 @@ import { SoftwareInfraService } from "../software/modules/tooling/software-infra
 import { SoftwareService } from "../software/software.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
+import { KubeconfigService } from "./modules/kubeconfig/kubeconfig.service";
 import { RemoteCacheService } from "./modules/remote-cache/remote-cache.service";
 import { SetupCommand } from "./setup.command";
 import { SetupService } from "./setup.service";
@@ -48,6 +49,7 @@ describe(SetupCommand, () => {
       providers: [
         EnvironmentFilesService,
         ReleaseArchivesService,
+        KubeconfigService,
         LocalServicesService,
         RemoteCacheService,
         SetupCommand,
@@ -94,7 +96,7 @@ describe(SetupCommand, () => {
     await expectLoggerContext(SetupCommand, { mocks: [SetupService] });
   });
 
-  it("runs shell configuration, software, environment files, the remote cache, then dependencies", async () => {
+  it("runs shell configuration, software, environment files, the remote cache, the kubeconfig, then dependencies", async () => {
     expect.hasAssertions();
 
     enterWorkspace(workspace, "/bin/zsh");
@@ -119,6 +121,9 @@ describe(SetupCommand, () => {
     );
     expect(
       report.findIndex((line) => line.includes("remote Nx cache")),
+    ).toBeLessThan(report.findIndex((line) => line.includes("kubeconfig")));
+    expect(
+      report.findIndex((line) => line.includes("kubeconfig")),
     ).toBeLessThan(report.indexOf("📦 Installing Node dependencies..."));
     expect(commands).toContain("pnpm install");
     expect(fs.existsSync(path.join(workspace.root, ".env"))).toBe(true);

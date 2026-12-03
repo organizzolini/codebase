@@ -338,11 +338,11 @@
             "command": "docker compose -f {projectRoot}/infrastructure/docker-compose.yml build"
           },
           "push": {
-            "command": "IMAGE_TAG=$(node -p \"require('./{projectRoot}/package.json').version\") IMAGE=ghcr.io/organizzolini/$(node -p \"require('./{projectRoot}/package.json').name\"); if docker buildx imagetools inspect $IMAGE:$IMAGE_TAG >/dev/null 2>&1; then echo \"⏭️ $IMAGE:$IMAGE_TAG is already pushed\"; else IMAGE_TAG=$IMAGE_TAG docker compose -f {projectRoot}/infrastructure/docker-compose.yml build --push; fi"
+            "command": "BUILDX_NO_DEFAULT_ATTESTATIONS=1 IMAGE_TAG=$(node -p \"require('./{projectRoot}/package.json').version\") docker compose -f {projectRoot}/infrastructure/docker-compose.yml build --push"
           }
         },
         "defaultConfiguration": "build",
-        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local). `push` tags the image with the project's own package.json version and skips it when the registry already has that tag, so only an image with a new version is rebuilt. Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
+        "description": "Build (`docker:build`, loaded into the local daemon) or build and push (`docker:push`, one `docker compose build --push`) the container image of a project tagged `container:image`, for linux/amd64, with the service of its own infrastructure/docker-compose.yml, tagged ghcr.io/organizzolini/<project>:$IMAGE_TAG (default local). `push` tags the image with the project's own package.json version, with BuildKit's default attestation off (the release attests the image through GitHub instead); the deployment project's `push-images` command calls it only for an image whose version the registry lacks. Set IMAGE_CA_BUNDLE to a PEM file to trust a TLS-inspecting proxy during the build. Never cached: a Docker build has no file outputs Nx could restore, so a remote cache hit would skip building, and a push is a side effect; layer caching is BuildKit's job. A new image needs the tag and its compose file.",
         "executor": "nx:run-commands",
         "filter": {
           "projects": ["tag:container:image"]
@@ -548,6 +548,7 @@
         "codependix-bound",
         "coinagerie-check",
         "conformetry-validate",
+        "graphql-schema",
         "lockfile",
         "project-ports",
         "pull-request-template",
@@ -556,7 +557,7 @@
         "typeorm-migration-sql",
         "vscode-extensions"
       ],
-      "description": "Aggregator for guard-code. `callidescope-restrict` and `codependix-bound` are the inferred per-project gates, call-stack depth and dependency boundaries; neither has configurations, so the one `guard-code` is run with falls through to their defaults. `coinagerie-check` is the inferred per-project glossary gate. A word the code uses with no entry, and an entry for a word the code no longer uses, both fail it, so a pull request is judged on its glossary. Nx forwards an explicit configuration down `dependsOn`, so `guard-code --configuration=write` rewrites every glossary and a removed word loses its entry without a hand edit, while `check` only judges. A bare entry for a new word passes: definitions are written by hand with the `coinagerie-define` skill, and the check judges which words are listed, not whether they are defined. The release workflow still writes every glossary on the default branch as a backstop. `codependix-bound` builds its graphs over the project it is run for and that project's dependencies, charges each finding to the project that owns it, and fails only for a finding charged to that project, so `nx affected` scopes it to the projects a change touched. The workspace-wide `configuration:codependix` target is not reachable from here: it is write-only, and the release workflow runs it on the default branch.",
+      "description": "Aggregator for guard-code. `callidescope-restrict` and `codependix-bound` are the inferred per-project gates, call-stack depth and dependency boundaries; neither has configurations, so the one `guard-code` is run with falls through to their defaults. `graphql-schema` is the per-API GraphQL schema gate: `check` fails when a committed `src/schema.gql` is stale, and `write` regenerates it. `coinagerie-check` is the inferred per-project glossary gate. A word the code uses with no entry, and an entry for a word the code no longer uses, both fail it, so a pull request is judged on its glossary. Nx forwards an explicit configuration down `dependsOn`, so `guard-code --configuration=write` rewrites every glossary and a removed word loses its entry without a hand edit, while `check` only judges. A bare entry for a new word passes: definitions are written by hand with the `coinagerie-define` skill, and the check judges which words are listed, not whether they are defined. The release workflow still writes every glossary on the default branch as a backstop. `codependix-bound` builds its graphs over the project it is run for and that project's dependencies, charges each finding to the project that owns it, and fails only for a finding charged to that project, so `nx affected` scopes it to the projects a change touched. The workspace-wide `configuration:codependix` target is not reachable from here: it is write-only, and the release workflow runs it on the default branch.",
       "executor": "nx:noop",
       "inputs": ["default"]
     },

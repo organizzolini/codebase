@@ -1,0 +1,31 @@
+## 0.0.7 (2026-12-02)
+
+### 🚀 Features
+
+- **caelundas:** ✨ refine tag names, menu flags, Start and End groups and facet chip menus ([#2709](https://github.com/organizzolini/codebase/pull/2709), [#2708](https://github.com/organizzolini/codebase/issues/2708))
+
+## 0.0.6 (2026-12-01)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.5 (2026-12-01)
+
+### 🚀 Features
+
+- **interface,lexico,meanderaw:** ✨ generate every API's GraphQL schema with one shared command ([#2702](https://github.com/organizzolini/codebase/pull/2702), [#2701](https://github.com/organizzolini/codebase/issues/2701))
+
+## 0.0.4 (2026-12-01)
+
+### 🚀 Features
+
+- **deployment,deployments,configuration:** ✨ attest each pushed image with GitHub build provenance ([#2720](https://github.com/organizzolini/codebase/pull/2720), [#2719](https://github.com/organizzolini/codebase/issues/2719))
+
+## 0.0.3 (2026-12-01)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.2 (2026-12-01)
+
+### 🩹 Fixes
+
+- **caelundas,deployment:** 🐛 push the images without provenance attestations ([#2716](https://github.com/organizzolini/codebase/pull/2716), [#2713](https://github.com/organizzolini/codebase/issues/2713))

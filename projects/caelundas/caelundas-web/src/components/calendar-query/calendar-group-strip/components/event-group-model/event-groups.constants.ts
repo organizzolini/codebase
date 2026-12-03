@@ -1,4 +1,8 @@
-import type { DerivedGroupId } from "./event-groups.types";
+import type {
+  DerivedEdge,
+  DerivedGroupDefinition,
+  DerivedPeriodId,
+} from "./event-groups.types";
 
 /**
  * The most levels a grouping nests.
@@ -11,9 +15,14 @@ export const MAXIMUM_GROUP_LEVELS = 16;
 export const MAXIMUM_GROUP_DEPTH = 16;
 
 /**
- * Derived fields in picker order, longest periods first.
+ * The tag root the Start and End rows sit beneath.
  */
-export const DERIVED_GROUP_ORDER: readonly DerivedGroupId[] = [
+export const TEMPORALITY_ROOT = "Temporality";
+
+/**
+ * Periods in picker order, longest first.
+ */
+export const DERIVED_PERIOD_ORDER: readonly DerivedPeriodId[] = [
   "year",
   "quarter",
   "month",
@@ -24,9 +33,9 @@ export const DERIVED_GROUP_ORDER: readonly DerivedGroupId[] = [
 ];
 
 /**
- * The lucide icon the picker draws beside each derived field.
+ * The lucide icon the picker draws beside each period.
  */
-export const DERIVED_GROUP_ICONS: Readonly<Record<DerivedGroupId, string>> = {
+export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
   day: "calendar-1",
   hour: "clock",
   month: "calendar-days",
@@ -37,29 +46,87 @@ export const DERIVED_GROUP_ICONS: Readonly<Record<DerivedGroupId, string>> = {
 };
 
 /**
- * What the picker calls each derived field.
+ * What the picker calls each period.
  */
-export const DERIVED_GROUP_LABELS: Readonly<Record<DerivedGroupId, string>> = {
-  day: "Day",
-  hour: "Hour",
-  month: "Month",
-  quarter: "Quarter",
-  week: "Week",
-  weekday: "Weekday",
-  year: "Year",
+export const DERIVED_PERIOD_LABELS: Readonly<Record<DerivedPeriodId, string>> =
+  {
+    day: "Day",
+    hour: "Hour",
+    month: "Month",
+    quarter: "Quarter",
+    week: "Week",
+    weekday: "Weekday",
+    year: "Year",
+  };
+
+/**
+ * What each period groups by, with a verb placeholder.
+ */
+export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
+  Record<DerivedPeriodId, string>
+> = {
+  day: "The day an event {verb} on",
+  hour: "The hour of the day an event {verb} in",
+  month: "The month an event {verb} in",
+  quarter: "The quarter of the year an event {verb} in",
+  week: "The week, Sunday to Saturday, an event {verb} in",
+  weekday: "The day of the week an event {verb} on",
+  year: "The year an event {verb} in",
 };
 
 /**
- * What each derived field groups by, as the field picker describes it.
+ * The event times read; the start's ids stay bare, for older links.
  */
-export const DERIVED_GROUP_DESCRIPTIONS: Readonly<
-  Record<DerivedGroupId, string>
+export const DERIVED_EDGES: Readonly<
+  Record<
+    DerivedEdge,
+    {
+      icon: string;
+      label: string;
+      prefix: string;
+      value: string;
+      verb: string;
+    }
+  >
 > = {
-  day: "The day an event starts on",
-  hour: "The hour of the day an event starts in",
-  month: "The month an event starts in",
-  quarter: "The quarter of the year an event starts in",
-  week: "The week, Sunday to Saturday, an event starts in",
-  weekday: "The day of the week an event starts on",
-  year: "The year an event starts in",
+  end: {
+    icon: "circle-stop",
+    label: "End",
+    prefix: "end-",
+    value: "edge:end",
+    verb: "ends",
+  },
+  start: {
+    icon: "circle-play",
+    label: "Start",
+    prefix: "",
+    value: "edge:start",
+    verb: "starts",
+  },
 };
+
+/**
+ * Every derived field: each period of the start, then of the end.
+ */
+export const DERIVED_GROUPS: readonly DerivedGroupDefinition[] = (
+  ["start", "end"] as const
+).flatMap((edge) =>
+  DERIVED_PERIOD_ORDER.map((period) => ({
+    description: DERIVED_PERIOD_DESCRIPTIONS[period].replace(
+      "{verb}",
+      DERIVED_EDGES[edge].verb,
+    ),
+    edge,
+    icon: DERIVED_PERIOD_ICONS[period],
+    id: `${DERIVED_EDGES[edge].prefix}${period}`,
+    label: `${DERIVED_EDGES[edge].label} / ${DERIVED_PERIOD_LABELS[period]}`,
+    period,
+    periodLabel: DERIVED_PERIOD_LABELS[period],
+  })),
+);
+
+/**
+ * The lucide icon of each derived field, by id.
+ */
+export const DERIVED_GROUP_ICONS: Readonly<Record<string, string>> =
+  Object.fromEntries(DERIVED_GROUPS.map((group) => [group.id, group.icon]));
