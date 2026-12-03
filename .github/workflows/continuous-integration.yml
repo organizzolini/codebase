@@ -449,20 +449,34 @@ jobs:
           target: ${{ matrix.check.target }}
 
       # The shared Vitest configuration writes repository-relative paths, so each
-      # report matches its own project's files. A merge group runs on a temporary
-      # ref, so it uploads nothing, and an upload that fails only warns: coverage
-      # reporting never blocks a change.
-      - name: ☂️ Upload Coverage
+      # report matches its own project's files. The Codecov upload does not expand
+      # a glob and falls back to a search that also finds the Nx cache's copies and
+      # the dependencies' reports, so this lists the project reports itself. A merge
+      # group runs on a temporary ref, so it uploads nothing.
+      - name: 🔎 Find Coverage Reports
+        id: coverage-reports
         if: >-
           !cancelled() &&
           steps.check-skip.outputs.skip != 'true' &&
           matrix.check.target == 'test-code' &&
           github.event_name != 'merge_group'
+        shell: bash
+        run: |
+          reports=$(find . \( -name node_modules -o -name .nx \) -prune -o \
+            -path '*/coverage/lcov.info' -print | sed 's#^\./##' | sort | paste -sd, -)
+          echo "files=${reports}" >> "$GITHUB_OUTPUT"
+
+      # An upload that fails, as one does for a pull request that cannot read the
+      # secret, only warns: coverage reporting never blocks a change.
+      - name: ☂️ Upload Coverage
+        if: >-
+          !cancelled() &&
+          steps.coverage-reports.outputs.files != ''
         uses: codecov/codecov-action@0fb7174895f61a3b6b78fc075e0cd60383518dac # v5.5.5
         with:
           disable_search: true
           fail_ci_if_error: false
-          files: "**/coverage/lcov.info"
+          files: ${{ steps.coverage-reports.outputs.files }}
           flags: ${{ matrix.check.shard }}
           token: ${{ secrets.CODECOV_TOKEN }}
 
