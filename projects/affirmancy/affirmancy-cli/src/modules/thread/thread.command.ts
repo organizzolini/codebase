@@ -1,35 +1,35 @@
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
-import { RunHistoryService } from "@codebase/affirmancy-core";
+import { AffirmancyThreadsService } from "@codebase/affirmancy-core";
 import { LoggerService } from "@codebase/observability";
 
-import { InvalidThreadIdError, THREAD_ID_PATTERN } from "./view-run.constants";
-import { formatRunView } from "./view-run.utilities";
+import { InvalidThreadIdError, THREAD_ID_PATTERN } from "./thread.constants";
+import { formatThreadView } from "./thread.utilities";
 
-import type { ViewRunCommandOptions } from "./view-run.types";
+import type { ThreadCommandOptions } from "./thread.types";
 
 /**
- * Prints one earlier run read from its LangGraph checkpoints: header, sources,
+ * Prints one earlier thread read from its LangGraph checkpoints: header, sources,
  * documents, the affirmations with their verdicts, validation failures and
  * usage. `--messages` adds every step's model messages. It needs only Postgres.
  */
 @Command({
   arguments: "<thread-id>",
   description:
-    "Print one earlier run by its thread id (see list-runs): status, sources, documents, affirmations with their verdicts, validation failures and token usage; add --messages for the model messages of every step",
-  name: "view-run",
+    "Print one earlier thread by its thread id (see threads): status, sources, documents, affirmations with their verdicts, validation failures and token usage; add --messages for the model messages of every step",
+  name: "thread",
 })
 @Injectable()
-export class ViewRunCommand extends CommandRunner {
+export class ThreadCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly runHistory: RunHistoryService,
+    private readonly affirmancyThreads: AffirmancyThreadsService,
     private readonly logger: LoggerService,
   ) {
     super();
-    this.logger.setContext(ViewRunCommand.name);
+    this.logger.setContext(ThreadCommand.name);
   }
 
   // 🔐 Private Fields
@@ -49,10 +49,10 @@ export class ViewRunCommand extends CommandRunner {
     return true;
   }
 
-  /** Prints the run; rejects an id that is not a UUID before any query. */
+  /** Prints the thread; rejects an id that is not a UUID before any query. */
   async run(
     passedParameters: string[],
-    options: ViewRunCommandOptions,
+    options: ThreadCommandOptions,
   ): Promise<void> {
     const [threadId] = passedParameters;
 
@@ -60,12 +60,12 @@ export class ViewRunCommand extends CommandRunner {
       throw new InvalidThreadIdError(threadId);
     }
 
-    this.logger.debug("🔎 Reading run", undefined, { threadId });
+    this.logger.debug("🔎 Reading thread", undefined, { threadId });
 
-    const view = await this.runHistory.viewRun(threadId, {
+    const view = await this.affirmancyThreads.viewThread(threadId, {
       includeMessages: options.messages === true,
     });
 
-    process.stdout.write(`${formatRunView(view).join("\n")}\n`);
+    process.stdout.write(`${formatThreadView(view).join("\n")}\n`);
   }
 }

@@ -1,8 +1,8 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  RunFailedError,
   SemanticGraphService,
+  ThreadFailedError,
 } from "@codebase/affirmancy-core";
 import { Subject, SubjectCategory } from "@codebase/affirmancy-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -22,8 +22,8 @@ const moduleOptions = {
   mocks: [PreflightService, SemanticGraphService, SubjectSelectionService],
 };
 
-/** A finished semantic run that used 4321 tokens. */
-function runOf(threadId: string): SemanticGraphRun {
+/** A finished semantic thread that used 4321 tokens. */
+function resultOf(threadId: string): SemanticGraphRun {
   return {
     document: "the semantic document",
     threadId,
@@ -100,7 +100,7 @@ describe(SemanticsCommand, () => {
     it("selects, checks the model settings and SearxNG once, then writes each subject's semantic document in turn", async () => {
       expect.hasAssertions();
 
-      semantics.run.mockResolvedValue(runOf("run"));
+      semantics.run.mockResolvedValue(resultOf("thread"));
 
       await command.run([], {
         category: ["astrology-planet"],
@@ -124,27 +124,27 @@ describe(SemanticsCommand, () => {
       expect(semantics.run).toHaveBeenNthCalledWith(2, "id-venus");
     });
 
-    it("reports each subject's run and the tokens it used", async () => {
+    it("reports each subject's thread and the tokens it used", async () => {
       expect.hasAssertions();
 
-      semantics.run.mockResolvedValueOnce(runOf("run-1"));
-      semantics.run.mockResolvedValueOnce(runOf("run-2"));
+      semantics.run.mockResolvedValueOnce(resultOf("thread-1"));
+      semantics.run.mockResolvedValueOnce(resultOf("thread-2"));
 
       await command.run([], { subject: ["mercury", "venus"] });
 
       expect(built.logger.info).toHaveBeenCalledWith(
-        "✅ Wrote semantic document for Astrology Planet / Mercury (astrology-planet/mercury): run run-1, 4321 tokens (3000 input, 1321 output)",
+        "✅ Wrote semantic document for Astrology Planet / Mercury (astrology-planet/mercury): thread thread-1, 4321 tokens (3000 input, 1321 output)",
         undefined,
         {
           subject: "astrology-planet/mercury",
-          threadId: "run-1",
+          threadId: "thread-1",
           totalTokens: 4321,
         },
       );
       expect(built.logger.info).toHaveBeenCalledWith(
-        expect.stringContaining("run run-2, 4321 tokens"),
+        expect.stringContaining("thread thread-2, 4321 tokens"),
         undefined,
-        expect.objectContaining({ threadId: "run-2" }),
+        expect.objectContaining({ threadId: "thread-2" }),
       );
     });
 
@@ -154,9 +154,9 @@ describe(SemanticsCommand, () => {
       selection.select.mockResolvedValue([mercury, fehu, venus]);
       semantics.run
         .mockRejectedValueOnce(
-          new RunFailedError("thread-1", new Error("model said no")),
+          new ThreadFailedError("thread-1", new Error("model said no")),
         )
-        .mockResolvedValueOnce(runOf("run-2"))
+        .mockResolvedValueOnce(resultOf("thread-2"))
         .mockRejectedValueOnce("plain failure");
 
       await expect(

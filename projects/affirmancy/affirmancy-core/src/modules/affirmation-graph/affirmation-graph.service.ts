@@ -54,7 +54,7 @@ import type {
 } from "./affirmation-graph.types";
 
 /**
- * The whole affirmation pipeline as one LangGraph graph, from source search through per-combination generation and validation with retries. The run is saved as checkpoints under one thread; only affirmations that passed both validators are stored.
+ * The whole affirmation pipeline as one LangGraph graph, from source search through per-combination generation and validation with retries. Its checkpoints are saved under one thread; only affirmations that passed both validators are stored.
  */
 @Injectable()
 export class AffirmationGraphService {
@@ -373,13 +373,13 @@ export class AffirmationGraphService {
     };
   }
 
-  /** Writes affirmations for each combination as one run under a new thread; a failure throws a `RunFailedError` carrying the thread id. */
+  /** Writes affirmations for each combination as a new thread; a failure throws a `ThreadFailedError` carrying the thread id. */
   async run(
     subjectId: string,
     options: AffirmationGraphOptions = {},
   ): Promise<AffirmationGraphRun> {
     const { checkpointer, configuration, subject, threadId } =
-      await this.researchGraph.beginRun(subjectId, "affirmations");
+      await this.researchGraph.beginThread(subjectId, "affirmations");
     const combinations = await this.loadCombinations(options.combinationIds);
     // A combination loops until it passes, runs out of attempts, or none are left.
     const nodes = AFFIRMATION_GRAPH_NODES;

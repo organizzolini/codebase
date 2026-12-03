@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { formatRunTable, formatStartedAt } from "./list-runs.utilities";
+import { formatStartedAt, formatThreadTable } from "./threads.utilities";
 
-import type { RunRow } from "@codebase/affirmancy-core";
+import type { ThreadRow } from "@codebase/affirmancy-core";
 
-const RUN: RunRow = {
+const THREAD: ThreadRow = {
   categorySlug: "rune",
   kind: "affirmations",
   startedAt: new Date("2026-12-02T14:03:11.482Z"),
@@ -18,17 +18,17 @@ const RUN: RunRow = {
 describe("run table formatting", () => {
   describe(formatStartedAt, () => {
     it("drops the milliseconds", () => {
-      expect(formatStartedAt(RUN.startedAt)).toBe("2026-12-02T14:03:11Z");
+      expect(formatStartedAt(THREAD.startedAt)).toBe("2026-12-02T14:03:11Z");
     });
   });
 
-  describe(formatRunTable, () => {
-    it("lines up the headings and every run, numbers to the right", () => {
+  describe(formatThreadTable, () => {
+    it("lines up the headings and every thread, numbers to the right", () => {
       expect(
-        formatRunTable([
-          RUN,
+        formatThreadTable([
+          THREAD,
           {
-            ...RUN,
+            ...THREAD,
             categorySlug: "astrology-planet",
             kind: "semantic",
             status: "failed",
@@ -45,8 +45,8 @@ describe("run table formatting", () => {
       ]);
     });
 
-    it("prints only the headings when there are no runs", () => {
-      expect(formatRunTable([])).toHaveLength(1);
+    it("prints only the headings when there are no threads", () => {
+      expect(formatThreadTable([])).toHaveLength(1);
     });
   });
 });

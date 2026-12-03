@@ -1,16 +1,16 @@
-import { formatStartedAt } from "../list-runs/list-runs.utilities";
+import { formatStartedAt } from "../threads/threads.utilities";
 
-import { INDENT } from "./view-run.constants";
+import { INDENT } from "./thread.constants";
 
 import type {
-  RunCombination,
-  RunModelCall,
-  RunStep,
-  RunView,
+  ThreadCombination,
+  ThreadModelCall,
+  ThreadView,
+  ThreadViewStep,
 } from "@codebase/affirmancy-core";
 
-/** The run as readable text lines: header, then each section that has content. */
-export function formatRunView(view: RunView): string[] {
+/** The thread as readable text lines: header, then each section that has content. */
+export function formatThreadView(view: ThreadView): string[] {
   const { combinations, documents, sources, steps, tokenUsage } = view;
 
   return [
@@ -47,7 +47,7 @@ function describeVerdict(verdict: {
 }
 
 /** One combination: how it ended, then each affirmation with its verdicts. */
-function formatCombination(combination: RunCombination): string[] {
+function formatCombination(combination: ThreadCombination): string[] {
   const { outcome } = combination;
   const summary =
     outcome === undefined
@@ -63,8 +63,8 @@ function formatCombination(combination: RunCombination): string[] {
   ];
 }
 
-/** The run's identity, status and error, as label and value lines. */
-function formatHeader(view: RunView): string[] {
+/** The thread's identity, status and error, as label and value lines. */
+function formatHeader(view: ThreadView): string[] {
   const rows: [string, string][] = [
     ["Kind", view.kind],
     ["Subject", `${view.categorySlug}/${view.subjectSlug} (${view.subjectId})`],
@@ -78,7 +78,7 @@ function formatHeader(view: RunView): string[] {
   const width = Math.max(...rows.map(([label]) => label.length));
 
   return [
-    `Run ${view.threadId}`,
+    `Thread ${view.threadId}`,
     ...rows.map(
       ([label, value]) => `${INDENT}${label.padEnd(width)}  ${value}`,
     ),
@@ -87,7 +87,7 @@ function formatHeader(view: RunView): string[] {
 }
 
 /** One model call: where it ran, what it cost, what was asked and answered. */
-function formatModelCall(call: RunModelCall): string[] {
+function formatModelCall(call: ThreadModelCall): string[] {
   return [
     `${INDENT.repeat(2)}${call.stage} (${call.tier}): ${call.usage.totalTokens} tokens (${call.usage.inputTokens} input, ${call.usage.outputTokens} output)`,
     ...call.messages.flatMap((message) => [
@@ -100,7 +100,7 @@ function formatModelCall(call: RunModelCall): string[] {
 }
 
 /** The model calls of each step, in step order. */
-function formatSteps(steps: readonly RunStep[]): string[] {
+function formatSteps(steps: readonly ThreadViewStep[]): string[] {
   return steps.flatMap(({ modelCalls, step }) => [
     `${INDENT}Step ${step}`,
     ...modelCalls.flatMap((call) => formatModelCall(call)),

@@ -60,11 +60,11 @@ let MainModule: Type<unknown>;
 let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
 
-/** Fails unless `list-runs` finds no run at all. */
+/** Fails unless `threads` finds no thread at all. */
 async function expectNoRuns(): Promise<void> {
-  const { output } = await runCommand(MainModule, ["list-runs"]);
+  const { output } = await runCommand(MainModule, ["threads"]);
 
-  expect(output).toBe("No runs match.\n");
+  expect(output).toBe("No threads match.\n");
 }
 
 /**
@@ -176,7 +176,7 @@ describe("affirmancy-cli semantics", () => {
     await container.stop();
   });
 
-  it("refuses a request with no subject flag before creating a run", async () => {
+  it("refuses a request with no subject flag before creating a thread", async () => {
     const { failures } = await runSemantics([]);
 
     expect(failures.map(({ message }) => message)).toStrictEqual([
@@ -186,7 +186,7 @@ describe("affirmancy-cli semantics", () => {
     await expectNoRuns();
   });
 
-  it("refuses an unknown category, naming it, before creating a run", async () => {
+  it("refuses an unknown category, naming it, before creating a thread", async () => {
     const { failures } = await runSemantics(["--category", "nonsense"]);
 
     expect(failures[0]?.message).toMatch(
@@ -196,7 +196,7 @@ describe("affirmancy-cli semantics", () => {
     await expectNoRuns();
   });
 
-  it("fails before creating a run when the OpenRouter key is not set", async () => {
+  it("fails before creating a thread when the OpenRouter key is not set", async () => {
     const { failures } = await runSemantics(
       ["--subject", "rune/fehu"],
       ({ configuration }) => {
@@ -211,7 +211,7 @@ describe("affirmancy-cli semantics", () => {
     await expectNoRuns();
   });
 
-  it("fails before creating a run, naming how to start it, when SearxNG is down", async () => {
+  it("fails before creating a thread, naming how to start it, when SearxNG is down", async () => {
     const { failures } = await runSemantics(
       ["--subject", "rune/fehu"],
       ({ research }) => {
@@ -228,7 +228,7 @@ describe("affirmancy-cli semantics", () => {
     await expectNoRuns();
   });
 
-  it("saves a failed run, finishes the command and fails it naming the run, when the model breaks", async () => {
+  it("saves a failed thread, finishes the command and fails it naming the thread, when the model breaks", async () => {
     const { failures } = await runSemantics(
       ["--subject", "rune/fehu"],
       (stubs) => {
@@ -241,29 +241,29 @@ describe("affirmancy-cli semantics", () => {
         );
       },
     );
-    const listing = await runCommand(MainModule, ["list-runs"]);
+    const listing = await runCommand(MainModule, ["threads"]);
     const [threadId] = threadIdsIn(listing.output);
 
     expect(threadIdsIn(listing.output)).toHaveLength(1);
     expect(listing.output).toMatch(/semantic +rune\/fehu +failed /u);
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      `Generation failed for 1 of 1 subjects: rune/fehu (see: view-run ${threadId}). Each failed run is saved with its failure; read it with "view-run <thread id>".`,
+      `Generation failed for 1 of 1 subjects: rune/fehu (see: thread ${threadId}). Each failed thread is saved with its failure; read it with "thread <thread id>".`,
     ]);
 
-    const view = await runCommand(MainModule, ["view-run", threadId ?? ""]);
+    const view = await runCommand(MainModule, ["thread", threadId ?? ""]);
 
     expect(view.output).toContain("  Status   failed\n");
     expect(view.output).toContain("  Error    model said no\n");
   });
 
-  it("writes a semantic document for one subject, reports the tokens used, and view-run shows the run", async () => {
+  it("writes a semantic document for one subject, reports the tokens used, and `thread` shows it", async () => {
     const informed = vi.spyOn(LoggerService.prototype, "info");
     const { failures } = await runSemantics(["--subject", "rune/fehu"]);
 
     expect(failures).toStrictEqual([]);
 
     const listing = await runCommand(MainModule, [
-      "list-runs",
+      "threads",
       "--kind",
       "semantic",
     ]);
@@ -274,12 +274,12 @@ describe("affirmancy-cli semantics", () => {
 
     expect(completed).toMatch(/semantic +rune\/fehu +completed .* 1540$/u);
     expect(informed).toHaveBeenCalledWith(
-      `✅ Wrote semantic document for Rune / Fehu (rune/fehu): run ${threadId}, 1540 tokens (1200 input, 340 output)`,
+      `✅ Wrote semantic document for Rune / Fehu (rune/fehu): thread ${threadId}, 1540 tokens (1200 input, 340 output)`,
       undefined,
       { subject: "rune/fehu", threadId, totalTokens: 1540 },
     );
 
-    const view = await runCommand(MainModule, ["view-run", threadId]);
+    const view = await runCommand(MainModule, ["thread", threadId]);
 
     expect(view.failures).toStrictEqual([]);
     expect(view.output).toContain("  Kind     semantic\n");
@@ -291,11 +291,11 @@ describe("affirmancy-cli semantics", () => {
     expect(view.output).toContain("  1540 tokens (1200 input, 340 output)\n");
   });
 
-  it("makes a new run each time it is invoked", async () => {
+  it("starts a new thread each time it is invoked", async () => {
     await runSemantics(["--subject", "rune/fehu"]);
 
     const { output } = await runCommand(MainModule, [
-      "list-runs",
+      "threads",
       "--kind",
       "semantic",
     ]);

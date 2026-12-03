@@ -1,6 +1,6 @@
-import { RunFailedError } from "./research-graph.constants";
+import { ThreadFailedError } from "./research-graph.constants";
 
-/** Runs the graph invocation; a failure leaves as a `RunFailedError` naming the thread, with the original as its cause. */
+/** Runs the graph invocation; a failure leaves as a `ThreadFailedError` naming the thread, with the original as its cause. */
 export async function invokeThread<Result>(
   threadId: string,
   invocation: () => Promise<Result>,
@@ -8,6 +8,6 @@ export async function invokeThread<Result>(
   try {
     return await invocation();
   } catch (error) {
-    throw new RunFailedError(threadId, error);
+    throw new ThreadFailedError(threadId, error);
   }
 }

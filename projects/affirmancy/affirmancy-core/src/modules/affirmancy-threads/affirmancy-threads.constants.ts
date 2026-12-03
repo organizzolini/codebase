@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import {
-  RUN_APPLICATION,
-  RUN_KINDS,
+  THREAD_APPLICATION,
+  THREAD_KINDS,
 } from "../research-graph/research-graph.constants";
 
 // ♟️ Constants
@@ -10,11 +10,11 @@ import {
 /** State channel holding each model call. */
 export const MODEL_CALLS_CHANNEL = "modelCalls";
 
-/** What the metadata of an affirmancy run holds. */
-export const runMetadataSchema = z.object({
-  application: z.literal(RUN_APPLICATION),
+/** What the metadata of an affirmancy thread holds. */
+export const threadMetadataSchema = z.object({
+  application: z.literal(THREAD_APPLICATION),
   categorySlug: z.string(),
-  kind: z.enum(RUN_KINDS),
+  kind: z.enum(THREAD_KINDS),
   subjectId: z.string(),
   subjectSlug: z.string(),
 });
@@ -45,8 +45,8 @@ export const modelCallSchema = z.object({
   usage: tokenUsageSchema,
 });
 
-/** The parts of a run's final state a viewer shows. */
-export const runStateSchema = z.object({
+/** The parts of a thread's final state a viewer shows. */
+export const threadStateSchema = z.object({
   combinations: z
     .array(
       z.object({
@@ -96,11 +96,3 @@ export const runStateSchema = z.object({
   tokenUsage: tokenUsageSchema.optional(),
   validationFailures: z.array(z.string()).optional(),
 });
-
-/** No affirmancy run has the thread id asked for. */
-export class RunNotFoundError extends Error {
-  constructor(threadId: string) {
-    super(`No run has the thread id ${threadId}`);
-    this.name = "RunNotFoundError";
-  }
-}

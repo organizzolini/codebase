@@ -9,14 +9,13 @@ import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { Type } from "@nestjs/common";
 
 const STARTUP_TIMEOUT_MILLISECONDS = 120_000;
-const UNKNOWN_THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
 
 /** The application module, imported after the environment is set. */
 let MainModule: Type<unknown>;
 let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
 
-describe("affirmancy-cli view-run", () => {
+describe("affirmancy-cli threads", () => {
   beforeAll(async () => {
     previousEnvironment = { ...process.env };
     container = await startPostgresContainer({
@@ -38,27 +37,51 @@ describe("affirmancy-cli view-run", () => {
     await container.stop();
   });
 
-  it("rejects an id that is not a UUID", async () => {
-    const { failures, output } = await runCommand(MainModule, [
-      "view-run",
-      "not-a-uuid",
-    ]);
+  it("says no thread matches when nothing was ever run", async () => {
+    const { failures, output } = await runCommand(MainModule, ["threads"]);
 
-    expect(failures.map(({ message }) => message)).toStrictEqual([
-      '"not-a-uuid" is not a thread id; a thread id is a UUID such as the ones list-runs prints',
-    ]);
-    expect(output).toBe("");
+    expect(failures).toStrictEqual([]);
+    expect(output).toBe("No threads match.\n");
   });
 
-  it("says so, naming the id, when no run has it", async () => {
-    const { failures, output } = await runCommand(MainModule, [
-      "view-run",
-      UNKNOWN_THREAD_ID,
+  it("needs no OpenRouter or SearxNG setting", async () => {
+    Reflect.deleteProperty(process.env, "OPENROUTER_API_KEY");
+    Reflect.deleteProperty(process.env, "OPENROUTER_MODEL");
+
+    const { failures } = await runCommand(MainModule, [
+      "threads",
+      "--kind",
+      "semantic",
+      "--subject",
+      "fehu",
+      "--limit",
+      "5",
+    ]);
+
+    expect(failures).toStrictEqual([]);
+  });
+
+  it("refuses a kind that is not a thread kind", async () => {
+    const { failures } = await runCommand(MainModule, [
+      "threads",
+      "--kind",
+      "poem",
     ]);
 
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      `No run has the thread id ${UNKNOWN_THREAD_ID}`,
+      '--kind must be one of affirmations, reference, semantic, not "poem"',
     ]);
-    expect(output).toBe("");
+  });
+
+  it("refuses a limit that is not a whole number", async () => {
+    const { failures } = await runCommand(MainModule, [
+      "threads",
+      "--limit",
+      "0",
+    ]);
+
+    expect(failures.map(({ message }) => message)).toStrictEqual([
+      '--limit must be a whole number of at least 1, not "0"',
+    ]);
   });
 });

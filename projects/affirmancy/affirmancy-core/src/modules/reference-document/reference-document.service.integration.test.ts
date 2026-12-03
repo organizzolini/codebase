@@ -12,11 +12,11 @@ import { CheckpointerModule, InferenceService } from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { AffirmancyThreadsService } from "../affirmancy-threads/affirmancy-threads.service";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
-import { RunHistoryService } from "../run-history/run-history.service";
 
 import { ReferenceDocumentService } from "./reference-document.service";
 
@@ -47,7 +47,7 @@ const SOURCES: ResearchSource[] = [
 ];
 
 let database: DatabaseTestingModule;
-let history: RunHistoryService;
+let history: AffirmancyThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let service: ReferenceDocumentService;
@@ -69,14 +69,14 @@ describe(ReferenceDocumentService, () => {
         PromptService,
         ReferenceDocumentService,
         ResearchGraphService,
-        RunHistoryService,
+        AffirmancyThreadsService,
         SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
       ],
     });
     service = database.module.get(ReferenceDocumentService);
-    history = database.module.get(RunHistoryService);
+    history = database.module.get(AffirmancyThreadsService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         const subjects = database.module.get(SubjectService);
@@ -122,7 +122,9 @@ describe(ReferenceDocumentService, () => {
       expect(document).toBe("# Head\n\nActive, receptive, individual.");
       expect(tokenUsage).toStrictEqual(USAGE);
 
-      const view = await history.viewRun(threadId, { includeMessages: true });
+      const view = await history.viewThread(threadId, {
+        includeMessages: true,
+      });
 
       expect(view).toMatchObject({
         combinations: [],
@@ -169,21 +171,24 @@ describe(ReferenceDocumentService, () => {
       );
     });
 
-    it("lets the failure through when no source could be read, and lists the run as failed", async () => {
+    it("lets the failure through when no source could be read, and lists the thread as failed", async () => {
       expect.hasAssertions();
 
       research.gatherSources.mockRejectedValue(new NoSourcesError("the query"));
 
       await expect(service.run(headSubjectId)).rejects.toMatchObject({
         cause: new NoSourcesError("the query"),
-        name: "RunFailedError",
+        name: "ThreadFailedError",
       });
 
-      const [failed] = await history.listRuns({ kind: "reference", limit: 1 });
+      const [failed] = await history.listThreads({
+        kind: "reference",
+        limit: 1,
+      });
 
       expect(failed).toMatchObject({ kind: "reference", status: "failed" });
       await expect(
-        history.viewRun(failed?.threadId ?? UNKNOWN_ID),
+        history.viewThread(failed?.threadId ?? UNKNOWN_ID),
       ).resolves.toMatchObject({
         documents: [],
         errorMessage: "No content could be extracted for query: the query",
@@ -200,8 +205,11 @@ describe(ReferenceDocumentService, () => {
         "model unavailable",
       );
 
-      const [failed] = await history.listRuns({ kind: "reference", limit: 1 });
-      const view = await history.viewRun(failed?.threadId ?? UNKNOWN_ID);
+      const [failed] = await history.listThreads({
+        kind: "reference",
+        limit: 1,
+      });
+      const view = await history.viewThread(failed?.threadId ?? UNKNOWN_ID);
 
       expect(view).toMatchObject({
         errorMessage: "model unavailable",
@@ -215,12 +223,12 @@ describe(ReferenceDocumentService, () => {
 
       research.requireSearxng.mockRejectedValue(new Error("run searxng:up"));
 
-      const before = await history.listRuns({ limit: 1000 });
+      const before = await history.listThreads({ limit: 1000 });
 
       await expect(service.run(headSubjectId)).rejects.toThrow(
         "run searxng:up",
       );
-      await expect(history.listRuns({ limit: 1000 })).resolves.toHaveLength(
+      await expect(history.listThreads({ limit: 1000 })).resolves.toHaveLength(
         before.length,
       );
     });
@@ -228,12 +236,12 @@ describe(ReferenceDocumentService, () => {
     it("saves no thread for a subject that does not exist", async () => {
       expect.hasAssertions();
 
-      const before = await history.listRuns({ limit: 1000 });
+      const before = await history.listThreads({ limit: 1000 });
 
       await expect(service.run(UNKNOWN_ID)).rejects.toThrow(
         EntityNotFoundError,
       );
-      await expect(history.listRuns({ limit: 1000 })).resolves.toHaveLength(
+      await expect(history.listThreads({ limit: 1000 })).resolves.toHaveLength(
         before.length,
       );
     });
@@ -245,7 +253,7 @@ describe(ReferenceDocumentService, () => {
       const second = await service.run(headSubjectId);
 
       expect(second.threadId).not.toBe(first.threadId);
-      await expect(history.viewRun(first.threadId)).resolves.toMatchObject({
+      await expect(history.viewThread(first.threadId)).resolves.toMatchObject({
         sources: "rendered sources",
         status: "completed",
       });

@@ -12,20 +12,20 @@ import {
   CheckpointerModule,
   CheckpointerService,
   InferenceService,
+  ThreadNotFoundError,
 } from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { PromptService } from "../prompt/prompt.service";
 import { ReferenceDocumentService } from "../reference-document/reference-document.service";
-import { RUN_APPLICATION } from "../research-graph/research-graph.constants";
+import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
 import { SemanticGraphService } from "../semantic-graph/semantic-graph.service";
 
-import { RunNotFoundError } from "./run-history.constants";
-import { RunHistoryService } from "./run-history.service";
+import { AffirmancyThreadsService } from "./affirmancy-threads.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -36,7 +36,7 @@ const USAGE = { inputTokens: 10, outputTokens: 5, totalTokens: 15 };
 
 let checkpointer: CheckpointerService;
 let database: DatabaseTestingModule;
-let history: RunHistoryService;
+let history: AffirmancyThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let reference: ReferenceDocumentService;
@@ -44,10 +44,10 @@ let semantic: SemanticGraphService;
 let headSubjectId: string;
 let heartSubjectId: string;
 
-/** Saves a run that stopped after its first step, as a killed process would leave it. */
+/** Saves a thread that stopped after its first step, as a killed process would leave it. */
 async function leaveIncompleteRun(subjectId: string): Promise<string> {
   const { configuration, threadId } = checkpointer.startThread({
-    application: RUN_APPLICATION,
+    application: THREAD_APPLICATION,
     categorySlug: "body-region",
     kind: "affirmations",
     subjectId,
@@ -70,7 +70,7 @@ async function leaveIncompleteRun(subjectId: string): Promise<string> {
   return threadId;
 }
 
-describe(RunHistoryService, () => {
+describe(AffirmancyThreadsService, () => {
   beforeAll(async (): Promise<void> => {
     inference = createMock<InferenceService>();
     research = createMock<ResearchService>();
@@ -86,7 +86,7 @@ describe(RunHistoryService, () => {
         PromptService,
         ReferenceDocumentService,
         ResearchGraphService,
-        RunHistoryService,
+        AffirmancyThreadsService,
         SemanticGraphService,
         SubjectService,
         { provide: InferenceService, useValue: inference },
@@ -94,7 +94,7 @@ describe(RunHistoryService, () => {
       ],
     });
     checkpointer = database.module.get(CheckpointerService);
-    history = database.module.get(RunHistoryService);
+    history = database.module.get(AffirmancyThreadsService);
     reference = database.module.get(ReferenceDocumentService);
     semantic = database.module.get(SemanticGraphService);
     await database.dataSource.transaction(
@@ -137,7 +137,7 @@ describe(RunHistoryService, () => {
     await database.close();
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
-  it("lists completed, failed and incomplete runs newest first, with their kind, subject and tokens", async () => {
+  it("lists completed, failed and incomplete threads newest first, with their kind, subject and tokens", async () => {
     expect.hasAssertions();
 
     const completed = await semantic.run(headSubjectId);
@@ -146,11 +146,11 @@ describe(RunHistoryService, () => {
 
     await expect(reference.run(heartSubjectId)).rejects.toMatchObject({
       cause: new NoSourcesError("q"),
-      name: "RunFailedError",
+      name: "ThreadFailedError",
     });
 
     const incomplete = await leaveIncompleteRun(headSubjectId);
-    const rows = await history.listRuns({ limit: 3 });
+    const rows = await history.listThreads({ limit: 3 });
 
     expect(rows.map(({ status }) => status)).toStrictEqual([
       "incomplete",
@@ -182,20 +182,20 @@ describe(RunHistoryService, () => {
   it("filters by kind and by subject, and limits", async () => {
     expect.hasAssertions();
 
-    const semanticRows = await history.listRuns({
+    const semanticRows = await history.listThreads({
       kind: "semantic",
       limit: 50,
     });
-    const heartRows = await history.listRuns({
+    const heartRows = await history.listThreads({
       limit: 50,
       subjectSlug: "heart",
     });
-    const headSemantic = await history.listRuns({
+    const headSemantic = await history.listThreads({
       kind: "semantic",
       limit: 50,
       subjectSlug: "head",
     });
-    const newest = await history.listRuns({ limit: 1 });
+    const newest = await history.listThreads({ limit: 1 });
 
     expect(semanticRows.length).toBeGreaterThan(0);
     expect(semanticRows.every(({ kind }) => kind === "semantic")).toBe(true);
@@ -229,7 +229,7 @@ describe(RunHistoryService, () => {
       .compile({ checkpointer: await checkpointer.saver() })
       .invoke({}, configuration);
 
-    const rows = await history.listRuns({ limit: 100 });
+    const rows = await history.listThreads({ limit: 100 });
 
     expect(
       rows.every(
@@ -239,37 +239,37 @@ describe(RunHistoryService, () => {
     ).toBe(true);
   });
 
-  it("views a failed run with its message, and an incomplete one without", async () => {
+  it("views a failed thread with its message, and an incomplete one without", async () => {
     expect.hasAssertions();
 
     research.gatherSources.mockRejectedValueOnce(new NoSourcesError("q"));
 
     await expect(semantic.run(heartSubjectId)).rejects.toMatchObject({
       cause: new NoSourcesError("q"),
-      name: "RunFailedError",
+      name: "ThreadFailedError",
     });
 
-    const [failed] = await history.listRuns({ limit: 1 });
+    const [failed] = await history.listThreads({ limit: 1 });
     const incomplete = await leaveIncompleteRun(headSubjectId);
 
     await expect(
-      history.viewRun(failed?.threadId ?? ""),
+      history.viewThread(failed?.threadId ?? ""),
     ).resolves.toMatchObject({
       errorMessage: "No content could be extracted for query: q",
       status: "failed",
     });
 
-    const view = await history.viewRun(incomplete);
+    const view = await history.viewThread(incomplete);
 
     expect(view.status).toBe("incomplete");
     expect(view.errorMessage).toBeUndefined();
   });
 
-  it("names the id of a run that is not there", async () => {
+  it("names the id of a thread that is not there", async () => {
     expect.hasAssertions();
 
-    await expect(history.viewRun("no-such-run")).rejects.toThrow(
-      new RunNotFoundError("no-such-run"),
+    await expect(history.viewThread("no-such-thread")).rejects.toThrow(
+      new ThreadNotFoundError("no-such-thread"),
     );
   });
 });

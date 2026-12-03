@@ -178,10 +178,10 @@ const config: KnipConfig = {
 
     // affirmancy-core: the pipeline library the `affirmancy-cli` commands call.
     "projects/affirmancy/affirmancy-core": {
-      // `RunHistoryService.listRuns` and `viewRun` are called by the CLI's
-      // `list-runs` and `view-run` commands, a package this workspace does not
-      // import, so no member analysis inside it finds the call.
-      ignoreMembers: ["listRuns", "viewRun"],
+      // `AffirmancyThreadsService.listThreads` and `viewThread` are called by
+      // the CLI's `threads` and `thread` commands, a package this workspace
+      // does not import, so no member analysis inside it finds the call.
+      ignoreMembers: ["listThreads", "viewThread"],
     },
 
     // caelundas: Node.js CLI for astronomical calendar generation

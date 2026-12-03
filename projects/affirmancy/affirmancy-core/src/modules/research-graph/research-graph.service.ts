@@ -8,18 +8,18 @@ import { LoggerService } from "@codebase/observability";
 import { PromptService } from "../prompt/prompt.service";
 import { ResearchService } from "../research/research.service";
 
-import { RUN_APPLICATION } from "./research-graph.constants";
+import { THREAD_APPLICATION } from "./research-graph.constants";
 
 import type {
   ResearchState,
+  ResearchThreadStart,
   ResearchUpdate,
-  RunKind,
-  RunMetadata,
-  RunStart,
+  ThreadKind,
+  ThreadMetadata,
 } from "./research-graph.types";
 
 /**
- * The research node and the run start that every graph starting with research
+ * The research node and the thread start that every graph starting with research
  * reuses. A node is a method over the state, so a graph registers it with
  * `addNode(SEARCH_SOURCES_NODE, (state) => service.searchSources(state))`.
  */
@@ -45,16 +45,19 @@ export class ResearchGraphService {
 
   // 🌎 Public Methods
 
-  /** Starts a run: checks SearxNG, loads the subject and mints a thread id; nothing is saved until the graph is invoked. */
-  async beginRun(subjectId: string, kind: RunKind): Promise<RunStart> {
+  /** Starts a thread: checks SearxNG, loads the subject and mints a thread id; nothing is saved until the graph is invoked. */
+  async beginThread(
+    subjectId: string,
+    kind: ThreadKind,
+  ): Promise<ResearchThreadStart> {
     await this.research.requireSearxng();
 
     const subject = await this.dataSource.getRepository(Subject).findOneOrFail({
       relations: { category: true },
       where: { id: subjectId },
     });
-    const metadata: RunMetadata = {
-      application: RUN_APPLICATION,
+    const metadata: ThreadMetadata = {
+      application: THREAD_APPLICATION,
       categorySlug: subject.category.slug,
       kind,
       subjectId,

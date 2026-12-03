@@ -23,6 +23,7 @@ import { CheckpointerModule, InferenceService } from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
+import { AffirmancyThreadsService } from "../affirmancy-threads/affirmancy-threads.service";
 import {
   generatedAffirmationsSchema,
   validationResultSchema,
@@ -31,7 +32,6 @@ import { PromptService } from "../prompt/prompt.service";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
-import { RunHistoryService } from "../run-history/run-history.service";
 
 import { AFFIRMATION_RETRY_DELAY } from "./affirmation-graph.constants";
 import { AffirmationGraphService } from "./affirmation-graph.service";
@@ -77,7 +77,7 @@ interface StoredAffirmation {
 }
 
 let database: DatabaseTestingModule;
-let history: RunHistoryService;
+let history: AffirmancyThreadsService;
 let inference: DeepMocked<InferenceService>;
 let research: DeepMocked<ResearchService>;
 let service: AffirmationGraphService;
@@ -96,7 +96,7 @@ function answer(
 
 /** The reasons the model calls are told apart by, counted. */
 async function callCounts(threadId: string): Promise<Record<string, number>> {
-  const view = await history.viewRun(threadId, { includeMessages: true });
+  const view = await history.viewThread(threadId, { includeMessages: true });
   const counts: Record<string, number> = {};
 
   for (const { modelCalls } of view.steps ?? []) {
@@ -114,9 +114,9 @@ function passes(count: number): ReturnType<typeof verdict>[] {
 }
 
 async function runCount(): Promise<number> {
-  const runs = await history.listRuns({ limit: 1000 });
+  const threads = await history.listThreads({ limit: 1000 });
 
-  return runs.length;
+  return threads.length;
 }
 
 async function storedAffirmations(
@@ -170,7 +170,7 @@ describe(AffirmationGraphService, () => {
         GrammarService,
         PromptService,
         ResearchGraphService,
-        RunHistoryService,
+        AffirmancyThreadsService,
         SubjectService,
         { provide: InferenceService, useValue: inference },
         { provide: ResearchService, useValue: research },
@@ -181,7 +181,7 @@ describe(AffirmationGraphService, () => {
       ],
     });
     service = database.module.get(AffirmationGraphService);
-    history = database.module.get(RunHistoryService);
+    history = database.module.get(AffirmancyThreadsService);
     await database.dataSource.transaction(
       async (entityManager: EntityManager) => {
         await database.module.get(GrammarService).seed(entityManager);
@@ -230,7 +230,7 @@ describe(AffirmationGraphService, () => {
   }, STARTUP_TIMEOUT_MILLISECONDS);
 
   describe("run", () => {
-    it("stores a combination that passes on the first attempt, and keeps the rest of the run in its thread", async () => {
+    it("stores a combination that passes on the first attempt, and keeps the rest of the thread", async () => {
       expect.hasAssertions();
 
       answer(
@@ -265,7 +265,7 @@ describe(AffirmationGraphService, () => {
         { rank: 3, text: "I am steady" },
       ]);
 
-      const view = await history.viewRun(result.threadId, {
+      const view = await history.viewThread(result.threadId, {
         includeMessages: true,
       });
 
@@ -412,7 +412,7 @@ describe(AffirmationGraphService, () => {
         { rank: 3, text: "I am steady" },
       ]);
 
-      const view = await history.viewRun(result.threadId);
+      const view = await history.viewThread(result.threadId);
       const reviews = view.combinations[0]?.reviews ?? [];
 
       expect(reviews.map(({ attempt }) => attempt)).toStrictEqual([1, 1, 1, 2]);
@@ -444,7 +444,7 @@ describe(AffirmationGraphService, () => {
       const result = await service.run(headSubjectId, {
         combinationIds: combinationIds.slice(0, 1),
       });
-      const view = await history.viewRun(result.threadId);
+      const view = await history.viewThread(result.threadId);
 
       expect(view.combinations[0]?.reviews[0]).toMatchObject({
         grammar: { reason: null, valid: true },
@@ -535,7 +535,7 @@ describe(AffirmationGraphService, () => {
       );
     });
 
-    it("gives up on a combination after six attempts, stores nothing for it, and still completes the run", async () => {
+    it("gives up on a combination after six attempts, stores nothing for it, and still completes the thread", async () => {
       expect.hasAssertions();
 
       for (let attempt = 1; attempt <= 6; attempt += 1) {
@@ -574,7 +574,7 @@ describe(AffirmationGraphService, () => {
         [],
       );
 
-      const view = await history.viewRun(result.threadId);
+      const view = await history.viewThread(result.threadId);
 
       expect(view.status).toBe("completed");
       expect(view.combinations[0]?.reviews).toHaveLength(18);
@@ -676,7 +676,7 @@ describe(AffirmationGraphService, () => {
         }),
       ).rejects.toThrow("model unavailable");
 
-      const [failed] = await history.listRuns({ limit: 1 });
+      const [failed] = await history.listThreads({ limit: 1 });
 
       expect(failed).toMatchObject({ kind: "affirmations", status: "failed" });
       await expect(
@@ -698,8 +698,8 @@ describe(AffirmationGraphService, () => {
 
       expect(failure).toMatchObject({ message: "model unavailable" });
 
-      const [failed] = await history.listRuns({ limit: 1 });
-      const view = await history.viewRun(failed?.threadId ?? "");
+      const [failed] = await history.listThreads({ limit: 1 });
+      const view = await history.viewThread(failed?.threadId ?? "");
 
       expect(failure).toMatchObject({ threadId: view.threadId });
 
@@ -713,21 +713,21 @@ describe(AffirmationGraphService, () => {
       );
     });
 
-    it("records a run that found no source as failed", async () => {
+    it("records a thread that found no source as failed", async () => {
       expect.hasAssertions();
 
       research.gatherSources.mockRejectedValue(new NoSourcesError("the query"));
 
       await expect(service.run(headSubjectId)).rejects.toMatchObject({
         cause: new NoSourcesError("the query"),
-        name: "RunFailedError",
+        name: "ThreadFailedError",
       });
 
-      const [failed] = await history.listRuns({ limit: 1 });
+      const [failed] = await history.listThreads({ limit: 1 });
 
       expect(failed?.status).toBe("failed");
       await expect(
-        history.viewRun(failed?.threadId ?? ""),
+        history.viewThread(failed?.threadId ?? ""),
       ).resolves.toMatchObject({
         errorMessage: "No content could be extracted for query: the query",
       });

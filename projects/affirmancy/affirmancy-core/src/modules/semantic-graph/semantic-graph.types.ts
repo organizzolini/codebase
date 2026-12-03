@@ -3,10 +3,10 @@ import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
 
-/** The run's thread, its document and the tokens used. */
+/** The thread id, its document and the tokens used. */
 export interface SemanticGraphRun {
   readonly document: string;
-  /** The LangGraph thread that holds the whole run; `view-run` reads it. */
+  /** The LangGraph thread that holds the whole thread; `thread` reads it. */
   readonly threadId: string;
   readonly tokenUsage: TokenUsage;
 }

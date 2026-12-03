@@ -418,12 +418,12 @@
       "extends": "PostgresqlUpdatableEntity",
       "members": ["parent"],
     },
-    // `RunHistoryService.listRuns` and `viewRun` are the methods the
-    // `affirmancy-cli` `list-runs` and `view-run` commands call. The class has
+    // `AffirmancyThreadsService.listThreads` and `viewThread` are the methods
+    // the `affirmancy-cli` `threads` and `thread` commands call. The class has
     // no heritage clause for a scoped rule to name, and neither name is used
     // by any other class, so they are listed on their own.
-    "listRuns",
-    "viewRun",
+    "listThreads",
+    "viewThread",
     "ingest",
   ],
 }

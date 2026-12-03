@@ -7,19 +7,19 @@ import { LoggerModule } from "@codebase/observability";
 import { PromptModule } from "../prompt/prompt.module";
 import { ResearchModule } from "../research/research.module";
 
-import { RUN_APPLICATION } from "./research-graph.constants";
+import { THREAD_APPLICATION } from "./research-graph.constants";
 import { ResearchGraphService } from "./research-graph.service";
 
 /**
- * Owns the research node and the run start every graph that starts with
+ * Owns the research node and the thread start every graph that starts with
  * research shares: the state, `search_sources` and the thread and metadata of
- * a new run. Brings the application's checkpointer.
+ * a new thread. Brings the application's checkpointer.
  */
 @Module({
   controllers: [],
   exports: [ResearchGraphService],
   imports: [
-    CheckpointerModule.forRoot({ project: RUN_APPLICATION }),
+    CheckpointerModule.forRoot({ project: THREAD_APPLICATION }),
     DatabaseModule,
     LoggerModule,
     PromptModule,

@@ -9,11 +9,11 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 - `seed` (`src/modules/seed`): loads the grammar and every subject category into
   an empty database. See "Seed command".
 - `generate` (`src/modules/generate`): researches the chosen subjects and writes
-  their affirmations, one new run each. See "Generate command".
+  their affirmations, one new thread each. See "Generate command".
 - `semantics` (`src/modules/semantics`): writes the semantic document of each chosen
-  subject, one new run each. See "Semantics command".
-- `list-runs` (`src/modules/list-runs`) and `view-run` (`src/modules/view-run`):
-  list and read earlier runs from the LangGraph checkpoints. See "Run history commands".
+  subject, one new thread each. See "Semantics command".
+- `threads` (`src/modules/threads`) and `thread` (`src/modules/thread`):
+  list and read earlier threads from the LangGraph checkpoints. See "Thread commands".
 
 ## Seed command
 
@@ -53,27 +53,27 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
 
 - `GenerateCommand` selects subjects, checks its settings, then calls
   `AffirmationGraphService.run(subjectId, { combinationIds? })` for each subject in
-  turn. The graph owns the run: it starts a LangGraph thread, saves every step as
-  checkpoints, and stores the passing affirmations; the command adds no run logic. A run is
-  its thread, and the thread id is the "run id" the user sees.
+  turn. The graph owns the work: it starts a LangGraph thread, saves every step as
+  checkpoints, and stores the passing affirmations; the command adds no graph logic. The
+  thread id is what the user sees and passes to `thread`.
 - **Order, so nothing is created for nothing:** select the subjects (database only: no
   flag, unknown or ambiguous slug fail here), check `OPENROUTER_API_KEY` and
   `OPENROUTER_MODEL`, check SearxNG once, then run. The OpenRouter variables are optional
   in this CLI's schema (see Environment), so the check is `PreflightService`, not
   validation.
-- **Failure ruling:** a subject that fails (the graph rethrows a core `RunFailedError`
+- **Failure ruling:** a subject that fails (the graph rethrows a core `ThreadFailedError`
   carrying the thread id, and the failed step is already saved in the checkpoints) is logged
   with its `threadId`, the remaining subjects still run, and the command throws
-  `GenerationFailedError` once at the end, naming each failed subject and `(see: view-run
+  `GenerationFailedError` once at the end, naming each failed subject and `(see: thread
 <thread id>)` (`describeFailedSubject` in `generate.utilities.ts` reads the id; an error from
   before the thread started, such as a missing subject, has none); `main`'s
   `serviceErrorHandler` turns it into exit code 1. Stopping at the first failure
   would waste a long batch over one bad page, and a bad subject says nothing about the
   next. A mid-batch SearxNG outage therefore fails every later subject quickly; the
   upfront check only covers the start. A combination that exhausts its attempts is not a
-  failure: the outcome says so and the run succeeds.
+  failure: the outcome says so and the thread succeeds.
 - Output goes through the logger (`✅ Generated <category> / <subject> (<category-slug>/<slug>):
-run <thread id>, N affirmations kept[, M combinations exhausted], T tokens (I input, O output)`),
+thread <thread id>, N affirmations kept[, M combinations exhausted], T tokens (I input, O output)`),
   with the numbers also as structured fields. The logger requires a message to begin
   with a verb, after the emoji, which is why failures read `Failed <subject>: ...`.
 
@@ -96,34 +96,34 @@ subjectSlugs })` turns flags into `Subject` rows (with `category` loaded): categ
 
 - `SemanticsCommand` mirrors `generate`: the same subject flags (no `--combination`), the same
   order (select, then `PreflightService.requireInferenceSettings()` and `requireSearxng()`, then
-  one run per subject) and the same failure ruling (continue, then fail once). It calls
-  `SemanticGraphService.run(subjectId)`, which owns the run; the document lives only in the run's checkpoints.
+  one thread per subject) and the same failure ruling (continue, then fail once). It calls
+  `SemanticGraphService.run(subjectId)`, which owns the thread; the document lives only in its checkpoints.
 - Design calls: it reuses `GenerationFailedError` and `describeSubject` from `generate` instead of
-  a sibling copy, because its message already fits a semantic run. The report line reads `Wrote semantic document for ...` so it satisfies the
+  a sibling copy, because its message already fits a semantic thread. The report line reads `Wrote semantic document for ...` so it satisfies the
   logger's verb rule and says what was produced. The graph runs its own SearxNG check too; the
   command's upfront check is kept so the failure comes before any subject is selected or run.
 - Tests: the unit test stubs the graph, preflight and selection; the integration test uses the
   real application module over Postgres, with inference and research stubbed, and asserts through
-  `list-runs` and `view-run` (a `semantic` run, its document, the logged tokens).
+  `threads` and `thread` (a `semantic` thread, its document, the logged tokens).
 
-## Run history commands
+## Thread commands
 
-- `ListRunsCommand` and `ViewRunCommand` call core's `RunHistoryService.listRuns` and `viewRun`; each
-  module imports `RunHistoryModule` and `LoggerModule` only, so they need Postgres and nothing else
+- `ThreadsCommand` and `ThreadCommand` call core's `AffirmancyThreadsService.listThreads` and `viewThread`; each
+  module imports `AffirmancyThreadsModule` and `LoggerModule` only, so they need Postgres and nothing else
   (no OpenRouter, no SearxNG, no preflight).
 - Their result is data, so it goes to standard output with `process.stdout.write`, not the logger,
   whose messages must begin with an emoji and a verb and carry a prefix. The logger is injected for
   the project's command shape and writes only debug lines.
-- `list-runs` options: `--kind` (one of core's `RUN_KINDS`), `--subject <slug>`, `--limit` (a whole
-  number of at least 1, default 20). A bad `--kind` or `--limit` throws `InvalidRunOptionError`.
-  `formatRunTable` aligns the columns (numbers to the right).
-- `view-run <thread id>` rejects an id that is not a UUID with `InvalidThreadIdError` before any query;
-  an unknown id is core's `RunNotFoundError`, naming the id. `--messages` sets `includeMessages`.
-  `formatRunView` builds the sections; each is left out when it has nothing.
+- `threads` options: `--kind` (one of core's `THREAD_KINDS`), `--subject <slug>`, `--limit` (a whole
+  number of at least 1, default 20). A bad `--kind` or `--limit` throws `InvalidThreadOptionError`.
+  `formatThreadTable` aligns the columns (numbers to the right).
+- `thread <thread id>` rejects an id that is not a UUID with `InvalidThreadIdError` before any query;
+  an unknown id is inference's `ThreadNotFoundError`, naming the id. `--messages` sets `includeMessages`.
+  `formatThreadView` builds the sections; each is left out when it has nothing.
 - Tests: unit tests per command and per utilities file, plus integration tests against a Postgres
   container. `testing/run-command.ts` runs a command through the real runner and captures standard
-  output; the `generate` and `semantics` integration tests use it to check `list-runs` and `view-run`
-  after a run. The OpenRouter-key test makes `ConfigService.get` return nothing for the key, because
+  output; the `generate` and `semantics` integration tests use it to check `threads` and `thread`
+  after a command. The OpenRouter-key test makes `ConfigService.get` return nothing for the key, because
   the application caches what it read from `configuration/.env` when its module loads.
 
 ## Environment

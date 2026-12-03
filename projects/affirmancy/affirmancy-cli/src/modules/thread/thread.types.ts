@@ -1,7 +1,7 @@
 // 🏷️ Types
 
-/** The flags `view-run` takes. */
-export interface ViewRunCommandOptions {
+/** The flags `thread` takes. */
+export interface ThreadCommandOptions {
   /** Also print the model messages of every step. */
   readonly messages?: boolean;
 }

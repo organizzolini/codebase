@@ -1,5 +1,18 @@
 // 📤 Exports
 
+export { AffirmancyThreadsModule } from "./modules/affirmancy-threads/affirmancy-threads.module";
+export { AffirmancyThreadsService } from "./modules/affirmancy-threads/affirmancy-threads.service";
+export type {
+  ThreadCombination,
+  ThreadDocument,
+  ThreadListOptions,
+  ThreadModelCall,
+  ThreadRow,
+  ThreadState,
+  ThreadView,
+  ThreadViewOptions,
+  ThreadViewStep,
+} from "./modules/affirmancy-threads/affirmancy-threads.types";
 export type {
   AffirmationGraphState,
   AffirmationGraphUpdate,
@@ -60,19 +73,19 @@ export type { ModelCall } from "./modules/research-graph/research-graph-call.typ
 export {
   NO_TOKEN_USAGE,
   RESEARCH_STATE,
-  RUN_APPLICATION,
-  RUN_KINDS,
-  RunFailedError,
   SEARCH_SOURCES_NODE,
+  THREAD_APPLICATION,
+  THREAD_KINDS,
+  ThreadFailedError,
 } from "./modules/research-graph/research-graph.constants";
 export { ResearchGraphModule } from "./modules/research-graph/research-graph.module";
 export { ResearchGraphService } from "./modules/research-graph/research-graph.service";
 export type {
   ResearchState,
+  ResearchThreadStart,
   ResearchUpdate,
-  RunKind,
-  RunMetadata,
-  RunStart,
+  ThreadKind,
+  ThreadMetadata,
 } from "./modules/research-graph/research-graph.types";
 export {
   affirmancyEnvironmentSchema,
@@ -87,20 +100,6 @@ export {
 export { ResearchModule } from "./modules/research/research.module";
 export { ResearchService } from "./modules/research/research.service";
 export type { ResearchSource } from "./modules/research/research.types";
-export { RunNotFoundError } from "./modules/run-history/run-history.constants";
-export { RunHistoryModule } from "./modules/run-history/run-history.module";
-export { RunHistoryService } from "./modules/run-history/run-history.service";
-export type {
-  ListRunsOptions,
-  RunCombination,
-  RunDocument,
-  RunModelCall,
-  RunRow,
-  RunState,
-  RunStep,
-  RunView,
-  ViewRunOptions,
-} from "./modules/run-history/run-history.types";
 export {
   SEARXNG_RESULT_COUNT,
   SEARXNG_START_COMMAND,

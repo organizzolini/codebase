@@ -4,21 +4,21 @@ import type { TokenUsage } from "@codebase/inference";
 
 // 🏷️ Types
 
-/** The choices of one run beyond the subject. */
+/** The choices of one thread beyond the subject. */
 export interface AffirmationGraphOptions {
   /** Only these grammatical combinations; all of them when absent. */
   readonly combinationIds?: readonly string[];
 }
 
-/** What `AffirmationGraphService.run` made: the run's thread and how each combination went. */
+/** What `AffirmationGraphService.run` made: the thread id and how each combination went. */
 export interface AffirmationGraphRun {
   /** One outcome per combination, in the order they ran. */
   readonly outcomes: readonly CombinationOutcome[];
-  /** The LangGraph thread that holds the whole run; `view-run` reads it. */
+  /** The LangGraph thread that holds the whole thread; `thread` reads it. */
   readonly threadId: string;
-  /** Every model call of the run, added up. */
+  /** Every model call of the thread, added up. */
   readonly tokenUsage: TokenUsage;
-  /** Each rejected affirmation of the run, as `[grammar] 'text': reason`. */
+  /** Each rejected affirmation of the thread, as `[grammar] 'text': reason`. */
   readonly validationFailures: readonly string[];
 }
 
@@ -63,7 +63,7 @@ export interface GrammarCombination extends PromptGrammar {
 /** Waits the given time; injected so tests do not sleep. */
 export type RetryDelay = (milliseconds: number) => Promise<void>;
 
-/** A validator's answer as the run keeps it. */
+/** A validator's answer as the thread keeps it. */
 export interface ReviewVerdict {
   readonly reason: null | string;
   readonly valid: boolean;

@@ -72,11 +72,11 @@ let container: StartedPostgresContainer;
 let previousEnvironment: NodeJS.ProcessEnv;
 let combinationId: string;
 
-/** Fails unless `list-runs` finds no run at all. */
+/** Fails unless `threads` finds no thread at all. */
 async function expectNoRuns(): Promise<void> {
-  const { output } = await runCommand(MainModule, ["list-runs"]);
+  const { output } = await runCommand(MainModule, ["threads"]);
 
-  expect(output).toBe("No runs match.\n");
+  expect(output).toBe("No threads match.\n");
 }
 
 /** Rows of a query against the container's database. */
@@ -229,7 +229,7 @@ describe("affirmancy-cli generate", () => {
     await container.stop();
   });
 
-  it("refuses a request with no subject flag before creating a run", async () => {
+  it("refuses a request with no subject flag before creating a thread", async () => {
     const { failures } = await runGenerate([]);
 
     expect(failures.map(({ message }) => message)).toStrictEqual([
@@ -239,7 +239,7 @@ describe("affirmancy-cli generate", () => {
     await expectNoRuns();
   });
 
-  it("refuses an unknown category, naming it, before creating a run", async () => {
+  it("refuses an unknown category, naming it, before creating a thread", async () => {
     const { failures } = await runGenerate(["--category", "nonsense"]);
 
     expect(failures[0]?.message).toMatch(
@@ -249,7 +249,7 @@ describe("affirmancy-cli generate", () => {
     await expectNoRuns();
   });
 
-  it("fails before creating a run when the OpenRouter key is not set", async () => {
+  it("fails before creating a thread when the OpenRouter key is not set", async () => {
     const { failures } = await runGenerate(
       ["--subject", "rune/fehu"],
       ({ configuration }) => {
@@ -264,7 +264,7 @@ describe("affirmancy-cli generate", () => {
     await expectNoRuns();
   });
 
-  it("fails before creating a run, naming how to start it, when SearxNG is down", async () => {
+  it("fails before creating a thread, naming how to start it, when SearxNG is down", async () => {
     const { failures } = await runGenerate(
       ["--subject", "rune/fehu"],
       ({ research }) => {
@@ -281,7 +281,7 @@ describe("affirmancy-cli generate", () => {
     await expectNoRuns();
   });
 
-  it("saves a failed run, finishes the command and fails it naming the run, when the model breaks mid-run", async () => {
+  it("saves a failed thread, finishes the command and fails it naming the thread, when the model breaks partway through", async () => {
     const { failures } = await runGenerate(
       ["--category", "rune", "--combination", combinationId],
       (stubs) => {
@@ -294,25 +294,25 @@ describe("affirmancy-cli generate", () => {
         );
       },
     );
-    const listing = await runCommand(MainModule, ["list-runs"]);
+    const listing = await runCommand(MainModule, ["threads"]);
     const [threadId] = threadIdsIn(listing.output);
 
     expect(threadIdsIn(listing.output)).toHaveLength(1);
     expect(listing.output).toMatch(/rune\/fehu +failed /u);
     expect(failures.map(({ message }) => message)).toStrictEqual([
-      `Generation failed for 1 of 1 subjects: rune/fehu (see: view-run ${threadId}). Each failed run is saved with its failure; read it with "view-run <thread id>".`,
+      `Generation failed for 1 of 1 subjects: rune/fehu (see: thread ${threadId}). Each failed thread is saved with its failure; read it with "thread <thread id>".`,
     ]);
     await expect(
       rows("SELECT id FROM affirmancy.affirmations"),
     ).resolves.toStrictEqual([]);
 
-    const view = await runCommand(MainModule, ["view-run", threadId ?? ""]);
+    const view = await runCommand(MainModule, ["thread", threadId ?? ""]);
 
     expect(view.output).toContain("  Status   failed\n");
     expect(view.output).toContain("  Error    model said no\n");
   });
 
-  it("generates for one subject, stores only the passing affirmations under the run's thread, and view-run shows the run", async () => {
+  it("generates for one subject, stores only the passing affirmations under the thread, and `thread` shows it", async () => {
     const { failures } = await runGenerate([
       "--subject",
       "rune/fehu",
@@ -343,7 +343,7 @@ describe("affirmancy-cli generate", () => {
     );
 
     const listing = await runCommand(MainModule, [
-      "list-runs",
+      "threads",
       "--kind",
       "affirmations",
       "--subject",
@@ -358,13 +358,13 @@ describe("affirmancy-cli generate", () => {
     );
 
     const view = await runCommand(MainModule, [
-      "view-run",
+      "thread",
       threadId,
       "--messages",
     ]);
 
     expect(view.failures).toStrictEqual([]);
-    expect(view.output).toContain(`Run ${threadId}\n`);
+    expect(view.output).toContain(`Thread ${threadId}\n`);
     expect(view.output).toContain("  Status   completed\n");
     expect(view.output).toContain("Sources\n  rendered sources\n");
     expect(view.output).toContain(
@@ -375,7 +375,7 @@ describe("affirmancy-cli generate", () => {
     expect(view.output).toContain("Messages\n");
   });
 
-  it("makes a new run each time it is invoked", async () => {
+  it("starts a new thread each time it is invoked", async () => {
     await runGenerate([
       "--subject",
       "rune/fehu",
@@ -384,7 +384,7 @@ describe("affirmancy-cli generate", () => {
     ]);
 
     const { output } = await runCommand(MainModule, [
-      "list-runs",
+      "threads",
       "--kind",
       "affirmations",
     ]);

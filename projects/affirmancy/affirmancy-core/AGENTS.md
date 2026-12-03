@@ -7,7 +7,7 @@ prompts, the Zod shapes the model's answers are checked against, the research
 environment and the LangGraph.js graphs. It is a library (`@codebase/affirmancy-core`, private):
 no command, no server. `affirmancy-cli` and a later API and web UI build on it.
 It depends on `@codebase/inference` (the model, and the Postgres checkpointer
-that saves every run) and `@codebase/affirmancy-db` (the entities the inputs are
+that saves every thread) and `@codebase/affirmancy-db` (the entities the inputs are
 shaped like and the affirmations the graphs store).
 
 ## Modules
@@ -47,15 +47,15 @@ shaped like and the affirmations the graphs store).
   schema.
 - `research-graph`: `ResearchGraphService` holds what every graph that begins
   with research shares: the `RESEARCH_STATE` annotation, the `search_sources`
-  node (`searchSources`) and `beginRun`, which starts a run's thread.
+  node (`searchSources`) and `beginThread`, which starts a thread.
 - `reference-document`: `ReferenceDocumentService.run(subjectId)` runs the graph
   `search_sources` then `generate_document` as one thread.
 - `affirmation-graph`: `AffirmationGraphService.run(subjectId, options?)` runs the
   whole affirmation pipeline as one thread (see "Affirmation graph").
 - `semantic-graph`: `SemanticGraphService.run(subjectId)` researches a subject and
   writes its semantic document as one thread (see "Semantic graph").
-- `run-history`: `RunHistoryService.listRuns` and `viewRun` read the runs back
-  from their checkpoints (see "Run history").
+- `affirmancy-threads`: `AffirmancyThreadsService.listThreads` and `viewThread` read the threads
+  back from their checkpoints (see "Affirmancy threads").
 
 ## Graphs
 
@@ -64,20 +64,20 @@ is a method of an injectable service, a plain async function over the state
 that calls `InferenceService` and `PromptService`; a graph registers it with
 `addNode(NAME, async (state) => service.node(state))`.
 
-- A run is a checkpoint thread. Nothing about it is stored in tables: each graph
+- Each graph execution is a checkpoint thread. Nothing about it is stored in tables: each graph
   is compiled with the application's `PostgresSaver` (from
   `CheckpointerService` in `@codebase/inference`) and invoked with
-  `configurable.thread_id` and metadata. `ResearchGraphService.beginRun(subjectId,
+  `configurable.thread_id` and metadata. `ResearchGraphService.beginThread(subjectId,
 kind)` does both: it checks SearxNG, loads the subject and returns the saver,
   the invoke configuration and the subject. The metadata every checkpoint keeps
   is `{ application: "affirmancy", kind, subjectId, subjectSlug, categorySlug }`
-  (`RunMetadata`), which is how `listRuns` finds the application's threads.
-- A missing SearxNG or an unknown subject fails in `beginRun`, before the first
+  (`ThreadMetadata`), which is how `listThreads` finds the application's threads.
+- A missing SearxNG or an unknown subject fails in `beginThread`, before the first
   checkpoint, so it leaves no thread. A later error leaves `run` as a
-  `RunFailedError` (`invokeThread`, `research-graph.utilities.ts`): the original
+  `ThreadFailedError` (`invokeThread`, `research-graph.utilities.ts`): the original
   message, the original error as `cause`, and the `threadId`, so a caller can
-  point at `view-run <thread id>`. LangGraph has already saved it as the failed
-  step's error, which `viewRun` reports as `failed` with its message. A re-run
+  point at `thread <thread id>`. LangGraph has already saved it as the failed
+  step's error, which `viewThread` reports as `failed` with its message. A re-run
   is a new thread.
 - Model calls and tokens are state, not rows. A model-calling node returns its
   call in the `modelCalls` channel (`ModelCall`: `stage`, `tier`, the messages,
@@ -89,9 +89,9 @@ kind)` does both: it checks SearxNG, loads the subject and returns the saver,
 - The only thing stored outside the checkpoints is the affirmations that passed
   both validators: `GenerationService.addAffirmations(subjectId, threadId,
 { grammaticalCombinationId, texts })`, once per combination, when the
-  combination finishes. A run that fails midway stores the affirmations of the
+  combination finishes. A thread that fails midway stores the affirmations of the
   combinations it finished.
-- Each run resolves with its `threadId`, which is what `view-run` takes.
+- Each graph resolves with its `threadId`, which is what `thread` takes.
 
 ### Reusing the research node
 
@@ -111,7 +111,7 @@ new StateGraph(STATE)
   )
   // ...their own nodes, each returning its model call in `modelCalls`
   .addEdge(START, SEARCH_SOURCES_NODE)
-  .compile({ checkpointer: run.checkpointer });
+  .compile({ checkpointer: thread.checkpointer });
 ```
 
 A graph spreads `RESEARCH_STATE.spec` into its own state and adds the fields it
@@ -121,26 +121,26 @@ semantic graph reuses it unchanged and swaps `generate_document` for the
 semantic prompt. The reference document graph ends after its document; the
 affirmation graph extends the same pipeline in the one thread.
 
-## Run history
+## Affirmancy threads
 
-`RunHistoryService` (`RunHistoryModule`) reads the runs back. It is a thin typed
+`AffirmancyThreadsService` (`AffirmancyThreadsModule`) reads the threads back. It is a thin typed
 layer over `ThreadHistoryService` in `@codebase/inference`, which knows threads
 and checkpoints but nothing about what a graph put in them.
 
-- `listRuns({ kind?, subjectSlug?, limit })` resolves `RunRow[]`, newest first:
+- `listThreads({ kind?, subjectSlug?, limit })` resolves `ThreadRow[]`, newest first:
   `{ threadId, kind, subjectSlug, categorySlug, status, startedAt, stepCount,
 totalTokens }`. It only lists threads whose metadata names this application.
-- `viewRun(threadId, { includeMessages? })` resolves a `RunView`: the row, the
+- `viewThread(threadId, { includeMessages? })` resolves a `ThreadView`: the row, the
   `subjectId`, `tokenUsage`, `documents` (titled by kind), `sources`, the
   `combinations` with every affirmation the validators judged and how each
   combination ended, `validationFailures`, the failed step's `errorMessage`, and
   with `includeMessages` the model calls of each step (`steps`). An id that is
-  not a run of this application throws `RunNotFoundError`, naming it.
+  not a thread of this application throws `ThreadNotFoundError` (from `@codebase/inference`), naming it.
 - Status comes from the newest checkpoint: `failed` when a task's error was
   recorded, `incomplete` when a node was still waiting to run (the process was
   killed, or the graph was interrupted), otherwise `completed`.
-- The final state is read with lenient Zod schemas (`runStateSchema`): every
-  section is optional because a failed run stops before some of them.
+- The final state is read with lenient Zod schemas (`threadStateSchema`): every
+  section is optional because a failed thread stops before some of them.
 
 ## Affirmation graph
 
@@ -148,7 +148,7 @@ totalTokens }`. It only lists threads whose metadata names this application.
 last graph and is what `affirmancy-cli generate` calls. It does not call
 `ReferenceDocumentService`: that service writes a document straight from the
 sources, while this pipeline goes through the source analysis. It reuses
-`searchSources` and `beginRun` and owns one thread, with the same failure rules
+`searchSources` and `beginThread` and owns one thread, with the same failure rules
 as the reference document graph. It resolves `{ outcomes, threadId, tokenUsage,
 validationFailures }`.
 
@@ -198,11 +198,11 @@ written`).
   combination that kept none stores nothing. Rejected affirmations and
   their reasons stay in the thread.
 - A combination that uses all 6 attempts without 3 kept is `exhausted` in its
-  `CombinationOutcome`; the run still completes. Only an error (a model that
-  fails past `InferenceService`'s own retries, a missing source) fails the run.
+  `CombinationOutcome`; the thread still completes. Only an error (a model that
+  fails past `InferenceService`'s own retries, a missing source) fails the thread.
 - LangGraph's default recursion limit is 25 steps, so `run` sets one from the
   number of combinations (`recursionLimitFor`).
-- `combinationIds` limits the run to some `grammatical_combinations`; absent, it
+- `combinationIds` limits the thread to some `grammatical_combinations`; absent, it
   writes for all of them, in id order. An empty list, an id that matches no
   combination (the error names it), or a database with no combination at all
   fails before the thread is created.
@@ -218,14 +218,14 @@ search_sources -> generate_semantic_document
 
 - Which Python pipeline graph: the Python pipeline has three (sources straight to the
   document, sources through an analysis, and the embeddings cells). The issue
-  asks for one `semantic` run document, so this is the first, the direct one,
+  asks for one `semantic` thread document, so this is the first, the direct one,
   and the Task 16 note ("swap `generate_document` for
   `semanticGenerateDocumentFromSources`"). The analysis variant
   was not ported: nothing calls it, so it would be dead code.
 - Tier: the Python pipeline has one model at temperature 0.24, the same as the
   reference document, so the call is `generative`. The stage is
   `generate_semantic_document` (the Python pipeline's node name, already in the stage
-  enum); the document is the `document` channel; the run is kind `semantic`.
+  enum); the document is the `document` channel; the thread is kind `semantic`.
 - Research is Task 16's `searchSources`, unchanged. Failure rules are those of
   the reference document graph (no thread for a missing SearxNG or unknown
   subject; afterwards the error propagates and the thread reads `failed`).

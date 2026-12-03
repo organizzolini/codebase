@@ -63,7 +63,7 @@ export function describeValidationFailure(
 }
 
 /**
- * Steps a run can take: research, analyses, document, then write, check and
+ * Steps a thread can take: research, analyses, document, then write, check and
  * finish per combination.
  */
 export function recursionLimitFor(combinationCount: number): number {

@@ -23,8 +23,8 @@ import type {
 /**
  * Researches a subject and writes its semantic document (controlled-vocabulary
  * prose for embeddings): the Python pipeline's `search_sources` then
- * `generate_semantic_document`, as a LangGraph graph. The run is saved as
- * checkpoints under one thread, a failed one included.
+ * `generate_semantic_document`, as a LangGraph graph. Its checkpoints
+ * are saved under one thread, a failed one included.
  */
 @Injectable()
 export class SemanticGraphService {
@@ -72,10 +72,10 @@ export class SemanticGraphService {
 
   // 🌎 Public Methods
 
-  /** Writes the semantic document as one run under a new thread; a failure throws a `RunFailedError` carrying the thread id. */
+  /** Writes the semantic document as a new thread; a failure throws a `ThreadFailedError` carrying the thread id. */
   async run(subjectId: string): Promise<SemanticGraphRun> {
     const { checkpointer, configuration, subject, threadId } =
-      await this.researchGraph.beginRun(subjectId, "semantic");
+      await this.researchGraph.beginThread(subjectId, "semantic");
     const graph = new StateGraph(SEMANTIC_GRAPH_STATE)
       .addNode(SEARCH_SOURCES_NODE, async (state) =>
         this.researchGraph.searchSources(state),

@@ -3,18 +3,18 @@ import { NO_TOKEN_USAGE } from "../research-graph/research-graph.constants";
 
 import {
   modelCallSchema,
-  runMetadataSchema,
-  runStateSchema,
-} from "./run-history.constants";
+  threadMetadataSchema,
+  threadStateSchema,
+} from "./affirmancy-threads.constants";
 
-import type { RunKind } from "../research-graph/research-graph.types";
+import type { ThreadKind } from "../research-graph/research-graph.types";
 import type {
-  RunCombination,
-  RunDocument,
-  RunRow,
-  RunState,
-  RunView,
-} from "./run-history.types";
+  ThreadCombination,
+  ThreadDocument,
+  ThreadRow,
+  ThreadState,
+  ThreadView,
+} from "./affirmancy-threads.types";
 import type {
   ThreadDetails,
   ThreadSummary,
@@ -23,9 +23,9 @@ import type {
 
 // 🌎 Utilities
 
-/** Each combination the run started, with its outcome and the affirmations judged for it. */
-export function combinationsOf(state: RunState): RunCombination[] {
-  const combinations: RunCombination[] = [];
+/** Each combination the thread started, with its outcome and the affirmations judged for it. */
+export function combinationsOf(state: ThreadState): ThreadCombination[] {
+  const combinations: ThreadCombination[] = [];
 
   for (const combination of state.combinations ?? []) {
     const outcome = state.outcomes?.find(
@@ -48,8 +48,11 @@ export function combinationsOf(state: RunState): RunCombination[] {
   return combinations;
 }
 
-/** The texts a run wrote, titled by what the kind of run calls them. */
-export function documentsOf(kind: RunKind, state: RunState): RunDocument[] {
+/** The texts a thread wrote, titled by what its kind calls them. */
+export function documentsOf(
+  kind: ThreadKind,
+  state: ThreadState,
+): ThreadDocument[] {
   const titles: [string, string | undefined][] =
     kind === "affirmations"
       ? [
@@ -69,24 +72,25 @@ export function documentsOf(kind: RunKind, state: RunState): RunDocument[] {
   );
 }
 
-/** Reads a thread's metadata and state as an affirmancy run; `undefined` for another application's thread. */
-export function parseRun(
-  thread: ThreadSummary,
-):
+/** Reads a thread's metadata and state as an affirmancy thread; `undefined` for another application's thread. */
+export function parseThread(thread: ThreadSummary):
   | undefined
-  | { metadata: ReturnType<typeof runMetadataSchema.parse>; state: RunState } {
-  const metadata = runMetadataSchema.safeParse(thread.metadata);
+  | {
+      metadata: ReturnType<typeof threadMetadataSchema.parse>;
+      state: ThreadState;
+    } {
+  const metadata = threadMetadataSchema.safeParse(thread.metadata);
 
   return metadata.success
-    ? { metadata: metadata.data, state: runStateSchema.parse(thread.values) }
+    ? { metadata: metadata.data, state: threadStateSchema.parse(thread.values) }
     : undefined;
 }
 
-/** The parts of a run view that exist only when the run has them. */
-export function runViewExtrasOf(
+/** The parts of a thread view that exist only when the thread has them. */
+export function threadViewExtrasOf(
   thread: ThreadDetails,
-  state: RunState,
-): Partial<Pick<RunView, "errorMessage" | "sources" | "steps">> {
+  state: ThreadState,
+): Partial<Pick<ThreadView, "errorMessage" | "sources" | "steps">> {
   return {
     ...(thread.errorMessage === undefined
       ? {}
@@ -105,25 +109,25 @@ export function runViewExtrasOf(
   };
 }
 
-/** The run's token usage, zero before its first call. */
-export function tokenUsageOf(state: RunState): TokenUsage {
+/** The thread's token usage, zero before its first call. */
+export function tokenUsageOf(state: ThreadState): TokenUsage {
   return state.tokenUsage ?? NO_TOKEN_USAGE;
 }
 
-/** A thread as a row of `listRuns`. */
-export function toRunRow(thread: ThreadSummary): RunRow | undefined {
-  const run = parseRun(thread);
+/** A thread as a row of `listThreads`. */
+export function toThreadRow(thread: ThreadSummary): ThreadRow | undefined {
+  const parsed = parseThread(thread);
 
-  return run === undefined
+  return parsed === undefined
     ? undefined
     : {
-        categorySlug: run.metadata.categorySlug,
-        kind: run.metadata.kind,
+        categorySlug: parsed.metadata.categorySlug,
+        kind: parsed.metadata.kind,
         startedAt: thread.startedAt,
         status: thread.status,
         stepCount: thread.stepCount,
-        subjectSlug: run.metadata.subjectSlug,
+        subjectSlug: parsed.metadata.subjectSlug,
         threadId: thread.threadId,
-        totalTokens: (run.state.tokenUsage ?? NO_TOKEN_USAGE).totalTokens,
+        totalTokens: (parsed.state.tokenUsage ?? NO_TOKEN_USAGE).totalTokens,
       };
 }

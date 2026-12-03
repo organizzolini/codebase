@@ -20,13 +20,13 @@ import type { Subject } from "@codebase/affirmancy-db";
 
 /**
  * Writes the semantic document of each chosen subject, one at a time, each
- * as a new `semantic` run saved in LangGraph checkpoints. Choose with
+ * as a new `semantic` thread saved in LangGraph checkpoints. Choose with
  * `--category <slug>` or `--subject <slug>` (`<category>/<subject>` when
  * shared). A failed subject is logged; the rest run, then the command fails once.
  */
 @Command({
   description:
-    "Research each chosen subject and write its semantic document, one new run per subject; choose subjects with --category and/or --subject (repeatable or comma separated), and fail, after finishing the rest, when any subject failed",
+    "Research each chosen subject and write its semantic document, one new thread per subject; choose subjects with --category and/or --subject (repeatable or comma separated), and fail, after finishing the rest, when any subject failed",
   name: "semantics",
 })
 @Injectable()
@@ -64,7 +64,7 @@ export class SemanticsCommand extends CommandRunner {
       const { inputTokens, outputTokens, totalTokens } = tokenUsage;
 
       this.logger.info(
-        `✅ Wrote semantic document for ${description}: run ${threadId}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
+        `✅ Wrote semantic document for ${description}: thread ${threadId}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
         undefined,
         {
           subject: `${subject.category.slug}/${subject.slug}`,

@@ -43,7 +43,7 @@ export async function runCommand(
   }
 }
 
-/** The thread ids a `list-runs` table printed, in the order printed. */
+/** The thread ids a `threads` table printed, in the order printed. */
 export function threadIdsIn(listing: string): string[] {
   return listing
     .split("\n")

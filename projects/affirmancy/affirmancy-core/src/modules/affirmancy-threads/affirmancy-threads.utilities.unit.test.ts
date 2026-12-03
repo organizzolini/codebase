@@ -5,13 +5,13 @@ import { describeGrammar } from "../prompt/prompt.utilities";
 import {
   combinationsOf,
   documentsOf,
-  parseRun,
-  runViewExtrasOf,
+  parseThread,
+  threadViewExtrasOf,
   tokenUsageOf,
-  toRunRow,
-} from "./run-history.utilities";
+  toThreadRow,
+} from "./affirmancy-threads.utilities";
 
-import type { RunState } from "./run-history.types";
+import type { ThreadState } from "./affirmancy-threads.types";
 import type { ThreadDetails, ThreadSummary } from "@codebase/inference";
 
 const METADATA = {
@@ -45,10 +45,10 @@ const COMBINATION = {
 const GRAMMAR_NAME = describeGrammar(COMBINATION).name;
 
 describe("run history utilities", () => {
-  describe(parseRun, () => {
+  describe(parseThread, () => {
     it("reads an affirmancy thread's metadata and state", () => {
       expect(
-        parseRun(threadOf({ values: { document: "text" } })),
+        parseThread(threadOf({ values: { document: "text" } })),
       ).toStrictEqual({
         metadata: METADATA,
         state: { document: "text" },
@@ -57,15 +57,15 @@ describe("run history utilities", () => {
 
     it("ignores another application's thread", () => {
       expect(
-        parseRun(threadOf({ metadata: { application: "lexico" } })),
+        parseThread(threadOf({ metadata: { application: "lexico" } })),
       ).toBeUndefined();
     });
   });
 
-  describe(toRunRow, () => {
+  describe(toThreadRow, () => {
     it("summarizes the thread with its token total", () => {
       expect(
-        toRunRow(
+        toThreadRow(
           threadOf({
             values: {
               tokenUsage: { inputTokens: 1, outputTokens: 2, totalTokens: 3 },
@@ -85,8 +85,8 @@ describe("run history utilities", () => {
     });
 
     it("counts no tokens before the first call, and skips another application's thread", () => {
-      expect(toRunRow(threadOf())?.totalTokens).toBe(0);
-      expect(toRunRow(threadOf({ metadata: {} }))).toBeUndefined();
+      expect(toThreadRow(threadOf())?.totalTokens).toBe(0);
+      expect(toThreadRow(threadOf({ metadata: {} }))).toBeUndefined();
     });
   });
 
@@ -101,13 +101,13 @@ describe("run history utilities", () => {
   });
 
   describe(documentsOf, () => {
-    const state: RunState = {
+    const state: ThreadState = {
       document: "the document",
       documentAnalysis: "the analysis",
       sourceAnalysis: "the brief",
     };
 
-    it("titles an affirmation run's three texts", () => {
+    it("titles an affirmation thread's three texts", () => {
       expect(documentsOf("affirmations", state)).toStrictEqual([
         { text: "the brief", title: "Source analysis" },
         { text: "the document", title: "Reference document" },
@@ -176,7 +176,7 @@ describe("run history utilities", () => {
     });
   });
 
-  describe(runViewExtrasOf, () => {
+  describe(threadViewExtrasOf, () => {
     const call = {
       answer: "a",
       messages: [{ content: "c", role: "user" }],
@@ -189,9 +189,9 @@ describe("run history utilities", () => {
       steps: [{ messages: [call], step: 2 }],
     };
 
-    it("keeps what the run has: the message, the sources and the steps' calls", () => {
+    it("keeps what the thread has: the message, the sources and the steps' calls", () => {
       expect(
-        runViewExtrasOf(
+        threadViewExtrasOf(
           { ...thread, errorMessage: "boom" },
           { sources: "the sources" },
         ),
@@ -202,8 +202,8 @@ describe("run history utilities", () => {
       });
     });
 
-    it("leaves out what the run does not have", () => {
-      expect(runViewExtrasOf({ ...threadOf() }, {})).toStrictEqual({});
+    it("leaves out what the thread does not have", () => {
+      expect(threadViewExtrasOf({ ...threadOf() }, {})).toStrictEqual({});
     });
   });
 });

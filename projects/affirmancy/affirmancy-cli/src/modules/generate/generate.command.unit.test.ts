@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   AffirmationGraphService,
-  RunFailedError,
+  ThreadFailedError,
 } from "@codebase/affirmancy-core";
 import { Subject, SubjectCategory } from "@codebase/affirmancy-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
@@ -22,8 +22,8 @@ const moduleOptions = {
   mocks: [AffirmationGraphService, PreflightService, SubjectSelectionService],
 };
 
-/** A finished run over two combinations that kept 4 and 3 affirmations; the first `exhausted` of them used every attempt. */
-function runOf(threadId: string, exhausted: number): AffirmationGraphRun {
+/** A finished thread over two combinations that kept 4 and 3 affirmations; the first `exhausted` of them used every attempt. */
+function resultOf(threadId: string, exhausted: number): AffirmationGraphRun {
   return {
     outcomes: [4, 3].map((keptCount, index) => ({
       attempts: index < exhausted ? 6 : 1,
@@ -111,7 +111,7 @@ describe(GenerateCommand, () => {
     it("selects, checks the model settings and SearxNG once, then generates for each subject in turn", async () => {
       expect.hasAssertions();
 
-      graph.run.mockResolvedValue(runOf("run", 0));
+      graph.run.mockResolvedValue(resultOf("thread", 0));
 
       await command.run([], {
         category: ["astrology-planet"],
@@ -141,27 +141,27 @@ describe(GenerateCommand, () => {
       });
     });
 
-    it("reports each subject's run, affirmations kept and tokens used", async () => {
+    it("reports each subject's thread, affirmations kept and tokens used", async () => {
       expect.hasAssertions();
 
-      graph.run.mockResolvedValueOnce(runOf("run-1", 0));
-      graph.run.mockResolvedValueOnce(runOf("run-2", 1));
+      graph.run.mockResolvedValueOnce(resultOf("thread-1", 0));
+      graph.run.mockResolvedValueOnce(resultOf("thread-2", 1));
 
       await command.run([], { subject: ["mercury", "venus"] });
 
       expect(built.logger.info).toHaveBeenCalledWith(
-        "✅ Generated Astrology Planet / Mercury (astrology-planet/mercury): run run-1, 7 affirmations kept, 4321 tokens (3000 input, 1321 output)",
+        "✅ Generated Astrology Planet / Mercury (astrology-planet/mercury): thread thread-1, 7 affirmations kept, 4321 tokens (3000 input, 1321 output)",
         undefined,
         {
           exhaustedCombinations: 0,
           keptAffirmations: 7,
           subject: "astrology-planet/mercury",
-          threadId: "run-1",
+          threadId: "thread-1",
           totalTokens: 4321,
         },
       );
       expect(built.logger.info).toHaveBeenCalledWith(
-        "✅ Generated Astrology Planet / Venus (astrology-planet/venus): run run-2, 7 affirmations kept, 1 combination exhausted, 4321 tokens (3000 input, 1321 output)",
+        "✅ Generated Astrology Planet / Venus (astrology-planet/venus): thread thread-2, 7 affirmations kept, 1 combination exhausted, 4321 tokens (3000 input, 1321 output)",
         undefined,
         expect.objectContaining({ exhaustedCombinations: 1 }),
       );
@@ -171,7 +171,7 @@ describe(GenerateCommand, () => {
       expect.hasAssertions();
 
       selection.select.mockResolvedValue([mercury]);
-      graph.run.mockResolvedValue(runOf("run-1", 2));
+      graph.run.mockResolvedValue(resultOf("thread-1", 2));
 
       await command.run([], { subject: ["mercury"] });
 
@@ -188,9 +188,9 @@ describe(GenerateCommand, () => {
       selection.select.mockResolvedValue([mercury, fehu, venus]);
       graph.run
         .mockRejectedValueOnce(
-          new RunFailedError("thread-1", new Error("model said no")),
+          new ThreadFailedError("thread-1", new Error("model said no")),
         )
-        .mockResolvedValueOnce(runOf("run-2", 0))
+        .mockResolvedValueOnce(resultOf("thread-2", 0))
         .mockRejectedValueOnce("plain failure");
 
       await expect(
@@ -218,7 +218,7 @@ describe(GenerateCommand, () => {
       );
     });
 
-    it("names where to read each failed run in the error message", () => {
+    it("names where to read each failed thread in the error message", () => {
       expect(
         new GenerationFailedError(
           [
@@ -228,7 +228,7 @@ describe(GenerateCommand, () => {
           2,
         ).message,
       ).toBe(
-        'Generation failed for 2 of 2 subjects: rune/fehu (see: view-run thread-1), rune/uruz. Each failed run is saved with its failure; read it with "view-run <thread id>".',
+        'Generation failed for 2 of 2 subjects: rune/fehu (see: thread thread-1), rune/uruz. Each failed thread is saved with its failure; read it with "thread <thread id>".',
       );
     });
 
@@ -279,7 +279,7 @@ describe(GenerateCommand, () => {
       expect.hasAssertions();
 
       selection.select.mockResolvedValue([mercury]);
-      graph.run.mockResolvedValue(runOf("run-1", 0));
+      graph.run.mockResolvedValue(resultOf("thread-1", 0));
 
       await command.run([], { subject: ["mercury"] });
 

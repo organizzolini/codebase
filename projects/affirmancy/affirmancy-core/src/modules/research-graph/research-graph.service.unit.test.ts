@@ -10,7 +10,7 @@ import { PromptService } from "../prompt/prompt.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
 
-import { RUN_APPLICATION } from "./research-graph.constants";
+import { THREAD_APPLICATION } from "./research-graph.constants";
 import { ResearchGraphService } from "./research-graph.service";
 
 import type { ResearchSource } from "../research/research.types";
@@ -117,7 +117,7 @@ describe(ResearchGraphService, () => {
     });
   });
 
-  describe("beginRun", () => {
+  describe("beginThread", () => {
     async function buildWithSubject(): Promise<Built> {
       const { instance, mock } = await buildTestingModule(
         ResearchGraphService,
@@ -150,7 +150,7 @@ describe(ResearchGraphService, () => {
       };
     }
 
-    it("checks SearxNG, loads the subject and starts a thread carrying the run's metadata", async () => {
+    it("checks SearxNG, loads the subject and starts a thread carrying its metadata", async () => {
       expect.hasAssertions();
 
       const built = await buildWithSubject();
@@ -166,7 +166,7 @@ describe(ResearchGraphService, () => {
       built.checkpointer.saver.mockResolvedValue(saver);
 
       await expect(
-        built.service.beginRun("subject-1", "semantic"),
+        built.service.beginThread("subject-1", "semantic"),
       ).resolves.toStrictEqual({
         checkpointer: saver,
         configuration,
@@ -175,7 +175,7 @@ describe(ResearchGraphService, () => {
         threadId: "thread-1",
       });
       expect(built.checkpointer.startThread).toHaveBeenCalledWith({
-        application: RUN_APPLICATION,
+        application: THREAD_APPLICATION,
         categorySlug: "tarot-card",
         kind: "semantic",
         subjectId: "subject-1",
@@ -193,7 +193,7 @@ describe(ResearchGraphService, () => {
       );
 
       await expect(
-        built.service.beginRun("subject-1", "reference"),
+        built.service.beginThread("subject-1", "reference"),
       ).rejects.toThrow("run searxng:up");
       expect(built.checkpointer.startThread).not.toHaveBeenCalled();
     });

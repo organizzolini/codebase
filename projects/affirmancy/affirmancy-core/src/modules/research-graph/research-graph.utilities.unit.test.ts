@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { RunFailedError } from "./research-graph.constants";
+import { ThreadFailedError } from "./research-graph.constants";
 import { invokeThread } from "./research-graph.utilities";
 
 const THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
@@ -19,11 +19,11 @@ describe(invokeThread, () => {
       vi.fn().mockRejectedValue(original),
     ).catch((error: unknown) => error);
 
-    expect(failure).toBeInstanceOf(RunFailedError);
+    expect(failure).toBeInstanceOf(ThreadFailedError);
     expect(failure).toMatchObject({
       cause: original,
       message: "model unavailable",
-      name: "RunFailedError",
+      name: "ThreadFailedError",
       threadId: THREAD_ID,
     });
   });

@@ -3,8 +3,7 @@ import { describe, expect, it } from "vitest";
 import { ThreadHistoryService, ThreadNotFoundError } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { RunNotFoundError } from "./run-history.constants";
-import { RunHistoryService } from "./run-history.service";
+import { AffirmancyThreadsService } from "./affirmancy-threads.service";
 
 import type { ThreadDetails } from "@codebase/inference";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -26,11 +25,14 @@ const CALL = {
 
 async function build(): Promise<{
   history: DeepMocked<ThreadHistoryService>;
-  service: RunHistoryService;
+  service: AffirmancyThreadsService;
 }> {
-  const { instance, mock } = await buildTestingModule(RunHistoryService, {
-    mocks: [ThreadHistoryService],
-  });
+  const { instance, mock } = await buildTestingModule(
+    AffirmancyThreadsService,
+    {
+      mocks: [ThreadHistoryService],
+    },
+  );
 
   return { history: mock(ThreadHistoryService), service: instance };
 }
@@ -47,19 +49,19 @@ function threadOf(overrides: Partial<ThreadDetails> = {}): ThreadDetails {
   };
 }
 
-describe(RunHistoryService, () => {
+describe(AffirmancyThreadsService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(RunHistoryService, {
+    const { instance } = await buildTestingModule(AffirmancyThreadsService, {
       mocks: [ThreadHistoryService],
     });
 
-    expect(instance).toBeInstanceOf(RunHistoryService);
+    expect(instance).toBeInstanceOf(AffirmancyThreadsService);
   });
 
-  describe("listRuns", () => {
-    it("filters the threads by application, kind and subject, and keeps affirmancy runs", async () => {
+  describe("listThreads", () => {
+    it("filters the threads by application, kind and subject, and keeps affirmancy threads", async () => {
       expect.hasAssertions();
 
       const { history, service } = await build();
@@ -69,7 +71,7 @@ describe(RunHistoryService, () => {
         threadOf({ metadata: { application: "lexico" } }),
       ]);
 
-      const rows = await service.listRuns({
+      const rows = await service.listThreads({
         kind: "semantic",
         limit: 5,
         subjectSlug: "head",
@@ -94,7 +96,9 @@ describe(RunHistoryService, () => {
 
       history.listThreads.mockResolvedValue([]);
 
-      await expect(service.listRuns({ limit: 20 })).resolves.toStrictEqual([]);
+      await expect(service.listThreads({ limit: 20 })).resolves.toStrictEqual(
+        [],
+      );
       expect(history.listThreads).toHaveBeenCalledWith({
         limit: 20,
         metadata: { application: "affirmancy" },
@@ -102,8 +106,8 @@ describe(RunHistoryService, () => {
     });
   });
 
-  describe("viewRun", () => {
-    it("reads a run as typed sections", async () => {
+  describe("viewThread", () => {
+    it("reads a thread as typed sections", async () => {
       expect.hasAssertions();
 
       const { history, service } = await build();
@@ -112,7 +116,7 @@ describe(RunHistoryService, () => {
         threadOf({ errorMessage: "boom", status: "failed" }),
       );
 
-      await expect(service.viewRun("thread-1")).resolves.toStrictEqual({
+      await expect(service.viewThread("thread-1")).resolves.toStrictEqual({
         categorySlug: "body-region",
         combinations: [],
         documents: [{ text: "text", title: "Semantic document" }],
@@ -141,7 +145,7 @@ describe(RunHistoryService, () => {
         threadOf({ steps: [{ messages: [CALL], step: 2 }] }),
       );
 
-      const view = await service.viewRun("thread-1", {
+      const view = await service.viewThread("thread-1", {
         includeMessages: true,
       });
 
@@ -158,11 +162,8 @@ describe(RunHistoryService, () => {
 
       history.readThread.mockRejectedValue(new ThreadNotFoundError("nope"));
 
-      await expect(service.viewRun("nope")).rejects.toThrow(
-        new RunNotFoundError("nope"),
-      );
-      await expect(service.viewRun("nope")).rejects.toThrow(
-        "No run has the thread id nope",
+      await expect(service.viewThread("nope")).rejects.toThrow(
+        new ThreadNotFoundError("nope"),
       );
     });
 
@@ -175,8 +176,8 @@ describe(RunHistoryService, () => {
         threadOf({ metadata: { application: "lexico" } }),
       );
 
-      await expect(service.viewRun("thread-1")).rejects.toThrow(
-        "No run has the thread id thread-1",
+      await expect(service.viewThread("thread-1")).rejects.toThrow(
+        new ThreadNotFoundError("thread-1"),
       );
     });
 
@@ -187,7 +188,7 @@ describe(RunHistoryService, () => {
 
       history.readThread.mockRejectedValue(new Error("database down"));
 
-      await expect(service.viewRun("thread-1")).rejects.toThrow(
+      await expect(service.viewThread("thread-1")).rejects.toThrow(
         "database down",
       );
     });

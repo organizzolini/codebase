@@ -12,7 +12,7 @@ import { GenerationFailedError } from "./generate.constants";
 import {
   describeFailedSubject,
   describeSubject,
-  summarizeRun,
+  summarizeResult,
 } from "./generate.utilities";
 
 import type { FailedSubject, GenerateCommandOptions } from "./generate.types";
@@ -20,13 +20,13 @@ import type { Subject } from "@codebase/affirmancy-db";
 
 /**
  * Researches each chosen subject and writes validated affirmations, one at a
- * time, each as a new run saved in LangGraph checkpoints. Choose with
+ * time, each as a new thread saved in LangGraph checkpoints. Choose with
  * `--category <slug>` or `--subject <slug>` (`<category>/<subject>` when
  * shared). A failed subject is logged; the rest run, then the command fails once.
  */
 @Command({
   description:
-    "Research each chosen subject and write validated affirmations for every grammatical combination, one new run per subject; choose subjects with --category and/or --subject (repeatable or comma separated), and fail, after finishing the rest, when any subject failed",
+    "Research each chosen subject and write validated affirmations for every grammatical combination, one new thread per subject; choose subjects with --category and/or --subject (repeatable or comma separated), and fail, after finishing the rest, when any subject failed",
   name: "generate",
 })
 @Injectable()
@@ -59,25 +59,26 @@ export class GenerateCommand extends CommandRunner {
     this.logger.info(`🌱 Generating for ${description}`);
 
     try {
-      const run = await this.affirmationGraph.run(
+      const result = await this.affirmationGraph.run(
         subject.id,
         combinationIds === undefined ? {} : { combinationIds },
       );
-      const { exhaustedCombinations, keptAffirmations } = summarizeRun(run);
-      const { inputTokens, outputTokens, totalTokens } = run.tokenUsage;
+      const { exhaustedCombinations, keptAffirmations } =
+        summarizeResult(result);
+      const { inputTokens, outputTokens, totalTokens } = result.tokenUsage;
       const exhausted =
         exhaustedCombinations === 0
           ? ""
           : `, ${exhaustedCombinations} ${exhaustedCombinations === 1 ? "combination" : "combinations"} exhausted`;
 
       this.logger.info(
-        `✅ Generated ${description}: run ${run.threadId}, ${keptAffirmations} affirmations kept${exhausted}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
+        `✅ Generated ${description}: thread ${result.threadId}, ${keptAffirmations} affirmations kept${exhausted}, ${totalTokens} tokens (${inputTokens} input, ${outputTokens} output)`,
         undefined,
         {
           exhaustedCombinations,
           keptAffirmations,
           subject: `${subject.category.slug}/${subject.slug}`,
-          threadId: run.threadId,
+          threadId: result.threadId,
           totalTokens,
         },
       );

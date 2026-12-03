@@ -1,24 +1,24 @@
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
-import { RunHistoryService } from "@codebase/affirmancy-core";
+import { AffirmancyThreadsService } from "@codebase/affirmancy-core";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { captureStandardOutput } from "../../../testing/standard-output";
 
-import { ListRunsCommand } from "./list-runs.command";
+import { ThreadsCommand } from "./threads.command";
 import {
-  DEFAULT_RUN_LIMIT,
-  InvalidRunOptionError,
-} from "./list-runs.constants";
+  DEFAULT_THREAD_LIMIT,
+  InvalidThreadOptionError,
+} from "./threads.constants";
 
-import type { RunRow } from "@codebase/affirmancy-core";
+import type { ThreadRow } from "@codebase/affirmancy-core";
 import type { BuiltTestingModule } from "@codebase/testing/nestjs";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-const moduleOptions = { mocks: [RunHistoryService] };
+const moduleOptions = { mocks: [AffirmancyThreadsService] };
 
-const RUN: RunRow = {
+const THREAD: ThreadRow = {
   categorySlug: "rune",
   kind: "affirmations",
   startedAt: new Date("2026-12-02T14:03:11Z"),
@@ -29,38 +29,38 @@ const RUN: RunRow = {
   totalTokens: 6860,
 };
 
-describe(ListRunsCommand, () => {
-  let built: BuiltTestingModule<ListRunsCommand>;
-  let command: ListRunsCommand;
-  let history: DeepMocked<RunHistoryService>;
+describe(ThreadsCommand, () => {
+  let built: BuiltTestingModule<ThreadsCommand>;
+  let command: ThreadsCommand;
+  let history: DeepMocked<AffirmancyThreadsService>;
 
   beforeAll(async () => {
-    built = await buildTestingModule(ListRunsCommand, moduleOptions);
+    built = await buildTestingModule(ThreadsCommand, moduleOptions);
     command = built.instance;
-    history = built.mock(RunHistoryService);
+    history = built.mock(AffirmancyThreadsService);
   });
 
   beforeEach(() => {
-    history.listRuns.mockReset();
+    history.listThreads.mockReset();
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
-      ListRunsCommand,
+      ThreadsCommand,
       moduleOptions,
     );
 
-    expect(instance).toBeInstanceOf(ListRunsCommand);
+    expect(instance).toBeInstanceOf(ThreadsCommand);
   });
 
   it("sets logger context", async () => {
     expect.hasAssertions();
 
-    await expectLoggerContext(ListRunsCommand, moduleOptions);
+    await expectLoggerContext(ThreadsCommand, moduleOptions);
   });
 
   describe("options", () => {
-    it("accepts each run kind", () => {
+    it("accepts each thread kind", () => {
       expect(command.parseKind("affirmations")).toBe("affirmations");
       expect(command.parseKind("reference")).toBe("reference");
       expect(command.parseKind("semantic")).toBe("semantic");
@@ -68,7 +68,7 @@ describe(ListRunsCommand, () => {
 
     it("refuses another kind, naming the choices", () => {
       expect(() => command.parseKind("poem")).toThrow(
-        new InvalidRunOptionError(
+        new InvalidThreadOptionError(
           '--kind must be one of affirmations, reference, semantic, not "poem"',
         ),
       );
@@ -79,7 +79,7 @@ describe(ListRunsCommand, () => {
     });
 
     it.each(["0", "-3", "2.5", "many", ""])("refuses --limit %j", (value) => {
-      expect(() => command.parseLimit(value)).toThrow(InvalidRunOptionError);
+      expect(() => command.parseLimit(value)).toThrow(InvalidThreadOptionError);
     });
 
     it("reads --subject as it is", () => {
@@ -88,17 +88,17 @@ describe(ListRunsCommand, () => {
   });
 
   describe("run", () => {
-    it("asks for the default number of runs and prints them as a table", async () => {
+    it("asks for the default number of threads and prints them as a table", async () => {
       expect.hasAssertions();
 
-      history.listRuns.mockResolvedValue([RUN]);
+      history.listThreads.mockResolvedValue([THREAD]);
 
       const output = await captureStandardOutput(async () =>
         command.run([], {}),
       );
 
-      expect(history.listRuns).toHaveBeenCalledExactlyOnceWith({
-        limit: DEFAULT_RUN_LIMIT,
+      expect(history.listThreads).toHaveBeenCalledExactlyOnceWith({
+        limit: DEFAULT_THREAD_LIMIT,
       });
       expect(output).toBe(
         [
@@ -112,27 +112,27 @@ describe(ListRunsCommand, () => {
     it("passes the kind, subject and limit on", async () => {
       expect.hasAssertions();
 
-      history.listRuns.mockResolvedValue([RUN]);
+      history.listThreads.mockResolvedValue([THREAD]);
 
       await captureStandardOutput(async () =>
         command.run([], { kind: "semantic", limit: 3, subject: "fehu" }),
       );
 
-      expect(history.listRuns).toHaveBeenCalledExactlyOnceWith({
+      expect(history.listThreads).toHaveBeenCalledExactlyOnceWith({
         kind: "semantic",
         limit: 3,
         subjectSlug: "fehu",
       });
     });
 
-    it("says so when no run matches", async () => {
+    it("says so when no thread matches", async () => {
       expect.hasAssertions();
 
-      history.listRuns.mockResolvedValue([]);
+      history.listThreads.mockResolvedValue([]);
 
       await expect(
         captureStandardOutput(async () => command.run([], {})),
-      ).resolves.toBe("No runs match.\n");
+      ).resolves.toBe("No threads match.\n");
     });
   });
 });

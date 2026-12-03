@@ -187,7 +187,7 @@ export class ResearchService {
 
   /**
    * Fails with an error that names `nx run infrastructure:searxng:up` unless
-   * SearxNG answers. Call it before a run starts.
+   * SearxNG answers. Call it before a thread starts.
    */
   async requireSearxng(): Promise<void> {
     await this.searxng.requireReachable();

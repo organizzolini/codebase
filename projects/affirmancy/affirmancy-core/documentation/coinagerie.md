@@ -9,8 +9,8 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aspect**: The grammatical aspect axis: how an action unfolds over time. It is one of the nine axes of a `PromptGrammar` in `prompt.types.ts`, and its rule is listed after the polarity rule in `GRAMMAR_RULE_ORDER` in `prompt.constants.ts`. It is not the astrology aspect.
 - **byline**: The author line Readability reads from a page. The extractor ignores it; it appears only in the test helper that stands in for a Readability article in `source-extraction.service.unit.test.ts`.
 - **challenge**: A bot-protection page a site serves in place of the page asked for, such as "One moment, please..." or a Cloudflare "Just a moment..." page. `isBotChallenge` in `source-download.utilities.ts` recognizes one, and `SourceDownloadService` skips it with a logged warning instead of passing it on as a source.
-- **checkpoint**: One saved state of a LangGraph run. The package `@langchain/langgraph-checkpoint-postgres` writes a checkpoint to Postgres after every step of a graph, so a run's whole conversation can be listed and viewed later.
-- **checkpointer**: The `PostgresSaver` that `CheckpointerService` in `@codebase/inference` provides; every graph here is compiled with it, so each step of a run is saved as a checkpoint under the run's thread, and `ResearchGraphService.beginRun` hands it to the graph.
+- **checkpoint**: One saved state of a LangGraph thread. The package `@langchain/langgraph-checkpoint-postgres` writes a checkpoint to Postgres after every step of a graph, so a thread's whole conversation can be listed and viewed later.
+- **checkpointer**: The `PostgresSaver` that `CheckpointerService` in `@codebase/inference` provides; every graph here is compiled with it, so each step of a thread is saved as a checkpoint under its thread id, and `ResearchGraphService.beginThread` hands it to the graph.
 - **criterion**:
 - **db**: Short for database, in the package name `@codebase/affirmancy-db`, whose entities the prompt inputs are shaped like (`Subject`, `GrammaticalCombination`); the code here never abbreviates it.
 - **exhaust**:
@@ -20,7 +20,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hop**: One request in a redirect chain. `SourceDownloadService` follows at most `SOURCE_DOWNLOAD_MAXIMUM_REDIRECTS` of them, and checks the address of each before requesting it.
 - **hostile**: Describes a page built to make a scan slow, such as megabytes of unclosed tags. The utility tests in `source-download.utilities.unit.test.ts` time `isBotChallenge` on such input.
 - **inspect**: To read part of a page for the title and challenge check: only its first `CHALLENGE_INSPECTED_CHARACTERS` characters, set in `source-download.constants.ts`.
-- **interrupt**: To stop a graph before a named node so it leaves a thread unfinished; `run-history.service.integration.test.ts` interrupts a small graph before its second node to leave an `incomplete` run.
+- **interrupt**: To stop a graph before a named node so it leaves a thread unfinished; `affirmancy-threads.service.integration.test.ts` interrupts a small graph before its second node to leave an `incomplete` thread.
 - **invoke**: LangGraph's call that runs a compiled graph over an initial state and resolves to the final state; `ReferenceDocumentService` invokes its graph with `{ subject, subjectId, threadId }`.
 - **ip**: The numeric address a host name resolves to. `SourceDownloadService` refuses any page whose host resolves to an IP address in `FORBIDDEN_ADDRESS_RANGES`.
 - **just**: The first word of the "Just a moment..." title Cloudflare-style bot-protection pages carry. It appears in `CHALLENGE_TITLE_PATTERN` in `source-download.constants.ts`, which marks a page as a challenge by its title.
@@ -31,7 +31,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **polarity**: The grammatical polarity axis: whether a sentence affirms or negates. It is the last of the specifiers in `GRAMMAR_SPECIFIER_ORDER` in `prompt.constants.ts` and its rule is listed before aspect's. It is not the astrology polarity.
 - **race**: To let a pending step and an abort signal compete, so whichever finishes first decides the outcome, as `raceAgainstSignal` does for the address lookup in `source-download.service.ts`.
 - **readability**: The Mozilla library, behind Firefox Reader View, that picks a page's main article out of the markup around it. `SourceExtractionService` runs it on jsdom and stores the name `readability` (`READABILITY_EXTRACTOR_NAME` in `source-extraction.constants.ts`) with each source it produces.
-- **saver**: LangGraph's name for the store that keeps checkpoints, here a `PostgresSaver`; `CheckpointerService.saver()` resolves it and `RunStart.checkpointer` carries it to the graph being compiled.
+- **saver**: LangGraph's name for the store that keeps checkpoints, here a `PostgresSaver`; `CheckpointerService.saver()` resolves it and `ResearchThreadStart.checkpointer` carries it to the graph being compiled.
 - **serializer**: The function Readability calls to turn its finished article into a string, normally `innerHTML`. `SourceExtractionService` passes `renderNodeAsText` in `source-extraction.utilities.ts`, so the article's content comes out as text with table cells and list items kept apart.
 - **subnet**: A range of IP addresses given by a network address and a prefix length. `FORBIDDEN_ADDRESS_RANGES` in `source-download.constants.ts` lists the ones a download must never reach.
 - **unclosed**: A `script` or `style` element with no closing tag. `visibleTextOf` remembers the name once and treats later ones as ordinary tags, which keeps its scan linear.

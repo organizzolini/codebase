@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { formatRunView } from "./view-run.utilities";
+import { formatThreadView } from "./thread.utilities";
 
-import type { RunView } from "@codebase/affirmancy-core";
+import type { ThreadView } from "@codebase/affirmancy-core";
 
 const THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
 
-const VIEW: RunView = {
+const VIEW: ThreadView = {
   categorySlug: "rune",
   combinations: [
     {
@@ -55,10 +55,10 @@ const VIEW: RunView = {
   validationFailures: ["[grammar] 'I welcomed what I have': wrong tense"],
 };
 
-describe(formatRunView, () => {
+describe(formatThreadView, () => {
   it("prints the header, then each section", () => {
-    expect(formatRunView(VIEW)).toStrictEqual([
-      `Run ${THREAD_ID}`,
+    expect(formatThreadView(VIEW)).toStrictEqual([
+      `Thread ${THREAD_ID}`,
       "  Kind     affirmations",
       "  Subject  rune/fehu (subject-1)",
       "  Status   completed",
@@ -89,8 +89,8 @@ describe(formatRunView, () => {
     ]);
   });
 
-  it("shows the error of a failed run and leaves out sections with nothing in them", () => {
-    const lines = formatRunView({
+  it("shows the error of a failed thread and leaves out sections with nothing in them", () => {
+    const lines = formatThreadView({
       ...VIEW,
       combinations: [],
       documents: [],
@@ -101,14 +101,14 @@ describe(formatRunView, () => {
 
     expect(lines).toContain("  Error    model said no");
     expect(lines.filter((line) => /^[A-Z]/u.test(line))).toStrictEqual([
-      `Run ${THREAD_ID}`,
+      `Thread ${THREAD_ID}`,
       "Sources",
       "Usage",
     ]);
   });
 
   it("names a combination that has no outcome yet, and an exhausted one", () => {
-    const lines = formatRunView({
+    const lines = formatThreadView({
       ...VIEW,
       combinations: [
         {
@@ -150,7 +150,7 @@ describe(formatRunView, () => {
   });
 
   it("prints the model messages of every step only when the view has them", () => {
-    const lines = formatRunView({
+    const lines = formatThreadView({
       ...VIEW,
       steps: [
         {
@@ -184,6 +184,6 @@ describe(formatRunView, () => {
       "        the answer",
       "",
     ]);
-    expect(formatRunView(VIEW)).not.toContain("Messages");
+    expect(formatThreadView(VIEW)).not.toContain("Messages");
   });
 });

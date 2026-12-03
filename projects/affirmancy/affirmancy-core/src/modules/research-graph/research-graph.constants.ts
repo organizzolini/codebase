@@ -9,22 +9,22 @@ import type { TokenUsage } from "@codebase/inference";
 /** The node that researches the subject, as the Python pipeline named it. */
 export const SEARCH_SOURCES_NODE = "search_sources";
 
-/** Application name stamped on every run's metadata. */
-export const RUN_APPLICATION = "affirmancy";
+/** Application name stamped on every thread's metadata. */
+export const THREAD_APPLICATION = "affirmancy";
 
-/** A run failed after its thread started; `threadId` finds it with `view-run`, and the original error is the cause. */
-export class RunFailedError extends Error {
+/** A graph failed after its thread started; `threadId` finds it with `thread`, and the original error is the cause. */
+export class ThreadFailedError extends Error {
   constructor(
     readonly threadId: string,
     cause: unknown,
   ) {
     super(cause instanceof Error ? cause.message : String(cause), { cause });
-    this.name = "RunFailedError";
+    this.name = "ThreadFailedError";
   }
 }
 
-/** The three kinds of run, one per graph. */
-export const RUN_KINDS = ["affirmations", "reference", "semantic"] as const;
+/** The three kinds of thread, one per graph. */
+export const THREAD_KINDS = ["affirmations", "reference", "semantic"] as const;
 
 /** Token counts before any call. */
 export const NO_TOKEN_USAGE: TokenUsage = {
@@ -48,7 +48,7 @@ export const RESEARCH_STATE = Annotation.Root({
   subject: Annotation<PromptSubject>(),
   /** The subject's row id, which the stored affirmations carry. */
   subjectId: Annotation<string>(),
-  /** The run's thread id, which the stored affirmations carry. */
+  /** The thread id, which the stored affirmations carry. */
   threadId: Annotation<string>(),
   /** Every model call so far, added up. */
   tokenUsage: Annotation<TokenUsage>({

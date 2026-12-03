@@ -22,8 +22,8 @@ import type {
 
 /**
  * Researches a subject and writes its reference document: the Python pipeline's
- * `search_sources` then `generate_document`, as a LangGraph graph. The run is
- * saved as checkpoints under one thread, a failed one included.
+ * `search_sources` then `generate_document`, as a LangGraph graph. Its checkpoints
+ * are saved under one thread, a failed one included.
  */
 @Injectable()
 export class ReferenceDocumentService {
@@ -71,10 +71,10 @@ export class ReferenceDocumentService {
 
   // 🌎 Public Methods
 
-  /** Writes the reference document as one run under a new thread; a failure throws a `RunFailedError` carrying the thread id. */
+  /** Writes the reference document as a new thread; a failure throws a `ThreadFailedError` carrying the thread id. */
   async run(subjectId: string): Promise<ReferenceDocumentRun> {
     const { checkpointer, configuration, subject, threadId } =
-      await this.researchGraph.beginRun(subjectId, "reference");
+      await this.researchGraph.beginThread(subjectId, "reference");
     const graph = new StateGraph(REFERENCE_DOCUMENT_STATE)
       .addNode(SEARCH_SOURCES_NODE, async (state) =>
         this.researchGraph.searchSources(state),
