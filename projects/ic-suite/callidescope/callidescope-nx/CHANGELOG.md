@@ -1,3 +1,13 @@
+## 0.0.111 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.110
+- Updated callidescope-output to 0.0.109
+- Updated callidescope-graph to 0.0.109
+- Updated callidescope-core to 0.0.109
+- Updated callidescope-cli to 0.0.110
+
 ## 0.0.110 (2026-12-01)
 
 ### 🧱 Updated Dependencies

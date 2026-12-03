@@ -2,6 +2,16 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.23.2](https://github.com/organizzolini/codebase/compare/v6.23.1...v6.23.2) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override tar to its patched 8.0.2, inside the cooldown ([#2826](https://github.com/organizzolini/codebase/issues/2826)) ([29beb75](https://github.com/organizzolini/codebase/commit/29beb757b5504700d159f478c7d0986cb95cdfad)), closes [#2825](https://github.com/organizzolini/codebase/issues/2825)
+
+### 📝 Documentation
+
+* **documentation:** 📝 add coverage badges and move technologies below projects ([#2781](https://github.com/organizzolini/codebase/issues/2781)) ([0f08eee](https://github.com/organizzolini/codebase/commit/0f08eee373b0f17be7854500c616184beae8420e)), closes [#2780](https://github.com/organizzolini/codebase/issues/2780)
+
 ## [6.23.1](https://github.com/organizzolini/codebase/compare/v6.23.0...v6.23.1) (2026-12-02)
 
 ### ⚡ Performance Improvements
