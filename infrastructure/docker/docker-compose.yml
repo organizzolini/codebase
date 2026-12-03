@@ -1,28 +1,5 @@
 name: codebase
 services:
-  open-webui:
-    image: ghcr.io/open-webui/open-webui:main
-    container_name: open-webui
-    ports:
-      - 3001:8080
-    volumes:
-      - open-webui_data:/app/backend/data
-    environment:
-      OLLAMA_BASE_URL: http://host.docker.internal:11434
-      ENABLE_WEBSOCKET_SUPPORT: "false"
-    healthcheck:
-      test: [CMD, curl, -f, http://localhost:8080/health]
-      interval: 30s
-      timeout: 10s
-      retries: 5
-      start_period: 60s
-    logging:
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: "3"
-    restart: unless-stopped
-
   searxng:
     image: searxng/searxng:latest
     container_name: searxng
@@ -44,6 +21,3 @@ services:
         max-size: 10m
         max-file: "3"
     restart: unless-stopped
-
-volumes:
-  open-webui_data:

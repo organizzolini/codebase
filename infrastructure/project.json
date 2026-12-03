@@ -19,25 +19,6 @@
     "guard-code": {},
     "lint-code": {},
     "markdown-lint": {},
-    "open-webui": {
-      "configurations": {
-        "down": {
-          "command": "docker compose -f {projectRoot}/docker/docker-compose.yml rm -sf open-webui"
-        },
-        "open": {
-          "command": "$BROWSER http://localhost:3001"
-        },
-        "up": {
-          "command": "docker compose -f {projectRoot}/docker/docker-compose.yml up -d open-webui"
-        }
-      },
-      "defaultConfiguration": "up",
-      "description": "Manage the Open WebUI Docker service (up, down, open)",
-      "executor": "nx:run-commands",
-      "options": {
-        "cwd": "{workspaceRoot}"
-      }
-    },
     "oxfmt": {},
     "searxng": {
       "configurations": {

@@ -53,7 +53,7 @@ The fastest way to get started on macOS is the setup script, which installs ever
 
 - **macOS** with [Homebrew](https://brew.sh/) installed
 - **Git**: Latest stable version
-- **[Docker Desktop](https://www.docker.com/products/docker-desktop/)**: Required for the SearxNG, Open WebUI, and caelundas containers
+- **[Docker Desktop](https://www.docker.com/products/docker-desktop/)**: Required for the SearxNG and caelundas containers
 
 **Setup:**
 
@@ -131,7 +131,6 @@ pnpm is pinned by `packageManager` in the root `package.json`. Node 26 no longer
 | Port  | Service           | Auto-Forward |
 | ----- | ----------------- | ------------ |
 | 3000  | Lexico Dev Server | Notify       |
-| 3001  | Open WebUI        | Notify       |
 | 8889  | SearxNG           | Notify       |
 | 11434 | Ollama API        | Silent       |
 
