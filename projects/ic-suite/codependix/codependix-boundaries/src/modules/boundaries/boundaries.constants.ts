@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** How a cycle's nodes are joined when one is reported. */
 export const CYCLE_SEPARATOR = " → ";

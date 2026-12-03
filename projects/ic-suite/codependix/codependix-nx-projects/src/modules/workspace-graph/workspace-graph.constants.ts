@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Replaces the diagram of a workspace with no Nx edges. */
 export const WORKSPACE_GRAPH_UNCONNECTED =

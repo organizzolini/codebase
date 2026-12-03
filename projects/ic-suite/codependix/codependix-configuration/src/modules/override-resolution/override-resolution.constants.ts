@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Message for an override flag with nothing declared to override. */
 export const buildUndeclaredOverrideMessage = (args: {
