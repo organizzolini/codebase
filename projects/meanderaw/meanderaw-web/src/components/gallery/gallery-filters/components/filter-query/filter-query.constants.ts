@@ -11,7 +11,9 @@ import type { FilterField } from "../filter-model/filter-model.types";
 import type { FilterLink } from "./filter-query.types";
 import type { FilterOperator } from "@codebase/presentation";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /**
  * What the link holds by default: no tree, rows 4, repeats 12.

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /**
  * The smallest `rows` value a `mosaic` tile is worth enumerating at.

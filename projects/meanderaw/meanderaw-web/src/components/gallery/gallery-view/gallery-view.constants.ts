@@ -8,7 +8,9 @@ import { DEFAULT_FILTER_LINK } from "../gallery-filters/components/filter-query/
 import type { ViewState } from "../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { ViewPreset } from "./gallery-view.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /**
  * What the page opens on: grouped by rows, a grid, rows ascending.

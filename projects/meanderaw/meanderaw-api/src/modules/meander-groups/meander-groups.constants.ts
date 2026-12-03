@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The most levels one grouping may nest. */
 export const MAXIMUM_GROUP_LEVELS = 4;

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** What the `characteristics` query describes, for the schema. */
 export const CHARACTERISTICS_QUERY_DESCRIPTION =
