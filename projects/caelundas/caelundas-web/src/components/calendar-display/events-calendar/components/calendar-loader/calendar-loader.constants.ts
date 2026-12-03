@@ -1,5 +1,5 @@
-import type { EventFilterQuery } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { ResolvedPreset } from "../../../../calendar-query/calendar-filters/components/presets/presets.types";
+import type { EventFilterQuery } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { ResolvedView } from "../../../../query-bar/view-strip/components/views/views.types";
 import type {
   CalendarEventRecord,
   EventFacet,
@@ -11,7 +11,7 @@ export const CONSTANTS_CACHE = new Map<
   Promise<{
     dataset: EventsDataset | null;
     defaultFilter: EventFilterQuery | undefined;
-    presets: ResolvedPreset[];
+    views: ResolvedView[];
   }>
 >();
 

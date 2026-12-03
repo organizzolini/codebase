@@ -6,9 +6,9 @@ import { useBarDialog } from "../../../hooks/use-bar-dialog/use-bar-dialog";
 import { useTimelineGroups } from "../../../hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
 import { useTimelineTree } from "../../../hooks/use-timeline-tree/use-timeline-tree";
 import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar-display/events-calendar/components/layout-names/calendar-surfaces.constants";
-import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { createTagRanks } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
-import { DEFAULT_SORTS } from "../../calendar-query/calendar-sort-strip/calendar-sort-strip.constants";
+import { createEventGroupFields } from "../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
+import { createTagRanks } from "../../query-bar/group-strip/components/event-group-tree/event-group-sort.utilities";
+import { DEFAULT_SORTS } from "../../query-bar/sort-strip/sort-strip.constants";
 
 import { createTimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.utilities";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
@@ -41,8 +41,8 @@ import type {
   CalendarEventRecord,
   EventFacet,
 } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupLevel } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventGroupLevel } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.types";
 import type { TimelineBar } from "./timeline.types";
 import type { GanttScale } from "@codebase/presentation";

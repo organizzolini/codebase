@@ -1,11 +1,11 @@
 import type { EventFacetValue } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { SplitLevel } from "../../calendar-query/branch-split-button/branch-split-button.types";
-import type { EventFilterQuery } from "../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventGroupField,
   EventGroupLevel,
-} from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+} from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { SplitLevel } from "../../query-pickers/branch-split-button/branch-split-button.types";
 import type { ReactNode } from "react";
 
 // 🏷️ Types

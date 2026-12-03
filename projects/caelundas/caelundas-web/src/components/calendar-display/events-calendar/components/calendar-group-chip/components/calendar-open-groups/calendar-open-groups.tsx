@@ -10,7 +10,7 @@ import {
   toggleOpen,
 } from "./calendar-open-groups.utilities";
 
-import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
 import type { SubGroups } from "./calendar-open-groups.types";
 import type { ReactNode } from "react";

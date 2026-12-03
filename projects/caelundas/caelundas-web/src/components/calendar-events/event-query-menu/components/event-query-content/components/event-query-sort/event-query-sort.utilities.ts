@@ -8,13 +8,13 @@ import {
   DEFAULT_SORTS,
   SORT_OPTIONS,
   TAG_SORT_PREFIX,
-} from "../../../../../../calendar-query/calendar-sort-strip/calendar-sort-strip.constants";
+} from "../../../../../../query-bar/sort-strip/sort-strip.constants";
 import {
   flipSortAt,
   toSorts,
   toSortValue,
-} from "../../../../../../calendar-query/calendar-sort-strip/calendar-sort-strip.utilities";
-import { TagIcon } from "../../../../../../calendar-query/tag-icon/tag-icon";
+} from "../../../../../../query-bar/sort-strip/sort-strip.utilities";
+import { TagIcon } from "../../../../../../query-pickers/tag-icon/tag-icon";
 import { buildTagItems } from "../event-query-tags/event-query-tags.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";

@@ -2,8 +2,8 @@ import { scopeFilter } from "../../components/calendar-events/event-query-menu/c
 import {
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
-} from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
-import { ALL_TAGS_FIELD } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants";
+} from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.constants";
+import { ALL_TAGS_FIELD } from "../../components/query-bar/group-strip/components/event-group-model/event-group-fields.constants";
 
 import { GROUP_RULE_PREFIX } from "./use-calendar-search.constants";
 
@@ -11,12 +11,12 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+} from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventGroupField,
   EventGrouping,
   EventGroupLevel,
-} from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+} from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarSearch } from "./calendar-search.types";
 
 // 🔏 Private Functions

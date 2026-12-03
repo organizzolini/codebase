@@ -7,14 +7,6 @@ import {
 } from "react";
 
 import {
-  createTagRanks,
-  sortListedEvents,
-} from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
-import {
-  buildEventGroups,
-  sortEventGroups,
-} from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
-import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
 } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
@@ -31,6 +23,14 @@ import {
   listTableEvents,
   toTableRows,
 } from "../../components/layouts/table/table.utilities";
+import {
+  createTagRanks,
+  sortListedEvents,
+} from "../../components/query-bar/group-strip/components/event-group-tree/event-group-sort.utilities";
+import {
+  buildEventGroups,
+  sortEventGroups,
+} from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import { ID_SEPARATOR } from "./use-table-rows.constants";
 

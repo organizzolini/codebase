@@ -3,9 +3,9 @@ import { useEffect, useState } from "react";
 import { formatCalendarDate } from "../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import { findEventMetrics } from "../../../../components/calendar-display/events-calendar/components/events-api/events-api.utilities";
 import { AGENDA_DAY_COUNT } from "../../../../components/calendar-display/events-calendar/components/layout-names/layout-names.constants";
-import { toEventFilterInput } from "../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-input.utilities";
-import { toEventGroupingInput } from "../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-input.utilities";
 import { getDayRange } from "../../../../components/layouts/table/table.utilities";
+import { toEventFilterInput } from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filter-input.utilities";
+import { toEventGroupingInput } from "../../../../components/query-bar/group-strip/components/event-group-model/event-group-input.utilities";
 
 import { METRICS_CACHE, NOTHING_SETTLED } from "./use-event-metrics.constants";
 import {

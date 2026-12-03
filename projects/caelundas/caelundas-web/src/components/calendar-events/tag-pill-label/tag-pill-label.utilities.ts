@@ -1,4 +1,4 @@
-import { isIconName } from "../../calendar-query/tag-icon/tag-icon.utilities";
+import { isIconName } from "../../query-pickers/tag-icon/tag-icon.utilities";
 
 import {
   GENERIC_TAG_ICON,

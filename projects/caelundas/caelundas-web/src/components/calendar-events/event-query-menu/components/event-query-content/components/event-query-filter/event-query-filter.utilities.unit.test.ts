@@ -10,7 +10,7 @@ import { buildFilterSections } from "./event-query-filter.utilities";
 import type {
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+} from "../../../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 
 const MARS_FILTER: EventFilterQuery = {
   combinator: "and",

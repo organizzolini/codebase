@@ -4,7 +4,7 @@ import { getTableWidth } from "../../table.utilities";
 import { TableColumnHeads } from "../table-column-heads/table-column-heads";
 import { TableSizer } from "../table-sizer/table-sizer";
 
-import type { GroupSort } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TableColumn } from "../../table.types";
 import type { ReactNode, Ref as Reference } from "react";
 

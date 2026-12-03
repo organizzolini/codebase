@@ -1,9 +1,9 @@
-import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
+import { TagIcon } from "../../../../query-pickers/tag-icon/tag-icon";
 import { ChartBarRow } from "../chart-bar-row/chart-bar-row";
 import { ChartPlot } from "../chart-plot/chart-plot";
 import { ChartSortButton } from "../chart-sort-button/chart-sort-button";
 
-import type { GroupSort } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { MetricDescriptor } from "../../../metrics/metrics.types";
 import type { ChartBar } from "../../charts.types";
 import type { ReactNode } from "react";

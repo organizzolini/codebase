@@ -1,4 +1,4 @@
-import { readFolder } from "../../components/calendar-query/filter-tag-editor/event-filter-tag-tree.utilities";
+import { readFolder } from "../../components/query-pickers/filter-tag-editor/event-filter-tag-tree.utilities";
 
 import type { FilterOption } from "@codebase/presentation";
 

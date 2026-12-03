@@ -4,7 +4,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../testing/calendar/calendar-event-query";
-import { createEventGroupFields } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { createEventGroupFields } from "../../../../../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 import { buildFilterSections } from "../event-query-filter/event-query-filter.utilities";
 import { buildGroupSections } from "../event-query-group/event-query-group.utilities";
 import { buildSortSections } from "../event-query-sort/event-query-sort.utilities";

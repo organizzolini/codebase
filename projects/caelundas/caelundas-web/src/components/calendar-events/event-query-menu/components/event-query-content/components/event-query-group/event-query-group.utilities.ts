@@ -1,22 +1,22 @@
 import { createElement } from "react";
 
-import { toSplitLevel } from "../../../../../../calendar-query/branch-split-button/branch-split-button.utilities";
-import {
-  toGroupingChange,
-  toGroupValue,
-} from "../../../../../../calendar-query/calendar-group-strip/calendar-group-strip.utilities";
-import { listLeafIds } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-tags/event-group-tags.utilities";
-import { getRootGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { listLeafIds } from "../../../../../../query-bar/group-strip/components/event-group-model/components/event-group-tags/event-group-tags.utilities";
+import { getRootGrouping } from "../../../../../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
-} from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
-import { TagIcon } from "../../../../../../calendar-query/tag-icon/tag-icon";
+} from "../../../../../../query-bar/group-strip/components/event-group-model/event-groups.constants";
+import {
+  toGroupingChange,
+  toGroupValue,
+} from "../../../../../../query-bar/group-strip/group-strip.utilities";
+import { toSplitLevel } from "../../../../../../query-pickers/branch-split-button/branch-split-button.utilities";
+import { TagIcon } from "../../../../../../query-pickers/tag-icon/tag-icon";
 import { formatPeriodValue } from "../../../../event-query-menu.utilities";
 import { buildTagItems } from "../event-query-tags/event-query-tags.utilities";
 
 import type { CalendarEventRecord } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupLevel } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevel } from "../../../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type {
   EventQueryItem,
   EventQuerySections,

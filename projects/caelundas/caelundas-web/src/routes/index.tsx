@@ -6,7 +6,6 @@ import {
 import { type ReactNode, useMemo, useSyncExternalStore } from "react";
 
 import { CalendarDisplayMenu } from "../components/calendar-controls/calendar-display-menu/calendar-display-menu";
-import { CalendarLayoutMenu } from "../components/calendar-controls/calendar-layout-menu/calendar-layout-menu";
 import { CalendarEmpty } from "../components/calendar-display/calendar-empty/calendar-empty";
 import { CalendarError } from "../components/calendar-display/calendar-error/calendar-error";
 import { CalendarSkeleton } from "../components/calendar-display/calendar-skeleton/calendar-skeleton";
@@ -30,12 +29,13 @@ import {
 } from "../components/calendar-events/event-glyphs/calendar-symbols.constants";
 import { EventQueryContext } from "../components/calendar-events/event-query-menu/event-query-menu.constants";
 import { TagIconsProvider } from "../components/calendar-events/tag-icons-provider/tag-icons-provider";
-import { EMPTY_EVENT_FILTER } from "../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { CalendarQueryControls } from "../components/calendar-query/calendar-query-controls/calendar-query-controls";
 import { MetricCatalogProvider } from "../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider";
 import { TableGroupsProvider } from "../components/layouts/table/components/table-groups-provider/table-groups-provider";
 import { parseAllDayMode } from "../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { EMPTY_EVENT_FILTER } from "../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { createEventGroupFields } from "../components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
+import { LayoutStrip } from "../components/query-bar/layout-strip/layout-strip";
+import { QueryBar } from "../components/query-bar/query-bar/query-bar";
 import { dropUnofferedTags } from "../hooks/use-calendar-search/calendar-search-flags.utilities";
 import {
   getCalendarReloadKey,
@@ -46,7 +46,7 @@ import { useCalendarSearch } from "../hooks/use-calendar-search/use-calendar-sea
 
 import type { EventFacet } from "../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { LayoutName } from "../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
-import type { ResolvedPreset } from "../components/calendar-query/calendar-filters/components/presets/presets.types";
+import type { ResolvedView } from "../components/query-bar/view-strip/components/views/views.types";
 import type { UseCalendarSearchResult } from "../hooks/use-calendar-search/use-calendar-search.types";
 
 // 🧭 Route
@@ -116,7 +116,7 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 // The calendar fills the viewport in the data's zone; the view the link names wins, else a phone opens on the table, wider on month.
 function IndexPage(): ReactNode {
   // 🪝 Hooks
-  const { dataset, emptiness, events, facets, filter, grouping, presets } =
+  const { dataset, emptiness, events, facets, filter, grouping, views } =
     Route.useLoaderData();
   // The calendar's own search only: structural sharing hands back the same
   // object when a sky key alone changed, so the page is not rendered again.
@@ -198,9 +198,9 @@ function IndexPage(): ReactNode {
                       facets={facets}
                       handlers={handlers}
                       menu={menu}
-                      presets={presets}
                       search={search}
                       view={view}
+                      views={views}
                     />
                   }
                   grouping={grouping}
@@ -253,15 +253,15 @@ function IndexQueryControls(
     facets: readonly EventFacet[];
     handlers: UseCalendarSearchResult;
     menu: { className: string; timeZone: string; view: LayoutName };
-    presets: readonly ResolvedPreset[];
     search: ReturnType<typeof readCalendarSearch>;
     view: LayoutName;
+    views: readonly ResolvedView[];
   }>,
 ): ReactNode {
-  const { facets, handlers, menu, presets, search, view } = properties;
+  const { facets, handlers, menu, search, view, views } = properties;
 
   return (
-    <CalendarQueryControls
+    <QueryBar
       className="contents"
       columns={search.columns}
       display={<CalendarDisplayMenu {...menu} />}
@@ -270,7 +270,14 @@ function IndexQueryControls(
       fold={search.fold}
       grouping={search.group ?? []}
       isDefaultGrouping={search.group === undefined}
-      layout={<CalendarLayoutMenu {...menu} />}
+      layout={view}
+      layoutStrip={
+        <LayoutStrip
+          className={menu.className}
+          layout={menu.view}
+          timeZone={menu.timeZone}
+        />
+      }
       metrics={search.metrics}
       onColumnsChange={handlers.handleColumnsChange}
       onFilterChange={handlers.handleFilterChange}
@@ -279,9 +286,8 @@ function IndexQueryControls(
       onMetricsChange={handlers.handleMetricsChange}
       onSortChange={handlers.handleSortChange}
       onViewChange={handlers.handleViewPresetChange}
-      presets={presets}
       sort={search.sort}
-      view={view}
+      views={views}
     />
   );
 }

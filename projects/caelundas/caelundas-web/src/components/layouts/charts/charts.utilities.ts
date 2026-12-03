@@ -18,7 +18,7 @@ import {
 } from "./charts.constants";
 
 import type { UseMetricLayoutResult } from "../../../hooks/use-metric-layout/use-metric-layout.types";
-import type { GroupSort } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   MetricDescriptor,
   MetricGroup,

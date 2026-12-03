@@ -1,6 +1,6 @@
-import type { EventFilterQuery } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { ResolvedPreset } from "../../../../calendar-query/calendar-filters/components/presets/presets.types";
-import type { EventGroupLevel } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventFilterQuery } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupLevel } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { ResolvedView } from "../../../../query-bar/view-strip/components/views/views.types";
 import type {
   CalendarEventRecord,
   EventFacet,
@@ -25,7 +25,7 @@ export interface CalendarData {
   facets: EventFacet[];
   /**
    * The filter the events were read through: the link's, or the default
-   * preset's when the link names none.
+   * view's when the link names none.
    */
   filter: EventFilterQuery | undefined;
   /**
@@ -41,7 +41,7 @@ export interface CalendarData {
    * The named filters the calendar offers, resolved against the data's tags
    * by the API.
    */
-  presets: ResolvedPreset[];
+  views: ResolvedView[];
 }
 
 /**

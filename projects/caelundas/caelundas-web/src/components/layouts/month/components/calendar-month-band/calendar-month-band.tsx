@@ -7,7 +7,7 @@ import { CalendarAllDayControl } from "../../../week/components/calendar-all-day
 import { CalendarAllDayIcons } from "../../../week/components/calendar-all-day/calendar-all-day-icons";
 
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "../../../week/components/calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";
 

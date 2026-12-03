@@ -1,10 +1,10 @@
 import {
   TAG_FIELD_PREFIX,
   WEEKDAY_LABELS,
-} from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
-import { formatDerivedKey } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-labels/event-group-labels.utilities";
-import { ALL_TAGS_FIELD } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants";
-import { readDepth } from "../../../../calendar-query/filter-tag-editor/event-filter-tag-tree.utilities";
+} from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.constants";
+import { formatDerivedKey } from "../../../../query-bar/group-strip/components/event-group-model/components/event-group-labels/event-group-labels.utilities";
+import { ALL_TAGS_FIELD } from "../../../../query-bar/group-strip/components/event-group-model/event-group-fields.constants";
+import { readDepth } from "../../../../query-pickers/filter-tag-editor/event-filter-tag-tree.utilities";
 import { EVENT_COLOR_RULES } from "../calendar-colors/calendar-colors.constants";
 import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
 
@@ -14,7 +14,7 @@ import { COLOR_PALETTE, HOURS } from "./calendar-color-schemes.constants";
 import type {
   EventGroupField,
   EventGroupLevel,
-} from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+} from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 import type {
   ColorLegendEntry,

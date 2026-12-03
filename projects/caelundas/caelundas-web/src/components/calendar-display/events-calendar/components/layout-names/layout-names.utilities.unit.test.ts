@@ -11,7 +11,7 @@ import {
   toEventCalendarView,
 } from "./layout-names.utilities";
 
-describe("calendar-views utilities", () => {
+describe("layout-names utilities", () => {
   describe(isMetricLayout, () => {
     it("is true for the Charts and the Totals only", () => {
       expect(LAYOUT_NAMES.filter((view) => isMetricLayout(view))).toStrictEqual(

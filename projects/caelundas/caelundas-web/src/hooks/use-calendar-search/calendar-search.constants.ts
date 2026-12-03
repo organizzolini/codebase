@@ -1,8 +1,8 @@
 import { z } from "zod";
 
 import { MAXIMUM_AGENDA_DAYS } from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.constants";
-import { MAXIMUM_GROUP_DEPTH } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
 import { toMetricSlug } from "../../components/layouts/metrics/metrics.utilities";
+import { MAXIMUM_GROUP_DEPTH } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.constants";
 
 export const calendarDateSchema = z.iso.date();
 

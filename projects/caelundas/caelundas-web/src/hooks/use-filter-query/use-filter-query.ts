@@ -1,30 +1,30 @@
 import { useState } from "react";
 
-import { toEventFilterInput } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-input.utilities";
+import { toEventFilterInput } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import {
   isSameEventFilter,
   toLinkedEventFilter,
-} from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.utilities";
+} from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.utilities";
 
 import { getDefaultFilter } from "./use-filter-query.utilities";
 
-import type { EventFilterQuery } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { ResolvedPreset } from "../../components/calendar-query/calendar-filters/components/presets/presets.types";
+import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { ResolvedView } from "../../components/query-bar/view-strip/components/views/views.types";
 import type { UseFilterQueryResult } from "./use-filter-query.types";
 
 // 🧩 Hook
 
 /**
- * Holds the filter tree and presets. Only a link change replaces the tree, so
+ * Holds the filter tree and views. Only a link change replaces the tree, so
  * an edit is not undone.
  */
 export function useFilterQuery(
   filter: EventFilterQuery | undefined,
-  presets: readonly ResolvedPreset[],
+  views: readonly ResolvedView[],
   onFilterChange: (filter: EventFilterQuery) => void,
 ): UseFilterQueryResult {
   // 🪝 Hooks
-  const defaultFilter = getDefaultFilter(presets);
+  const defaultFilter = getDefaultFilter(views);
   const [query, setQuery] = useState(filter ?? defaultFilter);
   const [seenFilter, setSeenFilter] = useState(filter);
 

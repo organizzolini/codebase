@@ -1,8 +1,8 @@
-import { compareNatural } from "../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
 import {
   getDayListing,
   getDayRange,
 } from "../../layouts/table/table.utilities";
+import { compareNatural } from "../../query-bar/group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
 import { getEventRowHeight } from "../calendar-event-row/calendar-event-row.utilities";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";

@@ -2,11 +2,11 @@ import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { fieldRule, filterGroup } from "../../../testing/event-filters";
-import { EMPTY_EVENT_FILTER } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
+import { EMPTY_EVENT_FILTER } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 
 import { useFilterQuery } from "./use-filter-query";
 
-import type { EventFilterQuery } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
 
 describe(useFilterQuery, () => {
   it("returns its result", () => {
@@ -35,7 +35,7 @@ describe(useFilterQuery, () => {
     expect(result.current.query).toStrictEqual(filter);
   });
 
-  it("writes a preset picked to the link at once", () => {
+  it("writes a view picked to the link at once", () => {
     const onFilterChange = vi.fn<(filter: EventFilterQuery) => void>();
     const filter = filterGroup("and", fieldRule("hour", "between", [22, 23]));
     const { result } = renderHook(() =>

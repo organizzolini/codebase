@@ -7,7 +7,7 @@ import { groupCalendarEvents } from "../../../calendar-groups/calendar-groups.ut
 import { CalendarOpenGroups } from "./calendar-open-groups";
 import { getSubGroups } from "./calendar-open-groups.utilities";
 
-import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 
 const DAY = "2026-03-03T10:00:00Z";

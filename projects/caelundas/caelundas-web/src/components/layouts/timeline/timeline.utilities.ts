@@ -4,7 +4,7 @@ import { getEventLabel } from "../../calendar-events/event-glyphs/components/cal
 import {
   buildEventGroups,
   sortEventGroups,
-} from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+} from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { createNodeColors } from "../table/components/table-group-row/table-group-row.utilities";
 
 import { TimelineRowLabel } from "./components/timeline-row-label/timeline-row-label";
@@ -21,11 +21,11 @@ import type {
   EventGroupField,
   EventGrouping,
   EventGroupNode,
-} from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+} from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type {
   GroupSort,
   TagRanks,
-} from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+} from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TimelineRowBox } from "./components/timeline-window/calendar-timeline-window.types";
 import type {
   PendingGroup,

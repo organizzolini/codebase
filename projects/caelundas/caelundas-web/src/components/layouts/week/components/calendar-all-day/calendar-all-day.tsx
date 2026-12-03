@@ -12,7 +12,7 @@ import { getAllDayRecords } from "./calendar-all-day.utilities";
 
 import type { CalendarEventGroup } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";

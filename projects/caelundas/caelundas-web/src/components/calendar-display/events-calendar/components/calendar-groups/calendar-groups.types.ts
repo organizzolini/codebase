@@ -1,7 +1,7 @@
 import type {
   GroupSort,
   TagRanks,
-} from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+} from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 
 // 🏷️ Types

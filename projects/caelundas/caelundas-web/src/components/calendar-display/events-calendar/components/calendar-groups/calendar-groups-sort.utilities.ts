@@ -1,5 +1,5 @@
-import { compareNatural } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
-import { SORT_SIGNS } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.constants";
+import { compareNatural } from "../../../../query-bar/group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
+import { SORT_SIGNS } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.constants";
 
 import { EVENT_SORT_KEYS } from "./calendar-groups-sort.constants";
 
@@ -7,7 +7,7 @@ import type {
   GroupSort,
   GroupSortKey,
   TagRanks,
-} from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+} from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 import type {
   CalendarEventGroup,

@@ -2,12 +2,12 @@ import { useMemo } from "react";
 
 import { useCalendarNavigation } from "../../../hooks/use-calendar-navigation/use-calendar-navigation";
 import { CalendarToolbar } from "../../calendar-controls/calendar-toolbar/calendar-toolbar";
-import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { Metrics } from "../../layouts/metrics/metrics";
 import { createGroupColors } from "../../layouts/table/components/table-group-row/table-group-row.utilities";
 import { Table } from "../../layouts/table/table";
 import { Timeline } from "../../layouts/timeline/timeline";
 import { Week } from "../../layouts/week/week";
+import { createEventGroupFields } from "../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import { createColorScheme } from "./components/calendar-color-schemes/calendar-color-schemes.utilities";
 import { colorEvents } from "./components/calendar-colors/calendar-colors.utilities";
@@ -22,11 +22,11 @@ import { isMetricLayout } from "./components/layout-names/layout-names.utilities
 import { createDatePicker } from "./events-calendar.utilities";
 
 import type { DateRangeValue } from "../../calendar-controls/calendar-date-picker/calendar-date-picker.types";
-import type { EventFilterQuery } from "../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
 import type { DayOpener } from "../../layouts/month/month.types";
 import type { AllDayMode } from "../../layouts/week/components/calendar-all-day/calendar-all-day.types";
+import type { EventFilterQuery } from "../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupLevel } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   CalendarEventRecord,
   EventFacet,

@@ -2,13 +2,13 @@ import type { TagMenuFlag } from "../../components/calendar-display/events-calen
 import type {
   EventFilterQuery,
   EventFilterRule,
-} from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+} from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventGroupField,
   EventGrouping,
   EventGroupLevel,
-} from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+} from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { CalendarSearch } from "./calendar-search.types";
 
 // 🔏 Private Functions

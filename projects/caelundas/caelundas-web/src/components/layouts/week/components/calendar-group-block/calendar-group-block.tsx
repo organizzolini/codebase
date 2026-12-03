@@ -10,7 +10,7 @@ import { CalendarBlockSpans } from "./calendar-block-spans";
 import type { SubGroups } from "../../../../calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.types";
 import type { CalendarGroupReference } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

@@ -4,12 +4,12 @@ import type {
   CalendarEventRecord,
   EventFacet,
 } from "../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { TableRowModel } from "../../components/layouts/table/table.types";
 import type {
   EventGroupField,
   EventGroupLevel,
-} from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
-import type { TableRowModel } from "../../components/layouts/table/table.types";
+} from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 
 /**
  * The events and how they are grouped, sorted, and ranged.

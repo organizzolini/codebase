@@ -2,7 +2,7 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+} from "../../../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventQueryPick } from "../../../../event-query-menu.types";
 
 // 🔏 Private Functions

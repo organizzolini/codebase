@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
-import { createTagRanks } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
+import { createTagRanks } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-sort.utilities";
 
 import { groupCalendarEvents } from "./calendar-groups.utilities";
 
-import type { GroupSort } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 
 const GROUPING = [{ field: "tag:*", tags: ["a"] }];

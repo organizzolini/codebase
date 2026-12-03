@@ -1,7 +1,7 @@
 import { vi } from "vitest";
 
-import { EMPTY_EVENT_FILTER } from "../../src/components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../../src/components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { EMPTY_EVENT_FILTER } from "../../src/components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { createEventGroupFields } from "../../src/components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import type {
   CalendarEventRecord,

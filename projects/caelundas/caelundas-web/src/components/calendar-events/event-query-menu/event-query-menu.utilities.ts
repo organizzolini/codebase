@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
 import { formatCalendarDate } from "../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
-import { TAG_FIELD_PREFIX } from "../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
+import { TAG_FIELD_PREFIX } from "../../query-bar/filter-strip/components/event-filter-model/event-filters.constants";
 import { TagLead } from "../tag-lead/tag-lead";
 
 import {
@@ -17,7 +17,7 @@ import type {
 import type {
   DerivedPeriodId,
   EventGroupField,
-} from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+} from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { EventQueryTag } from "./event-query-menu.types";
 
 // 🔏 Private Functions

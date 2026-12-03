@@ -1,4 +1,4 @@
-import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
+import { TagIcon } from "../../../../query-pickers/tag-icon/tag-icon";
 import { formatMetricValue } from "../../../metrics/metrics.utilities";
 import { FULL_PERCENT } from "../../totals.constants";
 import { getSharePercent } from "../../totals.utilities";

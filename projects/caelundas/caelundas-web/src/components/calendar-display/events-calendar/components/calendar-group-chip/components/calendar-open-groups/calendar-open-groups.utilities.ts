@@ -6,7 +6,7 @@ import {
 } from "../../../calendar-groups/calendar-groups.utilities";
 import { getEventOutline } from "../calendar-group-list/calendar-group-list.utilities";
 
-import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type {
   CalendarEventGroup,
   CalendarGroupSort,

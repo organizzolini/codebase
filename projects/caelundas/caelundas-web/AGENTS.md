@@ -73,8 +73,9 @@ src/
   components/
     calendar-display/            # events-calendar (with its grid, loader, API client, views,
                                  # windows, and formats), the table, the timeline, and virtual list
-    calendar-query/              # calendar-filters (the filter builder and the filter tree it sends)
-                                 # and calendar-group-by (the grouping picker and the event groups)
+    query-bar/                   # the query bar, its layout, view, group, filter, sort, select and page
+                                 # strips, and the strip base and facet they share
+    query-pickers/               # the cascader, split button, tag icon and tag editor the strips pick with
     calendar-appearance/         # Color-by, the color menu, and the night sky menu and backdrop
   graphql/
     operations/                  # One .graphql document per query
@@ -331,7 +332,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   `event-groups.constants.ts`: a start period keeps its bare id (`month`, as links made before the end existed
   name it) and an end period is `end-month`; chips read `Start / Month` and `End / Month`. They are computed
   by the API, never tag links; how long an event lasts is the unit tags beneath Temporality / Progressive (Minutes to Centuries), picked like any tag, and a link from before that names the retired duration bucket field has the level dropped.
-  `toEventGroupingInput` in `src/components/calendar-query/calendar-group-by/` turns a grouping
+  `toEventGroupingInput` in `src/components/query-bar/group-strip/components/event-group-model/` turns a grouping
   into the query's grouping input, and the API returns each event's group keys
   in its `groups`; `buildEventGroups` builds the tree from them. An event
   falls in every group of a level it has a key for, so an event of two
@@ -382,7 +383,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   included: as a popover from 1024 pixels wide, a drawer from the side from
   768, and a bottom sheet below that. It never stays open over the calendar.
 - The chips wrap onto more rows, and are left out below 768 pixels, where
-  the count stands for them. `CalendarFilters` holds
+  the count stands for them. `FilterStrip` holds
   the tree being edited, so an edit shows before the link catches up, and
   writes it to the link only when the compiled query changes: an unfinished
   rule does not reload the calendar. The facets are read per window and filter.
@@ -403,7 +404,7 @@ at the right. The menus' triggers carry an icon and no arrow. Times render in th
   preset, Highlights: major aspects and sign ingresses without the Moon,
   plus stations, eclipses, and the long cycles. "No filter" is therefore
   written to the link as an empty group, never left out.
-- The View menu's views (`calendar-view-strip.constants.ts`: Body Signs, Major
+- The View menu's views (`view-strip.constants.ts`: Body Signs, Major
   Aspects, Retrogrades, Daily Cycles, Lunar Phases, Planetary Cycles, Eclipses,
   All Events) are the web's own, written by tag names and resolved against the
   facets (a view whose tags the data lacks is left out). Each sets three link
@@ -432,7 +433,7 @@ shape the menus, and a link naming such a tag has it dropped, silently: the API 
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for that window and cached per window), not of
   the whole dataset.
-- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view or preset that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `calendar-view-strip.utilities.ts`).
+- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view or preset that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `view-strip.utilities.ts`).
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and
@@ -458,7 +459,7 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   one that does not parse falls back to today.
 - The `filter` search parameter holds the ReUI filter tree as JSON, validated
   by the schemas in `src/hooks/use-calendar-search/calendar-search.constants.ts`; one that does not parse is
-  dropped. `toEventFilterInput` in `src/components/calendar-query/calendar-filters/` turns it into the
+  dropped. `toEventFilterInput` in `src/components/query-bar/filter-strip/components/event-filter-model/` turns it into the
   query's filter input, leaving out unfinished rules, and a
   month the filters empty says so apart from one with no events at all.
 

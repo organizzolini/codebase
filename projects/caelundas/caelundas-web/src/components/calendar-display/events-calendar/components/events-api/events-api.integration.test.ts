@@ -127,7 +127,7 @@ describe("events api", () => {
     });
   });
 
-  it("reads the presets", async () => {
+  it("reads the views", async () => {
     expect.hasAssertions();
 
     const data = { defaultView: null, views: [] };
@@ -287,7 +287,7 @@ describe("events api", () => {
     ]);
   });
 
-  it("reads the presets and the one the calendar opens on", async () => {
+  it("reads the views and the one the calendar opens on", async () => {
     expect.hasAssertions();
 
     const data = { defaultView: null, views: [] };

@@ -1,11 +1,11 @@
-import { toEventFilterInput } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filter-input.utilities";
-import { toPreset } from "../../../../calendar-query/calendar-filters/components/presets/presets.utilities";
+import { toEventFilterInput } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import {
   createEventGroupFields,
   getDefaultGrouping,
   resolveEventGrouping,
-} from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { toEventGroupingInput } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-input.utilities";
+} from "../../../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
+import { toEventGroupingInput } from "../../../../query-bar/group-strip/components/event-group-model/event-group-input.utilities";
+import { toView } from "../../../../query-bar/view-strip/components/views/views.utilities";
 import { parseCalendarDate } from "../calendar-window/calendar-window.utilities";
 import {
   describeDataset,
@@ -24,9 +24,9 @@ import {
 } from "./calendar-loader.constants";
 
 import type { CalendarSearch } from "../../../../../hooks/use-calendar-search/calendar-search.types";
-import type { EventFilterQuery } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { ResolvedPreset } from "../../../../calendar-query/calendar-filters/components/presets/presets.types";
-import type { EventGroupLevel } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventFilterQuery } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupLevel } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { ResolvedView } from "../../../../query-bar/view-strip/components/views/views.types";
 import type { CalendarData, CalendarEmptiness } from "./calendar-loader.types";
 import type {
   CalendarEventRecord,
@@ -45,7 +45,7 @@ export async function loadCalendar(
   const { anchor, read, visible } = await resolveWindows(search);
   // The facets are read for the visible days, and the grouping is resolved
   // against them, so a later load waits on nothing here.
-  const { dataset, defaultFilter, facets, presets } = await readBasics(visible);
+  const { dataset, defaultFilter, facets, views } = await readBasics(visible);
   const effectiveFilter = search.filter ?? defaultFilter;
   const filter = toEventFilterInput(effectiveFilter);
   const grouping = resolveGrouping(search, facets);
@@ -77,7 +77,7 @@ export async function loadCalendar(
     filtered: filter !== null,
     grouping,
     period: read,
-    presets,
+    views,
   };
 }
 
@@ -134,14 +134,14 @@ function isShown(event: CalendarEventRecord, visible: Period): boolean {
 }
 
 /**
- * Reads the view's facets, plus the dataset and presets, which hold for any
+ * Reads the view's facets, plus the dataset and views, which hold for any
  * period.
  */
 async function readBasics(visible: Period): Promise<{
   dataset: EventsDataset | null;
   defaultFilter: EventFilterQuery | undefined;
   facets: EventFacet[];
-  presets: ResolvedPreset[];
+  views: ResolvedView[];
 }> {
   const [facets, constants] = await Promise.all([
     readCached(
@@ -190,30 +190,30 @@ async function readCached<TValue>(
 }
 
 /**
- * Reads the dataset and the presets, with the default one's filter, which the
+ * Reads the dataset and the views, with the default one's filter, which the
  * API resolved against the data.
  */
 async function readConstants(): Promise<{
   dataset: EventsDataset | null;
   defaultFilter: EventFilterQuery | undefined;
-  presets: ResolvedPreset[];
+  views: ResolvedView[];
 }> {
   const [dataset, { defaultView, views: found }] = await Promise.all([
     describeDataset(),
     findViews(),
   ]);
-  const presets: ResolvedPreset[] = [];
+  const views: ResolvedView[] = [];
 
   // A loop rather than a mapping callback keeps the call stacks shallow.
-  for (const preset of found) {
-    presets.push(toPreset(preset));
+  for (const view of found) {
+    views.push(toView(view));
   }
 
   return {
     dataset,
     defaultFilter:
-      defaultView === null ? undefined : toPreset(defaultView).filter,
-    presets,
+      defaultView === null ? undefined : toView(defaultView).filter,
+    views,
   };
 }
 

@@ -9,7 +9,7 @@ import { MONTH_CLASS_NAME, NOTHING, WEEKDAY_NAMES } from "./month.constants";
 import { getMonthGrid, indexMonthEvents } from "./month.utilities";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "../week/components/calendar-all-day/calendar-all-day.types";
 import type { DayOpener } from "./month.types";
 import type { ReactNode } from "react";

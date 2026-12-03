@@ -4,12 +4,12 @@ import type {
   TimelineScale,
 } from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
 import type { CalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.types";
-import type { EventFilterQuery } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { EventGrouping } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
-import type { ViewSelection } from "../../components/calendar-query/calendar-view-strip/calendar-view-strip.types";
 import type { DayOpener } from "../../components/layouts/month/month.types";
 import type { AllDayMode } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
+import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGrouping } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { ViewSelection } from "../../components/query-bar/view-strip/view-strip.types";
 import type { CalendarSearch } from "./calendar-search.types";
 
 // 🏷️ Types

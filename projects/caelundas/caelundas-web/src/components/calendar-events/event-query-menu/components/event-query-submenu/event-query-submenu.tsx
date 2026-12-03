@@ -8,9 +8,9 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
-import { BranchSplitButton } from "../../../../calendar-query/branch-split-button/branch-split-button";
-import { COUNT_BADGE_CLASS_NAME } from "../../../../calendar-query/branch-split-button/branch-split-button.constants";
-import { toCountText } from "../../../../calendar-query/branch-split-button/branch-split-button.utilities";
+import { BranchSplitButton } from "../../../../query-pickers/branch-split-button/branch-split-button";
+import { COUNT_BADGE_CLASS_NAME } from "../../../../query-pickers/branch-split-button/branch-split-button.constants";
+import { toCountText } from "../../../../query-pickers/branch-split-button/branch-split-button.utilities";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
 import {

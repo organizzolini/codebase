@@ -1,6 +1,6 @@
 import { use } from "react";
 
-import { TagIcon } from "../../calendar-query/tag-icon/tag-icon";
+import { TagIcon } from "../../query-pickers/tag-icon/tag-icon";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { TagIconsContext } from "../tag-pill-label/tag-pill-label.constants";

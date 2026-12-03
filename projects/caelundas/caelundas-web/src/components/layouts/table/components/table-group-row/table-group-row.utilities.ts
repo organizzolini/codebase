@@ -10,7 +10,7 @@ import {
 import { getNameTint } from "../table-name-cell/table-name-cell.utilities";
 
 import type { ColorLegendEntry } from "../../../../calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
-import type { EventGroupNode } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { TableRowModel } from "../../table.types";
 import type { CSSProperties } from "react";
 

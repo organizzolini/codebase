@@ -1,5 +1,5 @@
-import { compareNatural } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
-import { ALL_TAGS_FIELD } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants";
+import { compareNatural } from "../../../../query-bar/group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
+import { ALL_TAGS_FIELD } from "../../../../query-bar/group-strip/components/event-group-model/event-group-fields.constants";
 
 import { sortCalendarGroups } from "./calendar-groups-sort.utilities";
 import {
@@ -8,7 +8,7 @@ import {
   TAG_PATH_SEPARATOR,
 } from "./calendar-groups.constants";
 
-import type { EventGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type {
   CalendarEventGroupKey,
   CalendarEventRecord,

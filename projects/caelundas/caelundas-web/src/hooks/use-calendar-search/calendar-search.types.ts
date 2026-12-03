@@ -2,9 +2,9 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.types";
-import type { EventFilterQuery } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { EventGrouping } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGrouping } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 
 /**
  * The calendar's URL search parameters.

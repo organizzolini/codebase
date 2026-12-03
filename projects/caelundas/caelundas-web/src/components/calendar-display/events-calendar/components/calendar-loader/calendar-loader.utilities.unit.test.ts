@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
-import { EMPTY_EVENT_FILTER } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
+import { EMPTY_EVENT_FILTER } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 
 import { loadCalendar } from "./calendar-loader.utilities";
 
-// The preset the API resolved against the fixture's tags, as it answers:
+// The view the API resolved against the fixture's tags, as it answers:
 // the events that stand still.
 const HIGHLIGHTS = {
   description: "The events most worth a look.",
@@ -27,8 +27,8 @@ const HIGHLIGHTS = {
 const MARCH = { date: "2026-03-15", layout: "month" } as const;
 
 describe(loadCalendar, () => {
-  it("opens on the default preset when the link names no filter", async () => {
-    serveCalendarApi({ defaultId: "highlights", presets: [HIGHLIGHTS] });
+  it("opens on the default view when the link names no filter", async () => {
+    serveCalendarApi({ defaultId: "highlights", views: [HIGHLIGHTS] });
 
     const data = await loadCalendar(MARCH);
 
@@ -37,17 +37,15 @@ describe(loadCalendar, () => {
     expect(data.events.map((event) => event.id)).toStrictEqual([
       "event-mercury-retrograde",
     ]);
-    expect(data.presets.map((preset) => preset.id)).toStrictEqual([
-      "highlights",
-    ]);
+    expect(data.views.map((view) => view.id)).toStrictEqual(["highlights"]);
   });
 
-  it("offers the presets without opening on one the API has none default", async () => {
-    serveCalendarApi({ presets: [HIGHLIGHTS] });
+  it("offers the views without opening on one the API has none default", async () => {
+    serveCalendarApi({ views: [HIGHLIGHTS] });
 
     const data = await loadCalendar(MARCH);
 
-    expect(data.presets).toHaveLength(1);
+    expect(data.views).toHaveLength(1);
     expect(data.filter).toBeUndefined();
     expect(data.filtered).toBe(false);
   });
@@ -128,7 +126,7 @@ describe(loadCalendar, () => {
 
     expect(data.filter).toBeUndefined();
     expect(data.filtered).toBe(false);
-    expect(api.requests.presets).toBe(1);
+    expect(api.requests.views).toBe(1);
   });
 
   it("counts each tag's events only in the days the view shows", async () => {

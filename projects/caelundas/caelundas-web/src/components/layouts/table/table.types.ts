@@ -1,7 +1,7 @@
 // 🏷️ Types
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupNode } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 
 /**
  * Days: `from` included, `through` excluded, both `YYYY-MM-DD` in `timeZone`.

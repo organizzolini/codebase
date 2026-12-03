@@ -2,15 +2,15 @@ import { createElement } from "react";
 
 import { formatDuration } from "../../../../../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
 import { formatCalendarDate } from "../../../../../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
-import { NUMERIC_TAG_NAME } from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filter-fields.constants";
+import { NUMERIC_TAG_NAME } from "../../../../../../query-bar/filter-strip/components/event-filter-model/event-filter-fields.constants";
 import {
   DERIVED_FIELD_IDS,
   DERIVED_OPERATORS,
   NUMBER_OPERATORS,
   TAG_OPERATORS,
   WEEKDAYS,
-} from "../../../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
-import { TagIcon } from "../../../../../../calendar-query/tag-icon/tag-icon";
+} from "../../../../../../query-bar/filter-strip/components/event-filter-model/event-filters.constants";
+import { TagIcon } from "../../../../../../query-pickers/tag-icon/tag-icon";
 import {
   readLocalHour,
   readLocalWeekday,

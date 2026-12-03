@@ -51,8 +51,8 @@ export interface CalendarApi {
     events: EventsQueryVariables[];
     facets: FacetsQueryVariables[];
     metrics: EventMetricsInput[];
-    presets: number;
     skyfield: SkyfieldInput[];
+    views: number;
     windows: WindowsQueryVariables[];
   };
 }
@@ -88,11 +88,6 @@ export interface CalendarApiOptions {
    */
   metricsError?: string;
   /**
-   * The presets the API offers, the one with the `defaultId` the
-   * preset the calendar opens on; none by default.
-   */
-  presets?: readonly Preset[];
-  /**
    * Builds the sky for each request; a bare SVG the size asked for by
    * default.
    */
@@ -103,6 +98,11 @@ export interface CalendarApiOptions {
    */
   skyfieldError?: string;
   tags?: readonly FixtureTag[];
+  /**
+   * The views the API offers, the one with the `defaultId` the
+   * view the calendar opens on; none by default.
+   */
+  views?: readonly View[];
 }
 
 /**
@@ -116,11 +116,6 @@ interface Appearance {
 }
 
 /**
- * One filter preset as the API answers it.
- */
-type Preset = ViewsQuery["views"][number];
-
-/**
  * The tag tree's lookups: each tag's ancestors, depth, root and full path.
  */
 interface Tree {
@@ -132,6 +127,11 @@ interface Tree {
   path: (id: string) => string;
   root: (id: string) => string;
 }
+
+/**
+ * One filter view as the API answers it.
+ */
+type View = ViewsQuery["views"][number];
 
 let served: CalendarApi | undefined;
 
@@ -180,8 +180,8 @@ export function serveCalendarApi(
       events: [],
       facets: [],
       metrics: [],
-      presets: 0,
       skyfield: [],
+      views: 0,
       windows: [],
     },
   };
@@ -245,12 +245,12 @@ export function serveCalendarApi(
       }));
     }),
     mockViewsQuery(async () => {
-      api.requests.presets += 1;
+      api.requests.views += 1;
 
       return answer(() => ({
         defaultView:
-          options.presets?.find(({ id }) => id === options.defaultId) ?? null,
-        views: [...(options.presets ?? [])],
+          options.views?.find(({ id }) => id === options.defaultId) ?? null,
+        views: [...(options.views ?? [])],
       }));
     }),
     mockWindowsQuery(async ({ variables }) => {

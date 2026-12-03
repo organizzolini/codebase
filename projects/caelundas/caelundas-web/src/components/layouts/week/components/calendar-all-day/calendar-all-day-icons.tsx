@@ -13,7 +13,7 @@ import { CalendarOpenGroups } from "../../../../calendar-display/events-calendar
 import { partitionGroups } from "./calendar-all-day.utilities";
 
 import type { CalendarEventGroup } from "../../../../calendar-display/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { EventGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

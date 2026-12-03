@@ -22,7 +22,7 @@ import type { CalendarEventRecord } from "../../calendar-display/events-calendar
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+} from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type {
   DayRange,
   TableColumn,

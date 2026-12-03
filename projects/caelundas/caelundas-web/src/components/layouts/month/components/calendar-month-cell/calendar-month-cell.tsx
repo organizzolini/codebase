@@ -14,7 +14,7 @@ import { CalendarOverflowList } from "../../../../calendar-events/calendar-overf
 import { MONTH_GROUP_CAP } from "../../month.constants";
 
 import type { CalendarEventRecord } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { DayOpener } from "../../month.types";
 import type { ReactNode } from "react";
 

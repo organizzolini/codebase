@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { ALL_MENUS } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants";
+import { ALL_MENUS } from "../../query-bar/group-strip/components/event-group-model/event-group-fields.constants";
 
 import {
   countGroupValues,
@@ -27,7 +27,7 @@ import type { CalendarEventRecord } from "../../calendar-display/events-calendar
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+} from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 import type { TableColumn } from "./table.types";
 
 function group(

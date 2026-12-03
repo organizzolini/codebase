@@ -10,7 +10,7 @@ import {
 } from "@codebase/presentation";
 
 import { useCalendarDisplay } from "../../../hooks/use-calendar-display/use-calendar-display";
-import { QueryCascader } from "../../calendar-query/query-cascader/query-cascader";
+import { QueryCascader } from "../../query-pickers/query-cascader/query-cascader";
 
 import {
   CHIP_CLASS_NAME,

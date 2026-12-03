@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
 import { isMetricLayout } from "../../calendar-display/events-calendar/components/layout-names/layout-names.utilities";
-import { TagIcon } from "../../calendar-query/tag-icon/tag-icon";
+import { TagIcon } from "../../query-pickers/tag-icon/tag-icon";
 
 import { COMPACT_SPAN } from "./components/calendar-metrics-span/calendar-metrics-span.constants";
 import { formatDurationSpan } from "./components/calendar-metrics-span/calendar-metrics-span.utilities";
@@ -106,13 +106,13 @@ export function formatMetricValue(
  */
 export function getMetricOptions(
   catalog: Readonly<MetricCatalog>,
-  view?: LayoutName,
+  layout?: LayoutName,
 ): CascaderNode[] {
   const options: CascaderNode[] = [];
 
   for (const branch of METRIC_BRANCHES) {
     const offered = catalog.metrics.filter(
-      (metric) => metric.unit === branch.unit && isOffered(metric, view),
+      (metric) => metric.unit === branch.unit && isOffered(metric, layout),
     );
 
     if (offered.length > 0) {
@@ -186,14 +186,14 @@ export function parseMetrics(value: unknown): string[] | undefined {
  */
 export function resolveMetrics(
   catalog: Readonly<MetricCatalog>,
-  view: LayoutName | undefined,
+  layout: LayoutName | undefined,
   slugs?: readonly string[],
 ): readonly string[] {
-  const layout = isMetricLayout(view) ? view : "charts";
+  const metricLayout = isMetricLayout(layout) ? layout : "charts";
   const known = (slugs ?? []).filter((slug) => catalog.bySlug.has(slug));
-  const chosen = known.length > 0 ? known : catalog.defaults[layout];
+  const chosen = known.length > 0 ? known : catalog.defaults[metricLayout];
 
-  return view === "charts" ? listChartMetrics(catalog, chosen) : chosen;
+  return layout === "charts" ? listChartMetrics(catalog, chosen) : chosen;
 }
 
 /**
@@ -268,13 +268,13 @@ function formatInstant(epochMilliseconds: number, timeZone: string): string {
 }
 
 /**
- * Whether the picker offers a metric on a view: the Charts leave out the dates.
+ * Whether the picker offers a metric on a layout: the Charts leave out the dates.
  */
 function isOffered(
   metric: Readonly<MetricDescriptor>,
-  view?: LayoutName,
+  layout?: LayoutName,
 ): boolean {
-  return view !== "charts" || !isInstantMetric(metric);
+  return layout !== "charts" || !isInstantMetric(metric);
 }
 
 /**

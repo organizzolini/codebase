@@ -3,17 +3,17 @@ import {
   parseTimelineScale,
 } from "../../components/calendar-display/events-calendar/components/layout-names/layout-names.utilities";
 import { parseCalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.utilities";
-import { normalizeEventFilter } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.utilities";
-import { MAXIMUM_GROUP_LEVELS } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
-import {
-  parseFoldedStrips,
-  toFoldSearch,
-} from "../../components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities";
 import { parseMetrics } from "../../components/layouts/metrics/metrics.utilities";
 import {
   parseAllDayMode,
   toAllDaySearch,
 } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { normalizeEventFilter } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.utilities";
+import { MAXIMUM_GROUP_LEVELS } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.constants";
+import {
+  parseFoldedStrips,
+  toFoldSearch,
+} from "../../components/query-bar/query-bar/components/query-strip-base/query-strip-base.utilities";
 
 import {
   agendaDaysSchema,
@@ -26,8 +26,8 @@ import {
   skySearchValueSchema,
 } from "./calendar-search.constants";
 
-import type { EventGrouping } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventGrouping } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
 import type { CalendarSearch, SkySearchValue } from "./calendar-search.types";
 
 /**

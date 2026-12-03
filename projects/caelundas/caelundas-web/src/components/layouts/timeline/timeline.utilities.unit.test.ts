@@ -1,15 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { buildEventGroups } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { buildEventGroups } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import { toTimelineRows } from "./timeline.utilities";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupNode } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
 
 // Events can only build groups that hold some, so a group with none is handed the timeline by the tree builder.
 vi.mock(
-  import("../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities"),
+  import("../../query-bar/group-strip/components/event-group-tree/event-group-tree.utilities"),
   async (importOriginal) => {
     const original = await importOriginal();
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createEventGroupFields } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { createEventGroupFields } from "../../components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import {
   cleanColumns,
@@ -10,7 +10,7 @@ import {
   dropUnofferedTags,
 } from "./calendar-search-flags.utilities";
 
-import type { EventFilterQuery } from "../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
 
 const FIELDS = createEventGroupFields([
   {

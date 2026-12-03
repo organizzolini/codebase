@@ -530,7 +530,7 @@ describe("index", () => {
 
     await waitFor(() => {
       expect(
-        within(screen.getByTestId("calendar-group-strip")).getByText("Sign"),
+        within(screen.getByTestId("group-strip")).getByText("Sign"),
       ).toBeDefined();
     }, BUILDER_WAIT);
     observer.disconnect();
@@ -545,11 +545,7 @@ describe("index", () => {
 
     await renderCalendarRoute(`/?date=2026-03-04&layout=table&group=${group}`);
 
-    const strip = await screen.findByTestId(
-      "calendar-group-strip",
-      {},
-      BUILDER_WAIT,
-    );
+    const strip = await screen.findByTestId("group-strip", {}, BUILDER_WAIT);
 
     await within(strip).findByText("Start / Month", {}, BUILDER_WAIT);
 
