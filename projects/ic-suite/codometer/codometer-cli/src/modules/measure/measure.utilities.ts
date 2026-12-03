@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { SOURCE_INPUT } from "./measure.constants";
 
 import type { ReportFindingsArguments } from "./measure.types";
@@ -7,6 +5,8 @@ import type {
   ResolvedCodometerConfiguration,
   RunMode,
 } from "@codometer/configuration";
+
+// 🌎 Public Functions
 
 /**
  * Replaces every configured input with the `--inputs` globs, measured as the `language` analysis with no other input active.
@@ -92,6 +92,8 @@ export function scopeToMode(
     ),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether a limit is written against an input: by its name in front of the metric, or unqualified where that input is the default.

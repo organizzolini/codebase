@@ -1,6 +1,8 @@
 import type { MetricRow } from "../changes/changes.types";
 import type { MetricUnit } from "@codometer/core";
 
+// 🌎 Public Functions
+
 /**
  * Formats a byte count in decimal megabytes or kilobytes, matching the decimal units limits are written in.
  */
@@ -61,3 +63,5 @@ export function listProjects(projects: readonly string[]): string {
     ? `${shown.join(", ")} and ${more} more`
     : `${projects.length} ${projects.length === 1 ? "project" : "projects"}: ${shown.join(", ")}`;
 }
+
+// 🔏 Private Functions

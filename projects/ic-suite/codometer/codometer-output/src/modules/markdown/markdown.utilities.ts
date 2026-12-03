@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { formatBytes } from "../render/render.utilities";
 
 import type { MeasurementScope, TargetSize } from "./markdown.types";
@@ -8,6 +6,8 @@ import type {
   CodometerStatisticGroup,
   CustomStatisticResultInstance,
 } from "@codometer/core";
+
+// 🌎 Public Functions
 
 /**
  * Build a single shields.io badge markdown image.
@@ -383,6 +383,8 @@ export function formatTargetSize(target: TargetSize): string {
 
   return target.compression === "none" ? size : `${size} ${target.compression}`;
 }
+
+// 🔏 Private Functions
 
 /** Where one breach sits: a file and its line, or a directory alone. */
 function locateInstance(instance: CustomStatisticResultInstance): string {
