@@ -1,4 +1,5 @@
 import path from "node:path";
+
 import type { CodependixBoundaryLevel } from "../boundaries/boundaries.types";
 
 // 🔏 Private Constants

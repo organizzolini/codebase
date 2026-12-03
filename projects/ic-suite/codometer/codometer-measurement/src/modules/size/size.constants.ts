@@ -1,4 +1,5 @@
 import { constants } from "node:zlib";
+
 import type { BrotliOptions } from "node:zlib";
 
 // 🔏 Private Constants

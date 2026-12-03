@@ -1,4 +1,5 @@
 import tsCompiler from "typescript";
+
 import type { TypescriptResult } from "./typescript.types";
 import type {
   CodometerSymbolKind,

@@ -1,4 +1,5 @@
 import { NUMBER_RULE } from "../scanner/scanner.constants";
+
 import type { LexicalGrammar } from "../scanner/scanner.types";
 
 // 🔏 Private Constants
