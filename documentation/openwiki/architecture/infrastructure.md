@@ -88,7 +88,7 @@ nx run infrastructure:postgres:recreate
 | Service | Image | Port | Volume | Purpose |
 |---------|-------|------|--------|---------|
 | **postgres** | `postgres:18-alpine` | 5432 | `postgres_data` | Shared PostgreSQL instance for all database-backed projects |
-| **searxng** | `searxng/searxng:latest` | 8889 | settings.yml (bind mount from `projects/affirmancy/configuration/searxng.settings.yml`) | Metasearch engine for local web search |
+| **searxng** | `searxng/searxng:latest` | 8889 | settings.yml (bind mount from `projects/affirmancy/affirmancy-core/configuration/searxng.settings.yml`) | Metasearch engine for local web search |
 | **open-webui** | `ghcr.io/open-webui/open-webui:main` | 3001 | `open-webui_data` | Web UI for local LLM inference via Ollama |
 
 ### PostgreSQL Multi-Project Initialization

@@ -2,7 +2,7 @@ import { Test } from "@nestjs/testing";
 import { describe, expect, it } from "vitest";
 
 import { environmentSchema } from "./interface.constants";
-import { MainModule } from "./interface.module";
+import { InterfaceModule } from "./interface.module";
 import { GraphqlClientService } from "./modules/graphql-client/graphql-client.service";
 import { GraphqlSchemaService } from "./modules/graphql-schema/graphql-schema.service";
 import { GraphqlServerService } from "./modules/graphql-server/graphql-server.service";
@@ -20,7 +20,7 @@ describe("main end-to-end suite", () => {
       expect.hasAssertions();
 
       const module = await Test.createTestingModule({
-        imports: [MainModule],
+        imports: [InterfaceModule],
       }).compile();
 
       expect(module.get(GraphqlClientService)).toBeInstanceOf(

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { MainModule, MapCommand, MapModule } from "./index.js";
+import { CodependixCliModule, MapCommand, MapModule } from "./index.js";
 
 describe("codependix-cli index", () => {
   it("exports the CLI surface", () => {
-    expect(MainModule).toBeDefined();
+    expect(CodependixCliModule).toBeDefined();
     expect(MapModule).toBeDefined();
     expect(MapCommand).toBeDefined();
   });

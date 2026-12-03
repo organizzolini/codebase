@@ -106,7 +106,7 @@ export class PerseusCommand extends CommandRunner {
       this.logger.error(`🌳 Failed fetching the Perseus tree`);
       return null;
     }
-    const treeData = await treeResponse.json();
+    const treeData: unknown = await treeResponse.json();
     const parsedTreeResponse = perseusTreeResponseSchema.safeParse(treeData);
     if (!parsedTreeResponse.success) {
       this.logger.error("🌳 Failed parsing the Perseus tree response");

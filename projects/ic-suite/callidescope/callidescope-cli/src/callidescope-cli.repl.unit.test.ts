@@ -7,7 +7,7 @@ vi.mock("@nestjs/core", () => ({
 }));
 
 vi.mock("./callidescope-cli.module.js", () => ({
-  MainModule: (): void => {},
+  CallidescopeCliModule: (): void => {},
 }));
 
 describe("repl bootstrap", () => {

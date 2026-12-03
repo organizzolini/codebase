@@ -12,7 +12,7 @@ import { PullRequestTemplateModule } from "./modules/pull-request-template/pull-
 import { PullRequestModule } from "./modules/pull-request/pull-request.module";
 
 /**
- * Root NestJS application module.
+ * Root NestJS application module, named for the project: `ComplianceModule`.
  */
 @Module({
   imports: [
@@ -31,4 +31,4 @@ import { PullRequestModule } from "./modules/pull-request/pull-request.module";
     PullRequestTemplateModule,
   ],
 })
-export class MainModule {}
+export class ComplianceModule {}

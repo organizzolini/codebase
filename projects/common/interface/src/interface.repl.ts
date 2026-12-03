@@ -1,13 +1,13 @@
 import "reflect-metadata";
 import { repl } from "@nestjs/core";
 
-import { MainModule } from "./interface.module";
+import { InterfaceModule } from "./interface.module";
 
 /**
  * Opens a REPL on the root module.
  */
 async function bootstrap(): Promise<void> {
-  await repl(MainModule);
+  await repl(InterfaceModule);
 }
 
 void bootstrap();

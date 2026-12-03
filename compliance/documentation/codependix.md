@@ -28,16 +28,16 @@ flowchart LR
   DiscoveryModule
   IssueModule
   LoggerModule([LoggerModule])
-  MainModule
+  ComplianceModule
   OrganizationProjectModule
   PullRequestModule
   PullRequestTemplateModule
-  MainModule --> AuditFilesModule
-  MainModule --> DiscoveryModule
-  MainModule --> IssueModule
-  MainModule --> OrganizationProjectModule
-  MainModule --> PullRequestModule
-  MainModule --> PullRequestTemplateModule
+  ComplianceModule --> AuditFilesModule
+  ComplianceModule --> DiscoveryModule
+  ComplianceModule --> IssueModule
+  ComplianceModule --> OrganizationProjectModule
+  ComplianceModule --> PullRequestModule
+  ComplianceModule --> PullRequestTemplateModule
   OrganizationProjectModule --> PullRequestModule
   PullRequestModule --> IssueModule
 ```

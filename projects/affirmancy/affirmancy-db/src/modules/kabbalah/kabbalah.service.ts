@@ -1,0 +1,142 @@
+import { Injectable } from "@nestjs/common";
+
+import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { Chakra } from "../body/modules/chakra/chakra.entity";
+import { Element } from "../element/modules/elemental/modules/element/element.entity";
+import { Color } from "../element/modules/material/modules/color/color.entity";
+import { SubjectService } from "../subject/subject.service";
+import { linkedRow, requireRow } from "../subject/subject.utilities";
+
+import { HEBREW_LETTER_CLASS_SEEDS } from "./kabbalah.constants";
+import { HebrewLetterClass } from "./modules/hebrew-letter-class/hebrew-letter-class.entity";
+import { HEBREW_LETTER_SEEDS } from "./modules/hebrew-letter/hebrew-letter.constants";
+import { HebrewLetter } from "./modules/hebrew-letter/hebrew-letter.entity";
+import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entity";
+import { SEFIRAH_SEEDS } from "./modules/sefirah/sefirah.constants";
+import { Sefirah } from "./modules/sefirah/sefirah.entity";
+
+import type { SeedingService } from "../database/database.types";
+import type { EntityManager } from "typeorm";
+
+/**
+ * Seeds the Sefirah and Hebrew letter subjects with the Hebrew letter class
+ * lookup. It runs after the Kabbalah world, element, astrology and chakra
+ * seeds, reads their rows by name, and never imports their modules.
+ */
+@Injectable()
+export class KabbalahService implements SeedingService {
+  // 🏗 Dependency Injection
+
+  constructor(private readonly subjectService: SubjectService) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
+
+  /** Seeds the Hebrew letters: class, governed element, planet or sign, path number and path ends. */
+  private async seedHebrewLetters(
+    entityManager: EntityManager,
+    links: {
+      readonly elements: ReadonlyMap<string, Element>;
+      readonly planets: ReadonlyMap<string, AstrologyPlanet>;
+      readonly sefirot: ReadonlyMap<string, Sefirah>;
+      readonly signs: ReadonlyMap<string, AstrologySign>;
+    },
+  ): Promise<ReadonlyMap<string, HebrewLetter>> {
+    const classes = await this.subjectService.seedLookups(
+      entityManager,
+      HebrewLetterClass,
+      HEBREW_LETTER_CLASS_SEEDS,
+    );
+
+    return this.subjectService.seedSubjects(
+      entityManager,
+      {
+        columnsOf: (seed) => {
+          const letterClass = requireRow(classes, seed.letterClass);
+
+          return {
+            element: linkedRow(links.elements, seed.element),
+            firstSefirah: requireRow(links.sefirot, seed.firstSefirah),
+            governs: letterClass.governs,
+            letterClass,
+            pathNumber: seed.pathNumber,
+            planet: linkedRow(links.planets, seed.planet),
+            secondSefirah: requireRow(links.sefirot, seed.secondSefirah),
+            sign: linkedRow(links.signs, seed.sign),
+          };
+        },
+        entity: HebrewLetter,
+      },
+      HEBREW_LETTER_SEEDS,
+    );
+  }
+
+  /** Seeds the Sefirah subjects with their Hebrew and Latin names, world, color and chakra. */
+  private async seedSefirot(
+    entityManager: EntityManager,
+    links: {
+      readonly chakras: ReadonlyMap<string, Chakra>;
+      readonly colors: ReadonlyMap<string, Color>;
+      readonly worlds: ReadonlyMap<string, KabbalahWorld>;
+    },
+  ): Promise<ReadonlyMap<string, Sefirah>> {
+    return this.subjectService.seedSubjects(
+      entityManager,
+      {
+        columnsOf: (seed) => ({
+          chakra: requireRow(links.chakras, seed.chakra),
+          color: requireRow(links.colors, seed.color),
+          hebrewName: seed.hebrewName,
+          latinName: seed.latinName,
+          world: requireRow(links.worlds, seed.world),
+        }),
+        entity: Sefirah,
+      },
+      SEFIRAH_SEEDS,
+    );
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * Loads these subjects and lookups in the caller's transaction, after
+   * the worlds, elements, astrology and chakras. Idempotent; never deletes.
+   */
+  public async seed(entityManager: EntityManager): Promise<void> {
+    const chakras = await this.subjectService.loadSubjects(
+      entityManager,
+      Chakra,
+    );
+    const colors = await this.subjectService.loadSubjects(entityManager, Color);
+    const elements = await this.subjectService.loadSubjects(
+      entityManager,
+      Element,
+    );
+    const worlds = await this.subjectService.loadSubjects(
+      entityManager,
+      KabbalahWorld,
+    );
+    const sefirot = await this.seedSefirot(entityManager, {
+      chakras,
+      colors,
+      worlds,
+    });
+
+    await this.seedHebrewLetters(entityManager, {
+      elements,
+      planets: await this.subjectService.loadSubjects(
+        entityManager,
+        AstrologyPlanet,
+      ),
+      sefirot,
+      signs: await this.subjectService.loadSubjects(
+        entityManager,
+        AstrologySign,
+      ),
+    });
+  }
+}

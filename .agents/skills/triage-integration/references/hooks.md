@@ -20,6 +20,10 @@ The commit gate is deliberately light: **ESLint, spelling, markdownlint, dead-co
 
 `<staged-commit>` is a throwaway commit of the index on top of `HEAD`, so Nx diffs `package.json` and `pnpm-lock.yaml` field by field the way CI does. To reproduce the run by hand, stage the files and pass `--head=$(git commit-tree "$(git write-tree)" -p HEAD --no-gpg-sign -m staged)`. A staged conformetry template adds `--files=configuration/ic-suite/conformetry.config.ts`, since `nx affected` cannot always see a template's instances; a repository with no `HEAD` falls back to one `--files=` flag per staged path.
 
+lint-staged failing with `Failed to back up original state` means files outside the commit are staged too. Run `git reset`, stage only that commit's files, and commit.
+
+A commit that edits a shared config (`configuration/tsconfig.json`, `nx.json`) invalidates the Nx cache for every project, so the hook typechecks all of them and can surface failures that exist on `main` and are unrelated to your change. Confirm against `main` before chasing one.
+
 A check **killed** rather than failed (exit 137, or lint-staged's `Task failed to spawn`) is memory pressure or a Node major that differs from `.nvmrc`; the hook prints which.
 
 ## commit-msg

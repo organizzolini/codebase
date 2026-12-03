@@ -1,0 +1,43 @@
+{
+  "dependencies": {
+    "@codebase/affirmancy-db": "workspace:*",
+    "@codebase/inference": "workspace:*",
+    "@codebase/observability": "workspace:*",
+    "@langchain/langgraph": "catalog:",
+    "@mozilla/readability": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
+    "jsdom": "catalog:",
+    "pluralize": "catalog:",
+    "reflect-metadata": "catalog:",
+    "tslib": "catalog:",
+    "typeorm": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@codebase/persistence": "workspace:*",
+    "@codebase/testing": "workspace:*",
+    "@golevelup/ts-vitest": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "@nx/eslint-plugin": "catalog:",
+    "@swc/helpers": "catalog:",
+    "@types/jsdom": "catalog:",
+    "@types/node": "catalog:",
+    "@types/pluralize": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "vitest": "catalog:"
+  },
+  "main": "src/index.ts",
+  "name": "@codebase/affirmancy-core",
+  "private": true,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "typeCoverage": {
+    "atLeast": 100,
+    "strict": true
+  },
+  "types": "src/index.ts"
+}

@@ -4,7 +4,7 @@ The shared package every database-backed project connects through, to Postgres, 
 
 ## Purpose
 
-Lexico, meanderaw, and caelundas each keep their tables in Postgres. This
+Affirmancy, Lexico, meanderaw, and caelundas each keep their tables in Postgres. This
 package holds the one way they connect, so the environment variables, the
 connection options, and the naming of each Postgres project's database,
 schema, and role are written once:
@@ -16,6 +16,17 @@ schema, and role are written once:
 
 The schema carries no environment, so a migration generated locally applies
 anywhere unchanged.
+
+The Compose init script creates each project's role, database, and schema, and
+it runs only when the `postgres_data` volume is first created. For a volume that
+already exists, add a new project by hand, naming only that project:
+
+```bash
+docker exec -e POSTGRES_PROJECTS=affirmancy postgres sh /docker-entrypoint-initdb.d/databases.sh
+```
+
+The script fails if the project's role already exists, so run it once per
+project.
 
 Key exports and responsibilities:
 
@@ -118,6 +129,35 @@ GraphQL adds its `@Field` decorators in a thin layer of its own. Nothing
 fills the `*By` columns but the application, so a command-line writer with
 no user identity leaves them empty. No entity names a schema: it comes from
 `<PROJECT>_POSTGRES_SCHEMA`.
+
+### Shared columns
+
+Six mixins add one column, and the check that guards it, to any abstract
+entity. Each takes the class to extend and returns an abstract class, so
+they compose in a chain and the order of the chain is the order of the
+columns:
+
+| Mixin          | Adds                                                                                  | Options                   |
+| -------------- | ------------------------------------------------------------------------------------- | ------------------------- |
+| `Nameable`     | `name`, a unique Title Case `varchar`                                                 | `length` (128)            |
+| `Sluggable`    | `slug`, a unique kebab case `varchar`, checked by `slug_kebab_case`                   | `length` (128)            |
+| `Emotable`     | `emoji`, a `varchar` of emoji characters, checked by `emoji_characters`               | `length` (32), `required` |
+| `Describable`  | `note`, a `text`                                                                      | `required`                |
+| `Sortable`     | `rank`, a `bigint` read as a number                                                   | none                      |
+| `Symbolizable` | `symbol`, a nullable text glyph of 32 characters, checked by `symbol_text_characters` | none                      |
+
+```ts
+export abstract class Subject extends Sluggable(
+  Sortable(Nameable(Emotable(SymbolicEntity, { required: true }))),
+) {}
+```
+
+`required` types the property as `string` and makes the column not null;
+otherwise it is nullable. The check constraint names and the patterns behind
+them (`EMOJI_CHECK_*`, `SLUG_CHECK_*`, `SYMBOL_CHECK_*`) are exported too, for
+an entity that checks another column against the same pattern. The checks are
+real Postgres constraints, and the integration test runs them against a
+container.
 
 ### Migrations
 

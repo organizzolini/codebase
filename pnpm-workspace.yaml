@@ -8,6 +8,7 @@ packages:
   - integration
   - projects/*
   - projects/common/*
+  - projects/affirmancy/*
   - projects/caelundas/*
   - "!projects/caelundas"
   - projects/ic-suite/callidescope/*
@@ -79,6 +80,11 @@ catalog:
   "@graphql-codegen/typescript-msw": ^5.0.0
   "@graphql-codegen/typescript-operations": ^7.0.0
   "@graphql-typed-document-node/core": ^3.2.0
+  "@langchain/core": ^1.5.1
+  "@langchain/langgraph": ^1.7.5
+  "@langchain/langgraph-checkpoint-postgres": ^1.1.4
+  "@langchain/openrouter": ^0.4.26
+  "@mozilla/readability": ^0.6.0
   "@nestjs/apollo": ^14.0.2
   "@nestjs/common": ^11.1.21 || ^12.0.1
   "@nestjs/config": ^12.0.0
@@ -115,6 +121,7 @@ catalog:
   "@testing-library/react": ^16.3.2
   "@types/cheerio-tableparser": ^1.0.0
   "@types/eslint-plugin-jsx-a11y": ^6.10.1
+  "@types/jsdom": ^30.0.0
   "@types/lodash": ^4.17.24
   "@types/mdast": ^4.0.4
   "@types/mustache": ^4.2.6

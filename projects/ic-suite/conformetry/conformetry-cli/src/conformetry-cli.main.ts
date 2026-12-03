@@ -8,7 +8,7 @@ import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MainModule } from "./conformetry-cli.module";
+import { ConformetryCliModule } from "./conformetry-cli.module";
 
 /**
  * Bootstraps the NestJS command application.
@@ -17,7 +17,7 @@ async function main(): Promise<void> {
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
-  await CommandFactory.run(MainModule, {
+  await CommandFactory.run(ConformetryCliModule, {
     bufferLogs: true,
     errorHandler: (error) => {
       process.exitCode = 1;

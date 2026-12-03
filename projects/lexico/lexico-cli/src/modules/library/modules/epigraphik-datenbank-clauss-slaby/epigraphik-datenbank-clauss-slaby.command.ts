@@ -106,7 +106,7 @@ export class EpigraphikDatenbankClaussSlabyCommand extends CommandRunner {
       return true;
     }
 
-    const payload = await response.json();
+    const payload: unknown = await response.json();
     const parsedChunkResponse =
       epigraphikDatenbankChunkResponseSchema.safeParse(payload);
     if (!parsedChunkResponse.success) {
