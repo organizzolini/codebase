@@ -1,5 +1,7 @@
 import { z } from "zod";
+
 import { authorEra, textCollections } from "@codebase/lexico-db";
+
 import type { AuthorEra, TextCollection } from "@codebase/lexico-db";
 
 // 🔏 Private Constants
