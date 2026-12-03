@@ -7,7 +7,7 @@ import {
   WHITESPACE_PATTERN,
 } from "./ssh-signing.constants";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /** One line of an allowed signers file: a principal, its namespaces, a key. */
 export function formatAllowedSigner(email: string, publicKey: string): string {
@@ -43,6 +43,8 @@ export function readSshPublicKey(commit: string): string | undefined {
     return undefined;
   }
 }
+
+// 🔏 Private Functions
 
 /**
  * Reads one length-prefixed string at `offset`, and throws when the length runs past the end.

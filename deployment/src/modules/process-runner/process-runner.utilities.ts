@@ -1,5 +1,7 @@
 import type { CapturedProcess } from "./process-runner.types";
 
+// 🌎 Public Functions
+
 /** Says what went wrong, from anything a failed step threw. */
 export function describeError(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
@@ -37,3 +39,5 @@ export function requireVariable(
 
   return value;
 }
+
+// 🔏 Private Functions

@@ -8,7 +8,7 @@ import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-fil
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { TagBranches } from "./tag-flags.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Whether a filter holds a rule the branches could split, so they are only read when needed.
@@ -83,7 +83,7 @@ export function splitByBranch(
   return { combinator: filter.combinator, groups, rules };
 }
 
-// 🌎 Public Functions
+// 🔏 Private Functions
 
 /**
  * The branch each of a rule's tags belongs to, as groups of values in order; the tags no branch is known for join the first group, where they match nothing as before.

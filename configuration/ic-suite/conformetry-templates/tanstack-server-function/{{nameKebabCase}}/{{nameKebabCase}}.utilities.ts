@@ -5,8 +5,6 @@ import type {
   Post{{namePascalCase}}Input,
 } from "./{{nameKebabCase}}.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -28,3 +26,5 @@ export function save{{namePascalCase}}(
   // TODO: Write the record to its data source.
   return { id: input.id, title: input.title };
 }
+
+// 🔏 Private Functions

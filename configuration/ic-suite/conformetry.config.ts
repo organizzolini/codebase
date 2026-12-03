@@ -1,7 +1,10 @@
 import { z } from "zod";
 
 import type { ConformetryGeneratorInputDefinition } from "@conformetry/configuration";
-import type { ConformetryNxConfiguration } from "@conformetry/nx";
+import type {
+  ConformetryNxConfiguration,
+  ConformetryNxInstanceGroup,
+} from "@conformetry/nx";
 
 export const CONFORMETRY_PATTERNS = [
   "configuration/ic-suite/conformetry.config.ts",
@@ -31,6 +34,32 @@ function defineInputs(
   }
 
   return inputs;
+}
+
+/**
+ * The instance groups of a TypeScript file generator: modules in NestJS
+ * projects, components and hooks in React projects, `testing` folders in both,
+ * and the one untagged project that holds modules without a framework tag.
+ */
+function defineFileInstances(suffix: string): ConformetryNxInstanceGroup[] {
+  const within = (...folders: string[]): string[] =>
+    folders.map((folder) => `${folder}/**/*.${suffix}.ts`);
+
+  return [
+    {
+      exclude: ["**/examples/**"],
+      patterns: within("src/modules", "testing"),
+      tags: ["framework:nestjs"],
+    },
+    {
+      exclude: ["**/examples/**"],
+      patterns: within("src/components", "src/hooks", "testing"),
+      tags: ["framework:react"],
+    },
+    {
+      patterns: within("projects/common/testing/src/modules"),
+    },
+  ];
 }
 
 const conformetryConfiguration: ConformetryNxConfiguration = [
@@ -449,6 +478,45 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     name: "react-hook-file",
     templatePath:
       "configuration/ic-suite/conformetry-templates/react-hook-file",
+  },
+  {
+    description:
+      "A types file — the section banner for the types a module, component, hook, or testing folder declares — added to an existing folder",
+    inputs: defineInputs({
+      module: z.string().describe("Folder to add the file to, in kebab-case"),
+      name: z.string().describe("File name stem in kebab-case"),
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: defineFileInstances("types"),
+    name: "typescript-types-file",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/typescript-types-file",
+  },
+  {
+    description:
+      "A constants file — the section banner for the constants a module, component, hook, or testing folder declares — added to an existing folder",
+    inputs: defineInputs({
+      module: z.string().describe("Folder to add the file to, in kebab-case"),
+      name: z.string().describe("File name stem in kebab-case"),
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: defineFileInstances("constants"),
+    name: "typescript-constants-file",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/typescript-constants-file",
+  },
+  {
+    description:
+      "A utilities file — public functions, then private ones — added to an existing module, component, hook, or testing folder",
+    inputs: defineInputs({
+      module: z.string().describe("Folder to add the file to, in kebab-case"),
+      name: z.string().describe("File name stem in kebab-case"),
+      project: z.string().describe("Parent project name in kebab-case"),
+    }),
+    instances: defineFileInstances("utilities"),
+    name: "typescript-utilities-file",
+    templatePath:
+      "configuration/ic-suite/conformetry-templates/typescript-utilities-file",
   },
   {
     description:

@@ -1,5 +1,7 @@
 import type { CapturedProcess } from "./process-runner.types";
 
+// 🌎 Public Functions
+
 /**
  * Says what went wrong, from anything a failed step threw.
  * @returns Its message, or the thrown value as text.
@@ -41,3 +43,5 @@ export function requireVariable(
 
   return value;
 }
+
+// 🔏 Private Functions

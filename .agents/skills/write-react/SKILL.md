@@ -15,15 +15,16 @@ Every shape below has a conformetry generator, and the generator's template is
 also the standard the file is validated against. Generate rather than writing
 the file by hand:
 
-| Shape                 | Generator                                                                                         | Lands in                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Component folder      | `nx g conformetry:react-component-folder --name=user-card --project=<project>`                    | `src/components/user-card/`                |
-| Component in a folder | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>` | `src/components/user-card/user-avatar.tsx` |
-| Hook folder           | `nx g conformetry:react-hook-folder --name=use-user --project=<project>`                          | `src/hooks/use-user/`                      |
-| Hook in a folder      | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`     | `src/hooks/use-user/use-user-name.ts`      |
-| Route                 | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>`            | `src/routes/word.$id.tsx`                  |
-| Server functions      | `nx g conformetry:tanstack-server-function --name=bookmarks --project=<project>`                  | `src/modules/bookmarks/`                   |
-| Application           | `nx g conformetry:tanstack-application --name=<name> --directory=projects`                        | `projects/<name>/`                         |
+| Shape                       | Generator                                                                                                                                                        | Lands in                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Component folder            | `nx g conformetry:react-component-folder --name=user-card --project=<project>`                                                                                   | `src/components/user-card/`                   |
+| Component in a folder       | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>`                                                                | `src/components/user-card/user-avatar.tsx`    |
+| Hook folder                 | `nx g conformetry:react-hook-folder --name=use-user --project=<project>`                                                                                         | `src/hooks/use-user/`                         |
+| Hook in a folder            | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`                                                                    | `src/hooks/use-user/use-user-name.ts`         |
+| Types, constants, utilities | `nx g conformetry:typescript-types-file --name=user-card --module=user-card --project=<project>` (also `typescript-constants-file`, `typescript-utilities-file`) | `src/components/user-card/user-card.types.ts` |
+| Route                       | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>`                                                                           | `src/routes/word.$id.tsx`                     |
+| Server functions            | `nx g conformetry:tanstack-server-function --name=bookmarks --project=<project>`                                                                                 | `src/modules/bookmarks/`                      |
+| Application                 | `nx g conformetry:tanstack-application --name=<name> --directory=projects`                                                                                       | `projects/<name>/`                            |
 
 A template is the standard its instances are validated against, bodies
 included: every declaration, statement, and section comment it writes must

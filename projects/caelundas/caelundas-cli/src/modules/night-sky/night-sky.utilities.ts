@@ -28,7 +28,7 @@ import type {
   StarIndex,
 } from "./night-sky.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Builds the night sky's rows from the three files: stars as bright as the eye
@@ -190,7 +190,7 @@ export function traceConstellationEdges(
   return groupEdges([...segments.values()]);
 }
 
-// 🌎 Public Functions
+// 🔏 Private Functions
 
 /** Groups edges by their constellation's designation, in first-seen order. */
 function groupEdges(

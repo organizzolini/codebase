@@ -11,9 +11,10 @@ The conventions every NestJS project here shares: the service and command librar
 **Scaffold, then fill in.** Generate the files with [conformetry-generate](../conformetry-generate/SKILL.md) rather than writing them by hand; the generator output is what `conformetry-validate` holds every module to.
 
 ```bash
-nx g conformetry:nestjs-service-module --name=<domain>   # module, service, constants, types, unit test
+nx g conformetry:nestjs-service-module --name=<domain>   # module, service, unit test
 nx g conformetry:nestjs-command-module --name=<domain>   # a nest-commander command beside them
 nx g conformetry:nestjs-graphql-module --name=<domain>   # resolver, dataloader, entities, args; see references/graphql.md
+nx g conformetry:typescript-types-file --name=<domain> --module=<domain> --project=<project>      # also typescript-constants-file and typescript-utilities-file, only when the module needs one
 ```
 
 ## A Module's Files

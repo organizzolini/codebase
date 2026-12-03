@@ -4,7 +4,7 @@ import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-fil
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { EventGroupLevelEntity } from "../grouping/event-group-level.entities";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * One level without the tags a menu leaves out, or nothing when it names only such tags.
@@ -78,7 +78,7 @@ export function sanitizeFilter(
   return { combinator: filter.combinator, groups, rules };
 }
 
-// 🌎 Public Functions
+// 🔏 Private Functions
 
 /**
  * The levels without those that name a tag a menu leaves out: a level left with none of its tags is dropped.
