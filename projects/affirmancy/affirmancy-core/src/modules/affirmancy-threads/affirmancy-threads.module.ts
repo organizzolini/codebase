@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { CheckpointerModule } from "@codebase/inference";
+import { ThreadModule } from "@codebase/inference";
 
 import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
 
@@ -13,7 +13,7 @@ import { AffirmancyThreadsService } from "./affirmancy-threads.service";
 @Module({
   controllers: [],
   exports: [AffirmancyThreadsService],
-  imports: [CheckpointerModule.forRoot({ project: THREAD_APPLICATION })],
+  imports: [ThreadModule.forRoot({ project: THREAD_APPLICATION })],
   providers: [AffirmancyThreadsService],
 })
 export class AffirmancyThreadsModule {}

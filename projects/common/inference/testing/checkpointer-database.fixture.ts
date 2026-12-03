@@ -4,6 +4,7 @@ import { Test } from "@nestjs/testing";
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
 import { CheckpointerModule } from "../src/modules/checkpointer/checkpointer.module";
+import { ThreadModule } from "../src/modules/thread/thread.module";
 
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 import type { TestingModule } from "@nestjs/testing";
@@ -14,7 +15,7 @@ export const CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 /** The project the testing database and variables are named for. */
 export const CHECKPOINTER_TEST_PROJECT = "checkpoints";
 
-/** A throwaway Postgres and a module with the checkpointer connected to it. */
+/** A throwaway Postgres and a module connected to it. */
 export interface CheckpointerDatabase {
   readonly close: () => Promise<void>;
   readonly container: StartedPostgresContainer;
@@ -35,6 +36,7 @@ export async function startCheckpointerDatabase(): Promise<CheckpointerDatabase>
         load: [() => ({ ...container.environment })],
       }),
       CheckpointerModule.forRoot({ project: CHECKPOINTER_TEST_PROJECT }),
+      ThreadModule.forRoot({ project: CHECKPOINTER_TEST_PROJECT }),
     ],
   }).compile();
 

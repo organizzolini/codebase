@@ -2,11 +2,14 @@ import { describe, expect, it } from "vitest";
 
 import {
   errorMessageOf,
+  fenced,
   hasNextTask,
+  messagesAddedAt,
   messagesFrom,
+  nodesWaitingAt,
   stateValuesOf,
   statusOf,
-} from "./thread-history.utilities";
+} from "./thread.utilities";
 
 import type { CheckpointTuple } from "@langchain/langgraph";
 
@@ -21,7 +24,7 @@ function tupleOf(
   } as unknown as CheckpointTuple;
 }
 
-describe("thread history utilities", () => {
+describe("thread utilities", () => {
   describe(statusOf, () => {
     it("is completed when no node is waiting", () => {
       expect(statusOf(tupleOf({ total: 3 }))).toBe("completed");
@@ -89,6 +92,45 @@ describe("thread history utilities", () => {
       expect(messagesFrom(["a", 1])).toStrictEqual(["a", 1]);
       expect(messagesFrom("a")).toStrictEqual([]);
       expect(messagesFrom(undefined)).toStrictEqual([]);
+    });
+  });
+
+  describe(messagesAddedAt, () => {
+    it("reads what the channel gained beyond the messages already seen", () => {
+      expect(
+        messagesAddedAt(tupleOf({ messages: ["a", "b", "c"] }), "messages", 1),
+      ).toStrictEqual(["b", "c"]);
+    });
+
+    it("is empty without a channel", () => {
+      expect(
+        messagesAddedAt(tupleOf({ messages: ["a"] }), undefined, 0),
+      ).toStrictEqual([]);
+    });
+  });
+
+  describe(nodesWaitingAt, () => {
+    it("names the nodes the trigger channels will run, and the entry point", () => {
+      expect(
+        nodesWaitingAt(
+          tupleOf({ __start__: {}, "branch:to:one": null, "branch:to:two": 1 }),
+        ),
+      ).toStrictEqual(["__start__", "one", "two"]);
+    });
+
+    it("is empty without a checkpoint", () => {
+      expect(nodesWaitingAt(undefined)).toStrictEqual([]);
+    });
+  });
+
+  describe(fenced, () => {
+    it("fences text as it is and anything else as JSON", () => {
+      expect(fenced("hello")).toBe("```text\nhello\n```");
+      expect(fenced({ a: 1 })).toBe('```json\n{\n  "a": 1\n}\n```');
+    });
+
+    it("uses a fence longer than any run of backticks inside", () => {
+      expect(fenced("a ```` b")).toBe("`````text\na ```` b\n`````");
     });
   });
 });

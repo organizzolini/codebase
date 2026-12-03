@@ -7,9 +7,11 @@ export type {
   ThreadGrammar,
   ThreadListOptions,
   ThreadModelCall,
+  ThreadRenderOptions,
   ThreadRow,
   ThreadState,
   ThreadView,
+  ThreadViewFormat,
   ThreadViewOptions,
   ThreadViewStep,
 } from "./modules/affirmancy-threads/affirmancy-threads.types";
@@ -121,3 +123,4 @@ export {
 export { ResearchModule } from "./modules/research/research.module";
 export { ResearchService } from "./modules/research/research.service";
 export type { ResearchSource } from "./modules/research/research.types";
+export { THREAD_FORMATS as THREAD_VIEW_FORMATS } from "@codebase/inference";

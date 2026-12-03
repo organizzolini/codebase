@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { ThreadHistoryService, ThreadNotFoundError } from "@codebase/inference";
+import { ThreadNotFoundError, ThreadService } from "@codebase/inference";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AffirmancyThreadsService } from "./affirmancy-threads.service";
 
-import type { ThreadDetails } from "@codebase/inference";
+import type { ThreadDetails, ThreadSummary } from "@codebase/inference";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
 const METADATA = {
@@ -24,20 +24,20 @@ const CALL = {
 };
 
 async function build(): Promise<{
-  history: DeepMocked<ThreadHistoryService>;
   service: AffirmancyThreadsService;
+  threads: DeepMocked<ThreadService>;
 }> {
   const { instance, mock } = await buildTestingModule(
     AffirmancyThreadsService,
     {
-      mocks: [ThreadHistoryService],
+      mocks: [ThreadService],
     },
   );
 
-  return { history: mock(ThreadHistoryService), service: instance };
+  return { service: instance, threads: mock(ThreadService) };
 }
 
-function threadOf(overrides: Partial<ThreadDetails> = {}): ThreadDetails {
+function summaryOf(overrides: Partial<ThreadSummary> = {}): ThreadSummary {
   return {
     metadata: METADATA,
     startedAt: new Date("2026-12-02T10:00:00Z"),
@@ -49,12 +49,16 @@ function threadOf(overrides: Partial<ThreadDetails> = {}): ThreadDetails {
   };
 }
 
+function threadOf(overrides: Partial<ThreadDetails> = {}): ThreadDetails {
+  return { ...summaryOf(), steps: [], ...overrides };
+}
+
 describe(AffirmancyThreadsService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(AffirmancyThreadsService, {
-      mocks: [ThreadHistoryService],
+      mocks: [ThreadService],
     });
 
     expect(instance).toBeInstanceOf(AffirmancyThreadsService);
@@ -64,11 +68,11 @@ describe(AffirmancyThreadsService, () => {
     it("filters the threads by application, kind and subject, and keeps affirmancy threads", async () => {
       expect.hasAssertions();
 
-      const { history, service } = await build();
+      const { service, threads } = await build();
 
-      history.listThreads.mockResolvedValue([
-        threadOf(),
-        threadOf({ metadata: { application: "lexico" } }),
+      threads.listThreads.mockResolvedValue([
+        summaryOf(),
+        summaryOf({ metadata: { application: "lexico" } }),
       ]);
 
       const rows = await service.listThreads({
@@ -77,7 +81,7 @@ describe(AffirmancyThreadsService, () => {
         subjectSlug: "head",
       });
 
-      expect(history.listThreads).toHaveBeenCalledWith({
+      expect(threads.listThreads).toHaveBeenCalledWith({
         limit: 5,
         metadata: {
           application: "affirmancy",
@@ -92,14 +96,14 @@ describe(AffirmancyThreadsService, () => {
     it("filters by application alone when no kind or subject is given", async () => {
       expect.hasAssertions();
 
-      const { history, service } = await build();
+      const { service, threads } = await build();
 
-      history.listThreads.mockResolvedValue([]);
+      threads.listThreads.mockResolvedValue([]);
 
       await expect(service.listThreads({ limit: 20 })).resolves.toStrictEqual(
         [],
       );
-      expect(history.listThreads).toHaveBeenCalledWith({
+      expect(threads.listThreads).toHaveBeenCalledWith({
         limit: 20,
         metadata: { application: "affirmancy" },
       });
@@ -110,10 +114,10 @@ describe(AffirmancyThreadsService, () => {
     it("reads a thread as typed sections", async () => {
       expect.hasAssertions();
 
-      const { history, service } = await build();
+      const { service, threads } = await build();
 
-      history.readThread.mockResolvedValue(
-        threadOf({ errorMessage: "boom", status: "failed" }),
+      threads.getThread.mockResolvedValue(
+        summaryOf({ errorMessage: "boom", status: "failed" }),
       );
 
       await expect(service.viewThread("thread-1")).resolves.toStrictEqual({
@@ -133,34 +137,38 @@ describe(AffirmancyThreadsService, () => {
         totalTokens: 3,
         validationFailures: [],
       });
-      expect(history.readThread).toHaveBeenCalledWith("thread-1", {});
+      expect(threads.getWholeThread).not.toHaveBeenCalled();
     });
 
     it("reads the model calls of every step when asked", async () => {
       expect.hasAssertions();
 
-      const { history, service } = await build();
+      const { service, threads } = await build();
 
-      history.readThread.mockResolvedValue(
-        threadOf({ steps: [{ messages: [CALL], step: 2 }] }),
+      threads.getWholeThread.mockResolvedValue(
+        threadOf({
+          steps: [{ messages: [CALL], nodes: ["generate_document"], step: 2 }],
+        }),
       );
 
       const view = await service.viewThread("thread-1", {
         includeMessages: true,
       });
 
-      expect(history.readThread).toHaveBeenCalledWith("thread-1", {
+      expect(threads.getWholeThread).toHaveBeenCalledWith("thread-1", {
         messagesChannel: "modelCalls",
       });
-      expect(view.steps).toStrictEqual([{ modelCalls: [CALL], step: 2 }]);
+      expect(view.steps).toStrictEqual([
+        { modelCalls: [CALL], nodes: ["generate_document"], step: 2 },
+      ]);
     });
 
     it("names the id of a thread that is unknown", async () => {
       expect.hasAssertions();
 
-      const { history, service } = await build();
+      const { service, threads } = await build();
 
-      history.readThread.mockRejectedValue(new ThreadNotFoundError("nope"));
+      threads.getThread.mockRejectedValue(new ThreadNotFoundError("nope"));
 
       await expect(service.viewThread("nope")).rejects.toThrow(
         new ThreadNotFoundError("nope"),
@@ -170,10 +178,10 @@ describe(AffirmancyThreadsService, () => {
     it("names the id of a thread that belongs to another application", async () => {
       expect.hasAssertions();
 
-      const { history, service } = await build();
+      const { service, threads } = await build();
 
-      history.readThread.mockResolvedValue(
-        threadOf({ metadata: { application: "lexico" } }),
+      threads.getThread.mockResolvedValue(
+        summaryOf({ metadata: { application: "lexico" } }),
       );
 
       await expect(service.viewThread("thread-1")).rejects.toThrow(
@@ -184,13 +192,51 @@ describe(AffirmancyThreadsService, () => {
     it("lets any other failure through", async () => {
       expect.hasAssertions();
 
-      const { history, service } = await build();
+      const { service, threads } = await build();
 
-      history.readThread.mockRejectedValue(new Error("database down"));
+      threads.getThread.mockRejectedValue(new Error("database down"));
 
       await expect(service.viewThread("thread-1")).rejects.toThrow(
         "database down",
       );
+    });
+  });
+
+  describe("renderThread", () => {
+    it("writes the view as JSON", async () => {
+      expect.hasAssertions();
+
+      const { service, threads } = await build();
+
+      threads.getThread.mockResolvedValue(summaryOf());
+
+      const text = await service.renderThread("thread-1", { format: "json" });
+
+      expect(JSON.parse(text)).toMatchObject({
+        kind: "reference",
+        threadId: "thread-1",
+        tokenUsage: CALL.usage,
+      });
+    });
+
+    it("writes the view as markdown, with the messages when asked", async () => {
+      expect.hasAssertions();
+
+      const { service, threads } = await build();
+
+      threads.getWholeThread.mockResolvedValue(
+        threadOf({
+          steps: [{ messages: [CALL], nodes: ["generate_document"], step: 2 }],
+        }),
+      );
+
+      const text = await service.renderThread("thread-1", {
+        format: "markdown",
+        includeMessages: true,
+      });
+
+      expect(text).toContain("# Thread thread-1");
+      expect(text).toContain("### Step 2 (generate_document)");
     });
   });
 });

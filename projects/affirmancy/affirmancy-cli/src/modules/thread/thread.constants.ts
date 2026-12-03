@@ -1,11 +1,20 @@
-// ♟️ Constants
+import { THREAD_VIEW_FORMATS } from "@codebase/affirmancy-core";
 
-/** One level of indentation in the printed thread. */
-export const INDENT = "  ";
+// ♟️ Constants
 
 /** A thread id: the UUID the core gives each thread. */
 export const THREAD_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/iu;
+
+/** `--format` names a text `thread` cannot write. */
+export class InvalidThreadFormatError extends Error {
+  constructor(value: string) {
+    super(
+      `--format must be one of ${THREAD_VIEW_FORMATS.join(", ")}, not "${value}"`,
+    );
+    this.name = "InvalidThreadFormatError";
+  }
+}
 
 /** The argument is not a thread id, so no query was made. */
 export class InvalidThreadIdError extends Error {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { formatStartedAt, formatThreadTable } from "./threads.utilities";
+import { formatThreadTable } from "./threads.utilities";
 
 import type { ThreadRow } from "@codebase/affirmancy-core";
 
@@ -16,12 +16,6 @@ const THREAD: ThreadRow = {
 };
 
 describe("run table formatting", () => {
-  describe(formatStartedAt, () => {
-    it("drops the milliseconds", () => {
-      expect(formatStartedAt(THREAD.startedAt)).toBe("2026-12-02T14:03:11Z");
-    });
-  });
-
   describe(formatThreadTable, () => {
     it("lines up the headings and every thread, numbers to the right", () => {
       expect(

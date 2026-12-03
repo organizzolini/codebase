@@ -18,7 +18,11 @@ import {
   GrammarService,
   SubjectService,
 } from "@codebase/affirmancy-db";
-import { CheckpointerModule, InferenceService } from "@codebase/inference";
+import {
+  CheckpointerModule,
+  InferenceService,
+  ThreadModule,
+} from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
@@ -161,6 +165,7 @@ describe(AffirmationGraphService, () => {
       imports: [
         LoggerModule,
         CheckpointerModule.forRoot({ project: "affirmancy" }),
+        ThreadModule.forRoot({ project: "affirmancy" }),
       ],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",

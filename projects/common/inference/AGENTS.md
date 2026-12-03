@@ -37,13 +37,26 @@ imports `CheckpointerModule.forRoot({ project })`.
   `config.metadata` to `put` but does not copy it into the checkpoint's
   metadata, so the saver is wrapped (`withConfigMetadata`) to merge it in;
   without that a thread cannot be found again by what it is about.
-- `thread-history`: `ThreadHistoryService` reads threads back and knows nothing
-  of any graph. `listThreads({ metadata?, limit })` finds threads whose
-  checkpoint metadata contains `metadata` (a JSON `@>` match), newest first, with
+- `thread`: `ThreadModule.forRoot({ project })` provides `ThreadService`, which reads
+  threads back and knows nothing of any graph. It is a top-level module, not a
+  submodule of the checkpointer, and keeps a `CheckpointerService` of its own
+  for the same project (a static import of `CheckpointerModule` would build a
+  second, option-less one, and `codependix-bound` needs the bare module to
+  resolve), so an application imports it without `CheckpointerModule`.
+  `listThreads({ metadata?, limit })` finds threads whose checkpoint metadata
+  contains `metadata` (a JSON `@>` match), newest first, with
   `{ threadId, metadata, startedAt, stepCount, status, values, errorMessage? }`.
-  `readThread(threadId, { messagesChannel? })` returns the same, and with
-  `messagesChannel` the messages each step added to that state channel; an
-  unknown id throws `ThreadNotFoundError`. Status comes from the newest
+  `getThread(threadId)` returns the same for one thread; an unknown id throws
+  `ThreadNotFoundError`. `listSteps(threadId, { messagesChannel? })` returns each
+  step as `{ step, nodes, messages }`: the nodes that ran (read from the
+  previous checkpoint's `__start__` and `branch:to:*` trigger channels, because
+  LangGraph.js does not record them in the metadata) and, with
+  `messagesChannel`, the messages they added to that state channel.
+  `getWholeThread` is the summary plus its steps. `renderThread(threadId,
+  { format, messagesChannel? })` writes the whole thread as `json` or as
+  `markdown` (`THREAD_FORMATS`): a title, status bullets, the metadata, each
+  state channel and each step, with values in fenced blocks whose fence outgrows
+  any backticks inside (`fenced`). Status comes from the newest
   checkpoint: `failed` when a task's error is recorded (a pending write on the
   `__error__` channel), `incomplete` when a node is still waiting (a
   `__start__` or `branch:to:*` channel), otherwise `completed`. The listing is
@@ -52,5 +65,5 @@ imports `CheckpointerModule.forRoot({ project })`.
   types here.
 
 Tests mock `ChatOpenRouter`; nothing touches the network. The checkpointer and
-history tests run on a real Postgres through testcontainers
+thread tests run on a real Postgres through testcontainers
 (`testing/checkpointer-database.fixture.ts`).

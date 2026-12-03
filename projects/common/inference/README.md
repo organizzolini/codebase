@@ -4,10 +4,12 @@ The service is the only retry loop: the model is built with `maxRetries: 0`.
 Each attempt is aborted after `INFERENCE_TIMEOUT_MILLISECONDS` (two minutes),
 and the resulting `TimeoutError` is retried like any other transient failure.
 
-## Checkpointer and thread history
+## Checkpointer and threads
 
 `CheckpointerModule.forRoot({ project: "affirmancy" })` gives an application the
-LangGraph Postgres saver and the history of the threads it saved:
+LangGraph Postgres saver its graphs save their threads with.
+`ThreadModule.forRoot({ project: "affirmancy" })` provides `ThreadService`, which
+reads the threads back:
 
 ```ts
 const { configuration, threadId } = checkpointer.startThread({ kind: "report" });
@@ -15,13 +17,18 @@ const graph = builder.compile({ checkpointer: await checkpointer.saver() });
 
 await graph.invoke(input, configuration);
 
-const threads = await threadHistory.listThreads({ metadata: { kind: "report" }, limit: 20 });
-const thread = await threadHistory.readThread(threadId, { messagesChannel: "messages" });
+const summaries = await threadService.listThreads({ metadata: { kind: "report" }, limit: 20 });
+const summary = await threadService.getThread(threadId);
+const steps = await threadService.listSteps(threadId, { messagesChannel: "messages" });
+const whole = await threadService.getWholeThread(threadId, { messagesChannel: "messages" });
+const markdown = await threadService.renderThread(threadId, { format: "markdown" });
 ```
 
 A thread is `completed`, `failed` (with the failed task's message) or
 `incomplete` (a process that stopped mid-run). An unknown id throws
-`ThreadNotFoundError`.
+`ThreadNotFoundError`. A step lists the nodes that ran and, when a messages
+channel is named, the messages they added to it. `renderThread` writes the whole
+thread as `json` or as formatted `markdown`.
 
 ## Test
 
@@ -29,7 +36,7 @@ A thread is `completed`, `failed` (with the failed task's message) or
 nx run inference:vitest
 ```
 
-The checkpointer and thread-history tests start Postgres with testcontainers, so
+The checkpointer and thread tests start Postgres with testcontainers, so
 Docker must be running.
 
 ## 👔 Conformetry

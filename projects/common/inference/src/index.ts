@@ -7,16 +7,6 @@ export type {
   CheckpointerModuleOptions,
   ThreadStart,
 } from "./modules/checkpointer/checkpointer.types";
-export { ThreadNotFoundError } from "./modules/checkpointer/modules/thread-history/thread-history.constants";
-export { ThreadHistoryService } from "./modules/checkpointer/modules/thread-history/thread-history.service";
-export type {
-  ListThreadsOptions,
-  ReadThreadOptions,
-  ThreadDetails,
-  ThreadStatus,
-  ThreadStep,
-  ThreadSummary,
-} from "./modules/checkpointer/modules/thread-history/thread-history.types";
 export {
   INFERENCE_TIER_TEMPERATURES,
   inferenceEnvironmentSchema,
@@ -28,3 +18,20 @@ export type {
   InferenceTier,
   TokenUsage,
 } from "./modules/inference/inference.types";
+export {
+  THREAD_FORMATS,
+  ThreadNotFoundError,
+} from "./modules/thread/thread.constants";
+export { ThreadModule } from "./modules/thread/thread.module";
+export { ThreadService } from "./modules/thread/thread.service";
+export type {
+  ListThreadsOptions,
+  ReadThreadOptions,
+  RenderThreadOptions,
+  ThreadDetails,
+  ThreadFormat,
+  ThreadStatus,
+  ThreadStep,
+  ThreadSummary,
+} from "./modules/thread/thread.types";
+export { fenced } from "./modules/thread/thread.utilities";

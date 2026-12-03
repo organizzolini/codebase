@@ -134,7 +134,7 @@ the same pipeline in the one thread.
 ## Affirmancy threads
 
 `AffirmancyThreadsService` (`AffirmancyThreadsModule`) reads the threads back. It is a thin typed
-layer over `ThreadHistoryService` in `@codebase/inference`, which knows threads
+layer over `ThreadService` (`ThreadModule`) in `@codebase/inference`, which knows threads
 and checkpoints but nothing about what a graph put in them.
 
 - `listThreads({ kind?, subjectSlug?, limit })` resolves `ThreadRow[]`, newest first:
@@ -144,8 +144,11 @@ totalTokens }`. It only lists threads whose metadata names this application.
   `subjectId`, `tokenUsage`, `documents` (titled by kind), `sources`, the
   `grammars` with every affirmation the validators judged and how each
   grammar ended, `validationFailures`, the failed step's `errorMessage`, and
-  with `includeMessages` the model calls of each step (`steps`). An id that is
+  with `includeMessages` the nodes and model calls of each step that made a call (`steps`). An id that is
   not a thread of this application throws `ThreadNotFoundError` (from `@codebase/inference`), naming it.
+- `renderThread(threadId, { format, includeMessages? })` resolves the same view as text: `json` is
+  the view serialized, `markdown` (`formatThreadView`) has a header and one section per part that
+  has content. This is what the CLI's `thread` command prints.
 - Status comes from the newest checkpoint: `failed` when a task's error was
   recorded, `incomplete` when a node was still waiting to run (the process was
   killed, or the graph was interrupted), otherwise `completed`.

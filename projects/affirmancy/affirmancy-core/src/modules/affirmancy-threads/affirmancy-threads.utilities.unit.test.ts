@@ -4,6 +4,7 @@ import { describeGrammar } from "../prompt/prompt.utilities";
 
 import {
   documentsOf,
+  formatThreadView,
   grammarsOf,
   parseThread,
   threadViewExtrasOf,
@@ -11,8 +12,8 @@ import {
   toThreadRow,
 } from "./affirmancy-threads.utilities";
 
-import type { ThreadState } from "./affirmancy-threads.types";
-import type { ThreadDetails, ThreadSummary } from "@codebase/inference";
+import type { ThreadState, ThreadView } from "./affirmancy-threads.types";
+import type { ThreadSummary } from "@codebase/inference";
 
 const METADATA = {
   application: "affirmancy",
@@ -44,6 +45,47 @@ const GRAMMAR = {
 };
 
 const GRAMMAR_NAME = describeGrammar(GRAMMAR).name;
+
+const THREAD_ID = "4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11";
+
+const VIEW: ThreadView = {
+  documents: [{ text: "Fehu is wealth.", title: "Reference document" }],
+  grammars: [
+    {
+      grammarId: "grammar-1",
+      name: "Present, first person",
+      outcome: {
+        attempts: 2,
+        exhausted: false,
+        grammarId: "grammar-1",
+        keptCount: 1,
+        rejectedCount: 1,
+      },
+      reviews: [
+        {
+          attempt: 1,
+          grammar: { reason: "wrong tense", valid: false },
+          grammarId: "grammar-1",
+          passed: false,
+          subject: { reason: null, valid: true },
+          text: "I welcomed what I have",
+        },
+      ],
+    },
+  ],
+  kind: "affirmations",
+  sources: "rendered sources",
+  startedAt: new Date("2026-12-02T14:03:11Z"),
+  status: "completed",
+  stepCount: 12,
+  subjectId: "subject-1",
+  subjectSlug: "fehu",
+  subjectType: "rune",
+  threadId: THREAD_ID,
+  tokenUsage: { inputTokens: 5000, outputTokens: 1860, totalTokens: 6860 },
+  totalTokens: 6860,
+  validationFailures: ["[grammar] 'I welcomed what I have': wrong tense"],
+};
 
 describe("run history utilities", () => {
   describe(parseThread, () => {
@@ -182,26 +224,141 @@ describe("run history utilities", () => {
       tier: "main",
       usage: { inputTokens: 1, outputTokens: 1, totalTokens: 2 },
     };
-    const thread: ThreadDetails = {
-      ...threadOf(),
-      steps: [{ messages: [call], step: 2 }],
-    };
+    const thread = threadOf();
+    const steps = [
+      { messages: [call], nodes: ["write"], step: 2 },
+      { messages: [], nodes: ["__start__"], step: 0 },
+    ];
 
-    it("keeps what the thread has: the message, the sources and the steps' calls", () => {
+    it("keeps what the thread has: the message, the sources and the calls of the steps that made any", () => {
       expect(
         threadViewExtrasOf(
           { ...thread, errorMessage: "boom" },
           { sources: "the sources" },
+          steps,
         ),
       ).toStrictEqual({
         errorMessage: "boom",
         sources: "the sources",
-        steps: [{ modelCalls: [call], step: 2 }],
+        steps: [{ modelCalls: [call], nodes: ["write"], step: 2 }],
       });
     });
 
     it("leaves out what the thread does not have", () => {
-      expect(threadViewExtrasOf({ ...threadOf() }, {})).toStrictEqual({});
+      expect(threadViewExtrasOf(threadOf(), {})).toStrictEqual({});
+    });
+  });
+
+  describe(formatThreadView, () => {
+    it("writes the header, then each section that has content", () => {
+      const text = formatThreadView(VIEW);
+
+      expect(
+        text.startsWith(`# Thread ${THREAD_ID}\n\n- **Kind:** affirmations`),
+      ).toBe(true);
+      expect(text).toContain("- **Subject:** rune/fehu (subject-1)");
+      expect(text).toContain("- **Started:** 2026-12-02T14:03:11.000Z");
+      expect(text).toContain("## Sources\n\n```text\nrendered sources\n```");
+      expect(text).toContain("## Document: Reference document");
+      expect(text).toContain(
+        "### Present, first person (grammar-1)\n\n1 kept, 1 rejected, 2 attempts",
+      );
+      expect(text).toContain(
+        "- rejected (attempt 1): I welcomed what I have\n  - grammar: wrong tense\n  - subject: ok",
+      );
+      expect(text).toContain(
+        "## Validation failures\n\n- [grammar] 'I welcomed what I have': wrong tense",
+      );
+      expect(text).toContain(
+        "## Usage\n\n6860 tokens (5000 input, 1860 output)",
+      );
+      expect(text).not.toContain("## Messages");
+    });
+
+    it("shows the error of a failed thread and leaves out sections with nothing in them", () => {
+      const { sources: _sources, ...withoutSources } = VIEW;
+      const text = formatThreadView({
+        ...withoutSources,
+        documents: [],
+        errorMessage: "model said no",
+        grammars: [],
+        status: "failed",
+        validationFailures: [],
+      });
+
+      expect(text).toContain("- **Error:** model said no");
+      expect(
+        text.split("\n").filter((line) => line.startsWith("## ")),
+      ).toStrictEqual(["## Usage"]);
+    });
+
+    it("names a grammar that has no outcome yet, and an exhausted one", () => {
+      const text = formatThreadView({
+        ...VIEW,
+        grammars: [
+          { grammarId: "grammar-1", name: "Present", reviews: [] },
+          {
+            grammarId: "grammar-2",
+            name: "Past",
+            outcome: {
+              attempts: 1,
+              exhausted: true,
+              grammarId: "grammar-2",
+              keptCount: 0,
+              rejectedCount: 3,
+            },
+            reviews: [
+              {
+                attempt: 1,
+                grammar: { reason: null, valid: false },
+                grammarId: "grammar-2",
+                passed: false,
+                subject: { reason: null, valid: true },
+                text: "x",
+              },
+            ],
+          },
+        ],
+      });
+
+      expect(text).toContain("### Present (grammar-1)\n\nnot finished");
+      expect(text).toContain("0 kept, 3 rejected, 1 attempt, exhausted");
+      expect(text).toContain("  - grammar: rejected\n  - subject: ok");
+    });
+
+    it("writes the model messages of every step only when the view has them", () => {
+      const text = formatThreadView({
+        ...VIEW,
+        steps: [
+          {
+            modelCalls: [
+              {
+                answer: "the answer",
+                messages: [
+                  { content: "be brief", role: "system" },
+                  { content: "write\nit", role: "user" },
+                ],
+                stage: "generateDocument",
+                tier: "generative",
+                usage: { inputTokens: 10, outputTokens: 5, totalTokens: 15 },
+              },
+            ],
+            nodes: ["generate_document"],
+            step: 3,
+          },
+          { modelCalls: [], nodes: [], step: 4 },
+        ],
+      });
+
+      expect(text).toContain("## Messages");
+      expect(text).toContain("### Step 3 (generate_document)");
+      expect(text).toContain(
+        "#### generateDocument (generative): 15 tokens (10 input, 5 output)",
+      );
+      expect(text).toContain("system:\n\n```text\nbe brief\n```");
+      expect(text).toContain("answer:\n\n```text\nthe answer\n```");
+      expect(text.endsWith("### Step 4")).toBe(true);
+      expect(formatThreadView(VIEW)).not.toContain("## Messages");
     });
   });
 });

@@ -311,8 +311,8 @@ describe("affirmancy-cli generate-affirmations", () => {
 
     const view = await runCommand(MainModule, ["thread", threadId ?? ""]);
 
-    expect(view.output).toContain("  Status   failed\n");
-    expect(view.output).toContain("  Error    model said no\n");
+    expect(view.output).toContain("- **Status:** failed\n");
+    expect(view.output).toContain("- **Error:** model said no\n");
   });
 
   it("generates for one subject, stores only the passing affirmations under the thread, and `thread` shows it", async () => {
@@ -367,15 +367,30 @@ describe("affirmancy-cli generate-affirmations", () => {
     ]);
 
     expect(view.failures).toStrictEqual([]);
-    expect(view.output).toContain(`Thread ${threadId}\n`);
-    expect(view.output).toContain("  Status   completed\n");
-    expect(view.output).toContain("Sources\n  rendered sources\n");
+    expect(view.output).toContain(`# Thread ${threadId}\n`);
+    expect(view.output).toContain("- **Status:** completed\n");
     expect(view.output).toContain(
-      "Document: Reference document\n  the document\n",
+      "## Sources\n\n```text\nrendered sources\n```",
+    );
+    expect(view.output).toContain(
+      "## Document: Reference document\n\n```text\nthe document\n```",
     );
     expect(view.output).toContain("kept (attempt 1): I welcome what I have");
-    expect(view.output).toContain("  6860 tokens (5600 input, 1260 output)\n");
-    expect(view.output).toContain("Messages\n");
+    expect(view.output).toContain("6860 tokens (5600 input, 1260 output)");
+    expect(view.output).toContain("## Messages\n");
+
+    const json = await runCommand(MainModule, [
+      "thread",
+      threadId,
+      "--format",
+      "json",
+    ]);
+
+    expect(JSON.parse(json.output)).toMatchObject({
+      status: "completed",
+      threadId,
+      tokenUsage: { totalTokens: 6860 },
+    });
   });
 
   it("starts a new thread each time it is invoked", async () => {

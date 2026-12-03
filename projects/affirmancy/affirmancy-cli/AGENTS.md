@@ -94,7 +94,7 @@ subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjec
 
 ## Thread commands
 
-- `ThreadsCommand` and `ThreadCommand` call core's `AffirmancyThreadsService.listThreads` and `viewThread`; each
+- `ThreadsCommand` and `ThreadCommand` call core's `AffirmancyThreadsService.listThreads` and `renderThread`; each
   module imports `AffirmancyThreadsModule` and `LoggerModule` only, so they need Postgres and nothing else
   (no OpenRouter, no SearxNG, no preflight).
 - Their result is data, so it goes to standard output with `process.stdout.write`, not the logger,
@@ -102,10 +102,13 @@ subjectSlugs })` turns flags into `SelectedSubject` values (`subjectId`, `subjec
   the project's command shape and writes only debug lines.
 - `threads` options: `--kind` (one of core's `THREAD_KINDS`), `--subject <slug>`, `--limit` (a whole
   number of at least 1, default 20). A bad `--kind` or `--limit` throws `InvalidThreadOptionError`.
-  `formatThreadTable` aligns the columns (numbers to the right).
+  `formatThreadTable` aligns the columns (numbers to the right); the table is the one formatting
+  piece that stays here, because it is the command's own presentation of a list.
 - `thread <thread id>` rejects an id that is not a UUID with `InvalidThreadIdError` before any query;
   an unknown id is inference's `ThreadNotFoundError`, naming the id. `--messages` sets `includeMessages`.
-  `formatThreadView` builds the sections; each is left out when it has nothing.
+  `--format json|markdown` (default markdown; anything else throws `InvalidThreadFormatError`) picks the
+  text. The command only calls `AffirmancyThreadsService.renderThread`: the formatting lives in core
+  (`formatThreadView`), which leaves out each section that has nothing.
 - Tests: unit tests per command and per utilities file, plus integration tests against a Postgres
   container. `testing/run-command.ts` runs a command through the real runner and captures standard
   output; the `generate-affirmations` integration test uses it to check `threads` and `thread`

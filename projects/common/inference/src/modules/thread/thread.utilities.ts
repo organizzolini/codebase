@@ -3,9 +3,11 @@ import {
   errorWriteSchema,
   messageListSchema,
   PENDING_CHANNEL_PATTERN,
-} from "./thread-history.constants";
+  START_CHANNEL,
+  TRIGGER_CHANNEL_PATTERN,
+} from "./thread.constants";
 
-import type { ThreadStatus } from "./thread-history.types";
+import type { ThreadStatus } from "./thread.types";
 import type { CheckpointTuple } from "@langchain/langgraph";
 
 // 🌎 Utilities
@@ -20,6 +22,21 @@ export function errorMessageOf(tuple: CheckpointTuple): string | undefined {
   return parsed.success ? parsed.data.message : undefined;
 }
 
+/** A value as a fenced block, the fence longer than any run of backticks inside; text as it is, anything else as JSON. */
+export function fenced(value: unknown): string {
+  const [language, text] =
+    typeof value === "string"
+      ? ["text", value]
+      : ["json", JSON.stringify(value ?? null, undefined, 2)];
+  const longestRun = Math.max(
+    0,
+    ...(text.match(/`+/gu) ?? []).map((run) => run.length),
+  );
+  const fence = "`".repeat(Math.max(3, longestRun + 1));
+
+  return `${fence}${language}\n${text}\n${fence}`;
+}
+
 /** True when a node is still waiting to run at this checkpoint. */
 export function hasNextTask(tuple: CheckpointTuple): boolean {
   return Object.keys(tuple.checkpoint.channel_values).some((channel) =>
@@ -27,11 +44,32 @@ export function hasNextTask(tuple: CheckpointTuple): boolean {
   );
 }
 
+/** The messages the checkpoint added to the channel beyond the `seen` before it; none without a channel. */
+export function messagesAddedAt(
+  tuple: CheckpointTuple,
+  channel: string | undefined,
+  seen: number,
+): unknown[] {
+  return channel === undefined
+    ? []
+    : messagesFrom(tuple.checkpoint.channel_values[channel]).slice(seen);
+}
+
 /** A channel's value as a list, empty when it is not one. */
 export function messagesFrom(value: unknown): unknown[] {
   const parsed = messageListSchema.safeParse(value);
 
   return parsed.success ? parsed.data : [];
+}
+
+/** The nodes the checkpoint was waiting to run, which are the nodes of the step after it. */
+export function nodesWaitingAt(tuple: CheckpointTuple | undefined): string[] {
+  return Object.keys(tuple?.checkpoint.channel_values ?? {}).flatMap(
+    (channel) =>
+      channel === START_CHANNEL
+        ? [START_CHANNEL]
+        : (TRIGGER_CHANNEL_PATTERN.exec(channel)?.groups?.["node"] ?? []),
+  );
 }
 
 /** The state without LangGraph's own channels. */

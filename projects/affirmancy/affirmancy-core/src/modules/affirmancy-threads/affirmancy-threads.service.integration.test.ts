@@ -12,6 +12,7 @@ import {
   CheckpointerModule,
   CheckpointerService,
   InferenceService,
+  ThreadModule,
   ThreadNotFoundError,
 } from "@codebase/inference";
 import { LoggerModule } from "@codebase/observability";
@@ -78,6 +79,7 @@ describe(AffirmancyThreadsService, () => {
       imports: [
         LoggerModule,
         CheckpointerModule.forRoot({ project: "affirmancy" }),
+        ThreadModule.forRoot({ project: "affirmancy" }),
       ],
       migrations: [...AFFIRMANCY_DATABASE_MIGRATIONS],
       project: "affirmancy",
@@ -266,5 +268,21 @@ describe(AffirmancyThreadsService, () => {
     await expect(history.viewThread("no-such-thread")).rejects.toThrow(
       new ThreadNotFoundError("no-such-thread"),
     );
+  });
+
+  it("renders a thread as JSON and as markdown from its checkpoints", async () => {
+    expect.hasAssertions();
+
+    const [row] = await history.listThreads({ limit: 1 });
+    const threadId = row?.threadId ?? "";
+    const json = await history.renderThread(threadId, { format: "json" });
+    const markdown = await history.renderThread(threadId, {
+      format: "markdown",
+      includeMessages: true,
+    });
+
+    expect(JSON.parse(json)).toMatchObject({ threadId });
+    expect(markdown).toContain(`# Thread ${threadId}`);
+    expect(markdown).toContain("## Usage");
   });
 });

@@ -112,35 +112,49 @@ nx run affirmancy-cli:start:thread --args="b425eba1-1eaf-419c-9be9-647101c8fb9c"
 nx run affirmancy-cli:start:thread --args="b425eba1-1eaf-419c-9be9-647101c8fb9c --messages"
 ```
 
-`thread <thread id>` prints one thread: a header (kind, subject, status, start, steps and, for a
-failed thread, the error), then the sources, each document the thread wrote, the affirmations per
-grammar with both validators' verdicts (`kept` or `rejected`, per attempt), the
-validation failures, and the token usage. `--messages` (`-m`) adds the model messages and answers
-of every step. An id that is not a UUID is rejected before any query, and an unknown id is an error
+`thread <thread id>` prints one thread as formatted markdown: a header (kind, subject, status,
+start, steps and, for a failed thread, the error), then the sources, each document the thread
+wrote, the affirmations per grammar with both validators' verdicts (`kept` or `rejected`, per
+attempt), the validation failures, and the token usage. `--messages` (`-m`) adds the nodes and the
+model messages and answers of every step. `--format json` (`-f`) prints the same thread as JSON
+instead. An id that is not a UUID is rejected before any query, and an unknown id is an error
 naming it. It needs only Postgres.
 
+````text
+# Thread b425eba1-1eaf-419c-9be9-647101c8fb9c
+
+- **Kind:** affirmations
+- **Subject:** rune/fehu (3c1f0f0a-...)
+- **Status:** completed
+- **Started:** 2026-12-02T14:03:11.000Z
+- **Steps:** 12
+
+## Sources
+
 ```text
-Thread b425eba1-1eaf-419c-9be9-647101c8fb9c
-  Kind     affirmations
-  Subject  rune/fehu (3c1f0f0a-...)
-  Status   completed
-  Started  2026-12-02T14:03:11Z
-  Steps    12
-
-Sources
-  rendered sources
-
-Document: Reference document
-  the document
-
-Affirmations
-  Present, first person (…): 3 kept, 0 rejected, 1 attempt
-    kept (attempt 1): I welcome what I have
-      grammar: ok; subject: ok
-
-Usage
-  6860 tokens (5600 input, 1260 output)
+rendered sources
 ```
+
+## Document: Reference document
+
+```text
+the document
+```
+
+## Affirmations
+
+### Present, first person (...)
+
+3 kept, 0 rejected, 1 attempt
+
+- kept (attempt 1): I welcome what I have
+  - grammar: ok
+  - subject: ok
+
+## Usage
+
+6860 tokens (5600 input, 1260 output)
+````
 
 ## Test
 

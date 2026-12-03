@@ -4,13 +4,13 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import {
   CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS,
   startCheckpointerDatabase,
-} from "../../../../../testing/checkpointer-database.fixture";
-import { CheckpointerService } from "../../checkpointer.service";
+} from "../../../testing/checkpointer-database.fixture";
+import { CheckpointerService } from "../checkpointer/checkpointer.service";
 
-import { ThreadNotFoundError } from "./thread-history.constants";
-import { ThreadHistoryService } from "./thread-history.service";
+import { ThreadNotFoundError } from "./thread.constants";
+import { ThreadService } from "./thread.service";
 
-import type { CheckpointerDatabase } from "../../../../../testing/checkpointer-database.fixture";
+import type { CheckpointerDatabase } from "../../../testing/checkpointer-database.fixture";
 
 const STATE = Annotation.Root({
   messages: Annotation<string[]>({
@@ -25,7 +25,7 @@ const STATE = Annotation.Root({
 
 let checkpointer: CheckpointerService;
 let database: CheckpointerDatabase;
-let history: ThreadHistoryService;
+let threads: ThreadService;
 
 /** Runs a two-node graph as a thread; a failing second node or an interrupt before it ends the run early. */
 async function runThread(
@@ -60,11 +60,11 @@ async function runThread(
   return threadId;
 }
 
-describe(ThreadHistoryService, () => {
+describe(ThreadService, () => {
   beforeAll(async (): Promise<void> => {
     database = await startCheckpointerDatabase();
     checkpointer = database.module.get(CheckpointerService);
-    history = database.module.get(ThreadHistoryService);
+    threads = database.module.get(ThreadService);
   }, CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async (): Promise<void> => {
@@ -75,7 +75,7 @@ describe(ThreadHistoryService, () => {
     expect.hasAssertions();
 
     const threadId = await runThread({ application: "demo" }, "complete");
-    const thread = await history.readThread(threadId, {
+    const thread = await threads.getWholeThread(threadId, {
       messagesChannel: "messages",
     });
 
@@ -88,8 +88,9 @@ describe(ThreadHistoryService, () => {
     });
     expect(thread.errorMessage).toBeUndefined();
     expect(thread.steps).toStrictEqual([
-      { messages: ["first"], step: 1 },
-      { messages: ["second", "third"], step: 2 },
+      { messages: [], nodes: ["__start__"], step: 0 },
+      { messages: ["first"], nodes: ["one"], step: 1 },
+      { messages: ["second", "third"], nodes: ["two"], step: 2 },
     ]);
     expect(thread.startedAt.getTime()).toBeGreaterThan(0);
   });
@@ -98,7 +99,7 @@ describe(ThreadHistoryService, () => {
     expect.hasAssertions();
 
     const threadId = await runThread({ application: "demo" }, "fail");
-    const thread = await history.readThread(threadId);
+    const thread = await threads.getThread(threadId);
 
     expect(thread).toMatchObject({
       errorMessage: "the second step broke",
@@ -106,7 +107,6 @@ describe(ThreadHistoryService, () => {
       stepCount: 1,
       values: { messages: ["first"], total: 1 },
     });
-    expect(thread.steps).toBeUndefined();
   });
 
   it("reads a thread that stopped midway as incomplete", async () => {
@@ -114,19 +114,71 @@ describe(ThreadHistoryService, () => {
 
     const threadId = await runThread({ application: "demo" }, "interrupt");
 
-    await expect(history.readThread(threadId)).resolves.toMatchObject({
+    await expect(threads.getThread(threadId)).resolves.toMatchObject({
       status: "incomplete",
       values: { total: 1 },
     });
   });
 
+  it("lists the steps of a thread, with messages only when a channel is named", async () => {
+    expect.hasAssertions();
+
+    const threadId = await runThread({ application: "demo" }, "complete");
+
+    await expect(threads.listSteps(threadId)).resolves.toStrictEqual([
+      { messages: [], nodes: ["__start__"], step: 0 },
+      { messages: [], nodes: ["one"], step: 1 },
+      { messages: [], nodes: ["two"], step: 2 },
+    ]);
+    await expect(
+      threads.listSteps(threadId, { messagesChannel: "messages" }),
+    ).resolves.toHaveLength(3);
+  });
+
+  it("renders a thread as JSON that parses back to the thread", async () => {
+    expect.hasAssertions();
+
+    const threadId = await runThread({ application: "demo" }, "complete");
+    const text = await threads.renderThread(threadId, {
+      format: "json",
+      messagesChannel: "messages",
+    });
+
+    expect(JSON.parse(text)).toMatchObject({
+      metadata: { application: "demo" },
+      status: "completed",
+      steps: [{ nodes: ["__start__"] }, { messages: ["first"] }, {}],
+      threadId,
+      values: { messages: ["first", "second", "third"], total: 3 },
+    });
+  });
+
+  it("renders a thread as markdown: header, metadata, state and steps", async () => {
+    expect.hasAssertions();
+
+    const threadId = await runThread({ application: "demo" }, "fail");
+    const text = await threads.renderThread(threadId, {
+      format: "markdown",
+      messagesChannel: "messages",
+    });
+
+    expect(text).toContain(`# Thread ${threadId}`);
+    expect(text).toContain("- **Status:** failed");
+    expect(text).toContain("- **Error:** the second step broke");
+    expect(text).toContain("## Metadata");
+    expect(text).toContain("### messages");
+    expect(text).toContain("## Steps");
+    expect(text).toContain("### Step 1 (one)");
+    expect(text).toContain("first");
+  });
+
   it("names the id of a thread that is not there", async () => {
     expect.hasAssertions();
 
-    await expect(history.readThread("no-such-thread")).rejects.toThrow(
+    await expect(threads.getThread("no-such-thread")).rejects.toThrow(
       new ThreadNotFoundError("no-such-thread"),
     );
-    await expect(history.readThread("no-such-thread")).rejects.toThrow(
+    await expect(threads.getThread("no-such-thread")).rejects.toThrow(
       "No thread has the id no-such-thread",
     );
   });
@@ -142,15 +194,15 @@ describe(ThreadHistoryService, () => {
     );
     await runThread({ group: "other" }, "complete");
 
-    const all = await history.listThreads({
+    const all = await threads.listThreads({
       limit: 10,
       metadata: { group: "listed" },
     });
-    const ones = await history.listThreads({
+    const ones = await threads.listThreads({
       limit: 10,
       metadata: { group: "listed", kind: "one" },
     });
-    const newest = await history.listThreads({
+    const newest = await threads.listThreads({
       limit: 1,
       metadata: { group: "listed" },
     });
@@ -173,18 +225,18 @@ describe(ThreadHistoryService, () => {
   it("lists every thread when no metadata is given", async () => {
     expect.hasAssertions();
 
-    await expect(history.listThreads({ limit: 100 })).resolves.not.toHaveLength(
+    await expect(threads.listThreads({ limit: 100 })).resolves.not.toHaveLength(
       0,
     );
   });
 
   describe("on a database with no checkpoint tables", () => {
     let emptyDatabase: CheckpointerDatabase;
-    let emptyHistory: ThreadHistoryService;
+    let emptyThreads: ThreadService;
 
     beforeAll(async (): Promise<void> => {
       emptyDatabase = await startCheckpointerDatabase();
-      emptyHistory = emptyDatabase.module.get(ThreadHistoryService);
+      emptyThreads = emptyDatabase.module.get(ThreadService);
     }, CHECKPOINTER_DATABASE_TIMEOUT_MILLISECONDS);
 
     afterAll(async (): Promise<void> => {
@@ -193,13 +245,13 @@ describe(ThreadHistoryService, () => {
 
     it("lists no threads", async () => {
       await expect(
-        emptyHistory.listThreads({ limit: 5 }),
+        emptyThreads.listThreads({ limit: 5 }),
       ).resolves.toStrictEqual([]);
     });
 
     it("does not find a thread, with the not-found error rather than a SQL error", async () => {
       await expect(
-        emptyHistory.readThread("4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11"),
+        emptyThreads.getThread("4b1f6f0e-6a53-4c43-a1c1-0f3d2f5b7a11"),
       ).rejects.toBeInstanceOf(ThreadNotFoundError);
     });
   });

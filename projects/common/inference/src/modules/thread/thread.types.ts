@@ -1,3 +1,5 @@
+import type { THREAD_FORMATS } from "./thread.constants";
+
 // 🏷️ Types
 
 /** What `listThreads` filters and limits by. */
@@ -8,17 +10,26 @@ export interface ListThreadsOptions {
   readonly metadata?: Record<string, unknown>;
 }
 
-/** What `readThread` can add. */
+/** What reading a thread's steps can add. */
 export interface ReadThreadOptions {
-  /** The state channel that holds the messages, read for each step; absent, no steps are read. */
+  /** The state channel holding the messages; absent, steps carry none. */
   readonly messagesChannel?: string;
 }
 
-/** A thread read whole. */
-export interface ThreadDetails extends ThreadSummary {
-  /** Each step's messages, oldest first, when asked for. */
-  readonly steps?: readonly ThreadStep[];
+/** What `renderThread` reads and how it writes. */
+export interface RenderThreadOptions extends ReadThreadOptions {
+  /** The text to produce. */
+  readonly format: ThreadFormat;
 }
+
+/** A thread read whole: its summary and every step. */
+export interface ThreadDetails extends ThreadSummary {
+  /** Each step, oldest first. */
+  readonly steps: readonly ThreadStep[];
+}
+
+/** The text a thread can be written as. */
+export type ThreadFormat = (typeof THREAD_FORMATS)[number];
 
 /** One row of the thread query. */
 export interface ThreadRow {
@@ -31,9 +42,12 @@ export interface ThreadRow {
 /** How a thread ended, worked out from its newest checkpoint. */
 export type ThreadStatus = "completed" | "failed" | "incomplete";
 
-/** The messages one step added to a thread. */
+/** One step: the nodes that ran and the messages they added. */
 export interface ThreadStep {
+  /** What the step added to the messages channel. */
   readonly messages: readonly unknown[];
+  /** The nodes that ran in the step. */
+  readonly nodes: readonly string[];
   /** The superstep that produced them. */
   readonly step: number;
 }

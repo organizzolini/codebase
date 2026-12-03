@@ -3,7 +3,11 @@ import type {
   modelCallSchema,
   threadStateSchema,
 } from "./affirmancy-threads.constants";
-import type { ThreadStatus, TokenUsage } from "@codebase/inference";
+import type {
+  ThreadFormat,
+  ThreadStatus,
+  TokenUsage,
+} from "@codebase/inference";
 import type { z } from "zod";
 
 // 🏷️ Types
@@ -34,6 +38,12 @@ export interface ThreadListOptions {
 
 /** One model call as the state keeps it. */
 export type ThreadModelCall = z.infer<typeof modelCallSchema>;
+
+/** What `renderThread` reads and how it writes. */
+export interface ThreadRenderOptions extends ThreadViewOptions {
+  /** The text to produce. */
+  readonly format: ThreadViewFormat;
+}
 
 /** A thread as `listThreads` shows it. */
 export interface ThreadRow {
@@ -66,6 +76,9 @@ export interface ThreadView extends ThreadRow {
   readonly validationFailures: readonly string[];
 }
 
+/** The text a thread view can be written as. */
+export type ThreadViewFormat = ThreadFormat;
+
 /** What `viewThread` can add. */
 export interface ThreadViewOptions {
   /** Also read the model calls of every step. */
@@ -75,5 +88,7 @@ export interface ThreadViewOptions {
 /** The model calls one step made. */
 export interface ThreadViewStep {
   readonly modelCalls: readonly ThreadModelCall[];
+  /** The nodes that ran in the step. */
+  readonly nodes: readonly string[];
   readonly step: number;
 }

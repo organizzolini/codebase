@@ -1,23 +1,31 @@
 import { Injectable } from "@nestjs/common";
 import { Command, CommandRunner, Option } from "nest-commander";
 
-import { AffirmancyThreadsService } from "@codebase/affirmancy-core";
+import {
+  AffirmancyThreadsService,
+  THREAD_VIEW_FORMATS,
+} from "@codebase/affirmancy-core";
 import { LoggerService } from "@codebase/observability";
 
-import { InvalidThreadIdError, THREAD_ID_PATTERN } from "./thread.constants";
-import { formatThreadView } from "./thread.utilities";
+import {
+  InvalidThreadFormatError,
+  InvalidThreadIdError,
+  THREAD_ID_PATTERN,
+} from "./thread.constants";
 
 import type { ThreadCommandOptions } from "./thread.types";
+import type { ThreadViewFormat } from "@codebase/affirmancy-core";
 
 /**
- * Prints one earlier thread read from its LangGraph checkpoints: header, sources,
- * documents, the affirmations with their verdicts, validation failures and
- * usage. `--messages` adds every step's model messages. It needs only Postgres.
+ * Prints one earlier thread read from its LangGraph checkpoints, as markdown or
+ * (`--format json`) JSON: header, sources, documents, the affirmations with
+ * their verdicts, validation failures and usage. `--messages` adds every step's
+ * model messages. It needs only Postgres.
  */
 @Command({
   arguments: "<thread-id>",
   description:
-    "Print one earlier thread by its thread id (see threads): status, sources, documents, affirmations with their verdicts, validation failures and token usage; add --messages for the model messages of every step",
+    "Print one earlier thread by its thread id (see threads): status, sources, documents, affirmations with their verdicts, validation failures and token usage; add --messages for the model messages of every step and --format json for JSON instead of markdown",
   name: "thread",
 })
 @Injectable()
@@ -39,6 +47,21 @@ export class ThreadCommand extends CommandRunner {
   // 🔏 Private Methods
 
   // 🌎 Public Methods
+
+  /** Reads `--format`, which must be one of the thread formats. */
+  @Option({
+    description: `The text to print: ${THREAD_VIEW_FORMATS.join(" or ")} (default markdown)`,
+    flags: "-f, --format <format>",
+  })
+  parseFormat(value: string): ThreadViewFormat {
+    const format = THREAD_VIEW_FORMATS.find((candidate) => candidate === value);
+
+    if (format === undefined) {
+      throw new InvalidThreadFormatError(value);
+    }
+
+    return format;
+  }
 
   /** Turns on `--messages`, which takes no value. */
   @Option({
@@ -62,10 +85,11 @@ export class ThreadCommand extends CommandRunner {
 
     this.logger.debug("🔎 Reading thread", undefined, { threadId });
 
-    const view = await this.affirmancyThreads.viewThread(threadId, {
+    const text = await this.affirmancyThreads.renderThread(threadId, {
+      format: options.format ?? "markdown",
       includeMessages: options.messages === true,
     });
 
-    process.stdout.write(`${formatThreadView(view).join("\n")}\n`);
+    process.stdout.write(`${text}\n`);
   }
 }
