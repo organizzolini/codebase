@@ -1,8 +1,9 @@
-// ♟️ Constants
-
 import { z } from "zod";
-
 import type { GraphPaging } from "../render-options/render-options.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** A row's id as text. */
 export const RENDER_TREES_ID_ROW_SCHEMA = z.object({

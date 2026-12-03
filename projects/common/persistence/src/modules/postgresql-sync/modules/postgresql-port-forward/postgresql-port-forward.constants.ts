@@ -1,8 +1,9 @@
-// ♟️ Constants
-
 import { z } from "zod";
-
 import type { PostgresqlForwardOutcome } from "./postgresql-port-forward.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The namespace of the shared cluster and each role Secret. */
 export const POSTGRES_CLUSTER_NAMESPACE = "organizzolini";

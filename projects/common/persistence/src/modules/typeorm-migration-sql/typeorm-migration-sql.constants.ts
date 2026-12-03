@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** TypeORM migration file names this command processes by default. */
 export const TYPEORM_MIGRATION_FILE_PATTERN = /^\d{13}-\w.*\.ts$/;

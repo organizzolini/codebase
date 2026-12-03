@@ -1,10 +1,12 @@
-// ♟️ Constants
-
 import type { PostgresMergeResult } from "../postgresql-merge/postgresql-merge.types";
 import type {
   PostgresqlTransferLabels,
   PostgresqlTransferPlan,
 } from "./postgresql-transfer.types";
+
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Both sides of a replace carry the tables' definitions and their rows. */
 export const POSTGRESQL_TRANSFER_REPLACE_CONTENT = { data: true, ddl: true };

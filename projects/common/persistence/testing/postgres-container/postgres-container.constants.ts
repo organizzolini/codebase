@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Docker Hub, then Google's mirror on rate limits; Postgres 18. */
 export const POSTGRES_CONTAINER_IMAGES = [
