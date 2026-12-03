@@ -6,8 +6,6 @@ import type {
 } from "../../gallery/meander-gallery/meanders-api.types";
 import type { CharacteristicPill } from "./meander-characteristics.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -55,3 +53,5 @@ export function splitPills(
     shown: pills.slice(0, shownCount),
   };
 }
+
+// 🔏 Private Functions

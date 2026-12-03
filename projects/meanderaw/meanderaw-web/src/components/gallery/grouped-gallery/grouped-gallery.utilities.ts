@@ -9,7 +9,7 @@ import type {
   GroupStep,
 } from "./grouped-gallery.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Lays the meanders out as one flat list: rows of cards, and a header for
@@ -90,6 +90,8 @@ export function indexGroups(
   return extents;
 }
 
+// 🔏 Private Functions
+
 /**
  * Words a key as a person reads it.
  */
@@ -151,8 +153,6 @@ function toCards(run: readonly GalleryMeander[], place: number): GroupedItem[] {
     ? []
     : [{ key: `cards#${String(place)}`, kind: "cards", meanders: run }];
 }
-
-// 🌎 Public Functions
 
 /**
  * The headers of the levels from the first that changed, a group continued

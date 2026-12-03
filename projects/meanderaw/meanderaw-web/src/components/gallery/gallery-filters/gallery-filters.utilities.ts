@@ -10,8 +10,6 @@ import {
 
 import type { ReactElement } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -46,3 +44,5 @@ export function renderFiltersButton(activeCount: number): ReactElement {
         ),
   );
 }
+
+// 🔏 Private Functions

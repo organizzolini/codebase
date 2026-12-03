@@ -30,7 +30,7 @@ import type {
   FilterValidateContext,
 } from "@codebase/presentation";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Builds the Filters fields: a branch per category, shape first, a large
@@ -54,6 +54,8 @@ export function createFilterQueryFields(
     }),
   );
 }
+
+// 🔏 Private Functions
 
 /**
  * The operators a field takes: repeats only equals; each other kind its own.
@@ -112,8 +114,6 @@ function validateRepeats(
     ? undefined
     : `Repeats run from ${String(MINIMUM_REPEATS)} to ${String(MAXIMUM_REPEATS)}.`;
 }
-
-// 🌎 Public Functions
 
 /**
  * Refuses a fraction for a field that counts whole things.

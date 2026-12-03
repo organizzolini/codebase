@@ -9,8 +9,6 @@ import type { GalleryCharacteristic } from "../meander-gallery/meanders-api.type
 import type { ViewPreset } from "./gallery-view.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -64,3 +62,5 @@ export function isPresetActive(
     (key) => JSON.stringify(preset.state[key]) === JSON.stringify(current[key]),
   );
 }
+
+// 🔏 Private Functions

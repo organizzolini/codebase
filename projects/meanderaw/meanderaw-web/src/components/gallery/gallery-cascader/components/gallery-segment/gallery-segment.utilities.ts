@@ -1,5 +1,3 @@
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -22,3 +20,5 @@ export function moveItem<Item>(
 
   return moved;
 }
+
+// 🔏 Private Functions

@@ -2,8 +2,6 @@ import { isValidElement } from "react";
 
 import type { ReactNode } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -25,3 +23,5 @@ export function dealColumns<T>(items: readonly T[], count: number): T[][] {
 export function keyOf(card: ReactNode): string {
   return isValidElement(card) ? String(card.key) : "";
 }
+
+// 🔏 Private Functions

@@ -10,8 +10,6 @@ import {
 import type { BranchBuilder, PickerField } from "./gallery-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -115,6 +113,8 @@ export function nestBranches<Node>(
 export function toFieldPath(trail: readonly string[], key: string): string[] {
   return [...trail.map((_, index) => trail.slice(0, index + 1).join("/")), key];
 }
+
+// 🔏 Private Functions
 
 /**
  * Nests ordered entries from a depth of their trails down, under a parent.

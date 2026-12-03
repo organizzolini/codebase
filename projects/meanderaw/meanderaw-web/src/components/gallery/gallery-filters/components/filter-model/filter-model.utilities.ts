@@ -21,7 +21,7 @@ import type {
   RowsFilter,
 } from "./filter-model.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Counts the rules in a tree, however deeply nested.
@@ -64,8 +64,6 @@ export function createFilterFields(
   return fields;
 }
 
-// 🌎 Public Functions
-
 /**
  * Drops from a filter a link carried every rule the catalog cannot answer,
  * and the groups that leaves empty; none when nothing is left.
@@ -102,6 +100,8 @@ export function toFilterInput(
     ...(tree !== undefined && { groups: [tree] }),
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether every number a rule carries is finite, and whole where the field

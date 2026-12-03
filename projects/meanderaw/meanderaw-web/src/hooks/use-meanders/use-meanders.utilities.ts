@@ -8,8 +8,6 @@ import type {
 } from "./use-meanders.types";
 import type { RefObject as ReferenceObject } from "react";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -129,3 +127,5 @@ export function resolvePaging(
     range,
   };
 }
+
+// 🔏 Private Functions

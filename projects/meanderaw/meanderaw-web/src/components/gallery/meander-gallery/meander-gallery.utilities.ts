@@ -6,8 +6,6 @@ import type {
 } from "../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { FilterGroup } from "../gallery-filters/components/filter-model/filter-model.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -54,3 +52,5 @@ export function listActiveKeys(
 
   return [...keys];
 }
+
+// 🔏 Private Functions

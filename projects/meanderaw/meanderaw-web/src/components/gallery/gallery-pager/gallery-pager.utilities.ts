@@ -1,4 +1,4 @@
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Words the range the pages showing cover: "1 to 48 of 182,397", or "0 of 0"
@@ -21,7 +21,7 @@ export function describeRange(
   return `${format((first - 1) * size + 1)} to ${format(Math.min(last * size, total))} of ${format(total)}`;
 }
 
-// 🌎 Public Functions
+// 🔏 Private Functions
 
 /**
  * Words a count with its thousands set apart.

@@ -2,8 +2,6 @@ import { FALLBACK_DRAWING_SIZE } from "./meander-card.constants";
 
 import type { DrawingSize } from "./meander-card.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -34,3 +32,5 @@ export function readDrawingSize(svg: string): DrawingSize {
 export function toSvgDataUri(svg: string): string {
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }
+
+// 🔏 Private Functions

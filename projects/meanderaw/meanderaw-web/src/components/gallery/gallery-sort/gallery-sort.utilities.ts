@@ -6,8 +6,6 @@ import type { SortEntry } from "../../../hooks/use-gallery-search/use-gallery-se
 import type { PickerField } from "../gallery-cascader/gallery-cascader.types";
 import type { GalleryCharacteristic } from "../meander-gallery/meanders-api.types";
 
-// 🔏 Private Functions
-
 // 🌎 Public Functions
 
 /**
@@ -70,3 +68,5 @@ export function reverseSort(
       : entry,
   );
 }
+
+// 🔏 Private Functions

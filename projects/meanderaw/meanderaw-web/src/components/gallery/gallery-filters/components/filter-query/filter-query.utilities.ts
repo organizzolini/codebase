@@ -44,7 +44,7 @@ import type {
   GalleryFilterValue,
 } from "./filter-query.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Counts the finished rules of a tree the link would hold, rows and repeats aside.
@@ -178,6 +178,8 @@ export function toFilterQuery(
   };
 }
 
+// 🔏 Private Functions
+
 /**
  * The operator a node names, if the field takes it.
  */
@@ -210,8 +212,6 @@ function findRequired(
     rules.find((rule) => rule.path.at(-1) === REPEATS_FILTER_FIELD.key),
   ];
 }
-
-// 🌎 Public Functions
 
 /**
  * Whether a node, or one beneath it, is negated, which the link cannot hold.
