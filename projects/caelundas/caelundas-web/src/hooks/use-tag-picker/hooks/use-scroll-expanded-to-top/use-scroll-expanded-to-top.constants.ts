@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Matches the element that scrolls a list's rows. */
 export const SCROLL_VIEWPORT_SELECTOR =

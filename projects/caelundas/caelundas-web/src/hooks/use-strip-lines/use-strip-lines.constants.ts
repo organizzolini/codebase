@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Matches the strip's items, in document order. */
 export const STRIP_ITEM_SELECTOR =

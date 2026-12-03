@@ -12,7 +12,9 @@ import type {
   SkySliderControl,
 } from "./night-sky-controls.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /**
  * Observer position and the window's view of the sky.

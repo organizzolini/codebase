@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /**
  * Icon file for each symbol, keyed without variation selectors.

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 import type { Body } from "../caelundas/caelundas.types";
 
 /** Probe step, in minutes, of an aspect search with a fast body. */

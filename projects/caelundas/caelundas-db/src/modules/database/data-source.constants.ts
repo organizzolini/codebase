@@ -23,7 +23,9 @@ import { Star } from "./modules/night-sky/star.entity";
 import { TagTree } from "./modules/tags/tag-tree.entity";
 import { Tag } from "./modules/tags/tag.entity";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Tables and views shared by every caelundas-schema app. */
 export const DATABASE_ENTITIES = [

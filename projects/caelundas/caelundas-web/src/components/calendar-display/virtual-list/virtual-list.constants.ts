@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 // Rows drawn beyond each edge of the viewport, so a fast fling does not
 // show blank space before the next render catches up.

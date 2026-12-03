@@ -1,4 +1,4 @@
-// ♟️ Constants
+// 🔏 Private Constants
 
 import { signs } from "../../../caelundas/caelundas.constants";
 import { SOLAR_INTERVAL_NAMES } from "../../../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
@@ -258,6 +258,8 @@ const PATH_NOTES: Readonly<Record<string, string>> = {
   "Yearly / Season / Winter":
     "The season from the winter solstice to the spring equinox.",
 };
+
+// 🌎 Public Constants
 
 /** A leaf's note when it has no metadata entry, by path. */
 export const TAG_NOTES: Readonly<Record<string, string>> = {

@@ -1,13 +1,39 @@
 import { z } from "zod";
-
 import { DURATION_BUCKETS } from "../filtering/modules/query-building/event-filter-fields.constants";
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
-
 import { createPeriodKeysSql } from "./event-grouping.utilities";
-
 import type { EventGroupLevel } from "./event-grouping.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+const START_KEYS_SQL = createPeriodKeysSql(
+  "e.start_local_day",
+  "e.start_local_hour",
+);
+
+// Only the end's day is stored, so its hour is read from the instant.
+const END_KEYS_SQL = createPeriodKeysSql(
+  "e.end_local_day",
+  `extract(hour from e."end" at time zone e.timezone)::integer`,
+);
+
+/**
+ * The duration bucket an event falls in, by the buckets' own values.
+ */
+const DURATION_BUCKET_SQL = `case ${DURATION_BUCKETS.map(
+  (bucket) =>
+    `when e.duration_minutes between ${String(bucket.minimum)} and ${String(bucket.maximum)} then '${bucket.value}'`,
+).join(" ")} end`;
+
+/** Ids of every tag event `e` carries, ancestors included. */
+const EVENT_NODE_IDS_SQL = `(
+      select c.ancestor_id
+      from calendar_event_tags et
+      join tag_trees c on c.descendant_id = et.tag_id
+      where et.calendar_event_id = e.id
+    )`;
+
+// 🌎 Public Constants
 
 /** Most levels a grouping nests, not counting the color level. */
 export const MAXIMUM_GROUP_LEVELS = 16;
@@ -42,25 +68,6 @@ export const CALENDAR_GROUP_IDS = [
   "duration",
 ] as const;
 
-const START_KEYS_SQL = createPeriodKeysSql(
-  "e.start_local_day",
-  "e.start_local_hour",
-);
-
-// Only the end's day is stored, so its hour is read from the instant.
-const END_KEYS_SQL = createPeriodKeysSql(
-  "e.end_local_day",
-  `extract(hour from e."end" at time zone e.timezone)::integer`,
-);
-
-/**
- * The duration bucket an event falls in, by the buckets' own values.
- */
-const DURATION_BUCKET_SQL = `case ${DURATION_BUCKETS.map(
-  (bucket) =>
-    `when e.duration_minutes between ${String(bucket.minimum)} and ${String(bucket.maximum)} then '${bucket.value}'`,
-).join(" ")} end`;
-
 /** Derived fields' group keys, in the event's zone; Sunday is 0. */
 export const CALENDAR_GROUP_KEY_SQL: Readonly<
   Record<(typeof CALENDAR_GROUP_IDS)[number], string>
@@ -89,14 +96,6 @@ export const CALENDAR_GROUP_SQL = `select {key} as "key", null::text as label, n
 
 /** Puts every event in no group, for an unknown field. */
 export const NO_GROUP_SQL = `select null::text as "key", null::text as label, null::text as "path", null::text as "rank" where false`;
-
-/** Ids of every tag event `e` carries, ancestors included. */
-const EVENT_NODE_IDS_SQL = `(
-      select c.ancestor_id
-      from calendar_event_tags et
-      join tag_trees c on c.descendant_id = et.tag_id
-      where et.calendar_event_id = e.id
-    )`;
 
 // A tag with several parents has a row a path, and a key is one group a level, so each level keeps the
 // path whose depth is the level's, else the first by rank.

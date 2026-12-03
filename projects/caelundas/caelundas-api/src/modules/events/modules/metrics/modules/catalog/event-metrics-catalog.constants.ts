@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** How a measure's rows combine; each kind has its SQL in `modules/measures`. */
 export const AGGREGATE_KINDS = [

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 import tzLookup from "@photostructure/tz-lookup";
 import moment from "moment-timezone";
 import { z } from "zod";

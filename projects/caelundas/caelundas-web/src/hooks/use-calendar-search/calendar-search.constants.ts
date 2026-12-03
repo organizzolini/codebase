@@ -1,10 +1,31 @@
 import { z } from "zod";
-
 import { toMetricSlug } from "../../components/calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { MAXIMUM_AGENDA_DAYS } from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
 import { MAXIMUM_GROUP_DEPTH } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// A depth out of range is forgotten rather than the level dropped: the
+// level's depth is brought within its root's tree once the tree is read.
+const groupDepthSchema = z.number().int().min(1).max(MAXIMUM_GROUP_DEPTH);
+
+const filterValueSchema = z.union([
+  z.array(z.union([z.null(), z.number(), z.string()])),
+  z.null(),
+  z.number(),
+  z.string(),
+]);
+
+const filterRuleSchema = z.object({
+  id: z.string(),
+  negated: z.boolean().optional(),
+  operator: z.string(),
+  path: z.array(z.string()),
+  type: z.literal("rule"),
+  value: filterValueSchema.optional(),
+});
+
+// 🌎 Public Constants
 
 export const calendarDateSchema = z.iso.date();
 
@@ -17,10 +38,6 @@ export const agendaDaysSchema = z
   .max(MAXIMUM_AGENDA_DAYS);
 
 export const levelsSchema = z.array(z.unknown());
-
-// A depth out of range is forgotten rather than the level dropped: the
-// level's depth is brought within its root's tree once the tree is read.
-const groupDepthSchema = z.number().int().min(1).max(MAXIMUM_GROUP_DEPTH);
 
 export const groupLevelSchema = z.object({
   depth: z
@@ -39,22 +56,6 @@ export const groupLevelSchema = z.object({
     .unknown()
     .transform((tags) => z.array(z.string()).safeParse(tags).data)
     .optional(),
-});
-
-const filterValueSchema = z.union([
-  z.array(z.union([z.null(), z.number(), z.string()])),
-  z.null(),
-  z.number(),
-  z.string(),
-]);
-
-const filterRuleSchema = z.object({
-  id: z.string(),
-  negated: z.boolean().optional(),
-  operator: z.string(),
-  path: z.array(z.string()),
-  type: z.literal("rule"),
-  value: filterValueSchema.optional(),
 });
 
 export const filterGroupSchema = z.object({

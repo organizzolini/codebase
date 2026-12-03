@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The note a tag option carries. */
 export const TAG_NOTE = z.object({ note: z.string() });

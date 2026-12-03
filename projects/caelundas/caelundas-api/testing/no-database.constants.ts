@@ -2,7 +2,7 @@ import { type Mock, vi } from "vitest";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 
-// ♟️ Constants
+// 🔏 Private Constants
 
 // 🌟 Stars
 
@@ -64,6 +64,8 @@ const READS = new Map<unknown, unknown[]>([
   [Constellation, [LYRA]],
   [Star, STARS],
 ]);
+
+// 🌎 Public Constants
 
 /** Answers reads without a database: stars, and one constellation. */
 export const NO_DATABASE_ENTITY_MANAGER = {

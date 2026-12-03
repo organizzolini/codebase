@@ -2,7 +2,9 @@ import { z } from "zod";
 
 import type { EventFilterGroup, EventFilterRule } from "./event-filter.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Caps each node's size, so requests cannot build unbounded SQL. */
 export const EVENT_FILTER_MAXIMUM_BREADTH = 256;

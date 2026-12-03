@@ -3,7 +3,9 @@ import type {
   SpanUnit,
 } from "./calendar-metrics-span.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /**
  * The options of an abbreviated span, for tight places.

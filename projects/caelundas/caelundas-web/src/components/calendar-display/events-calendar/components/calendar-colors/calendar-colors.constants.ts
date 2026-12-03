@@ -1,6 +1,8 @@
 import type { EventColorRule } from "./calendar-colors.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /**
  * Literal colors by kind; the most specific rule wins.

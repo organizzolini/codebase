@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 import type { Decan, Sign } from "../../../caelundas/caelundas.types";
 
 /** Tag naming each decan, carried by its ingress. */

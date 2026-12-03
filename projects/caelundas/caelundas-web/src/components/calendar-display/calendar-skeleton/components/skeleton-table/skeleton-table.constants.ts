@@ -1,28 +1,7 @@
 import { listKeys } from "../../calendar-skeleton.utilities";
-
 import type { SkeletonTableRow } from "./skeleton-table.types";
 
-// ♟️ Constants
-
-/**
- * The real table's column proportions: Group, Name, Start, End.
- */
-export const TABLE_COLUMNS = "grid-cols-[18fr_20fr_13fr_13fr]";
-
-/**
- * The column head pills: a key and a width each.
- */
-export const TABLE_HEADS = [
-  { key: "group", width: "w-18" },
-  { key: "name", width: "w-16" },
-  { key: "start", width: "w-16" },
-  { key: "end", width: "w-14" },
-] as const;
-
-/**
- * How far a group indents per level, in rem.
- */
-export const INDENT_REM = 1.25;
+// 🔏 Private Constants
 
 const BLOCK: readonly Omit<SkeletonTableRow, "id">[] = [
   { depth: 0, kind: "group", width: "w-28" },
@@ -44,6 +23,28 @@ const BLOCK: readonly Omit<SkeletonTableRow, "id">[] = [
 ];
 
 const ROW_KEYS = listKeys("row", BLOCK.length * 2);
+
+// 🌎 Public Constants
+
+/**
+ * The real table's column proportions: Group, Name, Start, End.
+ */
+export const TABLE_COLUMNS = "grid-cols-[18fr_20fr_13fr_13fr]";
+
+/**
+ * The column head pills: a key and a width each.
+ */
+export const TABLE_HEADS = [
+  { key: "group", width: "w-18" },
+  { key: "name", width: "w-16" },
+  { key: "start", width: "w-16" },
+  { key: "end", width: "w-14" },
+] as const;
+
+/**
+ * How far a group indents per level, in rem.
+ */
+export const INDENT_REM = 1.25;
 
 /**
  * Groups holding groups and events, enough to fill a tall screen.

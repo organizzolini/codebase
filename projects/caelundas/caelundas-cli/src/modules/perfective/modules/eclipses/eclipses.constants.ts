@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 import type { EclipseType } from "./eclipses.types";
 
 /** Hours either side of a window edge scanned for an eclipse's contacts. */

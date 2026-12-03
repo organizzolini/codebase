@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 import type { LunarPhase } from "../../../caelundas/caelundas.types";
 

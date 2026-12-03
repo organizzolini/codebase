@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The tags a false flag keeps out of filters or groupings. */
 export const BLOCKED_TAGS_SQL = `

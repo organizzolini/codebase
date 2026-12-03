@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
 

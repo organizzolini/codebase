@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 import type { FamilyEphemerisNeeds } from "../ephemeris/ephemeris.types";
 

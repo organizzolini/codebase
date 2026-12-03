@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 export const ANNUAL_SOLAR_CYCLE_BASE_TAGS = [
   "Astronomy",

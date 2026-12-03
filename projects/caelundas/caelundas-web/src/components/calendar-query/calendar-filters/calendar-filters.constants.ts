@@ -8,7 +8,9 @@ import {
 
 import type { FilterEditorRegistry } from "@codebase/presentation";
 
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 export const TITLE = "Filter";
 

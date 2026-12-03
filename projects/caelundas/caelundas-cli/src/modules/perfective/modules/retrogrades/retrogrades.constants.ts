@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** Minutes scanned either side of a probe bracket. */
 export const STATION_SCAN_PADDING_MINUTES = 360;

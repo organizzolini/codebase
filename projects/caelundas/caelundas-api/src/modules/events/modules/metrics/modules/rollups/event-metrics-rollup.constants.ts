@@ -1,17 +1,15 @@
 import { z } from "zod";
-
 import { TAG_INFO_SQL } from "../../../filtering/modules/query-building/event-filter-sql.constants";
 import {
   FACTS_EVENT_COLUMN_SQL,
   FACTS_EVENT_SOURCE_SQL,
 } from "../facts/event-metrics-facts.constants";
-
 import type {
   RollupCalendarKey,
   RollupTarget,
 } from "./event-metrics-rollup.types";
 
-// ♟️ Constants
+// 🔏 Private Constants
 
 /** The event row columns a rollup row has, besides the two starts. */
 const ROLLUP_EVENT_COLUMNS = [
@@ -68,6 +66,18 @@ const PIVOT_SQL = `coalesce(sum(r.measurement) filter (where m.slug = 'events'),
       min(r.measurement) filter (where m.slug = 'first-start') as first_start,
       max(r.measurement) filter (where m.slug = 'last-start') as last_start`;
 
+/** The metrics' columns over a rollup row `r` or crossing event `x`. */
+const ROLLUP_ROWS_SQL = `
+    select r.period, r."day"{rollupExtra},
+      ${EVENT_ROW_SQL.replaceAll("{e}", "r")}
+    from ({cells}) r
+    union all
+    select x.period, x."day"{crossingExtra},
+      ${EVENT_ROW_SQL.replaceAll("{e}", "x")}
+    from x{crossingJoin}{untaggedRows}`;
+
+// 🌎 Public Constants
+
 /** The events of the periods in no group of a tag level. */
 export const ROLLUP_UNTAGGED_SQL = `,
   c as not materialized (
@@ -88,16 +98,6 @@ export const ROLLUP_UNTAGGED_ROWS_SQL = `
     select c.period, c."day", null::uuid,
       ${EVENT_ROW_SQL.replaceAll("{e}", "c")}
     from c`;
-
-/** The metrics' columns over a rollup row `r` or crossing event `x`. */
-const ROLLUP_ROWS_SQL = `
-    select r.period, r."day"{rollupExtra},
-      ${EVENT_ROW_SQL.replaceAll("{e}", "r")}
-    from ({cells}) r
-    union all
-    select x.period, x."day"{crossingExtra},
-      ${EVENT_ROW_SQL.replaceAll("{e}", "x")}
-    from x{crossingJoin}{untaggedRows}`;
 
 /** The window's rows: the facts', and the crossing events. */
 export const ROLLUP_FACTS_SQL = `

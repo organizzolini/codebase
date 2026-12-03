@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 import type { symbolByStellium } from "../../../caelundas/symbol-caelundas.constants";
 

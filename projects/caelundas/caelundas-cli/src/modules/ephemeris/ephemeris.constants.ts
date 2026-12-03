@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 import { constants, set_ephe_path } from "sweph";
 
 import {

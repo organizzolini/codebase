@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔏 Private Constants
+
+// 🌎 Public Constants
 
 /** The box at rest, sized like the list's checkboxes. */
 export const BOX_CLASS_NAME =
