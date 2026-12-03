@@ -9,21 +9,21 @@ import { LoggerService } from "@codebase/observability";
 
 import { POSTGRES_MAXIMUM_PARAMETERS } from "../../caelundas-cli.constants";
 
-import { CONSTELLATION_SAVE_CHUNK_SIZE } from "./night-sky.constants";
-import { buildNightSkyRows } from "./night-sky.utilities";
+import { CONSTELLATION_SAVE_CHUNK_SIZE } from "./skyfield.constants";
+import { buildSkyfieldRows } from "./skyfield.utilities";
 
-import type { NightSkyFiles, NightSkyRows } from "./night-sky.types";
+import type { SkyfieldFiles, SkyfieldRows } from "./skyfield.types";
 import type { EntityManager, EntityTarget, ObjectLiteral } from "typeorm";
 
 /**
- * Rewrites the night sky's tables, `stars`, `constellations` and the edges of
+ * Rewrites the skyfield's tables, `stars`, `constellations` and the edges of
  * their figures, from the downloaded HYG catalog and d3-celestial's
  * constellations and figures, in one transaction, so a reader never sees a
  * half-written sky. A constellation is saved with its `edges`, which
  * `ConstellationEdge` stores under its designation.
  */
 @Injectable()
-export class NightSkyService {
+export class SkyfieldService {
   // 🏗 Dependency Injection
 
   constructor(
@@ -31,7 +31,7 @@ export class NightSkyService {
     private readonly dataSource: DataSource,
     private readonly logger: LoggerService,
   ) {
-    this.logger.setContext(NightSkyService.name);
+    this.logger.setContext(SkyfieldService.name);
   }
 
   // 🔐 Private Fields
@@ -69,7 +69,7 @@ export class NightSkyService {
    */
   private async replace(
     manager: EntityManager,
-    rows: NightSkyRows,
+    rows: SkyfieldRows,
   ): Promise<void> {
     for (const target of [Constellation, Star]) {
       await manager.createQueryBuilder().delete().from(target).execute();
@@ -86,18 +86,18 @@ export class NightSkyService {
    * Reads the three files, builds the rows and replaces the tables' rows
    * with them, returning what was written.
    */
-  async ingest(files: NightSkyFiles): Promise<NightSkyRows> {
+  async ingest(files: SkyfieldFiles): Promise<SkyfieldRows> {
     const [constellations, lines, stars] = await Promise.all([
       readFile(files.constellations, "utf8"),
       readFile(files.lines, "utf8"),
       readFile(files.stars, "utf8"),
     ]);
-    const rows = buildNightSkyRows({ constellations, lines, stars });
+    const rows = buildSkyfieldRows({ constellations, lines, stars });
 
     await this.dataSource.transaction(async (manager) =>
       this.replace(manager, rows),
     );
-    this.logger.info("🌌 Ingested the night sky", undefined, {
+    this.logger.info("🌌 Ingested the skyfield", undefined, {
       constellations: rows.constellations.length,
       edges: rows.constellations.reduce(
         (total, { edges }) => total + edges.length,

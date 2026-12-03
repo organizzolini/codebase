@@ -70,6 +70,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **scorpius**: A constellation used as a fixture in the night-sky input tests.
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.
+- **skyfield**: The real stars drawn as an animated SVG backdrop, served beside the older night-sky names until they are dropped.
 - **slugify**:
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.

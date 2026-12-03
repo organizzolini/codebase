@@ -1,10 +1,10 @@
 import { type Mock, vi } from "vitest";
 
-import { Constellation, Star } from "@codebase/caelundas-db";
+import { SkyfieldConstellation, SkyfieldStar } from "@codebase/caelundas-db";
 
 // 🌟 Stars
 
-const VEGA: Star = {
+const VEGA: SkyfieldStar = {
   colorIndex: 0,
   declinationDegrees: 38.8,
   hipparcosNumber: 91_262,
@@ -12,7 +12,7 @@ const VEGA: Star = {
   rightAscensionHours: 18.6,
 };
 
-const FAINT: Star = {
+const FAINT: SkyfieldStar = {
   colorIndex: 0.9,
   declinationDegrees: 56.4,
   hipparcosNumber: 62_956,
@@ -21,7 +21,7 @@ const FAINT: Star = {
 };
 
 /** Catalog stars, so a Postgres-free sky has stars to draw. */
-const STARS: Star[] = [
+const STARS: SkyfieldStar[] = [
   VEGA,
   {
     colorIndex: 1.2,
@@ -41,7 +41,7 @@ const STARS: Star[] = [
 ];
 
 /** Lyra, with an edge from Vega to a faint star. */
-const LYRA: Constellation = {
+const LYRA: SkyfieldConstellation = {
   designation: "Lyr",
   edges: [
     {
@@ -59,8 +59,8 @@ const LYRA: Constellation = {
 // 🗄️ Entity manager
 
 const READS = new Map<unknown, unknown[]>([
-  [Constellation, [LYRA]],
-  [Star, STARS],
+  [SkyfieldConstellation, [LYRA]],
+  [SkyfieldStar, STARS],
 ]);
 
 /** Answers reads without a database: stars, and one constellation. */

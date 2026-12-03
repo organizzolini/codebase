@@ -3,38 +3,44 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { NightSkyCommand } from "./night-sky.command";
-import { NightSkySourceError } from "./night-sky.constants";
-import { NightSkyService } from "./night-sky.service";
+import { SkyfieldCommand } from "./skyfield.command";
+import { SkyfieldSourceError } from "./skyfield.constants";
+import { SkyfieldService } from "./skyfield.service";
 
 import type { DeepMocked } from "@golevelup/ts-vitest";
 
-describe(NightSkyCommand, () => {
-  const testingModuleOptions = { mocks: [NightSkyService] };
-  let command: NightSkyCommand;
-  let nightSkyService: DeepMocked<NightSkyService>;
+describe(SkyfieldCommand, () => {
+  const testingModuleOptions = { mocks: [SkyfieldService] };
+  let command: SkyfieldCommand;
+  let skyfieldService: DeepMocked<SkyfieldService>;
 
   beforeAll(async () => {
     const built = await buildTestingModule(
-      NightSkyCommand,
+      SkyfieldCommand,
       testingModuleOptions,
     );
 
     command = built.instance;
-    nightSkyService = built.mock(NightSkyService);
+    skyfieldService = built.mock(SkyfieldService);
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
-      NightSkyCommand,
+      SkyfieldCommand,
       testingModuleOptions,
     );
 
-    expect(instance).toBeInstanceOf(NightSkyCommand);
+    expect(instance).toBeInstanceOf(SkyfieldCommand);
   });
 
   it("sets logger context", async () => {
-    await expectLoggerContext(NightSkyCommand, testingModuleOptions);
+    await expectLoggerContext(SkyfieldCommand, testingModuleOptions);
+  });
+
+  it("is the skyfield command, and still answers to skyfield", () => {
+    expect(
+      Reflect.getMetadata("CommandBuilder:Command:Meta", SkyfieldCommand),
+    ).toMatchObject({ aliases: ["night-sky"], name: "skyfield" });
   });
 
   it("passes each option through as it was given", () => {
@@ -50,7 +56,7 @@ describe(NightSkyCommand, () => {
       stars: "hyg.csv",
     });
 
-    expect(nightSkyService.ingest).toHaveBeenCalledWith({
+    expect(skyfieldService.ingest).toHaveBeenCalledWith({
       constellations: "c.json",
       lines: "l.json",
       stars: "hyg.csv",
@@ -59,7 +65,7 @@ describe(NightSkyCommand, () => {
 
   it("refuses to run without a file", async () => {
     await expect(command.run([], { stars: "hyg.csv" })).rejects.toThrow(
-      NightSkySourceError,
+      SkyfieldSourceError,
     );
   });
 });

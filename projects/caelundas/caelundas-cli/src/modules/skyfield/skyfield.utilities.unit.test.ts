@@ -1,16 +1,16 @@
 import { describe, expect, it } from "vitest";
 
-import { NightSkySourceError } from "./night-sky.constants";
+import { SkyfieldSourceError } from "./skyfield.constants";
 import {
-  buildNightSkyRows,
+  buildSkyfieldRows,
   findStar,
   indexStars,
   parseConstellations,
   parseStarCatalog,
   traceConstellationEdges,
-} from "./night-sky.utilities";
+} from "./skyfield.utilities";
 
-import type { CatalogStar } from "./night-sky.types";
+import type { CatalogStar } from "./skyfield.types";
 
 const HEADER = '"id","hip","proper","ra","dec","mag","ci"';
 
@@ -45,7 +45,7 @@ const FAINT: CatalogStar = {
   rightAscensionHours: 1,
 };
 
-describe("night-sky utilities", () => {
+describe("skyfield utilities", () => {
   describe(parseStarCatalog, () => {
     it("reads every star with a Hipparcos number at -45 degrees or north", () => {
       const catalog = createCatalog(
@@ -72,7 +72,7 @@ describe("night-sky utilities", () => {
 
     it("refuses a catalog without a column it reads", () => {
       expect(() => parseStarCatalog('"id","ra"\n1,2\n')).toThrow(
-        NightSkySourceError,
+        SkyfieldSourceError,
       );
     });
   });
@@ -151,9 +151,9 @@ describe("night-sky utilities", () => {
     });
   });
 
-  describe(buildNightSkyRows, () => {
+  describe(buildSkyfieldRows, () => {
     it("stores the stars bright enough or in a figure, and each constellation with its figure's edges", () => {
-      const rows = buildNightSkyRows({
+      const rows = buildSkyfieldRows({
         constellations: JSON.stringify({
           features: [{ id: "UMa", properties: { name: "Ursa Major" } }],
         }),

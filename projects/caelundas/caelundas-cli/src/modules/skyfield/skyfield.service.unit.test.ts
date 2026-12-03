@@ -11,10 +11,10 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { POSTGRES_MAXIMUM_PARAMETERS } from "../../caelundas-cli.constants";
 
-import { CONSTELLATION_SAVE_CHUNK_SIZE } from "./night-sky.constants";
-import { NightSkyService } from "./night-sky.service";
+import { CONSTELLATION_SAVE_CHUNK_SIZE } from "./skyfield.constants";
+import { SkyfieldService } from "./skyfield.service";
 
-import type { NightSkyFiles } from "./night-sky.types";
+import type { SkyfieldFiles } from "./skyfield.types";
 import type { EntityManager } from "typeorm";
 
 const CATALOG = [
@@ -44,11 +44,11 @@ const LINES = JSON.stringify({
   ],
 });
 
-describe(NightSkyService, () => {
+describe(SkyfieldService, () => {
   const manager = createMock<EntityManager>();
-  const getDirectory = useTemporaryDirectory("night-sky");
-  let files: NightSkyFiles;
-  let service: NightSkyService;
+  const getDirectory = useTemporaryDirectory("skyfield");
+  let files: SkyfieldFiles;
+  let service: SkyfieldService;
 
   const testingModuleOptions = {
     providers: [
@@ -75,18 +75,18 @@ describe(NightSkyService, () => {
     fs.writeFileSync(files.stars, CATALOG);
 
     ({ instance: service } = await buildTestingModule(
-      NightSkyService,
+      SkyfieldService,
       testingModuleOptions,
     ));
   });
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(
-      NightSkyService,
+      SkyfieldService,
       testingModuleOptions,
     );
 
-    expect(instance).toBeInstanceOf(NightSkyService);
+    expect(instance).toBeInstanceOf(SkyfieldService);
   });
 
   it("empties the constellations, whose edges cascade, then the stars, then writes the stars before the constellations that join them", async () => {

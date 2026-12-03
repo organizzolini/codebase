@@ -24,7 +24,7 @@ nx run caelundas-cli:start
 
 # 5. Ingest the stars and constellation figures the web calendar's night sky
 #    draws (see "Night sky" below for the three files it reads)
-nx run caelundas-cli:start:night-sky --stars hygdata_v41.csv \
+nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
   --constellations constellations.json --lines constellations.lines.json
 ```
 
@@ -447,7 +447,7 @@ writes
 
 ## Night sky
 
-The `night-sky` command fills the tables the night sky behind `caelundas-web`
+The `skyfield` command (still answering to `night-sky`) fills the tables the night sky behind `caelundas-web`
 is drawn from, `stars`, `constellations` and `constellation_edges`, in the same
 database. `caelundas-api` reads them once at startup, so run the command before
 starting the API, or restart the API after it. Without it the sky has no stars,
@@ -458,7 +458,7 @@ committed:
 curl -LO https://raw.githubusercontent.com/astronexus/HYG-Database/main/hyg/CURRENT/hygdata_v41.csv
 curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.json
 curl -LO https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/constellations.lines.json
-nx run caelundas-cli:start:night-sky --stars hygdata_v41.csv \
+nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
   --constellations constellations.json --lines constellations.lines.json
 ```
 
@@ -506,7 +506,7 @@ src/
     │                        #   twilights/, daily-cycles/, annual-solar-cycle/, monthly-lunar-cycle/
     ├── aspects/             # Aspect detection; child modules per aspect family, plus stellium/
     ├── progressive/         # Spans derived from those moments
-    ├── night-sky/           # Stars and constellation figures for the web's night sky
+    ├── skyfield/            # Stars and constellation figures for the web's night sky
     ├── calendar-events/     # Upserting stored calendar events
     ├── tags/                # Resolving raw tag strings to nodes of the tag tree
     └── calendar/            # Building the instant events detectors report

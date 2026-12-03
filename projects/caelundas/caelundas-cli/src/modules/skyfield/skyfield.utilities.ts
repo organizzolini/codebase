@@ -13,28 +13,28 @@ import {
   MAXIMUM_MAGNITUDE,
   MINIMUM_DECLINATION_DEGREES,
   MISSING_COLOR_INDEX,
-  NightSkySourceError,
+  SkyfieldSourceError,
   SPLIT_CONSTELLATION_NAMES,
   ZODIAC_DESIGNATIONS,
-} from "./night-sky.constants";
+} from "./skyfield.constants";
 
 import type {
   CatalogStar,
   ConstellationEdgeRow,
   ConstellationFigureRow,
   ConstellationRow,
-  NightSkyRows,
-  NightSkySources,
+  SkyfieldRows,
+  SkyfieldSources,
   StarIndex,
-} from "./night-sky.types";
+} from "./skyfield.types";
 
 // 🔏 Private Functions
 
 /**
- * Builds the night sky's rows from the three files: stars as bright as the eye
+ * Builds the skyfield's rows from the three files: stars as bright as the eye
  * sees, plus any fainter one a figure joins.
  */
-export function buildNightSkyRows(sources: NightSkySources): NightSkyRows {
+export function buildSkyfieldRows(sources: SkyfieldSources): SkyfieldRows {
   const catalog = parseStarCatalog(sources.stars);
   const edges = traceConstellationEdges(sources.lines, indexStars(catalog));
   const joined = new Set<number>();
@@ -128,7 +128,7 @@ export function parseStarCatalog(text: string): CatalogStar[] {
   const positions = CATALOG_COLUMNS.map((column) => names.indexOf(column));
 
   if (positions.includes(-1)) {
-    throw new NightSkySourceError(
+    throw new SkyfieldSourceError(
       `The star catalog lacks one of the columns ${CATALOG_COLUMNS.join(", ")}`,
     );
   }
@@ -250,7 +250,7 @@ function readCatalogStar(fields: readonly string[]): CatalogStar | undefined {
 }
 
 /**
- * Rounds a star to the precision the night sky draws with.
+ * Rounds a star to the precision the skyfield draws with.
  */
 function roundStar(star: CatalogStar): CatalogStar {
   return {

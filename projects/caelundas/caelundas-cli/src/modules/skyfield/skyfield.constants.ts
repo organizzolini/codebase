@@ -72,6 +72,6 @@ export const linesFileSchema = z.object({
  * Thrown when the command is not given a file it reads, or the HYG CSV lacks
  * a column it reads.
  */
-export class NightSkySourceError extends Error {
-  override name = "NightSkySourceError";
+export class SkyfieldSourceError extends Error {
+  override name = "SkyfieldSourceError";
 }

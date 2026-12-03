@@ -13,6 +13,7 @@ import { CorsModule } from "./modules/cors/cors.module";
 import { EventsModule } from "./modules/events/events.module";
 import { HealthModule } from "./modules/health/health.module";
 import { NightSkyModule } from "./modules/night-sky/night-sky.module";
+import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
 
 import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
 
@@ -40,6 +41,7 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     EventsModule,
     HealthModule,
     NightSkyModule,
+    SkyfieldModule,
   ],
 })
 export class CaelundasApiModule implements NestModule {

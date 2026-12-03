@@ -3,32 +3,33 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { NightSkySourceError } from "./night-sky.constants";
-import { NightSkyService } from "./night-sky.service";
+import { SkyfieldSourceError } from "./skyfield.constants";
+import { SkyfieldService } from "./skyfield.service";
 
-import type { NightSkyCommandOptions, NightSkyFiles } from "./night-sky.types";
+import type { SkyfieldCommandOptions, SkyfieldFiles } from "./skyfield.types";
 
 /**
- * Ingests the night sky caelundas-web draws into the database it reads: the
+ * Ingests the skyfield caelundas-web draws into the database it reads: the
  * HYG star catalog, and d3-celestial's constellations and their figures,
  * each from a file downloaded beforehand. Safe to run again: each run
  * replaces the rows the last one wrote.
  */
 @Command({
+  aliases: ["night-sky"],
   description:
-    "Ingest the star catalog and the constellation figures the web calendar's night sky draws",
-  name: "night-sky",
+    "Ingest the star catalog and the constellation figures the web calendar's skyfield draws",
+  name: "skyfield",
 })
 @Injectable()
-export class NightSkyCommand extends CommandRunner {
+export class SkyfieldCommand extends CommandRunner {
   // 🏗 Dependency Injection
 
   constructor(
     private readonly logger: LoggerService,
-    private readonly nightSkyService: NightSkyService,
+    private readonly skyfieldService: SkyfieldService,
   ) {
     super();
-    this.logger.setContext(NightSkyCommand.name);
+    this.logger.setContext(SkyfieldCommand.name);
   }
 
   // 🔐 Private Fields
@@ -40,9 +41,9 @@ export class NightSkyCommand extends CommandRunner {
   /**
    * The three paths, or an error naming the first option missing.
    *
-   * @throws NightSkySourceError when an option is missing.
+   * @throws SkyfieldSourceError when an option is missing.
    */
-  private requireFiles(options: NightSkyCommandOptions): NightSkyFiles {
+  private requireFiles(options: SkyfieldCommandOptions): SkyfieldFiles {
     const { constellations, lines, stars } = options;
 
     if (
@@ -50,7 +51,7 @@ export class NightSkyCommand extends CommandRunner {
       constellations === undefined ||
       lines === undefined
     ) {
-      throw new NightSkySourceError(
+      throw new SkyfieldSourceError(
         "Pass --stars, --constellations and --lines, the paths of the downloaded HYG CSV and d3-celestial's constellations.json and constellations.lines.json",
       );
     }
@@ -90,8 +91,8 @@ export class NightSkyCommand extends CommandRunner {
   /** Ingests the three files. */
   async run(
     _passedParameters: string[],
-    options: NightSkyCommandOptions = {},
+    options: SkyfieldCommandOptions = {},
   ): Promise<void> {
-    await this.nightSkyService.ingest(this.requireFiles(options));
+    await this.skyfieldService.ingest(this.requireFiles(options));
   }
 }

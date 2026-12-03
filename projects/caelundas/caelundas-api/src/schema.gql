@@ -658,6 +658,11 @@ type Query {
   presets: [Preset!]!
 
   """
+  The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
+  """
+  skyfield(input: SkyfieldInput!): Skyfield!
+
+  """
   The days a calendar view or a timeline scale shows around a day, and the period of events to read for them, a day wider either side: pass it to events and facets so only the span the view draws is read.
   """
   windows(
@@ -679,6 +684,117 @@ type Query {
     """
     window: CalendarWindow
   ): Windows!
+}
+
+type Skyfield {
+  """
+  What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
+  """
+  measurements: SkyfieldMeasurements!
+
+  """The star field as a standalone, animated SVG document."""
+  svg: String!
+}
+
+input SkyfieldInput {
+  """Hexadecimal color at the bottom of the background."""
+  backgroundBottomColor: String
+
+  """Hexadecimal color at the top of the background."""
+  backgroundTopColor: String
+
+  """Altitude at the bottom edge, from -45 to 89. Defaults to 0."""
+  bottomAltitudeDegrees: Float
+
+  """
+  Figures to draw: constellation names such as ursa_major, or all, zodiac or none. Defaults to the zodiac.
+  """
+  constellations: [String!]
+
+  """Draws the zoomed-out tuning view instead of the backdrop."""
+  debug: Boolean
+
+  """Draws the ecliptic, the Sun's path. Defaults to true."""
+  ecliptic: Boolean
+
+  """Hexadecimal color of the ecliptic."""
+  eclipticColor: String
+
+  """Opacity of the ecliptic, from 0 to 1. Defaults to 0.12."""
+  eclipticOpacity: Float
+
+  """Width of the ecliptic in pixels, from 0 to 10. Defaults to 1."""
+  eclipticWidth: Float
+
+  """Faintest star drawn, from -2 to 12. Defaults to 6.5."""
+  faintestMagnitude: Float
+
+  """Pixel height of the area the SVG fills."""
+  height: Int!
+
+  """
+  Observer latitude above 0 and up to 90, north positive. Defaults to 90.
+  """
+  latitudeDegrees: Float
+
+  """Hexadecimal color of the figures."""
+  lineColor: String
+
+  """Opacity of the figures, from 0 to 1. Defaults to 0.24."""
+  lineOpacity: Float
+
+  """Width of the figures in pixels, from 0 to 10. Defaults to 0.8."""
+  lineWidth: Float
+
+  """Observer longitude, east positive, from -360 to 360. Defaults to -74."""
+  longitudeDegrees: Float
+
+  """On-screen drift speed at the window center, up to 1000. Defaults to 3."""
+  pixelsPerSecond: Float
+
+  """Multiplier on dot size, up to 10. Defaults to 1."""
+  starScale: Float
+
+  """
+  Draws the sky at its starting angle with no animation, for reduced motion.
+  """
+  still: Boolean
+
+  """
+  The moment the sky is drawn for, which sets its starting angle with the longitude. Defaults to now.
+  """
+  time: DateTime
+
+  """Degrees of altitude shown, up to 90. Defaults to 90."""
+  verticalFieldOfViewDegrees: Float
+
+  """Pixel width of the area the SVG fills."""
+  width: Int!
+}
+
+type SkyfieldMeasurements {
+  bottomAltitudeDegrees: Float!
+
+  """Whether the field of view was cut to keep the pole off screen."""
+  fieldOfViewClamped: Boolean!
+  fieldOfViewLimitDegrees: Float!
+
+  """Seconds for one full turn at the requested drift speed."""
+  periodSeconds: Float!
+
+  """Pixels from the top edge up to the pole, the rotation center."""
+  poleDistanceAboveScreen: Float!
+
+  """How many times faster than the real sky the backdrop turns."""
+  realTimeMultiple: Float!
+
+  """Figure segments with any part drawn."""
+  segmentsDrawn: Int!
+  starsDrawn: Int!
+  starsInCatalog: Int!
+  svgLength: Int!
+  topAltitudeDegrees: Float!
+  verticalFieldOfViewDegrees: Float!
 }
 
 """

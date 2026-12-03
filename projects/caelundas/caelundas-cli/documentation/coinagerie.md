@@ -211,6 +211,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **shadow**: Umbra or penumbra cone that Earth or the Moon casts, whose geometry decides eclipse type and the totality of each eclipse.
 - **sixteenth**:
 - **sky**: The night-sky module's catalog of stars, constellations, and figure lines, and the command that renders that stored sky.
+- **skyfield**: The command, renamed from night-sky, that ingests the star catalog and constellation figures; the old name stays as an alias.
 - **social**:
 - **solar**: Relating to the Sun, naming the solar eclipse kind, the annual solar cycle module, and the solar events of daily cycles.
 - **solstice**: One of the two annual points where the Sun reaches its extreme declination, emitted as summer and winter solstice events by the annual-solar-cycle module.

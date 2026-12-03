@@ -20,6 +20,9 @@ import { Group } from "./modules/metrics/group.entity";
 import { ConstellationEdge } from "./modules/night-sky/constellation-edge.entity";
 import { Constellation } from "./modules/night-sky/constellation.entity";
 import { Star } from "./modules/night-sky/star.entity";
+import { SkyfieldConstellationEdge } from "./modules/skyfield/skyfield-constellation-edge.entity";
+import { SkyfieldConstellation } from "./modules/skyfield/skyfield-constellation.entity";
+import { SkyfieldStar } from "./modules/skyfield/skyfield-star.entity";
 import { TagTree } from "./modules/tags/tag-tree.entity";
 import { Tag } from "./modules/tags/tag.entity";
 
@@ -40,6 +43,9 @@ export const DATABASE_ENTITIES = [
   Constellation,
   ConstellationEdge,
   Star,
+  SkyfieldConstellation,
+  SkyfieldConstellationEdge,
+  SkyfieldStar,
   Tag,
   TagTree,
 ] as const;

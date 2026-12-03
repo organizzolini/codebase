@@ -33,9 +33,9 @@ export interface ConstellationRow {
 }
 
 /**
- * The `night-sky` command's options, each the path of a downloaded file.
+ * The `skyfield` command's options, each the path of a downloaded file.
  */
-export interface NightSkyCommandOptions {
+export interface SkyfieldCommandOptions {
   /** d3-celestial's `constellations.json`. */
   constellations?: string;
   /** d3-celestial's `constellations.lines.json`. */
@@ -45,22 +45,22 @@ export interface NightSkyCommandOptions {
 }
 
 /**
- * The paths of the three files the night sky is ingested from.
+ * The paths of the three files the skyfield is ingested from.
  */
-export type NightSkyFiles = Required<NightSkyCommandOptions>;
+export type SkyfieldFiles = Required<SkyfieldCommandOptions>;
 
 /**
- * The rows the night sky's tables are rewritten with.
+ * The rows the skyfield's tables are rewritten with.
  */
-export interface NightSkyRows {
+export interface SkyfieldRows {
   constellations: ConstellationFigureRow[];
   stars: CatalogStar[];
 }
 
 /**
- * The text of the three files the night sky is ingested from.
+ * The text of the three files the skyfield is ingested from.
  */
-export interface NightSkySources {
+export interface SkyfieldSources {
   constellations: string;
   lines: string;
   stars: string;

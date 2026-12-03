@@ -11,10 +11,10 @@ import {
   startCaelundasDatabase,
 } from "../../../testing/support/database";
 
-import { NightSkyModule } from "./night-sky.module";
-import { NightSkyService } from "./night-sky.service";
+import { SkyfieldModule } from "./skyfield.module";
+import { SkyfieldService } from "./skyfield.service";
 
-import type { NightSkyFiles } from "./night-sky.types";
+import type { SkyfieldFiles } from "./skyfield.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 
 const CATALOG = [
@@ -44,11 +44,11 @@ const LINES = JSON.stringify({
   ],
 });
 
-describe(NightSkyService, () => {
+describe(SkyfieldService, () => {
   let database: DatabaseTestingModule;
-  const getDirectory = useTemporaryDirectory("night-sky");
-  let files: NightSkyFiles;
-  let service: NightSkyService;
+  const getDirectory = useTemporaryDirectory("skyfield");
+  let files: SkyfieldFiles;
+  let service: SkyfieldService;
 
   beforeAll(async () => {
     const directory = getDirectory();
@@ -61,8 +61,8 @@ describe(NightSkyService, () => {
     fs.writeFileSync(files.lines, LINES);
     fs.writeFileSync(files.stars, CATALOG);
 
-    database = await startCaelundasDatabase([LoggerModule, NightSkyModule]);
-    service = database.module.get(NightSkyService);
+    database = await startCaelundasDatabase([LoggerModule, SkyfieldModule]);
+    service = database.module.get(SkyfieldService);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {
