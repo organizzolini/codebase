@@ -46,6 +46,14 @@ describe(PullRequestTitleService, () => {
     ]);
   });
 
+  it("hands the title to commitlint as its standard input", () => {
+    service.check("feat(scope): add");
+
+    expect(fake.calls).toStrictEqual([
+      { command: COMMITLINT, options: { input: "feat(scope): add" } },
+    ]);
+  });
+
   it("passes a title commitlint accepts", () => {
     completeWith({ status: 0 });
 
