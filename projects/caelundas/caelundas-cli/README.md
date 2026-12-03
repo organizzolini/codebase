@@ -22,8 +22,8 @@ nx run caelundas-db:migration:run   # optional: the same, by hand
 # 4. Detect the events and store them
 nx run caelundas-cli:start
 
-# 5. Ingest the stars and constellation figures the web calendar's night sky
-#    draws (see "Night sky" below for the three files it reads)
+# 5. Ingest the stars and constellation figures the web calendar's skyfield
+#    draws (see "Skyfield" below for the three files it reads)
 nx run caelundas-cli:start:skyfield --stars hygdata_v41.csv \
   --constellations constellations.json --lines constellations.lines.json
 ```
@@ -445,11 +445,12 @@ Markdown file, with a table of the expressions in infix form. Run it through
 writes
 [`caelundas-db`'s `metric-expressions.md`](../caelundas-db/documentation/metric-expressions.md).
 
-## Night sky
+## Skyfield
 
-The `skyfield` command (still answering to `night-sky`) fills the tables the night sky behind `caelundas-web`
+The `skyfield` command (still answering to `night-sky`) fills the tables the skyfield behind `caelundas-web`
 is drawn from, `stars`, `constellations` and `constellation_edges`, in the same
-database. `caelundas-api` reads them once at startup, so run the command before
+database; triggers mirror them into the `skyfield_*` tables the API reads, until the contract migration
+makes those the written ones. `caelundas-api` reads them once at startup, so run the command before
 starting the API, or restart the API after it. Without it the sky has no stars,
 replacing what an earlier run wrote, in one transaction. It reads three files downloaded beforehand, never
 committed:
@@ -506,7 +507,7 @@ src/
     │                        #   twilights/, daily-cycles/, annual-solar-cycle/, monthly-lunar-cycle/
     ├── aspects/             # Aspect detection; child modules per aspect family, plus stellium/
     ├── progressive/         # Spans derived from those moments
-    ├── skyfield/            # Stars and constellation figures for the web's night sky
+    ├── skyfield/            # Stars and constellation figures for the web's skyfield
     ├── calendar-events/     # Upserting stored calendar events
     ├── tags/                # Resolving raw tag strings to nodes of the tag tree
     └── calendar/            # Building the instant events detectors report

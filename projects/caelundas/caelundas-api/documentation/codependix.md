@@ -47,6 +47,7 @@ flowchart LR
   MeasuresModule
   MetricsModule
   NightSkyModule
+  PagingModule
   PostgresqlModule
   SelectingModule
   SkyfieldModule
@@ -65,6 +66,7 @@ flowchart LR
   CaelundasApiModule --> MeasuresModule
   CaelundasApiModule --> MetricsModule
   CaelundasApiModule --> NightSkyModule
+  CaelundasApiModule --> PagingModule
   CaelundasApiModule --> SelectingModule
   CaelundasApiModule --> SkyfieldModule
   CaelundasApiModule --> SortingModule
@@ -74,6 +76,9 @@ flowchart LR
   DatabaseModule --> TypeOrmModule
   EventsModule --> FilteringModule
   EventsModule --> GroupingModule
+  EventsModule --> PagingModule
+  EventsModule --> SelectingModule
+  EventsModule --> SortingModule
   EventsModule --> TagsModule
   FilteringModule --> TagsModule
   GraphQLModule --> GraphQLSchemaBuilderModule
@@ -116,6 +121,8 @@ graph LR
   file_src_modules_cors_cors_service_ts["src/modules/cors/cors.service.ts"]
   file_src_modules_cors_cors_service_unit_test_ts["src/modules/cors/cors.service.unit.test.ts"]
   file_src_modules_cors_cors_types_ts["src/modules/cors/cors.types.ts"]
+  file_src_modules_events_event_page_arguments_entities_ts["src/modules/events/event-page-arguments.entities.ts"]
+  file_src_modules_events_events_arguments_entities_ts["src/modules/events/events-arguments.entities.ts"]
   file_src_modules_events_events_constants_ts["src/modules/events/events.constants.ts"]
   file_src_modules_events_events_entities_ts["src/modules/events/events.entities.ts"]
   file_src_modules_events_events_module_ts["src/modules/events/events.module.ts"]
@@ -155,8 +162,13 @@ graph LR
   file_src_modules_filtering_modules_values_event_filter_values_service_ts["src/modules/filtering/modules/values/event-filter-values.service.ts"]
   file_src_modules_grouping_event_group_key_entities_ts["src/modules/grouping/event-group-key.entities.ts"]
   file_src_modules_grouping_event_group_level_entities_ts["src/modules/grouping/event-group-level.entities.ts"]
+  file_src_modules_grouping_event_group_node_entities_ts["src/modules/grouping/event-group-node.entities.ts"]
   file_src_modules_grouping_event_grouping_entities_ts["src/modules/grouping/event-grouping.entities.ts"]
   file_src_modules_grouping_events_grouping_resolver_end_to_end_test_ts["src/modules/grouping/events-grouping.resolver.end-to-end.test.ts"]
+  file_src_modules_grouping_grouping_labels_utilities_ts["src/modules/grouping/grouping-labels.utilities.ts"]
+  file_src_modules_grouping_grouping_labels_utilities_unit_test_ts["src/modules/grouping/grouping-labels.utilities.unit.test.ts"]
+  file_src_modules_grouping_grouping_tree_utilities_ts["src/modules/grouping/grouping-tree.utilities.ts"]
+  file_src_modules_grouping_grouping_tree_utilities_unit_test_ts["src/modules/grouping/grouping-tree.utilities.unit.test.ts"]
   file_src_modules_grouping_grouping_constants_ts["src/modules/grouping/grouping.constants.ts"]
   file_src_modules_grouping_grouping_module_ts["src/modules/grouping/grouping.module.ts"]
   file_src_modules_grouping_grouping_module_unit_test_ts["src/modules/grouping/grouping.module.unit.test.ts"]
@@ -277,6 +289,17 @@ graph LR
   file_src_modules_night_sky_night_sky_service_ts["src/modules/night-sky/night-sky.service.ts"]
   file_src_modules_night_sky_night_sky_service_unit_test_ts["src/modules/night-sky/night-sky.service.unit.test.ts"]
   file_src_modules_night_sky_night_sky_types_ts["src/modules/night-sky/night-sky.types.ts"]
+  file_src_modules_paging_event_page_info_entities_ts["src/modules/paging/event-page-info.entities.ts"]
+  file_src_modules_paging_event_page_input_entities_ts["src/modules/paging/event-page-input.entities.ts"]
+  file_src_modules_paging_event_page_entities_ts["src/modules/paging/event-page.entities.ts"]
+  file_src_modules_paging_events_paging_resolver_end_to_end_test_ts["src/modules/paging/events-paging.resolver.end-to-end.test.ts"]
+  file_src_modules_paging_paging_constants_ts["src/modules/paging/paging.constants.ts"]
+  file_src_modules_paging_paging_module_ts["src/modules/paging/paging.module.ts"]
+  file_src_modules_paging_paging_service_ts["src/modules/paging/paging.service.ts"]
+  file_src_modules_paging_paging_service_unit_test_ts["src/modules/paging/paging.service.unit.test.ts"]
+  file_src_modules_paging_paging_types_ts["src/modules/paging/paging.types.ts"]
+  file_src_modules_selecting_event_selection_entities_ts["src/modules/selecting/event-selection.entities.ts"]
+  file_src_modules_selecting_events_selecting_resolver_end_to_end_test_ts["src/modules/selecting/events-selecting.resolver.end-to-end.test.ts"]
   file_src_modules_selecting_selecting_constants_ts["src/modules/selecting/selecting.constants.ts"]
   file_src_modules_selecting_selecting_module_ts["src/modules/selecting/selecting.module.ts"]
   file_src_modules_selecting_selecting_module_unit_test_ts["src/modules/selecting/selecting.module.unit.test.ts"]
@@ -294,12 +317,16 @@ graph LR
   file_src_modules_skyfield_skyfield_service_ts["src/modules/skyfield/skyfield.service.ts"]
   file_src_modules_skyfield_skyfield_service_unit_test_ts["src/modules/skyfield/skyfield.service.unit.test.ts"]
   file_src_modules_skyfield_skyfield_types_ts["src/modules/skyfield/skyfield.types.ts"]
+  file_src_modules_sorting_event_sort_level_entities_ts["src/modules/sorting/event-sort-level.entities.ts"]
+  file_src_modules_sorting_events_sorting_resolver_end_to_end_test_ts["src/modules/sorting/events-sorting.resolver.end-to-end.test.ts"]
   file_src_modules_sorting_sorting_constants_ts["src/modules/sorting/sorting.constants.ts"]
   file_src_modules_sorting_sorting_module_ts["src/modules/sorting/sorting.module.ts"]
   file_src_modules_sorting_sorting_module_unit_test_ts["src/modules/sorting/sorting.module.unit.test.ts"]
   file_src_modules_sorting_sorting_service_ts["src/modules/sorting/sorting.service.ts"]
   file_src_modules_sorting_sorting_service_unit_test_ts["src/modules/sorting/sorting.service.unit.test.ts"]
   file_src_modules_sorting_sorting_types_ts["src/modules/sorting/sorting.types.ts"]
+  file_src_modules_sorting_sorting_utilities_ts["src/modules/sorting/sorting.utilities.ts"]
+  file_src_modules_sorting_sorting_utilities_unit_test_ts["src/modules/sorting/sorting.utilities.unit.test.ts"]
   file_src_modules_tags_modules_facets_event_facet_value_entities_ts["src/modules/tags/modules/facets/event-facet-value.entities.ts"]
   file_src_modules_tags_modules_facets_event_facet_entities_ts["src/modules/tags/modules/facets/event-facet.entities.ts"]
   file_src_modules_tags_modules_natural_order_natural_order_types_ts["src/modules/tags/modules/natural-order/natural-order.types.ts"]
@@ -344,6 +371,7 @@ graph LR
   file_src_caelundas_api_module_ts --> file_src_modules_measures_measures_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_metrics_metrics_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_night_sky_night_sky_module_ts
+  file_src_caelundas_api_module_ts --> file_src_modules_paging_paging_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_selecting_selecting_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_skyfield_skyfield_module_ts
   file_src_caelundas_api_module_ts --> file_src_modules_sorting_sorting_module_ts
@@ -355,18 +383,32 @@ graph LR
   file_src_caelundas_api_unit_test_ts --> file_src_modules_cors_cors_service_ts
   file_src_modules_cors_cors_module_ts --> file_src_modules_cors_cors_service_ts
   file_src_modules_cors_cors_service_unit_test_ts --> file_src_modules_cors_cors_service_ts
+  file_src_modules_events_event_page_arguments_entities_ts --> file_src_modules_events_events_arguments_entities_ts
+  file_src_modules_events_event_page_arguments_entities_ts --> file_src_modules_events_events_constants_ts
+  file_src_modules_events_event_page_arguments_entities_ts --> file_src_modules_paging_event_page_input_entities_ts
+  file_src_modules_events_events_arguments_entities_ts --> file_src_modules_events_events_constants_ts
+  file_src_modules_events_events_arguments_entities_ts --> file_src_modules_filtering_modules_rules_event_filter_entities_ts
+  file_src_modules_events_events_arguments_entities_ts --> file_src_modules_grouping_event_grouping_entities_ts
+  file_src_modules_events_events_arguments_entities_ts --> file_src_modules_layouts_modules_periods_period_input_entities_ts
+  file_src_modules_events_events_arguments_entities_ts --> file_src_modules_selecting_event_selection_entities_ts
+  file_src_modules_events_events_arguments_entities_ts --> file_src_modules_sorting_event_sort_level_entities_ts
   file_src_modules_events_events_constants_ts --> file_src_modules_filtering_modules_query_building_event_filter_sql_constants_ts
   file_src_modules_events_events_constants_ts --> file_src_modules_tags_tags_constants_ts
   file_src_modules_events_events_module_ts --> file_src_modules_events_events_resolver_ts
   file_src_modules_events_events_module_ts --> file_src_modules_events_events_service_ts
   file_src_modules_events_events_module_ts --> file_src_modules_filtering_filtering_module_ts
   file_src_modules_events_events_module_ts --> file_src_modules_grouping_grouping_module_ts
+  file_src_modules_events_events_module_ts --> file_src_modules_paging_paging_module_ts
+  file_src_modules_events_events_module_ts --> file_src_modules_selecting_selecting_module_ts
+  file_src_modules_events_events_module_ts --> file_src_modules_sorting_sorting_module_ts
   file_src_modules_events_events_module_ts --> file_src_modules_tags_tags_module_ts
   file_src_modules_events_events_module_unit_test_ts --> file_src_modules_events_events_module_ts
   file_src_modules_events_events_module_unit_test_ts --> file_src_modules_events_events_resolver_ts
   file_src_modules_events_events_module_unit_test_ts --> file_src_modules_events_events_service_ts
   file_src_modules_events_events_resolver_end_to_end_test_ts --> file_testing_events_application_ts
   file_src_modules_events_events_resolver_end_to_end_test_ts --> file_testing_tag_repository_ts
+  file_src_modules_events_events_resolver_ts --> file_src_modules_events_event_page_arguments_entities_ts
+  file_src_modules_events_events_resolver_ts --> file_src_modules_events_events_arguments_entities_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_events_events_constants_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_events_events_entities_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_events_events_service_ts
@@ -374,10 +416,14 @@ graph LR
   file_src_modules_events_events_resolver_ts --> file_src_modules_filtering_filtering_service_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_filtering_modules_filterable_filterable_service_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_filtering_modules_rules_event_filter_entities_ts
-  file_src_modules_events_events_resolver_ts --> file_src_modules_grouping_event_grouping_entities_ts
+  file_src_modules_events_events_resolver_ts --> file_src_modules_grouping_event_group_node_entities_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_grouping_grouping_service_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_grouping_modules_groupable_groupable_service_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_layouts_modules_periods_period_input_entities_ts
+  file_src_modules_events_events_resolver_ts --> file_src_modules_paging_event_page_entities_ts
+  file_src_modules_events_events_resolver_ts --> file_src_modules_paging_paging_service_ts
+  file_src_modules_events_events_resolver_ts --> file_src_modules_selecting_selecting_service_ts
+  file_src_modules_events_events_resolver_ts --> file_src_modules_sorting_sorting_service_ts
   file_src_modules_events_events_resolver_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_events_events_entities_ts
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_events_events_resolver_ts
@@ -390,9 +436,14 @@ graph LR
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_filtering_modules_rules_event_filter_combinator_entities_ts
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_filtering_modules_values_event_filter_numbers_service_ts
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_filtering_modules_values_event_filter_values_service_ts
+  file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_grouping_event_group_node_entities_ts
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_grouping_grouping_constants_ts
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_grouping_grouping_service_ts
+  file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_grouping_grouping_types_ts
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_grouping_modules_groupable_groupable_service_ts
+  file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_paging_paging_service_ts
+  file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_selecting_selecting_service_ts
+  file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_sorting_sorting_service_ts
   file_src_modules_events_events_resolver_unit_test_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
   file_src_modules_events_events_service_ts --> file_src_modules_events_events_constants_ts
   file_src_modules_events_events_service_ts --> file_src_modules_events_events_entities_ts
@@ -401,17 +452,22 @@ graph LR
   file_src_modules_events_events_service_ts --> file_src_modules_filtering_filtering_service_ts
   file_src_modules_events_events_service_ts --> file_src_modules_filtering_filtering_types_ts
   file_src_modules_events_events_service_ts --> file_src_modules_grouping_grouping_service_ts
+  file_src_modules_events_events_service_ts --> file_src_modules_grouping_grouping_types_ts
   file_src_modules_events_events_service_ts --> file_src_modules_layouts_modules_periods_period_input_entities_ts
+  file_src_modules_events_events_service_ts --> file_src_modules_sorting_sorting_service_ts
+  file_src_modules_events_events_service_ts --> file_src_modules_sorting_sorting_types_ts
   file_src_modules_events_events_service_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
   file_src_modules_events_events_service_ts --> file_src_modules_tags_tags_constants_ts
   file_src_modules_events_events_service_ts --> file_src_modules_tags_tags_service_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_events_events_service_ts
+  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_filtering_filtering_service_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_filtering_modules_query_building_event_filter_calendar_fields_service_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_filtering_modules_query_building_event_filter_parameters_service_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_filtering_modules_values_event_filter_numbers_service_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_filtering_modules_values_event_filter_values_service_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_grouping_grouping_service_ts
+  file_src_modules_events_events_service_unit_test_ts --> file_src_modules_sorting_sorting_service_ts
   file_src_modules_events_events_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
   file_src_modules_events_events_types_ts --> file_src_modules_grouping_grouping_types_ts
   file_src_modules_events_modules_calendar_event_calendar_event_entities_ts --> file_src_modules_events_modules_calendar_event_calendar_event_tag_entities_ts
@@ -487,6 +543,18 @@ graph LR
   file_src_modules_filtering_modules_values_event_filter_values_service_ts --> file_src_modules_filtering_modules_values_event_filter_values_constants_ts
   file_src_modules_grouping_event_grouping_entities_ts --> file_src_modules_grouping_event_group_level_entities_ts
   file_src_modules_grouping_events_grouping_resolver_end_to_end_test_ts --> file_testing_events_application_ts
+  file_src_modules_grouping_grouping_labels_utilities_ts --> file_src_modules_grouping_grouping_constants_ts
+  file_src_modules_grouping_grouping_labels_utilities_unit_test_ts --> file_src_modules_grouping_grouping_labels_utilities_ts
+  file_src_modules_grouping_grouping_tree_utilities_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_grouping_grouping_tree_utilities_ts --> file_src_modules_grouping_event_group_key_entities_ts
+  file_src_modules_grouping_grouping_tree_utilities_ts --> file_src_modules_grouping_grouping_labels_utilities_ts
+  file_src_modules_grouping_grouping_tree_utilities_ts --> file_src_modules_grouping_grouping_constants_ts
+  file_src_modules_grouping_grouping_tree_utilities_ts --> file_src_modules_grouping_grouping_types_ts
+  file_src_modules_grouping_grouping_tree_utilities_ts --> file_src_modules_tags_modules_natural_order_natural_order_utilities_ts
+  file_src_modules_grouping_grouping_tree_utilities_unit_test_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_grouping_grouping_tree_utilities_unit_test_ts --> file_src_modules_grouping_event_group_key_entities_ts
+  file_src_modules_grouping_grouping_tree_utilities_unit_test_ts --> file_src_modules_grouping_grouping_tree_utilities_ts
+  file_src_modules_grouping_grouping_tree_utilities_unit_test_ts --> file_src_modules_grouping_grouping_types_ts
   file_src_modules_grouping_grouping_constants_ts --> file_src_modules_filtering_modules_query_building_event_filter_fields_constants_ts
   file_src_modules_grouping_grouping_constants_ts --> file_src_modules_filtering_modules_values_event_filter_values_constants_ts
   file_src_modules_grouping_grouping_constants_ts --> file_src_modules_grouping_grouping_types_ts
@@ -498,16 +566,20 @@ graph LR
   file_src_modules_grouping_grouping_module_unit_test_ts --> file_src_modules_grouping_grouping_module_ts
   file_src_modules_grouping_grouping_module_unit_test_ts --> file_src_modules_grouping_grouping_service_ts
   file_src_modules_grouping_grouping_module_unit_test_ts --> file_src_modules_grouping_modules_groupable_groupable_service_ts
+  file_src_modules_grouping_grouping_service_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
   file_src_modules_grouping_grouping_service_ts --> file_src_modules_filtering_filtering_types_ts
   file_src_modules_grouping_grouping_service_ts --> file_src_modules_filtering_modules_query_building_event_filter_fields_constants_ts
   file_src_modules_grouping_grouping_service_ts --> file_src_modules_filtering_modules_query_building_event_filter_parameters_service_ts
   file_src_modules_grouping_grouping_service_ts --> file_src_modules_filtering_modules_values_event_filter_values_constants_ts
+  file_src_modules_grouping_grouping_service_ts --> file_src_modules_grouping_grouping_tree_utilities_ts
   file_src_modules_grouping_grouping_service_ts --> file_src_modules_grouping_grouping_constants_ts
   file_src_modules_grouping_grouping_service_ts --> file_src_modules_grouping_grouping_types_ts
   file_src_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_filtering_modules_query_building_event_filter_parameters_service_ts
   file_src_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_grouping_grouping_constants_ts
   file_src_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_grouping_grouping_service_ts
   file_src_modules_grouping_grouping_service_unit_test_ts --> file_src_modules_grouping_grouping_types_ts
+  file_src_modules_grouping_grouping_types_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_grouping_grouping_types_ts --> file_src_modules_grouping_event_group_key_entities_ts
   file_src_modules_grouping_grouping_utilities_ts --> file_src_modules_grouping_grouping_types_ts
   file_src_modules_grouping_grouping_utilities_unit_test_ts --> file_src_modules_grouping_grouping_utilities_ts
   file_src_modules_grouping_modules_groupable_groupable_service_ts --> file_src_modules_grouping_event_group_level_entities_ts
@@ -901,15 +973,39 @@ graph LR
   file_src_modules_night_sky_night_sky_service_unit_test_ts --> file_src_modules_night_sky_modules_options_night_sky_options_service_ts
   file_src_modules_night_sky_night_sky_service_unit_test_ts --> file_src_modules_night_sky_night_sky_constants_ts
   file_src_modules_night_sky_night_sky_service_unit_test_ts --> file_src_modules_night_sky_night_sky_service_ts
+  file_src_modules_paging_event_page_entities_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_paging_event_page_entities_ts --> file_src_modules_grouping_event_group_node_entities_ts
+  file_src_modules_paging_event_page_entities_ts --> file_src_modules_paging_event_page_info_entities_ts
+  file_src_modules_paging_events_paging_resolver_end_to_end_test_ts --> file_testing_events_application_ts
+  file_src_modules_paging_paging_module_ts --> file_src_modules_paging_paging_service_ts
+  file_src_modules_paging_paging_service_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_paging_paging_service_ts --> file_src_modules_grouping_grouping_types_ts
+  file_src_modules_paging_paging_service_ts --> file_src_modules_paging_event_page_input_entities_ts
+  file_src_modules_paging_paging_service_ts --> file_src_modules_paging_paging_constants_ts
+  file_src_modules_paging_paging_service_ts --> file_src_modules_paging_paging_types_ts
+  file_src_modules_paging_paging_service_unit_test_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_paging_paging_service_unit_test_ts --> file_src_modules_grouping_grouping_types_ts
+  file_src_modules_paging_paging_service_unit_test_ts --> file_src_modules_paging_paging_service_ts
+  file_src_modules_paging_paging_types_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_paging_paging_types_ts --> file_src_modules_grouping_grouping_types_ts
+  file_src_modules_selecting_events_selecting_resolver_end_to_end_test_ts --> file_testing_events_application_ts
+  file_src_modules_selecting_selecting_constants_ts --> file_src_modules_tags_tags_constants_ts
   file_src_modules_selecting_selecting_module_ts --> file_src_modules_selecting_selecting_service_ts
   file_src_modules_selecting_selecting_module_ts --> file_src_modules_tags_tags_module_ts
   file_src_modules_selecting_selecting_module_unit_test_ts --> file_src_modules_selecting_selecting_module_ts
   file_src_modules_selecting_selecting_module_unit_test_ts --> file_src_modules_selecting_selecting_service_ts
+  file_src_modules_selecting_selecting_service_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_selecting_selecting_service_ts --> file_src_modules_selecting_event_selection_entities_ts
+  file_src_modules_selecting_selecting_service_ts --> file_src_modules_selecting_selecting_constants_ts
+  file_src_modules_selecting_selecting_service_ts --> file_src_modules_selecting_selecting_types_ts
+  file_src_modules_selecting_selecting_service_ts --> file_src_modules_tags_tags_constants_ts
   file_src_modules_selecting_selecting_service_ts --> file_src_modules_tags_tags_service_ts
   file_src_modules_selecting_selecting_service_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_selecting_selecting_service_unit_test_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
   file_src_modules_selecting_selecting_service_unit_test_ts --> file_src_modules_selecting_selecting_service_ts
   file_src_modules_selecting_selecting_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
   file_src_modules_selecting_selecting_service_unit_test_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_selecting_selecting_types_ts --> file_src_modules_selecting_selecting_constants_ts
   file_src_modules_skyfield_modules_options_skyfield_input_entities_ts --> file_src_modules_night_sky_modules_options_night_sky_input_entities_ts
   file_src_modules_skyfield_modules_options_skyfield_measurements_entities_ts --> file_src_modules_night_sky_modules_options_night_sky_measurements_entities_ts
   file_src_modules_skyfield_skyfield_entities_ts --> file_src_modules_night_sky_night_sky_entities_ts
@@ -941,15 +1037,39 @@ graph LR
   file_src_modules_skyfield_skyfield_service_ts --> file_src_modules_skyfield_skyfield_entities_ts
   file_src_modules_skyfield_skyfield_service_unit_test_ts --> file_src_modules_night_sky_night_sky_service_ts
   file_src_modules_skyfield_skyfield_service_unit_test_ts --> file_src_modules_skyfield_skyfield_service_ts
+  file_src_modules_sorting_events_sorting_resolver_end_to_end_test_ts --> file_testing_events_application_ts
   file_src_modules_sorting_sorting_module_ts --> file_src_modules_sorting_sorting_service_ts
   file_src_modules_sorting_sorting_module_ts --> file_src_modules_tags_tags_module_ts
   file_src_modules_sorting_sorting_module_unit_test_ts --> file_src_modules_sorting_sorting_module_ts
   file_src_modules_sorting_sorting_module_unit_test_ts --> file_src_modules_sorting_sorting_service_ts
+  file_src_modules_sorting_sorting_service_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_sorting_sorting_service_ts --> file_src_modules_grouping_grouping_types_ts
+  file_src_modules_sorting_sorting_service_ts --> file_src_modules_sorting_event_sort_level_entities_ts
+  file_src_modules_sorting_sorting_service_ts --> file_src_modules_sorting_sorting_constants_ts
+  file_src_modules_sorting_sorting_service_ts --> file_src_modules_sorting_sorting_types_ts
+  file_src_modules_sorting_sorting_service_ts --> file_src_modules_sorting_sorting_utilities_ts
+  file_src_modules_sorting_sorting_service_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
+  file_src_modules_sorting_sorting_service_ts --> file_src_modules_tags_tags_constants_ts
   file_src_modules_sorting_sorting_service_ts --> file_src_modules_tags_tags_service_ts
   file_src_modules_sorting_sorting_service_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_sorting_event_sort_level_entities_ts
   file_src_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_sorting_sorting_service_ts
   file_src_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_tags_tags_service_ts
   file_src_modules_sorting_sorting_service_unit_test_ts --> file_src_modules_tags_tags_types_ts
+  file_src_modules_sorting_sorting_types_ts --> file_src_modules_sorting_sorting_constants_ts
+  file_src_modules_sorting_sorting_utilities_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_sorting_sorting_utilities_ts --> file_src_modules_grouping_grouping_types_ts
+  file_src_modules_sorting_sorting_utilities_ts --> file_src_modules_sorting_sorting_constants_ts
+  file_src_modules_sorting_sorting_utilities_ts --> file_src_modules_sorting_sorting_types_ts
+  file_src_modules_sorting_sorting_utilities_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
+  file_src_modules_sorting_sorting_utilities_ts --> file_src_modules_tags_modules_natural_order_natural_order_utilities_ts
+  file_src_modules_sorting_sorting_utilities_ts --> file_src_modules_tags_tags_constants_ts
+  file_src_modules_sorting_sorting_utilities_unit_test_ts --> file_src_modules_events_modules_calendar_event_calendar_event_entities_ts
+  file_src_modules_sorting_sorting_utilities_unit_test_ts --> file_src_modules_grouping_grouping_tree_utilities_ts
+  file_src_modules_sorting_sorting_utilities_unit_test_ts --> file_src_modules_grouping_grouping_types_ts
+  file_src_modules_sorting_sorting_utilities_unit_test_ts --> file_src_modules_sorting_sorting_types_ts
+  file_src_modules_sorting_sorting_utilities_unit_test_ts --> file_src_modules_sorting_sorting_utilities_ts
+  file_src_modules_sorting_sorting_utilities_unit_test_ts --> file_src_modules_tags_modules_facets_event_facet_entities_ts
   file_src_modules_tags_modules_facets_event_facet_entities_ts --> file_src_modules_tags_modules_facets_event_facet_value_entities_ts
   file_src_modules_tags_modules_natural_order_natural_order_utilities_ts --> file_src_modules_tags_modules_natural_order_natural_order_types_ts
   file_src_modules_tags_modules_natural_order_natural_order_utilities_ts --> file_src_modules_tags_tags_constants_ts

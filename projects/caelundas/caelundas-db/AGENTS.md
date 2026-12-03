@@ -29,7 +29,7 @@ content between the PostgreSQL entity relationship diagram markers.
 
 **Type**: NestJS library (`type:package`), published to no registry
 
-**Purpose**: The Postgres schema Caelundas shares: entities, the migration, the metrics
+**Purpose**: The Postgres schema Caelundas shares: entities, the migrations, the metrics
 catalog tables, and the refresh service for the metrics facts.
 `caelundas-cli` writes through it and `caelundas-api` reads through it.
 
@@ -58,7 +58,7 @@ src/
       grouping/                          # Groups, filters, dimensions and their edges
       measures/                          # Measures, metrics and their expression trees
       metrics/                           # Facts and the tag sets
-      night-sky/                         # The old constellation catalog, dropped later
+      night-sky/                         # The old catalog; dropped by the contract migration
       skyfield/                          # The skyfield star and constellation catalog
       tags/                              # The tag graph and its tree
 migrations/                              # The migrations, each with its .sql pair
@@ -143,11 +143,7 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   roots its closure-table expression tree (no owner column, a `metric` node reads another metric
   through `metric_id`), and which facts column or aggregate a measure uses lives in the API's
   registry keyed by `slug`.
-- **One migration, `1795725171000`, creates the whole schema,** the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. Nothing is
-  deployed yet, so a schema change regenerates it: empty the migrations, run
-  `nx run caelundas-db:migration:generate` against an empty local Postgres
-  (schema-unqualified), then apply the hand edits the README lists. Never edit the
-  generated SQL otherwise.
+- **Two migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` is the expand step of the night-sky to skyfield rename: it creates `skyfield_stars`, `skyfield_constellations` and `skyfield_constellation_edges`, copies the rows, and adds `*_mirror` triggers that keep them in step with `stars`, `constellations` and `constellation_edges`, so the old and new API and CLI both work during a rolling deploy. The old tables, the triggers and the `night-sky/` entities stay until the contract migration (parent B, #2759) drops them. Never edit a migration that has run; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
 
 - **`documentation/metric-expressions.md` is generated** between its markers by
   `nx run caelundas-db:metric-expressions` (the `caelundas-cli` `metric-expressions` command, kept

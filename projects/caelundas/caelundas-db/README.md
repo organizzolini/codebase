@@ -97,24 +97,25 @@ application's `ConfigModule` must be global, and spreads
 
 ## The schema
 
-| Entity                | Table                                              | Holds                                                                                          |
-| --------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `CalendarEvent`       | `calendar_events`                                  | One detected event for one observer location                                                   |
-| `Tag`                 | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view    |
-| `CalendarEventTag`    | `calendar_event_tags`                              | An event carrying a tag                                                                        |
-| `Star`                | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number (`hipparcos_number`)                  |
-| `Constellation`       | `constellations`                                   | One of the 88 IAU constellations                                                               |
-| `ConstellationEdge`   | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)       |
-| `Measure`             | `measures`                                         | Seeded catalog: a thing measured about a group of events                                       |
-| `Metric`              | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                            |
-| `MetricExpression`    | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                            |
-| `CalendarEventFact`   | `calendar_event_facts`                             | One measure at one filter a row: `filter_id`, `measure_id`, `measurement`                      |
-| `Dimension`           | `dimensions`                                       | Seeded catalog: a way events are sliced (name, day, week, month, quarter, year, tag)           |
-| `DimensionEdge`       | `dimension_edges`                                  | Seeded `@Graph` edges: a time dimension and the coarser one it rolls up into                   |
-| `Group`               | `groups`                                           | Seeded catalog: a set of dimensions (day, tag, day and tag, ...)                               |
-| `GroupDimension`      | `group_dimensions`                                 | The dimensions of a group                                                                      |
-| `Filter`              | `filters`                                          | A group instantiated: a day, or a tag on a day, each pinning its values                        |
-| `CalendarEventTagSet` | `calendar_event_tag_sets`                          | Materialized view: an event's tags as two sorted arrays                                        |
+| Entity                      | Table                                              | Holds                                                                                       |
+| --------------------------- | -------------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `CalendarEvent`             | `calendar_events`                                  | One detected event for one observer location                                                |
+| `Tag`                       | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
+| `CalendarEventTag`          | `calendar_event_tags`                              | An event carrying a tag                                                                     |
+| `SkyfieldStar`              | `skyfield_stars`                                   | A star of the HYG catalog, keyed by its Hipparcos number (`hipparcos_number`)               |
+| `SkyfieldConstellation`     | `skyfield_constellations`                          | One of the 88 IAU constellations                                                            |
+| `SkyfieldConstellationEdge` | `skyfield_constellation_edges`                     | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
+| `Star` and two more         | `stars` and two more                               | The old night-sky tables, mirrored into `skyfield_*`, dropped later                         |
+| `Measure`                   | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
+| `Metric`                    | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
+| `MetricExpression`          | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
+| `CalendarEventFact`         | `calendar_event_facts`                             | One measure at one filter a row: `filter_id`, `measure_id`, `measurement`                   |
+| `Dimension`                 | `dimensions`                                       | Seeded catalog: a way events are sliced (name, day, week, month, quarter, year, tag)        |
+| `DimensionEdge`             | `dimension_edges`                                  | Seeded `@Graph` edges: a time dimension and the coarser one it rolls up into                |
+| `Group`                     | `groups`                                           | Seeded catalog: a set of dimensions (day, tag, day and tag, ...)                            |
+| `GroupDimension`            | `group_dimensions`                                 | The dimensions of a group                                                                   |
+| `Filter`                    | `filters`                                          | A group instantiated: a day, or a tag on a day, each pinning its values                     |
+| `CalendarEventTagSet`       | `calendar_event_tag_sets`                          | Materialized view: an event's tags as two sorted arrays                                     |
 
 Entities are named by class: the shared naming strategy makes the tables
 plural and the columns snake case, so no entity names a table or a schema.
@@ -192,9 +193,11 @@ nx run caelundas-db:migration:show               # List applied and pending
 The `migration` target is the shared one from the root `nx.json` target
 defaults, declared here as
 `"migration": { "options": { "module": "src/modules/database" } }`.
-The one migration, `1795725171000`, creates the whole schema and has its `-up.sql` and
-`-down.sql` beside it, linted by `sqlfluff` and checked by `squawk`. Nothing is deployed
-yet, so a schema change regenerates it rather than adding another. It carries hand edits
+Each migration has its `-up.sql` and `-down.sql` beside it, linted by `sqlfluff` and
+checked by `squawk`. `1795725171000` creates the whole schema; `1796200000000` adds the
+`skyfield_*` tables beside the night-sky ones (expand), copying their rows and keeping
+them in step with mirror triggers until the contract migration drops the old tables.
+The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts
 the other projects' carry, scoped to the migration's transaction with `SET LOCAL`. It ends by setting the caelundas role's default `search_path` to its schema (`ALTER ROLE ... SET search_path`), which PgBouncer would otherwise drop from the startup parameters, and `down` resets it. The seed (the measures, the metrics, their expression trees with the
