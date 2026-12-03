@@ -20,16 +20,8 @@ import { EventMetricsFactsService } from "./modules/facts/event-metrics-facts.se
 import { toMeasuredRows } from "./modules/facts/event-metrics-facts.utilities";
 import { EventMetricsQueryService } from "./modules/query-building/event-metrics-query.service";
 import { rollupZoneSchema } from "./modules/rollups/event-metrics-rollup.constants";
-import {
-  compileRollupGuard,
-  compileRollupRead,
-  findRollupTarget,
-  isRollupRequest,
-} from "./modules/rollups/event-metrics-rollup.utilities";
-import {
-  buildMetricTree,
-  toMetricValues,
-} from "./modules/tree/event-metrics-tree.utilities";
+import { EventMetricsRollupService } from "./modules/rollups/event-metrics-rollup.service";
+import { EventMetricsTreeService } from "./modules/tree/event-metrics-tree.service";
 
 import type { EventGroupLevel } from "../grouping/event-grouping.types";
 import type { PeriodInput } from "../windows/period-input.entities";
@@ -65,6 +57,10 @@ export class EventMetricsService {
     private readonly factsService: EventMetricsFactsService,
     @Inject(EventMetricsQueryService)
     private readonly queryService: EventMetricsQueryService,
+    @Inject(EventMetricsRollupService)
+    private readonly rollupService: EventMetricsRollupService,
+    @Inject(EventMetricsTreeService)
+    private readonly treeService: EventMetricsTreeService,
   ) {}
 
   // 🔏 Private Methods
@@ -80,7 +76,8 @@ export class EventMetricsService {
     const covered =
       zone !== null &&
       request.grouping.every(
-        (_, level) => findRollupTarget({ ...request, level }) !== null,
+        (_, level) =>
+          this.rollupService.findRollupTarget({ ...request, level }) !== null,
       );
 
     return covered ? null : this.factsService.compile(request);
@@ -93,11 +90,11 @@ export class EventMetricsService {
   private async findZone(
     request: EventMetricsQueryRequest,
   ): Promise<null | string> {
-    if (!isRollupRequest(request)) {
+    if (!this.rollupService.isRollupRequest(request)) {
       return null;
     }
 
-    const { parameters, sql } = compileRollupGuard(request);
+    const { parameters, sql } = this.rollupService.compileRollupGuard(request);
     const [row] = await this.eventsService.select(
       sql,
       parameters,
@@ -189,7 +186,10 @@ export class EventMetricsService {
     request: EventMetricsQueryRequest,
     zone: null | string,
   ): Promise<EventMetricsRow[]> {
-    const rollup = zone === null ? null : compileRollupRead(request, zone);
+    const rollup =
+      zone === null
+        ? null
+        : this.rollupService.compileRollupRead(request, zone);
     const { parameters, sql } = rollup ?? this.queryService.compile(request);
     const rows = await this.eventsService.select(
       sql,
@@ -263,7 +263,7 @@ export class EventMetricsService {
       ]);
 
     return {
-      groups: buildMetricTree({
+      groups: this.treeService.buildMetricTree({
         children,
         compare,
         levels: grouping,
@@ -272,7 +272,7 @@ export class EventMetricsService {
         rows,
       }),
       timezone: dataset?.timezone ?? "UTC",
-      total: toMetricValues(metrics, {
+      total: this.treeService.toMetricValues(metrics, {
         compare,
         current: total.find(({ period }) => period === 0)?.values,
         previous: total.find(({ period }) => period === 1)?.values,

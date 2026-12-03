@@ -15,6 +15,8 @@ import { EventMetricsService } from "./event-metrics.service";
 import { EventMetricsCatalogService } from "./modules/catalog/event-metrics-catalog.service";
 import { EventMetricsFactsService } from "./modules/facts/event-metrics-facts.service";
 import { EventMetricsQueryService } from "./modules/query-building/event-metrics-query.service";
+import { EventMetricsRollupService } from "./modules/rollups/event-metrics-rollup.service";
+import { EventMetricsTreeService } from "./modules/tree/event-metrics-tree.service";
 
 import type { MetricCatalog } from "./modules/catalog/event-metrics-catalog.types";
 import type { EventMetricsInputEntity } from "./modules/inputs/event-metrics-input.entities";
@@ -51,6 +53,8 @@ describe(EventMetricsService, () => {
     EventFilterValuesService,
     EventGroupingService,
     EventMetricsQueryService,
+    EventMetricsRollupService,
+    EventMetricsTreeService,
     {
       provide: EventMetricsCatalogService,
       useValue: {

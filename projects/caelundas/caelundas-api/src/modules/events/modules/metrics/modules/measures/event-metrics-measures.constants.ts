@@ -1,4 +1,5 @@
 import { FACTS_EVENT_COLUMN_SQL } from "../facts/event-metrics-facts.constants";
+
 import type {
   AggregateKind,
   ExpressionOperator,

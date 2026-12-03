@@ -1,7 +1,10 @@
 import { z } from "zod";
+
 import { DURATION_BUCKETS } from "../filtering/modules/query-building/event-filter-fields.constants";
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
+
 import { createPeriodKeysSql } from "./event-grouping.utilities";
+
 import type { EventGroupLevel } from "./event-grouping.types";
 
 // 🔏 Private Constants

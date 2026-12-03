@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
+
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   createSeedCatalog,
@@ -6,10 +8,7 @@ import {
 } from "../../../../../../../testing/metric-catalog";
 import { MAXIMUM_METRIC_GROUPS } from "../../event-metrics.constants";
 
-import {
-  buildMetricTree,
-  toMetricValues,
-} from "./event-metrics-tree.utilities";
+import { EventMetricsTreeService } from "./event-metrics-tree.service";
 
 import type {
   EventMetricsRow,
@@ -52,13 +51,23 @@ function source(
   };
 }
 
-describe("event metrics utilities", () => {
-  describe(toMetricValues, () => {
+describe(EventMetricsTreeService, () => {
+  let service: EventMetricsTreeService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(EventMetricsTreeService));
+  });
+
+  it("resolves with its dependencies", () => {
+    expect(service).toBeInstanceOf(EventMetricsTreeService);
+  });
+
+  describe("toMetricValues", () => {
     it("reads each metric in the order asked, with nothing previous unless comparing", () => {
       expect.hasAssertions();
 
       expect(
-        toMetricValues(METRICS, {
+        service.toMetricValues(METRICS, {
           compare: false,
           current: [3, null],
           previous: [1, 2],
@@ -73,7 +82,7 @@ describe("event metrics utilities", () => {
       expect.hasAssertions();
 
       expect(
-        toMetricValues(METRICS, {
+        service.toMetricValues(METRICS, {
           compare: true,
           current: undefined,
           previous: undefined,
@@ -88,7 +97,7 @@ describe("event metrics utilities", () => {
       expect.hasAssertions();
 
       expect(
-        toMetricValues(METRICS, {
+        service.toMetricValues(METRICS, {
           compare: true,
           current: [3],
           previous: [1, 90],
@@ -100,11 +109,11 @@ describe("event metrics utilities", () => {
     });
   });
 
-  describe(buildMetricTree, () => {
+  describe("buildMetricTree", () => {
     it("hangs each child group beneath its host as a preview a level below it", () => {
       expect.hasAssertions();
 
-      const [host] = buildMetricTree(
+      const [host] = service.buildMetricTree(
         source([[row({ id: "/0:a", key: "a", label: "A" })]], {
           children: [
             row({
@@ -137,7 +146,7 @@ describe("event metrics utilities", () => {
     it("sets a child's previous values from the previous period's row, and leaves out a child with no host", () => {
       expect.hasAssertions();
 
-      const [host] = buildMetricTree(
+      const [host] = service.buildMetricTree(
         source([[row({ id: "/0:a", key: "a", label: "A", period: 1 })]], {
           children: [
             row({ id: "x", key: "b", label: "B", parentId: "/0:a", period: 1 }),
@@ -158,7 +167,7 @@ describe("event metrics utilities", () => {
     it("nests each level's groups beneath their parent", () => {
       expect.hasAssertions();
 
-      const tree = buildMetricTree(
+      const tree = service.buildMetricTree(
         source(
           [
             [
@@ -199,7 +208,7 @@ describe("event metrics utilities", () => {
     it("calls the group of events with no key after what the level splits, last", () => {
       expect.hasAssertions();
 
-      const tree = buildMetricTree(
+      const tree = service.buildMetricTree(
         source(
           [
             [
@@ -226,17 +235,19 @@ describe("event metrics utilities", () => {
 
       const names = new Map([[MARS, "Mars"]]);
       const none = row({ id: "/0:" });
-      const parent = buildMetricTree(
+      const parent = service.buildMetricTree(
         source([[none]], {
           levels: [{ field: `tag:${ROOT}`, parent: MARS, tags: [] }],
           names,
         }),
       );
-      const unnamed = buildMetricTree(source([[none]], { names: new Map() }));
-      const derived = buildMetricTree(
+      const unnamed = service.buildMetricTree(
+        source([[none]], { names: new Map() }),
+      );
+      const derived = service.buildMetricTree(
         source([[none]], { levels: [{ field: "weekday", tags: [] }] }),
       );
-      const missing = buildMetricTree(source([[none]], { levels: [] }));
+      const missing = service.buildMetricTree(source([[none]], { levels: [] }));
 
       expect(parent[0]?.label).toBe("No Mars");
       expect(unnamed[0]?.label).toBe("No tag");
@@ -247,7 +258,7 @@ describe("event metrics utilities", () => {
     it("orders a tag by its rank, a duration by its bucket and a tag without a rank by its path", () => {
       expect.hasAssertions();
 
-      const tags = buildMetricTree(
+      const tags = service.buildMetricTree(
         source([
           [
             row({
@@ -268,7 +279,7 @@ describe("event metrics utilities", () => {
           ],
         ]),
       );
-      const durations = buildMetricTree(
+      const durations = service.buildMetricTree(
         source(
           [
             [
@@ -292,7 +303,7 @@ describe("event metrics utilities", () => {
     it("orders a parent before its children and breaks a tie by key", () => {
       expect.hasAssertions();
 
-      const tree = buildMetricTree(
+      const tree = service.buildMetricTree(
         source([
           [
             row({
@@ -333,7 +344,7 @@ describe("event metrics utilities", () => {
     it("returns a group of the previous period alone with empty values and its previous set", () => {
       expect.hasAssertions();
 
-      const tree = buildMetricTree(
+      const tree = service.buildMetricTree(
         source(
           [
             [
@@ -392,7 +403,7 @@ describe("event metrics utilities", () => {
             rank: String(index).padStart(4, "0"),
           }),
       );
-      const tree = buildMetricTree(source([rows]));
+      const tree = service.buildMetricTree(source([rows]));
 
       expect(tree).toHaveLength(MAXIMUM_METRIC_GROUPS);
       expect(tree.at(-1)?.key).toBe(String(MAXIMUM_METRIC_GROUPS - 1));
@@ -401,7 +412,7 @@ describe("event metrics utilities", () => {
     it("holds a group without a known parent at the top", () => {
       expect.hasAssertions();
 
-      const tree = buildMetricTree(
+      const tree = service.buildMetricTree(
         source([
           [
             row({
