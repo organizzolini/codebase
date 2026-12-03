@@ -12,6 +12,14 @@ shaped like and the affirmations the graphs store).
 
 ## Modules
 
+Every folder under `src/modules` is a module, and a module nests the modules
+that belong to it under its own `modules` folder. `research` nests the web
+research toolchain (`searxng`, `source-download` and `source-extraction`).
+`research-graph` nests the two graphs that begin with its research
+(`semantic-graph` and `affirmation-graph`). `prompt`, `reference-document` and
+`affirmancy-threads` stay at the top. The names below are module names, not
+folder paths.
+
 - `prompt`: `PromptService` renders each prompt of the Python `prompts.py` as
   chat messages (`{ role, content }`), and the Zod schemas the answers are
   parsed with. Every method is pure and takes one typed input object.

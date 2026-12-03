@@ -3,13 +3,13 @@ import { Module } from "@nestjs/common";
 import { DatabaseModule as PersistenceDatabaseModule } from "@codebase/persistence";
 
 import { AstrologyModule } from "../astrology/astrology.module";
+import { CardModule } from "../astrology/modules/card/card.module";
 import { BodyModule } from "../body/body.module";
 import { HandModule } from "../body/modules/hand/hand.module";
-import { CardModule } from "../card/card.module";
 import { ChristianityModule } from "../christianity/christianity.module";
 import { ElementModule } from "../element/element.module";
 import { GenerationModule } from "../generation/generation.module";
-import { GrammarModule } from "../grammar/grammar.module";
+import { GrammarModule } from "../generation/modules/grammar/grammar.module";
 import { KabbalahModule } from "../kabbalah/kabbalah.module";
 import { MusicModule } from "../music/music.module";
 import { SubjectModule } from "../subject/subject.module";

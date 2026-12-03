@@ -2,12 +2,12 @@
 
 import { SUBJECT_ENTITIES } from "./subject.constants";
 
-import type { Subject } from "./modules/subject/subject.entity";
 import type {
   SubjectEntity,
   SubjectReference,
   SubjectType,
-} from "./subject-type.types";
+} from "./modules/subject/subject-type.types";
+import type { Subject } from "./modules/subject/subject.entity";
 import type { DataSource } from "typeorm";
 
 /** Whether any field in `values` differs from the same field of `existing`. */

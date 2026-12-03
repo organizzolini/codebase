@@ -2,10 +2,9 @@ import { Inject, Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { SearxngService } from "../searxng/searxng.service";
-import { SourceDownloadService } from "../source-download/source-download.service";
-import { SOURCE_EXTRACTOR } from "../source-extraction/source-extraction.constants";
-
+import { SearxngService } from "./modules/searxng/searxng.service";
+import { SourceDownloadService } from "./modules/source-download/source-download.service";
+import { SOURCE_EXTRACTOR } from "./modules/source-extraction/source-extraction.constants";
 import {
   NoSourcesError,
   RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
@@ -14,11 +13,11 @@ import {
 } from "./research.constants";
 import { normalizeAddress } from "./research.utilities";
 
-import type { SearxngResult } from "../searxng/searxng.types";
+import type { SearxngResult } from "./modules/searxng/searxng.types";
 import type {
   ExtractedSource,
   SourceExtractor,
-} from "../source-extraction/source-extraction.types";
+} from "./modules/source-extraction/source-extraction.types";
 import type { ResearchSource } from "./research.types";
 
 /**

@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entity";
-import { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entity";
+import { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
 import { SubjectService } from "../../../subject/subject.service";
 import { linkedRow, requireRow } from "../../../subject/subject.utilities";
 

@@ -2,7 +2,7 @@ import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 
 import { Subject } from "../../../../../subject/modules/subject/subject.entity";
 
-import type { AstrologyPlanet } from "../../../../../astrology/modules/astrology-planet/astrology-planet.entity";
+import type { AstrologyPlanet } from "../../../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
 import type { HandFinger } from "../hand-finger/hand-finger.entity";
 import type { Relation } from "typeorm";
 

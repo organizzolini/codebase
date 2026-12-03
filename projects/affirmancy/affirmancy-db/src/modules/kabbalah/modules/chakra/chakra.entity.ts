@@ -3,8 +3,8 @@ import { Check, Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 import { Subject } from "../../../subject/modules/subject/subject.entity";
 
-import type { Color } from "../../../element/modules/color/color.entity";
-import type { Element } from "../../../element/modules/element/element.entity";
+import type { Element } from "../../../element/modules/elemental/modules/element/element.entity";
+import type { Color } from "../../../element/modules/material/modules/color/color.entity";
 import type { Solfeggio } from "../solfeggio/solfeggio.entity";
 import type { Relation } from "typeorm";
 

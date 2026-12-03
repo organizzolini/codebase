@@ -8,8 +8,8 @@ import { environmentSchema } from "./affirmancy-cli.constants";
 import { GenerateAffirmationsModule } from "./modules/generate-affirmations/generate-affirmations.module";
 import { SeedModule } from "./modules/seed/seed.module";
 import { SemanticsModule } from "./modules/semantics/semantics.module";
+import { ThreadsModule } from "./modules/thread/modules/threads/threads.module";
 import { ThreadModule } from "./modules/thread/thread.module";
-import { ThreadsModule } from "./modules/threads/threads.module";
 
 /**
  * Root NestJS application module. Each command owns a module that imports what

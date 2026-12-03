@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
 import { SubjectService } from "../subject/subject.service";
 import { requireRow } from "../subject/subject.utilities";
 

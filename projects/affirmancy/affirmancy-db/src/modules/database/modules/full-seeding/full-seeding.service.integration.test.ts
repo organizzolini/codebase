@@ -5,18 +5,18 @@ import {
   startAffirmancyDatabase,
 } from "../../../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../../../astrology/astrology.service";
+import { CardService } from "../../../astrology/modules/card/card.service";
 import { BodyService } from "../../../body/body.service";
 import { HandService } from "../../../body/modules/hand/hand.service";
-import { CardService } from "../../../card/card.service";
 import { ChristianityService } from "../../../christianity/christianity.service";
 import { ElementService } from "../../../element/element.service";
-import { GrammarService } from "../../../grammar/grammar.service";
+import { GrammarService } from "../../../generation/modules/grammar/grammar.service";
 import { KabbalahService } from "../../../kabbalah/kabbalah.service";
 import { MusicService } from "../../../music/music.service";
 import { SUBJECT_ENTITIES } from "../../../subject/subject.constants";
 import { slugify, toTitleCase } from "../../database.utilities";
 
-import type { SubjectType } from "../../../subject/subject-type.types";
+import type { SubjectType } from "../../../subject/modules/subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 

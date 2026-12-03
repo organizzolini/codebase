@@ -19,11 +19,11 @@ import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import { PromptService } from "../prompt/prompt.service";
 import { ReferenceDocumentService } from "../reference-document/reference-document.service";
+import { SemanticGraphService } from "../research-graph/modules/semantic-graph/semantic-graph.service";
 import { THREAD_APPLICATION } from "../research-graph/research-graph.constants";
 import { ResearchGraphService } from "../research-graph/research-graph.service";
 import { NoSourcesError } from "../research/research.constants";
 import { ResearchService } from "../research/research.service";
-import { SemanticGraphService } from "../semantic-graph/semantic-graph.service";
 
 import { AffirmancyThreadsService } from "./affirmancy-threads.service";
 

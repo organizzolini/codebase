@@ -3,15 +3,15 @@ import { describe, expect, it } from "vitest";
 import { slugify } from "../database/database.utilities";
 
 import { ASPECT_CLASS_SEEDS } from "./astrology.constants";
-import { ASTROLOGY_ASPECT_SEEDS } from "./modules/astrology-aspect/astrology-aspect.constants";
-import { ASTROLOGY_ASTEROID_SEEDS } from "./modules/astrology-asteroid/astrology-asteroid.constants";
-import { ASTROLOGY_HOUSE_SEEDS } from "./modules/astrology-house/astrology-house.constants";
-import { ASTROLOGY_NODE_SEEDS } from "./modules/astrology-node/astrology-node.constants";
-import { ASTROLOGY_PLANET_SEEDS } from "./modules/astrology-planet/astrology-planet.constants";
-import { ASTROLOGY_SIGN_SEEDS } from "./modules/astrology-sign/astrology-sign.constants";
-import { MODALITY_SEEDS } from "./modules/modality/modality.constants";
-import { POLARITY_SEEDS } from "./modules/polarity/polarity.constants";
-import { WEEKDAY_SEEDS } from "./modules/weekday/weekday.constants";
+import { ASTROLOGY_ASTEROID_SEEDS } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.constants";
+import { ASTROLOGY_NODE_SEEDS } from "./modules/celestial-body/modules/astrology-node/astrology-node.constants";
+import { ASTROLOGY_PLANET_SEEDS } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.constants";
+import { WEEKDAY_SEEDS } from "./modules/celestial-body/modules/weekday/weekday.constants";
+import { ASTROLOGY_ASPECT_SEEDS } from "./modules/chart/modules/astrology-aspect/astrology-aspect.constants";
+import { ASTROLOGY_HOUSE_SEEDS } from "./modules/chart/modules/astrology-house/astrology-house.constants";
+import { ASTROLOGY_SIGN_SEEDS } from "./modules/zodiac/modules/astrology-sign/astrology-sign.constants";
+import { MODALITY_SEEDS } from "./modules/zodiac/modules/modality/modality.constants";
+import { POLARITY_SEEDS } from "./modules/zodiac/modules/polarity/polarity.constants";
 
 import type { SubjectSeed } from "../subject/subject.types";
 

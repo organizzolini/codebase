@@ -10,6 +10,36 @@
 - Preserve project-specific entities and migrations when updating shared
   configuration.
 
+## Module layout
+
+Every folder directly under `src/modules` is a domain with its own Nest module,
+service, constants, types and service unit test, because the conformetry
+`nestjs-service-module` template reads each one as a module instance and the
+`nestjs-database-project` template fixes `database` and its data source file.
+A domain nests the domains and entities that belong to it under its own
+`modules` folder, one level at a time, and a plain grouping folder may sit
+between them. Keep every folder under the codometer Directory Breadth limit of
+12 entries, counting `.gitkeep`, by grouping rather than by widening. The
+domains are:
+
+- `astrology`: its entities grouped as `zodiac` (signs, decans, modality,
+  polarity), `celestial-body` (planets, asteroids, nodes, weekdays) and `chart`
+  (houses, aspects, aspect classes), plus the nested `card` domain, because the
+  pip cards link to the astrology sign decans.
+- `body`, with the nested `hand` domain.
+- `christianity`: sins, virtues and the angelic choirs.
+- `database`: the data source, the number transformers and the full seeding
+  test; its data source tests sit under `database/modules/data-source`.
+- `element`: the elements grouped as `elemental`, `material` and `cycle`, plus
+  the Kabbalah world and the number subject.
+- `generation`: the affirmations, with the nested `grammar` domain, because an
+  affirmation is generated in one grammar (its axes are grouped as
+  `verbal-axes` and `clausal-axes`).
+- `kabbalah`, which also holds the Solfeggio table, because the chakras link to
+  it and the Kabbalah seed runs before the music seed.
+- `music`: pitches, hexachords and the Guidonian hand.
+- `subject`: the `Subject` base, the subject type list and the lookup base.
+
 ## Entity relationship diagram
 
 Run `nx run affirmancy-db:erd:write` to update
@@ -19,7 +49,7 @@ content between the PostgreSQL entity relationship diagram markers.
 
 ## Grammar
 
-`src/modules/grammar` holds the nine grammatical axis tables, each with an
+`src/modules/generation/modules/grammar` holds the nine grammatical axis tables, each with an
 `<axis>_example` child table, and `grammars`, which chooses one
 value or none on each axis. An axis row has a Title Case `name` ("Future in the
 Past"), a kebab `slug` that the seed derives from it, and a `note` saying what the
@@ -274,7 +304,7 @@ named for its largest part; it also owns chakras, Solfeggio and runes.
 
 ## Tarot and Lenormand cards
 
-`src/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
+`src/modules/astrology/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
 and the lookups `card_decks`, `card_suits` (the four suits and the Major
 Arcana), `playing_card_suits` and `card_ranks`; the decan subjects
 they link to live in the astrology module (see "Astrology").

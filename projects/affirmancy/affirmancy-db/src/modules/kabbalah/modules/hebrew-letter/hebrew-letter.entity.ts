@@ -3,9 +3,9 @@ import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 import { Subject } from "../../../subject/modules/subject/subject.entity";
 
-import type { AstrologyPlanet } from "../../../astrology/modules/astrology-planet/astrology-planet.entity";
-import type { AstrologySign } from "../../../astrology/modules/astrology-sign/astrology-sign.entity";
-import type { Element } from "../../../element/modules/element/element.entity";
+import type { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
+import type { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import type { Element } from "../../../element/modules/elemental/modules/element/element.entity";
 import type { GovernedKind } from "../../kabbalah.types";
 import type { HebrewLetterClass } from "../hebrew-letter-class/hebrew-letter-class.entity";
 import type { Sefirah } from "../sefirah/sefirah.entity";

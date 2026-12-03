@@ -3,16 +3,16 @@ import { describe, expect, it } from "vitest";
 import { slugify } from "../database/database.utilities";
 
 import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
-import { COLOR_SEEDS } from "./modules/color/color.constants";
 import {
   DIRECTION_SEEDS,
   ELEMENT_OPERATOR_SEEDS,
   SEASON_SEEDS,
   TIME_OF_DAY_SEEDS,
-} from "./modules/element/element-lookup.constants";
-import { GEMSTONE_SEEDS } from "./modules/gemstone/gemstone.constants";
+} from "./modules/elemental/modules/element/element-lookup.constants";
 import { KABBALAH_WORLD_SEEDS } from "./modules/kabbalah-world/kabbalah-world.constants";
-import { METAL_SEEDS } from "./modules/metal/metal.constants";
+import { COLOR_SEEDS } from "./modules/material/modules/color/color.constants";
+import { GEMSTONE_SEEDS } from "./modules/material/modules/gemstone/gemstone.constants";
+import { METAL_SEEDS } from "./modules/material/modules/metal/metal.constants";
 import { NUMBER_SEEDS } from "./modules/number-subject/number.constants";
 
 import type { SubjectSeed } from "../subject/subject.types";

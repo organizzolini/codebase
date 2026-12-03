@@ -1,10 +1,10 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
-import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
-import { Color } from "../element/modules/color/color.entity";
-import { Element } from "../element/modules/element/element.entity";
+import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { Element } from "../element/modules/elemental/modules/element/element.entity";
 import { KabbalahWorld } from "../element/modules/kabbalah-world/kabbalah-world.entity";
+import { Color } from "../element/modules/material/modules/color/color.entity";
 import { SubjectService } from "../subject/subject.service";
 import { linkedRow, requireRow } from "../subject/subject.utilities";
 

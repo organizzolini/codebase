@@ -12,7 +12,7 @@ the `affirmancy-db` and `affirmancy-core` packages, so an API and a web UI can i
   their affirmations, one new thread each. See "Generate affirmations command".
 - `semantics` (`src/modules/semantics`): writes the semantic document of each chosen
   subject, one new thread each. See "Semantics command".
-- `threads` (`src/modules/threads`) and `thread` (`src/modules/thread`):
+- `threads` (`src/modules/thread/modules/threads`) and `thread` (`src/modules/thread`):
   list and read earlier threads from the LangGraph checkpoints. See "Thread commands".
 
 ## Seed command

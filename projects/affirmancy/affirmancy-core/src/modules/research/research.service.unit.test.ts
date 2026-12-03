@@ -4,11 +4,10 @@ import { describe, expect, it } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { SEARXNG_RESULT_COUNT } from "../searxng/searxng.constants";
-import { SearxngService } from "../searxng/searxng.service";
-import { SourceDownloadService } from "../source-download/source-download.service";
-import { SOURCE_EXTRACTOR } from "../source-extraction/source-extraction.constants";
-
+import { SEARXNG_RESULT_COUNT } from "./modules/searxng/searxng.constants";
+import { SearxngService } from "./modules/searxng/searxng.service";
+import { SourceDownloadService } from "./modules/source-download/source-download.service";
+import { SOURCE_EXTRACTOR } from "./modules/source-extraction/source-extraction.constants";
 import {
   RESEARCH_MAXIMUM_CHARACTERS_PER_SOURCE,
   RESEARCH_MINIMUM_CHARACTERS_PER_SOURCE,
@@ -16,7 +15,7 @@ import {
 } from "./research.constants";
 import { ResearchService } from "./research.service";
 
-import type { SourceExtractor } from "../source-extraction/source-extraction.types";
+import type { SourceExtractor } from "./modules/source-extraction/source-extraction.types";
 import type { ResearchSource } from "./research.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
 

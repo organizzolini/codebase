@@ -5,8 +5,8 @@ import { subjectEntityOf } from "../subject/subject.utilities";
 
 import { Affirmation } from "./modules/affirmation/affirmation.entity";
 
+import type { SubjectReference } from "../subject/modules/subject/subject-type.types";
 import type { Subject } from "../subject/modules/subject/subject.entity";
-import type { SubjectReference } from "../subject/subject-type.types";
 import type { AddAffirmationsInput } from "./generation.types";
 
 /**

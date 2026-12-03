@@ -1,5 +1,4 @@
-import { formatStartedAt } from "../threads/threads.utilities";
-
+import { formatStartedAt } from "./modules/threads/threads.utilities";
 import { INDENT } from "./thread.constants";
 
 import type {

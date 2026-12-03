@@ -8,16 +8,16 @@ import {
 import { ElementService } from "../element/element.service";
 
 import { AstrologyService } from "./astrology.service";
-import { AspectClass } from "./modules/aspect-class/aspect-class.entity";
-import { AstrologyAspect } from "./modules/astrology-aspect/astrology-aspect.entity";
-import { AstrologyAsteroid } from "./modules/astrology-asteroid/astrology-asteroid.entity";
-import { AstrologyHouse } from "./modules/astrology-house/astrology-house.entity";
-import { AstrologyNode } from "./modules/astrology-node/astrology-node.entity";
-import { AstrologyPlanet } from "./modules/astrology-planet/astrology-planet.entity";
-import { AstrologySign } from "./modules/astrology-sign/astrology-sign.entity";
-import { Modality } from "./modules/modality/modality.entity";
-import { Polarity } from "./modules/polarity/polarity.entity";
-import { Weekday } from "./modules/weekday/weekday.entity";
+import { AstrologyAsteroid } from "./modules/celestial-body/modules/astrology-asteroid/astrology-asteroid.entity";
+import { AstrologyNode } from "./modules/celestial-body/modules/astrology-node/astrology-node.entity";
+import { AstrologyPlanet } from "./modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
+import { Weekday } from "./modules/celestial-body/modules/weekday/weekday.entity";
+import { AspectClass } from "./modules/chart/modules/aspect-class/aspect-class.entity";
+import { AstrologyAspect } from "./modules/chart/modules/astrology-aspect/astrology-aspect.entity";
+import { AstrologyHouse } from "./modules/chart/modules/astrology-house/astrology-house.entity";
+import { AstrologySign } from "./modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { Modality } from "./modules/zodiac/modules/modality/modality.entity";
+import { Polarity } from "./modules/zodiac/modules/polarity/polarity.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

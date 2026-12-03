@@ -6,16 +6,16 @@ import {
   AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
-import { Color } from "../element/modules/color/color.entity";
-import { GrammarService } from "../grammar/grammar.service";
-import { Grammar } from "../grammar/modules/grammar/grammar.entity";
+import { Color } from "../element/modules/material/modules/color/color.entity";
 import { SUBJECT_TYPES } from "../subject/subject.constants";
 import { SubjectService } from "../subject/subject.service";
 
 import { GenerationService } from "./generation.service";
 import { Affirmation } from "./modules/affirmation/affirmation.entity";
+import { GrammarService } from "./modules/grammar/grammar.service";
+import { Grammar } from "./modules/grammar/modules/grammar/grammar.entity";
 
-import type { SubjectReference } from "../subject/subject-type.types";
+import type { SubjectReference } from "../subject/modules/subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";
 

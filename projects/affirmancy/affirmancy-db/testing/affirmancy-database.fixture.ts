@@ -7,8 +7,8 @@ import {
 import { SubjectService } from "../src/modules/subject/subject.service";
 import { subjectEntityOf } from "../src/modules/subject/subject.utilities";
 
+import type { SubjectType } from "../src/modules/subject/modules/subject/subject-type.types";
 import type { Subject } from "../src/modules/subject/modules/subject/subject.entity";
-import type { SubjectType } from "../src/modules/subject/subject-type.types";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Provider } from "@nestjs/common";
 

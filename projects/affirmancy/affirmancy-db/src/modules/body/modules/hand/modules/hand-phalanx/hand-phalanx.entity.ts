@@ -3,8 +3,8 @@ import { Check, Column, Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../../../database/modules/number-transformer/bigint-number-transformer.constants";
 import { Subject } from "../../../../../subject/modules/subject/subject.entity";
 
-import type { AstrologyPlanet } from "../../../../../astrology/modules/astrology-planet/astrology-planet.entity";
-import type { AstrologySign } from "../../../../../astrology/modules/astrology-sign/astrology-sign.entity";
+import type { AstrologyPlanet } from "../../../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
+import type { AstrologySign } from "../../../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
 import type { HandFinger } from "../hand-finger/hand-finger.entity";
 import type { Relation } from "typeorm";
 

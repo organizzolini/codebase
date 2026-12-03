@@ -6,21 +6,21 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 import { AstrologyService } from "../astrology/astrology.service";
-import { AstrologyPlanet } from "../astrology/modules/astrology-planet/astrology-planet.entity";
-import { AstrologySign } from "../astrology/modules/astrology-sign/astrology-sign.entity";
+import { AstrologyPlanet } from "../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
+import { AstrologySign } from "../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
 
 import { ElementService } from "./element.service";
-import { Color } from "./modules/color/color.entity";
-import { Direction } from "./modules/direction/direction.entity";
-import { ElementComposition } from "./modules/element-composition/element-composition.entity";
-import { ElementOperator } from "./modules/element-operator/element-operator.entity";
-import { Element } from "./modules/element/element.entity";
-import { Gemstone } from "./modules/gemstone/gemstone.entity";
+import { Direction } from "./modules/cycle/modules/direction/direction.entity";
+import { Season } from "./modules/cycle/modules/season/season.entity";
+import { TimeOfDay } from "./modules/cycle/modules/time-of-day/time-of-day.entity";
+import { ElementComposition } from "./modules/elemental/modules/element-composition/element-composition.entity";
+import { ElementOperator } from "./modules/elemental/modules/element-operator/element-operator.entity";
+import { Element } from "./modules/elemental/modules/element/element.entity";
 import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entity";
-import { Metal } from "./modules/metal/metal.entity";
+import { Color } from "./modules/material/modules/color/color.entity";
+import { Gemstone } from "./modules/material/modules/gemstone/gemstone.entity";
+import { Metal } from "./modules/material/modules/metal/metal.entity";
 import { NumberSubject } from "./modules/number-subject/number-subject.entity";
-import { Season } from "./modules/season/season.entity";
-import { TimeOfDay } from "./modules/time-of-day/time-of-day.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { EntityManager } from "typeorm";

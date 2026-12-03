@@ -13,8 +13,8 @@ import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 import { BIGINT_NUMBER_TRANSFORMER } from "../../../database/modules/number-transformer/bigint-number-transformer.constants";
 import { SUBJECT_TYPES } from "../../../subject/subject.constants";
 
-import type { Grammar } from "../../../grammar/modules/grammar/grammar.entity";
-import type { SubjectType } from "../../../subject/subject-type.types";
+import type { SubjectType } from "../../../subject/modules/subject/subject-type.types";
+import type { Grammar } from "../grammar/modules/grammar/grammar.entity";
 import type { Relation } from "typeorm";
 
 /**

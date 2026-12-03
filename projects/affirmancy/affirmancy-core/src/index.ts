@@ -13,28 +13,6 @@ export type {
   ThreadViewOptions,
   ThreadViewStep,
 } from "./modules/affirmancy-threads/affirmancy-threads.types";
-export type {
-  AffirmationGraphState,
-  AffirmationGraphUpdate,
-} from "./modules/affirmation-graph/affirmation-graph-node.types";
-export {
-  AFFIRMATION_GRAPH_NODES,
-  AFFIRMATION_GRAPH_STATE,
-  AFFIRMATION_MAXIMUM_ATTEMPTS,
-  AFFIRMATION_RETRY_DELAY,
-} from "./modules/affirmation-graph/affirmation-graph.constants";
-export { AffirmationGraphModule } from "./modules/affirmation-graph/affirmation-graph.module";
-export { AffirmationGraphService } from "./modules/affirmation-graph/affirmation-graph.service";
-export type {
-  AffirmationGraphOptions,
-  AffirmationGraphRun,
-  AffirmationReview,
-  GrammarOutcome,
-  IdentifiedGrammar,
-  RetryDelay,
-  ReviewVerdict,
-  ValidationCriterion,
-} from "./modules/affirmation-graph/affirmation-graph.types";
 export {
   affirmationSchema,
   generatedAffirmationsSchema,
@@ -72,6 +50,39 @@ export type {
   ReferenceDocumentState,
   ReferenceDocumentUpdate,
 } from "./modules/reference-document/reference-document.types";
+export type {
+  AffirmationGraphState,
+  AffirmationGraphUpdate,
+} from "./modules/research-graph/modules/affirmation-graph/affirmation-graph-node.types";
+export {
+  AFFIRMATION_GRAPH_NODES,
+  AFFIRMATION_GRAPH_STATE,
+  AFFIRMATION_MAXIMUM_ATTEMPTS,
+  AFFIRMATION_RETRY_DELAY,
+} from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.constants";
+export { AffirmationGraphModule } from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.module";
+export { AffirmationGraphService } from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.service";
+export type {
+  AffirmationGraphOptions,
+  AffirmationGraphRun,
+  AffirmationReview,
+  GrammarOutcome,
+  IdentifiedGrammar,
+  RetryDelay,
+  ReviewVerdict,
+  ValidationCriterion,
+} from "./modules/research-graph/modules/affirmation-graph/affirmation-graph.types";
+export {
+  GENERATE_SEMANTIC_DOCUMENT_NODE,
+  SEMANTIC_GRAPH_STATE,
+} from "./modules/research-graph/modules/semantic-graph/semantic-graph.constants";
+export { SemanticGraphModule } from "./modules/research-graph/modules/semantic-graph/semantic-graph.module";
+export { SemanticGraphService } from "./modules/research-graph/modules/semantic-graph/semantic-graph.service";
+export type {
+  SemanticGraphRun,
+  SemanticGraphState,
+  SemanticGraphUpdate,
+} from "./modules/research-graph/modules/semantic-graph/semantic-graph.types";
 export type { ModelCall } from "./modules/research-graph/research-graph-call.types";
 export {
   NO_TOKEN_USAGE,
@@ -91,6 +102,24 @@ export type {
   ThreadMetadata,
 } from "./modules/research-graph/research-graph.types";
 export {
+  SEARXNG_RESULT_COUNT,
+  SEARXNG_START_COMMAND,
+  SearxngUnreachableError,
+} from "./modules/research/modules/searxng/searxng.constants";
+export { SearxngModule } from "./modules/research/modules/searxng/searxng.module";
+export { SearxngService } from "./modules/research/modules/searxng/searxng.service";
+export type { SearxngResult } from "./modules/research/modules/searxng/searxng.types";
+export { SourceDownloadModule } from "./modules/research/modules/source-download/source-download.module";
+export { SourceDownloadService } from "./modules/research/modules/source-download/source-download.service";
+export { SOURCE_EXTRACTOR } from "./modules/research/modules/source-extraction/source-extraction.constants";
+export { SourceExtractionModule } from "./modules/research/modules/source-extraction/source-extraction.module";
+export { SourceExtractionService } from "./modules/research/modules/source-extraction/source-extraction.service";
+export type {
+  ExtractedSource,
+  SourceExtractor,
+  SourcePage,
+} from "./modules/research/modules/source-extraction/source-extraction.types";
+export {
   affirmancyEnvironmentSchema,
   SEARXNG_DEFAULT_HOST,
   searxngEnvironmentSchema,
@@ -103,32 +132,3 @@ export {
 export { ResearchModule } from "./modules/research/research.module";
 export { ResearchService } from "./modules/research/research.service";
 export type { ResearchSource } from "./modules/research/research.types";
-export {
-  SEARXNG_RESULT_COUNT,
-  SEARXNG_START_COMMAND,
-  SearxngUnreachableError,
-} from "./modules/searxng/searxng.constants";
-export { SearxngModule } from "./modules/searxng/searxng.module";
-export { SearxngService } from "./modules/searxng/searxng.service";
-export type { SearxngResult } from "./modules/searxng/searxng.types";
-export {
-  GENERATE_SEMANTIC_DOCUMENT_NODE,
-  SEMANTIC_GRAPH_STATE,
-} from "./modules/semantic-graph/semantic-graph.constants";
-export { SemanticGraphModule } from "./modules/semantic-graph/semantic-graph.module";
-export { SemanticGraphService } from "./modules/semantic-graph/semantic-graph.service";
-export type {
-  SemanticGraphRun,
-  SemanticGraphState,
-  SemanticGraphUpdate,
-} from "./modules/semantic-graph/semantic-graph.types";
-export { SourceDownloadModule } from "./modules/source-download/source-download.module";
-export { SourceDownloadService } from "./modules/source-download/source-download.service";
-export { SOURCE_EXTRACTOR } from "./modules/source-extraction/source-extraction.constants";
-export { SourceExtractionModule } from "./modules/source-extraction/source-extraction.module";
-export { SourceExtractionService } from "./modules/source-extraction/source-extraction.service";
-export type {
-  ExtractedSource,
-  SourceExtractor,
-  SourcePage,
-} from "./modules/source-extraction/source-extraction.types";

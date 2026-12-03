@@ -8,28 +8,28 @@ import {
 } from "../subject/subject.utilities";
 
 import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
-import { COLOR_SEEDS } from "./modules/color/color.constants";
-import { Color } from "./modules/color/color.entity";
-import { Direction } from "./modules/direction/direction.entity";
-import { ElementComposition } from "./modules/element-composition/element-composition.entity";
-import { ElementOperator } from "./modules/element-operator/element-operator.entity";
+import { Direction } from "./modules/cycle/modules/direction/direction.entity";
+import { Season } from "./modules/cycle/modules/season/season.entity";
+import { TimeOfDay } from "./modules/cycle/modules/time-of-day/time-of-day.entity";
+import { ElementComposition } from "./modules/elemental/modules/element-composition/element-composition.entity";
+import { ElementOperator } from "./modules/elemental/modules/element-operator/element-operator.entity";
 import {
   DIRECTION_SEEDS,
   ELEMENT_OPERATOR_SEEDS,
   SEASON_SEEDS,
   TIME_OF_DAY_SEEDS,
-} from "./modules/element/element-lookup.constants";
-import { Element } from "./modules/element/element.entity";
-import { GEMSTONE_SEEDS } from "./modules/gemstone/gemstone.constants";
-import { Gemstone } from "./modules/gemstone/gemstone.entity";
+} from "./modules/elemental/modules/element/element-lookup.constants";
+import { Element } from "./modules/elemental/modules/element/element.entity";
 import { KABBALAH_WORLD_SEEDS } from "./modules/kabbalah-world/kabbalah-world.constants";
 import { KabbalahWorld } from "./modules/kabbalah-world/kabbalah-world.entity";
-import { METAL_SEEDS } from "./modules/metal/metal.constants";
-import { Metal } from "./modules/metal/metal.entity";
+import { COLOR_SEEDS } from "./modules/material/modules/color/color.constants";
+import { Color } from "./modules/material/modules/color/color.entity";
+import { GEMSTONE_SEEDS } from "./modules/material/modules/gemstone/gemstone.constants";
+import { Gemstone } from "./modules/material/modules/gemstone/gemstone.entity";
+import { METAL_SEEDS } from "./modules/material/modules/metal/metal.constants";
+import { Metal } from "./modules/material/modules/metal/metal.entity";
 import { NumberSubject } from "./modules/number-subject/number-subject.entity";
 import { NUMBER_SEEDS } from "./modules/number-subject/number.constants";
-import { Season } from "./modules/season/season.entity";
-import { TimeOfDay } from "./modules/time-of-day/time-of-day.entity";
 
 import type { SeedingService } from "../database/database.types";
 import type { EntityManager } from "typeorm";

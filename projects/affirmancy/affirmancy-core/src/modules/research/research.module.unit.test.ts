@@ -7,10 +7,9 @@ import {
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
 
-import { SearxngModule } from "../searxng/searxng.module";
-import { SourceDownloadModule } from "../source-download/source-download.module";
-import { SourceExtractionModule } from "../source-extraction/source-extraction.module";
-
+import { SearxngModule } from "./modules/searxng/searxng.module";
+import { SourceDownloadModule } from "./modules/source-download/source-download.module";
+import { SourceExtractionModule } from "./modules/source-extraction/source-extraction.module";
 import { ResearchModule } from "./research.module";
 import { ResearchService } from "./research.service";
 

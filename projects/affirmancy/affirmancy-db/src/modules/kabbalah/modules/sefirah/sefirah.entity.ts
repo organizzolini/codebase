@@ -2,8 +2,8 @@ import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
 
 import { Subject } from "../../../subject/modules/subject/subject.entity";
 
-import type { Color } from "../../../element/modules/color/color.entity";
 import type { KabbalahWorld } from "../../../element/modules/kabbalah-world/kabbalah-world.entity";
+import type { Color } from "../../../element/modules/material/modules/color/color.entity";
 import type { Chakra } from "../chakra/chakra.entity";
 import type { Relation } from "typeorm";
 

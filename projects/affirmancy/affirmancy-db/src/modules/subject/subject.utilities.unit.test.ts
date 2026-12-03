@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it, vi } from "vitest";
 
-import { Color } from "../element/modules/color/color.entity";
+import { Color } from "../element/modules/material/modules/color/color.entity";
 
 import { findSubject, subjectEntityOf } from "./subject.utilities";
 
