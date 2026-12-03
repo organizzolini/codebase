@@ -55,15 +55,12 @@ export class SubjectService {
     }
   }
 
-  /** Copies the seed's three shared symbolic fields onto `row`, reporting whether any changed. */
+  /** Copies the seed's two shared symbolic fields onto `row`, reporting whether any changed. */
   private copySymbolicFields(row: SymbolicEntity, seed: SymbolicSeed): boolean {
-    const link = seed.link ?? null;
     const note = seed.note ?? null;
     const symbol = seed.symbol ?? null;
-    const changed =
-      row.link !== link || row.note !== note || row.symbol !== symbol;
+    const changed = row.note !== note || row.symbol !== symbol;
 
-    row.link = link;
     row.note = note;
     row.symbol = symbol;
 

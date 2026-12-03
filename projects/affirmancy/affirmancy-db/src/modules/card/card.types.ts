@@ -13,8 +13,8 @@ import type { LookupSeed, SubjectSeed } from "../subject/subject.types";
 import type { CardDeck } from "./modules/card-deck/card-deck.entity";
 import type { CardRank } from "./modules/card-rank/card-rank.entity";
 import type { CardSuit } from "./modules/card-suit/card-suit.entity";
-import type { Decan } from "./modules/decan/decan.entity";
 import type { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
+import type { SignDecan } from "./modules/sign-decan/sign-decan.entity";
 
 /** A deck, as seeded. */
 export interface CardDeckSeed extends LookupSeed {
@@ -34,12 +34,12 @@ export interface CardLinks {
   readonly signs: ReadonlyMap<string, AstrologySign>;
 }
 
-/** The card lookups, by name, that the two card tables link to. */
+/** The lookups and sign decans, by name, that the cards link to. */
 export interface CardLookups {
-  readonly decans: ReadonlyMap<string, Decan>;
   readonly decks: ReadonlyMap<string, CardDeck>;
   readonly playingCardSuits: ReadonlyMap<string, PlayingCardSuit>;
   readonly ranks: ReadonlyMap<string, CardRank>;
+  readonly signDecans: ReadonlyMap<string, SignDecan>;
   readonly suits: ReadonlyMap<string, CardSuit>;
 }
 
@@ -55,14 +55,6 @@ export interface CardRankSeed extends LookupSeed {
 export interface CardSuitSeed extends LookupSeed {
   readonly element: null | string;
   readonly latinName: string;
-}
-
-/** A decan, as seeded: a third of a sign. */
-export interface DecanSeed extends LookupSeed {
-  readonly planet: string;
-  /** Which third of the sign this is, 1 to 3. */
-  readonly position: number;
-  readonly sign: string;
 }
 
 /** A Lenormand card, as seeded; links are row names. */
@@ -88,12 +80,19 @@ export interface PlayingCardSuitSeed extends LookupSeed {
   readonly tarotSuit: string;
 }
 
+/** A sign decan as seeded; its links are row names. */
+export interface SignDecanSeed extends SubjectSeed {
+  /** The name of the decan, such as First Decan. */
+  readonly decan: string;
+  readonly planet: string;
+  readonly sign: string;
+}
+
 /** A tarot card, as seeded; links are row names. */
 export interface TarotCardSeed extends SubjectSeed {
   /** Null for a major arcana. */
   readonly cardRank: null | string;
   readonly chakra: string;
-  readonly decan: null | string;
   readonly element: string;
   readonly hebrewLetter: null | string;
   readonly latinName: string;
@@ -101,5 +100,7 @@ export interface TarotCardSeed extends SubjectSeed {
   readonly planet: null | string;
   readonly polarity: string;
   readonly sign: null | string;
+  /** The name of the sign decan of a pip card, else null. */
+  readonly signDecan: null | string;
   readonly suit: string;
 }

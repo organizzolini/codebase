@@ -37,11 +37,17 @@ const CHOIRS = [
   [8, "Cherubim", "Cherubini", "First", "\u{1F47C}"],
   [7, "Ophanim (Thrones)", "Throni", "First", "\u{1F6DE}"],
   [6, "Dominions", "Dominationes", "Second", "\u{1F3F0}"],
-  [5, "Virtues", "Virtutes", "Second", "\u{1F98B}"],
+  [5, "Virtues", "Virtutes", "Second", "\u{2728}"],
   [4, "Authorities (Powers)", "Potestates", "Second", "\u{1FA96}"],
-  [3, "Principals (Principalities)", "Principatus", "Third", "\u{1F9FE}"],
-  [2, "Archangels", "Archangeli", "Third", "\u{2764}\u{FE0F}\u{200D}\u{1F525}"],
-  [1, "Angels", "Angeli", "Third", "\u{1F48C}"],
+  [
+    3,
+    "Principals (Principalities)",
+    "Principatus",
+    "Third",
+    "\u{1F3D9}\u{FE0F}",
+  ],
+  [2, "Archangels", "Archangeli", "Third", "\u{1F4EF}"],
+  [1, "Angels", "Angeli", "Third", "\u{1F607}"],
 ] as const;
 
 let database: DatabaseTestingModule;
@@ -192,7 +198,6 @@ describe(ChristianityService, () => {
         expect(sin.latinName).toBe(sinLatin);
         expect(sin).toMatchObject({
           emoji: sinEmoji,
-          link: null,
           rank,
           symbol: null,
         });
@@ -200,7 +205,6 @@ describe(ChristianityService, () => {
         expect(virtue.latinName).toBe(virtueLatin);
         expect(virtue).toMatchObject({
           emoji: virtueEmoji,
-          link: null,
           rank,
           symbol: null,
         });
@@ -239,7 +243,6 @@ describe(ChristianityService, () => {
         expect(choir.sphere.name).toBe(sphereName);
         expect(choir).toMatchObject({
           emoji,
-          link: null,
           rank,
           symbol: null,
         });

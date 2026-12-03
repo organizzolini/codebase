@@ -13,9 +13,9 @@ function kebabCase(className: string): string {
 }
 
 describe("subject types", () => {
-  it("holds the 29 kinds of subject", () => {
-    expect(SUBJECT_ENTITIES).toHaveLength(29);
-    expect(SUBJECT_TYPES).toHaveLength(29);
+  it("holds the 31 kinds of subject", () => {
+    expect(SUBJECT_ENTITIES).toHaveLength(31);
+    expect(SUBJECT_TYPES).toHaveLength(31);
   });
 
   it("names every type once, in lower kebab case", () => {

@@ -24,7 +24,7 @@ export const KABBALAH_WORLD_SEEDS: readonly SubjectSeed[] = [
     slug: "yetzirah",
   },
   {
-    emoji: "🥊",
+    emoji: "🛠️",
     name: "Assiah (Action)",
     note: "The world of action, the lowest of the four worlds, the physical world.",
     rank: 4,

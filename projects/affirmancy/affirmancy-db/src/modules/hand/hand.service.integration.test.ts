@@ -37,16 +37,16 @@ const PHALANX_FINGERS = ["Pointer", "Middle", "Ring", "Pinky"] as const;
 
 const ORDINALS = ["First", "Second", "Third"] as const;
 
-/** Region, finger, planet and emoji; the Side is the Mount of Luna. */
+/** Region, finger, planet, emoji and symbol of each hand region. */
 const REGIONS = [
-  ["Thumb Mount", "Thumb", "Venus", "\u{1F44D}"],
-  ["Pointer Mount", "Pointer", "Jupiter", "\u{1F449}"],
-  ["Middle Mount", "Middle", "Saturn", "\u{1F595}"],
-  ["Ring Mount", "Ring", "Sun", "\u{1F590}\uFE0F\u{1F48D}"],
-  ["Pinky Mount", "Pinky", "Mercury", "\u{1F380}"],
-  ["Side", null, "Moon", "\u{1F94B}"],
-  ["Palm", null, null, "\u{1FAF4}"],
-  ["Back", null, null, "\u{1F91A}"],
+  ["Thumb Mount", "Thumb", "Venus", "\u{1F44D}", "♀"],
+  ["Pointer Mount", "Pointer", "Jupiter", "\u{1F449}", "♃"],
+  ["Middle Mount", "Middle", "Saturn", "\u{1F596}", "♄"],
+  ["Ring Mount", "Ring", "Sun", "\u{1F590}\uFE0F\u{1F48D}", "☉"],
+  ["Pinky Mount", "Pinky", "Mercury", "\u{1F380}", "☿"],
+  ["Side", null, "Moon", "\u{1F94B}", "☽"],
+  ["Palm", null, null, "\u{1FAF4}", null],
+  ["Back", null, null, "\u{1F91A}", null],
 ] as const;
 
 let database: DatabaseTestingModule;
@@ -140,11 +140,11 @@ describe(HandService, () => {
   });
 
   describe("seeding", () => {
-    it("holds the fingers, 8 regions, 12 phalanges and 2 palm lines", async () => {
+    it("holds the fingers, 8 regions, 12 phalanges and 17 palm lines", async () => {
       await expect(database.repository(HandFinger).count()).resolves.toBe(5);
       await expect(database.repository(HandRegion).count()).resolves.toBe(8);
       await expect(database.repository(HandPhalanx).count()).resolves.toBe(12);
-      await expect(database.repository(PalmLine).count()).resolves.toBe(2);
+      await expect(database.repository(PalmLine).count()).resolves.toBe(17);
     });
 
     it("seeds twice and leaves every row identical", async () => {
@@ -191,16 +191,15 @@ describe(HandService, () => {
   describe("the regions", () => {
     it.each(REGIONS.map((region, index) => [index + 1, ...region] as const))(
       "region %i (%s) links finger %s and planet %s, with its emoji",
-      async (rank, name, fingerName, planetName, emoji) => {
+      async (rank, name, fingerName, planetName, emoji, symbol) => {
         const region = await regionNamed(name);
 
         expect(region.finger?.name ?? null).toBe(fingerName);
         expect(region.planet?.name ?? null).toBe(planetName);
         expect(region).toMatchObject({
           emoji,
-          link: null,
           rank,
-          symbol: null,
+          symbol,
         });
         expect(region.note).toMatch(/\S/u);
       },
@@ -261,7 +260,7 @@ describe(HandService, () => {
 
         expect(phalanx.finger.name).toBe(finger);
         expect(phalanx.position).toBe(position);
-        expect(phalanx).toMatchObject({ link: null, rank, symbol: null });
+        expect(phalanx).toMatchObject({ rank, symbol: null });
         expect(phalanx.emoji).toMatch(/\S/u);
         expect(phalanx.note).toMatch(/\S/u);
       },
@@ -275,16 +274,21 @@ describe(HandService, () => {
   });
 
   describe("the palm lines", () => {
-    it("holds the Life Line and the Love Line, each with its own emoji", async () => {
-      const lines = await database.repository(PalmLine).find();
+    it("holds the 17 traditional lines, ranked in order, each with its own emoji", async () => {
+      const lines = await database
+        .repository(PalmLine)
+        .find({ order: { rank: "ASC" } });
 
+      expect(lines.map(({ rank }) => rank)).toStrictEqual(
+        Array.from({ length: 17 }, (_unused, index) => index + 1),
+      );
+      expect(new Set(lines.map(({ emoji }) => emoji)).size).toBe(17);
       expect(
-        lines
-          .map((subject) => [subject.rank, subject.name, subject.emoji])
-          .toSorted(),
+        lines.slice(0, 3).map(({ emoji, name }) => [name, emoji]),
       ).toStrictEqual([
-        [1, "Life Line", "\u{1F9EC}"],
-        [2, "Love Line", "\u{1F49F}"],
+        ["Life Line", "\u{1F9EC}"],
+        ["Head Line", "\u{1F914}"],
+        ["Heart Line", "\u{1F49F}"],
       ]);
     });
   });

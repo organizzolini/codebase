@@ -16,16 +16,18 @@ import {
   CARD_DECK_SEEDS,
   CARD_RANK_SEEDS,
   CARD_SUIT_SEEDS,
-  DECAN_SEEDS,
   PLAYING_CARD_SUIT_SEEDS,
 } from "./card.constants";
 import { CardDeck } from "./modules/card-deck/card-deck.entity";
 import { CardRank } from "./modules/card-rank/card-rank.entity";
 import { CardSuit } from "./modules/card-suit/card-suit.entity";
+import { DECAN_SEEDS } from "./modules/decan/decan.constants";
 import { Decan } from "./modules/decan/decan.entity";
 import { LENORMAND_CARD_SEEDS } from "./modules/lenormand-card/lenormand-card.constants";
 import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entity";
 import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
+import { SIGN_DECAN_SEEDS } from "./modules/sign-decan/sign-decan.constants";
+import { SignDecan } from "./modules/sign-decan/sign-decan.entity";
 import { TAROT_CARD_SEEDS } from "./modules/tarot-card/tarot-card.constants";
 import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
 
@@ -34,11 +36,10 @@ import type { CardLinks, CardLookups } from "./card.types";
 import type { EntityManager } from "typeorm";
 
 /**
- * Seeds the tarot and Lenormand card subjects with their lookups (deck, suit,
- * playing-card suit, rank, decan). It runs after the element, astrology and
- * kabbalah seeds, reads their rows by name, and never imports their modules.
- * Lookups link backwards: suit, playing-card suit, rank, decan, then the card
- * tables.
+ * Seeds the tarot and Lenormand cards with their lookups, decans and sign
+ * decans. It runs after the element, astrology and kabbalah seeds, reads their
+ * rows by name, and never imports their modules. Rows link backwards: lookups,
+ * decans, sign decans, then the card tables.
  */
 @Injectable()
 export class CardService implements SeedingService {
@@ -86,7 +87,7 @@ export class CardService implements SeedingService {
     );
   }
 
-  /** Seeds the five lookups, each linking only to rows of earlier modules or earlier lookups. */
+  /** Seeds the four lookups, the decans and the sign decans, each linking only to earlier rows. */
   private async seedLookups(
     entityManager: EntityManager,
     links: CardLinks,
@@ -127,20 +128,34 @@ export class CardService implements SeedingService {
         },
       })),
     );
-    const decans = await this.subjectService.seedLookups(
+    const signDecans = await this.seedSignDecans(entityManager, links);
+
+    return { decks, playingCardSuits, ranks, signDecans, suits };
+  }
+
+  /** Seeds the three decans, then the 36 sign decans with their decan, sign and ruling planet. */
+  private async seedSignDecans(
+    entityManager: EntityManager,
+    links: CardLinks,
+  ): Promise<ReadonlyMap<string, SignDecan>> {
+    const decans = await this.subjectService.seedSubjects(
       entityManager,
-      Decan,
-      DECAN_SEEDS.map(({ planet, position, sign, ...seed }) => ({
-        ...seed,
-        columns: {
-          planet: requireRow(links.planets, planet),
-          position,
-          sign: requireRow(links.signs, sign),
-        },
-      })),
+      { entity: Decan },
+      DECAN_SEEDS,
     );
 
-    return { decans, decks, playingCardSuits, ranks, suits };
+    return await this.subjectService.seedSubjects(
+      entityManager,
+      {
+        columnsOf: (seed) => ({
+          decan: requireRow(decans, seed.decan),
+          planet: requireRow(links.planets, seed.planet),
+          sign: requireRow(links.signs, seed.sign),
+        }),
+        entity: SignDecan,
+      },
+      SIGN_DECAN_SEEDS,
+    );
   }
 
   /** Seeds the tarot subjects with their suit, rank, letter, decan or own sign and planet, and element, modality, polarity and chakra. */
@@ -157,7 +172,7 @@ export class CardService implements SeedingService {
         columnsOf: (seed) => ({
           cardRank: linkedRow(lookups.ranks, seed.cardRank),
           chakra: requireRow(links.chakras, seed.chakra),
-          decan: linkedRow(lookups.decans, seed.decan),
+
           deck,
           element: requireRow(links.elements, seed.element),
           hebrewLetter: linkedRow(links.hebrewLetters, seed.hebrewLetter),
@@ -166,6 +181,7 @@ export class CardService implements SeedingService {
           planet: linkedRow(links.planets, seed.planet),
           polarity: requireRow(links.polarities, seed.polarity),
           sign: linkedRow(links.signs, seed.sign),
+          signDecan: linkedRow(lookups.signDecans, seed.signDecan),
           suit: requireRow(lookups.suits, seed.suit),
         }),
         entity: TarotCard,

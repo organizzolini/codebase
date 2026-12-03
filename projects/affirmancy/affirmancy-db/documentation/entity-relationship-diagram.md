@@ -2,7 +2,7 @@
 
 <!-- postgresql-erd:start -->
 
-[grammars (21 tables)](#grammars-21-tables) · [angelic\_choirs (2 tables)](#angelic_choirs-2-tables) · [astrology\_aspects (2 tables)](#astrology_aspects-2-tables) · [elements (32 tables)](#elements-32-tables) · [runes (2 tables)](#runes-2-tables) · [sins (2 tables)](#sins-2-tables) · [Standalone tables](#standalone-tables)
+[grammars (21 tables)](#grammars-21-tables) · [angelic\_choirs (2 tables)](#angelic_choirs-2-tables) · [astrology\_aspects (2 tables)](#astrology_aspects-2-tables) · [elements (33 tables)](#elements-33-tables) · [runes (2 tables)](#runes-2-tables) · [sins (2 tables)](#sins-2-tables) · [Standalone tables](#standalone-tables)
 
 ## grammars (21 tables)
 
@@ -246,7 +246,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "not nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -260,7 +259,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -281,7 +279,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -297,7 +294,6 @@ erDiagram
     string emoji "not nullable"
     int fraction_denominator "not nullable"
     int fraction_numerator "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -308,7 +304,7 @@ erDiagram
   }
 ```
 
-## elements (32 tables)
+## elements (33 tables)
 
 ```mermaid
 erDiagram
@@ -327,8 +323,6 @@ erDiagram
   chakras }o--|| colors : color
   chakras }o--|| elements : element
   chakras }o--|| solfeggios : solfeggio
-  decans }o--|| astrology_planets : planet
-  decans }o--|| astrology_signs : sign
   elements }o--|| directions : direction
   elements }o--|| element_operators : operator
   elements }o--|| seasons : season
@@ -363,9 +357,11 @@ erDiagram
   sefirahs }o--|| chakras : chakra
   sefirahs }o--|| colors : color
   sefirahs }o--|| kabbalah_worlds : world
+  sign_decans }o--|| decans : decan
+  sign_decans }o--|| astrology_planets : planet
+  sign_decans }o--|| astrology_signs : sign
   tarot_cards }o--|| card_ranks : cardRank
   tarot_cards }o--|| chakras : chakra
-  tarot_cards }o--|| decans : decan
   tarot_cards }o--|| card_decks : deck
   tarot_cards }o--|| elements : element
   tarot_cards }o--|| hebrew_letters : hebrewLetter
@@ -373,6 +369,7 @@ erDiagram
   tarot_cards }o--|| astrology_planets : planet
   tarot_cards }o--|| polarities : polarity
   tarot_cards }o--|| astrology_signs : sign
+  tarot_cards }o--|| sign_decans : signDecan
   tarot_cards }o--|| card_suits : suit
   weekdays }o--|| astrology_planets : planet
   astrology_asteroids {
@@ -380,7 +377,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -394,7 +390,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -408,7 +403,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -422,7 +416,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -437,7 +430,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -451,7 +443,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string numeral "not nullable"
@@ -466,7 +457,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -479,7 +469,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int petals "not nullable"
@@ -495,7 +484,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -508,11 +496,10 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string emoji "nullable"
-    string link "nullable"
+    string emoji "not nullable"
     string name "not nullable"
     string note "nullable"
-    int position "not nullable"
+    int rank "not nullable"
     string slug "not nullable"
     string symbol "nullable"
     date updatedAt "not nullable"
@@ -523,7 +510,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -536,7 +522,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -557,7 +542,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -570,7 +554,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     int month "not nullable"
     string name "not nullable"
     string note "nullable"
@@ -585,7 +568,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -598,7 +580,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int position "not nullable"
@@ -613,7 +594,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -628,7 +608,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "not nullable"
     string governs "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int pathNumber "not nullable"
@@ -644,7 +623,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "nullable"
     string governs "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -657,7 +635,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -672,7 +649,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "not nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -686,7 +662,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -701,7 +676,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -716,7 +690,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -729,7 +702,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -743,7 +715,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -758,7 +729,19 @@ erDiagram
     string emoji "not nullable"
     string hebrewName "not nullable"
     string latinName "not nullable"
-    string link "nullable"
+    string name "not nullable"
+    string note "nullable"
+    int rank "not nullable"
+    string slug "not nullable"
+    string symbol "nullable"
+    date updatedAt "not nullable"
+    string updatedBy "nullable"
+  }
+  sign_decans {
+    string id PK "not nullable"
+    date createdAt "not nullable"
+    string createdBy "nullable"
+    string emoji "not nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -774,7 +757,6 @@ erDiagram
     string emoji "not nullable"
     string intervalEmoji "not nullable"
     string intervalName "not nullable"
-    string link "nullable"
     string modeName "not nullable"
     string name "not nullable"
     string note "nullable"
@@ -794,7 +776,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "not nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -808,7 +789,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -821,7 +801,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -844,7 +823,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "not nullable"
     string letter "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -858,7 +836,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     string slug "not nullable"
@@ -880,7 +857,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "not nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -895,7 +871,6 @@ erDiagram
     string createdBy "nullable"
     string emoji "not nullable"
     string latinName "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -916,7 +891,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -930,7 +904,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -944,7 +917,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"
@@ -958,7 +930,6 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string emoji "not nullable"
-    string link "nullable"
     string name "not nullable"
     string note "nullable"
     int rank "not nullable"

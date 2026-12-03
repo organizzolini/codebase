@@ -36,7 +36,7 @@ export const ANGELIC_CHOIR_SEEDS: readonly AngelicChoirSeed[] = [
     sphere: "Second",
   },
   {
-    emoji: "🦋",
+    emoji: "✨",
     latinName: "Virtutes",
     name: "Virtues",
     note: "The choir that bestows grace and courage and is traditionally linked with miracles.",
@@ -53,7 +53,7 @@ export const ANGELIC_CHOIR_SEEDS: readonly AngelicChoirSeed[] = [
     sphere: "Second",
   },
   {
-    emoji: "🧾",
+    emoji: "🏙️",
     latinName: "Principatus",
     name: "Principals (Principalities)",
     note: "The choir that watches over nations, cities and rulers.",
@@ -62,7 +62,7 @@ export const ANGELIC_CHOIR_SEEDS: readonly AngelicChoirSeed[] = [
     sphere: "Third",
   },
   {
-    emoji: "❤️‍🔥",
+    emoji: "📯",
     latinName: "Archangeli",
     name: "Archangels",
     note: "The choir of chief messengers, such as Michael, Gabriel and Raphael, who carry the most important tidings.",
@@ -70,7 +70,7 @@ export const ANGELIC_CHOIR_SEEDS: readonly AngelicChoirSeed[] = [
     sphere: "Third",
   },
   {
-    emoji: "💌",
+    emoji: "😇",
     latinName: "Angeli",
     name: "Angels",
     note: "The lowest and nearest choir, messengers and guardians of individual people.",

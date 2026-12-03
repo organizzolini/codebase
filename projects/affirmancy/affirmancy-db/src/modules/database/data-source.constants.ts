@@ -2,7 +2,7 @@ import "reflect-metadata";
 
 import { createDataSource } from "@codebase/persistence";
 
-import { Migration1796272637274 } from "../../../migrations/1796272637274-migration";
+import { Migration1796307733920 } from "../../../migrations/1796307733920-migration";
 import { AspectClass } from "../astrology/modules/aspect-class/aspect-class.entity";
 import { AstrologyAspect } from "../astrology/modules/astrology-aspect/astrology-aspect.entity";
 import { AstrologyAsteroid } from "../astrology/modules/astrology-asteroid/astrology-asteroid.entity";
@@ -20,6 +20,7 @@ import { CardSuit } from "../card/modules/card-suit/card-suit.entity";
 import { Decan } from "../card/modules/decan/decan.entity";
 import { LenormandCard } from "../card/modules/lenormand-card/lenormand-card.entity";
 import { PlayingCardSuit } from "../card/modules/playing-card-suit/playing-card-suit.entity";
+import { SignDecan } from "../card/modules/sign-decan/sign-decan.entity";
 import { TarotCard } from "../card/modules/tarot-card/tarot-card.entity";
 import { AngelicChoir } from "../christianity/modules/angelic-choir/angelic-choir.entity";
 import { ChoirSphere } from "../christianity/modules/choir-sphere/choir-sphere.entity";
@@ -125,6 +126,7 @@ export const DATABASE_ENTITIES = [
   PlayingCardSuit,
   CardRank,
   Decan,
+  SignDecan,
   TarotCard,
   LenormandCard,
   BodyRegion,
@@ -140,7 +142,7 @@ export const DATABASE_ENTITIES = [
 ] as const;
 
 /** Every migration, for the test harness; the runtime runs none. */
-export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796272637274] as const;
+export const AFFIRMANCY_DATABASE_MIGRATIONS = [Migration1796307733920] as const;
 
 export const databaseDataSource = createDataSource({
   entities: [...DATABASE_ENTITIES],

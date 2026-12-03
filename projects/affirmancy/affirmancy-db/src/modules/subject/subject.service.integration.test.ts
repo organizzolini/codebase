@@ -27,7 +27,6 @@ const TAURUS_EMOJI = "♉️";
 const TEST_SUBJECTS: readonly SubjectSeed[] = [
   {
     emoji: ARIES_EMOJI,
-    link: "https://labyrinthos.co/blogs/the-zodiac-sign-aries",
     name: "Aries",
     note: "Brave, direct",
     rank: 0,
@@ -121,7 +120,6 @@ describe(SubjectService, () => {
       expect(aries.emoji).toHaveLength(2);
       expect(aries.symbol?.codePointAt(1)).toBe(0xfe_0e);
       expect(aries).toMatchObject({
-        link: "https://labyrinthos.co/blogs/the-zodiac-sign-aries",
         note: "Brave, direct",
         rank: 0,
       });
@@ -132,7 +130,6 @@ describe(SubjectService, () => {
         database.repository(AstrologySign).findOneByOrFail({ slug: "taurus" }),
       ).resolves.toMatchObject({
         emoji: TAURUS_EMOJI,
-        link: null,
         note: null,
         symbol: null,
       });
@@ -178,7 +175,7 @@ describe(SubjectService, () => {
 
       await expect(
         database.repository(AstrologySign).findOneByOrFail({ slug: "aries" }),
-      ).resolves.toMatchObject({ link: null, note: null, symbol: null });
+      ).resolves.toMatchObject({ note: null, symbol: null });
 
       await inTransaction(async (entityManager) =>
         subjectService.seedSubjects(

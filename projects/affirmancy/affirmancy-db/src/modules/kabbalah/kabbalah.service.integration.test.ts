@@ -397,7 +397,9 @@ describe(KabbalahService, () => {
       ).resolves.toMatchObject({ aett: { name: AETT_NAMES.First } });
       await expect(
         findSubjectNamed(database, "sefirah", "Kether (Crown)"),
-      ).resolves.toMatchObject({ emoji: "👑" });
+      ).resolves.toMatchObject({
+        emoji: "👑",
+      });
     });
 
     it("repairs a class that governs the wrong kind", async () => {
@@ -451,7 +453,7 @@ describe(KabbalahService, () => {
         findSubjectNamed(database, "sefirah", "Kether (Crown)"),
       ).resolves.toMatchObject({
         emoji: "👑",
-        note: "Pure Being, the divine spark, unity",
+        note: "Kether stands for pure being, the divine spark and unity.",
       });
 
       const binah = await findSubjectNamed(
@@ -462,7 +464,9 @@ describe(KabbalahService, () => {
 
       expect(binah.emoji).toBe("🕯️");
       expect(binah.emoji).toHaveLength(3);
-      expect(binah.note).toBe("Form, structure, feminine receptivity");
+      expect(binah.note).toBe(
+        "Binah stands for form, structure and feminine receptivity.",
+      );
     });
 
     it("refuses to delete a chakra, color or world a Sefirah links to", async () => {
@@ -504,7 +508,10 @@ describe(KabbalahService, () => {
     it("keeps the Throat chakra's emoji and note", async () => {
       await expect(
         findSubjectNamed(database, "chakra", "Throat Chakra (Vishuddha)"),
-      ).resolves.toMatchObject({ emoji: "🗣️", note: "Creativity" });
+      ).resolves.toMatchObject({
+        emoji: "🗣️",
+        note: "The fifth chakra, at the throat, associated with communication, self-expression and truth.",
+      });
     });
 
     it("rejects zero petals", async () => {
@@ -639,12 +646,14 @@ describe(KabbalahService, () => {
         findSubjectNamed(database, "hebrew-letter", "Aleph"),
       ).resolves.toMatchObject({
         emoji: "🐂",
-        note: "Divine Unity, Oneness, Silent Breath",
+        note: "Aleph stands for divine unity, oneness and silent breath.",
         symbol: "א",
       });
       await expect(
         findSubjectNamed(database, "hebrew-letter", "Tav"),
-      ).resolves.toMatchObject({ symbol: "ת" });
+      ).resolves.toMatchObject({
+        symbol: "ת",
+      });
     });
 
     it("gives the classes their governed kind and emoji", async () => {
@@ -802,12 +811,11 @@ describe(KabbalahService, () => {
       }
     });
 
-    it("keeps the note and the full link, and orders Dagaz 23 before Othala 24", async () => {
+    it("keeps the note, and orders Dagaz 23 before Othala 24", async () => {
       await expect(
         findSubjectNamed(database, "rune", "Perth (Mystery)"),
       ).resolves.toMatchObject({
-        link: "https://labyrinthos.co/blogs/elder-futhark-norse-runes-meanings-list/perthro-rune-meaning-mystery",
-        note: "mystery, fate, secrets, chance, destiny",
+        note: "Perth stands for mystery, fate, secrets, chance and destiny.",
         rank: 14,
       });
       await expect(
@@ -815,7 +823,9 @@ describe(KabbalahService, () => {
       ).resolves.toMatchObject({ rank: 23 });
       await expect(
         findSubjectNamed(database, "rune", "Othala (Heritage)"),
-      ).resolves.toMatchObject({ rank: 24 });
+      ).resolves.toMatchObject({
+        rank: 24,
+      });
     });
   });
 

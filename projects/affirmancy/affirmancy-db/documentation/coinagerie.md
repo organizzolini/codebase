@@ -28,13 +28,13 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **christianity**: The module in `src/modules/christianity` that owns the sin, virtue and angelic choir tables and the choir sphere lookup, and the seeding that fills them.
 - **clover**: The second Lenormand card, in `lenormand-first.constants.ts`; it carries the Six of Diamonds.
 - **composition**: The two primary elements and the operator a compound element is made of, held in `ElementComposition` in `element-composition.entity.ts`; Steam is Fire - Water.
-- **court**: A tarot Page, Knight, Queen or King; with the ace it carries its own sign and planet, where a pip card takes them from its decan.
+- **court**: A tarot Page, Knight, Queen or King; with the ace it carries its own sign and planet, where a pip card takes them from its sign decan.
 - **crossroad**: The Lenormand card whose `subjects.py` name is Crossroads and whose workbook name is Way, in `lenormand-second.constants.ts`; it carries the Queen of Diamonds.
 - **crown**: The seventh chakra in `chakra.constants.ts` (Sahasrara): 1000 petals, no seed syllable, color White, element Time and the Solfeggio tone Ti. Also the English name of the Sefirah Kether.
 - **cup**: The Cups suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Poculi, Water); a playing-card Club maps to it.
 - **dbe**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
 - **ddda**: A run of letters inside a hexadecimal constraint name that TypeORM generated in the migration; it carries no meaning.
-- **decan**: A third of a zodiac sign (ten degrees) ruled by a planet, held in `Decan` in `decan.entity.ts`; each pip card, two to ten, is one decan, and its sign and planet are the decan's.
+- **decan**: One of the three ten-degree thirds of a zodiac sign, held in `Decan` in `decan.entity.ts` as the First, Second and Third Decan, ranked 1 to 3; a sign decan joins one decan to one sign.
 - **deck**: A deck of cards, Lenormand or Tarot, held in `CardDeck` in `card-deck.entity.ts`; each card links to its deck.
 - **deferrable**: A Postgres constraint attribute that lets the check wait until commit, held on the unique `rank` constraint that `Subject` gives every subject table so a seed can swap orders inside one transaction.
 - **degree**: A unit of angle, one 360th of a circle, in which an aspect's `angle` is stated.
@@ -74,7 +74,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **north**: A compass direction, held in `Direction` in `direction.entity.ts` and linked from Earth; also the first word of the North Node subject in `astrology-node.constants.ts`.
 - **numerator**: The top of the fraction of a circle an aspect spans, held in `fractionNumerator` of `AstrologyAspect`; checked to be above zero.
 - **ophiuchus**: The thirteenth sign, order 13 in `astrology-sign.constants.ts`, which has an emoji and a symbol but no modality, polarity or dignity links.
-- **palm**: The hand region at the centre of the hand, in `hand-region.constants.ts`, with no finger and no planet; also the prefix of the palm lines (Life Line, Love Line) held in `PalmLine` in `palm-line.entity.ts`.
+- **palm**: The hand region at the centre of the hand, in `hand-region.constants.ts`, with no finger and no planet; also the prefix of the palm lines (Life Line, Heart Line) held in `PalmLine` in `palm-line.entity.ts`.
 - **patience**: The virtue paired with the sin Wrath, in `virtue.constants.ts` (Latin Patientia); the workbook paired it with Envy, and the seed swaps it back.
 - **pentacle**: The Pentacles suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Pentastertii, Earth); a playing-card Spade maps to it.
 - **petal**: One of the petals of a chakra's lotus, counted in `petals` of `Chakra` in `chakra.entity.ts` (4 for the Root, 1000 for the Crown); checked to be above zero.
@@ -105,7 +105,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **steam**: A compound element in `element.constants.ts`, Fire - Water, with the emoji ♨️.
 - **strengthen**: The element operator whose sign is `*`, held as a row of `ElementOperator` in `element-operator.entity.ts`; Fire has it as its operator and Energy is Fire * Fire.
 - **suit**: A tarot suit or the Major Arcana, held in `CardSuit` in `card-suit.entity.ts` with its Latin name and element; a playing-card suit is separate, in `PlayingCardSuit`, and maps to one.
-- **sun**: The first planet in `astrology-planet.constants.ts`; it rules the second decan of Aries and is the planet of the Ace of Wands and of the Lenormand Sun card.
+- **sun**: The first planet in `astrology-planet.constants.ts`; it rules the second sign decan of Aries and is the planet of the Ace of Wands and of the Lenormand Sun card.
 - **surplus**: An example row past the last seeded text of a grammatical value; `seedExamples` in `grammar.service.ts` leaves it in place because a seed never deletes.
 - **svadhisthana**: The Sanskrit name of the Sacral chakra, in the subject name "Sacral Chakra (Svadhisthana)" in `chakra.constants.ts`.
 - **sword**: The Swords suit, held in `CardSuit` in `card-suit.entity.ts` (Latin Gladii, Air); a playing-card Diamond maps to it.

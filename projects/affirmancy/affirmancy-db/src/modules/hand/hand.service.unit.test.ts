@@ -54,11 +54,11 @@ describe(HandService, () => {
     vi.resetModules();
   });
 
-  it("seeds the five fingers, eight regions, 12 phalanges and two palm lines", () => {
+  it("seeds the five fingers, eight regions, 12 phalanges and 17 palm lines", () => {
     expect(HAND_FINGER_SEEDS).toHaveLength(5);
     expect(HAND_REGION_SEEDS).toHaveLength(8);
     expect(HAND_PHALANX_SEEDS).toHaveLength(12);
-    expect(PALM_LINE_SEEDS).toHaveLength(2);
+    expect(PALM_LINE_SEEDS).toHaveLength(17);
   });
 
   it("links every phalanx and region to a seeded finger", () => {

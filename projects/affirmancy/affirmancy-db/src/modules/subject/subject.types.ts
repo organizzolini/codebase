@@ -39,8 +39,6 @@ export interface SubjectSeed extends SymbolicSeed {
 
 /** The optional columns of every subject and lookup row. */
 export interface SymbolicSeed {
-  /** The full URL; expand abbreviated links before seeding. */
-  readonly link?: null | string;
   /** A short note on what the row is or stands for. */
   readonly note?: null | string;
   readonly symbol?: null | string;

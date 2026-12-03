@@ -19,6 +19,7 @@ import { CardSuit } from "./modules/card-suit/card-suit.entity";
 import { Decan } from "./modules/decan/decan.entity";
 import { LenormandCard } from "./modules/lenormand-card/lenormand-card.entity";
 import { PlayingCardSuit } from "./modules/playing-card-suit/playing-card-suit.entity";
+import { SignDecan } from "./modules/sign-decan/sign-decan.entity";
 import { TarotCard } from "./modules/tarot-card/tarot-card.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -37,6 +38,7 @@ const TABLE_NAMES = [
   "decans",
   "lenormand_cards",
   "playing_card_suits",
+  "sign_decans",
   "tarot_cards",
 ];
 
@@ -1140,7 +1142,7 @@ const LENORMAND_CARDS = [
   ],
 ] as const;
 
-/** Pip card, its decan, and the decan's sign and planet. */
+/** Pip card, its sign decan, and the sign decan's sign and planet. */
 const PIP_CARDS = [
   ["The Two of Wands", "First Decan of Aries", "Aries", "Mars"],
   ["The Three of Wands", "Second Decan of Aries", "Aries", "Sun"],
@@ -1235,44 +1237,44 @@ const MAJOR_ARCANA = [
   ["The World", "Tav", "planet", "Saturn"],
 ] as const;
 
-/** Decan, sign, planet and position, in zodiac order. */
-const DECANS = [
-  ["First Decan of Aries", "Aries", "Mars", 1],
-  ["Second Decan of Aries", "Aries", "Sun", 2],
-  ["Third Decan of Aries", "Aries", "Venus", 3],
-  ["First Decan of Taurus", "Taurus", "Mercury", 1],
-  ["Second Decan of Taurus", "Taurus", "Moon", 2],
-  ["Third Decan of Taurus", "Taurus", "Saturn", 3],
-  ["First Decan of Gemini", "Gemini", "Jupiter", 1],
-  ["Second Decan of Gemini", "Gemini", "Mars", 2],
-  ["Third Decan of Gemini", "Gemini", "Sun", 3],
-  ["First Decan of Cancer", "Cancer", "Venus", 1],
-  ["Second Decan of Cancer", "Cancer", "Mercury", 2],
-  ["Third Decan of Cancer", "Cancer", "Moon", 3],
-  ["First Decan of Leo", "Leo", "Saturn", 1],
-  ["Second Decan of Leo", "Leo", "Jupiter", 2],
-  ["Third Decan of Leo", "Leo", "Mars", 3],
-  ["First Decan of Virgo", "Virgo", "Sun", 1],
-  ["Second Decan of Virgo", "Virgo", "Venus", 2],
-  ["Third Decan of Virgo", "Virgo", "Mercury", 3],
-  ["First Decan of Libra", "Libra", "Moon", 1],
-  ["Second Decan of Libra", "Libra", "Saturn", 2],
-  ["Third Decan of Libra", "Libra", "Jupiter", 3],
-  ["First Decan of Scorpio", "Scorpio", "Mars", 1],
-  ["Second Decan of Scorpio", "Scorpio", "Sun", 2],
-  ["Third Decan of Scorpio", "Scorpio", "Venus", 3],
-  ["First Decan of Sagittarius", "Sagittarius", "Mercury", 1],
-  ["Second Decan of Sagittarius", "Sagittarius", "Moon", 2],
-  ["Third Decan of Sagittarius", "Sagittarius", "Saturn", 3],
-  ["First Decan of Capricorn", "Capricorn", "Jupiter", 1],
-  ["Second Decan of Capricorn", "Capricorn", "Mars", 2],
-  ["Third Decan of Capricorn", "Capricorn", "Sun", 3],
-  ["First Decan of Aquarius", "Aquarius", "Venus", 1],
-  ["Second Decan of Aquarius", "Aquarius", "Mercury", 2],
-  ["Third Decan of Aquarius", "Aquarius", "Moon", 3],
-  ["First Decan of Pisces", "Pisces", "Saturn", 1],
-  ["Second Decan of Pisces", "Pisces", "Jupiter", 2],
-  ["Third Decan of Pisces", "Pisces", "Mars", 3],
+/** Sign decan, sign, planet and decan name, in zodiac order. */
+const SIGN_DECANS = [
+  ["First Decan of Aries", "Aries", "Mars", "First Decan"],
+  ["Second Decan of Aries", "Aries", "Sun", "Second Decan"],
+  ["Third Decan of Aries", "Aries", "Venus", "Third Decan"],
+  ["First Decan of Taurus", "Taurus", "Mercury", "First Decan"],
+  ["Second Decan of Taurus", "Taurus", "Moon", "Second Decan"],
+  ["Third Decan of Taurus", "Taurus", "Saturn", "Third Decan"],
+  ["First Decan of Gemini", "Gemini", "Jupiter", "First Decan"],
+  ["Second Decan of Gemini", "Gemini", "Mars", "Second Decan"],
+  ["Third Decan of Gemini", "Gemini", "Sun", "Third Decan"],
+  ["First Decan of Cancer", "Cancer", "Venus", "First Decan"],
+  ["Second Decan of Cancer", "Cancer", "Mercury", "Second Decan"],
+  ["Third Decan of Cancer", "Cancer", "Moon", "Third Decan"],
+  ["First Decan of Leo", "Leo", "Saturn", "First Decan"],
+  ["Second Decan of Leo", "Leo", "Jupiter", "Second Decan"],
+  ["Third Decan of Leo", "Leo", "Mars", "Third Decan"],
+  ["First Decan of Virgo", "Virgo", "Sun", "First Decan"],
+  ["Second Decan of Virgo", "Virgo", "Venus", "Second Decan"],
+  ["Third Decan of Virgo", "Virgo", "Mercury", "Third Decan"],
+  ["First Decan of Libra", "Libra", "Moon", "First Decan"],
+  ["Second Decan of Libra", "Libra", "Saturn", "Second Decan"],
+  ["Third Decan of Libra", "Libra", "Jupiter", "Third Decan"],
+  ["First Decan of Scorpio", "Scorpio", "Mars", "First Decan"],
+  ["Second Decan of Scorpio", "Scorpio", "Sun", "Second Decan"],
+  ["Third Decan of Scorpio", "Scorpio", "Venus", "Third Decan"],
+  ["First Decan of Sagittarius", "Sagittarius", "Mercury", "First Decan"],
+  ["Second Decan of Sagittarius", "Sagittarius", "Moon", "Second Decan"],
+  ["Third Decan of Sagittarius", "Sagittarius", "Saturn", "Third Decan"],
+  ["First Decan of Capricorn", "Capricorn", "Jupiter", "First Decan"],
+  ["Second Decan of Capricorn", "Capricorn", "Mars", "Second Decan"],
+  ["Third Decan of Capricorn", "Capricorn", "Sun", "Third Decan"],
+  ["First Decan of Aquarius", "Aquarius", "Venus", "First Decan"],
+  ["Second Decan of Aquarius", "Aquarius", "Mercury", "Second Decan"],
+  ["Third Decan of Aquarius", "Aquarius", "Moon", "Third Decan"],
+  ["First Decan of Pisces", "Pisces", "Saturn", "First Decan"],
+  ["Second Decan of Pisces", "Pisces", "Jupiter", "Second Decan"],
+  ["Third Decan of Pisces", "Pisces", "Mars", "Third Decan"],
 ] as const;
 
 let astrologyService: AstrologyService;
@@ -1368,13 +1370,13 @@ async function tarotCardNamed(name: string): Promise<TarotCard> {
     relations: {
       ...CARD_RELATIONS,
       cardRank: { sefirah: true },
-      decan: { planet: true, sign: true },
       hebrewLetter: {
         element: true,
         letterClass: true,
         planet: true,
         sign: true,
       },
+      signDecan: { decan: true, planet: true, sign: true },
       suit: { element: true },
     },
     where: { name },
@@ -1433,7 +1435,8 @@ describe(CardService, () => {
         4,
       );
       await expect(database.repository(CardRank).count()).resolves.toBe(15);
-      await expect(database.repository(Decan).count()).resolves.toBe(36);
+      await expect(database.repository(Decan).count()).resolves.toBe(3);
+      await expect(database.repository(SignDecan).count()).resolves.toBe(36);
     });
 
     it("seeds twice and leaves every row identical", async () => {
@@ -1473,7 +1476,7 @@ describe(CardService, () => {
           { planet: null },
         );
       await database
-        .repository(Decan)
+        .repository(SignDecan)
         .update({ name: "First Decan of Aries" }, { planet: sun });
       await database
         .repository(CardRank)
@@ -1501,7 +1504,7 @@ describe(CardService, () => {
         planet: { name: "Mercury" },
       });
       await expect(
-        database.repository(Decan).findOneOrFail({
+        database.repository(SignDecan).findOneOrFail({
           relations: { planet: true },
           where: { name: "First Decan of Aries" },
         }),
@@ -1621,75 +1624,83 @@ describe(CardService, () => {
         ["Tarot", "Tarocus", "🎴", "Mystical"],
       ]);
     });
-
-    it("keeps a suit's full link, and none for the major arcana and playing-card suits", async () => {
-      await expect(
-        database.repository(CardSuit).findOneByOrFail({ name: "Wands" }),
-      ).resolves.toMatchObject({
-        link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-suit-of-wands-tarot-card-meanings",
-      });
-      await expect(
-        database.repository(CardSuit).findOneByOrFail({ name: "Major Arcana" }),
-      ).resolves.toMatchObject({ link: null });
-      await expect(
-        database.repository(PlayingCardSuit).findOneByOrFail({ name: "Clubs" }),
-      ).resolves.toMatchObject({ link: null });
-    });
   });
 
   describe("the decans", () => {
-    it.each(DECANS)(
-      "makes %s a third of %s, ruled by %s, at position %s",
-      async (name, sign, planet, position) => {
-        const decan = await database.repository(Decan).findOneOrFail({
-          relations: { planet: true, sign: true },
+    it("holds the first, second and third decan, ranked 1 to 3, each with a note", async () => {
+      const decans = await database
+        .repository(Decan)
+        .find({ order: { rank: "ASC" } });
+
+      expect(decans.map(({ name, rank }) => [name, rank])).toStrictEqual([
+        ["First Decan", 1],
+        ["Second Decan", 2],
+        ["Third Decan", 3],
+      ]);
+      expect(decans.map(({ note }) => note)).toStrictEqual([
+        expect.stringContaining("1 to 10"),
+        expect.stringContaining("11 to 20"),
+        expect.stringContaining("21 to 30"),
+      ]);
+    });
+  });
+
+  describe("the sign decans", () => {
+    it.each(SIGN_DECANS)(
+      "makes %s the %s decan of %s, ruled by %s",
+      async (name, sign, planet, decanName) => {
+        const signDecan = await database.repository(SignDecan).findOneOrFail({
+          relations: { decan: true, planet: true, sign: true },
           where: { name },
         });
 
         expect([
-          decan.sign.name,
-          decan.planet.name,
-          decan.position,
-        ]).toStrictEqual([sign, planet, position]);
+          signDecan.sign.name,
+          signDecan.planet.name,
+          signDecan.decan.name,
+        ]).toStrictEqual([sign, planet, decanName]);
       },
     );
 
-    it("gives each of the twelve signs three decans, in positions 1 to 3", async () => {
-      const decans = await database
-        .repository(Decan)
-        .find({ relations: { sign: true } });
-      const positionsBySign = new Map<string, number[]>();
+    it("gives each of the twelve signs the three decans, and ranks them 1 to 36", async () => {
+      const signDecans = await database.repository(SignDecan).find({
+        order: { rank: "ASC" },
+        relations: { decan: true, sign: true },
+      });
+      const decansBySign = new Map<string, string[]>();
 
-      for (const { position, sign } of decans) {
-        positionsBySign.set(sign.name, [
-          ...(positionsBySign.get(sign.name) ?? []),
-          position,
+      for (const { decan, sign } of signDecans) {
+        decansBySign.set(sign.name, [
+          ...(decansBySign.get(sign.name) ?? []),
+          decan.name,
         ]);
       }
 
-      expect(positionsBySign.size).toBe(12);
-      expect(positionsBySign.has("Ophiuchus")).toBe(false);
+      expect(decansBySign.size).toBe(12);
+      expect(decansBySign.has("Ophiuchus")).toBe(false);
+      expect(signDecans.map(({ rank }) => rank)).toStrictEqual(
+        Array.from({ length: 36 }, (_unused, index) => index + 1),
+      );
 
-      for (const positions of positionsBySign.values()) {
-        expect(positions.toSorted()).toStrictEqual([1, 2, 3]);
+      for (const decanNames of decansBySign.values()) {
+        expect(decanNames).toStrictEqual([
+          "First Decan",
+          "Second Decan",
+          "Third Decan",
+        ]);
       }
     });
 
-    it("rejects a position outside 1 to 3 and a second decan at the same position of a sign", async () => {
+    it("rejects a second sign decan with the same sign and decan", async () => {
       await expect(
-        database
-          .repository(Decan)
-          .update({ name: "Second Decan of Aries" }, { position: 4 }),
-      ).rejects.toMatchObject({ driverError: { code: CHECK_VIOLATION_CODE } });
-      await expect(
-        database
-          .repository(Decan)
-          .update({ name: "Second Decan of Aries" }, { position: 0 }),
-      ).rejects.toMatchObject({ driverError: { code: CHECK_VIOLATION_CODE } });
-      await expect(
-        database
-          .repository(Decan)
-          .update({ name: "Second Decan of Aries" }, { position: 1 }),
+        database.repository(SignDecan).update(
+          { name: "Second Decan of Aries" },
+          {
+            decan: await database
+              .repository(Decan)
+              .findOneByOrFail({ name: "First Decan" }),
+          },
+        ),
       ).rejects.toMatchObject({ driverError: { code: UNIQUE_VIOLATION_CODE } });
     });
   });
@@ -1734,38 +1745,38 @@ describe(CardService, () => {
       expect(subjects[77]?.name).toBe("The King of Pentacles");
     });
 
-    it("keeps the emoji, Latin name, note and link, variation selectors and joiners included", async () => {
+    it("keeps the emoji, Latin name, note and symbol, variation selectors and joiners included", async () => {
       await expect(tarotCardNamed("The Fool")).resolves.toMatchObject({
-        emoji: "🧍",
+        emoji: "🃏",
         latinName: "Nugator",
-        link: "https://labyrinthos.co/blogs/tarot-card-meanings-list/the-fool-meaning-major-arcana-tarot-card-meanings",
-        note: "Upright: innocence, new beginnings, free spirit Reversed: recklessness, taken advantage of, inconsideration",
+        note: "The Fool stands for innocence, new beginnings and free spirit when upright and recklessness, taken advantage of and inconsideration when reversed.",
+        symbol: "🃠",
       });
 
       const lovers = await tarotCardNamed("The Lovers");
       const wheel = await tarotCardNamed("Wheel of Fortune");
       const aceOfWands = await tarotCardNamed("The Ace of Wands");
       const tenOfCups = await tarotCardNamed("The Ten of Cups");
-      const aceOfSwords = await tarotCardNamed("The Ace of Swords");
 
       expect(lovers.emoji).toBe("\u{1F469}‍❤️‍\u{1F468}");
       expect(wheel.emoji).toBe("☸️");
       expect(aceOfWands.emoji).toBe("🪄1️⃣");
       expect(tenOfCups.emoji).toBe("🍷\u{1F51F}");
       expect(tenOfCups.latinName).toBe("Decem");
-      expect(aceOfSwords.link).toBe(
-        "https://labyrinthos.co/blogs/tarot-card-meanings-list/ace-of-Swords-meaning-tarot-card-meanings",
-      );
       expect(aceOfWands.latinName).toBe("Solus");
     });
 
     it("uses the corrected Latin ranks on the pips", async () => {
       await expect(
         tarotCardNamed("The Four of Pentacles"),
-      ).resolves.toMatchObject({ latinName: "Quattuor" });
+      ).resolves.toMatchObject({
+        latinName: "Quattuor",
+      });
       await expect(
         tarotCardNamed("The Eight of Swords"),
-      ).resolves.toMatchObject({ latinName: "Octo" });
+      ).resolves.toMatchObject({
+        latinName: "Octo",
+      });
       await expect(tarotCardNamed("The Nine of Cups")).resolves.toMatchObject({
         latinName: "Novem",
       });
@@ -1788,7 +1799,7 @@ describe(CardService, () => {
         expect(letter).toMatchObject({ governs: kind });
         expect(governedRow?.name).toBe(governed);
         expect(card.cardRank).toBeNull();
-        expect(card.decan).toBeNull();
+        expect(card.signDecan).toBeNull();
         expect(card.sign).toBeNull();
         expect(card.planet).toBeNull();
 
@@ -1842,16 +1853,16 @@ describe(CardService, () => {
     });
   });
 
-  describe("the pip cards and their decans", () => {
+  describe("the pip cards and their sign decans", () => {
     it.each(PIP_CARDS)(
-      "puts %s in the decan %s, which is a third of %s ruled by %s",
+      "puts %s in the sign decan %s, which is a third of %s ruled by %s",
       async (name, decanName, sign, planet) => {
         const card = await tarotCardNamed(name);
 
         expect([
-          card.decan?.name,
-          card.decan?.sign.name,
-          card.decan?.planet.name,
+          card.signDecan?.name,
+          card.signDecan?.sign.name,
+          card.signDecan?.planet.name,
         ]).toStrictEqual([decanName, sign, planet]);
         expect(card.sign).toBeNull();
         expect(card.planet).toBeNull();
@@ -1859,14 +1870,16 @@ describe(CardService, () => {
       },
     );
 
-    it("gives each decan exactly one pip card", async () => {
+    it("gives each sign decan exactly one pip card", async () => {
       const cards = await database
         .repository(TarotCard)
-        .find({ relations: { decan: true } });
-      const decanIds = cards.flatMap(({ decan }) => (decan ? [decan.id] : []));
+        .find({ relations: { signDecan: true } });
+      const signDecanIds = cards.flatMap(({ signDecan }) =>
+        signDecan ? [signDecan.id] : [],
+      );
 
-      expect(decanIds).toHaveLength(36);
-      expect(new Set(decanIds).size).toBe(36);
+      expect(signDecanIds).toHaveLength(36);
+      expect(new Set(signDecanIds).size).toBe(36);
     });
   });
 
@@ -1880,7 +1893,7 @@ describe(CardService, () => {
           sign,
           planet,
         ]);
-        expect(card.decan).toBeNull();
+        expect(card.signDecan).toBeNull();
         expect(card.hebrewLetter).toBeNull();
       },
     );
@@ -2053,7 +2066,7 @@ describe(CardService, () => {
       expect(bear.playingCardSuit.tarotSuit.element?.name).toBe("Water");
     });
 
-    it("keeps the emoji, Latin name, note and link, variation selectors and joiners included", async () => {
+    it("keeps the emoji, Latin name, note and symbol, variation selectors and joiners included", async () => {
       const clouds = await lenormandCardNamed("Clouds");
       const gentleman = await lenormandCardNamed("Gentleman");
       const cross = await lenormandCardNamed("Cross");
@@ -2068,18 +2081,16 @@ describe(CardService, () => {
       expect(anchor.emoji).toBe("⚓️");
       expect(crossroads.latinName).toBe("Via");
       expect(crossroads.note).toBe(
-        "Choices, Many Opportunities, Travel, Separation, Hesitation, Decisions",
+        "Crossroads stands for choices, many opportunities, travel, separation, hesitation and decisions.",
       );
-      expect(crossroads.link).toBe(
-        "https://labyrinthos.co/blogs/lenormand-cards/the-crossroad-lenormand-card-meaning-and-combinations",
-      );
+      expect(crossroads.symbol).toBe("🃍");
     });
   });
 
   describe("the constraints", () => {
-    it("rejects a major arcana with a rank or a decan, or without a letter", async () => {
+    it("rejects a major arcana with a rank or a sign decan, or without a letter", async () => {
       const aceRank = await lookupId("card_ranks", "Ace");
-      const decan = await lookupId("decans", "First Decan of Aries");
+      const signDecan = await lookupId("sign_decans", "First Decan of Aries");
 
       await expect(
         failureOf(
@@ -2090,7 +2101,7 @@ describe(CardService, () => {
       });
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET decan_id = '${decan}' WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET sign_decan_id = '${signDecan}' WHERE id = '${await rowId("tarot_cards", "The Fool")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: CHECK_VIOLATION_CODE },
@@ -2123,10 +2134,10 @@ describe(CardService, () => {
       });
     });
 
-    it("rejects a decan, a letter or a suit and rank that another card already has", async () => {
+    it("rejects a sign decan, a letter or a suit and rank that another card already has", async () => {
       await expect(
         failureOf(
-          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET decan_id = (SELECT decan_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowId("tarot_cards", "The Two of Wands")}') WHERE id = '${await rowId("tarot_cards", "The Three of Wands")}'`,
+          `UPDATE "${SCHEMA_NAME}"."tarot_cards" SET sign_decan_id = (SELECT sign_decan_id FROM "${SCHEMA_NAME}"."tarot_cards" WHERE id = '${await rowId("tarot_cards", "The Two of Wands")}') WHERE id = '${await rowId("tarot_cards", "The Three of Wands")}'`,
         ),
       ).resolves.toMatchObject({
         driverError: { code: UNIQUE_VIOLATION_CODE },
@@ -2171,7 +2182,7 @@ describe(CardService, () => {
         driverError: { code: RESTRICT_VIOLATION_CODE },
       });
       await expect(
-        database.repository(Decan).delete({ name: "First Decan of Aries" }),
+        database.repository(SignDecan).delete({ name: "First Decan of Aries" }),
       ).rejects.toMatchObject({
         driverError: { code: RESTRICT_VIOLATION_CODE },
       });

@@ -15,10 +15,11 @@ import {
   CARD_DECK_SEEDS,
   CARD_RANK_SEEDS,
   CARD_SUIT_SEEDS,
-  DECAN_SEEDS,
   PLAYING_CARD_SUIT_SEEDS,
 } from "./card.constants";
+import { DECAN_SEEDS } from "./modules/decan/decan.constants";
 import { LENORMAND_CARD_SEEDS } from "./modules/lenormand-card/lenormand-card.constants";
+import { SIGN_DECAN_SEEDS } from "./modules/sign-decan/sign-decan.constants";
 import { TAROT_CARD_SEEDS } from "./modules/tarot-card/tarot-card.constants";
 
 import type { SubjectSeed } from "../subject/subject.types";
@@ -39,7 +40,8 @@ describe("card seeds", () => {
     ["suits", CARD_SUIT_SEEDS, 5],
     ["playing-card suits", PLAYING_CARD_SUIT_SEEDS, 4],
     ["ranks", CARD_RANK_SEEDS, 15],
-    ["decans", DECAN_SEEDS, 36],
+    ["decans", DECAN_SEEDS, 3],
+    ["sign decans", SIGN_DECAN_SEEDS, 36],
   ] as const)("holds each of the %s once, by name", (_kind, seeds, count) => {
     expect(seeds).toHaveLength(count);
     expect(namesOf(seeds).size).toBe(count);
@@ -62,7 +64,7 @@ describe("card seeds", () => {
     },
   );
 
-  it("links every card, suit, rank and decan to rows that exist", () => {
+  it("links every card, suit, rank and sign decan to rows that exist", () => {
     const chakras = namesOf(CHAKRA_SEEDS);
     const elements = namesOf(ELEMENT_SEEDS);
     const modalities = namesOf(MODALITY_SEEDS);
@@ -75,6 +77,7 @@ describe("card seeds", () => {
     const suits = namesOf(CARD_SUIT_SEEDS);
     const ranks = namesOf(CARD_RANK_SEEDS);
     const decans = namesOf(DECAN_SEEDS);
+    const signDecans = namesOf(SIGN_DECAN_SEEDS);
     const playingCardSuits = namesOf(PLAYING_CARD_SUIT_SEEDS);
 
     for (const card of [...TAROT_CARD_SEEDS, ...LENORMAND_CARD_SEEDS]) {
@@ -91,7 +94,9 @@ describe("card seeds", () => {
     for (const card of TAROT_CARD_SEEDS) {
       expect(suits.has(card.suit)).toBe(true);
       expect(card.cardRank === null || ranks.has(card.cardRank)).toBe(true);
-      expect(card.decan === null || decans.has(card.decan)).toBe(true);
+      expect(card.signDecan === null || signDecans.has(card.signDecan)).toBe(
+        true,
+      );
       expect(card.hebrewLetter === null || letters.has(card.hebrewLetter)).toBe(
         true,
       );
@@ -108,9 +113,10 @@ describe("card seeds", () => {
       expect(sefirot.has(rank.sefirah)).toBe(true);
     }
 
-    for (const decan of DECAN_SEEDS) {
-      expect(signs.has(decan.sign)).toBe(true);
-      expect(planets.has(decan.planet)).toBe(true);
+    for (const signDecan of SIGN_DECAN_SEEDS) {
+      expect(decans.has(signDecan.decan)).toBe(true);
+      expect(signs.has(signDecan.sign)).toBe(true);
+      expect(planets.has(signDecan.planet)).toBe(true);
     }
 
     for (const suit of CARD_SUIT_SEEDS) {
@@ -122,13 +128,13 @@ describe("card seeds", () => {
     }
   });
 
-  it("gives each tarot card exactly one of a letter, a decan, or its own sign and planet", () => {
+  it("gives each tarot card exactly one of a letter, a sign decan, or its own sign and planet", () => {
     const majors = TAROT_CARD_SEEDS.filter(
       ({ suit }) => suit === "Major Arcana",
     );
-    const pips = TAROT_CARD_SEEDS.filter(({ decan }) => decan !== null);
+    const pips = TAROT_CARD_SEEDS.filter(({ signDecan }) => signDecan !== null);
     const aceAndCourts = TAROT_CARD_SEEDS.filter(
-      ({ cardRank, decan }) => cardRank !== null && decan === null,
+      ({ cardRank, signDecan }) => cardRank !== null && signDecan === null,
     );
 
     expect([majors.length, pips.length, aceAndCourts.length]).toStrictEqual([
@@ -136,9 +142,12 @@ describe("card seeds", () => {
     ]);
 
     for (const card of majors) {
-      expect([card.cardRank, card.decan, card.sign, card.planet]).toStrictEqual(
-        [null, null, null, null],
-      );
+      expect([
+        card.cardRank,
+        card.signDecan,
+        card.sign,
+        card.planet,
+      ]).toStrictEqual([null, null, null, null]);
       expect(card.hebrewLetter).not.toBeNull();
     }
 
@@ -156,7 +165,7 @@ describe("card seeds", () => {
       expect(card.planet).not.toBeNull();
     }
 
-    expect(new Set(pips.map(({ decan }) => decan)).size).toBe(36);
+    expect(new Set(pips.map(({ signDecan }) => signDecan)).size).toBe(36);
     expect(new Set(majors.map(({ hebrewLetter }) => hebrewLetter)).size).toBe(
       22,
     );
@@ -171,18 +180,34 @@ describe("card seeds", () => {
     }
   });
 
-  it("gives each of the twelve signs three decans in positions 1 to 3", () => {
-    const positions = new Map<string, number[]>();
+  it("gives each of the twelve signs the three decans, in order, with ranks 1 to 36", () => {
+    const decansBySign = new Map<string, string[]>();
 
-    for (const { position, sign } of DECAN_SEEDS) {
-      positions.set(sign, [...(positions.get(sign) ?? []), position]);
+    for (const { decan, sign } of SIGN_DECAN_SEEDS) {
+      decansBySign.set(sign, [...(decansBySign.get(sign) ?? []), decan]);
     }
 
-    expect(positions.size).toBe(12);
+    expect(decansBySign.size).toBe(12);
 
-    for (const signPositions of positions.values()) {
-      expect(signPositions.toSorted()).toStrictEqual([1, 2, 3]);
+    for (const signDecans of decansBySign.values()) {
+      expect(signDecans).toStrictEqual([
+        "First Decan",
+        "Second Decan",
+        "Third Decan",
+      ]);
     }
+
+    expect(SIGN_DECAN_SEEDS.map(({ rank }) => rank)).toStrictEqual(
+      Array.from({ length: 36 }, (_unused, index) => index + 1),
+    );
+  });
+
+  it("names the three decans First, Second and Third, ranked 1 to 3", () => {
+    expect(DECAN_SEEDS.map(({ name, rank }) => [name, rank])).toStrictEqual([
+      ["First Decan", 1],
+      ["Second Decan", 2],
+      ["Third Decan", 3],
+    ]);
   });
 
   it("maps the playing-card suits to the four tarot suits, each once", () => {

@@ -100,6 +100,8 @@ alter table angelic_choirs drop constraint "FK_aec693c25b18a95fc2f98bdfc1e";
 
 alter table tarot_cards drop constraint "FK_3fad2f95daf2bcc45f48505dbc4";
 
+alter table tarot_cards drop constraint "FK_8bafcb78d9ca4a725a0ebf65c46";
+
 alter table tarot_cards drop constraint "FK_5a05d9a64fc4d05801517995148";
 
 alter table tarot_cards drop constraint "FK_31bd1745d3b6b83e523c024b5f0";
@@ -114,11 +116,15 @@ alter table tarot_cards drop constraint "FK_7f2520b5595e28cb7468074cf23";
 
 alter table tarot_cards drop constraint "FK_2447dac81e63812c38623bcf0b5";
 
-alter table tarot_cards drop constraint "FK_3a2a38bc7a6b5342f129d6190eb";
-
 alter table tarot_cards drop constraint "FK_62b0bf861471cc4847921cdfd4b";
 
 alter table tarot_cards drop constraint "FK_00f31040cd906765382319e91ae";
+
+alter table sign_decans drop constraint "FK_6591b015c6cc50d0beedd40f36b";
+
+alter table sign_decans drop constraint "FK_97e9a7d345a25a0f147bb9fbe02";
+
+alter table sign_decans drop constraint "FK_7bc8f53f1dfca3434e11f1be682";
 
 alter table playing_card_suits drop constraint "FK_ab949c3f0b60d217fa64039b316";
 
@@ -143,10 +149,6 @@ alter table lenormand_cards drop constraint "FK_9bb0e82415a97dc39d633b63ef6";
 alter table lenormand_cards drop constraint "FK_d6fac1b97ef8417cb2e32b35117";
 
 alter table lenormand_cards drop constraint "FK_314e9ce879ea0b9f9061644ff42";
-
-alter table decans drop constraint "FK_20b8cf5fff318be244258bdb252";
-
-alter table decans drop constraint "FK_76da89ef84ff656616020bff67d";
 
 alter table card_suits drop constraint "FK_520554e35d4b3e1ca8d00be592b";
 
@@ -387,6 +389,10 @@ drop table angelic_choirs;
 comment on table tarot_cards is null;
 
 drop table tarot_cards;
+
+comment on table sign_decans is null;
+
+drop table sign_decans;
 
 comment on table playing_card_suits is null;
 

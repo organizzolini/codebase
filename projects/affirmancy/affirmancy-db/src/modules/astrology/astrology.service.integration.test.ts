@@ -348,20 +348,18 @@ describe(AstrologyService, () => {
       });
       expect(sign).toMatchObject({
         emoji: "⛎",
-        link: null,
         rank: 13,
         symbol: "⛎︎",
       });
       expect(sign.note).toContain("thirteenth constellation");
     });
 
-    it("stores Aries with its emoji, symbol, note and full link", async () => {
+    it("stores Aries with its emoji, symbol and note", async () => {
       const aries = signNamed(await loadSigns(), "Aries");
 
       expect(aries).toMatchObject({
         emoji: "♈️",
-        link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/the-zodiac-sign-aries-symbol-personality-strengths-weaknesses",
-        note: "Brave, powerful, direct, independent, innocent, assertive, fearless",
+        note: "Aries is described as brave, powerful, direct, independent, innocent, assertive and fearless.",
         slug: "aries",
         symbol: "♈︎",
       });
@@ -384,7 +382,7 @@ describe(AstrologyService, () => {
       ]);
       expect(
         polarities.find((subject) => subject.name === "Positive")?.note,
-      ).toContain("focuses energy outward");
+      ).toContain("turns its energy outward");
     });
 
     it("stores each modality's chemical and symbol", async () => {
@@ -421,7 +419,12 @@ describe(AstrologyService, () => {
         sunday.rank,
         monday.emoji,
         sunday.note,
-      ]).toStrictEqual([1, 7, "🔵", "Rest"]);
+      ]).toStrictEqual([
+        1,
+        7,
+        "🌛",
+        "The day of the Sun, tied to vitality, rest and renewal.",
+      ]);
     });
   });
 
@@ -521,15 +524,14 @@ describe(AstrologyService, () => {
         "Septile",
       );
 
-      expect(vesta).toMatchObject({ emoji: "🐦‍🔥", link: null, symbol: "⚶" });
+      expect(vesta).toMatchObject({ emoji: "🐦‍🔥", symbol: "⚶" });
       expect(pluto).toMatchObject({
-        emoji: "👟",
-        link: "https://labyrinthos.co/blogs/astrology-horoscope-zodiac-signs/pluto-astrology-symbol-characteristics-planet-energy",
+        emoji: "🌋",
         symbol: "♇",
       });
       expect(firstHouse).toMatchObject({
-        emoji: "🪞",
-        note: "Self, Identity, Consciousness, Ego, Our Focus, Appearance",
+        emoji: "🪪",
+        note: "The First House governs self, identity, consciousness, ego, our focus and appearance.",
       });
       expect(semisextile).toMatchObject({
         emoji: "🕐",

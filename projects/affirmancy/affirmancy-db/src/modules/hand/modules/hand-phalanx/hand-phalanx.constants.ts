@@ -27,7 +27,7 @@ export const HAND_PHALANX_SEEDS: readonly HandPhalanxSeed[] = [
     rank: 3,
   },
   {
-    emoji: "🖕1️⃣",
+    emoji: "🖖1️⃣",
     finger: "Middle",
     name: "First Middle Phalanx",
     note: "The first of the three bones of the middle finger, counted by position along the finger.",
@@ -35,7 +35,7 @@ export const HAND_PHALANX_SEEDS: readonly HandPhalanxSeed[] = [
     rank: 4,
   },
   {
-    emoji: "🖕2️⃣",
+    emoji: "🖖2️⃣",
     finger: "Middle",
     name: "Second Middle Phalanx",
     note: "The second of the three bones of the middle finger, counted by position along the finger.",
@@ -43,7 +43,7 @@ export const HAND_PHALANX_SEEDS: readonly HandPhalanxSeed[] = [
     rank: 5,
   },
   {
-    emoji: "🖕3️⃣",
+    emoji: "🖖3️⃣",
     finger: "Middle",
     name: "Third Middle Phalanx",
     note: "The third of the three bones of the middle finger, counted by position along the finger.",

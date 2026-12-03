@@ -62,6 +62,13 @@ const UNTITLED_NAME_ALLOW_LIST: ReadonlyMap<string, string> = new Map();
 /** U+FE0F, which colors a character without making a new emoji. */
 const VARIATION_SELECTOR_SIXTEEN = "\uFE0F";
 
+/** The colored circles and squares, which only a color may use. */
+const COLORED_SHAPE_PATTERN =
+  /[\u{1F7E0}-\u{1F7EB}\u{1F534}\u{1F535}\u{26AA}\u{26AB}\u{2B1B}\u{2B1C}]/u;
+
+/** An emoji-presentation character not followed by U+FE0E, which asks for text. */
+const EMOJI_PRESENTATION_PATTERN = /\p{Emoji_Presentation}(?!\uFE0E)/u;
+
 /** The kebab-case form: lower-case ASCII words joined by single hyphens. */
 const KEBAB_CASE_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
@@ -89,9 +96,15 @@ async function listNamesAndSlugs(): Promise<
   return rows;
 }
 
-/** Every subject of every type, with the emoji and note it stores. */
+/** Every subject of every type, with the emoji, note and symbol it stores. */
 async function listSubjectLabels(): Promise<
-  { emoji: string; name: string; note: null | string; subjectType: string }[]
+  {
+    emoji: string;
+    name: string;
+    note: null | string;
+    subjectType: string;
+    symbol: null | string;
+  }[]
 > {
   const rows: Awaited<ReturnType<typeof listSubjectLabels>> = [];
 
@@ -101,11 +114,12 @@ async function listSubjectLabels(): Promise<
       .find({ order: { rank: "ASC" } });
 
     rows.push(
-      ...subjects.map(({ emoji, name, note }) => ({
+      ...subjects.map(({ emoji, name, note, symbol }) => ({
         emoji,
         name,
         note,
         subjectType: entity.subjectType,
+        symbol,
       })),
     );
   }
@@ -138,6 +152,7 @@ const SUBJECT_COUNTS: Readonly<Record<SubjectType, number>> = {
   "body-region": 12,
   chakra: 7,
   color: 14,
+  decan: 3,
   element: 20,
   gemstone: 12,
   "hand-phalanx": 12,
@@ -148,10 +163,11 @@ const SUBJECT_COUNTS: Readonly<Record<SubjectType, number>> = {
   metal: 7,
   modality: 3,
   number: 32,
-  "palm-line": 2,
+  "palm-line": 17,
   polarity: 2,
   rune: 24,
   sefirah: 10,
+  "sign-decan": 36,
   sin: 7,
   solfeggio: 7,
   "tarot-card": 78,
@@ -298,6 +314,62 @@ describe("seeding every module", () => {
       );
 
       expect(repeated).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "gives every subject a note of at least four words ending in a full stop",
+    async () => {
+      const labels = await listSubjectLabels();
+      const thin = labels.filter(
+        ({ note }) =>
+          (note ?? "").trim().split(/\s+/u).length < 4 ||
+          !(note ?? "").endsWith("."),
+      );
+
+      expect(
+        thin.map(({ name, subjectType }) => `${subjectType}/${name}`),
+      ).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "stores every symbol as a text character, never as an emoji",
+    async () => {
+      const labels = await listSubjectLabels();
+      const emojiSymbols = labels.filter(({ symbol }) => {
+        if (symbol === null) {
+          return false;
+        }
+
+        if (symbol.includes(VARIATION_SELECTOR_SIXTEEN)) {
+          return true;
+        }
+
+        return EMOJI_PRESENTATION_PATTERN.test(symbol);
+      });
+
+      expect(
+        emojiSymbols.map(({ name, subjectType }) => `${subjectType}/${name}`),
+      ).toStrictEqual([]);
+    },
+    AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
+  );
+
+  it(
+    "gives a colored circle or square only to a color, and never to a weekday",
+    async () => {
+      const labels = await listSubjectLabels();
+      const coloredLabels = labels.filter(
+        ({ emoji, subjectType }) =>
+          COLORED_SHAPE_PATTERN.test(emoji) && subjectType !== "color",
+      );
+
+      expect(
+        coloredLabels.map(({ name, subjectType }) => `${subjectType}/${name}`),
+      ).toStrictEqual([]);
     },
     AFFIRMANCY_DATABASE_TIMEOUT_MILLISECONDS,
   );

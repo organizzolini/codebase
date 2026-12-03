@@ -501,8 +501,7 @@ describe(ElementService, () => {
         findSubjectNamed(database, "element", "Fire"),
       ).resolves.toMatchObject({
         emoji: "🔥",
-        link: null,
-        note: "energy, passion, action, inspiration, drive, ambition, willpower",
+        note: "Fire stands for energy, passion, action, inspiration, drive, ambition and willpower.",
         symbol: "🜂",
       });
     });
@@ -554,7 +553,7 @@ describe(ElementService, () => {
       await expect(
         findSubjectNamed(database, "metal", "Tin"),
       ).resolves.toMatchObject({
-        emoji: "🗑️",
+        emoji: "🥫",
       });
       await expect(
         findSubjectNamed(database, "kabbalah-world", "Briah (Creation)"),
@@ -566,10 +565,16 @@ describe(ElementService, () => {
       });
       await expect(
         findSubjectNamed(database, "gemstone", "Opal"),
-      ).resolves.toMatchObject({ emoji: "🌈" });
+      ).resolves.toMatchObject({
+        emoji: "🌈",
+      });
       await expect(
         findSubjectNamed(database, "number", "Thirty Two"),
-      ).resolves.toMatchObject({ emoji: "3️⃣2️⃣", rank: 32, slug: "thirty-two" });
+      ).resolves.toMatchObject({
+        emoji: "3️⃣2️⃣",
+        rank: 32,
+        slug: "thirty-two",
+      });
     });
   });
 

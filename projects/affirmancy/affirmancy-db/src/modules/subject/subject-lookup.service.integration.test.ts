@@ -51,7 +51,6 @@ describe("subjectService lookups", () => {
         created_by uuid,
         updated_at timestamptz NOT NULL DEFAULT now(),
         updated_by uuid,
-        link text,
         note text,
         symbol varchar(32),
         emoji varchar(32),

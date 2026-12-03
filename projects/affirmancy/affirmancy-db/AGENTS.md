@@ -82,22 +82,27 @@ class that extends `Subject`, listed in `SUBJECT_ENTITIES` and
 `DATABASE_ENTITIES`; `subject.constants.unit.test.ts` fails when the two lists
 disagree.
 
-- `SymbolicEntity` declares the nullable columns `link`, `note` and `symbol`,
+- `SymbolicEntity` declares the nullable columns `note` and `symbol`,
   once. `Subject` adds a required `emoji` and `LookupBase` an optional one;
   `Subject` and `LookupBase` (extended by every
   lookup table: season, suit, rank and the rest, which add nothing but a unique
   `name` and a unique kebab `slug`) both extend it. Put these columns on those
   bases, never per table. A subject's `note` is one or two short sentences saying
-  what the subject is, and every seeded subject states one. Values are stored exactly as given, variation
-  selectors included, and `link` is the full URL.
+  what the subject is, and every seeded subject states one: a sentence of at least
+  four words that ends in a full stop. Values are stored exactly as given, variation
+  selectors included. A `symbol` is a text character, never an emoji: it carries no
+  U+FE0F, and a character that shows as an emoji by default (the zodiac glyphs) is
+  followed by U+FE0E. It is null where Unicode has no real character for the subject;
+  `full-seeding.service.integration.test.ts` asserts all of this. A coloured circle or
+  square is an emoji only for a color, never for a weekday or anything else.
 - Seed through `SubjectService`, never with a second helper. A module's seed
   builds its rows and calls, inside the caller's transaction:
   - `seedSubjects(entityManager, SubjectEntity, seeds, columnsOf)` with
     `SubjectSeed` rows (`name`, `rank`, optional `slug`, required `emoji` and `note`,
-    optional `symbol`, `link`); `columnsOf(seed)` states every column of the kind, links
+    optional `symbol`); `columnsOf(seed)` states every column of the kind, links
     included. It returns the rows by name, so a later seed can link to them.
   - `seedLookups(entityManager, LookupEntity, seeds)` with `LookupSeed` rows
-    (`name`, optional `emoji`, `note`, `symbol` and `link`); returns the rows by name.
+    (`name`, optional `emoji`, `note` and `symbol`); returns the rows by name.
   - `loadSubjects(entityManager, SubjectEntity)` reads an earlier module's
     subjects by name, to link to. `requireRow` and `linkedRow` in
     `subject.utilities.ts` read a named row from the maps these return.
@@ -247,7 +252,8 @@ named for its largest part; it also owns chakras, Solfeggio and runes.
 
 `src/modules/card` holds the tables `tarot_cards` and `lenormand_cards`
 and the lookups `card_decks`, `card_suits` (the four suits and the Major
-Arcana), `playing_card_suits`, `card_ranks` and `decans`.
+Arcana), `playing_card_suits` and `card_ranks`, and the subject tables `decans`
+(three rows) and `sign_decans` (36 rows).
 `CardService.seed(entityManager)` goes through `SubjectService` like every
 other module; the seed modules were generated from the specification's data
 (keep emoji, including variation selectors and joiners, byte-exact). It reads
@@ -276,9 +282,9 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
   Lenormand deck, the seed tests assert it.
 - Where a tarot card's sign and planet come from, and what a major arcana
   derives, depends on its kind, and the check `tarot_card_shape` allows exactly
-  three shapes: a major arcana has a Hebrew letter and no rank, decan, sign or
-  planet; a pip card (two to ten) has a rank and a decan and no sign or planet;
-  an ace or court card has a rank and its own sign and planet. A card's decan
+  three shapes: a major arcana has a Hebrew letter and no rank, sign decan, sign or
+  planet; a pip card (two to ten) has a rank and a sign decan and no sign or planet;
+  an ace or court card has a rank and its own sign and planet. A card's sign decan
   and letter are each unique, and so is a suit and card rank pair. A card links its `CardRank` through `cardRank` (column `card_rank_id`), so a subject `rank` is never ambiguous. The check cannot
   read the rank, so the seed tests assert that the pips are exactly ranks two
   to ten.
@@ -290,11 +296,14 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
   outer-planet sign is stored. The card's own element, modality, polarity and
   chakra are stored as the workbook gives them. Golden Dawn sources: see
   "Kabbalah, chakras and runes".
-- A pip card links to a decan, and its sign and planet are the decan's. The 36
-  decans (three per sign, `position` 1 to 3, unique with the sign; the number is the decan itself, so it is not a `rank`) are the
-  Golden Dawn ones and match the Chaldean order computation; every pip's
-  workbook sign and planet equals its decan's. `decans` is a lookup named
-  "First Decan of Aries" and so on, and its sign and planet are not null.
+- A pip card links to a sign decan (`sign_decan_id`), and its sign and planet are the
+  sign decan's. There are only three decans: the First, Second and Third Decan
+  (`decans`, ranked 1 to 3, roughly days 1 to 10, 11 to 20 and 21 to 30 of a sign).
+  The 36 sign decans (`sign_decans`, named "First Decan of Aries" and so on, ranked
+  1 to 36 in zodiac order) join a sign, a decan (`decan_id`) and a ruling planet,
+  all not null, and a sign and a decan are unique together. They are the Golden Dawn
+  ones and match the Chaldean order computation; every pip's workbook sign and planet
+  equals its sign decan's.
 - Design call, the Lenormand sign and ruler: a Lenormand card has a nullable
   `sign_id`, a nullable `planet_id` and a nullable `asteroid_id`, and the check
   `lenormand_card_planet_or_asteroid` allows at most one of the planet and the
@@ -313,7 +322,7 @@ and Hebrew letters by name with `loadSubjects` and never imports their modules.
   with the same playing card and opposite polarity, as the workbook has them.
 - Seeding order: `CardService.seed` runs after the Kabbalah step (see "Seeding
   order"); inside it the lookups come first (suit, playing-card suit, rank,
-  decan), then the tarot cards, then the Lenormand cards
+  decan, sign decan), then the tarot cards, then the Lenormand cards
   (`card-seeding-order.service.integration.test.ts` covers seeding it before
   the elements and before the kabbalah tables).
 
@@ -324,7 +333,7 @@ in `subjects.py`: the seed data (checked against the sources named below) is
 their whole source, and the seed modules were generated from it with a
 throwaway script (keep emoji and variation selectors byte-exact). Every
 subject row also has the symbolic columns from `SymbolicEntity`; the
-workbook has no links for these sheets, so they are null, and the notes and
+workbook has no notes for these sheets, so the notes and
 any missing emoji are written for this project.
 
 - `src/modules/body`: `body_regions` (12 regions of the zodiac man). A region
@@ -337,7 +346,9 @@ any missing emoji are written for this project.
   no Latin name, so the table has no such column. `BodyService.seed` reads the
   signs with `loadSubjects` and never imports the astrology module.
 - `src/modules/hand`: `hand_regions`, `hand_phalanxes`, `palm_lines` and the
-  `hand_fingers` lookup (Thumb, Pointer, Middle, Ring, Pinky). A region has a
+  `hand_fingers` lookup (Thumb, Pointer, Middle, Ring, Pinky). `palm_lines` holds
+  the 17 traditional lines (Life, Head and Heart first, then Fate, Sun, Mercury and
+  the minor lines), ranked in that order. A region has a
   nullable finger and a nullable planet, each unique: the five mounts have both
   (Thumb Venus, Pointer Jupiter, Middle Saturn, Ring the Sun, Pinky Mercury),
   the Side (the outer edge opposite the thumb, the Mount of Luna) has the Moon
@@ -425,7 +436,7 @@ compares every table):
 3. `KabbalahService.seed` (Solfeggio, chakras, Sefirot, Hebrew letters, runes;
    reads colors, elements and worlds from step 1 and planets and signs from
    step 2).
-4. `CardService.seed` (suits, ranks and decans, tarot and Lenormand cards; reads
+4. `CardService.seed` (suits, ranks, decans and sign decans, tarot and Lenormand cards; reads
    elements from step 1, signs, planets, asteroids, modalities and polarities
    from step 2, and chakras, Sefirot and Hebrew letters from step 3).
 5. `BodyService.seed` (body regions; reads signs from step 2).

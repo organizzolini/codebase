@@ -8,7 +8,9 @@ import { Modality } from "../astrology/modules/modality/modality.entity";
 import { Polarity } from "../astrology/modules/polarity/polarity.entity";
 import { Weekday } from "../astrology/modules/weekday/weekday.entity";
 import { BodyRegion } from "../body/body-region.entity";
+import { Decan } from "../card/modules/decan/decan.entity";
 import { LenormandCard } from "../card/modules/lenormand-card/lenormand-card.entity";
+import { SignDecan } from "../card/modules/sign-decan/sign-decan.entity";
 import { TarotCard } from "../card/modules/tarot-card/tarot-card.entity";
 import { AngelicChoir } from "../christianity/modules/angelic-choir/angelic-choir.entity";
 import { Sin } from "../christianity/modules/sin/sin.entity";
@@ -42,6 +44,7 @@ export const SUBJECT_ENTITIES = [
   BodyRegion,
   Chakra,
   Color,
+  Decan,
   Element,
   Gemstone,
   HandPhalanx,
@@ -56,6 +59,7 @@ export const SUBJECT_ENTITIES = [
   Polarity,
   Rune,
   Sefirah,
+  SignDecan,
   Sin,
   Solfeggio,
   TarotCard,

@@ -36,7 +36,7 @@ export const GEMSTONE_SEEDS: readonly GemstoneSeed[] = [
   },
   {
     color: "Green",
-    emoji: "🟩",
+    emoji: "🍃",
     month: 5,
     name: "Emerald",
     note: "The modern birthstone of May, a green beryl long linked with renewal.",
@@ -68,7 +68,7 @@ export const GEMSTONE_SEEDS: readonly GemstoneSeed[] = [
   },
   {
     color: "Blue",
-    emoji: "🔷",
+    emoji: "🦋",
     month: 9,
     name: "Sapphire",
     note: "The modern birthstone of September, a blue corundum long linked with wisdom and loyalty.",
@@ -84,7 +84,7 @@ export const GEMSTONE_SEEDS: readonly GemstoneSeed[] = [
   },
   {
     color: "Green",
-    emoji: "🔶",
+    emoji: "🍯",
     month: 11,
     name: "Topaz",
     note: "The modern birthstone of November, often golden or warm brown.",
@@ -92,7 +92,7 @@ export const GEMSTONE_SEEDS: readonly GemstoneSeed[] = [
   },
   {
     color: "Blue",
-    emoji: "🦚",
+    emoji: "🏝️",
     month: 12,
     name: "Turquoise",
     note: "The modern birthstone of December, an opaque blue-green stone worn for protection for thousands of years.",

@@ -3,7 +3,7 @@ import type { BodyRegionSeed } from "./body.types";
 /** The 12 body regions of the zodiac man. */
 export const BODY_REGION_SEEDS: readonly BodyRegionSeed[] = [
   {
-    emoji: "💆",
+    emoji: "🧠",
     name: "Head",
     note: "The head, ruled by Aries in the zodiac man of medical astrology.",
     rank: 1,
@@ -24,7 +24,7 @@ export const BODY_REGION_SEEDS: readonly BodyRegionSeed[] = [
     sign: "Gemini",
   },
   {
-    emoji: "🏋️",
+    emoji: "🫁",
     name: "Chest",
     note: "The chest, ruled by Cancer in the zodiac man of medical astrology.",
     rank: 4,
@@ -38,7 +38,7 @@ export const BODY_REGION_SEEDS: readonly BodyRegionSeed[] = [
     sign: "Leo",
   },
   {
-    emoji: "🥚",
+    emoji: "🍽️",
     name: "Stomach",
     note: "The stomach and digestion, ruled by Virgo in the zodiac man of medical astrology.",
     rank: 6,
@@ -52,7 +52,7 @@ export const BODY_REGION_SEEDS: readonly BodyRegionSeed[] = [
     sign: "Libra",
   },
   {
-    emoji: "🍆",
+    emoji: "🩲",
     name: "Genitals",
     note: "The genitals, ruled by Scorpio in the zodiac man of medical astrology.",
     rank: 8,
@@ -73,7 +73,7 @@ export const BODY_REGION_SEEDS: readonly BodyRegionSeed[] = [
     sign: "Capricorn",
   },
   {
-    emoji: "🏹",
+    emoji: "🧦",
     name: "Ankles",
     note: "The ankles, ruled by Aquarius in the zodiac man of medical astrology.",
     rank: 11,

@@ -21,6 +21,7 @@ export { CardSuit } from "./modules/card/modules/card-suit/card-suit.entity";
 export { Decan } from "./modules/card/modules/decan/decan.entity";
 export { LenormandCard } from "./modules/card/modules/lenormand-card/lenormand-card.entity";
 export { PlayingCardSuit } from "./modules/card/modules/playing-card-suit/playing-card-suit.entity";
+export { SignDecan } from "./modules/card/modules/sign-decan/sign-decan.entity";
 export { TarotCard } from "./modules/card/modules/tarot-card/tarot-card.entity";
 export { ChristianityModule } from "./modules/christianity/christianity.module";
 export { ChristianityService } from "./modules/christianity/christianity.service";

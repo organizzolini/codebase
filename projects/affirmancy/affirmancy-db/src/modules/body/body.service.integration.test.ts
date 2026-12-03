@@ -23,17 +23,17 @@ const TABLE_NAMES = ["body_regions"];
 
 /** Order, name, ruling sign and emoji of each body region. */
 const REGIONS = [
-  [1, "Head", "Aries", "\u{1F486}"],
+  [1, "Head", "Aries", "\u{1F9E0}"],
   [2, "Neck", "Taurus", "\u{1F992}"],
   [3, "Arms", "Gemini", "\u{1F4AA}"],
-  [4, "Chest", "Cancer", "\u{1F3CB}\u{FE0F}"],
+  [4, "Chest", "Cancer", "\u{1FAC1}"],
   [5, "Heart", "Leo", "\u{1FAC0}"],
-  [6, "Stomach", "Virgo", "\u{1F95A}"],
+  [6, "Stomach", "Virgo", "\u{1F37D}\u{FE0F}"],
   [7, "Lower Back", "Libra", "\u{1FAD8}"],
-  [8, "Genitals", "Scorpio", "\u{1F346}"],
+  [8, "Genitals", "Scorpio", "\u{1FA72}"],
   [9, "Thighs", "Sagittarius", "\u{1F9B5}"],
   [10, "Knees", "Capricorn", "\u{1F9CE}"],
-  [11, "Ankles", "Aquarius", "\u{1F3F9}"],
+  [11, "Ankles", "Aquarius", "\u{1F9E6}"],
   [12, "Feet", "Pisces", "\u{1F9B6}"],
 ] as const;
 
@@ -136,7 +136,7 @@ describe(BodyService, () => {
 
       await expect(snapshotTables("id")).resolves.toStrictEqual(before);
       await expect(regionNamed("Head")).resolves.toMatchObject({
-        emoji: "\u{1F486}",
+        emoji: "\u{1F9E0}",
         sign: { name: "Aries" },
       });
     });
@@ -144,14 +144,13 @@ describe(BodyService, () => {
 
   describe("the regions", () => {
     it.each(REGIONS)(
-      "puts region %i (%s) under %s with its emoji, rank and slug, a note, and no Latin name, symbol or link",
+      "puts region %i (%s) under %s with its emoji, rank and slug, a note, and no Latin name or symbol",
       async (rank, name, signName, emoji) => {
         const region = await regionNamed(name);
 
         expect(region.sign.name).toBe(signName);
         expect(region).toMatchObject({
           emoji,
-          link: null,
           rank,
           slug: name.toLowerCase().replaceAll(" ", "-"),
           symbol: null,
