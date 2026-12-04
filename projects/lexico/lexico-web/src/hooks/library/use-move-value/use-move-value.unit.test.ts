@@ -1,8 +1,19 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { moveValue } from "./library-chip.utilities";
+import { useMoveValue } from "./use-move-value";
 
-describe(moveValue, () => {
+const { moveValue } = renderHook(() => useMoveValue()).result.current;
+
+describe(useMoveValue, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useMoveValue());
+
+    expect(result.current).toStrictEqual({
+      moveValue: expect.any(Function) as unknown,
+    });
+  });
+
   it("moves a value one place left or right", () => {
     expect(moveValue(["a", "b", "c"], 1, -1)).toStrictEqual(["b", "a", "c"]);
     expect(moveValue(["a", "b", "c"], 1, 1)).toStrictEqual(["a", "c", "b"]);

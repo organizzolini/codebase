@@ -17,10 +17,10 @@ import {
   FramePanel,
 } from "@codebase/presentation";
 
+import { useLibraryAuthorCard } from "../../../hooks/library/use-library-author-card/use-library-author-card";
 import { LibraryHighlight } from "../library-highlight/library-highlight";
 
 import { ERA_LABELS } from "./library-author-card.constants";
-import { formatYears, previewOf } from "./library-author-card.utilities";
 import { LibraryAuthorTexts } from "./library-author-texts";
 
 import type {
@@ -54,6 +54,8 @@ export function LibraryAuthorCard(
   const { author, matches, workCount, works } = row;
 
   // 🪝 Hooks
+  const { formatYears, previewOf } = useLibraryAuthorCard();
+
   const [expanded, setExpanded] = useState(query.search !== "");
 
   // 🏗 Setup
