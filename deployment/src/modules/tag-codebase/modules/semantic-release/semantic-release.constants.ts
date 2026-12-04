@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Where the release configuration lives, from the repository root. */
 export const RELEASE_CONFIGURATION_PATH =

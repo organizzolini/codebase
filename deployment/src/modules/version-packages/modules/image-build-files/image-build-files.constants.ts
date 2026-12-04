@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The shared image build files no application depends on. */
 export const IMAGE_BUILD_PATHS = ["infrastructure/docker/application"];

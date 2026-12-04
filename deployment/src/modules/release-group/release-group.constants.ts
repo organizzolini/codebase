@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** How many registry calls `runInParallel` makes at once. */
 export const PARALLEL_CALLS = 6;

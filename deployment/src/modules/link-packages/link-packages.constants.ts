@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The checksums file `actions/attest` reads, beneath `RUNNER_TEMP`. */
 export const ATTESTATION_SUBJECTS_FILE = "attestation-subjects.txt";

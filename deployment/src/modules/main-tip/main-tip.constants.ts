@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The line that sets `RELEASE_SUPERSEDED` for every later step of the job. */
 export const SUPERSEDED_LINE = "RELEASE_SUPERSEDED=true\n";

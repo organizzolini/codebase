@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Where the GitHub Packages mirrors go, unless overridden to rehearse. */
 export const DEFAULT_GITHUB_PACKAGES_REGISTRY = "https://npm.pkg.github.com";
