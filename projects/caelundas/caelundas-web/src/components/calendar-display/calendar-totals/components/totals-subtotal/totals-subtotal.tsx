@@ -1,9 +1,9 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { useCompactMetricFormat } from "../../../../../hooks/calendar/use-calendar-display/use-compact-metric-format";
+import { useMetricFormat } from "../../../../../hooks/metrics/use-metric-format/use-metric-format";
 import { useRowFigures } from "../../../../../hooks/metrics/use-metric-layout/use-row-figures";
 import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
-import { formatMetricValue } from "../../../calendar-metrics/calendar-metrics.utilities";
 import { TotalsChange } from "../totals-change/totals-change";
 
 import { TotalsShareBar } from "./totals-share-bar";
@@ -57,6 +57,7 @@ export function TotalsSubtotal(
   const { group, isExpandable } = node;
 
   // 🪝 Hooks
+  const { formatMetricValue } = useMetricFormat();
   const { formatMetricValueCompact } = useCompactMetricFormat();
   const { previous, share, value } = useRowFigures(group, metric, whole);
 

@@ -8,8 +8,8 @@ import {
 } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricOptions } from "../../../../../hooks/metrics/use-metric-options/use-metric-options";
 import { METRIC_BRANCHES } from "../../../../calendar-display/calendar-metrics/calendar-metrics.constants";
-import { getMetricOptions } from "../../../../calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { ChipMenu } from "../../../calendar-group-strip/components/chip-menu/chip-menu";
 import { moveListItem } from "../../../calendar-group-strip/components/chip-menu/chip-menu.utilities";
 import { QueryCascader } from "../../../query-cascader/query-cascader";
@@ -47,8 +47,12 @@ export function MetricSelectStrip(
   const { className, fold, metrics, onMetricsChange, view } = properties;
 
   // 🪝 Hooks
+  const { getMetricOptions } = useMetricOptions();
   const { catalog } = useMetricCatalog();
-  const items = useMemo(() => getMetricOptions(catalog, view), [catalog, view]);
+  const items = useMemo(
+    () => getMetricOptions(catalog, view),
+    [catalog, view, getMetricOptions],
+  );
 
   // 🏗 Setup
   const expanded = METRIC_BRANCHES.map((branch) => branch.value);

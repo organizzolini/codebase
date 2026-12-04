@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
 import { COMPACT_SPAN } from "../../../components/calendar-display/calendar-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
-import { formatDurationSpan } from "../../../components/calendar-display/calendar-metrics/components/calendar-metrics-span/calendar-metrics-span.utilities";
 import { TIME_FORMATS } from "../../../components/calendar-display/calendar-table/calendar-table.constants";
+import { useDurationSpan } from "../../metrics/use-duration-span/use-duration-span";
 
 import type {
   TableColumn,
@@ -18,6 +18,7 @@ import type { UseTableCellsResult } from "./use-table-cells.types";
  */
 export function useTableCells(): UseTableCellsResult {
   // 🪝 Hooks
+  const { formatDurationSpan } = useDurationSpan();
 
   // 🏗 Setup
 

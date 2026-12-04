@@ -1,8 +1,8 @@
 import { useCallback } from "react";
 
-import { formatMetricValue } from "../../../components/calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { COMPACT_SPAN } from "../../../components/calendar-display/calendar-metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
-import { formatDurationSpan } from "../../../components/calendar-display/calendar-metrics/components/calendar-metrics-span/calendar-metrics-span.utilities";
+import { useDurationSpan } from "../../metrics/use-duration-span/use-duration-span";
+import { useMetricFormat } from "../../metrics/use-metric-format/use-metric-format";
 
 import type { MetricDescriptor } from "../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 import type { UseCompactMetricFormatResult } from "./use-compact-metric-format.types";
@@ -14,6 +14,8 @@ import type { UseCompactMetricFormatResult } from "./use-compact-metric-format.t
  */
 export function useCompactMetricFormat(): UseCompactMetricFormatResult {
   // 🪝 Hooks
+  const { formatMetricValue } = useMetricFormat();
+  const { formatDurationSpan } = useDurationSpan();
 
   // 🏗 Setup
 

@@ -1,11 +1,11 @@
-import { useEffect, useLayoutEffect, useRef as useReference } from "react";
+import { useLayoutEffect, useRef as useReference } from "react";
 
 import { Table } from "@codebase/presentation";
 
+import { useNavigationSync } from "../../../hooks/calendar/use-navigation-sync/use-navigation-sync";
 import { useTableGroupData } from "../../../hooks/table-groups/use-table-group-data/use-table-group-data";
 import { usePickedColumns } from "../../../hooks/table/use-picked-columns/use-picked-columns";
 import { useStickyRows } from "../../../hooks/table/use-sticky-rows/use-sticky-rows";
-import { useTableNavigation } from "../../../hooks/table/use-table-navigation/use-table-navigation";
 import { useTableRows } from "../../../hooks/table/use-table-rows/use-table-rows";
 import { AGENDA_DAY_COUNT } from "../events-calendar/components/calendar-views/calendar-views.constants";
 
@@ -77,7 +77,13 @@ export function CalendarTable(
   } = properties;
 
   // 🪝 Hooks
-  const { createTableNavigation } = useTableNavigation();
+  useNavigationSync({
+    anchor,
+    dayCount: agendaDays,
+    onDateChange,
+    onNavigationChange,
+    timeZone,
+  });
   const { clipUnderStickyStack } = useStickyRows();
   const { columns, fields, tableStyle } = usePickedColumns(
     columnIds,
@@ -116,24 +122,6 @@ export function CalendarTable(
   useLayoutEffect(() => {
     clipUnderStickyStack(bodyReference.current);
   }, [bodyReference, columns, rows, clipUnderStickyStack]);
-
-  useEffect(() => {
-    onNavigationChange(
-      createTableNavigation({
-        anchor,
-        dayCount: agendaDays,
-        onDateChange,
-        timeZone,
-      }),
-    );
-  }, [
-    agendaDays,
-    anchor,
-    createTableNavigation,
-    onDateChange,
-    onNavigationChange,
-    timeZone,
-  ]);
 
   // 🏁 Early Returns
 

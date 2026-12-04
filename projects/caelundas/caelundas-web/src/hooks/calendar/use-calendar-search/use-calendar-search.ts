@@ -1,7 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
-import { toWindowSearch } from "../../../components/calendar-controls/calendar-date-picker/calendar-date-picker.utilities";
 import { toAllDaySearch } from "../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.utilities";
 import { formatCalendarDate } from "../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
@@ -10,6 +9,7 @@ import {
   dropHiddenSorts,
   getSelectedColumnIds,
 } from "../../../components/calendar-query/calendar-select-strip/calendar-select-strip-scope.utilities";
+import { usePickerRange } from "../../date-picker/use-picker-range/use-picker-range";
 
 import { toFilterSearch, toGroupSearch } from "./use-calendar-search.utilities";
 
@@ -33,6 +33,7 @@ export function useCalendarSearch(
 ): UseCalendarSearchResult {
   const { effectiveFilter = EMPTY_EVENT_FILTER, unoffered } = options;
   // 🪝 Hooks
+  const { toWindowSearch } = usePickerRange();
   const navigate = useNavigate({ from: "/" });
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
 

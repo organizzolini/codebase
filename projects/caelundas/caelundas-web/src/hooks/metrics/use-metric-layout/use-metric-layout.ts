@@ -1,8 +1,8 @@
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 
-import { sortMetricGroups } from "../../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 import { AGENDA_DAY_COUNT } from "../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
-import { useTableNavigation } from "../../table/use-table-navigation/use-table-navigation";
+import { useNavigationSync } from "../../calendar/use-navigation-sync/use-navigation-sync";
+import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 
 import { useEventMetrics } from "./hooks/use-event-metrics/use-event-metrics";
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
@@ -32,7 +32,14 @@ export function useMetricLayout(
   const { agendaDays = AGENDA_DAY_COUNT, anchor, timeZone } = query;
 
   // 🪝 Hooks
-  const { createTableNavigation } = useTableNavigation();
+  const { sortMetricGroups } = useMetricTree();
+  useNavigationSync({
+    anchor,
+    dayCount: agendaDays,
+    onDateChange,
+    onNavigationChange,
+    timeZone,
+  });
   // A sort by a metric not shown still needs its numbers, so they are read too.
   const read = useMemo(
     () => addSortMetrics(query.metrics, sort),
@@ -66,17 +73,6 @@ export function useMetricLayout(
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  useEffect(() => {
-    onNavigationChange(
-      createTableNavigation({
-        anchor,
-        dayCount: agendaDays,
-        onDateChange,
-        timeZone,
-      }),
-    );
-  }, [agendaDays, anchor, onDateChange, onNavigationChange, timeZone]);
-
   // 🎁 Result
   return {
     colorGroups,

@@ -3,12 +3,8 @@ import { useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
-import {
-  formatMonthCursor,
-  getMonthCursor,
-  listWeekCells,
-  shiftMonthCursor,
-} from "../../calendar-date-picker.utilities";
+import { usePickerCells } from "../../../../../hooks/date-picker/use-picker-cells/use-picker-cells";
+import { usePickerCursors } from "../../../../../hooks/date-picker/use-picker-cursors/use-picker-cursors";
 
 import type { DateRangeValue } from "../../calendar-date-picker.types";
 import type { ReactNode } from "react";
@@ -36,6 +32,9 @@ export function DatePickerWeeks(
   const { className, onSelect, range, today } = properties;
 
   // 🪝 Hooks
+  const { formatMonthCursor, getMonthCursor, shiftMonthCursor } =
+    usePickerCursors();
+  const { listWeekCells } = usePickerCells();
   const [cursor, setCursor] = useState(() => getMonthCursor(range));
 
   // 🏗 Setup

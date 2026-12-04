@@ -1,11 +1,11 @@
 import { use, useEffect, useReducer } from "react";
 
-import { describeMetricGroups } from "../../../../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
 } from "../../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import { useTableGroupsReducer } from "../../../../table-groups/use-table-groups-reducer/use-table-groups-reducer";
+import { useMetricGroups } from "../../../use-metric-groups/use-metric-groups";
 import { NONE_OPEN } from "../../use-metric-layout.constants";
 
 import { toPickedGroup } from "./use-metric-expansion.utilities";
@@ -23,6 +23,7 @@ export function useMetricExpansion(
   rootsUntilTouched: boolean,
 ): UseMetricExpansionResult {
   // 🪝 Hooks
+  const { describeMetricGroups } = useMetricGroups();
   const { reduceTableGroups } = useTableGroupsReducer();
   const shared = use(TableGroupsContext);
   const [own, dispatchOwn] = useReducer(

@@ -1,4 +1,4 @@
-import { findMetricValue } from "../../../components/calendar-display/calendar-metrics/calendar-metrics.utilities";
+import { useMetricFormat } from "../use-metric-format/use-metric-format";
 import { useTotals } from "../use-totals/use-totals";
 
 import type {
@@ -18,6 +18,7 @@ export function useRowFigures(
   whole: null | number,
 ): UseRowFiguresResult {
   // 🪝 Hooks
+  const { findMetricValue } = useMetricFormat();
   const { getSharePercent } = useTotals();
 
   // 🏗 Setup

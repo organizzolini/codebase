@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { findMetricValue } from "../../../components/calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { FULL_PERCENT } from "../../../components/calendar-display/calendar-totals/calendar-totals.constants";
+import { useMetricFormat } from "../use-metric-format/use-metric-format";
 
 import type {
   MetricDescriptor,
@@ -19,6 +19,7 @@ import type { UseTotalsResult } from "./use-totals.types";
  */
 export function useTotals(): UseTotalsResult {
   // 🪝 Hooks
+  const { findMetricValue } = useMetricFormat();
 
   // 🏗 Setup
 

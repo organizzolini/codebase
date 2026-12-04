@@ -1,17 +1,12 @@
 import { useMemo } from "react";
 
 import { useCompactMetricFormat } from "../../../hooks/calendar/use-calendar-display/use-compact-metric-format";
-import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useChartBars } from "../../../hooks/charts/use-chart-bars/use-chart-bars";
+import { useChartColors } from "../../../hooks/charts/use-chart-colors/use-chart-colors";
+import { useChartMetrics } from "../../../hooks/charts/use-chart-metrics/use-chart-metrics";
+import { useChartSort } from "../../../hooks/charts/use-chart-sort/use-chart-sort";
 import { useMetricLayout } from "../../../hooks/metrics/use-metric-layout/use-metric-layout";
-import { listChartMetrics } from "../calendar-metrics/calendar-metrics.utilities";
 
-import {
-  buildChartBars,
-  colorMetricGroups,
-  cycleMetricSort,
-  findChartsNotice,
-  findMetricSortDirection,
-} from "./calendar-charts.utilities";
 import { ChartsNotice } from "./components/charts-notice/charts-notice";
 import { MetricChart } from "./components/metric-chart/metric-chart";
 
@@ -39,13 +34,12 @@ export function CalendarCharts(
   const { className, compare, groupColors, onSortChange, sort } = properties;
 
   // 🪝 Hooks
-  const { catalog } = useMetricCatalog();
+  const { buildChartBars } = useChartBars();
+  const { colorMetricGroups } = useChartColors();
+  const { cycleMetricSort, findChartsNotice, findMetricSortDirection } =
+    useChartSort();
   const { formatMetricValueCompact } = useCompactMetricFormat();
-  // Dates cannot be charted, so a link that names them draws the rest.
-  const metrics = useMemo(
-    () => listChartMetrics(catalog, properties.metrics),
-    [catalog, properties.metrics],
-  );
+  const { catalog, metrics } = useChartMetrics(properties.metrics);
   const layout = useMetricLayout({
     ...properties,
     metrics,
@@ -55,15 +49,12 @@ export function CalendarCharts(
     layout;
   const colors = useMemo(
     () => colorMetricGroups(colorGroups, groupColors),
-    [colorGroups, groupColors],
+    [colorGroups, groupColors, colorMetricGroups],
   );
 
   // 🏗 Setup
   const notice = findChartsNotice(layout);
-  const timeZone = data?.timezone ?? properties.timeZone;
   const charts: ReactNode[] = [];
-  const format = (metric: MetricDescriptor, value: null | number): string =>
-    formatMetricValueCompact(metric, value, timeZone);
 
   // A loop rather than a map keeps the call stack shallow.
   for (const slug of metrics) {
@@ -73,7 +64,16 @@ export function CalendarCharts(
       charts.push(
         <MetricChart
           key={slug}
-          bars={buildChartBars(rows, metric, { colors, compare, format })}
+          bars={buildChartBars(rows, metric, {
+            colors,
+            compare,
+            format: (item: MetricDescriptor, value: null | number): string =>
+              formatMetricValueCompact(
+                item,
+                value,
+                data?.timezone ?? properties.timeZone,
+              ),
+          })}
           metric={metric}
           onOpen={open}
           onSort={

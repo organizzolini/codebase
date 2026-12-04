@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { flattenMetricGroups } from "../../../../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
+import { useMetricGroups } from "../../../use-metric-groups/use-metric-groups";
 
 import type { EventMetricsData } from "../../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 import type { UseMetricGroupRowsResult } from "./use-metric-group-rows.types";
@@ -15,6 +15,7 @@ export function useMetricGroupRows(
   expanded: ReadonlySet<string>,
 ): UseMetricGroupRowsResult {
   // 🪝 Hooks
+  const { flattenMetricGroups } = useMetricGroups();
   const rows = useMemo(
     () => flattenMetricGroups(data?.groups ?? [], expanded),
     [data, expanded],
