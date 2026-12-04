@@ -4,9 +4,9 @@ import type {
   PostgresqlTransferPlan,
 } from "./postgresql-transfer.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Both sides of a replace carry the tables' definitions and their rows. */
 export const POSTGRESQL_TRANSFER_REPLACE_CONTENT = { data: true, ddl: true };

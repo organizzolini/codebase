@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The command's description, shown in its help. */
 export const RENDER_DIRECTED_ACYCLIC_GRAPH_DATA_DESCRIPTION =

@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const postgresqlErdColumnSchema = z.object({
   name: z.string(),
@@ -34,7 +34,7 @@ const postgresqlErdEntityReferenceSchema = z
   .object({ name: z.string() })
   .strict();
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const POSTGRESQL_ERD_OPTION_MESSAGES = {
   entities: "--entities is required: specify one or more entity file globs",

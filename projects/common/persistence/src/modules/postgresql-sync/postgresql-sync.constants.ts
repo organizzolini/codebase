@@ -4,9 +4,9 @@ import { PROJECT_NAME_PATTERN } from "../postgresql/postgresql.constants";
 
 import type { PostgresqlTransferEndpoint } from "./modules/postgresql-transfer/postgresql-transfer.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The `postgresql-sync` help line. */
 export const POSTGRESQL_SYNC_DESCRIPTION =

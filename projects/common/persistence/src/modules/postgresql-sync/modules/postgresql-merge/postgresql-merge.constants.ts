@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Rows read from the source and upserted per page. */
 export const POSTGRES_MERGE_BATCH_ROWS = 2000;

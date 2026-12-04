@@ -5,9 +5,9 @@ import type {
   PostgresClientTool,
 } from "./postgresql-utilities.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** What a masked password reads as in logs and surfaced errors. */
 export const MASKED_PASSWORD = "****";

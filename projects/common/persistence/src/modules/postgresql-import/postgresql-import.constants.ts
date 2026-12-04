@@ -3,9 +3,9 @@ import { describePostgresContent } from "../postgresql-utilities/postgresql-util
 import type { PostgresContent } from "../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresqlImportPlan } from "./postgresql-import.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Missing-option messages, keyed by option, each showing its usage. */
 export const POSTGRESQL_IMPORT_OPTION_MESSAGES = {

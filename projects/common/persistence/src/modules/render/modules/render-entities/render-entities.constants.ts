@@ -8,9 +8,9 @@ import type {
 } from "./render-entities.types";
 import type { NamingStrategyInterface } from "typeorm";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The command that draws each kind of edge entity. */
 export const COMMAND_OF_KIND: Readonly<Record<GraphEdgeKind, string>> = {

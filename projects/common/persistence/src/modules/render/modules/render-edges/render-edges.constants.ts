@@ -2,9 +2,9 @@ import { z } from "zod";
 
 import type { GraphPaging } from "../render-options/render-options.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** An edge row: endpoints as text, label and weight nullable. */
 export const RENDER_EDGES_ROW_SCHEMA = z.object({

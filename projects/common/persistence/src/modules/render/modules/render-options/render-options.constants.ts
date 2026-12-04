@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Rows read per query, and ids named per follow-up query. */
 export const RENDER_BATCH_SIZE = 500;

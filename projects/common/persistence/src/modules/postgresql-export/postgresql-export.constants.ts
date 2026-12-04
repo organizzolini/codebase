@@ -2,9 +2,9 @@ import { describePostgresContent } from "../postgresql-utilities/postgresql-util
 
 import type { PostgresqlExportPlan } from "./postgresql-export.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Missing-option messages, keyed by option, each showing its usage. */
 export const POSTGRESQL_EXPORT_OPTION_MESSAGES = {
