@@ -2,24 +2,22 @@ import _ from "lodash";
 import moment from "moment-timezone";
 import { describe, expect, it } from "vitest";
 
-import { aspects } from "../caelundas/caelundas.constants";
+import { aspects } from "../../../caelundas/caelundas.constants";
 
-import {
-  classifyEvent,
-  tagNodeKey,
-  tagPathKey,
-  tagRank,
-  tagSlug,
-} from "./tags.utilities";
+import { TagPathsService } from "./tag-paths.service";
 
-import type { TagPath } from "./tags.types";
+import type { TagPath } from "../../tags.types";
 
 const AT = "2026-03-20T12:00:00Z";
 const LATER = "2026-03-21T12:00:00Z";
 
 /** The paths an event with these raw tags is classified under. */
 function classify(tags: string[], end = AT): TagPath[] {
-  return classifyEvent({ end: moment.utc(end), start: moment.utc(AT), tags });
+  return new TagPathsService().classifyEvent({
+    end: moment.utc(end),
+    start: moment.utc(AT),
+    tags,
+  });
 }
 
 /** The harmonic paths, which sit under Aspect. */
@@ -34,8 +32,10 @@ function under(paths: readonly TagPath[], root: string): TagPath[] {
   return paths.filter(([first]) => first === root);
 }
 
-describe("tags utilities", () => {
-  describe(classifyEvent, () => {
+describe(TagPathsService, () => {
+  const subject = new TagPathsService();
+
+  describe("classifyEvent", () => {
     it.each([
       [0.5, "Minutes"],
       [1, "Minutes"],
@@ -604,23 +604,29 @@ describe("tags utilities", () => {
     });
   });
 
-  describe(tagNodeKey, () => {
+  describe("tagNodeKey", () => {
     it("tells a root from a child of the same name", () => {
-      expect(tagNodeKey(null, "Mars")).not.toBe(tagNodeKey("parent", "Mars"));
+      expect(subject.tagNodeKey(null, "Mars")).not.toBe(
+        subject.tagNodeKey("parent", "Mars"),
+      );
     });
 
     it("tells apart children of different parents", () => {
-      expect(tagNodeKey("planet", "Mars")).not.toBe(tagNodeKey("sign", "Mars"));
+      expect(subject.tagNodeKey("planet", "Mars")).not.toBe(
+        subject.tagNodeKey("sign", "Mars"),
+      );
     });
   });
 
-  describe(tagPathKey, () => {
+  describe("tagPathKey", () => {
     it("tells apart paths whose names join alike", () => {
-      expect(tagPathKey(["Sign", "Sign"])).not.toBe(tagPathKey(["Sign Sign"]));
+      expect(subject.tagPathKey(["Sign", "Sign"])).not.toBe(
+        subject.tagPathKey(["Sign Sign"]),
+      );
     });
   });
 
-  describe(tagRank, () => {
+  describe("tagRank", () => {
     it.each([
       [["Sign"], 1],
       [["Aspect"], 3],
@@ -636,20 +642,20 @@ describe("tags utilities", () => {
       [["Body", "Luminary", "Moon"], 2],
       [["Daily", "Solar", "Nadir"], 4],
     ])("places %j at %i among its siblings", (path, rank) => {
-      expect(tagRank(path)).toBe(rank);
+      expect(subject.tagRank(path)).toBe(rank);
     });
 
     it("gives a node its parent's list does not name 0", () => {
-      expect(tagRank(["Aspect", "Harmonic", "Harmonic 4"])).toBe(0);
-      expect(tagRank(["Unknown"])).toBe(0);
+      expect(subject.tagRank(["Aspect", "Harmonic", "Harmonic 4"])).toBe(0);
+      expect(subject.tagRank(["Unknown"])).toBe(0);
     });
 
     it("gives an empty path 0", () => {
-      expect(tagRank([])).toBe(0);
+      expect(subject.tagRank([])).toBe(0);
     });
   });
 
-  describe(tagSlug, () => {
+  describe("tagSlug", () => {
     it.each([
       ["Aspect", "aspect"],
       ["Sign Stay", "sign-stay"],
@@ -657,11 +663,11 @@ describe("tags utilities", () => {
       ["  --Mars's  Retrograde!! ", "mars-s-retrograde"],
       ["Decan 2", "decan-2"],
     ])("slugs %s as %s", (name, slug) => {
-      expect(tagSlug(name)).toBe(slug);
+      expect(subject.tagSlug(name)).toBe(slug);
     });
 
     it("refuses a name with no letters or digits", () => {
-      expect(() => tagSlug(" / ")).toThrow("no letters or digits");
+      expect(() => subject.tagSlug(" / ")).toThrow("no letters or digits");
     });
   });
 });

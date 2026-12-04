@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { AspectsModule } from "../aspects/aspects.module";
+import { BoundarySearchModule } from "../ephemeris/modules/boundary-search/boundary-search.module";
 import { AnnualSolarCycleEdgesService } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle-edges.service";
 import { AnnualSolarCycleModule } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.module";
 import { DailyCyclesEdgesService } from "../perfective/modules/daily-cycles/daily-cycles-edges.service";
@@ -32,6 +33,7 @@ import type { EdgeEventsFinder } from "../ephemeris/modules/boundary-search/boun
   imports: [
     AnnualSolarCycleModule,
     AspectsModule,
+    BoundarySearchModule,
     DailyCyclesModule,
     EclipsesModule,
     IngressesModule,

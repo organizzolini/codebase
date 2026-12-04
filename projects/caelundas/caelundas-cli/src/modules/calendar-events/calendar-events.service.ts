@@ -10,8 +10,8 @@ import {
 import { LoggerService } from "@codebase/observability";
 
 import { FactsService } from "../facts/facts.service";
+import { TagPathsService } from "../tags/modules/tag-paths/tag-paths.service";
 import { TagsService } from "../tags/tags.service";
-import { classifyEvent, tagPathKey } from "../tags/tags.utilities";
 
 import {
   CALENDAR_EVENT_BATCH_SIZE,
@@ -46,6 +46,7 @@ export class CalendarEventsService {
     private readonly logger: LoggerService,
     @InjectRepository(CalendarEvent)
     private readonly calendarEventRepository: Repository<CalendarEvent>,
+    private readonly tagPaths: TagPathsService,
     private readonly tagsService: TagsService,
     private readonly databaseService: CaelundasDatabaseService,
     private readonly factsService: FactsService,
@@ -214,7 +215,7 @@ export class CalendarEventsService {
       }
 
       for (const path of paths) {
-        const tagId = tagIds.get(tagPathKey(path));
+        const tagId = tagIds.get(this.tagPaths.tagPathKey(path));
         if (tagId === undefined) {
           throw new Error(
             `The tag "${path.join(" > ")}" of the event "${event.summary}" was not resolved`,
@@ -253,7 +254,7 @@ export class CalendarEventsService {
         this.calendarEventKey(event.summary, event.start, event.end),
         {
           event,
-          paths: classifyEvent(event),
+          paths: this.tagPaths.classifyEvent(event),
         },
       );
     }
