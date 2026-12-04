@@ -5,9 +5,10 @@ import { projectDefaults } from "../../../../configuration/ic-suite/callidescope
  * well as a package, and set at what was measured.
  *
  * Seven deep: `PostgresqlImportCommand.run` lists a dump through
- * `PostgresClientService.run`, whose `execFile` callback raises a
- * `PostgresClientError`. The frames below that callback run inside Node,
- * which the trace does not follow. `PostgresqlExportCommand.run` reaches six down the
+ * `PostgresqlUtilitiesService.run`, which awaits
+ * `ExecutionService.executeAsync` and raises a `PostgresClientError` when the
+ * result is not a success. The frames below that call run inside Node, which
+ * the trace does not follow. `PostgresqlExportCommand.run` reaches six down the
  * same path.
  *
  * Seven direct callees at the widest, where `PostgresqlExportCommand.plan` and

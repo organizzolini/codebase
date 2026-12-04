@@ -1,12 +1,11 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService } from "@codebase/processes";
 
 import { UV_WORKSPACE_PROJECT_PATH } from "../../../dependencies/dependencies.constants";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
-import { ReporterService } from "../../../reporter/reporter.service";
 import { SoftwarePythonService } from "../runtimes/software-python.service";
 import { SoftwareDatabaseService } from "../tooling/software-database.service";
 
@@ -24,8 +23,7 @@ export class SoftwareLinuxService {
     private readonly releaseArchivesService: ReleaseArchivesService,
     private readonly softwarePythonService: SoftwarePythonService,
     private readonly softwareDatabaseService: SoftwareDatabaseService,
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareLinuxService.name);
@@ -42,7 +40,7 @@ export class SoftwareLinuxService {
     try {
       install();
     } catch (error) {
-      this.reporter.print(
+      console.info(
         `⚠️  ${step} was not installed (${String(error)}). Retry with: pnpm exec nx run installation:start:software`,
       );
     }
@@ -62,14 +60,15 @@ export class SoftwareLinuxService {
       this.softwarePythonService.installPythonThroughUv();
     });
     this.attempt("The Python environment", () => {
-      this.processRunner.runOrThrow("uv", [
-        "sync",
-        "--project",
-        UV_WORKSPACE_PROJECT_PATH,
-      ]);
+      this.execution.executeOrThrow(
+        ["uv", "sync", "--project", UV_WORKSPACE_PROJECT_PATH],
+        { output: "inherit" },
+      );
     });
     this.attempt("linode-cli", () => {
-      this.processRunner.runOrThrow("uv", ["tool", "install", "linode-cli"]);
+      this.execution.executeOrThrow(["uv", "tool", "install", "linode-cli"], {
+        output: "inherit",
+      });
     });
     this.attempt("squawk", () => {
       this.softwareDatabaseService.installSquawk();

@@ -11,7 +11,7 @@ const moduleOptions = {
     {
       provide: SessionWorktreeNameGitService,
       useValue: createMock<SessionWorktreeNameGitService>({
-        run: () => ({ available: false, status: null, stdout: "" }),
+        run: () => ({ available: false, status: 1, stdout: "" }),
       }),
     },
   ],

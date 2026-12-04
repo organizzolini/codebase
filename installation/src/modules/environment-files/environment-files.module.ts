@@ -1,9 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
-import { ReporterModule } from "../reporter/reporter.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { EnvironmentFilesCommand } from "./environment-files.command";
 import { EnvironmentFilesService } from "./environment-files.service";
@@ -12,7 +10,7 @@ import { EnvironmentFilesService } from "./environment-files.service";
 @Module({
   controllers: [],
   exports: [EnvironmentFilesCommand, EnvironmentFilesService],
-  imports: [LoggerModule, ProcessRunnerModule, ReporterModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [EnvironmentFilesCommand, EnvironmentFilesService],
 })
 export class EnvironmentFilesModule {}

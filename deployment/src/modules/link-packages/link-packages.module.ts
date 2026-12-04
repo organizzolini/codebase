@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { ReleaseGroupModule } from "../release-group/release-group.module";
 
 import { LinkPackagesCommand } from "./link-packages.command";
@@ -12,7 +12,7 @@ import { LinkPackagesService } from "./link-packages.service";
 @Module({
   controllers: [],
   exports: [LinkPackagesCommand, LinkPackagesService],
-  imports: [LoggerModule, ProcessRunnerModule, ReleaseGroupModule],
+  imports: [LoggerModule, ProcessesModule, ReleaseGroupModule],
   providers: [LinkPackagesCommand, LinkPackagesService],
 })
 export class LinkPackagesModule {}

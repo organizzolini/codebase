@@ -5,29 +5,23 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import {
-  createTemporaryDirectory,
-  failed,
-  FakeProcessRunner,
-  succeeded,
-} from "@codebase/testing";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
 import { MainTipService } from "../main-tip/main-tip.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 
 import { SemanticReleaseService } from "./modules/semantic-release/semantic-release.service";
 import { TagCodebaseCommand } from "./tag-codebase.command";
 import { TagCodebaseService } from "./tag-codebase.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
-import type { ScriptedAnswer } from "@codebase/testing";
+import type { ScriptedCommand } from "../../../testing/mocks";
 
 /** Answers every git call a step-aside check and its report make. */
 const gitScript = (
   tips: readonly string[],
-): Record<string, ScriptedAnswer<CapturedProcess>> => ({
+): Record<string, ScriptedCommand> => ({
   "git fetch --quiet origin main": succeeded(),
   "git rev-parse --short base": succeeded("base\n"),
   "git rev-parse --short FETCH_HEAD": succeeded("newer\n"),
@@ -43,20 +37,24 @@ describe(TagCodebaseCommand, () => {
 
   const release = vi.fn<SemanticReleaseService["release"]>();
 
-  /** Runs the command over a scripted runner and a fake release. */
+  /** Runs the command over the scripted processes fake. */
   const runCommand = async (
-    runner: FakeProcessRunner,
+    script: Record<string, ScriptedCommand>,
     options?: { dryRun?: boolean },
   ): Promise<void> => {
-    const { module } = await buildTestingModule(TagCodebaseCommand, {
-      providers: [
-        MainTipService,
-        TagCodebaseService,
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
-        { provide: SemanticReleaseService, useValue: { release } },
-      ],
-    });
+    const { fake, module } = await buildProcessesTestingModule(
+      TagCodebaseCommand,
+      {
+        providers: [
+          MainTipService,
+          TagCodebaseService,
+          { provide: ConfigService, useValue: new ConfigService() },
+          { provide: SemanticReleaseService, useValue: { release } },
+        ],
+      },
+    );
+
+    scriptCommands(fake, script);
 
     const subject = await module.resolve(TagCodebaseCommand);
 
@@ -107,8 +105,7 @@ describe(TagCodebaseCommand, () => {
   it("runs semantic-release while main has not moved", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(gitScript(["base"]));
-    await runCommand(runner);
+    await runCommand(gitScript(["base"]));
 
     expect(release).toHaveBeenCalledExactlyOnceWith();
     expect(fs.readFileSync(environmentFile, "utf8")).toBe("");
@@ -118,8 +115,7 @@ describe(TagCodebaseCommand, () => {
   it("steps aside before semantic-release when main has moved", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(gitScript(["newer"]));
-    await runCommand(runner);
+    await runCommand(gitScript(["newer"]));
 
     expect(release).not.toHaveBeenCalled();
     expect(fs.readFileSync(environmentFile, "utf8")).toBe(
@@ -136,8 +132,7 @@ describe(TagCodebaseCommand, () => {
 
     release.mockResolvedValue(false);
 
-    const runner = new FakeProcessRunner(gitScript(["base", "newer"]));
-    await runCommand(runner);
+    await runCommand(gitScript(["base", "newer"]));
 
     expect(release).toHaveBeenCalledExactlyOnceWith();
     expect(fs.readFileSync(environmentFile, "utf8")).toBe(
@@ -151,8 +146,7 @@ describe(TagCodebaseCommand, () => {
 
     release.mockResolvedValue(false);
 
-    const runner = new FakeProcessRunner(gitScript(["base"]));
-    await runCommand(runner);
+    await runCommand(gitScript(["base"]));
 
     expect(fs.readFileSync(environmentFile, "utf8")).toBe("");
     expect(process.exitCode).toBe(1);
@@ -161,8 +155,7 @@ describe(TagCodebaseCommand, () => {
   it("previews the release on --dry-run without looking at main", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({});
-    await runCommand(runner, { dryRun: true });
+    await runCommand({}, { dryRun: true });
 
     expect(release).toHaveBeenCalledExactlyOnceWith({ dryRun: true });
     expect(fs.readFileSync(environmentFile, "utf8")).toBe("");
@@ -174,8 +167,7 @@ describe(TagCodebaseCommand, () => {
 
     release.mockResolvedValue(false);
 
-    const runner = new FakeProcessRunner({});
-    await runCommand(runner, { dryRun: true });
+    await runCommand({}, { dryRun: true });
 
     expect(process.exitCode).toBe(1);
   });
@@ -183,10 +175,9 @@ describe(TagCodebaseCommand, () => {
   it("fails and says why when the checkout has no HEAD", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({
+    await runCommand({
       "git rev-parse HEAD": failed("bad revision", 128),
     });
-    await runCommand(runner);
 
     expect(reportLines).toStrictEqual([
       "❌ git rev-parse HEAD exited 128: bad revision",

@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
-
 import { Injectable } from "@nestjs/common";
+
+import { ExecutionService } from "@codebase/processes";
 
 import {
   DEFAULT_ISSUE_ASSIGNEE,
@@ -39,7 +39,7 @@ import type {
 export class IssueGithubService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly executionService: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -239,14 +239,16 @@ export class IssueGithubService {
 
   /** Invokes `gh` with these arguments, capturing each stream on its own. */
   public run(commandArguments: readonly string[]): GithubCliResult {
-    const completion = spawnSync(GITHUB_CLI_BINARY, [...commandArguments], {
-      encoding: "utf8",
-    });
+    const completion = this.executionService.execute([
+      GITHUB_CLI_BINARY,
+      ...commandArguments,
+    ]);
 
-    if (completion.error !== undefined) {
+    // A system error code means `gh` never ran; a signal death carries none.
+    if (completion.failure?.code !== undefined) {
       return {
         available: false,
-        standardError: completion.error.message,
+        standardError: completion.failure.message,
         standardOutput: "",
         succeeded: false,
       };

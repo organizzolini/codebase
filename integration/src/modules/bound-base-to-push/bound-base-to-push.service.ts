@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { ExecutionService } from "@codebase/processes";
 
 import {
   boundingMessage,
@@ -28,7 +28,7 @@ export class BoundBaseToPushService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
   ) {}
 
   // 🔐 Private Fields
@@ -62,7 +62,8 @@ export class BoundBaseToPushService {
       return { exitCode: 0, lines: [noPreviousTipMessage(base)] };
     }
 
-    const ancestry = this.processRunner.capture("git", [
+    const ancestry = this.execution.execute([
+      "git",
       "merge-base",
       "--is-ancestor",
       before,

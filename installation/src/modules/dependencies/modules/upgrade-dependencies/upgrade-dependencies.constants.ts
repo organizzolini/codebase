@@ -1,5 +1,5 @@
-import type { Command } from "../../../process-runner/process-runner.types";
 import type { UpgradeStep } from "./upgrade-dependencies.types";
+import type { Command } from "@codebase/processes";
 
 // ♟️ Constants
 

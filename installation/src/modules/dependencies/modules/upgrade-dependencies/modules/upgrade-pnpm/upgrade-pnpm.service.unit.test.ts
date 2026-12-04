@@ -1,19 +1,19 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProcessRunnerService } from "../../../../../process-runner/process-runner.service";
 import { PackageManifestService } from "../package-manifest/package-manifest.service";
 
 import { UpgradePnpmService } from "./upgrade-pnpm.service";
 
 describe(UpgradePnpmService, () => {
   const moduleOptions = {
-    mocks: [PackageManifestService, ProcessRunnerService],
+    mocks: [PackageManifestService, ExecutionService],
   };
   let service: UpgradePnpmService;
   let packageManifest: PackageManifestService;
-  let processRunner: ProcessRunnerService;
+  let execution: ExecutionService;
 
   beforeAll(async () => {
     const { module } = await buildTestingModule(
@@ -23,12 +23,12 @@ describe(UpgradePnpmService, () => {
 
     service = await module.resolve(UpgradePnpmService);
     packageManifest = await module.resolve(PackageManifestService);
-    processRunner = await module.resolve(ProcessRunnerService);
+    execution = await module.resolve(ExecutionService);
   });
 
   beforeEach(() => {
     vi.mocked(packageManifest.replace).mockReset();
-    vi.mocked(processRunner.capture).mockReset();
+    vi.mocked(execution.execute).mockReset();
   });
 
   it("resolves with its dependencies", async () => {
@@ -45,9 +45,19 @@ describe(UpgradePnpmService, () => {
   it("pins the newest release once pnpm will switch to it", () => {
     expect.hasAssertions();
 
-    vi.mocked(processRunner.capture)
-      .mockReturnValueOnce({ status: 0, stderr: "", stdout: "12.15.0\n" })
-      .mockReturnValueOnce({ status: 0, stderr: "", stdout: "12.15.0\n" });
+    vi.mocked(execution.execute)
+      .mockReturnValueOnce({
+        status: 0,
+        stderr: "",
+        stdout: "12.15.0\n",
+        timedOut: false,
+      })
+      .mockReturnValueOnce({
+        status: 0,
+        stderr: "",
+        stdout: "12.15.0\n",
+        timedOut: false,
+      });
 
     expect(service.upgrade()).toBe("pnpm 12.15.0");
     expect(packageManifest.replace).toHaveBeenCalledWith(
@@ -59,10 +69,11 @@ describe(UpgradePnpmService, () => {
   it("throws when the newest release cannot be found", () => {
     expect.hasAssertions();
 
-    vi.mocked(processRunner.capture).mockReturnValueOnce({
+    vi.mocked(execution.execute).mockReturnValueOnce({
       status: 1,
       stderr: "offline",
       stdout: "",
+      timedOut: false,
     });
 
     expect(() => service.upgrade()).toThrow("offline");
@@ -72,10 +83,11 @@ describe(UpgradePnpmService, () => {
   it("throws when what it printed is not a version", () => {
     expect.hasAssertions();
 
-    vi.mocked(processRunner.capture).mockReturnValueOnce({
+    vi.mocked(execution.execute).mockReturnValueOnce({
       status: 0,
       stderr: "",
       stdout: "not a version",
+      timedOut: false,
     });
 
     expect(() => service.upgrade()).toThrow("not a version");
@@ -84,10 +96,34 @@ describe(UpgradePnpmService, () => {
   it("throws when pnpm will not switch to the release", () => {
     expect.hasAssertions();
 
-    vi.mocked(processRunner.capture)
-      .mockReturnValueOnce({ status: 0, stderr: "", stdout: "12.15.0" })
-      .mockReturnValueOnce({ status: 1, stderr: "too new", stdout: "" });
+    vi.mocked(execution.execute)
+      .mockReturnValueOnce({
+        status: 0,
+        stderr: "",
+        stdout: "12.15.0",
+        timedOut: false,
+      })
+      .mockReturnValueOnce({
+        status: 1,
+        stderr: "too new",
+        stdout: "",
+        timedOut: false,
+      });
 
     expect(() => service.upgrade()).toThrow("too new");
+  });
+
+  it("names why pnpm never ran when it prints nothing", () => {
+    expect.hasAssertions();
+
+    vi.mocked(execution.execute).mockReturnValueOnce({
+      failure: { code: "ENOENT", message: "spawnSync pnpm ENOENT" },
+      status: 1,
+      stderr: "",
+      stdout: "",
+      timedOut: false,
+    });
+
+    expect(() => service.upgrade()).toThrow("spawnSync pnpm ENOENT");
   });
 });

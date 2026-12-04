@@ -3,22 +3,21 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
-  FakeProcessRunner,
   succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../../../testing/mocks";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../../../testing/mocks";
 import { ReleaseGroupService } from "../../../release-group/release-group.service";
 
 import { ImageBuildFilesService } from "./image-build-files.service";
 
-import type { CapturedProcess } from "../../../process-runner/process-runner.types";
-import type { ScriptedAnswer } from "@codebase/testing";
+import type { ScriptedCommand } from "../../../../../testing/mocks";
 
 const API = { project: "caelundas-api", root: "projects/caelundas/api" };
 const PACKAGE = { project: "codometer-core", root: "projects/ic-suite/core" };
@@ -33,26 +32,27 @@ describe(ImageBuildFilesService, () => {
 
   /** Builds the service over a scripted git and a two-member release group. */
   const createService = async (
-    script: Record<string, ScriptedAnswer<CapturedProcess>>,
+    script: Record<string, ScriptedCommand>,
     version = "0.0.4",
   ): Promise<ImageBuildFilesService> => {
-    const { module } = await buildTestingModule(ImageBuildFilesService, {
-      providers: [
-        {
-          provide: ProcessRunnerService,
-          useValue: new FakeProcessRunner(script),
-        },
-        {
-          provide: ReleaseGroupService,
-          useValue: {
-            readGroup: (): unknown[] => [API, PACKAGE],
-            readManifest: (root: string): { version: string } => ({
-              version: root === API.root ? version : "1.0.0",
-            }),
+    const { fake, module } = await buildProcessesTestingModule(
+      ImageBuildFilesService,
+      {
+        providers: [
+          {
+            provide: ReleaseGroupService,
+            useValue: {
+              readGroup: (): unknown[] => [API, PACKAGE],
+              readManifest: (root: string): { version: string } => ({
+                version: root === API.root ? version : "1.0.0",
+              }),
+            },
           },
-        },
-      ],
-    });
+        ],
+      },
+    );
+
+    scriptCommands(fake, script);
 
     return module.resolve(ImageBuildFilesService);
   };
@@ -80,7 +80,7 @@ describe(ImageBuildFilesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(ImageBuildFilesService, {
-      mocks: [ProcessRunnerService, ReleaseGroupService],
+      mocks: [ExecutionService, ReleaseGroupService],
     });
 
     expect(instance).toBeInstanceOf(ImageBuildFilesService);

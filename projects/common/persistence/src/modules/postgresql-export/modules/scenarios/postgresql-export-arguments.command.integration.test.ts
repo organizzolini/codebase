@@ -1,24 +1,16 @@
-import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../../../testing/command-line-runner";
 import { INTEGRATION_TEST_TIMEOUT_MILLISECONDS } from "../../../../../testing/fixture-persistence";
 
-import type * as Testing from "@codebase/testing";
-
-// 🎯 The real execFile, wrapped so each test can see whether any client tool
-// was started at all.
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockChildProcess } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
-
-  return mockChildProcess(await importOriginal());
-});
+/** Every client tool the commands start, still run for real. */
+const executions = vi.spyOn(ExecutionService.prototype, "executeAsync");
 
 /** Nothing listens on port 1, so any connection attempt would fail loudly. */
 const UNREACHABLE_SOURCE_URI =
@@ -29,7 +21,7 @@ describe("postgresql-export with missing arguments", () => {
 
   beforeEach(() => {
     directory = createTemporaryDirectory("fixture-arguments");
-    vi.mocked(execFile).mockClear();
+    executions.mockClear();
   });
 
   async function runExport(
@@ -69,7 +61,7 @@ describe("postgresql-export with missing arguments", () => {
 
       expect(result.exitCode).toBe(1);
       expect(result.stderr).toContain(message);
-      expect(vi.mocked(execFile)).not.toHaveBeenCalled();
+      expect(executions).not.toHaveBeenCalled();
       expect(fs.existsSync(file)).toBe(false);
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
@@ -90,7 +82,7 @@ describe("postgresql-export with missing arguments", () => {
 
       expect(result.exitCode).toBe(1);
       expect(result.stderr).toContain("--file is required");
-      expect(vi.mocked(execFile)).not.toHaveBeenCalled();
+      expect(executions).not.toHaveBeenCalled();
     },
     INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   );

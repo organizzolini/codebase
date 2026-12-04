@@ -3,8 +3,6 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { ReporterService } from "../../../reporter/reporter.service";
-
 import { SharedNxCacheServerService } from "./shared-nx-cache-server.service";
 import {
   BIND_ADDRESS,
@@ -33,7 +31,6 @@ export class SharedNxCacheCommand extends CommandRunner {
 
   constructor(
     private readonly sharedNxCacheServerService: SharedNxCacheServerService,
-    private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
     super();
@@ -82,7 +79,7 @@ export class SharedNxCacheCommand extends CommandRunner {
       port: options.port ?? DEFAULT_PORT,
     });
 
-    this.reporter.print(
+    console.info(
       `🗄️ Nx shared cache listening on http://${BIND_ADDRESS}:${String(server.port)}`,
     );
     await new Promise<void>((resolve) => {
@@ -90,6 +87,6 @@ export class SharedNxCacheCommand extends CommandRunner {
       process.once("SIGTERM", resolve);
     });
     await server.close();
-    this.reporter.print("🗄️ Nx shared cache stopped");
+    console.info("🗄️ Nx shared cache stopped");
   }
 }

@@ -42,7 +42,10 @@ export class PullRequestAncestorIssuesService {
 
   // 🔏 Private Methods
 
-  /** The parents above one issue, nearest first, stopping at a cycle. */
+  /**
+   * The parents above one issue, nearest first, stopping at a cycle. Reads each
+   * parent in place, so the `gh` call sits one frame shallower.
+   */
   private climb(
     start: number,
     parents: Map<number, number | undefined>,
@@ -53,7 +56,25 @@ export class PullRequestAncestorIssuesService {
     while (current !== undefined) {
       const lookup: PullRequestResult<number | undefined> = parents.has(current)
         ? { ok: true, value: parents.get(current) }
-        : this.readParent(current);
+        : this.readJson(
+            [
+              "api",
+              `repos/{owner}/{repo}/issues/${String(current)}`,
+              "--jq",
+              ISSUE_DOCUMENT_QUERY,
+            ],
+            (document) => {
+              const issue = issueAncestorSchema.parse(document);
+
+              return (
+                issue.parent?.number ??
+                this.issueMetadataService.extractParentIssueNumber(
+                  issue.body ?? "",
+                )
+              );
+            },
+            `issue ${String(current)}`,
+          );
 
       if (!lookup.ok) {
         return lookup;
@@ -130,29 +151,6 @@ export class PullRequestAncestorIssuesService {
         ok: false,
       };
     }
-  }
-
-  /** The parent of one issue, from GitHub's hierarchy or its body. */
-  private readParent(
-    issueNumber: number,
-  ): PullRequestResult<number | undefined> {
-    return this.readJson(
-      [
-        "api",
-        `repos/{owner}/{repo}/issues/${String(issueNumber)}`,
-        "--jq",
-        ISSUE_DOCUMENT_QUERY,
-      ],
-      (document) => {
-        const issue = issueAncestorSchema.parse(document);
-
-        return (
-          issue.parent?.number ??
-          this.issueMetadataService.extractParentIssueNumber(issue.body ?? "")
-        );
-      },
-      `issue ${String(issueNumber)}`,
-    );
   }
 
   /** A result that changed nothing, with whatever was said about it. */

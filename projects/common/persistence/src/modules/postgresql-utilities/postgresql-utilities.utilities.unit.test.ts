@@ -6,6 +6,7 @@ import {
 } from "./postgresql-utilities.constants";
 import {
   describePostgresContent,
+  describePostgresFailure,
   maskPostgresCredentials,
   parsePostgresMajorVersion,
   parsePostgresUri,
@@ -25,6 +26,25 @@ const CONNECTION: PostgresUriConnection = {
 };
 
 describe("postgres-client utilities", () => {
+  describe(describePostgresFailure, () => {
+    it.each([
+      [" boom\n", undefined, "boom"],
+      ["", "spawn pg_dump ENOENT", "spawn pg_dump ENOENT"],
+      ["boom", "ignored", "boom"],
+      ["  ", undefined, "no error output"],
+    ])("reads stderr %j and failure %j as %j", (stderr, message, detail) => {
+      expect(
+        describePostgresFailure({
+          ...(message === undefined ? {} : { failure: { message } }),
+          status: 1,
+          stderr,
+          stdout: "",
+          timedOut: false,
+        }),
+      ).toBe(detail);
+    });
+  });
+
   describe(parsePostgresMajorVersion, () => {
     it.each([
       ["pg_dump (PostgreSQL) 18.6", 18],

@@ -5,9 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import {
   alreadyConfiguredMessage,
@@ -36,8 +34,8 @@ export class RemoteCacheService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(RemoteCacheService.name);
@@ -51,26 +49,23 @@ export class RemoteCacheService {
 
   /** Asks `linode-cli` for a key that can only read the bucket; says why when it cannot. */
   private createKey(): undefined | { access_key: string; secret_key: string } {
-    const result = this.processRunner.run(
+    const result = this.execution.execute([
       LINODE_CLI,
-      [
-        "object-storage",
-        "keys-create",
-        "--label",
-        this.keyLabel(),
-        "--bucket_access.bucket_name",
-        REMOTE_CACHE_BUCKET,
-        "--bucket_access.region",
-        REMOTE_CACHE_BUCKET_REGION,
-        "--bucket_access.permissions",
-        "read_only",
-        "--json",
-      ],
-      { capture: true },
-    );
+      "object-storage",
+      "keys-create",
+      "--label",
+      this.keyLabel(),
+      "--bucket_access.bucket_name",
+      REMOTE_CACHE_BUCKET,
+      "--bucket_access.region",
+      REMOTE_CACHE_BUCKET_REGION,
+      "--bucket_access.permissions",
+      "read_only",
+      "--json",
+    ]);
 
     if (result.status !== 0) {
-      this.reporter.print(keyFailedMessage(result.output));
+      console.info(keyFailedMessage(`${result.stdout}${result.stderr}`));
 
       return undefined;
     }
@@ -78,7 +73,7 @@ export class RemoteCacheService {
     const keys = keyResponseSchema.safeParse(this.parse(result.stdout));
 
     if (!keys.success) {
-      this.reporter.print(NOT_A_KEY_MESSAGE);
+      console.info(NOT_A_KEY_MESSAGE);
 
       return undefined;
     }
@@ -143,13 +138,13 @@ export class RemoteCacheService {
     const file = this.environmentFile();
 
     if (fs.existsSync(file)) {
-      this.reporter.print(alreadyConfiguredMessage(file));
+      console.info(alreadyConfiguredMessage(file));
 
       return;
     }
 
-    if (this.processRunner.locate(LINODE_CLI) === undefined) {
-      this.reporter.print(LINODE_CLI_MISSING_MESSAGE);
+    if (this.locator.locate(LINODE_CLI) === undefined) {
+      console.info(LINODE_CLI_MISSING_MESSAGE);
 
       return;
     }
@@ -158,7 +153,7 @@ export class RemoteCacheService {
 
     if (key !== undefined) {
       this.writeEnvironmentFile(file, key);
-      this.reporter.print(keyCreatedMessage(file));
+      console.info(keyCreatedMessage(file));
     }
   }
 }

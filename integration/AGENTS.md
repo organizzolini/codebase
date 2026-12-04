@@ -33,8 +33,8 @@ group further into `modules/` folders instead.
 
 Commands read their inputs from the environment, as the workflows and composite
 actions set them, print what they decide, and set the exit code. Anything that
-runs a child process goes through `ProcessRunnerService`, so a test replaces
-one class.
+runs a child process goes through `ExecutionService` from
+`@codebase/processes`, so a test replaces one class with its fake.
 
 | Command                                | Module                                                           | Called from                                                                                                                                                                                                                                                                                                                          |
 | -------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -76,11 +76,12 @@ inputs, so a dictionary edit reaches only `spell-check`. What it still adds is
 the conformetry config when a template changed, because `.nxignore` hides
 templates from Nx.
 
-`src/modules/process-runner` holds the wrapper over `node:child_process`
-(`capture` returns the output, `captureSequence` runs several commands until one
-fails, `captureAsync` does so without blocking, and `stream` inherits it). The `deployment` project keeps its own copy for the
-release commands; the two are not shared
-through a library yet. `src/modules/task-database` holds the service the three
+Child processes run through `@codebase/processes`: `execute` captures the output,
+`output: "inherit"` streams it, `output: { file }` writes it to a file, and
+`stderrOf` in `src/integration.utilities.ts` keeps the reason a command never
+ran in the message a caller prints. The `deployment` project keeps its own copy
+for the release commands; the two are not shared through a library yet.
+`src/modules/task-database` holds the service the three
 task-database commands share; it reads `NX_WORKSPACE_DATA_DIRECTORY` and
 `MACHINE_ID_FILES`, and opens the databases with the built-in `node:sqlite`, so
 no `sqlite3` binary is needed.

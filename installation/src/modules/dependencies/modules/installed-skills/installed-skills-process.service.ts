@@ -1,8 +1,9 @@
-import { spawnSync } from "node:child_process";
-
 import { Injectable } from "@nestjs/common";
 
+import { ExecutionService } from "@codebase/processes";
+
 import type { ProcessCommand, ProcessResult } from "./installed-skills.types";
+import type { ExecutionOptions } from "@codebase/processes";
 
 /**
  * Runs `git`, `pnpm`, and `skills` in the workspace root.
@@ -14,7 +15,7 @@ import type { ProcessCommand, ProcessResult } from "./installed-skills.types";
 export class InstalledSkillsProcessService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly execution: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -29,14 +30,20 @@ export class InstalledSkillsProcessService {
    * it started and its exit status.
    */
   public run(command: ProcessCommand): ProcessResult {
-    const completion = spawnSync(command.executable, [...command.args], {
-      cwd: process.cwd(),
-      stdio: command.streamOutput ? "inherit" : "ignore",
-    });
+    const options: ExecutionOptions =
+      command.streamOutput === true
+        ? { cwd: process.cwd(), output: "inherit" }
+        : { cwd: process.cwd() };
+    const result = this.execution.execute(
+      [command.executable, ...command.args],
+      options,
+    );
 
+    // A process that never started fails with a system code, such as ENOENT;
+    // one killed by a signal did start, and its exit is reported as a failure.
     return {
-      available: completion.error === undefined,
-      status: completion.status,
+      available: result.failure?.code === undefined,
+      status: result.status,
     };
   }
 }

@@ -11,10 +11,9 @@ import {
   vi,
 } from "vitest";
 
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { ProcessRunnerService } from "../../../../../process-runner/process-runner.service";
 
 import {
   REQUIRES_PYTHON_PYPROJECT,
@@ -25,12 +24,13 @@ import { currentVersion } from "./upgrade-python.utilities";
 
 const PYPROJECT = `requires-python = ">=3.15,<3.16"\n`;
 const TOOLS = `target-version = "py315"\npythonVersion = "3.15"\n`;
-const OK = { status: 0, stderr: "", stdout: "" };
+const OK = { status: 0, stderr: "", stdout: "", timedOut: false };
 
 describe(UpgradePythonService, () => {
-  const moduleOptions = { mocks: [ProcessRunnerService] };
+  const moduleOptions = { mocks: [ExecutionService, SupervisorService] };
   let service: UpgradePythonService;
-  let processRunner: ProcessRunnerService;
+  let execution: ExecutionService;
+  let supervisor: SupervisorService;
   let directory: string;
   let originalDirectory: string;
 
@@ -39,8 +39,8 @@ describe(UpgradePythonService, () => {
 
   /** Makes uv install fine and report the given newest Python. */
   const newestIs = (version: string): void => {
-    vi.mocked(processRunner.captureSequence).mockReturnValue(OK);
-    vi.mocked(processRunner.capture).mockReturnValue({
+    vi.mocked(supervisor.sequence).mockReturnValue(OK);
+    vi.mocked(execution.execute).mockReturnValue({
       ...OK,
       stdout: `${version}\n`,
     });
@@ -53,7 +53,8 @@ describe(UpgradePythonService, () => {
     );
 
     service = await module.resolve(UpgradePythonService);
-    processRunner = await module.resolve(ProcessRunnerService);
+    execution = await module.resolve(ExecutionService);
+    supervisor = await module.resolve(SupervisorService);
   });
 
   beforeEach(() => {
@@ -67,8 +68,8 @@ describe(UpgradePythonService, () => {
 
     fs.writeFileSync(REQUIRES_PYTHON_PYPROJECT, PYPROJECT);
     fs.writeFileSync(TOOLS_PYPROJECT, TOOLS);
-    vi.mocked(processRunner.capture).mockReset();
-    vi.mocked(processRunner.captureSequence).mockReset();
+    vi.mocked(execution.execute).mockReset();
+    vi.mocked(supervisor.sequence).mockReset();
   });
 
   afterEach(() => {
@@ -114,7 +115,7 @@ describe(UpgradePythonService, () => {
     expect(read(TOOLS_PYPROJECT)).toBe(
       `target-version = "py316"\npythonVersion = "3.16"\n`,
     );
-    expect(processRunner.captureSequence).toHaveBeenCalledTimes(1);
+    expect(supervisor.sequence).toHaveBeenCalledTimes(1);
   });
 
   it("changes nothing when the newest release is older than the one in use", () => {
@@ -141,10 +142,10 @@ describe(UpgradePythonService, () => {
   it("throws when uv cannot install or report a version", () => {
     expect.hasAssertions();
 
-    vi.mocked(processRunner.capture).mockReturnValue({
+    vi.mocked(execution.execute).mockReturnValue({
+      ...OK,
       status: 1,
       stderr: "no network",
-      stdout: "",
     });
 
     expect(() => service.upgrade()).toThrow("no network");
@@ -153,16 +154,28 @@ describe(UpgradePythonService, () => {
   it("throws when the lock or the sync fails", () => {
     expect.hasAssertions();
 
-    vi.mocked(processRunner.capture).mockReturnValue({
+    vi.mocked(execution.execute).mockReturnValue({
       ...OK,
       stdout: "3.16\n",
     });
-    vi.mocked(processRunner.captureSequence).mockReturnValue({
+    vi.mocked(supervisor.sequence).mockReturnValue({
+      ...OK,
       status: 1,
       stderr: "no wheel",
-      stdout: "",
     });
 
     expect(() => service.upgrade()).toThrow("no wheel");
+  });
+
+  it("names why uv never ran when it prints nothing", () => {
+    expect.hasAssertions();
+
+    vi.mocked(execution.execute).mockReturnValue({
+      ...OK,
+      failure: { code: "ENOENT", message: "spawnSync uv ENOENT" },
+      status: 1,
+    });
+
+    expect(() => service.upgrade()).toThrow("spawnSync uv ENOENT");
   });
 });

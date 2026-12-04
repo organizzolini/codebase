@@ -1,9 +1,14 @@
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+
 import { describe, expect, it } from "vitest";
 
 import { INHERITED_ENVIRONMENT_KEYS } from "./command.constants";
 import {
   createCommand,
   sanitizeEnvironment,
+  withLocalBinaries,
   withoutNodeWarnings,
 } from "./command.utilities";
 
@@ -113,6 +118,94 @@ describe("command", () => {
         .run();
 
       expect(result.exitCode).not.toBe(0);
+    });
+
+    it.each([
+      ["a final line break", "out\n", "err\n", "out", "err"],
+      ["a final CRLF", "out\r\n", "err\r\n", "out", "err"],
+      ["only one of several", "a\n\n", "b\n\n", "a\n", "b\n"],
+      ["interior breaks", "a\nb", "c\nd", "a\nb", "c\nd"],
+    ])(
+      "strips %s from stdout and stderr, as execa did",
+      async (_name, out, err, expectedOut, expectedErr) => {
+        const result = await createCommand("node", [
+          "-e",
+          `process.stdout.write(${JSON.stringify(out)});process.stderr.write(${JSON.stringify(err)})`,
+        ])
+          .inDirectory(directory)
+          .run();
+
+        expect(result).toMatchObject({
+          stderr: expectedErr,
+          stdout: expectedOut,
+        });
+      },
+    );
+
+    it("reports no exit code for a command that cannot start", async () => {
+      const result = await createCommand("definitely-not-a-command-xyz", [])
+        .inDirectory(directory)
+        .run();
+
+      expect(result).toMatchObject({ exitCode: undefined, timedOut: false });
+    });
+
+    it("reports no exit code for a command killed by a signal", async () => {
+      const result = await createCommand("node", [
+        "-e",
+        "process.kill(process.pid,'SIGKILL')",
+      ])
+        .inDirectory(directory)
+        .run();
+
+      expect(result.exitCode).toBeUndefined();
+    });
+
+    it("finds a binary in a node_modules/.bin above its directory", async () => {
+      const root = fs.mkdtempSync(path.join(os.tmpdir(), "command-"));
+      const bin = path.join(root, "node_modules/.bin");
+      const nested = path.join(root, "packages/inner");
+      fs.mkdirSync(bin, { recursive: true });
+      fs.mkdirSync(nested, { recursive: true });
+      fs.writeFileSync(
+        path.join(bin, "local-tool"),
+        "#!/bin/sh\necho local\n",
+        {
+          mode: 0o755,
+        },
+      );
+
+      const result = await createCommand("local-tool")
+        .inDirectory(nested)
+        .run();
+
+      fs.rmSync(root, { force: true, recursive: true });
+
+      expect(result).toMatchObject({ exitCode: 0, stdout: "local" });
+    });
+  });
+
+  describe(withLocalBinaries, () => {
+    it("puts each node_modules/.bin up the tree, then Node, ahead of PATH", () => {
+      const PATH = withLocalBinaries({ PATH: "/bin" }, "/a/b")["PATH"];
+
+      expect(PATH).toBe(
+        [
+          "/a/b/node_modules/.bin",
+          "/a/node_modules/.bin",
+          "/node_modules/.bin",
+          path.dirname(process.execPath),
+          "/bin",
+        ].join(path.delimiter),
+      );
+    });
+
+    it("works without an inherited PATH", () => {
+      expect(withLocalBinaries({}, "/")["PATH"]).toBe(
+        ["/node_modules/.bin", path.dirname(process.execPath)].join(
+          path.delimiter,
+        ),
+      );
     });
   });
 });

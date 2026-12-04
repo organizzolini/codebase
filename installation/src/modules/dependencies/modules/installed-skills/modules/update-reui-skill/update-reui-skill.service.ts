@@ -6,8 +6,6 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
-import { ReporterService } from "../../../../../reporter/reporter.service";
-
 import {
   bundleSchema,
   DEFAULT_BUNDLE_URL,
@@ -36,10 +34,7 @@ import type {
 export class UpdateReuiSkillService {
   // 🏗 Dependency Injection
 
-  constructor(
-    private readonly reporter: ReporterService,
-    private readonly logger: LoggerService,
-  ) {
+  constructor(private readonly logger: LoggerService) {
     this.logger.setContext(UpdateReuiSkillService.name);
   }
 
@@ -160,9 +155,7 @@ export class UpdateReuiSkillService {
       entry["computedHash"] === computedHash &&
       this.hashFiles(this.readInstalledFiles(skillDirectory)) === computedHash
     ) {
-      this.reporter.print(
-        `🤹 The reui skill is current (version ${bundle.version})`,
-      );
+      console.info(`🤹 The reui skill is current (version ${bundle.version})`);
 
       return;
     }
@@ -172,7 +165,7 @@ export class UpdateReuiSkillService {
     skills[SKILL_NAME] = entry;
     lock["skills"] = skills;
     fs.writeFileSync(lockfile, `${JSON.stringify(lock, null, 2)}\n`);
-    this.reporter.print(
+    console.info(
       `🤹 Updated the reui skill to version ${bundle.version} (${bundle.files.length} files)`,
     );
   }
@@ -194,10 +187,10 @@ export class UpdateReuiSkillService {
     try {
       await this.refresh(root);
     } catch (error) {
-      this.reporter.print(
+      console.info(
         `⚠️  The reui skill was not updated: ${error instanceof Error ? error.message : String(error)}`,
       );
-      this.reporter.print(RETRY_HINT);
+      console.info(RETRY_HINT);
     }
   }
 }

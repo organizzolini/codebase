@@ -6,11 +6,17 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 import {
+  ExecutionService,
+  GithubService,
+  NxService,
+  stderrOf,
+} from "@codebase/processes";
+
+import {
   BASELINE_ARTIFACT,
   BASELINE_DIRECTORY,
 } from "../collect-codometer-baseline/collect-codometer-baseline.constants";
 import { buildFindBaselineArguments } from "../collect-codometer-baseline/collect-codometer-baseline.utilities";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 
 import {
   baselineFoundMessage,
@@ -40,7 +46,9 @@ export class ReportCodometerChangesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
+    private readonly nx: NxService,
+    private readonly github: GithubService,
   ) {}
 
   // 🔐 Private Fields
@@ -54,15 +62,15 @@ export class ReportCodometerChangesService {
     const repository = this.configService.get("GITHUB_REPOSITORY", {
       infer: true,
     });
-    const listed = this.processRunner.capture(
+    const listed = this.execution.execute([
       "gh",
-      buildFindBaselineArguments(repository ?? ""),
-    );
+      ...buildFindBaselineArguments(repository ?? ""),
+    ]);
 
     if (listed.status !== 0) {
       return {
         kind: "none",
-        line: baselineSkippedMessage(listed.stderr.trim()),
+        line: baselineSkippedMessage(stderrOf(listed).trim()),
       };
     }
 
@@ -72,18 +80,16 @@ export class ReportCodometerChangesService {
       return { kind: "none", line: NO_BASELINE_MESSAGE };
     }
 
-    const downloaded = this.processRunner.capture("gh", [
-      "run",
-      "download",
+    const downloaded = this.github.downloadRunArtifact(
       runId,
-      `--name=${BASELINE_ARTIFACT}`,
-      `--dir=${BASELINE_DIRECTORY}`,
-    ]);
+      BASELINE_ARTIFACT,
+      BASELINE_DIRECTORY,
+    );
 
     if (downloaded.status !== 0) {
       return {
         kind: "none",
-        line: baselineSkippedMessage(downloaded.stderr.trim()),
+        line: baselineSkippedMessage(stderrOf(downloaded).trim()),
       };
     }
 
@@ -110,7 +116,8 @@ export class ReportCodometerChangesService {
       this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir(),
       BODY_FILE_NAME,
     );
-    const body = this.processRunner.capture("gh", [
+    const body = this.execution.execute([
+      "gh",
       "pr",
       "view",
       pullRequest,
@@ -123,25 +130,29 @@ export class ReportCodometerChangesService {
         exitCode: body.status,
         lines: [
           ...lines,
-          failedMessage("Reading the pull request", body.stderr.trim()),
+          failedMessage("Reading the pull request", stderrOf(body).trim()),
         ],
       };
     }
 
     fs.writeFileSync(bodyFile, body.stdout);
 
-    const status = this.processRunner.stream("pnpm", [
-      "exec",
-      "nx",
-      "run",
-      "codometer-cli:start",
-      "--",
-      "changes",
-      ...(baseline.kind === "found"
-        ? [`--baseline=${BASELINE_DIRECTORY}`, `--baseline-url=${baseline.url}`]
-        : []),
-      `--markdown=${bodyFile}`,
-    ]);
+    const { status } = this.nx.run(
+      [
+        "run",
+        "codometer-cli:start",
+        "--",
+        "changes",
+        ...(baseline.kind === "found"
+          ? [
+              `--baseline=${BASELINE_DIRECTORY}`,
+              `--baseline-url=${baseline.url}`,
+            ]
+          : []),
+        `--markdown=${bodyFile}`,
+      ],
+      { output: "inherit" },
+    );
 
     if (status !== 0) {
       return {
@@ -150,7 +161,8 @@ export class ReportCodometerChangesService {
       };
     }
 
-    const edited = this.processRunner.capture("gh", [
+    const edited = this.execution.execute([
+      "gh",
       "pr",
       "edit",
       pullRequest,
@@ -163,7 +175,7 @@ export class ReportCodometerChangesService {
           exitCode: edited.status,
           lines: [
             ...lines,
-            failedMessage("Editing the pull request", edited.stderr.trim()),
+            failedMessage("Editing the pull request", stderrOf(edited).trim()),
           ],
         };
   }
