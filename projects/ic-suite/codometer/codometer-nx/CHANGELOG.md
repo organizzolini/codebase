@@ -1,3 +1,9 @@
+## 0.0.21 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-configuration to 0.0.112
+
 ## 0.0.20 (2026-12-03)
 
 ### 🧱 Updated Dependencies

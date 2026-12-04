@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.25.2](https://github.com/organizzolini/codebase/compare/v6.25.1...v6.25.2) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override cross-spawn to its patched 7.1.1, inside the cooldown ([#2862](https://github.com/organizzolini/codebase/issues/2862)) ([36323b3](https://github.com/organizzolini/codebase/commit/36323b3703884c0b78c148748a891328b4660b1b)), closes [#2861](https://github.com/organizzolini/codebase/issues/2861)
+
 ## [6.25.1](https://github.com/organizzolini/codebase/compare/v6.25.0...v6.25.1) (2026-12-04)
 
 ### 🐛 Bug Fixes
