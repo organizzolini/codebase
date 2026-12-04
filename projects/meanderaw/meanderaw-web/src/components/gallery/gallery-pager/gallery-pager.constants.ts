@@ -1,8 +1,8 @@
 import { buttonVariants } from "@codebase/presentation";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The plain outline look of the range, a segment that only reads.

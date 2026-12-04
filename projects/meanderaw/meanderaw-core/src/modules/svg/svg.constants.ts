@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Stroke color every generated meander is drawn in. */
 export const STROKE_COLOR = "black";

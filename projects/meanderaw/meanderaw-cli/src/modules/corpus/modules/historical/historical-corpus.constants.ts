@@ -12,9 +12,9 @@ import { HISTORICAL_CORPUS_11 } from "./historical-corpus-11.constants";
 
 import type { CorpusEntry } from "../../corpus.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Every drawing the repository committed, one entry per Code. */
 export const HISTORICAL_CORPUS: readonly CorpusEntry[] = [

@@ -9,9 +9,9 @@ import { MAXIMUM_GROUP_LEVELS } from "../../components/gallery/gallery-group-by/
 
 import { readSorts } from "./use-gallery-search.utilities";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The two ways the gallery lays its cards out.

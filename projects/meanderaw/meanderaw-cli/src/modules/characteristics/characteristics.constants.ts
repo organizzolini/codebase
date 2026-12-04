@@ -2,9 +2,9 @@ import { LETTER_ORIENTATION_NAMES } from "./modules/submatrix/modules/letter/let
 
 import type { CharacteristicRecord } from "@codebase/meanderaw-db";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Each letter's sixteen count keys, in `LETTER_ORIENTATION_NAMES` order. */
 export const LETTER_CHARACTERISTIC_KEYS = [

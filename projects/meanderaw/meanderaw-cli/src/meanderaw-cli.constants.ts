@@ -6,9 +6,9 @@ import { postgresEnvironmentSchema } from "@codebase/persistence";
 
 import { EDGE_BUDGET } from "./modules/enumeration/enumeration.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // 🌱 Add environment schema fields here
 export const environmentSchema = z.object({

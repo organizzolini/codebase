@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Orbit minima per thread batch; keeps every worker busy. */
 export const DRAW_POOL_BATCH_SIZE = 1024;

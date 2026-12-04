@@ -8,7 +8,7 @@ import type {
   MeanderFilterRule,
 } from "./meander-filter.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** What a rule's operator needs; null when it has it. */
 const describeProblem = (rule: MeanderFilterRule): null | string => {
@@ -54,7 +54,7 @@ const describeProblem = (rule: MeanderFilterRule): null | string => {
     : `${operator} takes exactly one number`;
 };
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The most rules and groups a whole filter may hold. */
 export const MEANDER_FILTER_MAXIMUM_ENTRIES = 128;

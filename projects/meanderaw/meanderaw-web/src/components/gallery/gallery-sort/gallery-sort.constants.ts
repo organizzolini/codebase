@@ -1,8 +1,8 @@
 import { ArrowDown, ArrowUp } from "lucide-react";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The arrow that shows each direction.

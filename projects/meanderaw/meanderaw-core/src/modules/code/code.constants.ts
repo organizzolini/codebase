@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Matches a Code in `{columns}x{rows}y{lattice}r{repeats}` form, `r` optional. */
 export const CODE_FORMAT_PATTERN =

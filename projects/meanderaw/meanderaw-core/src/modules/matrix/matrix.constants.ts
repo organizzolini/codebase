@@ -1,8 +1,8 @@
 import type { MatrixPoint } from "./matrix.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The bare matrix point that carries no ink connections in any direction. */
 export const BARE_MATRIX_POINT: MatrixPoint = {

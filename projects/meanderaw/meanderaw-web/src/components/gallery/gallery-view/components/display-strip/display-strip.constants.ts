@@ -1,8 +1,8 @@
 import type { CascaderNode } from "@codebase/presentation";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * What each layout is called.

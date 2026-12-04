@@ -2,9 +2,9 @@ import { z } from "zod";
 
 import { SortDirection } from "./modules/sorting/sort-direction.entities";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Meanders in a page when `first` is left out. */
 export const DEFAULT_PAGE_SIZE = 50;
