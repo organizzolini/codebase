@@ -8,13 +8,17 @@ import {
   UNPROVIDED_TABLE_GROUPS,
 } from "../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import { buildEventGroups } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useTableGroupData } from "../../table-groups/use-table-group-data/use-table-group-data";
 
 import { useTableRows } from "./use-table-rows";
 
 import type { TableGroupsAction } from "../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
 import type { CalendarEventRecord } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { UseTableRowsOptions } from "./use-table-rows.types";
+import type {
+  UseTableRowsOptions,
+  UseTableRowsResult,
+} from "./use-table-rows.types";
 import type { ReactNode } from "react";
 
 // Events can only build groups that hold some, so a group with none is handed the table by the tree builder.
@@ -76,20 +80,30 @@ const OPTIONS: UseTableRowsOptions = {
   timeZone: "UTC",
 };
 
+/**
+ * The rows hook, handed the group data the table reads before it.
+ */
+function useRows(options: Readonly<UseTableRowsOptions>): UseTableRowsResult {
+  return useTableRows(useTableGroupData(options));
+}
+
 describe(useTableRows, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useTableRows(OPTIONS));
+    const { result } = renderHook(() =>
+      useTableRows(useTableGroupData(OPTIONS)),
+    );
 
     expect(result.current).toStrictEqual({
       levelIcons: expect.any(Array) as unknown[],
       more: expect.any(Function) as () => void,
+      nodeColors: undefined,
       rows: expect.any(Array) as unknown[],
       toggle: expect.any(Function) as () => void,
     });
   });
 
   it("shows a page of events and a row to show the rest", () => {
-    const { result } = renderHook(() => useTableRows(OPTIONS));
+    const { result } = renderHook(() => useRows(OPTIONS));
 
     expect(result.current.rows).toHaveLength(101);
     expect(result.current.rows.at(-1)).toStrictEqual({
@@ -105,7 +119,7 @@ describe(useTableRows, () => {
   });
 
   it("shows another page when more is asked of the list", () => {
-    const { result } = renderHook(() => useTableRows(OPTIONS));
+    const { result } = renderHook(() => useRows(OPTIONS));
 
     act(() => {
       result.current.more("flat", 100);
@@ -116,7 +130,7 @@ describe(useTableRows, () => {
 
   it("starts the pages over when the events change", () => {
     const { rerender, result } = renderHook(
-      (options: UseTableRowsOptions) => useTableRows(options),
+      (options: UseTableRowsOptions) => useRows(options),
       { initialProps: OPTIONS },
     );
 
@@ -130,7 +144,7 @@ describe(useTableRows, () => {
 
   it("leaves the state to a provider, and tells it the groups and what shows", () => {
     const dispatch = vi.fn<(action: TableGroupsAction) => void>();
-    const { result } = renderHook(() => useTableRows(OPTIONS), {
+    const { result } = renderHook(() => useRows(OPTIONS), {
       wrapper: ({ children }: { children: ReactNode }) =>
         createElement(
           TableGroupsContext,
@@ -162,7 +176,7 @@ describe(useTableRows, () => {
   it("starts over the groups for new data, and registers the same data again", () => {
     const dispatch = vi.fn<(action: TableGroupsAction) => void>();
     const { rerender } = renderHook(
-      (options: UseTableRowsOptions) => useTableRows(options),
+      (options: UseTableRowsOptions) => useRows(options),
       {
         initialProps: OPTIONS,
         wrapper: ({ children }: { children: ReactNode }) =>
@@ -186,7 +200,7 @@ describe(useTableRows, () => {
   });
 
   it("shows the pages and the page size a provider holds", () => {
-    const { result } = renderHook(() => useTableRows(OPTIONS), {
+    const { result } = renderHook(() => useRows(OPTIONS), {
       wrapper: ({ children }: { children: ReactNode }) =>
         createElement(
           TableGroupsContext,
@@ -222,7 +236,7 @@ describe(useTableRows, () => {
         node("hollow", [], [node("hollow-a", []), node("hollow-b", [])]),
       ]);
 
-      const { result } = renderHook(() => useTableRows(options));
+      const { result } = renderHook(() => useRows(options));
 
       return result.current.rows.flatMap((row) =>
         row.kind === "group" ? [row.id] : [],

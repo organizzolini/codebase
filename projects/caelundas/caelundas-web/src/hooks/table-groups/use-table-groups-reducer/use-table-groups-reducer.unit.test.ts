@@ -1,25 +1,23 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { INITIAL_TABLE_GROUPS } from "./table-groups-provider.constants";
-import {
-  areSameIds,
-  getCollapseActions,
-  reduceTableGroups,
-} from "./table-groups-provider.utilities";
+import { INITIAL_TABLE_GROUPS } from "../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 
-import type { TableGroupsState } from "./table-groups-provider.types";
+import { useTableGroupsReducer } from "./use-table-groups-reducer";
 
-describe("table-groups-provider utilities", () => {
-  describe(areSameIds, () => {
-    it("is true for the same ids in the same order", () => {
-      expect(areSameIds(["a", "b"], ["a", "b"])).toBe(true);
-      expect(areSameIds([], [])).toBe(true);
-    });
+import type { TableGroupsState } from "../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
 
-    it("is false for other ids, another order, or another length", () => {
-      expect(areSameIds(["a", "b"], ["b", "a"])).toBe(false);
-      expect(areSameIds(["a"], ["a", "b"])).toBe(false);
-      expect(areSameIds(["a"], ["c"])).toBe(false);
+const { getCollapseActions, reduceTableGroups } = renderHook(() =>
+  useTableGroupsReducer(),
+).result.current;
+
+describe(useTableGroupsReducer, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useTableGroupsReducer());
+
+    expect(result.current).toStrictEqual({
+      getCollapseActions: expect.any(Function) as unknown,
+      reduceTableGroups: expect.any(Function) as unknown,
     });
   });
 

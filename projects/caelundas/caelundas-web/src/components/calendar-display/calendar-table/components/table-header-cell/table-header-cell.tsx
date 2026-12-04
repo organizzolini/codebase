@@ -16,9 +16,9 @@ import {
   TableHead,
 } from "@codebase/presentation";
 
+import { useTableColumns } from "../../../../../hooks/table/use-table-columns/use-table-columns";
 import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../calendar-table.constants";
-import { isPositionColumn } from "../../calendar-table.utilities";
 
 import { SORT_ITEMS } from "./table-header-cell.constants";
 
@@ -55,11 +55,11 @@ export function TableHeaderCell(
   } = properties;
 
   // 🪝 Hooks
+  const { isPositionColumn } = useTableColumns();
 
   // 🏗 Setup
-  const SortIcon = sortDirection === "asc" ? ArrowUp : ArrowDown;
-  const sortLabel =
-    sortDirection === "asc" ? "Sorted ascending" : "Sorted descending";
+  const ascending = sortDirection === "asc";
+  const SortIcon = ascending ? ArrowUp : ArrowDown;
   const pill = (
     <span
       className={PILL_CLASS_NAME}
@@ -73,7 +73,7 @@ export function TableHeaderCell(
       {column.label}
       {sortDirection === undefined ? null : (
         <SortIcon
-          aria-label={sortLabel}
+          aria-label={ascending ? "Sorted ascending" : "Sorted descending"}
           className="size-3"
           data-testid="sort-indicator"
           role="img"

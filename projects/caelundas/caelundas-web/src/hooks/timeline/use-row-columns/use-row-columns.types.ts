@@ -21,6 +21,10 @@ export interface UseRowColumnsResult {
     resource: GanttResource;
   }) => ReactNode;
   /**
+   * The icon of each grouping level's field, for a derived field such as a period.
+   */
+  getLevelIcons: (levelsKey: string) => (string | undefined)[];
+  /**
    * The tree panel's one extra column: how many distinct events each row holds.
    */
   toCountColumns: (counts: ReadonlyMap<string, number>) => GanttColumn[];

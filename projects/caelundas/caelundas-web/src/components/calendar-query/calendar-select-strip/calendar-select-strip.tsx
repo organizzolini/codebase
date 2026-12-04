@@ -2,11 +2,11 @@ import { useMemo } from "react";
 
 import { Button } from "@codebase/presentation";
 
+import { useTableColumns } from "../../../hooks/table/use-table-columns/use-table-columns";
 import {
   DEFAULT_COLUMN_IDS,
   NO_COLUMNS,
 } from "../../calendar-display/calendar-table/calendar-table.constants";
-import { resolveColumns } from "../../calendar-display/calendar-table/calendar-table.utilities";
 import { TagLead } from "../../calendar-events/tag-lead/tag-lead";
 import { ChipMenu } from "../calendar-group-strip/components/chip-menu/chip-menu";
 import { moveListItem } from "../calendar-group-strip/components/chip-menu/chip-menu.utilities";
@@ -54,6 +54,7 @@ export function CalendarSelectStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { resolveColumns } = useTableColumns();
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const items = useMemo(() => createColumnItems(fields), [fields]);
 

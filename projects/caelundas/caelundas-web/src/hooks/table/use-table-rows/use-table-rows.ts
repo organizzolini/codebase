@@ -1,43 +1,11 @@
-import {
-  use,
-  useEffect,
-  useMemo,
-  useReducer,
-  useRef as useReference,
-} from "react";
+import { useEffect, useMemo, useRef as useReference } from "react";
 
-import {
-  listTableEvents,
-  toTableRows,
-} from "../../../components/calendar-display/calendar-table/calendar-table.utilities";
-import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
-} from "../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import { reduceTableGroups } from "../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.utilities";
-import {
-  getLevelIcons,
-  listFirstPath,
-  listGroupIds,
-  listGroupLevels,
-  toListStats,
-  toResetKey,
-} from "../../../components/calendar-display/calendar-table/table-groups.utilities";
-import {
-  createTagRanks,
-  sortListedEvents,
-} from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
-import {
-  buildEventGroups,
-  sortEventGroups,
-} from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useGroupCounts } from "../../table-groups/use-group-counts/use-group-counts";
+import { useGroupsState } from "../../table-groups/use-groups-state/use-groups-state";
+import { useTableModel } from "../use-table-model/use-table-model";
 
-import { ID_SEPARATOR } from "./use-table-rows.constants";
-
-import type {
-  UseTableRowsOptions,
-  UseTableRowsResult,
-} from "./use-table-rows.types";
+import type { UseTableGroupDataResult } from "../../table-groups/use-table-group-data/use-table-group-data.types";
+import type { UseTableRowsResult } from "./use-table-rows.types";
 
 // 🧩 Hook
 
@@ -45,67 +13,25 @@ import type {
  * The table's rows, grouped, sorted and paged, with handlers to open, close and load more; only the first path starts open.
  */
 export function useTableRows(
-  options: Readonly<UseTableRowsOptions>,
+  data: UseTableGroupDataResult,
+  groupColors?: ReadonlyMap<string, string>,
 ): UseTableRowsResult {
-  const { anchor, dayCount, events, facets, fields, grouping, sort, timeZone } =
-    options;
-
   // 🪝 Hooks
-  const shared = use(TableGroupsContext);
+  const { toListStats } = useGroupCounts();
+  const { dispatch, state } = useGroupsState();
+  const { createRowColors, toTableRows } = useTableModel();
   const seenKey = useReference<null | string>(null);
-  const [own, dispatchOwn] = useReducer(
-    reduceTableGroups,
-    INITIAL_TABLE_GROUPS,
-  );
-  const { groups, listed } = useMemo(() => {
-    const inRange = listTableEvents({ anchor, dayCount, events, timeZone });
-    const ranks = createTagRanks(facets);
-    const sorted = sortEventGroups(
-      buildEventGroups(inRange, grouping, fields),
-      sort,
-      ranks,
-    );
-
-    return {
-      groups: sorted,
-      listed: sortListedEvents(inRange, sort, ranks),
-    };
-  }, [anchor, dayCount, events, facets, fields, grouping, sort, timeZone]);
-  const { idsKey, levelsKey, pathKey, resetKey, tiersKey } = useMemo(() => {
-    const ids = listGroupIds(groups).join(ID_SEPARATOR);
-
-    return {
-      idsKey: ids,
-      levelsKey: grouping.map((level) => level.field).join("|"),
-      pathKey: listFirstPath(groups).join(ID_SEPARATOR),
-      resetKey: toResetKey({
-        anchor,
-        dayCount,
-        grouping,
-        idsKey: ids,
-        listed,
-        sort,
-        timeZone,
-      }),
-      tiersKey: listGroupLevels(groups).join(ID_SEPARATOR),
-    };
-  }, [anchor, dayCount, grouping, groups, listed, sort, timeZone]);
-  // The ids as lists again, made anew only when they differ, so the reset below fires on a real change and not on every new array.
-  const { firstPath, groupIds, groupLevels, levelIcons } = useMemo(
-    () => ({
-      firstPath: pathKey === "" ? [] : pathKey.split(ID_SEPARATOR),
-      groupIds: idsKey === "" ? [] : idsKey.split(ID_SEPARATOR),
-      groupLevels:
-        tiersKey === "" ? [] : tiersKey.split(ID_SEPARATOR).map(Number),
-      levelIcons: getLevelIcons(levelsKey),
-    }),
-    [idsKey, levelsKey, pathKey, tiersKey],
-  );
+  const {
+    firstPath,
+    groupIds,
+    groupLevels,
+    groups,
+    levelIcons,
+    listed,
+    resetKey,
+  } = data;
 
   // 🏗 Setup
-  const { dispatch, state } = shared.provided
-    ? shared
-    : { dispatch: dispatchOwn, state: own };
   const rows = useMemo(
     () =>
       toTableRows(groups, listed, {
@@ -116,6 +42,11 @@ export function useTableRows(
         pages: state.pages,
       }),
     [groups, listed, state.expanded, state.limit, state.limits, state.pages],
+  );
+
+  const nodeColors = useMemo(
+    () => createRowColors(rows, groupColors),
+    [createRowColors, groupColors, rows],
   );
 
   // 💪 Handlers
@@ -150,5 +81,11 @@ export function useTableRows(
   }, [dispatch, groups, listed, rows]);
 
   // 🎁 Result
-  return { levelIcons, more: handlers.more, rows, toggle: handlers.toggle };
+  return {
+    levelIcons,
+    more: handlers.more,
+    nodeColors,
+    rows,
+    toggle: handlers.toggle,
+  };
 }

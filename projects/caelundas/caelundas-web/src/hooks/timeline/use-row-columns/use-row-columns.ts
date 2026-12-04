@@ -5,6 +5,7 @@ import {
   COUNT_PILL_CLASS_NAME,
 } from "../../../components/calendar-display/calendar-timeline/calendar-timeline.constants";
 import { TimelineRowLabel } from "../../../components/calendar-display/calendar-timeline/components/timeline-row-label/timeline-row-label";
+import { DERIVED_GROUP_ICONS } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
 
 import type { TimelineGroup } from "../../../components/calendar-display/calendar-timeline/calendar-timeline.types";
 import type { UseRowColumnsResult } from "./use-row-columns.types";
@@ -80,7 +81,21 @@ export function useRowColumns(): UseRowColumnsResult {
       ];
     };
 
-    return { createRowLabelRenderer, toCountColumns };
+    /**
+     * The icon of each grouping level, where it has one.
+     */
+    const getLevelIcons = (levelsKey: string): (string | undefined)[] => {
+      const derived = new Map(Object.entries(DERIVED_GROUP_ICONS));
+      const icons: (string | undefined)[] = [];
+
+      for (const field of levelsKey === "" ? [] : levelsKey.split("|")) {
+        icons.push(derived.get(field));
+      }
+
+      return icons;
+    };
+
+    return { createRowLabelRenderer, getLevelIcons, toCountColumns };
   }, []);
 
   // ♻️ Lifecycle

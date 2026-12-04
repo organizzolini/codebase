@@ -1,9 +1,8 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  getCellText,
-  resolveColumns,
-} from "../../calendar-display/calendar-table/calendar-table.utilities";
+import { useTableCells } from "../../../hooks/table/use-table-cells/use-table-cells";
+import { useTableColumns } from "../../../hooks/table/use-table-columns/use-table-columns";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 
 import {
@@ -13,6 +12,9 @@ import {
 } from "./calendar-select-strip.utilities";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+
+const { getCellText } = renderHook(() => useTableCells()).result.current;
+const { resolveColumns } = renderHook(() => useTableColumns()).result.current;
 
 const TREE_FIELDS = createEventGroupFields([
   {

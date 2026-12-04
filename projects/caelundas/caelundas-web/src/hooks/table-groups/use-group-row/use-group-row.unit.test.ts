@@ -1,17 +1,34 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
+import { useGroupRow } from "./use-group-row";
+
+import type { EventGroupNode } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+
+const {
   createGroupColors,
   createNodeColors,
   getGroupHeight,
   getGroupIndent,
   getGroupTint,
   getGroupTop,
-} from "./table-group-row.utilities";
+} = renderHook(() => useGroupRow()).result.current;
 
-import type { EventGroupNode } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+describe(useGroupRow, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useGroupRow());
 
-describe("table-group-row utilities", () => {
+    expect(result.current).toStrictEqual({
+      createGroupColors: expect.any(Function) as unknown,
+      createNodeColors: expect.any(Function) as unknown,
+      createRowColors: expect.any(Function) as unknown,
+      getGroupHeight: expect.any(Function) as unknown,
+      getGroupIndent: expect.any(Function) as unknown,
+      getGroupTint: expect.any(Function) as unknown,
+      getGroupTop: expect.any(Function) as unknown,
+    });
+  });
+
   describe(createGroupColors, () => {
     it("maps each legend key to its color", () => {
       const colors = createGroupColors([

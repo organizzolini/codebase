@@ -1,6 +1,6 @@
+import { useTableCells } from "../../../../../hooks/table/use-table-cells/use-table-cells";
 import { TagPillLabel } from "../../../../calendar-events/tag-pill-label/tag-pill-label";
 import { PILL_CLASS_NAME } from "../../calendar-table.constants";
-import { getTagCellEntries } from "../../calendar-table.utilities";
 
 import type { CalendarEventRecord } from "../../../events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -25,6 +25,7 @@ export function TableTagCell(
   const { className, prefix, record } = properties;
 
   // 🪝 Hooks
+  const { getTagCellEntries } = useTableCells();
 
   // 🏗 Setup
   const entries = getTagCellEntries(record, prefix);

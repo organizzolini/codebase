@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 
 import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
+import { useGroupRow } from "../../../hooks/table-groups/use-group-row/use-group-row";
 import { CalendarToolbar } from "../../calendar-controls/calendar-toolbar/calendar-toolbar";
 import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { CalendarMetrics } from "../calendar-metrics/calendar-metrics";
 import { CalendarTable } from "../calendar-table/calendar-table";
-import { createGroupColors } from "../calendar-table/components/table-group-row/table-group-row.utilities";
 import { CalendarTimeline } from "../calendar-timeline/calendar-timeline";
 
 import { createColorScheme } from "./components/calendar-color-schemes/calendar-color-schemes.utilities";
@@ -161,6 +161,7 @@ export function EventsCalendar(
   } = properties;
 
   // 🪝 Hooks
+  const { createGroupColors } = useGroupRow();
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     agendaDays,
     anchor,
@@ -175,7 +176,7 @@ export function EventsCalendar(
   );
   const groupColors = useMemo(
     () => (colors ? createGroupColors(scheme.legend) : undefined),
-    [colors, scheme],
+    [colors, scheme, createGroupColors],
   );
   const events = useMemo(
     () => colorEvents(loadedEvents, colors, scheme.colorOf),

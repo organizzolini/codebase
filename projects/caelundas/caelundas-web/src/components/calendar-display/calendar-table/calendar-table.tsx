@@ -1,31 +1,18 @@
-import {
-  useEffect,
-  useLayoutEffect,
-  useMemo,
-  useRef as useReference,
-} from "react";
+import { useEffect, useLayoutEffect, useRef as useReference } from "react";
 
 import { Table } from "@codebase/presentation";
 
+import { useTableGroupData } from "../../../hooks/table-groups/use-table-group-data/use-table-group-data";
+import { usePickedColumns } from "../../../hooks/table/use-picked-columns/use-picked-columns";
+import { useStickyRows } from "../../../hooks/table/use-sticky-rows/use-sticky-rows";
+import { useTableNavigation } from "../../../hooks/table/use-table-navigation/use-table-navigation";
 import { useTableRows } from "../../../hooks/table/use-table-rows/use-table-rows";
-import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { AGENDA_DAY_COUNT } from "../events-calendar/components/calendar-views/calendar-views.constants";
 
-import {
-  GROUP_COLUMN,
-  NO_COLUMNS,
-  NUMBER_COLUMN,
-} from "./calendar-table.constants";
-import {
-  createTableNavigation,
-  getTableWidth,
-  resolveColumns,
-} from "./calendar-table.utilities";
+import { NO_COLUMNS } from "./calendar-table.constants";
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";
-import { createRowColors } from "./components/table-group-row/table-group-row.utilities";
 import { TableHeadStrip } from "./components/table-head-strip/table-head-strip";
 import { TableSizer } from "./components/table-sizer/table-sizer";
-import { clipUnderStickyStack } from "./table-sticky.utilities";
 
 import type { CalendarNavigation } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
 import type { EventGroupLevel } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
@@ -90,17 +77,14 @@ export function CalendarTable(
   } = properties;
 
   // 🪝 Hooks
-  const grouped = grouping.length > 0;
-  const { columns, fields } = useMemo(() => {
-    const groupFields = createEventGroupFields(facets);
-    const picked = resolveColumns(columnIds, groupFields);
-
-    return {
-      columns: [grouped ? GROUP_COLUMN : NUMBER_COLUMN, ...picked],
-      fields: groupFields,
-    };
-  }, [columnIds, facets, grouped]);
-  const { levelIcons, more, rows, toggle } = useTableRows({
+  const { createTableNavigation } = useTableNavigation();
+  const { clipUnderStickyStack } = useStickyRows();
+  const { columns, fields, tableStyle } = usePickedColumns(
+    columnIds,
+    facets,
+    grouping.length > 0,
+  );
+  const rowOptions = {
     anchor,
     dayCount: agendaDays,
     events,
@@ -109,17 +93,15 @@ export function CalendarTable(
     grouping,
     sort,
     timeZone,
-  });
-
-  const nodeColors = useMemo(
-    () => createRowColors(rows, groupColors),
-    [groupColors, rows],
+  };
+  const { levelIcons, more, nodeColors, rows, toggle } = useTableRows(
+    useTableGroupData(rowOptions),
+    groupColors,
   );
 
   // 🏗 Setup
   const headReference = useReference<HTMLDivElement>(null);
   const bodyReference = useReference<HTMLDivElement>(null);
-  const tableStyle = { width: getTableWidth(columns) };
 
   // 💪 Handlers
   const syncScroll = (event: UIEvent<HTMLDivElement>): void => {
@@ -133,7 +115,7 @@ export function CalendarTable(
   // ♻️ Lifecycle
   useLayoutEffect(() => {
     clipUnderStickyStack(bodyReference.current);
-  }, [bodyReference, columns, rows]);
+  }, [bodyReference, columns, rows, clipUnderStickyStack]);
 
   useEffect(() => {
     onNavigationChange(
@@ -144,7 +126,14 @@ export function CalendarTable(
         timeZone,
       }),
     );
-  }, [agendaDays, anchor, onDateChange, onNavigationChange, timeZone]);
+  }, [
+    agendaDays,
+    anchor,
+    createTableNavigation,
+    onDateChange,
+    onNavigationChange,
+    timeZone,
+  ]);
 
   // 🏁 Early Returns
 

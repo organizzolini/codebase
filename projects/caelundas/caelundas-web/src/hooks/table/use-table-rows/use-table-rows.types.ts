@@ -37,6 +37,10 @@ export interface UseTableRowsResult {
    * Loads another page of a list, by its group's id and how many of it show.
    */
   more: (listId: string, shown: number) => void;
+  /**
+   * The node colors of the top groups, or none when colors are off.
+   */
+  nodeColors: ReadonlyMap<string, string> | undefined;
   rows: TableRowModel[];
   /**
    * Opens a closed group and closes an open one, by its id.

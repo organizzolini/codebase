@@ -3,8 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { useRowColumns } from "./use-row-columns";
 
-const { createRowLabelRenderer, toCountColumns } = renderHook(() =>
-  useRowColumns(),
+const { createRowLabelRenderer, getLevelIcons, toCountColumns } = renderHook(
+  () => useRowColumns(),
 ).result.current;
 
 describe(useRowColumns, () => {
@@ -13,6 +13,7 @@ describe(useRowColumns, () => {
 
     expect(result.current).toStrictEqual({
       createRowLabelRenderer: expect.any(Function) as unknown,
+      getLevelIcons: expect.any(Function) as unknown,
       toCountColumns: expect.any(Function) as unknown,
     });
   });
@@ -22,6 +23,11 @@ describe(useRowColumns, () => {
 
     expect(column?.id).toBe("events");
     expect(column?.title).toBe("Events");
+  });
+
+  it("reads an icon per level, none for an empty key", () => {
+    expect(getLevelIcons("")).toStrictEqual([]);
+    expect(getLevelIcons("x|y")).toHaveLength(2);
   });
 
   it("makes a renderer of the rows' names", () => {

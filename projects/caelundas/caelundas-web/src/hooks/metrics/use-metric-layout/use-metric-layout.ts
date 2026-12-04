@@ -1,8 +1,8 @@
 import { useEffect, useMemo } from "react";
 
 import { sortMetricGroups } from "../../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
-import { createTableNavigation } from "../../../components/calendar-display/calendar-table/calendar-table.utilities";
 import { AGENDA_DAY_COUNT } from "../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
+import { useTableNavigation } from "../../table/use-table-navigation/use-table-navigation";
 
 import { useEventMetrics } from "./hooks/use-event-metrics/use-event-metrics";
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
@@ -32,6 +32,7 @@ export function useMetricLayout(
   const { agendaDays = AGENDA_DAY_COUNT, anchor, timeZone } = query;
 
   // 🪝 Hooks
+  const { createTableNavigation } = useTableNavigation();
   // A sort by a metric not shown still needs its numbers, so they are read too.
   const read = useMemo(
     () => addSortMetrics(query.metrics, sort),

@@ -1,11 +1,6 @@
-import { use, useEffect, useMemo, useReducer } from "react";
+import { useEffect, useMemo } from "react";
 
-import {
-  INITIAL_TABLE_GROUPS,
-  TableGroupsContext,
-} from "../../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import { reduceTableGroups } from "../../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.utilities";
-import { getLevelIcons } from "../../../../../components/calendar-display/calendar-table/table-groups.utilities";
+import { useGroupsState } from "../../../../table-groups/use-groups-state/use-groups-state";
 import { useRowColumns } from "../../../use-row-columns/use-row-columns";
 
 import { ID_SEPARATOR } from "./use-timeline-groups.constants";
@@ -29,12 +24,8 @@ export function useTimelineGroups(
   grouping: readonly EventGroupLevel[],
 ): UseTimelineGroupsResult {
   // 🪝 Hooks
-  const { createRowLabelRenderer } = useRowColumns();
-  const shared = use(TableGroupsContext);
-  const [own, dispatchOwn] = useReducer(
-    reduceTableGroups,
-    INITIAL_TABLE_GROUPS,
-  );
+  const { createRowLabelRenderer, getLevelIcons } = useRowColumns();
+  const { dispatch, state } = useGroupsState();
   const { idsKey, levelsKey, pathKey } = useMemo(() => {
     const list = listTimelineGroups(rows);
 
@@ -56,9 +47,6 @@ export function useTimelineGroups(
   );
 
   // 🏗 Setup
-  const { dispatch, state } = shared.provided
-    ? shared
-    : { dispatch: dispatchOwn, state: own };
   const collapsed = useMemo(
     () => getCollapsedIds(groupIds, state.expanded),
     [groupIds, state.expanded],

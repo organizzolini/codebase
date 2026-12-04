@@ -2,8 +2,8 @@ import { ChevronsDown } from "lucide-react";
 
 import { TableCell, TableRow } from "@codebase/presentation";
 
+import { useGroupRow } from "../../../../../hooks/table-groups/use-group-row/use-group-row";
 import { PILL_CLASS_NAME } from "../../calendar-table.constants";
-import { getGroupIndent } from "../table-group-row/table-group-row.utilities";
 
 import type { TableRowModel } from "../../calendar-table.types";
 import type { ReactNode } from "react";
@@ -29,6 +29,7 @@ export function TableMoreRow(
   const { className, columnCount, onMore, row } = properties;
 
   // 🪝 Hooks
+  const { getGroupIndent } = useGroupRow();
 
   // 🏗 Setup
   const { groupId, next, shown, total } = row;

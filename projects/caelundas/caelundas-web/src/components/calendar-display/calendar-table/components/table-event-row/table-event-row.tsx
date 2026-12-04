@@ -1,12 +1,9 @@
 import { TableCell, TableRow } from "@codebase/presentation";
 
 import { useEventIndent } from "../../../../../hooks/table/use-event-indent/use-event-indent";
+import { useTableCells } from "../../../../../hooks/table/use-table-cells/use-table-cells";
+import { useTableColumns } from "../../../../../hooks/table/use-table-columns/use-table-columns";
 import { PILL_CLASS_NAME } from "../../calendar-table.constants";
-import {
-  getCellText,
-  isPositionColumn,
-  isTimeColumn,
-} from "../../calendar-table.utilities";
 import { TableNameCell } from "../table-name-cell/table-name-cell";
 import { TableTagCell } from "../table-tag-cell/table-tag-cell";
 
@@ -34,6 +31,8 @@ export function TableEventRow(
   const { className, columns, row, timeZone } = properties;
 
   // 🪝 Hooks
+  const { getCellText } = useTableCells();
+  const { isPositionColumn, isTimeColumn } = useTableColumns();
   const { indent } = useEventIndent(row.depth);
 
   // 🏗 Setup

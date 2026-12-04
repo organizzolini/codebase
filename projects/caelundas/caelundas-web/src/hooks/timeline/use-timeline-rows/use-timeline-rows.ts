@@ -1,11 +1,11 @@
 import { useMemo } from "react";
 
-import { createNodeColors } from "../../../components/calendar-display/calendar-table/components/table-group-row/table-group-row.utilities";
 import { ALL_EVENTS_ROW } from "../../../components/calendar-display/calendar-timeline/calendar-timeline.constants";
 import {
   buildEventGroups,
   sortEventGroups,
 } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useGroupRow } from "../../table-groups/use-group-row/use-group-row";
 import { useRowLayout } from "../use-row-layout/use-row-layout";
 
 import type {
@@ -32,6 +32,7 @@ import type { GanttEvent, GanttResource } from "@codebase/presentation";
  */
 export function useTimelineRows(): UseTimelineRowsResult {
   // 🪝 Hooks
+  const { createNodeColors } = useGroupRow();
   const { placeGroupRows, toGanttEvent, toLeafBars, toPending } =
     useRowLayout();
 
