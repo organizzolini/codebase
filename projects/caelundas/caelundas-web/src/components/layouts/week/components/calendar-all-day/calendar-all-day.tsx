@@ -117,7 +117,6 @@ export function CalendarAllDay(
           label={formatAllDayLabel(columns.map((column) => column.day))}
           mode={mode}
           onModeChange={onModeChange}
-          stacked
         />
       </div>
       <div

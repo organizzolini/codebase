@@ -4,10 +4,8 @@ import { formatCalendarDate } from "../../calendar/events-calendar/components/ca
 
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
-import { CalendarMonthWeekday } from "./components/calendar-month-weekday/calendar-month-weekday";
-import { MONTH_CLASS_NAME, WEEKDAY_NAMES } from "./month.constants";
+import { MONTH_CLASS_NAME } from "./month.constants";
 import {
-  getDrawnWeekday,
   getMonthGrid,
   getWeekNumber,
   indexMonthEvents,
@@ -71,7 +69,6 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
-  const todayWeekday = getDrawnWeekday(grid, today);
   const firstDate = new Date(`${grid.firstDay}T12:00:00.000Z`);
   const monthOptions = { month: "long", timeZone: "UTC" } as const;
   const monthName = firstDate.toLocaleDateString("en-US", monthOptions);
@@ -102,22 +99,6 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
       data-testid="month"
       role="grid"
     >
-      <div
-        className="bg-background/80 sticky top-0 z-20 grid grid-cols-7 border-b backdrop-blur-sm"
-        data-slot="event-calendar-month-header"
-        role="row"
-      >
-        {WEEKDAY_NAMES.map((name, weekday) => (
-          <CalendarMonthWeekday
-            key={name}
-            firstDay={grid.firstDay}
-            isToday={weekday === todayWeekday}
-            name={name}
-            onOpenDay={onOpenDay}
-            weekday={weekday}
-          />
-        ))}
-      </div>
       <CalendarMonthBand
         day={grid.firstDay}
         events={index.allMonth}

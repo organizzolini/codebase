@@ -15,7 +15,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
@@ -160,13 +159,11 @@ export function ChipMenu(properties: Readonly<ChipMenuProperties>): ReactNode {
           <FoldHorizontal aria-hidden="true" />
           Fold
         </DropdownMenuItem>
-        <DropdownMenuSeparator />
         <DropdownMenuItem
           disabled={onRemove === undefined}
           onClick={() => {
             onRemove?.();
           }}
-          variant="destructive"
         >
           <Trash2 aria-hidden="true" />
           Remove

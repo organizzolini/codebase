@@ -152,13 +152,11 @@ export function TableHeaderCell(
             <ArrowRight aria-hidden="true" />
             Move right
           </ContextMenuItem>
-          <ContextMenuSeparator />
           <ContextMenuItem
             disabled={onRemove === undefined}
             onClick={() => {
               onRemove?.();
             }}
-            variant="destructive"
           >
             <Trash2 aria-hidden="true" />
             Remove

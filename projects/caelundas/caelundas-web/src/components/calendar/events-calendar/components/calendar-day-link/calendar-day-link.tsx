@@ -117,15 +117,14 @@ export function CalendarDayLink(
         align="start"
         side="bottom"
       >
-        {listDayLevelItems(level).map(
-          ({ Icon, isCurrent, label: item, level: target }) => (
+        {listDayLevelItems(level)
+          .filter(({ isCurrent }) => !isCurrent)
+          .map(({ Icon, label: item, level: target }) => (
             <ContextMenuItem
               key={target}
-              aria-current={isCurrent ? "true" : undefined}
               aria-label={
                 subject === undefined ? undefined : `${item}, ${subject}`
               }
-              disabled={isCurrent}
               onClick={() => {
                 onOpenDay(target, day);
               }}
@@ -133,8 +132,7 @@ export function CalendarDayLink(
               <Icon aria-hidden="true" />
               {item}
             </ContextMenuItem>
-          ),
-        )}
+          ))}
       </ContextMenuContent>
     </ContextMenu>
   );

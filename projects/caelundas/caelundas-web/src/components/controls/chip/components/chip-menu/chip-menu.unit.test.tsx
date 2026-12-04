@@ -62,7 +62,7 @@ describe(ChipMenu, () => {
     expect(screen.queryByRole("menuitem", { name: "Reverse" })).toBeNull();
   });
 
-  it("ends with a destructive Remove after a separator", async () => {
+  it("ends with a plain Remove, with no separator above it", async () => {
     render(<ChipMenu label="Type" />);
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
 
@@ -70,8 +70,8 @@ describe(ChipMenu, () => {
     const last = items.at(-1);
 
     expect(last?.textContent).toBe("Remove");
-    expect(last?.dataset["variant"]).toBe("destructive");
-    expect(last?.previousElementSibling?.getAttribute("role")).toBe(
+    expect(last?.dataset["variant"]).not.toBe("destructive");
+    expect(last?.previousElementSibling?.getAttribute("role")).not.toBe(
       "separator",
     );
   });

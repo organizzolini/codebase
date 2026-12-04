@@ -72,17 +72,15 @@ describe("a day's heading", () => {
       ).toBe(true);
     });
 
-    it("offers the day, week and month on a right click, the current one disabled", async () => {
+    it("offers the other levels on a right click, leaving out the current one", async () => {
       const onOpenDay = vi.fn<DayOpener>();
 
       renderLink({ onOpen: () => {}, onOpenDay });
       fireEvent.contextMenu(screen.getByTestId("calendar-day-link"));
 
-      const current = await screen.findByRole("menuitem", {
-        name: /Open week \(current\)/u,
-      });
+      await screen.findByRole("menuitem", { name: "Open month" });
 
-      expect(current.getAttribute("aria-disabled")).toBe("true");
+      expect(screen.queryByRole("menuitem", { name: /Open week/u })).toBeNull();
 
       fireEvent.click(screen.getByRole("menuitem", { name: "Open month" }));
 

@@ -1,10 +1,4 @@
-import {
-  cleanup,
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { createRecord } from "../../../../testing/calendar/calendar-records";
@@ -48,10 +42,10 @@ describe(Month, () => {
     expect(screen.getByTestId("month").className).toBe("month");
   });
 
-  it("draws the weekday header and a cell for every day of the weeks", () => {
+  it("draws a cell for every day of the weeks, with no weekday header", () => {
     renderMonth();
 
-    expect(screen.getAllByRole("columnheader")).toHaveLength(7);
+    expect(screen.queryAllByRole("columnheader")).toHaveLength(0);
     expect(screen.getAllByTestId("calendar-month-cell")).toHaveLength(35);
     expect(screen.getByRole("grid", { name: "March 2026" })).toBeDefined();
   });
@@ -117,50 +111,27 @@ describe(Month, () => {
     ).toBe(true);
   });
 
-  it("puts the weekday header first, then the All month bar, and a week's bar above its days", () => {
+  it("puts the All month bar first, and a week's bar above its days", () => {
     renderMonth([
       createRecord("whole", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
       createRecord("week", "2026-03-08T00:00:00Z", "2026-03-15T00:00:00Z"),
     ]);
 
     const month = screen.getByTestId("calendar-all-month-bar");
-    const header = screen.getAllByRole("columnheader").at(0) ?? document.body;
     const week = screen.getByTestId("calendar-all-week-bar");
     const cell =
       screen.getAllByTestId("calendar-month-cell").at(7) ?? document.body;
 
+    const firstCell =
+      screen.getAllByTestId("calendar-month-cell").at(0) ?? document.body;
+
     expect(
-      header.compareDocumentPosition(month) & Node.DOCUMENT_POSITION_FOLLOWING,
+      month.compareDocumentPosition(firstCell) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeGreaterThan(0);
     expect(
       week.compareDocumentPosition(cell) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeGreaterThan(0);
-  });
-
-  it("marks the weekday column of today, and none when today is not in the weeks", () => {
-    vi.useFakeTimers({
-      now: new Date("2026-03-10T12:00:00Z"),
-      toFake: ["Date"],
-    });
-    renderMonth();
-
-    const marked = screen
-      .getAllByTestId("calendar-month-weekday")
-      .filter((header) => header.dataset["today"] === "true");
-
-    expect(marked.map((header) => header.textContent)).toStrictEqual(["Tue"]);
-
-    cleanup();
-    vi.setSystemTime(new Date("2026-06-10T12:00:00Z"));
-    renderMonth();
-
-    expect(
-      screen
-        .getAllByTestId("calendar-month-weekday")
-        .some((header) => header.dataset["today"] !== undefined),
-    ).toBe(false);
-
-    vi.useRealTimers();
   });
 
   it("keeps a week's height to its bar and days so an open bar pushes the weeks down", () => {
@@ -199,19 +170,6 @@ describe(Month, () => {
 
     expect(weekBar.dataset["mode"]).toBe("grouped");
     expect(monthBar.dataset["mode"]).toBe("contracted");
-  });
-
-  it("opens the week of the first day from a weekday name", () => {
-    const onOpenDay = vi.fn<DayOpener>();
-
-    renderMonth(undefined, onOpenDay);
-    fireEvent.click(
-      screen.getByRole("button", {
-        name: "Open the first week of March, Wednesday",
-      }),
-    );
-
-    expect(onOpenDay).toHaveBeenCalledWith("week", "2026-03-01");
   });
 
   it("opens a day's week", () => {

@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import { createRecord } from "../../../../testing/calendar/calendar-records";
 
 import {
-  getDrawnWeekday,
-  getFirstWeekdayDate,
   getMonthGrid,
   getWeekNumber,
   indexMonthEvents,
@@ -13,27 +11,6 @@ import {
 const MARCH = new Date("2026-03-10T12:00:00Z");
 
 describe("the month's utilities", () => {
-  describe(getDrawnWeekday, () => {
-    it("is the column a drawn day sits in, every column of every month matching its weekday", () => {
-      for (let month = 0; month < 36; month += 1) {
-        const grid = getMonthGrid(new Date(Date.UTC(2025, month, 15, 12)));
-
-        for (const week of grid.weeks) {
-          for (const [column, day] of week.entries()) {
-            expect(getDrawnWeekday(grid, day)).toBe(column);
-            expect(new Date(`${day}T12:00:00Z`).getUTCDay()).toBe(column);
-          }
-        }
-      }
-    });
-
-    it("is none for a day outside the weeks", () => {
-      expect(
-        getDrawnWeekday(getMonthGrid(MARCH), "2026-06-10"),
-      ).toBeUndefined();
-    });
-  });
-
   describe(getMonthGrid, () => {
     it("draws whole weeks from the Sunday on or before the first to the Saturday on or after the last", () => {
       const grid = getMonthGrid(MARCH);
@@ -158,18 +135,6 @@ describe("the month's utilities", () => {
 
       expect(allMonth).toHaveLength(1);
       expect(byDay.size + byWeek.size).toBe(0);
-    });
-  });
-
-  describe(getFirstWeekdayDate, () => {
-    it("is the first day itself when it is that weekday", () => {
-      expect(getFirstWeekdayDate("2026-10-01", 4)).toBe("2026-10-01");
-    });
-
-    it("is the next date with the weekday, Sunday being 0, within the month", () => {
-      expect(getFirstWeekdayDate("2026-10-01", 2)).toBe("2026-10-06");
-      expect(getFirstWeekdayDate("2026-10-01", 0)).toBe("2026-10-04");
-      expect(getFirstWeekdayDate("2026-03-01", 6)).toBe("2026-03-07");
     });
   });
 

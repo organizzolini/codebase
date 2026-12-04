@@ -11,28 +11,6 @@ import type { MonthGrid, MonthIndex } from "./month.types";
 // 🔏 Private Functions
 
 /**
- * The column, Sunday being 0, a drawn day sits in; none for a day outside the weeks.
- */
-export function getDrawnWeekday(
-  grid: MonthGrid,
-  day: string,
-): number | undefined {
-  const column = grid.weeks.find((week) => week.includes(day))?.indexOf(day);
-
-  return column === -1 ? undefined : column;
-}
-
-/** The first date of a weekday in the month, Sunday being 0. */
-export function getFirstWeekdayDate(firstDay: string, weekday: number): string {
-  const first = new Date(`${firstDay}T12:00:00.000Z`).getUTCDay();
-
-  return addCalendarDays(
-    firstDay,
-    (weekday - first + DAYS_PER_WEEK) % DAYS_PER_WEEK,
-  );
-}
-
-/**
  * The weeks a month draws: from the Sunday on or before its first day to the Saturday on or after its last.
  */
 export function getMonthGrid(anchor: Date): MonthGrid {
