@@ -68,6 +68,43 @@ describe(FilterableService, () => {
     ]);
   });
 
+  it("keeps a has-any-of rule whole across branches", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        children: [
+          { id: "transit", name: "Transit", rank: 1 },
+          { id: "aries", name: "Aries", rank: 2 },
+        ],
+        id: "root",
+        name: "Root",
+      },
+    ]);
+    const filter = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            operator: "has_any_of",
+            path: ["tag:root"],
+            values: ["transit", "aries"],
+          },
+        ],
+      },
+      index,
+    );
+
+    expect(filter?.groups ?? []).toStrictEqual([]);
+    expect(filter?.rules).toStrictEqual([
+      {
+        operator: "has_any_of",
+        path: ["tag:root"],
+        values: ["transit", "aries"],
+      },
+    ]);
+  });
+
   it("drops silently what the flag keeps out of the filter", async () => {
     expect.hasAssertions();
 

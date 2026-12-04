@@ -18,7 +18,7 @@ export class EventFilterRuleEntity {
 
   @Field(() => String, {
     description:
-      "The operator, such as is_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.",
+      "The operator, such as is_any_of, has_any_of, has_all_of, is_none_of, between, not_between, contains, not_contains, eq, neq, gt, gte, lt or lte.",
   })
   operator!: string;
 

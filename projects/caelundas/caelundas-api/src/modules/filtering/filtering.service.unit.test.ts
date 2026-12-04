@@ -187,6 +187,17 @@ describe(FilteringService, () => {
         ).resolves.toBe(true);
       });
 
+      it("matches an event carrying only one of the picks with has_any_of", async () => {
+        expect.hasAssertions();
+
+        await expect(
+          passes(rule(TAG_PATH, "has_any_of", [MARS, ROOT]), event({}, MARS)),
+        ).resolves.toBe(true);
+        await expect(
+          passes(rule(TAG_PATH, "has_any_of", [MARS]), event()),
+        ).resolves.toBe(false);
+      });
+
       it("keeps a pick that is no tag id out of the match but in the count", async () => {
         expect.hasAssertions();
 

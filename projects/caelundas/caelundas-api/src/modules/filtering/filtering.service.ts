@@ -138,7 +138,8 @@ export class FilteringService {
       return (event) => matched(event) === tagIds.length;
     }
 
-    return operator === TAG_OPERATORS.isAnyOf
+    return operator === TAG_OPERATORS.isAnyOf ||
+      operator === TAG_OPERATORS.hasAnyOf
       ? (event) => matched(event) > 0
       : (event) => matched(event) === 0;
   }
