@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.25.1](https://github.com/organizzolini/codebase/compare/v6.25.0...v6.25.1) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **installation:** 🐛 drop the python feature so the devcontainer builds within its timeout ([#2850](https://github.com/organizzolini/codebase/issues/2850)) ([81a8143](https://github.com/organizzolini/codebase/commit/81a8143f863182d672ff10c8267f529cb5a4835b)), closes [#2849](https://github.com/organizzolini/codebase/issues/2849)
+
 ## [6.25.0](https://github.com/organizzolini/codebase/compare/v6.24.1...v6.25.0) (2026-12-03)
 
 ### ✨ Features
