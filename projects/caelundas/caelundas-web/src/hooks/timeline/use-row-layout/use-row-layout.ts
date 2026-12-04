@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { getEventLabel } from "../../../components/calendar-events/event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
+import { useEventLabel } from "../../events/use-event-label/use-event-label";
 
 import type {
   PendingGroup,
@@ -20,14 +20,13 @@ import type { GanttEvent } from "@codebase/presentation";
  */
 export function useRowLayout(): UseRowLayoutResult {
   // 🪝 Hooks
+  const { getEventLabel } = useEventLabel();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const result = useMemo(() => {
-    /**
-     * Adds the row a leaf group's events are drawn on, beneath the group's own, with no name or count.
-     */
+    /** Adds a row of events to a group. */
     const addEventsRow = (row: PendingGroup["parent"]): { id: string } => {
       const id = `${row.id}:events`;
 
@@ -35,10 +34,6 @@ export function useRowLayout(): UseRowLayoutResult {
 
       return { id };
     };
-    /**
-     * One event drawn in one row: read-only, colored as the data colors it,
-     * and carrying its record for the bar to render.
-     */
     const toGanttEvent = (
       record: CalendarEventRecord,
       rowId: string,
@@ -54,9 +49,7 @@ export function useRowLayout(): UseRowLayoutResult {
         ...(record.color === null ? {} : { color: record.color }),
       };
     };
-    /**
-     * What a group row knows of its group: its tag and fallback only on the last row of a deep tag's path.
-     */
+    /** Turns a group into a timeline group. */
     const toTimelineGroup = (
       node: EventGroupNode,
       index: number,
@@ -71,9 +64,6 @@ export function useRowLayout(): UseRowLayoutResult {
         level: node.level,
       };
     };
-    /**
-     * Finds or adds one group's path rows under its parent, noting the group's events; a row with nothing nested stays a plain row.
-     */
     const placeGroupRows = (
       group: PendingGroup,
       layout: RowLayout,
@@ -103,9 +93,6 @@ export function useRowLayout(): UseRowLayoutResult {
 
       return row;
     };
-    /**
-     * The bars of a leaf group's events, on a row of their own beneath the group's.
-     */
     const toLeafBars = (
       row: PendingGroup["parent"],
       events: readonly CalendarEventRecord[],
@@ -119,9 +106,6 @@ export function useRowLayout(): UseRowLayoutResult {
 
       return bars;
     };
-    /**
-     * The groups still to lay out under a row, the last first, so the stack pops them in order.
-     */
     const toPending = (
       nodes: readonly EventGroupNode[],
       parent: PendingGroup["parent"],
@@ -130,7 +114,7 @@ export function useRowLayout(): UseRowLayoutResult {
     };
 
     return { placeGroupRows, toGanttEvent, toLeafBars, toPending };
-  }, []);
+  }, [getEventLabel]);
 
   // ♻️ Lifecycle
 

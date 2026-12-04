@@ -4,7 +4,7 @@ import {
   FIT_GAP,
   FIT_MORE_WIDTH,
 } from "../../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.constants";
-import { getFittingCount } from "../../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day.utilities";
+import { useAllDay } from "../../../../grid/use-all-day/use-all-day";
 
 import type { RefObject as ReferenceObject } from "react";
 
@@ -18,6 +18,7 @@ export function useFittingCount(
   itemCount: number,
 ): number {
   // 🪝 Hooks
+  const { getFittingCount } = useAllDay();
   const [count, setCount] = useState(itemCount);
 
   // 🏗 Setup
@@ -60,7 +61,7 @@ export function useFittingCount(
     return () => {
       observer?.disconnect();
     };
-  }, [itemCount, reference]);
+  }, [getFittingCount, itemCount, reference]);
 
   // 🎁 Result
   return count;

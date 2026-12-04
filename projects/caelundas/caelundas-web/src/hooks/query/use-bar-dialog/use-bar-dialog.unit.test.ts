@@ -59,4 +59,34 @@ describe(useBarDialog, () => {
       }),
     );
   });
+
+  it("opens nothing for a marker without events", () => {
+    const { result } = renderHook(() => useBarDialog("UTC"));
+    const occurrence = {
+      event: { data: { names: [], records: [] } },
+    } as unknown as GanttOccurrence<TimelineBar>;
+
+    act(() => {
+      result.current.handleEventClick(occurrence);
+    });
+
+    expect(readDialog(result.current.dialog)).toStrictEqual(
+      expect.objectContaining({ members: undefined, title: "" }),
+    );
+  });
+
+  it("titles several events by their count", () => {
+    const { result } = renderHook(() => useBarDialog("UTC"));
+    const occurrence = {
+      event: { data: { names: [], records: [RECORD, RECORD] } },
+    } as unknown as GanttOccurrence<TimelineBar>;
+
+    act(() => {
+      result.current.handleEventClick(occurrence);
+    });
+
+    expect(readDialog(result.current.dialog)).toStrictEqual(
+      expect.objectContaining({ title: "2 events" }),
+    );
+  });
 });

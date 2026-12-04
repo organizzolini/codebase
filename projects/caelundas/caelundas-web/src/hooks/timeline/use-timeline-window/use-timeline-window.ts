@@ -1,10 +1,7 @@
 import { useMemo } from "react";
 
 import { TIMELINE_OVERSCAN } from "../../../components/calendar-display/calendar-timeline/components/timeline-window/calendar-timeline-window.constants";
-import {
-  getRowOffsets,
-  getVirtualWindow,
-} from "../../../components/calendar-display/virtual-list/calendar-virtual-window.utilities";
+import { useVirtualWindow } from "../../grid/use-virtual-window/use-virtual-window";
 
 import type { TimelineBar } from "../../../components/calendar-display/calendar-timeline/calendar-timeline.types";
 import type {
@@ -21,6 +18,7 @@ import type { GanttEvent } from "@codebase/presentation";
  */
 export function useTimelineWindow(): UseTimelineWindowResult {
   // 🪝 Hooks
+  const { getRowOffsets, getVirtualWindow } = useVirtualWindow();
 
   // 🏗 Setup
 
@@ -65,7 +63,7 @@ export function useTimelineWindow(): UseTimelineWindowResult {
     };
 
     return { getVisibleTimelineRows, isSameRowSet, windowTimelineBars };
-  }, []);
+  }, [getRowOffsets, getVirtualWindow]);
 
   // ♻️ Lifecycle
 

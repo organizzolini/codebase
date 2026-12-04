@@ -6,10 +6,7 @@ import {
   INDENT_REM,
 } from "../../../components/calendar-display/calendar-table/calendar-table.constants";
 import { getNameTint } from "../../../components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.utilities";
-import {
-  deriveChildColor,
-  readOklch,
-} from "../../../components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-derive.utilities";
+import { useColorDerive } from "../../colors/use-color-derive/use-color-derive";
 
 import type { TableRowModel } from "../../../components/calendar-display/calendar-table/calendar-table.types";
 import type { ColorLegendEntry } from "../../../components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
@@ -24,22 +21,17 @@ import type { CSSProperties } from "react";
  */
 export function useGroupRow(): UseGroupRowResult {
   // 🪝 Hooks
+  const { deriveChildColor, readOklch } = useColorDerive();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const result = useMemo(() => {
-    /**
-     * The colors of a legend by tag key, so a group finds its own.
-     */
     const createGroupColors = (
       legend: readonly ColorLegendEntry[],
     ): ReadonlyMap<string, string> => {
       return new Map(legend.map((entry) => [entry.key, entry.color]));
     };
-    /**
-     * Colors every group by its node id: a tag's own color from the legend, else a shade near its parent group's.
-     */
     const createNodeColors = (
       roots: readonly EventGroupNode[],
       tagColors: ReadonlyMap<string, string>,
@@ -75,9 +67,6 @@ export function useGroupRow(): UseGroupRowResult {
 
       return colors;
     };
-    /**
-     * The node colors of the top groups among rows, or none when colors are off.
-     */
     const createRowColors = (
       rows: readonly TableRowModel[],
       tagColors: ReadonlyMap<string, string> | undefined,
@@ -96,30 +85,18 @@ export function useGroupRow(): UseGroupRowResult {
 
       return createNodeColors(roots, tagColors);
     };
-    /**
-     * The height every group header has, as a CSS length, so the offsets of the nested ones are exact.
-     */
     const getGroupHeight = (): string => {
       return `${String(GROUP_ROW_HEIGHT_REM)}rem`;
     };
-    /**
-     * How far in from the left a group's button sits, as a CSS length.
-     */
     const getGroupIndent = (depth: number): string => {
       return `${String(depth * INDENT_REM)}rem`;
     };
-    /**
-     * The pill tint of a group, as an event's name is tinted; none when uncolored.
-     */
     const getGroupTint = (
       colors: ReadonlyMap<string, string> | undefined,
       node: EventGroupNode,
     ): CSSProperties | undefined => {
       return getNameTint(colors?.get(node.id) ?? null, GROUP_TINT_PERCENT);
     };
-    /**
-     * Where a group's header sticks, as a CSS length: below the headers it is nested in.
-     */
     const getGroupTop = (depth: number): string => {
       return `${String(depth * GROUP_ROW_HEIGHT_REM)}rem`;
     };
@@ -133,7 +110,7 @@ export function useGroupRow(): UseGroupRowResult {
       getGroupTint,
       getGroupTop,
     };
-  }, []);
+  }, [deriveChildColor, readOklch]);
 
   // ♻️ Lifecycle
 

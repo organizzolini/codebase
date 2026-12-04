@@ -1,14 +1,11 @@
 import { createElement, useCallback } from "react";
 
 import { CalendarDayLink } from "../../../components/calendar-display/events-calendar/components/calendar-day-link/calendar-day-link";
-import {
-  describeEvent,
-  formatDayHeading,
-} from "../../../components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
 import { CalendarGridEvent } from "../../../components/calendar-display/events-calendar/components/calendar-grid/calendar-grid-event";
 import { CalendarAllDay } from "../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-all-day/calendar-all-day";
 import { formatCalendarDate } from "../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import { CalendarOverflowList } from "../../../components/calendar-events/calendar-overflow-list/calendar-overflow-list";
+import { useEventFormat } from "../../events/use-event-format/use-event-format";
 
 import type { CalendarEventRecord } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
@@ -40,6 +37,7 @@ export function useCalendarGridRenderers(
   } = properties;
 
   // 🪝 Hooks
+  const { describeEvent, formatDayHeading } = useEventFormat();
   // A chip's label holds only title and time; its tags are spelled out inside.
   const renderEvent = useCallback(
     (eventProperties: EventCalendarRenderEventProps<CalendarEventRecord>) => {
@@ -61,7 +59,7 @@ export function useCalendarGridRenderers(
             timeZone,
           });
     },
-    [clustered, groupColors, grouping, timeZone],
+    [clustered, describeEvent, groupColors, grouping, timeZone],
   );
   // A busy day's "+N more" lists the whole day, as a windowed list, out of
   // every event loaded rather than only the ones its cell left out.
@@ -117,7 +115,7 @@ export function useCalendarGridRenderers(
           )
         : undefined;
     },
-    [onOpenDay, timeZone],
+    [formatDayHeading, onOpenDay, timeZone],
   );
 
   // 🏗 Setup

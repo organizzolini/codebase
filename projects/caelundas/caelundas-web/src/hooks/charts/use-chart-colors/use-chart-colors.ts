@@ -5,10 +5,7 @@ import {
   MONOCHROME_FILL,
   MONOCHROME_STROKE,
 } from "../../../components/calendar-display/calendar-charts/calendar-charts.constants";
-import {
-  deriveChildColor,
-  readOklch,
-} from "../../../components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-derive.utilities";
+import { useColorDerive } from "../../colors/use-color-derive/use-color-derive";
 
 import type {
   ChartBar,
@@ -25,14 +22,12 @@ import type { UseChartColorsResult } from "./use-chart-colors.types";
  */
 export function useChartColors(): UseChartColorsResult {
   // 🪝 Hooks
+  const { deriveChildColor, readOklch } = useColorDerive();
 
   // 🏗 Setup
 
   // 💪 Handlers
   const result = useMemo(() => {
-    /**
-     * Colors every group by its id: a tag's own color by its key, else a shade near its parent's; none when colors are off.
-     */
     const colorMetricGroups = (
       groups: readonly MetricGroup[],
       tagColors: ReadonlyMap<string, string> | undefined,
@@ -85,9 +80,6 @@ export function useChartColors(): UseChartColorsResult {
 
       return colors;
     };
-    /**
-     * How a piece of a bar is painted: its color, else the default; black with a white border when colors are off.
-     */
     const findSeriesPaint = (
       color: string | undefined,
       plain: boolean,
@@ -96,9 +88,6 @@ export function useChartColors(): UseChartColorsResult {
         ? { fill: MONOCHROME_FILL, stroke: MONOCHROME_STROKE }
         : { fill: color ?? DEFAULT_FILL };
     };
-    /**
-     * How the previous period's bar is painted: muted, or black with a white border when colors are off.
-     */
     const findPreviousPaint = (plain: boolean): ChartPaint => {
       return plain
         ? { fill: MONOCHROME_FILL, fillOpacity: 0.4, stroke: MONOCHROME_STROKE }
@@ -108,9 +97,6 @@ export function useChartColors(): UseChartColorsResult {
             stroke: "var(--muted-foreground)",
           };
     };
-    /**
-     * Whether no bar nor piece has a color, as when colors are off, so they are drawn black with white borders.
-     */
     const isMonochrome = (bars: readonly ChartBar[]): boolean => {
       return bars.every(
         (bar) =>
@@ -125,7 +111,7 @@ export function useChartColors(): UseChartColorsResult {
       findSeriesPaint,
       isMonochrome,
     };
-  }, []);
+  }, [deriveChildColor, readOklch]);
 
   // ♻️ Lifecycle
 

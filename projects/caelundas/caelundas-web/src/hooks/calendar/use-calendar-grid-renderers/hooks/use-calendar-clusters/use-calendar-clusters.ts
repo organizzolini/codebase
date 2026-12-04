@@ -1,13 +1,11 @@
-import { useCallback, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
-import { toCalendarEvents } from "../../../../../components/calendar-display/events-calendar/components/calendar-grid/calendar-grid.utilities";
-import { addEdgeBlocks } from "../../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-edges/calendar-edges.utilities";
-import { getOpenBlockMinutes } from "../../../../../components/calendar-display/events-calendar/components/calendar-grid/components/calendar-group-block/calendar-group-block.utilities";
-import {
-  createGroupOf,
-  isDefaultGrouping,
-} from "../../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { isDefaultGrouping } from "../../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { getViewWindows } from "../../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { useGridEvents } from "../../../../events/use-grid-events/use-grid-events";
+import { useCalendarGroups } from "../../../../grid/use-calendar-groups/use-calendar-groups";
+import { useEdgeBlocks } from "../../../../grid/use-edge-blocks/use-edge-blocks";
+import { useGroupSpans } from "../../../../grid/use-group-spans/use-group-spans";
 
 import { CLUSTER_ID_PREFIX } from "./calendar-clusters.constants";
 import { clusterEvents } from "./calendar-clusters.utilities";
@@ -43,10 +41,14 @@ export function useCalendarClusters(
   } = properties;
 
   // 🪝 Hooks
+  const { toCalendarEvents } = useGridEvents();
+  const { addEdgeBlocks } = useEdgeBlocks();
+  const { getOpenBlockMinutes } = useGroupSpans();
+  const { createGroupOf } = useCalendarGroups();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const groupOf = useMemo(
     () => createGroupOf(grouping, roots),
-    [grouping, roots],
+    [createGroupOf, grouping, roots],
   );
   const clustered = useMemo(() => {
     // The days are UTC midnights standing for calendar days, so their ISO
@@ -77,7 +79,16 @@ export function useCalendarClusters(
       }),
       origins: edges.origins,
     };
-  }, [anchor, compact, events, groupColors, groupOf, timeZone, view]);
+  }, [
+    addEdgeBlocks,
+    anchor,
+    compact,
+    events,
+    groupColors,
+    groupOf,
+    timeZone,
+    view,
+  ]);
 
   // 🏗 Setup
   // An open block grows downward, by the least that makes its cards legible, never past its day.
@@ -104,7 +115,7 @@ export function useCalendarClusters(
     }
 
     return open;
-  }, [clustered, expanded, grouping]);
+  }, [clustered, expanded, getOpenBlockMinutes, grouping]);
   // The month is drawn by the app, so the event calendar is handed none for it.
   const calendarEvents = useMemo(
     () =>
@@ -112,26 +123,23 @@ export function useCalendarClusters(
         isMonth: view === "month",
         origins: clustered.origins,
       }),
-    [clustered.origins, shown, view],
+    [clustered.origins, shown, toCalendarEvents, view],
   );
 
   // 💪 Handlers
-  const handleEventClick = useCallback(
-    (occurrence: EventCalendarOccurrence) => {
-      if (occurrence.eventId.startsWith(CLUSTER_ID_PREFIX)) {
-        setExpanded((previous) => {
-          const next = new Set(previous);
+  const handleEventClick = (occurrence: EventCalendarOccurrence): void => {
+    if (occurrence.eventId.startsWith(CLUSTER_ID_PREFIX)) {
+      setExpanded((previous) => {
+        const next = new Set(previous);
 
-          if (!next.delete(occurrence.eventId)) {
-            next.add(occurrence.eventId);
-          }
+        if (!next.delete(occurrence.eventId)) {
+          next.add(occurrence.eventId);
+        }
 
-          return next;
-        });
-      }
-    },
-    [],
-  );
+        return next;
+      });
+    }
+  };
 
   // ♻️ Lifecycle
 
