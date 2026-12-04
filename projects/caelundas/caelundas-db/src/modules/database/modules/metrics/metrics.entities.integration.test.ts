@@ -73,11 +73,30 @@ describe("measures, metrics and expression trees", () => {
     expect.hasAssertions();
 
     await expect(readColumns("measures")).resolves.toStrictEqual(
-      CATALOG_COLUMNS,
+      [...CATALOG_COLUMNS, "aggregate", "expression", "predicate"].toSorted(),
     );
     await expect(readColumns("metrics")).resolves.toStrictEqual([
       "expression_id",
       ...CATALOG_COLUMNS,
+    ]);
+  });
+
+  it("seeds the SQL of the six measures the facts store, and none for the others", async () => {
+    expect.hasAssertions();
+
+    const rows = await database.dataSource.query<
+      { aggregate: string; slug: string }[]
+    >(
+      `select slug, "aggregate" from measures where "aggregate" is not null order by slug`,
+    );
+
+    expect(rows).toStrictEqual([
+      { aggregate: "sum", slug: "duration" },
+      { aggregate: "sum", slug: "events" },
+      { aggregate: "min", slug: "first-start" },
+      { aggregate: "max", slug: "last-start" },
+      { aggregate: "sum", slug: "perfective-events" },
+      { aggregate: "sum", slug: "progressive-events" },
     ]);
   });
 

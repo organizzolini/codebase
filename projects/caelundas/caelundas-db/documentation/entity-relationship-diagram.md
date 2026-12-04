@@ -109,11 +109,14 @@ erDiagram
   }
   Measure {
     string id PK "not nullable"
+    string aggregate "nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
+    string expression "nullable"
     string icon "not nullable"
     string name "not nullable"
     string note "not nullable"
+    string predicate "nullable"
     int rank "not nullable"
     string slug "not nullable"
     string unit "not nullable"

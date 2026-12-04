@@ -24,6 +24,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **longitude**: The observer's east-west position in degrees, part of the natural key of `calendar_events`.
 - **magnitude**: A star's apparent visual brightness, where a lower number is brighter, stored on the `Star` entity.
 - **plpgsql**:
+- **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **skyfield**: The new name of the night-sky tables, which mirror the old ones until a later migration drops them.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.

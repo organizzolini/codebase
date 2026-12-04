@@ -140,8 +140,9 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
 - **`measures`, `metrics` and `metric_expressions` are seeded reference data.** `measures` and
   `metrics` are catalogs (`slug`, `name`, `icon`, `note`, `unit`), a metric's `expression_id`
   roots its closure-table expression tree (no owner column, a `metric` node reads another metric
-  through `metric_id`), and which facts column or aggregate a measure uses lives in the API's
-  registry keyed by `slug`.
+  through `metric_id`), and a measure stored in the facts carries its `aggregate` (`sum`, `min` or `max`),
+  `expression` and `predicate`, SQL over `calendar_events` as `e` that the CLI's refresh and the API's
+  reads build their statements from. They are seeded by the migration, never written from user input.
 - **Two migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It is unreleased, so it holds only those changes; the `stars`, `constellations` and `constellation_edges` tables stay as they are. Never edit a migration that has run; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
 
 - **`documentation/metric-expressions.md` is generated** between its markers by

@@ -176,12 +176,14 @@ inline: `duration_minutes` is `floor(extract(epoch from "end" - "start") / 60)`,
 `measures`, `metrics`, `metric_expressions` and `metric_expressions_closure`, like
 `groups`, are reference data the migration seeds, with
 deterministic uuidv7-form ids. They hold the catalog and the composition only:
-**which aggregate, event column or grain a measure uses is not stored.** The API
-keeps a code registry keyed by the measure's `slug`.
+a measure that merges across days carries its `aggregate` (`sum`, `min` or `max`),
+the `expression` each event adds and an optional `predicate`, SQL over `calendar_events`
+as `e`. The refresh builds one `INSERT ... SELECT` per measure and level from them, so
+the facts are computed by the database and a definition is a row, not code.
 
 | Table                        | Columns (besides `id` and the audit stamps)                                               | Keys                                                                                                                                |
 | ---------------------------- | ----------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `measures`                   | `slug`, `name`, `icon`, `note`, `unit`                                                    | unique `slug`; check `unit in ('count','duration','instant','none')`                                                                |
+| `measures`                   | `slug`, `name`, `icon`, `note`, `unit`, `aggregate`, `expression`, `predicate`            | unique `slug`; check `unit in ('count','duration','instant','none')`; check `aggregate in ('max','min','sum')`                      |
 | `metrics`                    | `slug`, `name`, `icon`, `note`, `unit`, `expression_id`                                   | unique `slug`; unique `expression_id` (null only while seeding); FK to `metric_expressions` `on delete set null`; same `unit` check |
 | `metric_expressions`         | `kind`, `measure_id`, `metric_id`, `operator`, `parent_id`, `position`                    | unique `(parent_id, position)` where parent not null; check on `kind`                                                               |
 | `metric_expressions_closure` | `ancestor_id`, `descendant_id`                                                            | the closure of the tree, kept by TypeORM                                                                                            |
@@ -203,14 +205,15 @@ migration.
 The refresh runs in this order:
 
 1. `refreshViews` refreshes `tag_trees` and `calendar_event_tag_sets` concurrently.
-2. `FactsService` reads the cells (a local day, alone or with one tag, and the grouped
-   measurements of its events) with two grouped queries, adds a day filter for each day
-   with an event and a day-and-tag filter for each tag that day's events carry or descend
-   from, so a filter keeps its id; hangs each tag filter beneath its day's; and drops the
-   filters that lost their events, with their facts.
-3. It upserts each cell's measures, writing only those that are new or changed, and
-   deletes the ones no cell holds any more, in chunks. A refresh that finds nothing
-   changed writes no row.
+2. `FactsService` inserts, in SQL, a day filter for each day with an event and a
+   day-and-tag filter for each tag that day's events carry or descend from, beneath its
+   day's, so a filter keeps its id, and drops the filters that lost their events, with
+   their facts.
+3. For each measure a metric's expression tree reads, it runs one `INSERT ... SELECT`
+   per level built from the measure's `aggregate`, `expression` and `predicate`,
+   upserting only the rows that are new or changed, then deletes the facts no filter
+   measures any more. No event or link is loaded; a refresh that finds nothing changed
+   writes no row.
 
 ## Measured on the development data
 
