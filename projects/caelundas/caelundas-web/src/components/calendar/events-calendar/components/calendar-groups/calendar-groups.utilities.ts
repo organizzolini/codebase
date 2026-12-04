@@ -1,3 +1,4 @@
+import { formatDerivedKey } from "../../../../querying/query-bar/components/group-strip/components/event-group-labels/event-group-labels.utilities";
 import { ALL_TAGS_FIELD } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 import { compareNatural } from "../../../../querying/query-bar/components/group-strip/components/event-group-order/event-group-order.utilities";
 
@@ -42,7 +43,15 @@ export function createGroupOf(
 
     return key === undefined
       ? { id: NO_GROUP_ID, key: null, label: NO_GROUP_LABEL }
-      : { id: key.key, key: key.key, label: key.label ?? key.key };
+      : {
+          id: key.key,
+          key: key.key,
+          label:
+            key.label ??
+            (key.path === null && first !== undefined
+              ? formatDerivedKey(first.field, key.key)
+              : key.key),
+        };
   };
 }
 
@@ -208,7 +217,7 @@ function createBucket(
   return {
     events: [],
     order: getRootPlace(key, ordering),
-    rank: key?.rank ?? key?.path ?? reference.label,
+    rank: key?.rank ?? key?.path ?? key?.key ?? reference.label,
     ref: reference,
   };
 }

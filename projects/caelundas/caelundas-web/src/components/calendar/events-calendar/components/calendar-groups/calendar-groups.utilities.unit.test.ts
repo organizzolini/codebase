@@ -61,7 +61,11 @@ describe("the calendar's groups", () => {
 
       expect(
         groupOf(createRecord("a", DAY, DAY, ["Body", "Duration", "Sign"])),
-      ).toStrictEqual({ id: "id-Sign", key: "id-Sign", label: "Sign" });
+      ).toStrictEqual({
+        id: "id-Sign",
+        key: "id-Sign",
+        label: "Sign",
+      });
     });
 
     it("falls under the first root in the API's order, not the first alphabetically", () => {
@@ -116,6 +120,41 @@ describe("the calendar's groups", () => {
       expect(createGroupOf([{ field: "tag:body" }])(record).label).toBe(
         "planet",
       );
+    });
+
+    it("writes a derived key as a heading reads it, not as the API keys it", () => {
+      const derived = (key: string): ReturnType<typeof createRecord> => ({
+        ...createRecord("a", DAY),
+        groups: [[groupKey({ key, label: null, path: null })]],
+      });
+
+      expect(createGroupOf([{ field: "weekday" }])(derived("1")).label).toBe(
+        "Monday",
+      );
+      expect(createGroupOf([{ field: "end-hour" }])(derived("15")).label).toBe(
+        "3 PM",
+      );
+      expect(
+        createGroupOf([{ field: "month" }])(derived("2027-07")).label,
+      ).toBe("July 2027");
+      expect(createGroupOf([])(derived("9")).label).toBe("9");
+    });
+
+    it("orders derived groups by their key, not their heading", () => {
+      const derived = (
+        id: string,
+        key: string,
+      ): ReturnType<typeof createRecord> => ({
+        ...createRecord(id, DAY),
+        groups: [[groupKey({ key, label: null, path: null })]],
+      });
+
+      expect(
+        groupCalendarEvents(
+          [derived("a", "5"), derived("b", "1"), derived("c", "0")],
+          { grouping: [{ field: "weekday" }] },
+        ).map((group) => group.label),
+      ).toStrictEqual(["Sunday", "Monday", "Friday"]);
     });
 
     it("names the group of events with none", () => {
@@ -238,10 +277,14 @@ describe("the calendar's groups", () => {
       it("reads a sort by count as no event sort, and one by start as one", () => {
         expect(
           toGroupSort([{ direction: "asc", key: "count" }], ROOTS),
-        ).toMatchObject({ isSorted: false });
+        ).toMatchObject({
+          isSorted: false,
+        });
         expect(
           toGroupSort([{ direction: "asc", key: "start" }], ROOTS),
-        ).toMatchObject({ isSorted: true });
+        ).toMatchObject({
+          isSorted: true,
+        });
         expect(toGroupSort(undefined, ROOTS)).toMatchObject({
           isSorted: false,
         });
@@ -362,7 +405,9 @@ describe("the calendar's groups", () => {
     it("groups by the first level of a grouping the user picked", () => {
       const groups = groupCalendarEvents(
         [createRecord("a", DAY, DAY, ["Body", "Sign"])],
-        { grouping: [{ field: "tag:body" }] },
+        {
+          grouping: [{ field: "tag:body" }],
+        },
       );
 
       expect(groups.map((group) => group.label)).toStrictEqual(["Body"]);
