@@ -6,6 +6,7 @@ import { Button, flattenFilterRules } from "@codebase/presentation";
 import { StripFoldButton } from "../query-strip-base/components/strip-fold-button/strip-fold-button";
 import { toFoldedStrip } from "../query-strip-base/query-strip-base.utilities";
 
+import { countActiveEventFilterRules } from "./components/event-filter-model/event-filter-tree.utilities";
 import { DERIVED_FIELD_IDS } from "./components/event-filter-model/event-filters.constants";
 import {
   FILTERS_BUTTON_CLASS_NAME,
@@ -15,6 +16,7 @@ import {
 } from "./filter-strip.constants";
 
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
+import type { EventFilterQuery } from "./components/event-filter-model/event-filters.types";
 import type { FilterRule } from "@codebase/presentation";
 import type { ReactElement } from "react";
 
@@ -43,28 +45,29 @@ export function createDateOpener(
  * The chips drawn, the names a fold hides, the fold in effect, and whether chips follow the head; nothing is drawn below a tablet.
  */
 export function deriveFilterStrip(
-  query: Parameters<typeof flattenFilterRules>[0],
+  query: EventFilterQuery,
   options: {
-    activeCount: number;
     fields: readonly { id: string; label: string }[];
     fold: StripFold | undefined;
     isTablet: boolean;
   },
 ): {
+  activeCount: number;
   folded: StripFold | undefined;
   hasChipsAfter: boolean;
   names: string[];
 } {
+  const activeCount = countActiveEventFilterRules(query);
   const drawn = options.isTablet ? flattenFilterRules(query) : [];
   const names = listFoldedFilterNames(drawn, options.fields);
   const folded = toFoldedStrip(options.fold, names.length);
   const hasChipsAfter = hasChipsAfterHead(
     folded !== undefined,
-    options.activeCount,
+    activeCount,
     drawn,
   );
 
-  return { folded, hasChipsAfter, names };
+  return { activeCount, folded, hasChipsAfter, names };
 }
 
 /**

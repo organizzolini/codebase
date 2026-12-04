@@ -1,14 +1,20 @@
+import { createElement } from "react";
+
+import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
 import { toEventFilterInput } from "../filter-strip/components/event-filter-model/event-filter-input.utilities";
 import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { TAG_FIELD_PREFIX } from "../filter-strip/components/event-filter-model/event-filters.constants";
 
-import { CUSTOM_ID, VIEWS } from "./view-strip.constants";
+import { CUSTOM_ID, CUSTOM_VIEW_ICON, VIEWS } from "./view-strip.constants";
 
 import type {
   FacetFieldsFragment,
   FacetValueFieldsFragment,
 } from "../../../../../graphql/generated/operations";
-import type { EventFilterNode } from "../filter-strip/components/event-filter-model/event-filters.types";
+import type {
+  EventFilterNode,
+  EventFilterQuery,
+} from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 import type {
@@ -19,10 +25,45 @@ import type {
   ViewSelection,
   ViewTagsReference,
 } from "./view-strip.types";
+import type { CascaderNode } from "@codebase/presentation";
 
 // 🔏 Private Functions
 
 // Loops rather than find or map callbacks keep the call stacks shallow.
+
+/** What the strip draws: the list's items, the view `activeId` names (Custom for none) with its icon, and the one ticked. */
+export function deriveViewStrip(
+  views: readonly ViewMatch[],
+  activeId: string,
+): {
+  active: string | undefined;
+  activeIcon: string;
+  items: CascaderNode[];
+  value: string[];
+} {
+  const items: CascaderNode[] = [];
+  let active = activeId === CUSTOM_ID ? "Custom" : undefined;
+  let activeIcon = CUSTOM_VIEW_ICON;
+  let value: string[] = [];
+
+  // Loops rather than callbacks keep the call stacks shallow.
+  for (const choice of listViewChoices(views)) {
+    items.push({
+      description: choice.description,
+      icon: createElement(TagIcon, { name: choice.icon }),
+      label: choice.label,
+      value: choice.id,
+    });
+
+    if (choice.id === activeId) {
+      active = choice.label;
+      activeIcon = choice.icon;
+      value = [activeId];
+    }
+  }
+
+  return { active, activeIcon, items, value };
+}
 
 /** The id of the view the link's filter, group and sort match, or custom; the API input, not ids, decides whether trees filter alike. */
 export function findActiveViewId(
@@ -95,6 +136,23 @@ export function resolveViews(
   }
 
   return views;
+}
+
+/** The link's filter, group and sort as a view writes them: the opening filter for none, no group for the default. */
+export function toLinkedSelection(
+  link: Readonly<{
+    effectiveFilter: EventFilterQuery;
+    filter: EventFilterQuery | undefined;
+    grouping: readonly EventGroupLevel[];
+    isDefaultGrouping: boolean;
+    sort: readonly GroupSort[] | undefined;
+  }>,
+): ViewSelection {
+  return {
+    filter: link.filter ?? link.effectiveFilter,
+    group: link.isDefaultGrouping ? undefined : [...link.grouping],
+    sort: link.sort === undefined ? undefined : [...link.sort],
+  };
 }
 
 /** The facet of the root with this name, if the data has it. */

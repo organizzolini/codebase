@@ -9,8 +9,8 @@ import {
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
-} from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { reduceTableGroups } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
+} from "../../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { reduceTableGroups } from "../../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.utilities";
 import {
   getLevelIcons,
   keepListedGroups,
@@ -18,12 +18,12 @@ import {
   listGroupIds,
   listGroupLevels,
   toResetKey,
-} from "../../components/layouts/table/table-groups.utilities";
-import { toTableRows } from "../../components/layouts/table/table.utilities";
+} from "../../../../../../components/layouts/table/table-groups.utilities";
+import { toTableRows } from "../../../../../../components/layouts/table/table.utilities";
 import {
   buildEventGroups,
   orderEventGroups,
-} from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+} from "../../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import { ID_SEPARATOR } from "./use-table-rows.constants";
 

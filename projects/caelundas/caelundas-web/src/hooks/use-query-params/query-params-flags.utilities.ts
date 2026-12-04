@@ -254,7 +254,7 @@ function listUnoffered(
     }
 
     for (const value of field.values) {
-      if (value[flag] === false) {
+      if (!value[flag]) {
         unoffered.add(value.id);
       }
     }

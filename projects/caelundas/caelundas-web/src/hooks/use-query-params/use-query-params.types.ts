@@ -54,7 +54,7 @@ export interface QueryParameters {
  * Each operation's state and handlers.
  */
 export type UseQueryParamsResult = Omit<UseGroupingResult, "isDefault"> &
-  UseFilteringResult &
+  Pick<UseFilteringResult, "filter" | "handleFilterChange"> &
   UseFoldingResult &
   UsePagingResult &
   UseSelectingResult &

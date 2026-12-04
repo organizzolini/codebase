@@ -83,7 +83,7 @@ export function buildFilterSections(
 export function isTagFilterable(tag: Readonly<EventQueryTag>): boolean {
   return (
     tag.value !== undefined &&
-    tag.value.isFilterable !== false &&
+    tag.value.isFilterable &&
     !tag.field.values.every((candidate) =>
       NUMERIC_TAG_NAME.test(candidate.name),
     )

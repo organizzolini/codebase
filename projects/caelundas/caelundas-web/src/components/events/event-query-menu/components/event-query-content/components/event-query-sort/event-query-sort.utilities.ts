@@ -80,7 +80,7 @@ export function isTagSortable(tag: Readonly<EventQueryTag>): boolean {
     return tag.field.menus.isSortable && tag.field.levels.length > 0;
   }
 
-  return tag.value.isSortable !== false && tag.branch;
+  return tag.value.isSortable && tag.branch;
 }
 
 // 🌎 Public Functions

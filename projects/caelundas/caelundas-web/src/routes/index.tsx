@@ -42,16 +42,15 @@ import {
   LAYOUT_PERIODS,
 } from "../hooks/use-layout-params/layout-names.constants";
 import { getDefaultLayout } from "../hooks/use-layout-params/layout-names.utilities";
-import { useLayoutParams } from "../hooks/use-layout-params/use-layout-params";
+import { useLayoutParams as useLayoutParameters } from "../hooks/use-layout-params/use-layout-params";
 import { dropUnofferedTags } from "../hooks/use-query-params/query-params-flags.utilities";
-import { useQueryParams } from "../hooks/use-query-params/use-query-params";
+import { useQueryParams as useQueryParameters } from "../hooks/use-query-params/use-query-params";
 
 import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
+import type { EventFilterQuery } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { FacetFieldsFragment } from "../graphql/generated/operations";
 import type { LayoutName } from "../hooks/use-layout-params/layout-names.types";
-import type { UseLayoutParamsResult } from "../hooks/use-layout-params/use-layout-params.types";
-import type { UseQueryParamsResult } from "../hooks/use-query-params/use-query-params.types";
 
 // 🧭 Route
 
@@ -140,8 +139,8 @@ function IndexPage(): ReactNode {
   // 🪝 Hooks
   const loaded = useCalendarPages(Route.useLoaderData());
   const timeZone = readTimeZone(loaded.dataset);
-  const layoutHandlers = useLayoutParams(timeZone);
-  const queryHandlers = useQueryParams(loaded.facets, {
+  const layoutHandlers = useLayoutParameters(timeZone);
+  const queryHandlers = useQueryParameters(loaded.facets, {
     effectiveFilter: loaded.filter,
     unoffered: loaded.unoffered,
   });
@@ -214,8 +213,8 @@ function IndexPage(): ReactNode {
                   facets={loaded.facets}
                   filters={
                     <IndexQueryControls
+                      effectiveFilter={loaded.filter}
                       facets={loaded.facets}
-                      handlers={handlers}
                       layout={layout}
                       menu={menu}
                       page={loaded.page}
@@ -271,26 +270,22 @@ function IndexPending(): ReactNode {
  */
 function IndexQueryControls(
   properties: Readonly<{
+    effectiveFilter: EventFilterQuery | undefined;
     facets: readonly FacetFieldsFragment[];
-    handlers: UseLayoutParamsResult & UseQueryParamsResult;
     layout: LayoutName;
     menu: { className: string; layout: LayoutName; timeZone: string };
     page: null | PageData;
     views: readonly ResolvedView[];
   }>,
 ): ReactNode {
-  const { facets, handlers, layout, menu, page, views } = properties;
+  const { effectiveFilter, facets, layout, menu, page, views } = properties;
 
   return (
     <QueryBar
       className="contents"
-      columns={handlers.columns}
       display={<CalendarDisplayMenu {...menu} />}
+      effectiveFilter={effectiveFilter}
       facets={facets}
-      filter={handlers.filter}
-      fold={handlers.fold}
-      grouping={handlers.grouping}
-      isDefaultGrouping={handlers.isDefaultGrouping}
       layout={layout}
       layoutStrip={
         <LayoutStrip
@@ -299,18 +294,7 @@ function IndexQueryControls(
           timeZone={menu.timeZone}
         />
       }
-      metrics={handlers.metrics}
-      onColumnsChange={handlers.handleColumnsChange}
-      onFilterChange={handlers.handleFilterChange}
-      onFoldChange={handlers.handleFoldChange}
-      onGroupingChange={handlers.handleGroupingChange}
-      onMetricsChange={handlers.handleMetricsChange}
-      onPageChange={handlers.handlePageChange}
-      onPageSizeChange={handlers.handlePageSizeChange}
-      onSortChange={handlers.handleSortChange}
-      onViewChange={handlers.handleViewSelect}
       page={page}
-      sort={handlers.sort}
       views={views}
     />
   );

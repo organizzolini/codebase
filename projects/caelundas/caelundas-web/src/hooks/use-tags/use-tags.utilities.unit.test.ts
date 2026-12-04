@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { focusSibling } from "./use-tag-picker.utilities";
+import { focusSibling } from "./use-tags.utilities";
 
 function createRow(list: HTMLElement, name: string): HTMLElement {
   const row = document.createElement("div");

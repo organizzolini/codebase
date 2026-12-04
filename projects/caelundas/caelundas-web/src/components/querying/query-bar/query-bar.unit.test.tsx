@@ -1,13 +1,24 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  within,
+} from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../testing/calendar/calendar-builders";
-import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
+import {
+  createSearchWrapper,
+  renderWithSearch,
+} from "../../../../testing/render-with-search";
 
 import { QueryBar } from "./query-bar";
+
+import type { QueryBarProperties } from "./query-bar";
 
 const FACETS = [
   facet({
@@ -25,126 +36,82 @@ const FACETS = [
   }),
 ];
 
+function listGroups(): (null | string)[] {
+  return screen
+    .getAllByRole("group")
+    .map((group) => group.getAttribute("aria-label"));
+}
+
+async function renderBar(
+  properties: Partial<QueryBarProperties> = {},
+  search: Readonly<Record<string, unknown>> = {},
+): ReturnType<typeof renderWithSearch> {
+  return renderWithSearch(
+    <QueryBar
+      facets={FACETS}
+      layout="timeline"
+      views={[]}
+      {...properties}
+    />,
+    search,
+  );
+}
+
+async function renderFolded(
+  fold?: string,
+): ReturnType<typeof renderWithSearch> {
+  return renderBar({ layout: "table" }, { fold });
+}
+
 describe(QueryBar, () => {
-  it("applies its class name", () => {
+  it("applies its class name", async () => {
+    const { wrapper } = await createSearchWrapper();
+
     render(
       <QueryBar
         className="query-bar"
         facets={FACETS}
-        filter={undefined}
-        grouping={[]}
         layout="timeline"
-        onColumnsChange={() => {}}
-        onFilterChange={() => {}}
-        onGroupingChange={() => {}}
-        onPageChange={() => {}}
-        onPageSizeChange={() => {}}
-        onSortChange={() => {}}
-        onViewChange={() => {}}
-        sort={undefined}
         views={[]}
       />,
+      { wrapper },
     );
 
     expect(screen.getByTestId("query-bar").className).toBe("query-bar");
   });
 
-  it("draws View, Group, Sort, then Filter in the timeline", () => {
-    renderWithCatalog(
-      <QueryBar
-        facets={FACETS}
-        filter={undefined}
-        grouping={[]}
-        layout="timeline"
-        onColumnsChange={() => {}}
-        onFilterChange={() => {}}
-        onGroupingChange={() => {}}
-        onPageChange={() => {}}
-        onPageSizeChange={() => {}}
-        onSortChange={() => {}}
-        onViewChange={() => {}}
-        sort={undefined}
-        views={[]}
-      />,
-    );
+  it("draws View, Group, Sort, then Filter in the timeline", async () => {
+    await renderBar();
 
-    const names = screen
-      .getAllByRole("group")
-      .map((group) => group.getAttribute("aria-label"));
-
-    expect(names).toStrictEqual(["Saved view", "Group", "Sort", "Filter"]);
+    expect(listGroups()).toStrictEqual([
+      "Saved view",
+      "Group",
+      "Sort",
+      "Filter",
+    ]);
   });
 
-  it("draws Group in every view, the month's only coloring events", () => {
-    renderWithCatalog(
-      <QueryBar
-        facets={FACETS}
-        filter={undefined}
-        grouping={[]}
-        layout="week"
-        onColumnsChange={() => {}}
-        onFilterChange={() => {}}
-        onGroupingChange={() => {}}
-        onPageChange={() => {}}
-        onPageSizeChange={() => {}}
-        onSortChange={() => {}}
-        onViewChange={() => {}}
-        sort={undefined}
-        views={[]}
-      />,
-    );
+  it("draws Group in every view, the month's only coloring events", async () => {
+    await renderBar({ layout: "week" });
 
     expect(screen.queryByRole("group", { name: "Group" })).not.toBeNull();
   });
 
-  it("draws Select, for the table's columns, in the table only", () => {
-    renderWithCatalog(
-      <QueryBar
-        facets={FACETS}
-        filter={undefined}
-        grouping={[]}
-        layout="table"
-        onColumnsChange={() => {}}
-        onFilterChange={() => {}}
-        onGroupingChange={() => {}}
-        onPageChange={() => {}}
-        onPageSizeChange={() => {}}
-        onSortChange={() => {}}
-        onViewChange={() => {}}
-        sort={undefined}
-        views={[]}
-      />,
-    );
+  it("draws Select, for the table's columns, in the table only", async () => {
+    await renderBar({ layout: "table" });
 
     expect(screen.getByRole("group", { name: "Select" })).toBeDefined();
   });
 
-  it("draws Select, Group, Sort and Filter, but no Page, in the Charts and Totals", () => {
-    for (const layout of ["charts", "totals"] as const) {
-      const { unmount } = renderWithCatalog(
-        <QueryBar
-          facets={FACETS}
-          filter={undefined}
-          grouping={[]}
-          layout={layout}
-          metrics={["events", "progressive-events"]}
-          onColumnsChange={() => {}}
-          onFilterChange={() => {}}
-          onGroupingChange={() => {}}
-          onPageChange={() => {}}
-          onPageSizeChange={() => {}}
-          onSortChange={() => {}}
-          onViewChange={() => {}}
-          sort={undefined}
-          views={[]}
-        />,
+  it.each(["charts", "totals"] as const)(
+    "draws Select, Group, Sort and Filter, but no Page, in the %s",
+    async (layout) => {
+      await renderBar(
+        { layout },
+        { "select.metrics": ["events", "progressive-events"] },
       );
 
-      const names = screen
-        .getAllByRole("group")
-        .map((group) => group.getAttribute("aria-label"));
-
-      expect(names).toStrictEqual([
+      expect(listGroups()).toStrictEqual([
         "Saved view",
         "Select",
         "Group",
@@ -154,77 +121,44 @@ describe(QueryBar, () => {
       expect(
         screen.getByRole("button", { name: "Progressive events" }),
       ).toBeDefined();
+    },
+  );
 
-      unmount();
-    }
-  });
-
-  it("writes a change of the metrics through its handler", async () => {
-    const onMetricsChange =
-      vi.fn<(metrics: readonly string[] | undefined) => void>();
-
-    renderWithCatalog(
-      <QueryBar
-        facets={FACETS}
-        filter={undefined}
-        grouping={[]}
-        layout="charts"
-        metrics={["events", "progressive-events"]}
-        onColumnsChange={() => {}}
-        onFilterChange={() => {}}
-        onGroupingChange={() => {}}
-        onMetricsChange={onMetricsChange}
-        onPageChange={() => {}}
-        onPageSizeChange={() => {}}
-        onSortChange={() => {}}
-        onViewChange={() => {}}
-        sort={undefined}
-        views={[]}
-      />,
+  it("writes a change of the metrics to the link", async () => {
+    const { getSearch } = await renderBar(
+      { layout: "charts" },
+      { "select.metrics": ["events", "progressive-events"] },
     );
+
     fireEvent.click(
       screen.getByRole("button", { name: "Progressive events options" }),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
-    expect(onMetricsChange).toHaveBeenCalledWith(["events"]);
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual(["events"]);
+    });
   });
 
-  it("draws Layout, Display, View, then the rest, in that order", () => {
-    renderWithCatalog(
-      <QueryBar
-        display={
-          <div
-            aria-label="Display"
-            role="group"
-          />
-        }
-        facets={FACETS}
-        filter={undefined}
-        grouping={[]}
-        layout="table"
-        layoutStrip={
-          <div
-            aria-label="Layout"
-            role="group"
-          />
-        }
-        onColumnsChange={() => {}}
-        onFilterChange={() => {}}
-        onGroupingChange={() => {}}
-        onPageChange={() => {}}
-        onPageSizeChange={() => {}}
-        onSortChange={() => {}}
-        onViewChange={() => {}}
-        page={{ count: 2, number: 1, size: 100, total: 150 }}
-        sort={undefined}
-        views={[]}
-      />,
-    );
+  it("draws Layout, Display, View, then the rest, in that order", async () => {
+    await renderBar({
+      display: (
+        <div
+          aria-label="Display"
+          role="group"
+        />
+      ),
+      layout: "table",
+      layoutStrip: (
+        <div
+          aria-label="Layout"
+          role="group"
+        />
+      ),
+      page: { count: 2, number: 1, size: 100, total: 150 },
+    });
 
-    const names = screen
-      .getAllByRole("group")
-      .map((group) => group.getAttribute("aria-label"));
+    const names = listGroups();
 
     expect(names.slice(0, 3)).toStrictEqual([
       "Layout",
@@ -234,35 +168,13 @@ describe(QueryBar, () => {
     expect(names.indexOf("Page")).toBe(3);
   });
 
-  it("draws Page after View and before Select, in the table only", () => {
-    renderWithCatalog(
-      <QueryBar
-        display={
-          <div
-            aria-label="Display"
-            role="group"
-          />
-        }
-        facets={FACETS}
-        filter={undefined}
-        grouping={[]}
-        layout="table"
-        onColumnsChange={() => {}}
-        onFilterChange={() => {}}
-        onGroupingChange={() => {}}
-        onPageChange={() => {}}
-        onPageSizeChange={() => {}}
-        onSortChange={() => {}}
-        onViewChange={() => {}}
-        page={{ count: 2, number: 1, size: 100, total: 150 }}
-        sort={undefined}
-        views={[]}
-      />,
-    );
+  it("draws Page after View and before Select, in the table only", async () => {
+    await renderBar({
+      layout: "table",
+      page: { count: 2, number: 1, size: 100, total: 150 },
+    });
 
-    const names = screen
-      .getAllByRole("group")
-      .map((group) => group.getAttribute("aria-label"));
+    const names = listGroups();
 
     expect(names.indexOf("Page")).toBe(names.indexOf("Saved view") + 1);
     expect(names.indexOf("Select")).toBe(names.indexOf("Page") + 1);
@@ -270,33 +182,8 @@ describe(QueryBar, () => {
   });
 
   describe("folding", () => {
-    function renderFolded(
-      fold: string | undefined,
-      onFoldChange?: (fold: string | undefined) => void,
-    ): void {
-      renderWithCatalog(
-        <QueryBar
-          facets={FACETS}
-          filter={undefined}
-          fold={fold}
-          grouping={[]}
-          layout="table"
-          onColumnsChange={() => {}}
-          onFilterChange={() => {}}
-          onFoldChange={onFoldChange}
-          onGroupingChange={() => {}}
-          onPageChange={() => {}}
-          onPageSizeChange={() => {}}
-          onSortChange={() => {}}
-          onViewChange={() => {}}
-          sort={undefined}
-          views={[]}
-        />,
-      );
-    }
-
-    it("folds the strips the link names, and no others", () => {
-      renderFolded("select,sort", vi.fn<(fold: string | undefined) => void>());
+    it("folds the strips the link names, and no others", async () => {
+      await renderFolded("select,sort");
 
       expect(
         within(screen.getByRole("group", { name: "Select" })).getAllByRole(
@@ -317,9 +204,8 @@ describe(QueryBar, () => {
     });
 
     it("writes a strip folded from a chip's menu beside the ones already folded", async () => {
-      const onFoldChange = vi.fn<(fold: string | undefined) => void>();
+      const { getSearch } = await renderFolded("select");
 
-      renderFolded("select", onFoldChange);
       fireEvent.click(
         within(screen.getByRole("group", { name: "Sort" })).getByRole(
           "button",
@@ -330,22 +216,19 @@ describe(QueryBar, () => {
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
 
-      expect(onFoldChange).toHaveBeenCalledWith("select,sort");
+      await waitFor(() => {
+        expect(getSearch().fold).toBe("select,sort");
+      });
     });
 
-    it("writes the link without a strip once it is unfolded, and drops it when none is left", () => {
-      const onFoldChange = vi.fn<(fold: string | undefined) => void>();
+    it("writes the link without a strip once it is unfolded, and drops it when none is left", async () => {
+      const { getSearch } = await renderFolded("select");
 
-      renderFolded("select", onFoldChange);
       fireEvent.click(screen.getByRole("button", { name: /3 Facets/u }));
 
-      expect(onFoldChange).toHaveBeenCalledWith(undefined);
-    });
-
-    it("folds nothing when the link cannot be written", () => {
-      renderFolded("select");
-
-      expect(screen.queryByTestId("strip-fold-button")).toBeNull();
+      await waitFor(() => {
+        expect(getSearch().fold).toBeUndefined();
+      });
     });
   });
 });

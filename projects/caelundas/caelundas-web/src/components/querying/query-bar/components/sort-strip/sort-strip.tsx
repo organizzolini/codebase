@@ -10,8 +10,10 @@ import {
 } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-strip-lines/use-strip-lines.constants";
+import { useStripLines } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
+import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.constants";
+import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
+import { useSorting } from "../../../../../hooks/use-query-params/hooks/use-sorting/use-sorting";
 import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
@@ -41,29 +43,18 @@ import {
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** Facets, shown sorts, layout, and the change handler. */
+/** Facets and layout; the sorts, columns and metrics are the link's. */
 export interface SortStripProperties {
   className?: string;
-  /**
-   * The columns the table shows; in the table, only they can be newly sorted by.
-   */
-  columns?: readonly string[] | undefined;
   facets?: readonly FacetFieldsFragment[] | undefined;
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
   layout: LayoutName;
-  /**
-   * The metrics the metric layouts measure; they can be sorted by any of these.
-   */
-  metrics?: readonly string[] | undefined;
-  onSortChange: (sort: GroupSort[] | undefined) => void;
-  sort: readonly GroupSort[] | undefined;
 }
 
 // 🧩 Component
@@ -72,25 +63,25 @@ export interface SortStripProperties {
 export function SortStrip(
   properties: Readonly<SortStripProperties>,
 ): ReactNode {
-  const {
-    className,
-    columns,
-    facets = [],
-    fold,
-    layout,
-    metrics,
-    onSortChange,
-    sort,
-  } = properties;
+  const { className, facets = [], fold, layout } = properties;
 
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
+  const { handleSortChange, sort } = useSorting();
+  const { columns, metrics } = useSelecting(facets);
   const { reference } = useStripLines(true);
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  const items = useMemo(
-    () => createLayoutSortItems(layout, { columns, fields, metrics }, catalog),
-    [catalog, columns, fields, metrics, layout],
-  );
+  const { fields, items } = useMemo(() => {
+    const all = createEventGroupFields(facets);
+
+    return {
+      fields: all,
+      items: createLayoutSortItems(
+        layout,
+        { columns, fields: all, metrics },
+        catalog,
+      ),
+    };
+  }, [catalog, columns, facets, metrics, layout]);
 
   // 🏗 Setup
   const sorts = sort === undefined || sort.length === 0 ? DEFAULT_SORTS : sort;
@@ -136,7 +127,7 @@ export function SortStrip(
               items={items}
               mode="tree"
               onValueChange={(next) => {
-                onSortChange(
+                handleSortChange(
                   toSorts(
                     keepHiddenValues(next, toSortValue(sorts), items),
                     sorts,
@@ -172,14 +163,14 @@ export function SortStrip(
               menu={createFacetMenu(items, {
                 defaultExpanded: SORT_EXPANDED,
                 onPick: (picked) => {
-                  onSortChange(replaceSortAt(sorts, index, picked));
+                  handleSortChange(replaceSortAt(sorts, index, picked));
                 },
                 selectable: isSortChoice,
                 value: toSortValue([current]),
               })}
               {...createSortChipActions(sorts, index, {
                 isDefault,
-                onSortChange,
+                onSortChange: handleSortChange,
               })}
               placeholder="Sort by..."
               title={pathSort(current, fields)}

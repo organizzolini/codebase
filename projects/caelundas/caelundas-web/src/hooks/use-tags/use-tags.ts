@@ -7,14 +7,11 @@ import {
   toTagTreeRows,
 } from "../../components/controls/filter-tag-editor/event-filter-tag-tree.utilities";
 
-import { KEY_ACTIONS } from "./use-tag-picker.constants";
-import { focusSibling, withoutFolders } from "./use-tag-picker.utilities";
+import { KEY_ACTIONS } from "./use-tags.constants";
+import { focusSibling, withoutFolders } from "./use-tags.utilities";
 
 import type { TagTreeRow } from "../../components/controls/filter-tag-editor/event-filter-tag-tree.types";
-import type {
-  UseTagPickerProperties,
-  UseTagPickerResult,
-} from "./use-tag-picker.types";
+import type { UseTagsProperties, UseTagsResult } from "./use-tags.types";
 import type { KeyboardEvent } from "react";
 
 // 🧩 Hook
@@ -22,9 +19,9 @@ import type { KeyboardEvent } from "react";
 /**
  * Holds what the tag picker needs from the builder's editor: the tags the rule holds, which are open, and the handlers that edit them.
  */
-export function useTagPicker(
-  properties: Readonly<UseTagPickerProperties>,
-): UseTagPickerResult {
+export function useTags(
+  properties: Readonly<UseTagsProperties>,
+): UseTagsResult {
   const {
     cancel,
     cascade = true,

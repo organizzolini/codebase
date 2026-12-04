@@ -9,8 +9,9 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-strip-lines/use-strip-lines.constants";
+import { useStripLines } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
+import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.constants";
+import { useGrouping } from "../../../../../hooks/use-query-params/hooks/use-grouping/use-grouping";
 import { GroupRunChips } from "../../../../controls/chip/components/strip-chip/components/group-run-chips/group-run-chips";
 import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
@@ -23,6 +24,7 @@ import {
   createEventGroupFields,
   getDefaultGrouping,
   getRootGrouping,
+  resolveEventGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
 import { isPickedRow } from "./components/group-strip-items/group-strip-items.utilities";
 import { createGroupHandlers } from "./components/group-strip-replace/group-strip-replace.utilities";
@@ -36,25 +38,23 @@ import { createGroupItems, getGroupHint } from "./group-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
-import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The data's facets, the grouping shown, and the change handler.
+ * The data's facets and layout; the grouping is the link's.
  */
 export interface GroupStripProperties {
   className?: string;
+  /** The filter the calendar opens on, which a link naming none stands for. */
+  effectiveFilter?: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
-  grouping: readonly EventGroupLevel[];
-  /** Whether the link names no grouping, so one "Tags" chip, which stays, stands for every root. */
-  isDefaultGrouping?: boolean | undefined;
   layout: LayoutName;
-  onGroupingChange: (grouping: EventGroupLevel[]) => void;
 }
 
 // 🧩 Component
@@ -63,35 +63,38 @@ export interface GroupStripProperties {
 export function GroupStrip(
   properties: Readonly<GroupStripProperties>,
 ): ReactNode {
-  const {
-    className,
-    facets,
-    fold,
-    grouping: linked,
-    isDefaultGrouping = false,
-    layout,
-    onGroupingChange,
-  } = properties;
+  const { className, effectiveFilter, facets, fold, layout } = properties;
 
   // 🪝 Hooks
   const { reference } = useStripLines();
   const { state } = use(TableGroupsContext);
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  const { defaultLevels, grouping } = useMemo(
-    () => ({
-      defaultLevels: [...getDefaultGrouping(fields).keys()],
-      grouping: isDefaultGrouping ? getRootGrouping(fields) : linked,
-    }),
-    [fields, isDefaultGrouping, linked],
-  );
+  const {
+    grouping: levels,
+    handleGroupingChange: onGroupingChange,
+    isDefault: isDefaultGrouping,
+  } = useGrouping(facets, { effectiveFilter });
+  const { defaultLevels, fields, grouping } = useMemo(() => {
+    const all = createEventGroupFields(facets);
+
+    return {
+      defaultLevels: [...getDefaultGrouping(all).keys()],
+      fields: all,
+      grouping: isDefaultGrouping
+        ? getRootGrouping(all)
+        : resolveEventGrouping(levels, all),
+    };
+  }, [facets, isDefaultGrouping, levels]);
 
   // 🏗 Setup
-  const items = useMemo(() => createGroupItems(fields), [fields]);
-  const { runLevels, runs } = useMemo(() => {
+  const { items, runLevels, runs } = useMemo(() => {
     const grouped = toGroupRuns(grouping);
 
-    return { runLevels: toRunLevels(grouped), runs: grouped };
-  }, [grouping]);
+    return {
+      items: createGroupItems(fields),
+      runLevels: toRunLevels(grouped),
+      runs: grouped,
+    };
+  }, [fields, grouping]);
   // Read here, not in a memo callback, which would add a frame to every stack beneath.
   const names = listGroupChipNames({
     fields,

@@ -8,11 +8,15 @@ import {
 } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useSelecting } from "../../../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
 import { ChipMenu } from "../../../../../../controls/chip/components/chip-menu/chip-menu";
 import { moveListItem } from "../../../../../../controls/chip/components/chip-menu/chip-menu.utilities";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { METRIC_BRANCHES } from "../../../../../../layouts/metrics/metrics.constants";
-import { getMetricOptions } from "../../../../../../layouts/metrics/metrics.utilities";
+import {
+  getMetricOptions,
+  resolveMetrics,
+} from "../../../../../../layouts/metrics/metrics.utilities";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
 import { SelectIcon, TITLE } from "../../select-strip.constants";
 import { SelectStripFlow } from "../select-strip-flow/select-strip-flow";
@@ -25,17 +29,13 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The metrics shown, and the handler for a new list of them. */
+/** The layout whose metrics the link lists. */
 export interface MetricSelectStripProperties {
   className?: string | undefined;
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
   /** The layout the metrics are for; the Charts do not offer dates. */
   layout?: LayoutName | undefined;
-  metrics: readonly string[];
-  onMetricsChange?:
-    | ((metrics: readonly string[] | undefined) => void)
-    | undefined;
 }
 
 // 🧩 Component
@@ -44,10 +44,12 @@ export interface MetricSelectStripProperties {
 export function MetricSelectStrip(
   properties: Readonly<MetricSelectStripProperties>,
 ): ReactNode {
-  const { className, fold, layout, metrics, onMetricsChange } = properties;
+  const { className, fold, layout } = properties;
 
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
+  const { handleMetricsChange: change, metrics: linked } = useSelecting();
+  const metrics = resolveMetrics(catalog, layout, linked);
   const items = useMemo(
     () => getMetricOptions(catalog, layout),
     [catalog, layout],
@@ -57,9 +59,6 @@ export function MetricSelectStrip(
   const expanded = METRIC_BRANCHES.map((branch) => branch.value);
 
   // 💪 Handlers
-  const change = (next: readonly string[]): void => {
-    onMetricsChange?.(next);
-  };
 
   // ♻️ Lifecycle
 

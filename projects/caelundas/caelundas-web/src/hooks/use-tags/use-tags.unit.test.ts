@@ -1,9 +1,9 @@
 import { act, renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { useTagPicker } from "./use-tag-picker";
+import { useTags } from "./use-tags";
 
-import type { UseTagPickerProperties } from "./use-tag-picker.types";
+import type { UseTagsProperties } from "./use-tags.types";
 import type { FilterOption } from "@codebase/presentation";
 
 const ITEMS: FilterOption[] = [
@@ -11,7 +11,7 @@ const ITEMS: FilterOption[] = [
   { data: { depth: 1, name: "Trine" }, label: "Trine", value: "trine" },
 ];
 
-function createProperties(value: unknown): UseTagPickerProperties {
+function createProperties(value: unknown): UseTagsProperties {
   return {
     cancel: vi.fn<() => void>(),
     commit: vi.fn<() => void>(),
@@ -32,9 +32,9 @@ function createProperties(value: unknown): UseTagPickerProperties {
   };
 }
 
-describe(useTagPicker, () => {
+describe(useTags, () => {
   it("returns its result", () => {
-    const { result } = renderHook(() => useTagPicker(createProperties([])));
+    const { result } = renderHook(() => useTags(createProperties([])));
 
     expect(result.current.rows.map((row) => row.item.value)).toStrictEqual([
       "aspect",
@@ -49,7 +49,7 @@ describe(useTagPicker, () => {
   });
 
   it("opens a tag to list the tags beneath it", () => {
-    const { result } = renderHook(() => useTagPicker(createProperties([])));
+    const { result } = renderHook(() => useTags(createProperties([])));
 
     act(() => {
       result.current.handleOpen("aspect", true);
@@ -69,7 +69,7 @@ describe(useTagPicker, () => {
       value: "sign",
     };
     const { result } = renderHook(() =>
-      useTagPicker({
+      useTags({
         ...properties,
         options: {
           ...properties.options,
@@ -87,7 +87,7 @@ describe(useTagPicker, () => {
 
   it("opens a folder on Space instead of ticking it, and ticks any other tag", () => {
     const properties = createProperties([]);
-    const { result } = renderHook(() => useTagPicker(properties));
+    const { result } = renderHook(() => useTags(properties));
     const press = (row: (typeof result.current.rows)[number]): void => {
       act(() => {
         result.current.handleOptionKeyDown(
@@ -120,7 +120,7 @@ describe(useTagPicker, () => {
 
   it("writes a tick at once, picking a tag whose every tag beneath is picked", () => {
     const properties = createProperties([]);
-    const { result } = renderHook(() => useTagPicker(properties));
+    const { result } = renderHook(() => useTags(properties));
 
     act(() => {
       result.current.handleToggle("trine");
@@ -134,9 +134,7 @@ describe(useTagPicker, () => {
 
   it("without cascading, adds a tag to the picks and removes it when picked", () => {
     const added = createProperties(["aspect"]);
-    const { result } = renderHook(() =>
-      useTagPicker({ ...added, cascade: false }),
-    );
+    const { result } = renderHook(() => useTags({ ...added, cascade: false }));
 
     act(() => {
       result.current.handleToggle("trine");

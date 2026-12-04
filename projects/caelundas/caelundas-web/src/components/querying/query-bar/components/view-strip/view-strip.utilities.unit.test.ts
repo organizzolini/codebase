@@ -1,17 +1,22 @@
+import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
+import { filterGroup } from "../../../../../../testing/event-filters";
+import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
 import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
 
-import { VIEWS } from "./view-strip.constants";
+import { CUSTOM_VIEW_ICON, VIEWS } from "./view-strip.constants";
 import {
+  deriveViewStrip,
   findActiveViewId,
   getViewSelection,
   listViewChoices,
   resolveViews,
+  toLinkedSelection,
 } from "./view-strip.utilities";
 
 const FACETS = [
@@ -293,6 +298,89 @@ describe("view-strip utilities", () => {
       });
       expect(getViewSelection(views, "retired")).toBeUndefined();
       expect(getViewSelection(views, undefined)).toBeUndefined();
+    });
+  });
+
+  describe(toLinkedSelection, () => {
+    const effectiveFilter = filterGroup("and");
+
+    it("falls back to the opening filter, and leaves the default grouping and no sort as none", () => {
+      expect(
+        toLinkedSelection({
+          effectiveFilter,
+          filter: undefined,
+          grouping: [{ field: "year" }],
+          isDefaultGrouping: true,
+          sort: undefined,
+        }),
+      ).toStrictEqual({
+        filter: effectiveFilter,
+        group: undefined,
+        sort: undefined,
+      });
+    });
+
+    it("keeps the link's filter, grouping and sort", () => {
+      const filter = filterGroup("or");
+
+      expect(
+        toLinkedSelection({
+          effectiveFilter,
+          filter,
+          grouping: [{ field: "year" }],
+          isDefaultGrouping: false,
+          sort: [{ direction: "asc", key: "name" }],
+        }),
+      ).toStrictEqual({
+        filter,
+        group: [{ field: "year" }],
+        sort: [{ direction: "asc", key: "name" }],
+      });
+    });
+  });
+
+  describe(deriveViewStrip, () => {
+    const views = resolveViews(FACETS);
+    const [first] = views;
+    const link = {
+      effectiveFilter: EMPTY_EVENT_FILTER,
+      filter: first?.filter,
+      grouping: first?.group ?? [],
+      isDefaultGrouping: first?.group === undefined,
+      sort: first?.sort,
+    };
+
+    const itemsOf = (): unknown[] =>
+      listViewChoices(views).map((choice) => ({
+        description: choice.description,
+        icon: createElement(TagIcon, { name: choice.icon }),
+        label: choice.label,
+        value: choice.id,
+      }));
+    const activeOf = (candidate: typeof link): string =>
+      findActiveViewId(views, toLinkedSelection(candidate));
+
+    it("names the view the link matches, with its icon, and ticks it", () => {
+      expect(deriveViewStrip(views, activeOf(link))).toStrictEqual({
+        active: first?.name,
+        activeIcon: first?.icon,
+        items: itemsOf(),
+        value: [first?.id],
+      });
+    });
+
+    it("names Custom when the link matches none, with the pencil icon and nothing ticked", () => {
+      expect(
+        deriveViewStrip(
+          views,
+          activeOf({ ...link, sort: [{ direction: "desc", key: "count" }] }),
+        ),
+      ).toStrictEqual({
+        active: "Custom",
+        activeIcon: CUSTOM_VIEW_ICON,
+        items: itemsOf(),
+        value: [],
+      });
     });
   });
 });

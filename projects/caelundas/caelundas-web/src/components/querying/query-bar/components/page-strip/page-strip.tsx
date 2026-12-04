@@ -8,8 +8,9 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-strip-lines/use-strip-lines.constants";
+import { useStripLines } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
+import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.constants";
+import { usePaging } from "../../../../../hooks/use-query-params/hooks/use-paging/use-paging";
 
 import { PageMenu } from "./components/page-menu/page-menu";
 import { TITLE } from "./page-strip.constants";
@@ -21,12 +22,10 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** The layout, the page answered and the handlers that move it. */
+/** The layout and the page answered; the strip moves the page itself. */
 export interface PageStripProperties {
   className?: string;
   layout: LayoutName;
-  onPageChange: (page: number) => void;
-  onSizeChange: (size: number) => void;
   /** Where the page sits; the strip draws nothing without it. */
   page: null | PageData | undefined;
 }
@@ -37,10 +36,11 @@ export interface PageStripProperties {
 export function PageStrip(
   properties: Readonly<PageStripProperties>,
 ): ReactNode {
-  const { className, layout, onPageChange, onSizeChange, page } = properties;
+  const { className, layout, page } = properties;
 
   // 🪝 Hooks
   const { reference } = useStripLines(layout === "table");
+  const { handlePageChange, handlePageSizeChange } = usePaging();
 
   // 🏗 Setup
 
@@ -62,8 +62,8 @@ export function PageStrip(
       className="w-64 max-w-[90vw] p-3"
     >
       <PageMenu
-        onPageChange={onPageChange}
-        onSizeChange={onSizeChange}
+        onPageChange={handlePageChange}
+        onSizeChange={handlePageSizeChange}
         page={page}
       />
     </PopoverContent>
@@ -98,7 +98,7 @@ export function PageStrip(
           aria-label="Previous page"
           disabled={page.number <= 1}
           onClick={() => {
-            onPageChange(page.number - 1);
+            handlePageChange(page.number - 1);
           }}
           size="icon-sm"
           variant="outline"
@@ -123,7 +123,7 @@ export function PageStrip(
           aria-label="Next page"
           disabled={page.number >= page.count}
           onClick={() => {
-            onPageChange(page.number + 1);
+            handlePageChange(page.number + 1);
           }}
           size="icon-sm"
           variant="outline"

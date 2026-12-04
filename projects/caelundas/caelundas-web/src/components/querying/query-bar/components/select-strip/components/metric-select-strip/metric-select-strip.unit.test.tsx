@@ -1,28 +1,19 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import { renderWithCatalog } from "../../../../../../../../testing/metrics/metric-catalog";
+import { renderWithSearch } from "../../../../../../../../testing/render-with-search";
 
 import { MetricSelectStrip } from "./metric-select-strip";
 
 import type { StripFold } from "../../../query-strip-base/query-strip-base.types";
 
-function renderStrip(metrics: readonly string[]): {
-  onMetricsChange: ReturnType<
-    typeof vi.fn<(metrics: readonly string[] | undefined) => void>
-  >;
-} {
-  const onMetricsChange =
-    vi.fn<(metrics: readonly string[] | undefined) => void>();
-
-  renderWithCatalog(
-    <MetricSelectStrip
-      metrics={metrics}
-      onMetricsChange={onMetricsChange}
-    />,
-  );
-
-  return { onMetricsChange };
+async function renderStrip(
+  metrics: readonly string[],
+  layout?: "charts" | "totals",
+): ReturnType<typeof renderWithSearch> {
+  return renderWithSearch(<MetricSelectStrip layout={layout} />, {
+    "select.metrics": metrics,
+  });
 }
 
 describe(MetricSelectStrip, () => {
@@ -31,12 +22,10 @@ describe(MetricSelectStrip, () => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
   });
 
-  it("applies its class name", () => {
-    renderWithCatalog(
-      <MetricSelectStrip
-        className="metric-select-strip"
-        metrics={["events"]}
-      />,
+  it("applies its class name", async () => {
+    await renderWithSearch(
+      <MetricSelectStrip className="metric-select-strip" />,
+      { "select.metrics": ["events"] },
     );
 
     expect(screen.getByTestId("metric-select-strip").className).toBe(
@@ -44,21 +33,16 @@ describe(MetricSelectStrip, () => {
     );
   });
 
-  it("offers no dates to the Charts", () => {
-    renderWithCatalog(
-      <MetricSelectStrip
-        layout="charts"
-        metrics={["events"]}
-      />,
-    );
+  it("offers no dates to the Charts", async () => {
+    await renderStrip(["events"], "charts");
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
 
     expect(screen.queryByText("Times")).toBeNull();
     expect(screen.queryByText("First start")).toBeNull();
   });
 
-  it("leads the Select button with the cursor icon", () => {
-    renderStrip(["events"]);
+  it("leads the Select button with the cursor icon", async () => {
+    await renderStrip(["events"]);
 
     expect(
       screen
@@ -68,8 +52,8 @@ describe(MetricSelectStrip, () => {
     ).toBe(true);
   });
 
-  it("shows a chip for each metric, in order", () => {
-    renderStrip(["progressive-events", "events"]);
+  it("shows a chip for each metric, in order", async () => {
+    await renderStrip(["progressive-events", "events"]);
 
     const names = screen
       .getAllByRole("button")
@@ -80,7 +64,7 @@ describe(MetricSelectStrip, () => {
   });
 
   it("lists the metrics under their branches, with their notes", async () => {
-    renderStrip(["events"]);
+    await renderStrip(["events"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
 
@@ -92,25 +76,34 @@ describe(MetricSelectStrip, () => {
   });
 
   it("adds a metric picked from the list after the others", async () => {
-    const { onMetricsChange } = renderStrip(["events"]);
+    const { getSearch } = await renderStrip(["events"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     fireEvent.click(await screen.findByText("Unique names"));
 
-    expect(onMetricsChange).toHaveBeenCalledWith(["events", "unique-names"]);
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual([
+        "events",
+        "unique-names",
+      ]);
+    });
   });
 
   it("removes a metric from its ellipsis menu", async () => {
-    const { onMetricsChange } = renderStrip(["events", "progressive-events"]);
+    const { getSearch } = await renderStrip(["events", "progressive-events"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Events options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
-    expect(onMetricsChange).toHaveBeenCalledWith(["progressive-events"]);
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual([
+        "progressive-events",
+      ]);
+    });
   });
 
   it("cannot remove the last metric", async () => {
-    renderStrip(["events"]);
+    await renderStrip(["events"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Events options" }));
 
@@ -120,31 +113,33 @@ describe(MetricSelectStrip, () => {
   });
 
   it("moves a metric right, and left, from its ellipsis menu", async () => {
-    const { onMetricsChange } = renderStrip(["events", "progressive-events"]);
+    const { getSearch } = await renderStrip(["events", "progressive-events"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Events options" }));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Move right" }),
     );
 
-    expect(onMetricsChange).toHaveBeenLastCalledWith([
-      "progressive-events",
-      "events",
-    ]);
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual([
+        "progressive-events",
+        "events",
+      ]);
+    });
 
-    fireEvent.click(
-      screen.getByRole("button", { name: "Progressive events options" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Events options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Move left" }));
 
-    expect(onMetricsChange).toHaveBeenLastCalledWith([
-      "progressive-events",
-      "events",
-    ]);
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual([
+        "events",
+        "progressive-events",
+      ]);
+    });
   });
 
-  it("shows a chip only for a metric the catalog names, with its icon", () => {
-    renderStrip(["events", "unknown-slug"]);
+  it("shows a chip only for a metric the catalog names, with its icon", async () => {
+    await renderStrip(["events", "unknown-slug"]);
 
     expect(screen.getByRole("button", { name: "Events" })).toBeDefined();
     expect(screen.queryByText("unknown-slug")).toBeNull();
@@ -155,44 +150,45 @@ describe(MetricSelectStrip, () => {
     ).toBeDefined();
   });
 
-  it("shows no chip until the catalog is read", () => {
-    render(<MetricSelectStrip metrics={["events"]} />);
+  it("shows no chip until the catalog is read", async () => {
+    await renderWithSearch(
+      <MetricSelectStrip />,
+      { "select.metrics": ["events"] },
+      { hasCatalog: false },
+    );
 
     expect(screen.queryByRole("button", { name: "Events" })).toBeNull();
   });
 
-  it("does nothing on a change without a handler", async () => {
-    renderWithCatalog(
-      <MetricSelectStrip metrics={["events", "progressive-events"]} />,
-    );
-
-    fireEvent.click(screen.getByRole("button", { name: "Events options" }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
-
-    expect(screen.getByTestId("metric-select-strip")).toBeDefined();
-  });
-
   it("keeps only a metric from its ellipsis menu", async () => {
-    const { onMetricsChange } = renderStrip(["events", "progressive-events"]);
+    const { getSearch } = await renderStrip(["events", "progressive-events"]);
 
     fireEvent.click(
       screen.getByRole("button", { name: "Progressive events options" }),
     );
     fireEvent.click(await screen.findByRole("menuitem", { name: "Only" }));
 
-    expect(onMetricsChange).toHaveBeenCalledWith(["progressive-events"]);
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual([
+        "progressive-events",
+      ]);
+    });
   });
 
   it("ticks every metric of a branch from its own checkbox, leaving the others", async () => {
-    const { onMetricsChange } = renderStrip(["events", "duration"]);
+    const { getSearch } = await renderStrip(["events", "duration"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     fireEvent.click(await screen.findByText("Counts"));
 
-    const next = onMetricsChange.mock.lastCall?.[0] ?? [];
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]?.slice(0, 2)).toStrictEqual([
+        "events",
+        "duration",
+      ]);
+    });
 
-    expect(next.slice(0, 2)).toStrictEqual(["events", "duration"]);
-    expect(next).toStrictEqual(
+    expect(getSearch()["select.metrics"]).toStrictEqual(
       expect.arrayContaining([
         "unique-names",
         "unique-tags",
@@ -202,7 +198,7 @@ describe(MetricSelectStrip, () => {
   });
 
   it("shows a branch ticked when all its metrics are, mixed when some, else cleared", async () => {
-    renderStrip([
+    await renderStrip([
       "events",
       "unique-names",
       "unique-tags",
@@ -223,7 +219,7 @@ describe(MetricSelectStrip, () => {
   });
 
   it("shows a branch mixed when only some of its metrics are ticked", async () => {
-    renderStrip(["events", "duration"]);
+    await renderStrip(["events", "duration"]);
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     await screen.findByText("Counts");
 
@@ -242,36 +238,36 @@ describe(MetricSelectStrip, () => {
       "days-with-events",
       "perfective-events",
     ];
-    const { rerender } = renderWithCatalog(
-      <MetricSelectStrip metrics={counts} />,
-    );
+    const { setSearch } = await renderStrip(counts);
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     await screen.findByText("Counts");
 
     expect(getBranch("Counts").getAttribute("aria-checked")).toBe("mixed");
 
-    rerender(<MetricSelectStrip metrics={[...counts, "progressive-events"]} />);
+    await setSearch({ "select.metrics": [...counts, "progressive-events"] });
 
     expect(getBranch("Counts").getAttribute("aria-selected")).toBe("true");
     expect(getBranch("Counts").getAttribute("aria-checked")).toBeNull();
 
-    rerender(<MetricSelectStrip metrics={["events", "progressive-events"]} />);
+    await setSearch({ "select.metrics": ["events", "progressive-events"] });
 
     expect(getBranch("Counts").getAttribute("aria-checked")).toBe("mixed");
   });
 
   it("ticks all of a mixed branch's metrics when it is pressed", async () => {
-    const { onMetricsChange } = renderStrip(["events"]);
+    const { getSearch } = await renderStrip(["events"]);
 
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     fireEvent.click(await screen.findByText("Counts"));
 
-    expect(onMetricsChange.mock.lastCall?.[0]).toHaveLength(6);
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toHaveLength(6);
+    });
   });
 
   it("clears all of a full branch's metrics when it is pressed", async () => {
-    const { onMetricsChange } = renderStrip([
+    const { getSearch } = await renderStrip([
       "duration",
       "events",
       "unique-names",
@@ -284,22 +280,22 @@ describe(MetricSelectStrip, () => {
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     fireEvent.click(await screen.findByText("Counts"));
 
-    expect(onMetricsChange).toHaveBeenLastCalledWith(["duration"]);
+    await waitFor(() => {
+      expect(getSearch()["select.metrics"]).toStrictEqual(["duration"]);
+    });
   });
 
   it("covers only the metrics the Charts offer, so a branch is full without the dates", async () => {
-    renderWithCatalog(
-      <MetricSelectStrip
-        layout="charts"
-        metrics={[
-          "events",
-          "unique-names",
-          "unique-tags",
-          "days-with-events",
-          "perfective-events",
-          "progressive-events",
-        ]}
-      />,
+    await renderStrip(
+      [
+        "events",
+        "unique-names",
+        "unique-tags",
+        "days-with-events",
+        "perfective-events",
+        "progressive-events",
+      ],
+      "charts",
     );
     fireEvent.click(screen.getByRole("button", { name: "Select" }));
     await screen.findByText("Counts");
@@ -309,25 +305,22 @@ describe(MetricSelectStrip, () => {
   });
 
   describe("folding", () => {
-    function renderFolded(isFolded: boolean): StripFold {
+    async function renderFolded(isFolded: boolean): Promise<StripFold> {
       const fold: StripFold = {
         isFolded,
         onFold: vi.fn<() => void>(),
         onUnfold: vi.fn<() => void>(),
       };
 
-      renderWithCatalog(
-        <MetricSelectStrip
-          fold={fold}
-          metrics={["progressive-events", "events"]}
-        />,
-      );
+      await renderWithSearch(<MetricSelectStrip fold={fold} />, {
+        "select.metrics": ["progressive-events", "events"],
+      });
 
       return fold;
     }
 
-    it("shows the Select button and a count of its chips, and unfolds when it is pressed", () => {
-      const fold = renderFolded(true);
+    it("shows the Select button and a count of its chips, and unfolds when it is pressed", async () => {
+      const fold = await renderFolded(true);
       const strip = screen.getByRole("group", { name: "Select" });
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
@@ -342,7 +335,7 @@ describe(MetricSelectStrip, () => {
     });
 
     it("folds from a chip's menu while it is unfolded", async () => {
-      const fold = renderFolded(false);
+      const fold = await renderFolded(false);
 
       fireEvent.click(
         screen.getByRole("button", { name: "Progressive events options" }),

@@ -10,11 +10,20 @@ import {
   calendarDateSchema,
 } from "./use-layout-params.constants";
 
-import type { LayoutParameters } from "./use-layout-params.types";
+import type { LayoutChange, LayoutParameters } from "./use-layout-params.types";
 
 // 🔏 Private Functions
 
 // 🌎 Public Functions
+
+/**
+ * A navigation's search updater: the link as it was, with a layout change written over it.
+ */
+export function mergeLayoutSearch(
+  change: Readonly<LayoutChange>,
+): (previous: LayoutChange) => LayoutChange {
+  return (previous) => ({ ...previous, ...change });
+}
 
 /**
  * Reads the layout's parameters; a value that does not parse falls back to its default, so a stale link still opens.

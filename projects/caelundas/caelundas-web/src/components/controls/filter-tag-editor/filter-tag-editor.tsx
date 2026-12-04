@@ -1,7 +1,7 @@
 import { Input } from "@codebase/presentation";
 
-import { useScrollExpandedToTop } from "../../../hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
-import { useTagPicker } from "../../../hooks/use-tag-picker/use-tag-picker";
+import { useScrollExpandedToTop } from "../../../hooks/use-tags/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
+import { useTags } from "../../../hooks/use-tags/use-tags";
 
 import { TagRow } from "./tag-row";
 
@@ -38,7 +38,7 @@ export function FilterTagEditor(
     handleSearchKeyDown,
     handleToggle,
     rows,
-  } = useTagPicker(properties);
+  } = useTags(properties);
   const { reference } = useScrollExpandedToTop();
 
   // 🏗 Setup

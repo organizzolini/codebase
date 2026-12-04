@@ -90,16 +90,21 @@ src/
     operations/                  # One .graphql document per query
     generated/                   # Generated typed documents and MSW handlers
   hooks/
-    use-layout-params/          # The layout, its look and day in the link, and the layout names
+    use-layout-params/          # The layout, its look and day in the link, and the layout names: one hook
+                                # per operation in hooks/ (use-layout, use-date-filtering, use-displaying)
     use-query-params/           # The query strips in the link: one hook per operation in hooks/ (use-filtering,
                                 # use-grouping, use-sorting, use-selecting, use-paging, use-folding,
-                                # use-viewing), each reading and writing its own keys, composed here
+                                # use-viewing), each reading and writing its own keys; each strip calls its own,
+                                # the page composes them for what it still needs (use-strip-lines sits under
+                                # use-folding, use-table-rows under use-grouping)
+    use-tags/                   # The tag picker's open rows and selection, shared by the tag lists
     use-skyfield-params/        # The skyfield keys in the link
     use-skyfield/               # The skyfield's link overrides, settings, and request
 testing/
   graphql-api.ts                 # Serves generated MSW handlers over the shared server
   calendar/calendar-api.ts, calendar/calendar-fixture.ts
                                  # Fixtures the mocked API answers with
+  render-with-search.tsx         # Renders a component on a memory router: its hooks read and write a real link
 ```
 
 ### Skyfield Data

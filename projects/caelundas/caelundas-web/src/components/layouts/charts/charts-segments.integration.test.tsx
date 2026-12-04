@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { stubChartSize } from "../../../../testing/chart-size";
-import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
+import { renderWithSearch } from "../../../../testing/render-with-search";
 import { GroupStrip } from "../../querying/query-bar/components/group-strip/group-strip";
 import { TableGroupsProvider } from "../table/components/table-groups-provider/table-groups-provider";
 
@@ -44,15 +44,13 @@ function readBars(): string[] {
     .map((bar) => bar.textContent);
 }
 
-function renderChartWithStrip(): void {
+async function renderChartWithStrip(): Promise<void> {
   serveCalendarApi();
-  renderWithCatalog(
+  await renderWithSearch(
     <TableGroupsProvider>
       <GroupStrip
         facets={[]}
-        grouping={GROUPING}
         layout="charts"
-        onGroupingChange={() => {}}
       />
       <Charts
         anchor={new Date("2026-03-01T12:00:00.000Z")}
@@ -66,6 +64,7 @@ function renderChartWithStrip(): void {
         timeZone="America/New_York"
       />
     </TableGroupsProvider>,
+    { group: GROUPING },
   );
 }
 
@@ -79,7 +78,7 @@ describe("charts segments", () => {
   });
 
   it("opens the stack of the piece clicked into its own bars and lists that group in the Group strip, and closes it when removed", async () => {
-    renderChartWithStrip();
+    await renderChartWithStrip();
 
     await waitFor(() => {
       expect(readBars()).toStrictEqual(["Alpha: 6", "Beta: 4"]);
@@ -122,7 +121,7 @@ describe("charts segments", () => {
   });
 
   it("opens the bar itself when the piece clicked has no subgroups, and lists it in the Group strip", async () => {
-    renderChartWithStrip();
+    await renderChartWithStrip();
 
     await waitFor(() => {
       expect(findPieces()).toHaveLength(4);

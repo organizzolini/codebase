@@ -8,7 +8,7 @@ import {
 import { Table as TableRoot } from "@codebase/presentation";
 
 import { AGENDA_DAY_COUNT } from "../../../hooks/use-layout-params/layout-names.constants";
-import { useTableRows } from "../../../hooks/use-table-rows/use-table-rows";
+import { useTableRows } from "../../../hooks/use-query-params/hooks/use-grouping/hooks/use-table-rows/use-table-rows";
 import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import { TableBodyRows } from "./components/table-body-rows/table-body-rows";

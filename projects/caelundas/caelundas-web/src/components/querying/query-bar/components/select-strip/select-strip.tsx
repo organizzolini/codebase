@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { Button } from "@codebase/presentation";
 
+import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
 import { ChipMenu } from "../../../../controls/chip/components/chip-menu/chip-menu";
 import { moveListItem } from "../../../../controls/chip/components/chip-menu/chip-menu.utilities";
 import {
@@ -24,15 +25,13 @@ import type { ReactNode } from "react";
 
 // 🔖 Type
 
-/** Facets, the columns shown, layout, and the change handler. */
+/** Facets and layout; the columns shown are the link's. */
 export interface SelectStripProperties {
   className?: string;
-  columns: readonly string[] | undefined;
   facets?: readonly FacetFieldsFragment[] | undefined;
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
   layout: LayoutName;
-  onColumnsChange: (columns: readonly string[] | undefined) => void;
 }
 
 // 🧩 Component
@@ -41,16 +40,10 @@ export interface SelectStripProperties {
 export function SelectStrip(
   properties: Readonly<SelectStripProperties>,
 ): ReactNode {
-  const {
-    className,
-    columns = NO_COLUMNS,
-    facets = [],
-    fold,
-    layout,
-    onColumnsChange,
-  } = properties;
+  const { className, facets = [], fold, layout } = properties;
 
   // 🪝 Hooks
+  const { columns = NO_COLUMNS, handleColumnsChange } = useSelecting(facets);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const items = useMemo(() => createColumnItems(fields), [fields]);
 
@@ -97,25 +90,25 @@ export function SelectStrip(
                   index === 0
                     ? undefined
                     : () => {
-                        onColumnsChange(moveListItem(order, index, -1));
+                        handleColumnsChange(moveListItem(order, index, -1));
                       }
                 }
                 onMoveRight={
                   index === shown.length - 1
                     ? undefined
                     : () => {
-                        onColumnsChange(moveListItem(order, index, 1));
+                        handleColumnsChange(moveListItem(order, index, 1));
                       }
                 }
                 onOnly={
                   shown.length === 1
                     ? undefined
                     : () => {
-                        onColumnsChange(toColumnIds([column.id], ids));
+                        handleColumnsChange(toColumnIds([column.id], ids));
                       }
                 }
                 onRemove={() => {
-                  onColumnsChange(
+                  handleColumnsChange(
                     toColumnIds(
                       order.filter((_entry, at) => at !== index),
                       ids,
@@ -134,7 +127,7 @@ export function SelectStrip(
           <ColumnPicker
             ids={ids}
             items={items}
-            onColumnsChange={onColumnsChange}
+            onColumnsChange={handleColumnsChange}
           />
         }
       />

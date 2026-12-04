@@ -1,10 +1,11 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import {
   facet,
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
+import { renderWithSearch } from "../../../../../../testing/render-with-search";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
@@ -38,32 +39,35 @@ const FACETS = [
       }),
     ],
   }),
+  facet({
+    id: "other",
+    name: "Other",
+    values: [
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "extra",
+        name: "Extra",
+        path: "Extra",
+      }),
+    ],
+  }),
 ];
 
 const TYPE: EventGroupLevel = { field: "tag:type" };
 
-function renderStrip(
+async function renderStrip(
   grouping: EventGroupLevel[] = [],
   isDefaultGrouping = false,
   layout: LayoutName = "timeline",
-): {
-  onGroupingChange: ReturnType<
-    typeof vi.fn<(grouping: EventGroupLevel[]) => void>
-  >;
-} {
-  const onGroupingChange = vi.fn<(grouping: EventGroupLevel[]) => void>();
-
-  render(
+): ReturnType<typeof renderWithSearch> {
+  return renderWithSearch(
     <GroupStrip
       facets={FACETS}
-      grouping={grouping}
-      isDefaultGrouping={isDefaultGrouping}
       layout={layout}
-      onGroupingChange={onGroupingChange}
     />,
+    isDefaultGrouping ? {} : { group: grouping },
   );
-
-  return { onGroupingChange };
 }
 
 describe(GroupStrip, () => {
@@ -72,8 +76,8 @@ describe(GroupStrip, () => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
   });
 
-  it("flags each of its buttons as an item of one wrapping strip", () => {
-    renderStrip();
+  it("flags each of its buttons as an item of one wrapping strip", async () => {
+    await renderStrip();
 
     const strip = screen.getByRole("group", { name: "Group" });
 
@@ -82,22 +86,21 @@ describe(GroupStrip, () => {
     expect(strip.className).toContain("[&>[data-line-start]]:border-l!");
   });
 
-  it("applies its class name", () => {
-    render(
+  it("applies its class name", async () => {
+    await renderWithSearch(
       <GroupStrip
         className="group-strip"
         facets={FACETS}
-        grouping={[]}
         layout="timeline"
-        onGroupingChange={() => {}}
       />,
+      { group: [] },
     );
 
     expect(screen.getByTestId("group-strip").className).toBe("group-strip");
   });
 
-  it("draws one Tags chip while the link names no grouping", () => {
-    renderStrip([], true);
+  it("draws one Tags chip while the link names no grouping", async () => {
+    await renderStrip([], true);
 
     expect(screen.getByRole("group", { name: "Group" }).textContent).toBe(
       "GroupTags",
@@ -106,8 +109,8 @@ describe(GroupStrip, () => {
 
   it.each(["month", "week", "day", "table", "timeline"] as const)(
     "draws the one Tags chip on the %s too",
-    (layout) => {
-      renderStrip([], true, layout);
+    async (layout) => {
+      await renderStrip([], true, layout);
 
       expect(screen.getByRole("group", { name: "Group" }).textContent).toBe(
         "GroupTags",
@@ -116,7 +119,7 @@ describe(GroupStrip, () => {
   );
 
   it("cannot remove the Tags chip, so some grouping always stays", async () => {
-    const { onGroupingChange } = renderStrip([], true);
+    const { getSearch } = await renderStrip([], true);
 
     fireEvent.click(screen.getByRole("button", { name: "Tags options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
@@ -126,19 +129,19 @@ describe(GroupStrip, () => {
         .getByRole("menuitem", { name: "Remove" })
         .getAttribute("aria-disabled"),
     ).toBe("true");
-    expect(onGroupingChange).not.toHaveBeenCalled();
+    expect(getSearch().group).toBeUndefined();
   });
 
-  it("draws one chip per level, in order, joined to the Group button", () => {
-    renderStrip([TYPE]);
+  it("draws one chip per level, in order, joined to the Group button", async () => {
+    await renderStrip([TYPE]);
 
     const group = screen.getByRole("group", { name: "Group" });
 
     expect(group.textContent).toBe("GroupType");
   });
 
-  it("labels a level that groups by a tag's children with the tag's own name", () => {
-    renderStrip([{ field: "tag:type", parent: "aspect" }]);
+  it("labels a level that groups by a tag's children with the tag's own name", async () => {
+    await renderStrip([{ field: "tag:type", parent: "aspect" }]);
 
     expect(screen.getByRole("group", { name: "Group" }).textContent).toBe(
       "GroupAspect",
@@ -147,7 +150,7 @@ describe(GroupStrip, () => {
   });
 
   it("opens a chip on the whole tree, and a branch's name only opens it", async () => {
-    const { onGroupingChange } = renderStrip([TYPE]);
+    const { getSearch } = await renderStrip([TYPE]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type" }));
     fireEvent.change(await screen.findByPlaceholderText("Group by..."), {
@@ -155,47 +158,55 @@ describe(GroupStrip, () => {
     });
     fireEvent.click(await screen.findByText("Aspect"));
 
-    expect(onGroupingChange).not.toHaveBeenCalled();
+    expect(getSearch().group).toStrictEqual([TYPE]);
 
     fireEvent.click(screen.getByRole("checkbox", { name: "Pick Aspect" }));
 
     // The level with no tags holds the whole root, so its box clears the tag.
-    expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([]);
+    await waitFor(() => {
+      expect(getSearch().group).toBeUndefined();
+    });
   });
 
   it("takes a level out from its ellipsis menu", async () => {
-    const { onGroupingChange } = renderStrip([TYPE]);
+    const { getSearch } = await renderStrip([TYPE]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Remove" }));
 
-    expect(onGroupingChange).toHaveBeenCalledWith([]);
+    await waitFor(() => {
+      expect(getSearch().group).toBeUndefined();
+    });
   });
 
   it("moves a level left or right from its menu", async () => {
     const other: EventGroupLevel = { field: "tag:other" };
-    const { onGroupingChange } = renderStrip([TYPE, other]);
+    const { getSearch } = await renderStrip([TYPE, other]);
 
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
     fireEvent.click(
       await screen.findByRole("menuitem", { name: "Move right" }),
     );
 
-    expect(onGroupingChange).toHaveBeenLastCalledWith([other, TYPE]);
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([other, TYPE]);
+    });
   });
 
   it("moves a level left from its menu", async () => {
     const other: EventGroupLevel = { field: "tag:other" };
-    const { onGroupingChange } = renderStrip([TYPE, other]);
+    const { getSearch } = await renderStrip([TYPE, other]);
 
-    fireEvent.click(screen.getByRole("button", { name: "tag:other options" }));
+    fireEvent.click(screen.getByRole("button", { name: "Other options" }));
     fireEvent.click(await screen.findByRole("menuitem", { name: "Move left" }));
 
-    expect(onGroupingChange).toHaveBeenLastCalledWith([other, TYPE]);
+    await waitFor(() => {
+      expect(getSearch().group).toStrictEqual([other, TYPE]);
+    });
   });
 
   it("grays a tag root out with no box, and pressing its name only opens it", async () => {
-    const { onGroupingChange } = renderStrip();
+    const { getSearch } = await renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
 
@@ -208,11 +219,11 @@ describe(GroupStrip, () => {
 
     fireEvent.click(screen.getByText("Type"));
 
-    expect(onGroupingChange).not.toHaveBeenCalled();
+    expect(getSearch().group).toBeUndefined();
   });
 
   it("gives a tag root a split button that ticks the tags beneath it", async () => {
-    const { onGroupingChange } = renderStrip();
+    const { getSearch } = await renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
     fireEvent.click(
@@ -221,11 +232,13 @@ describe(GroupStrip, () => {
       }),
     );
 
-    expect(onGroupingChange).toHaveBeenCalledTimes(1);
+    await waitFor(() => {
+      expect(getSearch().group?.[0]?.field).toBe("tag:type");
+    });
   });
 
   it("holds the tag roots under a Tag row, open from the start, with no box on it", async () => {
-    renderStrip([{ field: "day" }]);
+    await renderStrip([{ field: "day" }]);
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
 
@@ -241,14 +254,13 @@ describe(GroupStrip, () => {
 
   it.each(["month", "week", "day"] as const)(
     "draws in the %s view too, saying it colors events by the first group",
-    (layout) => {
-      render(
+    async (layout) => {
+      await renderWithSearch(
         <GroupStrip
           facets={FACETS}
-          grouping={[]}
           layout={layout}
-          onGroupingChange={() => {}}
         />,
+        { group: [] },
       );
 
       expect(screen.queryByTestId("group-strip")).not.toBeNull();
@@ -264,7 +276,7 @@ describe(GroupStrip, () => {
       const collapseAll = vi.fn();
       const expandAll = vi.fn();
 
-      render(
+      await renderWithSearch(
         <TableGroupsContext
           value={{
             canCollapse: () => true,
@@ -278,11 +290,10 @@ describe(GroupStrip, () => {
         >
           <GroupStrip
             facets={FACETS}
-            grouping={[TYPE]}
             layout={layout}
-            onGroupingChange={() => {}}
           />
         </TableGroupsContext>,
+        { group: [TYPE] },
       );
       fireEvent.click(screen.getByRole("button", { name: "Type options" }));
       fireEvent.click(
@@ -301,7 +312,7 @@ describe(GroupStrip, () => {
   );
 
   it("reads the Charts' open groups as none until one is toggled, so its chips offer only Expand all", async () => {
-    render(
+    await renderWithSearch(
       <TableGroupsContext
         value={{
           // The state holds the table's lazy first path, which the chart does not draw.
@@ -316,11 +327,10 @@ describe(GroupStrip, () => {
       >
         <GroupStrip
           facets={FACETS}
-          grouping={[TYPE]}
           layout="charts"
-          onGroupingChange={() => {}}
         />
       </TableGroupsContext>,
+      { group: [TYPE] },
     );
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
 
@@ -332,7 +342,7 @@ describe(GroupStrip, () => {
   it("lists the groups opened by name after the levels, closing one from its chip", async () => {
     const dispatch = vi.fn();
 
-    render(
+    await renderWithSearch(
       <TableGroupsContext
         value={{
           canCollapse: () => false,
@@ -350,11 +360,10 @@ describe(GroupStrip, () => {
       >
         <GroupStrip
           facets={FACETS}
-          grouping={[TYPE]}
           layout="charts"
-          onGroupingChange={() => {}}
         />
       </TableGroupsContext>,
+      { group: [TYPE] },
     );
 
     expect(screen.getByText("Alpha")).toBeDefined();
@@ -366,7 +375,7 @@ describe(GroupStrip, () => {
   });
 
   it("leaves them out of the menu when no groups are registered", async () => {
-    renderStrip([TYPE]);
+    await renderStrip([TYPE]);
     fireEvent.click(screen.getByRole("button", { name: "Type options" }));
 
     await screen.findByRole("menuitem", { name: "Remove" });
@@ -377,33 +386,31 @@ describe(GroupStrip, () => {
   describe("folding", () => {
     const YEAR: EventGroupLevel = { field: "year" };
 
-    function renderFolded(
+    async function renderFolded(
       isFolded: boolean,
       grouping: EventGroupLevel[] = [TYPE, YEAR],
       isDefaultGrouping = false,
-    ): StripFold {
+    ): Promise<StripFold> {
       const fold: StripFold = {
         isFolded,
         onFold: vi.fn<() => void>(),
         onUnfold: vi.fn<() => void>(),
       };
 
-      render(
+      await renderWithSearch(
         <GroupStrip
           facets={FACETS}
           fold={fold}
-          grouping={grouping}
-          isDefaultGrouping={isDefaultGrouping}
           layout="timeline"
-          onGroupingChange={() => {}}
         />,
+        isDefaultGrouping ? {} : { group: grouping },
       );
 
       return fold;
     }
 
-    it("shows the Group button and a count of its chips, and unfolds when it is pressed", () => {
-      const fold = renderFolded(true);
+    it("shows the Group button and a count of its chips, and unfolds when it is pressed", async () => {
+      const fold = await renderFolded(true);
       const strip = screen.getByRole("group", { name: "Group" });
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
@@ -418,16 +425,16 @@ describe(GroupStrip, () => {
       expect(fold.onUnfold).toHaveBeenCalledTimes(1);
     });
 
-    it("counts the one Tags chip of the default grouping, and the groups picked in the layout", () => {
-      renderFolded(true, [], true);
+    it("counts the one Tags chip of the default grouping, and the groups picked in the layout", async () => {
+      await renderFolded(true, [], true);
 
       expect(screen.getByRole("button", { name: /1 Facet,/u }).title).toBe(
         "Tags",
       );
     });
 
-    it("counts the groups picked in the layout among the chips", () => {
-      render(
+    it("counts the groups picked in the layout among the chips", async () => {
+      await renderWithSearch(
         <TableGroupsContext
           value={{
             canCollapse: () => false,
@@ -450,11 +457,10 @@ describe(GroupStrip, () => {
               onFold: () => {},
               onUnfold: () => {},
             }}
-            grouping={[TYPE]}
             layout="charts"
-            onGroupingChange={() => {}}
           />
         </TableGroupsContext>,
+        { group: [TYPE] },
       );
 
       expect(screen.getByRole("button", { name: /2 Facets/u }).title).toBe(
@@ -463,7 +469,7 @@ describe(GroupStrip, () => {
     });
 
     it("folds from a chip's menu while it is unfolded", async () => {
-      const fold = renderFolded(false);
+      const fold = await renderFolded(false);
 
       expect(screen.queryByTestId("strip-fold-button")).toBeNull();
 
@@ -475,8 +481,8 @@ describe(GroupStrip, () => {
       expect(fold.onFold).toHaveBeenCalledTimes(1);
     });
 
-    it("never folds without a fold", () => {
-      renderStrip([TYPE, YEAR]);
+    it("never folds without a fold", async () => {
+      await renderStrip([TYPE, YEAR]);
 
       expect(screen.queryByTestId("strip-fold-button")).toBeNull();
     });

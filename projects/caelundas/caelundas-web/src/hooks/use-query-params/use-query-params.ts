@@ -32,7 +32,7 @@ export function useQueryParams(
   const { effectiveFilter, unoffered } = options;
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
-  const filtering = useFiltering(effectiveFilter);
+  const { filter, handleFilterChange } = useFiltering(effectiveFilter);
   const folding = useFolding();
   const grouping = useGrouping(facets, { effectiveFilter });
   const paging = usePaging();
@@ -54,13 +54,14 @@ export function useQueryParams(
 
   // 🎁 Result
   return {
-    ...filtering,
     ...folding,
     ...paging,
     ...selecting,
     ...sorting,
     ...viewing,
+    filter,
     grouping: grouping.grouping,
+    handleFilterChange,
     handleGroupingChange: grouping.handleGroupingChange,
     isDefaultGrouping: grouping.isDefault,
   };

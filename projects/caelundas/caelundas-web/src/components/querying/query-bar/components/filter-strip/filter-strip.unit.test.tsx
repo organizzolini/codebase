@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
@@ -9,34 +9,32 @@ import {
   fieldRule,
   filterGroup,
 } from "../../../../../../testing/event-filters";
+import { renderWithSearch } from "../../../../../../testing/render-with-search";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 
-import { createEventFilterFields } from "./components/event-filter-model/event-filter-fields.utilities";
 import { FilterStrip } from "./filter-strip";
 import { STRIP_CLASS_NAME } from "./filter-strip.constants";
 
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 
 describe(FilterStrip, () => {
-  it("applies its class name", () => {
-    render(
+  it("applies its class name", async () => {
+    await renderWithSearch(
       <FilterStrip
         className="filter-strip"
-        fields={[]}
-        filter={undefined}
-        onFilterChange={vi.fn<(filter: unknown) => void>()}
+        facets={[]}
+        layout="month"
       />,
     );
 
     expect(screen.getByTestId("filter-strip").className).toBe("filter-strip");
   });
 
-  it("has no Clear button and shows no count on Filter", () => {
-    render(
+  it("has no Clear button and shows no count on Filter", async () => {
+    await renderWithSearch(
       <FilterStrip
-        fields={[]}
-        filter={undefined}
-        onFilterChange={vi.fn<(filter: unknown) => void>()}
+        facets={[]}
+        layout="month"
       />,
     );
 
@@ -49,12 +47,11 @@ describe(FilterStrip, () => {
     expect(filter.className).not.toContain("rounded-r-none");
   });
 
-  it("keeps Filter in a head that closes its own line", () => {
-    render(
+  it("keeps Filter in a head that closes its own line", async () => {
+    await renderWithSearch(
       <FilterStrip
-        fields={[]}
-        filter={undefined}
-        onFilterChange={vi.fn<(filter: unknown) => void>()}
+        facets={[]}
+        layout="month"
       />,
     );
 
@@ -100,25 +97,17 @@ describe(FilterStrip, () => {
       name: "Planet-sign events",
     };
 
-    it("goes back to the default view when the link's filter is dropped", () => {
-      const properties = {
-        fields: [],
-        onFilterChange: vi.fn<(filter: unknown) => void>(),
-        views: [VIEW],
-      };
-      const { rerender } = render(
+    it("goes back to the default view when the link's filter is dropped", async () => {
+      const { setSearch } = await renderWithSearch(
         <FilterStrip
-          {...properties}
-          filter={VIEW.filter}
+          facets={[]}
+          layout="month"
+          views={[VIEW]}
         />,
+        { filter: VIEW.filter },
       );
 
-      rerender(
-        <FilterStrip
-          {...properties}
-          filter={undefined}
-        />,
-      );
+      await setSearch({});
 
       // The view offered is not the default one, so nothing is left
       // filtered.
@@ -129,7 +118,7 @@ describe(FilterStrip, () => {
   });
 
   describe("folding", () => {
-    const FIELDS = createEventFilterFields([
+    const FACETS = [
       facet({
         id: "tag-aspect",
         name: "Type",
@@ -143,7 +132,7 @@ describe(FilterStrip, () => {
           }),
         ],
       }),
-    ]);
+    ];
     const QUERY = filterGroup(
       "and",
       fieldRule("tag:tag-aspect", "is_any_of", ["tag-ingress"]),
@@ -151,31 +140,34 @@ describe(FilterStrip, () => {
       fieldRule("date", "between", ["2026-03-01", "2026-03-31"]),
     );
 
-    function renderFolded(isFolded: boolean, hasNavigation = false): StripFold {
+    async function renderFolded(
+      isFolded: boolean,
+      hasNavigation = false,
+    ): Promise<StripFold> {
       const fold: StripFold = {
         isFolded,
         onFold: vi.fn<() => void>(),
         onUnfold: vi.fn<() => void>(),
       };
 
-      render(
+      await renderWithSearch(
         <CalendarNavigationSlot
           value={hasNavigation ? <div aria-label="Navigate" /> : null}
         >
           <FilterStrip
-            fields={FIELDS}
-            filter={QUERY}
+            facets={FACETS}
             fold={fold}
-            onFilterChange={vi.fn<(filter: unknown) => void>()}
+            layout="month"
           />
         </CalendarNavigationSlot>,
+        { filter: QUERY },
       );
 
       return fold;
     }
 
-    it("puts the required date range before the count, with no menu of its own", () => {
-      renderFolded(true, true);
+    it("puts the required date range before the count, with no menu of its own", async () => {
+      await renderFolded(true, true);
 
       const order = [
         ...document.querySelectorAll<HTMLElement>(
@@ -188,7 +180,7 @@ describe(FilterStrip, () => {
     });
 
     it("offers neither Fold nor Remove on a date rule's chip", async () => {
-      renderFolded(true);
+      await renderFolded(true);
 
       fireEvent.click(
         await screen.findByRole("button", { name: /^Date filter options/u }),
@@ -199,8 +191,8 @@ describe(FilterStrip, () => {
       expect(screen.queryByRole("menuitem", { name: "Remove" })).toBeNull();
     });
 
-    it("shows the Filter button, a count of the chips it hides, and the date range that stays", () => {
-      const fold = renderFolded(true);
+    it("shows the Filter button, a count of the chips it hides, and the date range that stays", async () => {
+      const fold = await renderFolded(true);
       const group = screen.getByRole("group", { name: "Filter" });
 
       expect(group.querySelectorAll("button")).toHaveLength(1);
@@ -218,7 +210,7 @@ describe(FilterStrip, () => {
     });
 
     it("draws every chip and no count while unfolded, and folds from a chip's menu", async () => {
-      const fold = renderFolded(false);
+      const fold = await renderFolded(false);
 
       expect(screen.queryByTestId("strip-fold-button")).toBeNull();
       expect(document.querySelectorAll("[data-slot=filter-chip]")).toHaveLength(
@@ -236,12 +228,12 @@ describe(FilterStrip, () => {
     });
 
     it("offers no Fold without a fold", async () => {
-      render(
+      await renderWithSearch(
         <FilterStrip
-          fields={FIELDS}
-          filter={QUERY}
-          onFilterChange={vi.fn<(filter: unknown) => void>()}
+          facets={FACETS}
+          layout="month"
         />,
+        { filter: QUERY },
       );
       const [chip] = await screen.findAllByRole("button", {
         name: /filter options/u,

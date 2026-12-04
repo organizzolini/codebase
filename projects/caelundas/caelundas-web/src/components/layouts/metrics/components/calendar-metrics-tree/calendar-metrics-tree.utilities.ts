@@ -26,7 +26,7 @@ export function describeMetricGroups(
 
   for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
     // A preview child is data of its parent, never a group of the table.
-    if (node.isPreview !== true) {
+    if (!node.isPreview) {
       entries.push({ id: node.id, level: node.level });
       pending.push(...(node.children ?? []));
     }
@@ -34,7 +34,7 @@ export function describeMetricGroups(
 
   for (
     let node = groups[0];
-    node !== undefined && node.isPreview !== true;
+    node !== undefined && !node.isPreview;
     node = node.children?.[0]
   ) {
     firstPath.push(node.id);

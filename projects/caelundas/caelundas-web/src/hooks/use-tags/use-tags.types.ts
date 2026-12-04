@@ -7,7 +7,7 @@ import type { KeyboardEvent } from "react";
 /**
  * What the tag picker reads from the builder's editor properties.
  */
-export type UseTagPickerProperties = Pick<
+export type UseTagsProperties = Pick<
   FilterEditorProps,
   "cancel" | "commit" | "field" | "onValueChange" | "options" | "value"
 > & {
@@ -20,7 +20,7 @@ export type UseTagPickerProperties = Pick<
 /**
  * The tag picker's rows and its tick, handle, and key handlers.
  */
-export interface UseTagPickerResult {
+export interface UseTagsResult {
   handleOpen: (id: string, open: boolean) => void;
   handleOptionKeyDown: (
     event: KeyboardEvent<HTMLElement>,

@@ -5,20 +5,20 @@ import { describe, expect, it, vi } from "vitest";
 import {
   TableGroupsContext,
   UNPROVIDED_TABLE_GROUPS,
-} from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
-import { buildEventGroups } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
+} from "../../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { buildEventGroups } from "../../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import { useTableRows } from "./use-table-rows";
 
-import type { CalendarEventRecord } from "../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
-import type { TableGroupsAction } from "../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
-import type { EventGroupNode } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { TableGroupsAction } from "../../../../../../components/layouts/table/components/table-groups-provider/table-groups-provider.types";
+import type { EventGroupNode } from "../../../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { UseTableRowsOptions } from "./use-table-rows.types";
 import type { ReactNode } from "react";
 
 // Events can only build groups that hold some, so a group with none is handed the table by the tree builder.
 vi.mock(
-  import("../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities"),
+  import("../../../../../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities"),
   async (importOriginal) => {
     const original = await importOriginal();
 

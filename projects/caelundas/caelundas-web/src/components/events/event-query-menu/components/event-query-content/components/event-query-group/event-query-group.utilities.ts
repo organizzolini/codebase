@@ -91,7 +91,7 @@ export function buildGroupSections(
 export function isTagGroupable(tag: Readonly<EventQueryTag>): boolean {
   return tag.value === undefined
     ? tag.field.menus.isGroupable
-    : tag.value.isGroupable !== false;
+    : tag.value.isGroupable;
 }
 
 /**

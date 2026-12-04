@@ -1,5 +1,5 @@
 import { Eye } from "lucide-react";
-import { createElement, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import {
   Button,
@@ -9,37 +9,39 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useFiltering } from "../../../../../hooks/use-query-params/hooks/use-filtering/use-filtering";
+import { useGrouping } from "../../../../../hooks/use-query-params/hooks/use-grouping/use-grouping";
+import { useSorting } from "../../../../../hooks/use-query-params/hooks/use-sorting/use-sorting";
+import { useViewing } from "../../../../../hooks/use-query-params/hooks/use-viewing/use-viewing";
 import { CHIP_CLASS_NAME } from "../../../../controls/chip/chip.constants";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
+import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { toLinkedEventFilter } from "../filter-strip/components/event-filter-model/event-filter-tree.utilities";
 
-import { CUSTOM_ID, CUSTOM_VIEW_ICON, TITLE } from "./view-strip.constants";
+import { TITLE } from "./view-strip.constants";
 import {
+  deriveViewStrip,
   findActiveViewId,
   getViewSelection,
-  listViewChoices,
   resolveViews,
+  toLinkedSelection,
 } from "./view-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGrouping } from "../group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
-import type { ViewSelection } from "./view-strip.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
 
 /**
- * The facets, the link's filter, group and sort, and the handler.
+ * The facets and the opening filter.
  */
 export interface ViewStripProperties {
   className?: string;
+  /** What a link naming no filter stands for. */
+  effectiveFilter?: EventFilterQuery | undefined;
   facets: readonly FacetFieldsFragment[];
-  group: EventGrouping | undefined;
-  onSelect: (selection: ViewSelection) => void;
-  query: EventFilterQuery;
-  sort: readonly GroupSort[] | undefined;
 }
 
 // 🧩 Component
@@ -48,32 +50,33 @@ export interface ViewStripProperties {
 export function ViewStrip(
   properties: Readonly<ViewStripProperties>,
 ): ReactNode {
-  const { className, facets, group, onSelect, query, sort } = properties;
+  const {
+    className,
+    effectiveFilter = EMPTY_EVENT_FILTER,
+    facets,
+  } = properties;
 
   // 🪝 Hooks
   const [isOpen, setIsOpen] = useState(false);
 
   const views = useMemo(() => resolveViews(facets), [facets]);
+  const { filter } = useFiltering();
+  const { sort } = useSorting();
+  const { grouping, isDefault } = useGrouping(facets, { effectiveFilter });
+  const { handleViewSelect } = useViewing();
 
   // 🏗 Setup
-  const choices = listViewChoices(views);
-  const items = choices.map((choice) => ({
-    description: choice.description,
-    icon: createElement(TagIcon, { name: choice.icon }),
-    label: choice.label,
-    value: choice.id,
-  }));
-  const activeId = findActiveViewId(views, {
-    filter: query,
-    group: group === undefined ? undefined : [...group],
-    sort: sort === undefined ? undefined : [...sort],
-  });
-  const active =
-    activeId === CUSTOM_ID
-      ? "Custom"
-      : choices.find((choice) => choice.id === activeId)?.label;
-  const activeIcon =
-    views.find((view) => view.id === activeId)?.icon ?? CUSTOM_VIEW_ICON;
+  const activeId = findActiveViewId(
+    views,
+    toLinkedSelection({
+      effectiveFilter,
+      filter,
+      grouping,
+      isDefaultGrouping: isDefault,
+      sort,
+    }),
+  );
+  const { active, activeIcon, items, value } = deriveViewStrip(views, activeId);
 
   // 💪 Handlers
 
@@ -114,16 +117,15 @@ export function ViewStrip(
                 const selection = getViewSelection(views, picked);
 
                 if (selection !== undefined) {
-                  onSelect(selection);
+                  handleViewSelect({
+                    ...selection,
+                    filter: toLinkedEventFilter(selection.filter),
+                  });
                   setIsOpen(false);
                 }
               }}
               placeholder="Search views"
-              value={
-                choices.some((choice) => choice.id === activeId)
-                  ? [activeId]
-                  : []
-              }
+              value={value}
             />
           </PopoverContent>
         </Popover>
