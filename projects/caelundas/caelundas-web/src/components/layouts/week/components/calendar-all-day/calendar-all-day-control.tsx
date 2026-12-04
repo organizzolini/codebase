@@ -2,8 +2,12 @@ import {
   Button,
   ContextMenu,
   ContextMenuContent,
+  ContextMenuGroup,
+  ContextMenuItem,
+  ContextMenuLabel,
   ContextMenuRadioGroup,
   ContextMenuRadioItem,
+  ContextMenuSeparator,
   ContextMenuTrigger,
 } from "@codebase/presentation";
 
@@ -31,6 +35,10 @@ export interface CalendarAllDayControlProperties {
   label?: string | undefined;
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
+  /**
+   * Sets every bar to a state; its items are in the menu only when given.
+   */
+  onSetAll?: ((mode: AllDayMode) => void) | undefined;
 }
 
 // 🧩 Component
@@ -46,6 +54,7 @@ export function CalendarAllDayControl(
     label: name = ALL_DAY_NAME,
     mode,
     onModeChange,
+    onSetAll,
   } = properties;
 
   // 🪝 Hooks
@@ -116,6 +125,29 @@ export function CalendarAllDayControl(
               );
             })}
           </ContextMenuRadioGroup>
+          {onSetAll === undefined ? null : (
+            <>
+              <ContextMenuSeparator />
+              <ContextMenuGroup>
+                <ContextMenuLabel>Set all to</ContextMenuLabel>
+                {ALL_DAY_MODES.map((state) => {
+                  const StateIcon = ALL_DAY_MODE_ICONS[state];
+
+                  return (
+                    <ContextMenuItem
+                      key={state}
+                      onClick={() => {
+                        onSetAll(state);
+                      }}
+                    >
+                      <StateIcon aria-hidden="true" />
+                      {ALL_DAY_LABELS[state]}
+                    </ContextMenuItem>
+                  );
+                })}
+              </ContextMenuGroup>
+            </>
+          )}
         </ContextMenuContent>
       </ContextMenu>
     </div>

@@ -172,6 +172,33 @@ describe(Month, () => {
     expect(monthBar.dataset["mode"]).toBe("contracted");
   });
 
+  it("sets every bar at once from a button's right-click menu", () => {
+    render(
+      <Month
+        anchor={MARCH}
+        events={[
+          createRecord("whole", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
+          createRecord("week", "2026-03-08T00:00:00Z", "2026-03-15T00:00:00Z"),
+        ]}
+        groupColors={undefined}
+        grouping={GROUPING}
+        mode="expanded"
+        timeZone="UTC"
+      />,
+    );
+
+    const monthBar = screen.getByTestId("calendar-all-month-bar");
+    const weekBar = screen.getByTestId("calendar-all-week-bar");
+
+    fireEvent.contextMenu(
+      within(weekBar).getByRole("button", { name: /^Week 11/ }),
+    );
+    fireEvent.click(screen.getByRole("menuitem", { name: "Icon" }));
+
+    expect(monthBar.dataset["mode"]).toBe("contracted");
+    expect(weekBar.dataset["mode"]).toBe("contracted");
+  });
+
   it("opens a day's week", () => {
     const onOpenDay = vi.fn<DayOpener>();
 

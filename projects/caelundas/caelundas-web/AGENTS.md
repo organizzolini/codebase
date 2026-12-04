@@ -306,14 +306,14 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   them (`sortCalendarGroups`, no metric sorts). The week and day's all-day row
   has three states, kept in the `layout.ad` link parameter (`c` Icon, one slim row of
   icon and count chips; none Name, chips with icon, name and count; `e` Card,
-  every group open as a card), which a reload ignores. One "All day" button
+  every group open as a card), which a reload ignores and a change of layout drops, so every layout opens in Name. One "All day" button
   draws the icon of the state the row is in; a click steps to the next (Icon to
   Name to Card and back), a right click lists the three with the current one
-  checked, and its label says both. In Icon a chip that is pressed opens its
+  checked, and its label says both; on a month bar the menu also has "Set all to" Icon, Name or Card, which sets every bar of the month at once. In Icon a chip that is pressed opens its
   group one level, as in Name (`CalendarOpenGroups` with `initialOpen`), the row
   staying Icon; chips that do not fit the column end in a "+N" button whose
   popover lists them the same way (`useFittingCount`, `getFittingCount`). Nested
-  subgroup cards flow inline and wrap; every open card, group block card and pill
+  subgroup cards flow inline and wrap, an open card sized to its content and never wider than about six 14rem columns of subgroup cards (`getCardClassName`); every open card, group block card and pill
   shares one outline, the foreground at 22% alpha (`getEventOutline`), so the
   starfield shows through it in light and dark, while its fill keeps its color. A group
   of exactly one event is drawn as a group like any other, with its chip or card and a count of

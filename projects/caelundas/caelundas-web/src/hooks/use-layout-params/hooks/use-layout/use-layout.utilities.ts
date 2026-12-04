@@ -16,6 +16,7 @@ export function toCompareChange(enabled: boolean): LayoutChange {
 export function toDayOpenChange(layout: LayoutName, day: string): LayoutChange {
   return {
     layout,
+    "layout.ad": undefined,
     "layout.date": day,
     "layout.days": undefined,
     page: undefined,
@@ -26,7 +27,12 @@ export function toDayOpenChange(layout: LayoutName, day: string): LayoutChange {
  * The link change for a layout: the table's extra days stay behind with it.
  */
 export function toLayoutChange(layout: LayoutName): LayoutChange {
-  return { layout, "layout.days": undefined, page: undefined };
+  return {
+    layout,
+    "layout.ad": undefined,
+    "layout.days": undefined,
+    page: undefined,
+  };
 }
 
 /**

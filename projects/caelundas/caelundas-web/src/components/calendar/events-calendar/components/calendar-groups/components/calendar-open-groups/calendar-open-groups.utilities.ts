@@ -24,7 +24,7 @@ export function getCardClassName(isOpen: boolean, nested: boolean): string {
     return "max-w-full min-w-0";
   }
 
-  return `flex min-w-0 flex-col gap-1 rounded-md border p-1 ${nested ? "max-w-full min-w-[min(14rem,100%)] flex-auto" : "w-full"}`;
+  return `flex min-w-0 flex-col gap-1 rounded-md border p-1 ${nested ? "w-fit max-w-full min-w-[min(14rem,100%)] flex-none" : "w-fit max-w-[min(100%,86rem)]"}`;
 }
 
 /**
