@@ -1,4 +1,4 @@
-import type { NodeRelation } from "../node-menu/node-menu.types";
+import type { NodeRelation, NodeState } from "../node-menu/node-menu.types";
 import type { FilterOption } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -42,13 +42,13 @@ export interface TagTreeRow {
   item: FilterOption;
   name: string;
   /**
+   * How many of the tags each of its menu's items takes are picked.
+   */
+  nodeStates: Record<NodeRelation, NodeState>;
+  /**
    * How many of the tags beneath this one are picked.
    */
   selectedBelow: number;
-  /**
-   * Which of its menu's items would change nothing: all its tags are picked.
-   */
-  spent: Record<NodeRelation, boolean>;
   /**
    * Whether the tag is picked, partly picked through the tags beneath it, or
    * not picked.

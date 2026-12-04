@@ -34,6 +34,20 @@ export function toggleListed(
 }
 
 /**
+ * The picks with a menu item's tags all cleared when all are picked, else all added.
+ */
+export function toggleRelation(
+  selected: readonly unknown[],
+  tags: readonly string[],
+): unknown[] {
+  return tags.every((tag) => selected.includes(tag))
+    ? selected.filter(
+        (entry) => typeof entry !== "string" || !tags.includes(entry),
+      )
+    : [...new Set([...selected, ...tags])];
+}
+
+/**
  * The options that are tags to pick, leaving out the folders that only open.
  */
 export function withoutFolders(items: readonly FilterOption[]): FilterOption[] {

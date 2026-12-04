@@ -227,7 +227,7 @@ describe(GroupStrip, () => {
       }),
     );
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: "Group by leaves" }),
+      await screen.findByRole("menuitemcheckbox", { name: "Group by leaves" }),
     );
 
     await waitFor(() => {

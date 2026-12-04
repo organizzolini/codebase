@@ -82,7 +82,7 @@ describe("event grouping", () => {
       }),
     );
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: "Group by leaves" }),
+      await screen.findByRole("menuitemcheckbox", { name: "Group by leaves" }),
     );
 
     // The tags picked also own a filter rule, which reads the events once more.

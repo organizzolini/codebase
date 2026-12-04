@@ -12,8 +12,12 @@ const ROW: TagTreeRow = {
   isFolder: false,
   item: { description: "400 events", label: "Aspect", value: "aspect" },
   name: "Aspect",
+  nodeStates: {
+    children: "unchecked",
+    descendants: "indeterminate",
+    leaves: "checked",
+  },
   selectedBelow: 2,
-  spent: { children: false, descendants: false, leaves: true },
   state: "partial",
   totalBelow: 5,
 };
@@ -54,7 +58,9 @@ describe(TagRow, () => {
       screen.getByRole("button", { name: "Filter by tags beneath Aspect" }),
     );
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: "Filter by children" }),
+      await screen.findByRole("menuitemcheckbox", {
+        name: "Filter by children",
+      }),
     );
 
     expect(onRelation).toHaveBeenCalledExactlyOnceWith("aspect", "children");
@@ -151,21 +157,26 @@ describe(TagRow, () => {
     expect(document.querySelector("[data-slot=branch-count]")).toBeNull();
   });
 
-  it("grays the menu items that would change nothing", async () => {
+  it("checks, dashes or leaves empty each menu item by its tags picked", async () => {
     renderRow();
     fireEvent.click(
       screen.getByRole("button", { name: "Filter by tags beneath Aspect" }),
     );
 
-    const children = await screen.findByRole("menuitem", {
+    const children = await screen.findByRole("menuitemcheckbox", {
       name: "Filter by children",
     });
 
-    expect(children.getAttribute("aria-disabled")).toBeNull();
+    expect(children.getAttribute("aria-checked")).toBe("false");
     expect(
       screen
-        .getByRole("menuitem", { name: "Filter by leaves" })
-        .getAttribute("aria-disabled"),
+        .getByRole("menuitemcheckbox", { name: "Filter by descendants" })
+        .getAttribute("aria-checked"),
+    ).toBe("mixed");
+    expect(
+      screen
+        .getByRole("menuitemcheckbox", { name: "Filter by leaves" })
+        .getAttribute("aria-checked"),
     ).toBe("true");
   });
 

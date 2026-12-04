@@ -135,12 +135,12 @@ export function TagRow(properties: Readonly<TagRowProperties>): ReactNode {
         )}
         {toCountBadge(row.selectedBelow, row.totalBelow)}
         <NodeMenu
-          disabled={row.spent}
           hidden={!row.hasChildren}
           name={row.name}
           onSelect={(relation) => {
             onRelation(item.value, relation);
           }}
+          states={row.nodeStates}
           verb="Filter"
         />
       </div>

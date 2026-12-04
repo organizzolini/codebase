@@ -2,10 +2,10 @@ import { createElement } from "react";
 
 import { NodeMenu } from "../node-menu/node-menu";
 import {
-  addNodeValues,
   countPicked,
   toCountBadge,
-  toSpentRelations,
+  toggleNodeValues,
+  toNodeStates,
 } from "../node-menu/node-menu.utilities";
 
 import { ParentBox } from "./components/parent-box/parent-box";
@@ -123,13 +123,13 @@ export function toNodeMenuItems(
           context.verb === undefined
             ? null
             : createElement(NodeMenu, {
-                disabled: toSpentRelations(context.value, relation),
                 name: node.label,
                 onSelect: (selected: NodeRelation) => {
                   context.onValueChange(
-                    addNodeValues(context.value, relation[selected]),
+                    toggleNodeValues(context.value, relation[selected]),
                   );
                 },
+                states: toNodeStates(context.value, relation),
                 verb: context.verb,
               }),
         ),

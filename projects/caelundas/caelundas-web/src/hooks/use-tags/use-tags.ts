@@ -12,6 +12,7 @@ import { KEY_ACTIONS } from "./use-tags.constants";
 import {
   focusSibling,
   toggleListed,
+  toggleRelation,
   withoutFolders,
 } from "./use-tags.utilities";
 
@@ -66,9 +67,7 @@ export function useTags(
     );
   };
   const handleRelation = (id: string, relation: NodeRelation): void => {
-    handlePick([
-      ...new Set([...selected, ...listTagRelation(tree, id, relation)]),
-    ]);
+    handlePick(toggleRelation(selected, listTagRelation(tree, id, relation)));
   };
   const handleOpen = (id: string, open: boolean): void => {
     setExpanded((previous) => {

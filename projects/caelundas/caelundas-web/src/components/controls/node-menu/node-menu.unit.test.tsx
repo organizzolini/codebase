@@ -3,13 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 
 import { NodeMenu } from "./node-menu";
 import {
-  addNodeValues,
   countPicked,
-  isNodeRelationSpent,
+  toAriaChecked,
   toCountBadge,
   toCountText,
+  toggleNodeValues,
   toNodeMenuLabel,
-  toSpentRelations,
+  toNodeState,
+  toNodeStates,
 } from "./node-menu.utilities";
 
 describe(NodeMenu, () => {
@@ -43,7 +44,9 @@ describe(NodeMenu, () => {
     fireEvent.click(
       screen.getByRole("button", { name: "Group by tags beneath Planet" }),
     );
-    fireEvent.click(await screen.findByRole("menuitem", { name: label }));
+    fireEvent.click(
+      await screen.findByRole("menuitemcheckbox", { name: label }),
+    );
 
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(relation);
   });
@@ -83,56 +86,75 @@ describe(NodeMenu, () => {
     expect(onRowPress).not.toHaveBeenCalled();
   });
 
-  it("grays an item that would change nothing and never takes it", async () => {
+  it("draws each item's box as checked, dashed or empty, and still takes a checked one", async () => {
     const onSelect = vi.fn<(relation: string) => void>();
 
     render(
       <NodeMenu
-        disabled={{ children: true, descendants: false, leaves: false }}
         name="Planet"
         onSelect={onSelect}
+        states={{
+          children: "checked",
+          descendants: "indeterminate",
+          leaves: "unchecked",
+        }}
         verb="Group"
       />,
     );
     fireEvent.click(
       screen.getByRole("button", { name: "Group by tags beneath Planet" }),
     );
-    const spent = await screen.findByRole("menuitem", {
+
+    const children = await screen.findByRole("menuitemcheckbox", {
       name: "Group by children",
     });
 
-    fireEvent.click(spent);
-
-    expect(spent.getAttribute("aria-disabled")).toBe("true");
+    expect(children.getAttribute("aria-checked")).toBe("true");
     expect(
       screen
-        .getByRole("menuitem", { name: "Group by leaves" })
-        .getAttribute("aria-disabled"),
-    ).toBeNull();
-    expect(onSelect).not.toHaveBeenCalled();
+        .getByRole("menuitemcheckbox", { name: "Group by descendants" })
+        .getAttribute("aria-checked"),
+    ).toBe("mixed");
+    expect(
+      screen
+        .getByRole("menuitemcheckbox", { name: "Group by leaves" })
+        .getAttribute("aria-checked"),
+    ).toBe("false");
+
+    fireEvent.click(children);
+
+    expect(onSelect).toHaveBeenCalledExactlyOnceWith("children");
   });
 
-  describe(toSpentRelations, () => {
-    it("marks an item spent when every tag it adds is already picked", () => {
+  describe(toNodeStates, () => {
+    it("reads each item as all, some or none of its tags picked", () => {
       expect(
-        toSpentRelations(["a", "b"], {
+        toNodeStates(["a", "b"], {
           children: ["a"],
           descendants: ["a", "c"],
-          leaves: [],
+          leaves: ["c"],
         }),
-      ).toStrictEqual({ children: true, descendants: false, leaves: true });
+      ).toStrictEqual({
+        children: "checked",
+        descendants: "indeterminate",
+        leaves: "unchecked",
+      });
     });
   });
 
-  describe(isNodeRelationSpent, () => {
-    it("agrees with what the item adds: spent exactly when adding changes nothing", () => {
-      const added = ["a", "b"];
+  describe(toNodeState, () => {
+    it("reads all, some or none", () => {
+      expect(toNodeState(["a", "b"], ["a", "b"])).toBe("checked");
+      expect(toNodeState(["a"], ["a", "b"])).toBe("indeterminate");
+      expect(toNodeState(["z"], ["a", "b"])).toBe("unchecked");
+    });
+  });
 
-      for (const value of [[], ["a"], ["a", "b"], ["b", "a", "z"]]) {
-        expect(isNodeRelationSpent(value, added)).toBe(
-          addNodeValues(value, added).length === value.length,
-        );
-      }
+  describe(toAriaChecked, () => {
+    it("says mixed for some", () => {
+      expect(toAriaChecked("indeterminate")).toBe("mixed");
+      expect(toAriaChecked("checked")).toBe(true);
+      expect(toAriaChecked("unchecked")).toBe(false);
     });
   });
 
@@ -164,12 +186,15 @@ describe(NodeMenu, () => {
     });
   });
 
-  describe(addNodeValues, () => {
-    it("keeps the values and adds the others once", () => {
-      expect(addNodeValues(["a", "b"], ["b", "c"])).toStrictEqual([
+  describe(toggleNodeValues, () => {
+    it("adds the tags once unless all are picked, then clears them", () => {
+      expect(toggleNodeValues(["a", "b"], ["b", "c"])).toStrictEqual([
         "a",
         "b",
         "c",
+      ]);
+      expect(toggleNodeValues(["a", "b", "c"], ["b", "c"])).toStrictEqual([
+        "a",
       ]);
     });
   });

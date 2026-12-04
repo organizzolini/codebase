@@ -242,11 +242,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   with tags beneath it, a ⋮ button (`NodeMenu`, in `controls/node-menu/`)
   with Group, Sort or Filter "by children", "by descendants" and "by leaves"
   (the graph repository's `getChildren`, `getDescendants` and `getLeaves`),
-  each with an icon. A relation adds those tags to the picks and never
-  removes any; an item that would change nothing (every tag it adds is
-  already picked, or it adds none) is grayed and does nothing
-  (`toSpentRelations`, from the same lists the item adds, so the two never
-  disagree). Rows come from `listBranchRelations` in the cascader and
+  each with an icon (a network for descendants) and a box: checked when all of
+  its tags are picked, dashed when some are, empty when none (`toNodeStates`,
+  `role="menuitemcheckbox"`). Pressing an item adds its tags to the picks, or
+  clears them all when all were picked (`toggleNodeValues`), so a menu both
+  selects and unselects a whole level. Rows come from `listBranchRelations` in the cascader and
   `listTagRelation` in the Filter's tag editor, skipping folders and taking a
   shared tag once. The chips' facet menus have the count and no ⋮. The list's
   row cancels every pointer-down inside it (to keep focus in the search box),
