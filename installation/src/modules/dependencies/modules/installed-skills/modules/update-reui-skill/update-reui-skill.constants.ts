@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Where reui.io serves its skill, as a JSON bundle; `REUI_SKILL_URL` overrides it. */
 export const DEFAULT_BUNDLE_URL = "https://mcp.reui.io/api/skills/download";

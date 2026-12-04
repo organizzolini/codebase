@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The configuration `validate-branch-name` reads, so the checks cannot disagree. */
 export const BRANCH_NAME_CONFIG_PATH = "validate-branch-name.config.cjs";

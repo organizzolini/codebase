@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The bucket the shared Nx cache lives in, as `infrastructure/terraform/organizzolini` names it. */
 export const REMOTE_CACHE_BUCKET = "organizzolini-nx-cache";

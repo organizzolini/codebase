@@ -1,7 +1,7 @@
 import type { Command } from "../../../process-runner/process-runner.types";
 import type { UpgradeStep } from "./upgrade-dependencies.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** Formats upgrades, so the commit hook does not reformat them. */
 const FORMAT_UPGRADED_FILES: Command = [
@@ -12,7 +12,7 @@ const FORMAT_UPGRADED_FILES: Command = [
   "configuration:oxfmt:write",
 ];
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** How many of a failed step's last lines the pull request quotes. */
 export const TAIL_LINES = 20;

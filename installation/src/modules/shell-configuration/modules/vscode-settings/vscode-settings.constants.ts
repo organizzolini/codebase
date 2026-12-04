@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The workspace settings that apply in-container once merged into the Machine settings. */
 export const VSCODE_WORKSPACE_SETTINGS_FILE = ".vscode/settings.json";

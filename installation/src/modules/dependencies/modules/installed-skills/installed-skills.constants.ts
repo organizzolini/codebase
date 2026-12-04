@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The lockfile `skills` maintains, relative to the workspace root. */
 export const SKILLS_LOCKFILE = "skills-lock.json";

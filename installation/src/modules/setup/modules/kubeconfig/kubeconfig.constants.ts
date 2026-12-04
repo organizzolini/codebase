@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The tool that reads the cluster's kubeconfig. */
 export const LINODE_CLI = "linode-cli";

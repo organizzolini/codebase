@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** File naming the Node version, relative to the working directory. */
 export const NODE_VERSION_FILE = ".nvmrc";

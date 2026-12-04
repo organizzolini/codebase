@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The file each project ships, holding safe placeholder values. */
 export const DEFAULT_FILE_NAME = ".env.default";
