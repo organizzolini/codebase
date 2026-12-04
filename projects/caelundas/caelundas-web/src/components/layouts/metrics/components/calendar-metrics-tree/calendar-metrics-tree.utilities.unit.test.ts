@@ -18,6 +18,7 @@ function group(
   return {
     ...(children === undefined ? {} : { children }),
     id,
+    isPreview: false,
     key: label,
     label,
     level: id.split("/").length - 2,

@@ -6,7 +6,7 @@ import {
   TICK_GAPS,
 } from "./charts.constants";
 
-import type { MetricDescriptor } from "../metrics/metrics.types";
+import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type { ChartAxis, ChartBar, DurationUnit } from "./charts.types";
 
 // 🔏 Private Functions
@@ -15,7 +15,7 @@ import type { ChartAxis, ChartBar, DurationUnit } from "./charts.types";
  * A value axis: a share's whole; for a duration, whole ticks in the unit its biggest value calls for; else to the biggest value.
  */
 export function buildChartAxis(
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
   maximum: number,
 ): ChartAxis {
   if (metric.unit === "NONE") {
@@ -62,7 +62,7 @@ export function findChartMaximum(bars: readonly ChartBar[]): number {
  * A tick of the value axis kept short: counts compact, durations in the axis's unit, shares as percents.
  */
 export function formatChartTick(
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
   value: number,
   unit?: DurationUnit,
 ): string {

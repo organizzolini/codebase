@@ -1,12 +1,16 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import { createGroupItems } from "../../../../../../querying/query-bar/components/group-strip/group-strip.utilities";
 
 import { GroupRunChips } from "./group-run-chips";
 
-import type { EventFacetValue } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type { EventGroupLevel } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupRun } from "../../../../../../querying/query-bar/components/group-strip/group-strip.types";
 
@@ -15,9 +19,9 @@ const value = (
   name: string,
   depth: number,
   path: string,
-): EventFacetValue => ({ count: 1, depth, id, name, path });
+): FacetValueFieldsFragment => facetValue({ count: 1, depth, id, name, path });
 const FIELDS = createEventGroupFields([
-  {
+  facet({
     id: "body",
     name: "Body",
     values: [
@@ -26,12 +30,12 @@ const FIELDS = createEventGroupFields([
       value("jupiter", "Jupiter", 3, "Planet / Inner / Jupiter"),
       value("neptune", "Neptune", 2, "Planet / Neptune"),
     ],
-  },
-  {
+  }),
+  facet({
     id: "sign",
     name: "Sign",
     values: [value("aries", "Aries", 1, "Aries")],
-  },
+  }),
 ]);
 const ITEMS = createGroupItems(FIELDS);
 const BODY: EventGroupLevel = {

@@ -1,18 +1,28 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../testing/calendar/calendar-builders";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 
 import { QueryBar } from "./query-bar";
 
 const FACETS = [
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      { count: 1, depth: 1, id: "aspect", name: "Aspect", path: "Aspect" },
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "aspect",
+        name: "Aspect",
+        path: "Aspect",
+      }),
     ],
-  },
+  }),
 ];
 
 describe(QueryBar, () => {

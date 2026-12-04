@@ -3,11 +3,10 @@ import { findMetricValue } from "../metrics/metrics.utilities";
 import { FULL_PERCENT } from "./totals.constants";
 
 import type {
-  MetricDescriptor,
-  MetricGroup,
-  MetricNode,
-  MetricValue,
-} from "../metrics/metrics.types";
+  MetricFieldsFragment,
+  MetricValueFieldsFragment,
+} from "../../../graphql/generated/operations";
+import type { MetricGroup, MetricNode } from "../metrics/metrics.types";
 import type { TotalsCardEntry } from "./totals.types";
 
 // 🔏 Private Functions
@@ -66,8 +65,8 @@ export function getSharePercent(
  * Pairs each total with its metric, in order; a total the catalog lacks is left out.
  */
 export function toTotalsCards(
-  totals: readonly MetricValue[],
-  bySlug: ReadonlyMap<string, MetricDescriptor>,
+  totals: readonly MetricValueFieldsFragment[],
+  bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): TotalsCardEntry[] {
   const cards: TotalsCardEntry[] = [];
 

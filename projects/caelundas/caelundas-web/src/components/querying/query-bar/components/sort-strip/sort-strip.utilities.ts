@@ -24,13 +24,13 @@ import {
   TAG_SORT_PREFIX,
 } from "./sort-strip.constants";
 
-import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
+import type {
+  EventSortLevelInput,
+  MetricFieldsFragment,
+} from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { StripChipProperties } from "../../../../controls/chip/components/strip-chip/strip-chip";
-import type {
-  MetricCatalog,
-  MetricDescriptor,
-} from "../../../../layouts/metrics/metrics.types";
+import type { MetricCatalog } from "../../../../layouts/metrics/metrics.types";
 import type { EventGroupField } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 import type { CascaderNode } from "@codebase/presentation";
@@ -91,7 +91,7 @@ export function createLayoutSortItems(
  */
 export function createMetricSortItems(
   slugs: readonly string[],
-  bySlug: ReadonlyMap<string, MetricDescriptor>,
+  bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): CascaderNode[] {
   const items = createKeyItems(["order", "name"]);
 
@@ -221,7 +221,7 @@ export function flipSortAt(
 export function getSortChipIcon(
   sort: GroupSort,
   fields: readonly EventGroupField[],
-  bySlug: ReadonlyMap<string, MetricDescriptor>,
+  bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): ReactNode {
   if (sort.key !== "metric") {
     return getSortIcon(sort, fields);
@@ -305,7 +305,7 @@ export function labelSort(
 export function labelSortChip(
   sort: GroupSort,
   fields: readonly EventGroupField[],
-  bySlug: ReadonlyMap<string, MetricDescriptor>,
+  bySlug: ReadonlyMap<string, MetricFieldsFragment>,
 ): string {
   if (sort.key !== "metric") {
     return labelSort(sort, fields);
@@ -321,7 +321,7 @@ export function listSortNames(
   sorts: readonly GroupSort[],
   isDefault: boolean,
   context: Readonly<{
-    bySlug: ReadonlyMap<string, MetricDescriptor>;
+    bySlug: ReadonlyMap<string, MetricFieldsFragment>;
     fields: readonly EventGroupField[];
   }>,
 ): string[] {
@@ -444,8 +444,8 @@ export function toSortValue(sorts: readonly GroupSort[]): string[] {
  */
 function findSortMetric(
   sort: GroupSort,
-  bySlug: ReadonlyMap<string, MetricDescriptor>,
-): MetricDescriptor | undefined {
+  bySlug: ReadonlyMap<string, MetricFieldsFragment>,
+): MetricFieldsFragment | undefined {
   const slug = parseMetrics(sort.metric)?.[0];
 
   return slug === undefined ? undefined : bySlug.get(slug);

@@ -5,14 +5,14 @@ import {
   TAG_ROOT_ORDER,
 } from "./calendar-tag-colors.constants";
 
-import type { CalendarEventTag } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventTagFieldsFragment } from "../../../../../graphql/generated/operations";
 
 // 🌎 Public Functions
 
 /**
  * The color of a tag's tree: one per tag root, shared by every tag beneath it; an unknown root takes the next color.
  */
-export function getTagColor(tag: CalendarEventTag): string {
+export function getTagColor(tag: EventTagFieldsFragment): string {
   const [root = ""] = tag.path.split(PATH_SEPARATOR);
   const position = TAG_ROOT_ORDER.indexOf(root);
 

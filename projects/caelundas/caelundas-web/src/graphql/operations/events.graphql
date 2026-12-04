@@ -25,9 +25,7 @@ query EventPage(
   ) {
     total
     page {
-      count
-      number
-      size
+      ...PageInfoFields
     }
     groups {
       ...PageGroupNode
@@ -61,20 +59,34 @@ fragment CalendarEventFields on CalendarEvent {
   name
   timezone
   groups {
-    key
-    label
-    rank
-    path
+    ...EventGroupKeyFields
   }
   tags {
-    depth
-    id
-    name
-    path
+    ...EventTagFields
   }
+}
+
+fragment EventGroupKeyFields on EventGroupKey {
+  key
+  label
+  rank
+  path
+}
+
+fragment EventTagFields on CalendarEventTag {
+  depth
+  id
+  name
+  path
 }
 
 fragment PageGroupNode on EventGroupNode {
   id
   count
+}
+
+fragment PageInfoFields on EventPageInfo {
+  count
+  number
+  size
 }

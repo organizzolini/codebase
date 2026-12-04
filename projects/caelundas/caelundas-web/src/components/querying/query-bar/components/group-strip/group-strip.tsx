@@ -34,8 +34,8 @@ import {
 import { TITLE } from "./group-strip.constants";
 import { createGroupItems, getGroupHint } from "./group-strip.utilities";
 
+import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
-import type { EventFacet } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
@@ -47,7 +47,7 @@ import type { ReactNode } from "react";
  */
 export interface GroupStripProperties {
   className?: string;
-  facets: readonly EventFacet[];
+  facets: readonly FacetFieldsFragment[];
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
   grouping: readonly EventGroupLevel[];

@@ -11,6 +11,7 @@ const DATA: MetricsData = {
       children: [
         {
           id: "/0:alpha/1:one",
+          isPreview: false,
           key: "one",
           label: "One",
           level: 1,
@@ -20,6 +21,7 @@ const DATA: MetricsData = {
         },
       ],
       id: "/0:alpha",
+      isPreview: false,
       key: "alpha",
       label: "Alpha",
       level: 0,

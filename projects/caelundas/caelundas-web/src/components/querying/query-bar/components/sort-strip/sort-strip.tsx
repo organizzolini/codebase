@@ -39,8 +39,8 @@ import {
   toSortValue,
 } from "./sort-strip.utilities";
 
+import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
-import type { EventFacet } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 import type { ReactNode } from "react";
@@ -54,7 +54,7 @@ export interface SortStripProperties {
    * The columns the table shows; in the table, only they can be newly sorted by.
    */
   columns?: readonly string[] | undefined;
-  facets?: readonly EventFacet[] | undefined;
+  facets?: readonly FacetFieldsFragment[] | undefined;
   /** How the strip folds; it does not when absent. */
   fold?: StripFold | undefined;
   layout: LayoutName;

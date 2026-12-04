@@ -1,4 +1,7 @@
-import type { MetricDescriptor, MetricValue } from "../metrics/metrics.types";
+import type {
+  MetricFieldsFragment,
+  MetricValueFieldsFragment,
+} from "../../../graphql/generated/operations";
 
 // 🏷️ Types
 
@@ -6,6 +9,6 @@ import type { MetricDescriptor, MetricValue } from "../metrics/metrics.types";
  * A card's metric and its total.
  */
 export interface TotalsCardEntry {
-  metric: MetricDescriptor;
-  total: MetricValue;
+  metric: MetricFieldsFragment;
+  total: MetricValueFieldsFragment;
 }

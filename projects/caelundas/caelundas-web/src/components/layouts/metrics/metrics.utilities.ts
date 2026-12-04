@@ -17,13 +17,12 @@ import {
   SHARE_FORMAT,
 } from "./metrics.constants";
 
-import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 import type {
-  MetricCatalog,
-  MetricChange,
-  MetricDescriptor,
-  MetricValue,
-} from "./metrics.types";
+  MetricFieldsFragment,
+  MetricValueFieldsFragment,
+} from "../../../graphql/generated/operations";
+import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
+import type { MetricCatalog, MetricChange } from "./metrics.types";
 import type { CascaderNode } from "@codebase/presentation";
 
 // 🔏 Private Functions
@@ -32,9 +31,9 @@ import type { CascaderNode } from "@codebase/presentation";
  * One metric's value among a group's or the total's, or nothing when it was not asked for.
  */
 export function findMetricValue(
-  values: readonly MetricValue[],
+  values: readonly MetricValueFieldsFragment[],
   slug: string,
-): MetricValue | undefined {
+): MetricValueFieldsFragment | undefined {
   for (const candidate of values) {
     if (candidate.metric === slug) {
       return candidate;
@@ -48,7 +47,7 @@ export function findMetricValue(
  * How a metric moved from the previous period: the change in its units, its percent, and its direction; nothing without a previous value.
  */
 export function formatMetricChange(
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
   value: null | number,
   previous: null | number,
 ): MetricChange {
@@ -80,7 +79,7 @@ export function formatMetricChange(
  * A metric's number as text, by its unit: separated counts, a span of time, a percent, or a date and time in the zone.
  */
 export function formatMetricValue(
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
   value: null | number,
   timeZone = "UTC",
 ): string {
@@ -134,7 +133,7 @@ export function getMetricOptions(
  * Whether a metric is a date, not a duration or a count, so a chart's axis cannot scale it.
  */
 export function isInstantMetric(
-  metric: Readonly<MetricDescriptor> | undefined,
+  metric: Readonly<MetricFieldsFragment> | undefined,
 ): boolean {
   return metric?.unit === "INSTANT";
 }
@@ -227,7 +226,7 @@ function formatChangePercent(percent: null | number): string {
  * A change in a metric's units, without its sign.
  */
 function formatDelta(
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
   amount: number,
 ): string {
   if (metric.unit === "DURATION") {
@@ -271,7 +270,7 @@ function formatInstant(epochMilliseconds: number, timeZone: string): string {
  * Whether the picker offers a metric on a layout: the Charts leave out the dates.
  */
 function isOffered(
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
   layout?: LayoutName,
 ): boolean {
   return layout !== "charts" || !isInstantMetric(metric);
@@ -289,7 +288,7 @@ function toChangePercent(delta: number, previous: number): null | number {
 /**
  * A metric as a row of the picker.
  */
-function toMetricItem(metric: Readonly<MetricDescriptor>): CascaderNode {
+function toMetricItem(metric: Readonly<MetricFieldsFragment>): CascaderNode {
   return {
     description: metric.note,
     icon: createElement(TagIcon, { name: metric.icon }),

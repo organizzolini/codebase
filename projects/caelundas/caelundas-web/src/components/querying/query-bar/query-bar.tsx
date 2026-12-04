@@ -27,8 +27,8 @@ import {
 import { SortStrip } from "./components/sort-strip/sort-strip";
 import { ViewStrip } from "./components/view-strip/view-strip";
 
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { LayoutName } from "../../../hooks/use-layout-params/layout-names.types";
-import type { EventFacet } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { PageData } from "../../calendar/events-calendar/components/events-api/events-api.types";
 import type { EventFilterQuery } from "./components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "./components/group-strip/components/event-group-model/event-groups.types";
@@ -47,7 +47,7 @@ export interface QueryBarProperties {
    * Drawn after Layout, before View: the Display menu.
    */
   display?: ReactNode;
-  facets: readonly EventFacet[];
+  facets: readonly FacetFieldsFragment[];
   filter: EventFilterQuery | undefined;
   /** The strips the link folds, comma-separated; none when absent. */
   fold?: string | undefined;

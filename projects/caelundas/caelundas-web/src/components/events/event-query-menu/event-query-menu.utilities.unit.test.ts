@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { facetValue } from "../../../../testing/calendar/calendar-builders";
 import {
   createQueryValue,
   QUERY_EVENT,
@@ -32,13 +33,13 @@ describe("event query menu utilities", () => {
     it("lists a tag under several parents once", () => {
       const { fields } = createQueryValue();
       const [body] = fields;
-      const venus = {
+      const venus = facetValue({
         count: 1,
         depth: 1,
         id: "tag-venus",
         name: "Venus",
         path: "Venus",
-      };
+      });
 
       if (body !== undefined) {
         body.values = [...body.values, venus, { ...venus }];

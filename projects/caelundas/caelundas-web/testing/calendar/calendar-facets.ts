@@ -2,14 +2,14 @@ import { findFacets } from "../../src/components/calendar/events-calendar/compon
 
 import { type CalendarApiOptions, serveCalendarApi } from "./calendar-api";
 
-import type { EventFacet } from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetFieldsFragment } from "../../src/graphql/generated/operations";
 
 /**
  * The facets the mocked API answers for the dataset, from the fixture unless a test hands others.
  */
 export async function findFixtureFacets(
   options: CalendarApiOptions = {},
-): Promise<EventFacet[]> {
+): Promise<FacetFieldsFragment[]> {
   serveCalendarApi(options);
 
   return findFacets();

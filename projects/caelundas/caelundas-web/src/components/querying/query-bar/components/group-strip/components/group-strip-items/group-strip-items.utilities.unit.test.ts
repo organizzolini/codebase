@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import { createGroupItems } from "../../group-strip.utilities";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
@@ -12,30 +16,42 @@ import {
   toTaggedIds,
 } from "./group-strip-items.utilities";
 
-import type { EventFacetValue } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type { TagItemRow } from "../../group-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
 
-const BODY: EventFacetValue[] = [
-  { count: 3, depth: 1, id: "planet", name: "Planet", path: "Planet" },
-  {
+const BODY: FacetValueFieldsFragment[] = [
+  facetValue({
+    count: 3,
+    depth: 1,
+    id: "planet",
+    name: "Planet",
+    path: "Planet",
+  }),
+  facetValue({
     count: 2,
     depth: 2,
     id: "personal",
     isGroupable: false,
     name: "Personal",
     path: "Planet / Personal",
-  },
-  {
+  }),
+  facetValue({
     alsoUnder: ["Body / Benefic"],
     count: 1,
     depth: 3,
     id: "venus",
     name: "Venus",
     path: "Planet / Personal / Venus",
-  },
-  { count: 1, depth: 1, id: "benefic", name: "Benefic", path: "Benefic" },
-  {
+  }),
+  facetValue({
+    count: 1,
+    depth: 1,
+    id: "benefic",
+    name: "Benefic",
+    path: "Benefic",
+  }),
+  facetValue({
     alsoUnder: ["Body / Planet / Personal"],
     count: 1,
     depth: 2,
@@ -43,15 +59,15 @@ const BODY: EventFacetValue[] = [
     name: "Venus",
     note: "Love",
     path: "Benefic / Venus",
-  },
-  {
+  }),
+  facetValue({
     count: 1,
     depth: 1,
     id: "point",
     isGroupable: false,
     name: "Point",
     path: "Point",
-  },
+  }),
 ];
 const GROUP = { flag: "isGroupable", leaves: true } as const;
 const NO_NODE: CascaderNode = { label: "", value: "" };
@@ -61,7 +77,7 @@ function bodyRows(
   menu: Parameters<typeof createGroupItems>[1],
 ): CascaderNode[] {
   const fields = createEventGroupFields([
-    { id: "body", name: "Body", values: BODY },
+    facet({ id: "body", name: "Body", values: BODY }),
   ]);
   const [tag] = createGroupItems(fields, menu);
 
@@ -116,11 +132,13 @@ describe("tag items", () => {
 
   it("offers every tag whose flag is absent", () => {
     const fields = createEventGroupFields([
-      {
+      facet({
         id: "body",
         name: "Body",
-        values: [{ count: 1, depth: 1, id: "a", name: "A", path: "A" }],
-      },
+        values: [
+          facetValue({ count: 1, depth: 1, id: "a", name: "A", path: "A" }),
+        ],
+      }),
     ]);
     const [tag] = createGroupItems(fields, {
       flag: "isSortable",
@@ -134,27 +152,29 @@ describe("tag items", () => {
 
   it("leaves a root out of a menu that offers neither it nor a tag in it, and keeps one that offers a tag as a folder", () => {
     const hidden = createEventGroupFields([
-      {
+      facet({
         id: "body",
         isGroupable: false,
         name: "Body",
         values: [
-          {
+          facetValue({
             count: 1,
             depth: 1,
             id: "a",
             isGroupable: false,
             name: "A",
             path: "A",
-          },
+          }),
         ],
-      },
-      {
+      }),
+      facet({
         id: "sign",
         isGroupable: false,
         name: "Sign",
-        values: [{ count: 1, depth: 1, id: "b", name: "B", path: "B" }],
-      },
+        values: [
+          facetValue({ count: 1, depth: 1, id: "b", name: "B", path: "B" }),
+        ],
+      }),
     ]);
     const [tag] = createGroupItems(hidden, GROUP);
     const [sign] = tag?.children ?? [];
@@ -269,15 +289,27 @@ describe("tag items", () => {
 
   it("holds the units of a root the menu leaves out in its folder, listing none at the top level", () => {
     const fields = createEventGroupFields([
-      {
+      facet({
         id: "duration",
         isGroupable: false,
         name: "Duration",
         values: [
-          { count: 2, depth: 1, id: "hours", name: "Hours", path: "Hours" },
-          { count: 1, depth: 1, id: "days", name: "Days", path: "Days" },
+          facetValue({
+            count: 2,
+            depth: 1,
+            id: "hours",
+            name: "Hours",
+            path: "Hours",
+          }),
+          facetValue({
+            count: 1,
+            depth: 1,
+            id: "days",
+            name: "Days",
+            path: "Days",
+          }),
         ],
-      },
+      }),
     ]);
     const [tag] = createGroupItems(fields, GROUP);
     const [duration] = tag?.children ?? [];

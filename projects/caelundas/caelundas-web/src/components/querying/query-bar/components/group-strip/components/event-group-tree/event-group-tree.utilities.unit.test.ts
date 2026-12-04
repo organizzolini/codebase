@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
+import { groupKey } from "../../../../../../../../testing/calendar/calendar-builders";
 import {
   findEventPage,
   findFacets,
@@ -241,7 +242,7 @@ describe("event group tree", () => {
       const {
         events: [first],
       } = await findEventPage({ days: DAYS, page: PAGE });
-      const twice = { key: "tag-x", label: null, path: "Type / X" };
+      const twice = groupKey({ key: "tag-x", label: null, path: "Type / X" });
 
       expect(
         first === undefined

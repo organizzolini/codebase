@@ -25,8 +25,10 @@ import {
 } from "./event-filters.constants";
 
 import type {
-  EventFacet,
-  EventFacetValue,
+  FacetFieldsFragment,
+  FacetValueFieldsFragment,
+} from "../../../../../../../graphql/generated/operations";
+import type {
   OfferedValue,
   TagMenuFlag,
 } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -41,7 +43,7 @@ import type { ReactNode } from "react";
  * Builds the filter fields: one per tag root in the facets, then the derived fields; a root named like one of those is skipped.
  */
 export function createEventFilterFields(
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): EventFilterField[] {
   const fields: EventFilterField[] = [];
 
@@ -61,7 +63,7 @@ export function createEventFilterFields(
 /**
  * The icon of a tag root, drawn beside its field's name.
  */
-export function createRootIcon(facet: EventFacet): ReactNode {
+export function createRootIcon(facet: FacetFieldsFragment): ReactNode {
   return createElement(TagLead, {
     icon: facet.icon ?? undefined,
     label: facet.name,
@@ -72,7 +74,7 @@ export function createRootIcon(facet: EventFacet): ReactNode {
  * Lists a root's offered tags as options in tree order, labeled by name, or by path where two tags share a name.
  */
 export function createTagOptions(
-  facet: EventFacet,
+  facet: FacetFieldsFragment,
   offered: readonly OfferedValue[],
 ): FilterOption[] {
   const options: FilterOption[] = [];
@@ -119,7 +121,7 @@ export function createTagOptions(
 /**
  * What a tag root means: its note from the tag data, or one derived from its name for a root with none.
  */
-export function describeRoot(facet: EventFacet): string {
+export function describeRoot(facet: FacetFieldsFragment): string {
   return facet.note ?? `The ${facet.name.toLowerCase()} of the event`;
 }
 
@@ -142,14 +144,14 @@ export function describeTagOption(option: FilterOption): string | undefined {
  * The tags a menu lists: those its flag offers, and a folder for each other with one offered beneath.
  */
 export function listOfferedValues(
-  values: readonly EventFacetValue[],
+  values: readonly FacetValueFieldsFragment[],
   flag?: TagMenuFlag,
 ): OfferedValue[] {
   const listed: OfferedValue[] = [];
 
   // Loops rather than callbacks keep the call stacks shallow.
   for (const [index, value] of values.entries()) {
-    if (flag === undefined || value[flag] !== false) {
+    if (flag === undefined || value[flag]) {
       listed.push({ folder: false, value });
       continue;
     }
@@ -159,7 +161,7 @@ export function listOfferedValues(
         break;
       }
 
-      if (below[flag] !== false) {
+      if (below[flag]) {
         listed.push({ folder: true, value });
         break;
       }
@@ -172,7 +174,7 @@ export function listOfferedValues(
 /**
  * Whether every tag beneath a root ends in a number, such as "Harmonic 6", so the root reads as a number to compare.
  */
-function isNumericFacet(facet: EventFacet): boolean {
+function isNumericFacet(facet: FacetFieldsFragment): boolean {
   return facet.values.every((value) => NUMERIC_TAG_NAME.test(value.name));
 }
 
@@ -221,7 +223,7 @@ function renderTagValue(
  * Builds the field for one tag root. Each option is labeled with its path
  * beneath the root, so a nested tag reads in context.
  */
-function toTagField(facet: EventFacet): EventFilterField {
+function toTagField(facet: FacetFieldsFragment): EventFilterField {
   if (isNumericFacet(facet)) {
     return {
       defaultOperator: NUMBER_OPERATORS.eq,

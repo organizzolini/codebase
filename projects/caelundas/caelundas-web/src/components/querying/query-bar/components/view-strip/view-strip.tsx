@@ -21,7 +21,7 @@ import {
   resolveViews,
 } from "./view-strip.utilities";
 
-import type { EventFacet } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGrouping } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
@@ -35,7 +35,7 @@ import type { ReactNode } from "react";
  */
 export interface ViewStripProperties {
   className?: string;
-  facets: readonly EventFacet[];
+  facets: readonly FacetFieldsFragment[];
   group: EventGrouping | undefined;
   onSelect: (selection: ViewSelection) => void;
   query: EventFilterQuery;

@@ -1,6 +1,10 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../testing/calendar/calendar-builders";
 import { Chip } from "../../controls/chip/chip";
 import { getTagChipProperties } from "../../controls/chip/chip.utilities";
 
@@ -23,7 +27,9 @@ describe(TagIconsProvider, () => {
   it("gives a root's own icon to the pill that names the root", async () => {
     render(
       <TagIconsProvider
-        facets={[{ icon: "orbit", id: "root", name: "Root", values: [] }]}
+        facets={[
+          facet({ icon: "orbit", id: "root", name: "Root", values: [] }),
+        ]}
       >
         <Chip {...getTagChipProperties("root", "Root")} />
       </TagIconsProvider>,
@@ -40,20 +46,20 @@ describe(TagIconsProvider, () => {
     render(
       <TagIconsProvider
         facets={[
-          {
+          facet({
             id: "body",
             name: "Body",
             values: [
-              {
+              facetValue({
                 count: 1,
                 depth: 1,
                 icon: "shapes",
                 id: "aspect",
                 name: "Aspect",
                 path: "Aspect",
-              },
+              }),
             ],
-          },
+          }),
         ]}
       >
         <Chip {...getTagChipProperties("aspect", "Aspect")} />

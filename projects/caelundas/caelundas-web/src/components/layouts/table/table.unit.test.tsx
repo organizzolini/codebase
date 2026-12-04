@@ -2,6 +2,12 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { use } from "react";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+  groupKey,
+} from "../../../../testing/calendar/calendar-builders";
+
 import { TableGroupsProvider } from "./components/table-groups-provider/table-groups-provider";
 import { TableGroupsContext } from "./components/table-groups-provider/table-groups-provider.constants";
 import { Table } from "./table";
@@ -11,14 +17,26 @@ import type { TableGroupsValue } from "./components/table-groups-provider/table-
 import type { ReactNode } from "react";
 
 const FACETS = [
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      { count: 2, depth: 1, id: "aspect", name: "Aspect", path: "Aspect" },
-      { count: 1, depth: 1, id: "ingress", name: "Ingress", path: "Ingress" },
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "aspect",
+        name: "Aspect",
+        path: "Aspect",
+      }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "ingress",
+        name: "Ingress",
+        path: "Ingress",
+      }),
     ],
-  },
+  }),
 ];
 
 function event(
@@ -31,7 +49,7 @@ function event(
     color: null,
     durationMinutes: 0,
     end: at,
-    groups: [[{ key: tag.id, label: tag.name, path: tag.name }]],
+    groups: [[groupKey({ key: tag.id, label: tag.name, path: tag.name })]],
     id,
     name: `Event ${id}`,
     note: "",

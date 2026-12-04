@@ -5,10 +5,8 @@ import { buildMetricCatalog } from "../../src/components/layouts/metrics/compone
 
 import { METRIC_CATALOG_FIXTURE } from "./metric-catalog-fixture";
 
-import type {
-  MetricCatalog,
-  MetricDescriptor,
-} from "../../src/components/layouts/metrics/metrics.types";
+import type { MetricCatalog } from "../../src/components/layouts/metrics/metrics.types";
+import type { MetricFieldsFragment } from "../../src/graphql/generated/operations";
 import type { RenderOptions, RenderResult } from "@testing-library/react";
 import type { ReactNode } from "react";
 
@@ -22,7 +20,7 @@ export const CATALOG: MetricCatalog = buildMetricCatalog(
 /**
  * One of the catalog's metrics by its slug; fails for a slug it lacks.
  */
-export function getMetric(slug: string): MetricDescriptor {
+export function getMetric(slug: string): MetricFieldsFragment {
   const metric = CATALOG.bySlug.get(slug);
 
   if (metric === undefined) {

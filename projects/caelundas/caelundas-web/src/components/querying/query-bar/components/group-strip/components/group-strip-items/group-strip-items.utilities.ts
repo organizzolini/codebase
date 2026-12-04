@@ -10,8 +10,8 @@ import {
 import { TAG_FIELD_PREFIX } from "../../../filter-strip/components/event-filter-model/event-filters.constants";
 import { SHARED_SEPARATOR } from "../../group-strip.constants";
 
+import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type {
-  EventFacetValue,
   OfferedValue,
   TagMenuFlag,
 } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -31,7 +31,7 @@ export function describeTagItems(offered: readonly OfferedValue[]): string[] {
   for (const { value } of offered) {
     const parents: string[] = [];
 
-    for (const path of value.alsoUnder ?? []) {
+    for (const path of value.alsoUnder) {
       parents.push(path.split(" / ").at(-1) ?? path);
     }
 
@@ -159,10 +159,10 @@ export function nestZodiacNodes(
  * The tags a menu may list: every one, or only those with tags beneath them.
  */
 export function pickCandidates(
-  values: readonly EventFacetValue[],
+  values: readonly FacetValueFieldsFragment[],
   leaves: boolean,
-): EventFacetValue[] {
-  const candidates: EventFacetValue[] = [];
+): FacetValueFieldsFragment[] {
+  const candidates: FacetValueFieldsFragment[] = [];
 
   for (const [index, value] of values.entries()) {
     if (leaves || (values[index + 1]?.depth ?? 0) > value.depth) {
@@ -207,14 +207,14 @@ export function toFieldItem(
  */
 export function toRowValues(
   ids: readonly string[],
-  fields: readonly Readonly<{ values: readonly EventFacetValue[] }>[],
+  fields: readonly Readonly<{ values: readonly FacetValueFieldsFragment[] }>[],
 ): string[] {
   const values: string[] = [];
   const shared = new Set<string>();
 
   for (const field of fields) {
     for (const value of field.values) {
-      if (ids.includes(value.id) && (value.alsoUnder ?? []).length > 0) {
+      if (ids.includes(value.id) && value.alsoUnder.length > 0) {
         shared.add(value.id);
         values.push(`${value.id}${SHARED_SEPARATOR}${value.path}`);
       }
@@ -276,7 +276,7 @@ export function toTagItemRows(
   const rows: TagItemRow[] = [];
 
   for (const [index, { folder, value }] of offered.entries()) {
-    const isShared = shared && (value.alsoUnder ?? []).length > 0;
+    const isShared = shared && value.alsoUnder.length > 0;
 
     rows.push({
       depth: value.depth,

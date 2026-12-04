@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import { toGrouping, toGroupValue } from "../../group-strip.utilities";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
@@ -14,41 +18,47 @@ import {
 } from "./group-strip-runs.utilities";
 
 const FIELDS = createEventGroupFields([
-  {
+  facet({
     id: "aspect",
     name: "Aspect",
     values: [
-      { count: 3, depth: 1, id: "simple", name: "Simple", path: "Simple" },
-      {
+      facetValue({
+        count: 3,
+        depth: 1,
+        id: "simple",
+        name: "Simple",
+        path: "Simple",
+      }),
+      facetValue({
         count: 2,
         depth: 2,
         id: "major",
         name: "Major",
         path: "Simple / Major",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 3,
         id: "conjunct",
         name: "Conjunct",
         path: "Simple / Major / Conjunct",
-      },
-      {
+      }),
+      facetValue({
         count: 2,
         depth: 1,
         id: "compound",
         name: "Compound",
         path: "Compound",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "stellium",
         name: "Stellium",
         path: "Compound / Stellium",
-      },
+      }),
     ],
-  },
+  }),
 ]);
 const ASPECT = "tag:aspect";
 

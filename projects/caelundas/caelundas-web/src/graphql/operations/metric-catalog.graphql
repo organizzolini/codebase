@@ -1,20 +1,28 @@
 query MetricCatalog {
   metricCatalog {
     measures {
-      icon
-      name
-      note
-      slug
-      unit
+      ...MeasureFields
     }
     metrics {
-      additive
-      icon
-      measures
-      name
-      note
-      slug
-      unit
+      ...MetricFields
     }
   }
+}
+
+fragment MeasureFields on Measure {
+  icon
+  name
+  note
+  slug
+  unit
+}
+
+fragment MetricFields on Metric {
+  additive
+  icon
+  measures
+  name
+  note
+  slug
+  unit
 }

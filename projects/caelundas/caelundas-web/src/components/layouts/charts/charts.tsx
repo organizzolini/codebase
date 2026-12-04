@@ -15,8 +15,8 @@ import {
 import { ChartsNotice } from "./components/charts-notice/charts-notice";
 import { MetricChart } from "./components/metric-chart/metric-chart";
 
+import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type { MetricLayoutProperties } from "../metrics/metrics-layout.types";
-import type { MetricDescriptor } from "../metrics/metrics.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -59,7 +59,7 @@ export function Charts(properties: Readonly<ChartsProperties>): ReactNode {
   const notice = findChartsNotice(layout);
   const timeZone = data?.timezone ?? properties.timeZone;
   const charts: ReactNode[] = [];
-  const format = (metric: MetricDescriptor, value: null | number): string =>
+  const format = (metric: MetricFieldsFragment, value: null | number): string =>
     formatMetricValueCompact(metric, value, timeZone);
 
   // A loop rather than a map keeps the call stack shallow.

@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
 
 import { ViewStrip } from "./view-strip";
@@ -10,19 +14,19 @@ import type { EventFilterQuery } from "../filter-strip/components/event-filter-m
 import type { ViewSelection } from "./view-strip.types";
 
 const FACETS = [
-  {
+  facet({
     id: "lunar",
     name: "Lunar",
     values: [
-      {
+      facetValue({
         count: 4,
         depth: 1,
         id: "monthly",
         name: "Phase",
         path: "Phase",
-      },
+      }),
     ],
-  },
+  }),
 ];
 
 const [LUNAR] = resolveViews(FACETS);

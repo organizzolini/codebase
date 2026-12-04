@@ -6,7 +6,7 @@ import {
 
 import { DIRECTION_ARROWS, DIRECTION_WORDS } from "./totals-change.constants";
 
-import type { MetricDescriptor } from "../../../metrics/metrics.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -16,7 +16,7 @@ import type { ReactNode } from "react";
  */
 export interface TotalsChangeProperties {
   className?: string;
-  metric: MetricDescriptor;
+  metric: MetricFieldsFragment;
   previous: null | number;
   showPrevious?: boolean;
   timeZone?: string | undefined;

@@ -10,10 +10,8 @@ import {
   ZODIAC_DIMENSIONS,
 } from "./event-query-menu.constants";
 
-import type {
-  CalendarEventRecord,
-  EventFacetValue,
-} from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
+import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   DerivedPeriodId,
   EventGroupField,
@@ -146,7 +144,7 @@ export function readLocalWeekday(date: Date, timeZone: string): number {
  * Adds the tags above the one at an index, those whose depth steps down toward the root.
  */
 function addTagsAbove(
-  values: readonly EventFacetValue[],
+  values: readonly FacetValueFieldsFragment[],
   index: number,
   ids: Set<string>,
 ): void {
@@ -230,7 +228,7 @@ function splitTagBlocks(tags: readonly EventQueryTag[]): EventQueryTag[][] {
  */
 function toQueryTag(
   field: EventGroupField,
-  value: EventFacetValue,
+  value: FacetValueFieldsFragment,
 ): EventQueryTag {
   return {
     branch: field.nodes.some((node) => node.id === value.id),

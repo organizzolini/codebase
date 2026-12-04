@@ -1,6 +1,6 @@
+import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventFacetValue,
   TagMenuFlag,
 } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { FilterOption } from "@codebase/presentation";
@@ -90,7 +90,7 @@ export interface EventGroupField {
   /**
    * For a tag root, every tag beneath it, depth first, as the API lists them; empty for a derived field.
    */
-  values: readonly EventFacetValue[];
+  values: readonly FacetValueFieldsFragment[];
 }
 
 /**

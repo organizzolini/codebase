@@ -1,19 +1,8 @@
-/**
- * A group an event falls in: a tag or derived value.
- */
-export interface CalendarEventGroupKey {
-  key: string;
-  label: null | string;
-  /**
-   * A tag's names from its root down, joined by " / "; null for a derived
-   * value.
-   */
-  path: null | string;
-  /**
-   * What sorts a tag's group among its siblings as the tags are meant to read; null for a derived value.
-   */
-  rank?: null | string;
-}
+import type {
+  EventGroupKeyFieldsFragment,
+  EventTagFieldsFragment,
+  FacetValueFieldsFragment,
+} from "../../../../../graphql/generated/operations";
 
 /**
  * An astronomical event; equal start and end mark an instant.
@@ -31,97 +20,13 @@ export interface CalendarEventRecord {
   /**
    * The groups an event falls in, one list per grouping level: several for several tags, none for no tag.
    */
-  groups: CalendarEventGroupKey[][];
+  groups: EventGroupKeyFieldsFragment[][];
   id: string;
   name: string;
   note: string;
   start: Date;
-  tags: CalendarEventTag[];
+  tags: EventTagFieldsFragment[];
   timezone: string;
-}
-
-/**
- * A node of the tag tree attached to an event.
- */
-export interface CalendarEventTag {
-  /**
-   * How many ancestors the node has, so a root is 0.
-   */
-  depth: number;
-  id: string;
-  name: string;
-  /**
-   * Every name from the root down to this node, joined by " / ".
-   */
-  path: string;
-}
-
-/**
- * A tag root and every tag beneath it.
- */
-export interface EventFacet {
-  /**
-   * The slug of the root's lucide icon, if it has one.
-   */
-  icon?: null | string;
-  id: string;
-  /**
-   * Whether each menu offers the root; every menu does when absent.
-   */
-  isDefaultGroup?: boolean;
-  isFilterable?: boolean;
-  isGroupable?: boolean;
-  isSelectable?: boolean;
-  isSortable?: boolean;
-  name: string;
-  /**
-   * What the root means, if it says.
-   */
-  note?: null | string;
-  /**
-   * The tags beneath the root, depth first.
-   */
-  values: EventFacetValue[];
-}
-
-/**
- * A tag a query offers.
- */
-export interface EventFacetValue {
-  /**
-   * The other parents of a tag under several, as paths from the root.
-   */
-  alsoUnder?: readonly string[];
-  /**
-   * Events carrying the tag or any tag beneath it, among those overlapping the facets' window.
-   */
-  count: number;
-  /**
-   * How far beneath its root the tag sits, so a root's children are 1.
-   */
-  depth: number;
-  /**
-   * The slug of the tag's lucide icon, if it has one.
-   */
-  icon?: null | string;
-  id: string;
-  /**
-   * Whether each menu offers the tag; a saved link to it works either way, and every menu offers it when absent.
-   */
-  isDefaultGroup?: boolean;
-  isFilterable?: boolean;
-  isGroupable?: boolean;
-  isSelectable?: boolean;
-  isSortable?: boolean;
-  name: string;
-  /**
-   * What the tag means, if it says.
-   */
-  note?: null | string;
-  /**
-   * The names from beneath the root down to this tag, joined by " / ".
-   */
-  path: string;
 }
 
 /**
@@ -149,7 +54,7 @@ export interface GroupOrder {
  */
 export interface OfferedValue {
   folder: boolean;
-  value: EventFacetValue;
+  value: FacetValueFieldsFragment;
 }
 
 /**

@@ -47,9 +47,9 @@ import { useLayoutParams } from "../hooks/use-layout-params/use-layout-params";
 import { dropUnofferedTags } from "../hooks/use-query-params/query-params-flags.utilities";
 import { useQueryParams } from "../hooks/use-query-params/use-query-params";
 
-import type { EventFacet } from "../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
 import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
+import type { FacetFieldsFragment } from "../graphql/generated/operations";
 import type { LayoutName } from "../hooks/use-layout-params/layout-names.types";
 import type { UseLayoutParamsResult } from "../hooks/use-layout-params/use-layout-params.types";
 import type { UseQueryParamsResult } from "../hooks/use-query-params/use-query-params.types";
@@ -278,7 +278,7 @@ function IndexPending(): ReactNode {
  */
 function IndexQueryControls(
   properties: Readonly<{
-    facets: readonly EventFacet[];
+    facets: readonly FacetFieldsFragment[];
     handlers: UseLayoutParamsResult & UseQueryParamsResult;
     layout: LayoutName;
     menu: { className: string; layout: LayoutName; timeZone: string };

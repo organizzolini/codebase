@@ -1,6 +1,10 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import { findFacets } from "../../../../../../calendar/events-calendar/components/events-api/events-api.utilities";
 
 import { ALL_TAGS_FIELD } from "./event-group-fields.constants";
@@ -81,11 +85,11 @@ describe("event group fields", () => {
 
   describe("a tag's icon, note and parent", () => {
     const iconFields = createEventGroupFields([
-      {
+      facet({
         id: "aspect",
         name: "Aspect",
         values: [
-          {
+          facetValue({
             count: 2,
             depth: 1,
             icon: "orbit",
@@ -93,16 +97,16 @@ describe("event group fields", () => {
             name: "Simple",
             note: "Two bodies",
             path: "Simple",
-          },
-          {
+          }),
+          facetValue({
             count: 1,
             depth: 2,
             id: "major",
             name: "Major",
             path: "Simple / Major",
-          },
+          }),
         ],
-      },
+      }),
     ]);
 
     it("carries a tag's icon and note, and the id of the tag above it", () => {
@@ -115,15 +119,27 @@ describe("event group fields", () => {
 
     it("names the tag above a deeper tag", () => {
       const deeper = createEventGroupFields([
-        {
+        facet({
           id: "aspect",
           name: "Aspect",
           values: [
-            { count: 2, depth: 1, id: "a", name: "A", path: "A" },
-            { count: 2, depth: 2, id: "b", name: "B", path: "A / B" },
-            { count: 1, depth: 3, id: "c", name: "C", path: "A / B / C" },
+            facetValue({ count: 2, depth: 1, id: "a", name: "A", path: "A" }),
+            facetValue({
+              count: 2,
+              depth: 2,
+              id: "b",
+              name: "B",
+              path: "A / B",
+            }),
+            facetValue({
+              count: 1,
+              depth: 3,
+              id: "c",
+              name: "C",
+              path: "A / B / C",
+            }),
           ],
-        },
+        }),
       ]);
 
       expect(

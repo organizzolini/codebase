@@ -2,9 +2,7 @@ query Metrics($input: MetricsInput!) {
   metrics(input: $input) {
     timezone
     total {
-      metric
-      previous
-      value
+      ...MetricValueFields
     }
     groups {
       ...MetricGroupLevel0

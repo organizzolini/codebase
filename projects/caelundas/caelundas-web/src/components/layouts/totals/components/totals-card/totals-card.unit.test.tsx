@@ -11,6 +11,7 @@ import type { TotalsCardProperties } from "./totals-card";
 function createGroups(count: number): MetricGroup[] {
   return Array.from({ length: count }, (_, index) => ({
     id: `/0:group-${String(index)}`,
+    isPreview: false,
     key: `group-${String(index)}`,
     label: `Group ${String(index)}`,
     level: 0,

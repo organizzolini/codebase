@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { facet, facetValue } from "../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import {
@@ -13,12 +14,12 @@ import {
 import type { EventFilterQuery } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const FIELDS = createEventGroupFields([
-  {
+  facet({
     id: "root",
     isSelectable: false,
     name: "Root",
     values: [
-      {
+      facetValue({
         count: 1,
         depth: 1,
         id: "hidden",
@@ -28,10 +29,16 @@ const FIELDS = createEventGroupFields([
         isSortable: false,
         name: "Hidden",
         path: "Hidden",
-      },
-      { count: 1, depth: 1, id: "shown", name: "Shown", path: "Shown" },
+      }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "shown",
+        name: "Shown",
+        path: "Shown",
+      }),
     ],
-  },
+  }),
 ]);
 const NONE = new Set<string>();
 const HIDDEN = new Set(["hidden"]);

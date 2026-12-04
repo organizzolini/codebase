@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import { getTagColor } from "./calendar-tag-colors.utilities";
 
-import type { CalendarEventTag } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventTagFieldsFragment } from "../../../../../graphql/generated/operations";
 
-const tag = (path: string): CalendarEventTag => ({
+const tag = (path: string): EventTagFieldsFragment => ({
   depth: 0,
   id: path,
   name: path,

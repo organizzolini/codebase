@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
 import {
@@ -10,49 +14,55 @@ import {
 } from "./event-group-tags.utilities";
 
 const [BODY] = createEventGroupFields([
-  {
+  facet({
     id: "body",
     name: "Body",
     values: [
-      { count: 9, depth: 1, id: "planet", name: "Planet", path: "Planet" },
-      {
+      facetValue({
+        count: 9,
+        depth: 1,
+        id: "planet",
+        name: "Planet",
+        path: "Planet",
+      }),
+      facetValue({
         count: 5,
         depth: 2,
         id: "inner",
         name: "Inner",
         path: "Planet / Inner",
-      },
-      {
+      }),
+      facetValue({
         count: 2,
         depth: 3,
         id: "jupiter",
         name: "Jupiter",
         path: "Planet / Inner / Jupiter",
-      },
-      {
+      }),
+      facetValue({
         count: 2,
         depth: 2,
         id: "neptune",
         name: "Neptune",
         path: "Planet / Neptune",
-      },
-      {
+      }),
+      facetValue({
         count: 2,
         depth: 1,
         id: "social",
         name: "Social",
         path: "Social",
-      },
-      {
+      }),
+      facetValue({
         alsoUnder: ["Planet / Inner"],
         count: 2,
         depth: 2,
         id: "jupiter",
         name: "Jupiter",
         path: "Social / Jupiter",
-      },
+      }),
     ],
-  },
+  }),
 ]);
 
 if (BODY === undefined) {
@@ -92,29 +102,47 @@ describe("tags of a group level", () => {
 
     it("counts leaves out of the leaves beneath their nearest shared tag, never the tags between", () => {
       const [lunar] = createEventGroupFields([
-        {
+        facet({
           id: "lunar",
           name: "Lunar",
           values: [
-            { count: 1, depth: 1, id: "phase", name: "Phase", path: "Phase" },
-            { count: 1, depth: 2, id: "new", name: "New", path: "Phase / New" },
-            {
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "phase",
+              name: "Phase",
+              path: "Phase",
+            }),
+            facetValue({
+              count: 1,
+              depth: 2,
+              id: "new",
+              name: "New",
+              path: "Phase / New",
+            }),
+            facetValue({
               count: 1,
               depth: 2,
               id: "full",
               name: "Full",
               path: "Phase / Full",
-            },
-            { count: 1, depth: 1, id: "apsis", name: "Apsis", path: "Apsis" },
-            {
+            }),
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "apsis",
+              name: "Apsis",
+              path: "Apsis",
+            }),
+            facetValue({
               count: 1,
               depth: 2,
               id: "peri",
               name: "Peri",
               path: "Apsis / Peri",
-            },
+            }),
           ],
-        },
+        }),
       ]);
 
       if (lunar === undefined) {

@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { INITIAL_TABLE_GROUPS } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 
 import { createEventGroupFields } from "./components/event-group-model/event-group-fields.utilities";
@@ -16,35 +20,41 @@ import type { TableGroupsValue } from "../../../../layouts/table/components/tabl
 import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
 
 const FIELDS = createEventGroupFields([
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      {
+      facetValue({
         count: 2,
         depth: 1,
         id: "aspect",
         name: "Aspect",
         note: "Two bodies",
         path: "Aspect",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "major",
         name: "Major Aspect",
         path: "Aspect / Major Aspect",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 3,
         id: "conjunct",
         name: "Conjunct",
         path: "Aspect / Major Aspect / Conjunct",
-      },
-      { count: 1, depth: 1, id: "ingress", name: "Ingress", path: "Ingress" },
+      }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "ingress",
+        name: "Ingress",
+        path: "Ingress",
+      }),
     ],
-  },
+  }),
 ]);
 const BRANCHES = { flag: "isGroupable", leaves: false } as const;
 const TYPE: EventGroupLevel = { field: "tag:type" };
@@ -80,15 +90,16 @@ describe("group-strip utilities", () => {
         path: string,
       ): Parameters<
         typeof createEventGroupFields
-      >[0][number]["values"][number] => ({
-        count: 1,
-        depth,
-        id,
-        name: path.split(" / ").at(-1) ?? path,
-        path,
-      });
+      >[0][number]["values"][number] =>
+        facetValue({
+          count: 1,
+          depth,
+          id,
+          name: path.split(" / ").at(-1) ?? path,
+          path,
+        });
       const shared = createEventGroupFields([
-        {
+        facet({
           id: "body",
           name: "Body",
           values: [
@@ -99,7 +110,7 @@ describe("group-strip utilities", () => {
             value("inner", 2, "Tradition / Inner"),
             value("venus", 3, "Tradition / Inner / Venus"),
           ],
-        },
+        }),
       ]);
       const [body] = createGroupItems(shared, BRANCHES)[0]?.children ?? [];
 
@@ -123,28 +134,28 @@ describe("group-strip utilities", () => {
 
     it("draws a tag's icon beside its name", () => {
       const fields = createEventGroupFields([
-        {
+        facet({
           icon: "orbit",
           id: "body",
           name: "Body",
           values: [
-            {
+            facetValue({
               count: 1,
               depth: 1,
               icon: "sun",
               id: "star",
               name: "Star",
               path: "Star",
-            },
-            {
+            }),
+            facetValue({
               count: 1,
               depth: 2,
               id: "sun",
               name: "Sun",
               path: "Star / Sun",
-            },
+            }),
           ],
-        },
+        }),
       ]);
       const [item] = createGroupItems(fields)[0]?.children ?? [];
 
@@ -154,11 +165,19 @@ describe("group-strip utilities", () => {
 
     it("offers a root whose tags are all leaves with no children", () => {
       const fields = createEventGroupFields([
-        {
+        facet({
           id: "body",
           name: "Body",
-          values: [{ count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" }],
-        },
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "sun",
+              name: "Sun",
+              path: "Sun",
+            }),
+          ],
+        }),
       ]);
       const [item] = createGroupItems(fields, BRANCHES)[0]?.children ?? [];
 
@@ -181,19 +200,19 @@ describe("group-strip utilities", () => {
 
     it("puts Start and End folders beneath the Temporality root, after its tags", () => {
       const fields = createEventGroupFields([
-        {
+        facet({
           id: "temporality",
           name: "Temporality",
           values: [
-            {
+            facetValue({
               count: 1,
               depth: 1,
               id: "perfective",
               name: "Perfective",
               path: "Perfective",
-            },
+            }),
           ],
-        },
+        }),
       ]);
       const items = createGroupItems(fields);
       const temporality = items[0]?.children?.[0];

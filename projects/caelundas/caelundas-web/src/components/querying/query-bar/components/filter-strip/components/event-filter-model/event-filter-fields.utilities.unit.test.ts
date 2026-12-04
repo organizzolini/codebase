@@ -3,6 +3,10 @@ import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../../../testing/calendar/calendar-api";
+import {
+  facet as createFacet,
+  facetValue,
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../../../../testing/calendar/calendar-facets";
 import { FIXTURE_TAGS } from "../../../../../../../../testing/calendar/calendar-fixture";
 import { findFacets } from "../../../../../../calendar/events-calendar/components/events-api/events-api.utilities";
@@ -177,28 +181,40 @@ describe(createEventFilterFields, () => {
 
   it("tells two tags of one name apart by their paths", () => {
     const [field] = createEventFilterFields([
-      {
+      createFacet({
         id: "phase",
         name: "Phase",
         values: [
-          { count: 1, depth: 1, id: "a", name: "Mercurian", path: "Mercurian" },
-          {
+          facetValue({
+            count: 1,
+            depth: 1,
+            id: "a",
+            name: "Mercurian",
+            path: "Mercurian",
+          }),
+          facetValue({
             count: 1,
             depth: 2,
             id: "b",
             name: "Evening Set",
             path: "Mercurian / Evening Set",
-          },
-          { count: 1, depth: 1, id: "c", name: "Venusian", path: "Venusian" },
-          {
+          }),
+          facetValue({
+            count: 1,
+            depth: 1,
+            id: "c",
+            name: "Venusian",
+            path: "Venusian",
+          }),
+          facetValue({
             count: 1,
             depth: 2,
             id: "d",
             name: "Evening Set",
             path: "Venusian / Evening Set",
-          },
+          }),
         ],
-      },
+      }),
     ]);
 
     expect(field?.options?.map((option) => option.label)).toStrictEqual([
@@ -271,24 +287,26 @@ describe(createEventFilterFields, () => {
     // Motion is a root the app knows too; a root it does not know is described
     // from its name.
     const [unknown] = createEventFilterFields([
-      {
+      createFacet({
         id: "x",
         name: "Zodiacal Thing",
-        values: [{ count: 0, depth: 1, id: "y", name: "Y", path: "Y" }],
-      },
+        values: [
+          facetValue({ count: 0, depth: 1, id: "y", name: "Y", path: "Y" }),
+        ],
+      }),
     ]);
 
     expect(unknown?.description).toBe("The zodiacal thing of the event");
   });
 
   describe("tag icons and notes", () => {
-    const facet = {
+    const facet = createFacet({
       icon: "globe",
       id: "tag-body",
       name: "Body",
       note: "The bodies an event involves.",
       values: [
-        {
+        facetValue({
           count: 2,
           depth: 1,
           icon: "moon",
@@ -296,10 +314,16 @@ describe(createEventFilterFields, () => {
           name: "Moon",
           note: "The Moon.",
           path: "Moon",
-        },
-        { count: 1, depth: 1, id: "tag-sun", name: "Sun", path: "Sun" },
+        }),
+        facetValue({
+          count: 1,
+          depth: 1,
+          id: "tag-sun",
+          name: "Sun",
+          path: "Sun",
+        }),
       ],
-    };
+    });
 
     it("describes a root by its own note", () => {
       expect(describeRoot(facet)).toBe("The bodies an event involves.");
@@ -313,7 +337,7 @@ describe(createEventFilterFields, () => {
 
       expect(moon?.icon).toBeDefined();
       expect(moon?.data).toStrictEqual({
-        alsoUnder: undefined,
+        alsoUnder: [],
         depth: 0,
         folder: false,
         name: "Moon",
@@ -321,7 +345,7 @@ describe(createEventFilterFields, () => {
       });
       expect(sun?.icon).toBeDefined();
       expect(sun?.data).toStrictEqual({
-        alsoUnder: undefined,
+        alsoUnder: [],
         depth: 0,
         folder: false,
         name: "Sun",
@@ -340,54 +364,54 @@ describe(createEventFilterFields, () => {
   });
 
   describe("a tag under two parents", () => {
-    const facet = {
+    const facet = createFacet({
       icon: null,
       id: "body",
       name: "Body",
       note: null,
       values: [
-        {
+        facetValue({
           alsoUnder: [],
           count: 3,
           depth: 1,
           id: "benefic",
           name: "Benefic",
           path: "Benefic",
-        },
-        {
+        }),
+        facetValue({
           alsoUnder: ["Body / Planet"],
           count: 2,
           depth: 2,
           id: "venus",
           name: "Venus",
           path: "Benefic / Venus",
-        },
-        {
+        }),
+        facetValue({
           alsoUnder: [],
           count: 5,
           depth: 1,
           id: "planet",
           name: "Planet",
           path: "Planet",
-        },
-        {
+        }),
+        facetValue({
           alsoUnder: ["Body / Benefic"],
           count: 2,
           depth: 2,
           id: "venus",
           name: "Venus",
           path: "Planet / Venus",
-        },
-        {
+        }),
+        facetValue({
           alsoUnder: [],
           count: 1,
           depth: 2,
           id: "other",
           name: "Venus",
           path: "Planet / Other / Venus",
-        },
+        }),
       ],
-    };
+    });
 
     it("is one option a place, with one value, and says where else it sits", () => {
       const options = createTagOptions(facet, listOfferedValues(facet.values));
@@ -484,44 +508,44 @@ describe(createEventFilterFields, () => {
   });
 
   describe("tags a menu leaves out", () => {
-    const facet = {
+    const facet = createFacet({
       icon: null,
       id: "zodiac",
       name: "Sign",
       note: null,
       values: [
-        {
+        facetValue({
           count: 3,
           depth: 1,
           id: "sign",
           isFilterable: false,
           name: "Sign",
           path: "Sign",
-        },
-        {
+        }),
+        facetValue({
           count: 2,
           depth: 2,
           id: "aries",
           name: "Aries",
           path: "Sign / Aries",
-        },
-        {
+        }),
+        facetValue({
           count: 1,
           depth: 1,
           id: "empty",
           isFilterable: false,
           name: "Empty",
           path: "Empty",
-        },
-        {
+        }),
+        facetValue({
           count: 1,
           depth: 1,
           id: "ingress",
           name: "Ingress",
           path: "Ingress",
-        },
+        }),
       ],
-    };
+    });
 
     it("lists them as folders when a tag beneath is offered, and drops them with none, for the Filter menu", () => {
       const options = createTagOptions(

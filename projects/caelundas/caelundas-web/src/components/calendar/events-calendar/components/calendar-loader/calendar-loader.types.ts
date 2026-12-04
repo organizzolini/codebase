@@ -1,3 +1,4 @@
+import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ResolvedView } from "../../../../querying/query-bar/components/view-strip/components/views/views.types";
@@ -8,7 +9,6 @@ import type {
 } from "../events-api/events-api.types";
 import type {
   CalendarEventRecord,
-  EventFacet,
   EventsDataset,
   GroupOrder,
   Period,
@@ -28,7 +28,7 @@ export interface CalendarData {
   /**
    * Every tag root and the tags beneath it, which the filters offer.
    */
-  facets: EventFacet[];
+  facets: FacetFieldsFragment[];
   /**
    * The filter the events were read through: the link's, or the default
    * view's when the link names none.

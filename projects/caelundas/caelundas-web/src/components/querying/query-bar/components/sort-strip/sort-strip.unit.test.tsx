@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { renderWithCatalog } from "../../../../../../testing/metrics/metric-catalog";
 
 import { SortStrip } from "./sort-strip";
@@ -9,13 +13,19 @@ import type { GroupSort } from "../group-strip/components/event-group-tree/event
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 
 const FACETS = [
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      { count: 1, depth: 1, id: "aspect", name: "Aspect", path: "Aspect" },
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "aspect",
+        name: "Aspect",
+        path: "Aspect",
+      }),
     ],
-  },
+  }),
 ];
 const NO_SORT = undefined satisfies readonly GroupSort[] | undefined;
 const NAME_ASC: GroupSort = { direction: "asc", key: "name" };
@@ -128,21 +138,21 @@ describe(SortStrip, () => {
     renderWithCatalog(
       <SortStrip
         facets={[
-          {
+          facet({
             ...FACETS[0],
             id: "type",
             name: "Type",
             values: [
               ...(FACETS[0]?.values ?? []),
-              {
+              facetValue({
                 count: 1,
                 depth: 2,
                 id: "major",
                 name: "Major",
                 path: "Aspect / Major",
-              },
+              }),
             ],
-          },
+          }),
         ]}
         layout="timeline"
         onSortChange={onSortChange}

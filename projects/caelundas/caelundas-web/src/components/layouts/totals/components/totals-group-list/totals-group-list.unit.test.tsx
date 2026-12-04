@@ -16,6 +16,7 @@ function createGroup(
   return {
     ...(children === undefined ? {} : { children }),
     id,
+    isPreview: false,
     key: id,
     label: id.toUpperCase(),
     level: 0,

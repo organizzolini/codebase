@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { Filters } from "@codebase/presentation";
 
 import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
+import {
   fieldRule,
   filterGroup,
   tagRule,
@@ -19,19 +23,19 @@ import type {
 import type { ReactNode } from "react";
 
 const FIELDS = createEventFilterFields([
-  {
+  facet({
     id: "tag-aspect",
     name: "Type",
     values: [
-      {
+      facetValue({
         count: 3,
         depth: 1,
         id: "tag-ingress",
         name: "Ingress",
         path: "Ingress",
-      },
+      }),
     ],
-  },
+  }),
 ]);
 
 /**

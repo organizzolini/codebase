@@ -24,8 +24,8 @@ import {
 } from "./components/group-strip-items/group-strip-items.utilities";
 import { COLOR_HINT, GROUP_MENU, TAG_PARENT } from "./group-strip.constants";
 
+import type { FacetValueFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
-import type { EventFacetValue } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableGroupsValue } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.types";
 import type {
   DerivedEdge,
@@ -305,7 +305,7 @@ function lastOfField(
  */
 function nameTags(
   label: string,
-  values: readonly EventFacetValue[],
+  values: readonly FacetValueFieldsFragment[],
   tags: readonly string[],
 ): string {
   const names = new Set<string>();

@@ -8,11 +8,3 @@ export interface ConstellationListing {
   name: string;
   zodiac: boolean;
 }
-
-/**
- * The API's field-of-view measurements, for a warning.
- */
-export interface FieldOfViewMeasurements {
-  fieldOfViewClamped: boolean;
-  fieldOfViewLimitDegrees: number;
-}

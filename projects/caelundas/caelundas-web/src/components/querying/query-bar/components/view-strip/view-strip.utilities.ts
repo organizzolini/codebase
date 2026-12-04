@@ -5,9 +5,9 @@ import { TAG_FIELD_PREFIX } from "../filter-strip/components/event-filter-model/
 import { CUSTOM_ID, VIEWS } from "./view-strip.constants";
 
 import type {
-  EventFacet,
-  EventFacetValue,
-} from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+  FacetFieldsFragment,
+  FacetValueFieldsFragment,
+} from "../../../../../graphql/generated/operations";
 import type { EventFilterNode } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
@@ -65,7 +65,9 @@ export function listViewChoices(views: readonly ViewMatch[]): ViewChoice[] {
 }
 
 /** The views the data can show, in menu order, leaving out any whose tags it lacks. */
-export function resolveViews(facets: readonly EventFacet[]): ViewMatch[] {
+export function resolveViews(
+  facets: readonly FacetFieldsFragment[],
+): ViewMatch[] {
   const views: ViewMatch[] = [];
 
   for (const definition of VIEWS) {
@@ -97,9 +99,9 @@ export function resolveViews(facets: readonly EventFacet[]): ViewMatch[] {
 
 /** The facet of the root with this name, if the data has it. */
 function findRoot(
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
   name: string,
-): EventFacet | undefined {
+): FacetFieldsFragment | undefined {
   for (const facet of facets) {
     if (facet.name === name) {
       return facet;
@@ -111,9 +113,9 @@ function findRoot(
 
 /** The tag of a root at a path beneath it, if the data has it. */
 function findTag(
-  facet: Readonly<EventFacet>,
+  facet: Readonly<FacetFieldsFragment>,
   path: string,
-): EventFacetValue | undefined {
+): FacetValueFieldsFragment | undefined {
   for (const value of facet.values) {
     if (value.path === path) {
       return value;
@@ -124,7 +126,10 @@ function findTag(
 }
 
 /** The ids of the tags a root has at the paths, leaving out any it lacks. */
-function listTagIds(facet: EventFacet, paths: readonly string[]): string[] {
+function listTagIds(
+  facet: FacetFieldsFragment,
+  paths: readonly string[],
+): string[] {
   const ids: string[] = [];
 
   // The lookup is inline, as one more call here would make the stack too deep.
@@ -145,7 +150,7 @@ function listTagIds(facet: EventFacet, paths: readonly string[]): string[] {
 /** The group levels a definition resolves to; none for the default grouping. */
 function resolveGroup(
   definition: Readonly<ViewDefinition>,
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): EventGroupLevel[] | undefined {
   const group: EventGroupLevel[] = [];
 
@@ -174,7 +179,7 @@ function resolveGroup(
 /** The level of one group for each tag a reference lists by paths, when the data has any of them. */
 function resolvePickedTags(
   reference: Readonly<ViewLevelReference>,
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): EventGroupLevel | undefined {
   const facet = findRoot(facets, reference.root);
   const tags: string[] = [];
@@ -195,7 +200,7 @@ function resolvePickedTags(
 /** What a level or sort reference names: its root's field id and the tag id of its path, when it has one. */
 function resolveReference(
   reference: Readonly<ViewLevelReference>,
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): undefined | { field: string; tag?: string } {
   const facet = findRoot(facets, reference.root);
 
@@ -219,7 +224,7 @@ function resolveReference(
  */
 function resolveReferenceNode(
   id: string,
-  facet: EventFacet,
+  facet: FacetFieldsFragment,
   reference: Readonly<ViewTagsReference>,
 ): EventFilterNode | undefined {
   const picks: EventFilterNode[] = [];
@@ -268,7 +273,7 @@ function resolveReferenceNode(
 /** The filter nodes the definition's tags resolve to, one for each root that has some. */
 function resolveRules(
   definition: Readonly<ViewDefinition>,
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): EventFilterNode[] {
   const nodes: EventFilterNode[] = [];
 
@@ -294,7 +299,7 @@ function resolveRules(
 /** The tag sorts a definition resolves to; none for the default sort. */
 function resolveSort(
   definition: Readonly<ViewDefinition>,
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): GroupSort[] | undefined {
   const sort: GroupSort[] = [];
 
@@ -332,7 +337,7 @@ function toSelectionKey(selection: Readonly<ViewSelection>): string {
 /** One rule of a view over a tag root's tags. */
 function toTagRule(
   id: string,
-  facet: EventFacet,
+  facet: FacetFieldsFragment,
   pick: Readonly<{ ids: string[]; operator: "is_any_of" | "is_none_of" }>,
 ): EventFilterNode {
   return {

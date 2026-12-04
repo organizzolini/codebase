@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
 
 import { VIEWS } from "./view-strip.constants";
@@ -11,33 +15,39 @@ import {
 } from "./view-strip.utilities";
 
 const FACETS = [
-  {
+  facet({
     id: "aspect",
     name: "Aspect",
     values: [
-      { count: 9, depth: 1, id: "simple", name: "Simple", path: "Simple" },
-      {
+      facetValue({
+        count: 9,
+        depth: 1,
+        id: "simple",
+        name: "Simple",
+        path: "Simple",
+      }),
+      facetValue({
         count: 4,
         depth: 2,
         id: "major",
         name: "Major",
         path: "Simple / Major",
-      },
+      }),
     ],
-  },
-  {
+  }),
+  facet({
     id: "lunar",
     name: "Lunar",
     values: [
-      {
+      facetValue({
         count: 4,
         depth: 1,
         id: "monthly",
         name: "Phase",
         path: "Phase",
-      },
+      }),
     ],
-  },
+  }),
 ];
 
 describe("view-strip utilities", () => {
@@ -90,11 +100,21 @@ describe("view-strip utilities", () => {
         "Sign",
       ];
       const resolved = resolveViews(
-        roots.map((name) => ({
-          id: name.toLowerCase(),
-          name,
-          values: [{ count: 1, depth: 1, id: "odd", name: "Odd", path: "Odd" }],
-        })),
+        roots.map((name) =>
+          facet({
+            id: name.toLowerCase(),
+            name,
+            values: [
+              facetValue({
+                count: 1,
+                depth: 1,
+                id: "odd",
+                name: "Odd",
+                path: "Odd",
+              }),
+            ],
+          }),
+        ),
       );
 
       expect(resolved.map((view) => view.id)).toStrictEqual(["all-events"]);
@@ -102,39 +122,53 @@ describe("view-strip utilities", () => {
 
     it("groups and sorts by a root's own tags when the view names no path", () => {
       const resolved = resolveViews([
-        {
+        facet({
           id: "zodiac",
           name: "Sign",
           values: [
-            {
+            facetValue({
               count: 1,
               depth: 1,
               id: "zodiac-group",
               name: "Zodiac",
               path: "Zodiac",
-            },
-            {
+            }),
+            facetValue({
               count: 1,
               depth: 2,
               id: "aries",
               name: "Aries",
               path: "Zodiac / Aries",
-            },
-            { count: 1, depth: 1, id: "fire", name: "Fire", path: "Fire" },
-            {
+            }),
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "fire",
+              name: "Fire",
+              path: "Fire",
+            }),
+            facetValue({
               count: 1,
               depth: 1,
               id: "full",
               name: "Full",
               path: "Transit / Full",
-            },
+            }),
           ],
-        },
-        {
+        }),
+        facet({
           id: "body",
           name: "Body",
-          values: [{ count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" }],
-        },
+          values: [
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "sun",
+              name: "Sun",
+              path: "Sun",
+            }),
+          ],
+        }),
       ]);
       const [signs] = resolved;
 
@@ -152,14 +186,26 @@ describe("view-strip utilities", () => {
 
     it("joins the paths of a root as alternatives, one rule each, never in one rule", () => {
       const resolved = resolveViews([
-        {
+        facet({
           id: "daily",
           name: "Daily",
           values: [
-            { count: 1, depth: 1, id: "solar", name: "Solar", path: "Solar" },
-            { count: 1, depth: 1, id: "lunar", name: "Lunar", path: "Lunar" },
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "solar",
+              name: "Solar",
+              path: "Solar",
+            }),
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "lunar",
+              name: "Lunar",
+              path: "Lunar",
+            }),
           ],
-        },
+        }),
       ]);
       const daily = resolved.find((view) => view.id === "daily-cycles");
 

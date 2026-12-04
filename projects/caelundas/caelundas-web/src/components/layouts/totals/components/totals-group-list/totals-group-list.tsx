@@ -1,10 +1,8 @@
 import { findGroupColor, findGroupValue } from "../../totals.utilities";
 import { TotalsSubtotal } from "../totals-subtotal/totals-subtotal";
 
-import type {
-  MetricDescriptor,
-  MetricGroup,
-} from "../../../metrics/metrics.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
+import type { MetricGroup } from "../../../metrics/metrics.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -24,7 +22,7 @@ export interface TotalsGroupListProperties {
   expanded: ReadonlySet<string>;
   groupColors?: ReadonlyMap<string, string> | undefined;
   groups: readonly MetricGroup[];
-  metric: MetricDescriptor;
+  metric: MetricFieldsFragment;
   onToggle: (id: string) => void;
   timeZone?: string | undefined;
   /**

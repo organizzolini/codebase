@@ -9,10 +9,8 @@ import { TotalsShareBar } from "./totals-share-bar";
 import { NEUTRAL_COLOR } from "./totals-subtotal.constants";
 import { readRowFigures } from "./totals-subtotal.utilities";
 
-import type {
-  MetricDescriptor,
-  MetricNode,
-} from "../../../metrics/metrics.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
+import type { MetricNode } from "../../../metrics/metrics.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -27,7 +25,7 @@ export interface TotalsSubtotalProperties {
   children?: ReactNode;
   color?: string | undefined;
   compare: boolean;
-  metric: MetricDescriptor;
+  metric: MetricFieldsFragment;
   node: MetricNode;
   onToggle: (id: string) => void;
   open: boolean;

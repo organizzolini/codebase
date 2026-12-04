@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { CATALOG } from "../../../../../../testing/metrics/metric-catalog";
 import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
 
@@ -26,25 +30,33 @@ import {
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
 
 const FIELDS = createEventGroupFields([
-  {
+  facet({
     id: "aspect",
     name: "Aspect",
     values: [
-      { count: 2, depth: 1, id: "simple", name: "Simple", path: "Simple" },
-      {
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "simple",
+        name: "Simple",
+        path: "Simple",
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "major",
         name: "Major",
         path: "Simple / Major",
-      },
+      }),
     ],
-  },
-  {
+  }),
+  facet({
     id: "body",
     name: "Body",
-    values: [{ count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" }],
-  },
+    values: [
+      facetValue({ count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" }),
+    ],
+  }),
 ]);
 const NAME_ASC: GroupSort = { direction: "asc", key: "name" };
 const COUNT_DESC: GroupSort = { direction: "desc", key: "count" };
@@ -97,34 +109,34 @@ describe("sort-strip utilities", () => {
 
     it("leaves out a tag that is not sortable, and cannot tick a folder", () => {
       const fields = createEventGroupFields([
-        {
+        facet({
           id: "aspect",
           name: "Aspect",
           values: [
-            {
+            facetValue({
               count: 2,
               depth: 1,
               id: "simple",
               isSortable: false,
               name: "Simple",
               path: "Simple",
-            },
-            {
+            }),
+            facetValue({
               count: 1,
               depth: 2,
               id: "major",
               name: "Major",
               path: "Simple / Major",
-            },
-            {
+            }),
+            facetValue({
               count: 1,
               depth: 3,
               id: "square",
               name: "Square",
               path: "Simple / Major / Square",
-            },
+            }),
           ],
-        },
+        }),
       ]);
       const aspect = createSortItems(fields)[0]?.children?.find(
         (item) => item.value === "by:tag:aspect",

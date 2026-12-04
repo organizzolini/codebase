@@ -3,15 +3,18 @@ import { describe, expect, it } from "vitest";
 import { EVENT_ROW_MINIMUM_HEIGHT } from "./calendar-event-row.constants";
 import { getEventRowHeight } from "./calendar-event-row.utilities";
 
-import type { CalendarEventTag } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventTagFieldsFragment } from "../../../graphql/generated/operations";
 
 describe(getEventRowHeight, () => {
-  const tags: CalendarEventTag[] = Array.from({ length: 8 }, (_, index) => ({
-    depth: 1,
-    id: String(index),
-    name: "Harmonic 4",
-    path: "Type / Harmonic 4",
-  }));
+  const tags: EventTagFieldsFragment[] = Array.from(
+    { length: 8 },
+    (_, index) => ({
+      depth: 1,
+      id: String(index),
+      name: "Harmonic 4",
+      path: "Type / Harmonic 4",
+    }),
+  );
 
   it("is the usual height for an event with no tags", () => {
     expect(getEventRowHeight([], 800)).toBe(EVENT_ROW_MINIMUM_HEIGHT);

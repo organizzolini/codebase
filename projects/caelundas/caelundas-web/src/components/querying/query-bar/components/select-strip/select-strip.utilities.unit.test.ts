@@ -1,6 +1,10 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
+import {
   getCellText,
   resolveColumns,
 } from "../../../../layouts/table/table.utilities";
@@ -15,64 +19,88 @@ import {
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 
 const TREE_FIELDS = createEventGroupFields([
-  {
+  facet({
     id: "aspect",
     name: "Aspect",
     values: [
-      { count: 3, depth: 1, id: "simple", name: "Simple", path: "Simple" },
-      {
+      facetValue({
+        count: 3,
+        depth: 1,
+        id: "simple",
+        name: "Simple",
+        path: "Simple",
+      }),
+      facetValue({
         count: 2,
         depth: 2,
         id: "major",
         name: "Major",
         path: "Simple / Major",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 3,
         id: "square",
         name: "Square",
         path: "Simple / Major / Square",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "minor",
         name: "Minor",
         path: "Simple / Minor",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 3,
         id: "quincunx",
         name: "Quincunx",
         path: "Simple / Minor / Quincunx",
-      },
+      }),
     ],
-  },
-  {
+  }),
+  facet({
     id: "body",
     name: "Body",
     values: [
-      { count: 2, depth: 1, id: "planet", name: "Planet", path: "Planet" },
-      {
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "planet",
+        name: "Planet",
+        path: "Planet",
+      }),
+      facetValue({
         count: 2,
         depth: 2,
         id: "personal",
         name: "Personal",
         path: "Planet / Personal",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 3,
         id: "venus",
         name: "Venus",
         path: "Planet / Personal / Venus",
-      },
-      { count: 1, depth: 1, id: "point", name: "Point", path: "Point" },
-      { count: 1, depth: 2, id: "node", name: "Node", path: "Point / Node" },
+      }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "point",
+        name: "Point",
+        path: "Point",
+      }),
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "node",
+        name: "Node",
+        path: "Point / Node",
+      }),
     ],
-  },
+  }),
 ]);
 const EVENT: CalendarEventRecord = {
   color: null,
@@ -121,20 +149,26 @@ function cells(ids: readonly string[]): string[][] {
 }
 
 const FIELDS = createEventGroupFields([
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      { count: 2, depth: 1, id: "aspect", name: "Aspect", path: "Aspect" },
-      {
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "aspect",
+        name: "Aspect",
+        path: "Aspect",
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "major",
         name: "Major",
         path: "Aspect / Major",
-      },
+      }),
     ],
-  },
+  }),
 ]);
 
 describe("select-strip utilities", () => {
@@ -160,49 +194,49 @@ describe("select-strip utilities", () => {
 
     it("offers only the selectable tags, keeping a left-out tag as a folder that cannot be ticked", () => {
       const fields = createEventGroupFields([
-        {
+        facet({
           id: "body",
           name: "Body",
           values: [
-            {
+            facetValue({
               count: 2,
               depth: 1,
               id: "planet",
               isSelectable: false,
               name: "Planet",
               path: "Planet",
-            },
-            {
+            }),
+            facetValue({
               count: 1,
               depth: 2,
               id: "inner",
               name: "Inner",
               path: "Planet / Inner",
-            },
-            {
+            }),
+            facetValue({
               count: 1,
               depth: 3,
               id: "venus",
               name: "Venus",
               path: "Planet / Inner / Venus",
-            },
-            {
+            }),
+            facetValue({
               count: 1,
               depth: 1,
               id: "benefic",
               isSelectable: false,
               name: "Benefic",
               path: "Benefic",
-            },
-            {
+            }),
+            facetValue({
               count: 1,
               depth: 2,
               id: "sun",
               name: "Sun",
               path: "Benefic / Sun",
-            },
+            }),
           ],
-        },
+        }),
       ]);
       const tag = createColumnItems(fields)[4];
       const [body] = tag?.children ?? [];

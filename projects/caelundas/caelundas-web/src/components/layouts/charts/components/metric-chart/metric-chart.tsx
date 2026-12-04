@@ -3,8 +3,8 @@ import { ChartBarRow } from "../chart-bar-row/chart-bar-row";
 import { ChartPlot } from "../chart-plot/chart-plot";
 import { ChartSortButton } from "../chart-sort-button/chart-sort-button";
 
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { MetricDescriptor } from "../../../metrics/metrics.types";
 import type { ChartBar } from "../../charts.types";
 import type { ReactNode } from "react";
 
@@ -15,7 +15,7 @@ import type { ReactNode } from "react";
  */
 export interface MetricChartProperties {
   bars: readonly ChartBar[];
-  metric: MetricDescriptor;
+  metric: MetricFieldsFragment;
   onOpen: (parent: string, id: string, color?: string) => void;
   /**
    * Cycles the sort by the metric; the sort button is absent without it.

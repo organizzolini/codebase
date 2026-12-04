@@ -2,7 +2,7 @@ import { createElement } from "react";
 
 import { TagLead } from "../../../../../../tags/tag-lead/tag-lead";
 
-import type { EventFacetValue } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetValueFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type {
   EventGroupField,
   TagSummary,
@@ -39,7 +39,7 @@ export function listChildTags(
  * The ids of the tags with none beneath them, under the tag at a path or the root's own when none, each once.
  */
 export function listLeafIds(
-  values: readonly EventFacetValue[],
+  values: readonly FacetValueFieldsFragment[],
   above: string,
 ): string[] {
   const leaves = new Set<string>();
@@ -115,7 +115,7 @@ function countTags(picked: number, beneath: number): string {
 /**
  * The names the paths of the rows all begin with, from beneath the root.
  */
-function findCommonPath(rows: readonly EventFacetValue[]): string[] {
+function findCommonPath(rows: readonly FacetValueFieldsFragment[]): string[] {
   const [first, ...rest] = rows;
   const common = first === undefined ? [] : first.path.split(" / ");
 
@@ -142,7 +142,7 @@ function findCommonPath(rows: readonly EventFacetValue[]): string[] {
  */
 function labelRows(
   field: Pick<EventGroupField, "label" | "values">,
-  rows: readonly EventFacetValue[],
+  rows: readonly FacetValueFieldsFragment[],
 ): string {
   const { leaves, parents } = splitRows(
     rows,
@@ -175,7 +175,7 @@ function labelRows(
  * The depths and path prefixes of a parent's child rows; a tag under several parents has a row each.
  */
 function listParentRows(
-  values: readonly EventFacetValue[],
+  values: readonly FacetValueFieldsFragment[],
   parent: string | undefined,
 ): { depth: number; prefix: string }[] {
   const rows = parent === undefined ? [{ depth: 0, prefix: "" }] : [];
@@ -193,11 +193,11 @@ function listParentRows(
  * The row of each tag asked for, in tree order, a tag under several parents by its shortest path.
  */
 function pickShortestRows(
-  values: readonly EventFacetValue[],
+  values: readonly FacetValueFieldsFragment[],
   ids: readonly string[],
-): EventFacetValue[] {
-  const shortest = new Map<string, EventFacetValue>();
-  const rows: EventFacetValue[] = [];
+): FacetValueFieldsFragment[] {
+  const shortest = new Map<string, FacetValueFieldsFragment>();
+  const rows: FacetValueFieldsFragment[] = [];
 
   for (const value of values) {
     const best = shortest.get(value.id);
@@ -220,10 +220,10 @@ function pickShortestRows(
  * The rows split into leaves and the names of the parents picked; a parent beneath another picked is left to the tooltip.
  */
 function splitRows(
-  rows: readonly EventFacetValue[],
+  rows: readonly FacetValueFieldsFragment[],
   leafIds: ReadonlySet<string>,
-): { leaves: EventFacetValue[]; parents: string[] } {
-  const leaves: EventFacetValue[] = [];
+): { leaves: FacetValueFieldsFragment[]; parents: string[] } {
+  const leaves: FacetValueFieldsFragment[] = [];
   const parents: string[] = [];
 
   for (const row of rows) {

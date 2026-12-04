@@ -12,6 +12,7 @@ function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   return {
     ...(children === undefined ? {} : { children }),
     id,
+    isPreview: false,
     key: id,
     label: id,
     level: id.split("/").length - 2,

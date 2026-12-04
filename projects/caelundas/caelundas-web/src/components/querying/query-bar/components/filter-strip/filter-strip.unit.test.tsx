@@ -2,6 +2,10 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
+import {
   fieldRule,
   filterGroup,
 } from "../../../../../../testing/event-filters";
@@ -126,19 +130,19 @@ describe(FilterStrip, () => {
 
   describe("folding", () => {
     const FIELDS = createEventFilterFields([
-      {
+      facet({
         id: "tag-aspect",
         name: "Type",
         values: [
-          {
+          facetValue({
             count: 3,
             depth: 1,
             id: "tag-ingress",
             name: "Ingress",
             path: "Ingress",
-          },
+          }),
         ],
-      },
+      }),
     ]);
     const QUERY = filterGroup(
       "and",

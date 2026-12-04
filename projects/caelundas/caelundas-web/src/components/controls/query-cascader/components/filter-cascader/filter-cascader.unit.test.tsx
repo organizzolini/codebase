@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { createEventFilterFields } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 
@@ -9,14 +13,26 @@ import { FilterCascader } from "./filter-cascader";
 import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const FIELDS = createEventFilterFields([
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      { count: 2, depth: 1, id: "aspect", name: "Aspect", path: "Aspect" },
-      { count: 1, depth: 1, id: "ingress", name: "Ingress", path: "Ingress" },
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "aspect",
+        name: "Aspect",
+        path: "Aspect",
+      }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "ingress",
+        name: "Ingress",
+        path: "Ingress",
+      }),
     ],
-  },
+  }),
 ]);
 
 /**

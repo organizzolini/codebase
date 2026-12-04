@@ -1,5 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../../../testing/calendar/calendar-builders";
 import { ALL_TAGS_FIELD } from "../event-group-model/event-group-fields.constants";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
@@ -11,29 +15,47 @@ import {
 import type { EventGroupLevel } from "../event-group-model/event-groups.types";
 
 const FIELDS = createEventGroupFields([
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      { count: 2, depth: 1, id: "aspect", name: "Aspect", path: "Aspect" },
-      {
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "aspect",
+        name: "Aspect",
+        path: "Aspect",
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "major",
         name: "Major Aspect",
         path: "Aspect / Major Aspect",
-      },
-      { count: 1, depth: 1, id: "ingress", name: "Ingress", path: "Ingress" },
+      }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "ingress",
+        name: "Ingress",
+        path: "Ingress",
+      }),
     ],
-  },
-  {
+  }),
+  facet({
     id: "body",
     name: "Body",
     values: [
-      { count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" },
-      { count: 1, depth: 1, id: "moon", name: "Moon", path: "Moon" },
+      facetValue({ count: 1, depth: 1, id: "sun", name: "Sun", path: "Sun" }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "moon",
+        name: "Moon",
+        path: "Moon",
+      }),
     ],
-  },
+  }),
 ]);
 const DAY: EventGroupLevel = { field: "day" };
 const WEEKDAY: EventGroupLevel = { field: "weekday" };

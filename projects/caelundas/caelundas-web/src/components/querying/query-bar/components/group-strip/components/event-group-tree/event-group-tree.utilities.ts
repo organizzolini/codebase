@@ -7,8 +7,8 @@ import { compareNatural } from "../event-group-order/event-group-order.utilities
 
 import { NO_GROUP_RANK, PATH_SEPARATOR } from "./event-group-tree.constants";
 
+import type { EventGroupKeyFieldsFragment } from "../../../../../../../graphql/generated/operations";
 import type {
-  CalendarEventGroupKey,
   CalendarEventRecord,
   GroupOrder,
 } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -103,7 +103,7 @@ export function orderEventGroups(
  */
 function collectGroups(
   events: readonly CalendarEventRecord[],
-  keyLists: readonly (readonly CalendarEventGroupKey[])[],
+  keyLists: readonly (readonly EventGroupKeyFieldsFragment[])[],
 ): GroupBucket[] {
   const buckets = new Map<string, GroupBucket>();
   const lacking: CalendarEventRecord[] = [];
@@ -138,7 +138,7 @@ function collectGroups(
  * Describes a group for one key: a tag's name and path, a derived value's heading, or the "No …" group.
  */
 function describeGroup(
-  groupKey: CalendarEventGroupKey | null,
+  groupKey: EventGroupKeyFieldsFragment | null,
   context: LevelContext,
   heading: string,
 ): GroupDescription {
@@ -186,12 +186,12 @@ function listLevelKeys(
   events: readonly CalendarEventRecord[],
   level: number,
   within: string | undefined,
-): (readonly CalendarEventGroupKey[])[] {
-  const lists: (readonly CalendarEventGroupKey[])[] = [];
+): (readonly EventGroupKeyFieldsFragment[])[] {
+  const lists: (readonly EventGroupKeyFieldsFragment[])[] = [];
 
   // Loops rather than filter callbacks keep the call stacks shallow.
   for (const event of events) {
-    const keys: CalendarEventGroupKey[] = [];
+    const keys: EventGroupKeyFieldsFragment[] = [];
 
     for (const key of event.groups[level] ?? []) {
       if (within === undefined || key.path?.startsWith(within) === true) {

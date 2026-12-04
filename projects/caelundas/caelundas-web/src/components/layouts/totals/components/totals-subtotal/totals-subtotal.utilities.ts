@@ -1,10 +1,8 @@
 import { findMetricValue } from "../../../metrics/metrics.utilities";
 import { getSharePercent } from "../../totals.utilities";
 
-import type {
-  MetricDescriptor,
-  MetricGroup,
-} from "../../../metrics/metrics.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
+import type { MetricGroup } from "../../../metrics/metrics.types";
 import type { RowFigures } from "./totals-subtotal.types";
 
 // 🔏 Private Functions
@@ -16,7 +14,7 @@ import type { RowFigures } from "./totals-subtotal.types";
  */
 export function readRowFigures(
   group: MetricGroup,
-  metric: MetricDescriptor,
+  metric: MetricFieldsFragment,
   whole: null | number,
 ): RowFigures {
   const measured = findMetricValue(group.values, metric.slug);

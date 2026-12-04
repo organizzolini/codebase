@@ -15,9 +15,9 @@ import { ALL_MENUS, ALL_TAGS_FIELD } from "./event-group-fields.constants";
 import { DERIVED_GROUPS } from "./event-groups.constants";
 
 import type {
-  EventFacet,
-  EventFacetValue,
-} from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+  FacetFieldsFragment,
+  FacetValueFieldsFragment,
+} from "../../../../../../../graphql/generated/operations";
 import type {
   EventGroupField,
   EventGrouping,
@@ -30,7 +30,7 @@ import type {
  * The fields events group by: one per tag root in facet order, then the start's and the end's periods, derived from each event.
  */
 export function createEventGroupFields(
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): EventGroupField[] {
   const tagFields: EventGroupField[] = [];
 
@@ -52,10 +52,10 @@ export function createEventGroupFields(
       label: facet.name,
       levels: levels.map((names) => [...new Set(names)]),
       menus: {
-        isFilterable: facet.isFilterable !== false,
-        isGroupable: facet.isGroupable !== false,
-        isSelectable: facet.isSelectable !== false,
-        isSortable: facet.isSortable !== false,
+        isFilterable: facet.isFilterable,
+        isGroupable: facet.isGroupable,
+        isSelectable: facet.isSelectable,
+        isSortable: facet.isSortable,
       },
       nodes: listGroupNodes(facet.values),
       options: createTagOptions(facet, listOfferedValues(facet.values)),
@@ -199,7 +199,9 @@ function isAllowed(
 /**
  * The tags with tags beneath them, from a root's tags in tree order, each with the note and icon to show.
  */
-function listGroupNodes(values: readonly EventFacetValue[]): GroupNodeOption[] {
+function listGroupNodes(
+  values: readonly FacetValueFieldsFragment[],
+): GroupNodeOption[] {
   const nodes: GroupNodeOption[] = [];
   // The last tag seen at each depth, which the next one deeper sits beneath.
   const above: string[] = [];

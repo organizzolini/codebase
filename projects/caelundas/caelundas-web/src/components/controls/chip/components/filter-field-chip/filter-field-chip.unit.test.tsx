@@ -4,6 +4,10 @@ import { describe, expect, it, vi } from "vitest";
 import { Filters } from "@codebase/presentation";
 
 import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
+import {
   fieldRule,
   filterGroup,
 } from "../../../../../../testing/event-filters";
@@ -19,13 +23,19 @@ import type {
 import type { Mock } from "vitest";
 
 const FIELDS = createEventFilterFields([
-  {
+  facet({
     id: "tag-sign",
     name: "Sign",
     values: [
-      { count: 1, depth: 1, id: "tag-aries", name: "Aries", path: "Aries" },
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "tag-aries",
+        name: "Aries",
+        path: "Aries",
+      }),
     ],
-  },
+  }),
 ]);
 
 function renderChips(

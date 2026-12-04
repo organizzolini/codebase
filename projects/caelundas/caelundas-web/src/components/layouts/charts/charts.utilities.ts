@@ -17,13 +17,10 @@ import {
   TOOLTIP_ROWS,
 } from "./charts.constants";
 
+import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type { UseMetricLayoutResult } from "../../../hooks/use-metric-layout/use-metric-layout.types";
 import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type {
-  MetricDescriptor,
-  MetricGroup,
-  MetricNode,
-} from "../metrics/metrics.types";
+import type { MetricGroup, MetricNode } from "../metrics/metrics.types";
 import type {
   ChartBar,
   ChartBarOptions,
@@ -40,7 +37,7 @@ import type {
  */
 export function buildChartBars(
   rows: readonly MetricNode[],
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
   options: Readonly<ChartBarOptions>,
 ): ChartBar[] {
   const whole = findWhole(rows, metric);
@@ -269,7 +266,7 @@ export function truncateChartLabel(label = ""): string {
  */
 function findWhole(
   rows: readonly MetricNode[],
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
 ): number {
   let sum = 0;
 
@@ -301,7 +298,7 @@ function isMetricSort(sort: GroupSort, metric: string): boolean {
  */
 function listParts(
   node: MetricNode,
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
 ): readonly MetricGroup[] {
   const children = node.group.children ?? [];
 
@@ -325,7 +322,7 @@ function readGroupValue(
  */
 function toSegments(
   node: MetricNode,
-  metric: Readonly<MetricDescriptor>,
+  metric: Readonly<MetricFieldsFragment>,
   context: Readonly<{ options: ChartBarOptions; whole: number }>,
 ): ChartSegment[] {
   const { options, whole } = context;

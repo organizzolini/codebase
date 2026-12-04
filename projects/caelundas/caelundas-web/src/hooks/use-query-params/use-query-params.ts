@@ -10,8 +10,8 @@ import {
 
 import { toFilterSearch, toGroupSearch } from "./use-query-params.utilities";
 
-import type { EventFacet } from "../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterQuery } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type {
   QueryParameters,
   UseQueryParamsResult,
@@ -23,7 +23,7 @@ import type {
  * Writes the query strips' link changes in one place; the filter replaces the history entry, so edits do not fill it.
  */
 export function useQueryParams(
-  facets: readonly EventFacet[] = [],
+  facets: readonly FacetFieldsFragment[] = [],
   options: Readonly<{
     effectiveFilter?: EventFilterQuery | undefined;
     unoffered?: Partial<QueryParameters> | undefined;

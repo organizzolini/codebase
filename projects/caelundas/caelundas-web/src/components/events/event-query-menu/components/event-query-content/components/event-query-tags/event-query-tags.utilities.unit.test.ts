@@ -1,6 +1,10 @@
 import { describe, expect, it, vi } from "vitest";
 
 import {
+  facet,
+  facetValue,
+} from "../../../../../../../../testing/calendar/calendar-builders";
+import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../testing/calendar/calendar-event-query";
@@ -12,19 +16,19 @@ import { buildSortSections } from "../event-query-sort/event-query-sort.utilitie
 import { buildTagItems } from "./event-query-tags.utilities";
 
 import type {
-  CalendarEventRecord,
-  EventFacet,
-  EventFacetValue,
-} from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+  FacetFieldsFragment,
+  FacetValueFieldsFragment,
+} from "../../../../../../../graphql/generated/operations";
+import type { CalendarEventRecord } from "../../../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 
 const value = (
   id: string,
   name: string,
   depth: number,
   path: string,
-): EventFacetValue => ({ count: 1, depth, id, name, path });
+): FacetValueFieldsFragment => facetValue({ count: 1, depth, id, name, path });
 
-const SIGN_FACET: EventFacet = {
+const SIGN_FACET: FacetFieldsFragment = facet({
   id: "root-sign",
   name: "Sign",
   values: [
@@ -39,7 +43,7 @@ const SIGN_FACET: EventFacet = {
     value("polarity", "Polarity", 1, "Polarity"),
     value("positive", "Positive", 2, "Polarity / Positive"),
   ],
-};
+});
 
 const SIGN_EVENT: CalendarEventRecord = {
   ...QUERY_EVENT,

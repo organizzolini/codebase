@@ -144,6 +144,8 @@ export type DatasetQueryVariables = Exact<{ [key: string]: never; }>;
 
 export type DatasetQuery = { dataset: { count: number, end: string, start: string, timezone: string } | null };
 
+export type DatasetFieldsFragment = { count: number, end: string, start: string, timezone: string };
+
 export type EventGroupsQueryVariables = Exact<{
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
@@ -178,7 +180,13 @@ export type EventPageQuery = { eventPage: { total: number, page: { count: number
 
 export type CalendarEventFieldsFragment = { note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> };
 
+export type EventGroupKeyFieldsFragment = { key: string, label: string | null, rank: string | null, path: string | null };
+
+export type EventTagFieldsFragment = { depth: number, id: string, name: string, path: string };
+
 export type PageGroupNodeFragment = { id: string, count: number };
+
+export type PageInfoFieldsFragment = { count: number, number: number, size: number };
 
 export type FacetsQueryVariables = Exact<{
   filter?: EventFilterGroupInput | null | undefined;
@@ -187,10 +195,18 @@ export type FacetsQueryVariables = Exact<{
 
 export type FacetsQuery = { facets: Array<{ icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, values: Array<{ alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string }> }> };
 
+export type FacetFieldsFragment = { icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, values: Array<{ alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string }> };
+
+export type FacetValueFieldsFragment = { alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string };
+
 export type MetricCatalogQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type MetricCatalogQuery = { metricCatalog: { measures: Array<{ icon: string, name: string, note: string, slug: string, unit: MetricUnit }>, metrics: Array<{ additive: boolean, icon: string, measures: Array<string>, name: string, note: string, slug: string, unit: MetricUnit }> } };
+
+export type MeasureFieldsFragment = { icon: string, name: string, note: string, slug: string, unit: MetricUnit };
+
+export type MetricFieldsFragment = { additive: boolean, icon: string, measures: Array<string>, name: string, note: string, slug: string, unit: MetricUnit };
 
 export type MetricsQueryVariables = Exact<{
   input: MetricsInput;
@@ -221,6 +237,8 @@ export type SkyfieldQueryVariables = Exact<{
 
 
 export type SkyfieldQuery = { skyfield: { svg: string, measurements: { bottomAltitudeDegrees: number, fieldOfViewClamped: boolean, fieldOfViewLimitDegrees: number, periodSeconds: number, poleDistanceAboveScreen: number, realTimeMultiple: number, segmentsDrawn: number, starsDrawn: number, starsInCatalog: number, svgLength: number, topAltitudeDegrees: number, verticalFieldOfViewDegrees: number } } };
+
+export type SkyfieldMeasurementsFieldsFragment = { bottomAltitudeDegrees: number, fieldOfViewClamped: boolean, fieldOfViewLimitDegrees: number, periodSeconds: number, poleDistanceAboveScreen: number, realTimeMultiple: number, segmentsDrawn: number, starsDrawn: number, starsInCatalog: number, svgLength: number, topAltitudeDegrees: number, verticalFieldOfViewDegrees: number };
 
 export type ViewFieldsFragment = { description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } };
 

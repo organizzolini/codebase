@@ -1,4 +1,9 @@
-import type { MetricCatalogQuery } from "../../../graphql/generated/operations";
+import type {
+  MeasureFieldsFragment,
+  MetricFieldsFragment,
+  MetricGroupFieldsFragment,
+  MetricValueFieldsFragment,
+} from "../../../graphql/generated/operations";
 import type { MetricLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 
 // 🏷️ Types
@@ -7,16 +12,16 @@ import type { MetricLayoutName } from "../../../hooks/use-layout-params/layout-n
  * The loaded catalog: metrics by position and slug, and layout defaults.
  */
 export interface MetricCatalog {
-  bySlug: ReadonlyMap<string, MetricDescriptor>;
+  bySlug: ReadonlyMap<string, MetricFieldsFragment>;
   /**
    * The slugs each metric layout opens with, in order.
    */
   defaults: Readonly<Record<MetricLayoutName, readonly string[]>>;
-  measures: readonly MetricMeasure[];
+  measures: readonly MeasureFieldsFragment[];
   /**
    * Every metric, in the order the picker lists it.
    */
-  metrics: readonly MetricDescriptor[];
+  metrics: readonly MetricFieldsFragment[];
 }
 
 /**
@@ -39,12 +44,6 @@ export interface MetricChange {
 }
 
 /**
- * A metric as the API catalog describes it.
- */
-export type MetricDescriptor =
-  MetricCatalogQuery["metricCatalog"]["metrics"][number];
-
-/**
  * Which way a metric moved against the previous period.
  */
 export type MetricDirection = "down" | "flat" | "up";
@@ -52,29 +51,9 @@ export type MetricDirection = "down" | "flat" | "up";
 /**
  * A group of the metrics tree: its values and its subgroups.
  */
-export interface MetricGroup {
+export type MetricGroup = MetricGroupFieldsFragment & {
   children?: readonly MetricGroup[];
-  /**
-   * The table's group id: its parent's, then the level and key.
-   */
-  id: string;
-  /**
-   * A child tag the API added, no group of the table.
-   */
-  isPreview?: boolean;
-  key: null | string;
-  label: string;
-  level: number;
-  path: null | string;
-  rank: null | string;
-  values: readonly MetricValue[];
-}
-
-/**
- * A measure the API stores, which metrics draw on.
- */
-export type MetricMeasure =
-  MetricCatalogQuery["metricCatalog"]["measures"][number];
+};
 
 /**
  * A group the tree shows now: one no open group replaces.
@@ -97,7 +76,7 @@ export interface MetricNode {
 export interface MetricsData {
   groups: readonly MetricGroup[];
   timezone: string;
-  total: readonly MetricValue[];
+  total: readonly MetricValueFieldsFragment[];
 }
 
 /**
@@ -107,16 +86,4 @@ export interface MetricTreeIds {
   firstPath: readonly string[];
   groupIds: readonly string[];
   groupLevels: readonly number[];
-}
-
-/**
- * A metric and a group's number for it, and the previous period's.
- */
-export interface MetricValue {
-  /**
-   * The metric's slug in the catalog.
-   */
-  metric: string;
-  previous: null | number;
-  value: null | number;
 }

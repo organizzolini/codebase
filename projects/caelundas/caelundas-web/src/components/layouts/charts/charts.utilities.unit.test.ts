@@ -23,12 +23,9 @@ import {
   truncateChartLabel,
 } from "./charts.utilities";
 
+import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
 import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type {
-  MetricDescriptor,
-  MetricGroup,
-  MetricNode,
-} from "../metrics/metrics.types";
+import type { MetricGroup, MetricNode } from "../metrics/metrics.types";
 
 const EVENTS = getMetric("events");
 const TOTAL_DURATION = getMetric("duration");
@@ -37,7 +34,7 @@ const UNIQUE_NAMES = getMetric("unique-names");
 const OPTIONS = {
   colors: undefined,
   compare: false,
-  format: (metric: MetricDescriptor, value: null | number) =>
+  format: (metric: MetricFieldsFragment, value: null | number) =>
     formatMetricValueCompact(metric, value, "UTC"),
 };
 
@@ -49,6 +46,7 @@ function createGroup(
   return {
     ...(children === undefined ? {} : { children }),
     id,
+    isPreview: false,
     key: id.split(":").at(-1) ?? null,
     label: id,
     level: 0,

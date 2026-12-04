@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
+import { groupKey } from "../../../../../../testing/calendar/calendar-builders";
 import { findFixtureFacets } from "../../../../../../testing/calendar/calendar-facets";
 import {
   createEventGroupFields,
@@ -23,7 +24,7 @@ function event(
     color,
     durationMinutes: 0,
     end: new Date("2026-03-01T00:00:00Z"),
-    groups: [keys.map((key) => ({ key, label: key, path: null }))],
+    groups: [keys.map((key) => groupKey({ key, label: key }))],
     id: "event",
     name: "Event",
     note: "",

@@ -36,6 +36,7 @@ import {
   GROUPS_CACHE,
 } from "./calendar-loader.constants";
 
+import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ResolvedView } from "../../../../querying/query-bar/components/view-strip/components/views/views.types";
@@ -54,7 +55,6 @@ import type {
 } from "./calendar-loader.types";
 import type {
   CalendarEventRecord,
-  EventFacet,
   EventsDataset,
   GroupOrder,
   Period,
@@ -182,7 +182,7 @@ function hasShown(
 async function readBasics(visible: Period): Promise<{
   dataset: EventsDataset | null;
   defaultFilter: EventFilterQuery | undefined;
-  facets: EventFacet[];
+  facets: FacetFieldsFragment[];
   views: ResolvedView[];
 }> {
   const [facets, constants] = await Promise.all([
@@ -352,7 +352,7 @@ async function readUntilShown(
  */
 function resolveGrouping(
   search: CalendarSearch,
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): EventGroupLevel[] {
   const fields = createEventGroupFields(facets);
   const resolved = resolveEventGrouping(search.group ?? [], fields);

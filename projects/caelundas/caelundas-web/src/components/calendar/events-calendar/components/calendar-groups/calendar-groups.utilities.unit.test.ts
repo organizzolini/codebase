@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  groupKey,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
 
 import {
@@ -10,10 +14,8 @@ import {
   toGroupSort,
 } from "./calendar-groups.utilities";
 
-import type {
-  CalendarEventGroupKey,
-  CalendarEventRecord,
-} from "../calendar-loader/calendar-records.types";
+import type { EventGroupKeyFieldsFragment } from "../../../../../graphql/generated/operations";
+import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 
 const DEFAULT_GROUPING = [{ field: "tag:*", tags: ["a"] }];
 const DAY = "2026-03-03T10:00:00Z";
@@ -30,9 +32,9 @@ describe("the calendar's groups", () => {
     it("places the roots as listed, those flagged out of default grouping after the rest", () => {
       expect(
         getRootOrder([
-          { id: "1", name: "Sign", values: [] },
-          { id: "2", isDefaultGroup: false, name: "Body", values: [] },
-          { id: "3", isDefaultGroup: true, name: "Aspect", values: [] },
+          facet({ id: "1", name: "Sign", values: [] }),
+          facet({ id: "2", isDefaultGroup: false, name: "Body", values: [] }),
+          facet({ id: "3", isDefaultGroup: true, name: "Aspect", values: [] }),
         ]),
       ).toStrictEqual(
         new Map([
@@ -88,12 +90,13 @@ describe("the calendar's groups", () => {
     });
 
     it("falls under the picked tag furthest down its root, not one above it", () => {
-      const key = (id: string, path: string): CalendarEventGroupKey => ({
-        key: id,
-        label: id,
-        path,
-        rank: path,
-      });
+      const key = (id: string, path: string): EventGroupKeyFieldsFragment =>
+        groupKey({
+          key: id,
+          label: id,
+          path,
+          rank: path,
+        });
       const record = {
         ...createRecord("a", DAY),
         groups: [
@@ -135,8 +138,8 @@ describe("the calendar's groups", () => {
           ...record,
           groups: [
             [
-              { key: "k", label: "Body", path: null },
-              { key: "j", label: "Sign", path: null },
+              groupKey({ key: "k", label: "Body", path: null }),
+              groupKey({ key: "j", label: "Sign", path: null }),
             ],
           ],
         }).id,
@@ -251,7 +254,14 @@ describe("the calendar's groups", () => {
         ...record,
         groups: [
           ...record.groups,
-          [{ key: "fire", label: "Fire", path: "Fire", rank: "Fire" }],
+          [
+            groupKey({
+              key: "fire",
+              label: "Fire",
+              path: "Fire",
+              rank: "Fire",
+            }),
+          ],
         ],
       };
       const groups = groupCalendarEvents([deeper], {
@@ -315,7 +325,7 @@ describe("the calendar's groups", () => {
     it("falls back through a key's rank, path and label, and a key's label, to name and order a group", () => {
       const bare = (id: string, key: object): CalendarEventRecord => ({
         ...createRecord(id, DAY),
-        groups: [[{ key: id, label: null, path: null, ...key }]],
+        groups: [[groupKey({ key: id, label: null, path: null, ...key })]],
       });
       const groups = groupCalendarEvents(
         [

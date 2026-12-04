@@ -3,6 +3,7 @@ import type {
   EventGroupingInput,
   EventSelectionInput,
   EventSortLevelInput,
+  PageInfoFieldsFragment,
 } from "../../../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
@@ -32,14 +33,9 @@ export interface EventsReadQuery {
 }
 
 /**
- * Where a page sits: place, size, page count and total rows.
+ * Where a page sits: its place and size, and the total rows.
  */
-export interface PageData {
-  count: number;
-  number: number;
-  size: number;
-  total: number;
-}
+export type PageData = PageInfoFieldsFragment & { total: number };
 
 /**
  * A page's place from 1 and size; `flat` counts events.

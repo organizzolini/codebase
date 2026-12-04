@@ -1,4 +1,4 @@
-import type { EventFacetValue } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
 import type { SplitLevel } from "../../controls/branch-split-button/branch-split-button.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
@@ -86,7 +86,7 @@ export interface EventQueryTag {
   /**
    * The tag itself; none for its root.
    */
-  value?: EventFacetValue | undefined;
+  value?: FacetValueFieldsFragment | undefined;
 }
 
 /** The link's query as the menu reads it, and where it writes. */

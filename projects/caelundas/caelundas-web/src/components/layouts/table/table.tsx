@@ -23,9 +23,9 @@ import {
   resolveColumns,
 } from "./table.utilities";
 
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventFacet,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
@@ -45,7 +45,7 @@ export interface TableProperties {
    */
   columns?: readonly string[] | undefined;
   events: readonly CalendarEventRecord[];
-  facets: readonly EventFacet[];
+  facets: readonly FacetFieldsFragment[];
   /**
    * The place of the first event of the page when the table is not grouped, from 1; the first when absent.
    */

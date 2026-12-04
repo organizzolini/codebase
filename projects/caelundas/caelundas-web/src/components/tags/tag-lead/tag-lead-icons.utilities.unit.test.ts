@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  facet,
+  facetValue,
+} from "../../../../testing/calendar/calendar-builders";
+
+import {
   createTagIcons,
   getTagGlyph,
   getTagLead,
@@ -10,22 +15,28 @@ describe("tag chip leads", () => {
   describe(createTagIcons, () => {
     it("maps each root and each tag with an icon by its id, across the facets", () => {
       const icons = createTagIcons([
-        {
+        facet({
           icon: "orbit",
           id: "body",
           name: "Body",
           values: [
-            {
+            facetValue({
               count: 1,
               depth: 1,
               icon: "sun",
               id: "sun",
               name: "Sun",
               path: "Sun",
-            },
-            { count: 1, depth: 1, id: "venus", name: "Venus", path: "Venus" },
+            }),
+            facetValue({
+              count: 1,
+              depth: 1,
+              id: "venus",
+              name: "Venus",
+              path: "Venus",
+            }),
           ],
-        },
+        }),
       ]);
 
       expect([...icons]).toStrictEqual([

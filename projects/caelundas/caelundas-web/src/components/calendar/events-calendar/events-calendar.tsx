@@ -21,6 +21,7 @@ import { createColorScheme } from "./components/calendar-color-schemes/calendar-
 import { colorEvents } from "./components/calendar-colors/calendar-colors.utilities";
 import { createDatePicker } from "./events-calendar.utilities";
 
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type {
   LayoutName,
   TimelineScale,
@@ -33,7 +34,6 @@ import type { EventGroupLevel } from "../../querying/query-bar/components/group-
 import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   CalendarEventRecord,
-  EventFacet,
   GroupOrder,
 } from "./components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -79,7 +79,7 @@ export interface EventsCalendarProperties {
   /**
    * The tag roots the data has, which name the groups.
    */
-  facets: readonly EventFacet[];
+  facets: readonly FacetFieldsFragment[];
   /**
    * The filter controls the toolbar's second row carries.
    */

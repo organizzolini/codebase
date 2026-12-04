@@ -25,7 +25,7 @@ import {
 } from "../../charts.utilities";
 import { ChartBarTooltip } from "../chart-bar-tooltip/chart-bar-tooltip";
 
-import type { MetricDescriptor } from "../../../metrics/metrics.types";
+import type { MetricFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { ChartBar } from "../../charts.types";
 import type { ChartConfig } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -38,7 +38,7 @@ import type { BarShapeProps } from "recharts";
  */
 export interface ChartPlotProperties {
   bars: readonly ChartBar[];
-  metric: MetricDescriptor;
+  metric: MetricFieldsFragment;
   /**
    * Opens a piece's group, with the bar's group above it, in the piece's color.
    */

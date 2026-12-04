@@ -6,7 +6,7 @@ import {
   ICON_BY_TAG_NAME,
 } from "./tag-lead-icons.constants";
 
-import type { EventFacet } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { TagLead } from "./tag-lead-icons.types";
 
 // 🔏 Private Functions
@@ -17,7 +17,7 @@ import type { TagLead } from "./tag-lead-icons.types";
  * The lucide slug of each root and tag that has an icon, by its id, across the facets.
  */
 export function createTagIcons(
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): Map<string, string> {
   const icons = new Map<string, string>();
 

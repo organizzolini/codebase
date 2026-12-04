@@ -34,9 +34,9 @@ import {
   watchVisibleRows,
 } from "./timeline.utilities";
 
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type {
   CalendarEventRecord,
-  EventFacet,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
@@ -62,7 +62,7 @@ export interface TimelineProperties {
   /**
    * The tag roots the data has, which name the rows.
    */
-  facets: readonly EventFacet[];
+  facets: readonly FacetFieldsFragment[];
   /**
    * The colors of the groups by tag id, for the rows' names; absent when colors are off.
    */

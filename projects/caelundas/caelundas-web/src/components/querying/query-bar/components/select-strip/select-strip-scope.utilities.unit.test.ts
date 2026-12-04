@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { createEventFilterFields } from "../filter-strip/components/event-filter-model/event-filter-fields.utilities";
 import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
 
@@ -14,28 +18,46 @@ import {
 } from "./select-strip-scope.utilities";
 
 const FACETS = [
-  {
+  facet({
     id: "body",
     name: "Body",
     values: [
-      { count: 2, depth: 1, id: "planet", name: "Planet", path: "Planet" },
-      {
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "planet",
+        name: "Planet",
+        path: "Planet",
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "venus",
         name: "Venus",
         path: "Planet / Venus",
-      },
+      }),
     ],
-  },
-  {
+  }),
+  facet({
     id: "zodiac",
     name: "Zodiac",
     values: [
-      { count: 2, depth: 1, id: "sign", name: "Sign", path: "Sign" },
-      { count: 1, depth: 2, id: "aries", name: "Aries", path: "Sign / Aries" },
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "sign",
+        name: "Sign",
+        path: "Sign",
+      }),
+      facetValue({
+        count: 1,
+        depth: 2,
+        id: "aries",
+        name: "Aries",
+        path: "Sign / Aries",
+      }),
     ],
-  },
+  }),
 ];
 
 describe("column scope utilities", () => {

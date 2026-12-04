@@ -16,9 +16,11 @@ import {
   REDUCED_MOTION_QUERY,
 } from "./skyfield.constants";
 
-import type { SkyfieldInput } from "../../graphql/generated/operations";
+import type {
+  SkyfieldInput,
+  SkyfieldMeasurementsFieldsFragment,
+} from "../../graphql/generated/operations";
 import type { WindowSize } from "./hooks/use-window-size/use-window-size.types";
-import type { FieldOfViewMeasurements } from "./skyfield.types";
 import type { SkyfieldDrawing, SkyfieldOverrides } from "./use-skyfield.types";
 
 // 🔏 Private Functions
@@ -61,7 +63,12 @@ export function findUnknownConstellationNames(
  * Whether the window cut the field of view by more than the pole's margin, which is worth saying.
  */
 export function isFieldOfViewCut(
-  measurements: Readonly<FieldOfViewMeasurements>,
+  measurements: Readonly<
+    Pick<
+      SkyfieldMeasurementsFieldsFragment,
+      "fieldOfViewClamped" | "fieldOfViewLimitDegrees"
+    >
+  >,
   requestedDegrees: number,
 ): boolean {
   return (

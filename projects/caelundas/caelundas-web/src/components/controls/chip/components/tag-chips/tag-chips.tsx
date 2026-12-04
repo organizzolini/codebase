@@ -3,7 +3,7 @@ import { getTagChipProperties } from "../../chip.utilities";
 
 import { getTagColor } from "./calendar-tag-colors.utilities";
 
-import type { CalendarEventTag } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventTagFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { CSSProperties, ReactNode } from "react";
 
 // 🔖 Type
@@ -13,7 +13,7 @@ import type { CSSProperties, ReactNode } from "react";
  */
 export interface TagChipsProperties {
   className?: string;
-  tags?: readonly CalendarEventTag[];
+  tags?: readonly EventTagFieldsFragment[];
 }
 
 // 🧩 Component
@@ -28,7 +28,7 @@ export function TagChips(properties: Readonly<TagChipsProperties>): ReactNode {
 
   // 🏗 Setup
   // A tag under two parents arrives once a path but is one pill.
-  const pills: CalendarEventTag[] = [];
+  const pills: EventTagFieldsFragment[] = [];
   const drawn = new Set<string>();
 
   for (const tag of tags) {

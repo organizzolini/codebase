@@ -14,6 +14,7 @@ import type { MetricGroup, MetricNode } from "../metrics/metrics.types";
 function createGroup(id: string, key: null | string = id): MetricGroup {
   return {
     id,
+    isPreview: false,
     key,
     label: id,
     level: 0,

@@ -6,9 +6,12 @@ import {
   CATALOG_KEY,
 } from "./metric-catalog-provider.constants";
 
-import type { MetricCatalogQuery } from "../../../../../graphql/generated/operations";
+import type {
+  MetricCatalogQuery,
+  MetricFieldsFragment,
+} from "../../../../../graphql/generated/operations";
 import type { UseMetricCatalogResult } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
-import type { MetricCatalog, MetricDescriptor } from "../../metrics.types";
+import type { MetricCatalog } from "../../metrics.types";
 import type { SettledCatalog } from "./metric-catalog-provider.types";
 
 // 🔏 Private Functions
@@ -41,7 +44,7 @@ export async function askMetricCatalog(): Promise<
 export function buildMetricCatalog(
   answer: Readonly<MetricCatalogQuery["metricCatalog"]>,
 ): MetricCatalog {
-  const bySlug = new Map<string, MetricDescriptor>();
+  const bySlug = new Map<string, MetricFieldsFragment>();
 
   for (const metric of answer.metrics) {
     bySlug.set(metric.slug, metric);

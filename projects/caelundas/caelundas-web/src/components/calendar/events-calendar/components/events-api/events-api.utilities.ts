@@ -24,6 +24,7 @@ import {
 import type {
   CalendarEventFieldsFragment,
   EventPageQuery,
+  FacetFieldsFragment,
   FacetsQuery,
   MetricCatalogQuery,
   MetricsInput,
@@ -32,7 +33,6 @@ import type {
 import type { MetricsData } from "../../../../layouts/metrics/metrics.types";
 import type {
   CalendarEventRecord,
-  EventFacet,
   EventsDataset,
   GroupOrder,
 } from "../calendar-loader/calendar-records.types";
@@ -118,7 +118,7 @@ export async function findEventPage(
  */
 export async function findFacets(
   days?: readonly [string, string],
-): Promise<EventFacet[]> {
+): Promise<FacetFieldsFragment[]> {
   const { facets }: FacetsQuery = await queryApi(FacetsDocument, {
     filter: days === undefined ? null : withDateRule(null, days),
   });

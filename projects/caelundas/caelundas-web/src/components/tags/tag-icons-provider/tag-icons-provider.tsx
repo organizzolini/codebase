@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { TagIconsContext } from "../tag-lead/tag-lead-icons.constants";
 import { createTagIcons } from "../tag-lead/tag-lead-icons.utilities";
 
-import type { EventFacet } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { FacetFieldsFragment } from "../../../graphql/generated/operations";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -12,7 +12,7 @@ import type { ReactNode } from "react";
 export interface TagIconsProviderProperties {
   children?: ReactNode;
   className?: string;
-  facets: readonly EventFacet[];
+  facets: readonly FacetFieldsFragment[];
 }
 
 // 🧩 Component

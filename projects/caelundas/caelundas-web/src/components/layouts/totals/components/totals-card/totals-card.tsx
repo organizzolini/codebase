@@ -6,10 +6,10 @@ import { TotalsChange } from "../totals-change/totals-change";
 import { TotalsGroupList } from "../totals-group-list/totals-group-list";
 
 import type {
-  MetricDescriptor,
-  MetricGroup,
-  MetricValue,
-} from "../../../metrics/metrics.types";
+  MetricFieldsFragment,
+  MetricValueFieldsFragment,
+} from "../../../../../graphql/generated/operations";
+import type { MetricGroup } from "../../../metrics/metrics.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -25,10 +25,10 @@ export interface TotalsCardProperties {
   expanded: ReadonlySet<string>;
   groupColors?: ReadonlyMap<string, string> | undefined;
   groups: readonly MetricGroup[];
-  metric: MetricDescriptor;
+  metric: MetricFieldsFragment;
   onToggle: (id: string) => void;
   timeZone?: string | undefined;
-  total: MetricValue;
+  total: MetricValueFieldsFragment;
 }
 
 // 🧩 Component

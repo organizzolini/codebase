@@ -8,7 +8,7 @@ import {
   PILL_LINE_HEIGHT,
 } from "./calendar-event-row.constants";
 
-import type { CalendarEventTag } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventTagFieldsFragment } from "../../../graphql/generated/operations";
 
 // 🔏 Private Functions
 
@@ -18,7 +18,7 @@ import type { CalendarEventTag } from "../../calendar/events-calendar/components
  * Height of an event row `width` pixels wide: its name and duration, plus a line per wrapped tag line.
  */
 export function getEventRowHeight(
-  tags: readonly CalendarEventTag[],
+  tags: readonly EventTagFieldsFragment[],
   width: number,
 ): number {
   const available = width - EVENT_ROW_CHROME_WIDTH;

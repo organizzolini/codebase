@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
 import { createEventFilterFields } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
 
 import { TAG_PARENT_VALUE } from "./filter-cascader.constants";
@@ -13,68 +17,80 @@ import {
 import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const FIELDS = createEventFilterFields([
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      { count: 2, depth: 1, id: "aspect", name: "Aspect", path: "Aspect" },
-      {
+      facetValue({
+        count: 2,
+        depth: 1,
+        id: "aspect",
+        name: "Aspect",
+        path: "Aspect",
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "major",
         name: "Major Aspect",
         path: "Aspect / Major Aspect",
-      },
-      { count: 1, depth: 1, id: "ingress", name: "Ingress", path: "Ingress" },
+      }),
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "ingress",
+        name: "Ingress",
+        path: "Ingress",
+      }),
     ],
-  },
+  }),
 ]);
 /** Venus under two parents, and a header the Filter menu leaves out. */
 const SHARED_FIELDS = createEventFilterFields([
-  {
+  facet({
     id: "body",
     name: "Body",
     values: [
-      {
+      facetValue({
         count: 3,
         depth: 1,
         id: "planet",
         isFilterable: false,
         name: "Planet",
         path: "Planet",
-      },
-      {
+      }),
+      facetValue({
         count: 2,
         depth: 2,
         id: "personal",
         name: "Personal",
         path: "Planet / Personal",
-      },
-      {
+      }),
+      facetValue({
         alsoUnder: ["Planet / Benefic"],
         count: 1,
         depth: 3,
         id: "venus",
         name: "Venus",
         path: "Planet / Personal / Venus",
-      },
-      {
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "benefic",
         name: "Benefic",
         path: "Planet / Benefic",
-      },
-      {
+      }),
+      facetValue({
         alsoUnder: ["Planet / Personal"],
         count: 1,
         depth: 3,
         id: "venus",
         name: "Venus",
         path: "Planet / Benefic / Venus",
-      },
+      }),
     ],
-  },
+  }),
 ]);
 const EMPTY: EventFilterQuery = {
   combinator: "or",

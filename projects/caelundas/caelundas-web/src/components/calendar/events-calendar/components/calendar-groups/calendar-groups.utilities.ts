@@ -9,13 +9,13 @@ import {
   TAG_PATH_SEPARATOR,
 } from "./calendar-groups.constants";
 
+import type {
+  EventGroupKeyFieldsFragment,
+  FacetFieldsFragment,
+} from "../../../../../graphql/generated/operations";
 import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type {
-  CalendarEventGroupKey,
-  CalendarEventRecord,
-  EventFacet,
-} from "../calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 import type {
   CalendarEventGroup,
   CalendarGroupBucket,
@@ -50,15 +50,12 @@ export function createGroupOf(
  * Each tag root's place in the order the API lists them, those that group by default ahead of the rest.
  */
 export function getRootOrder(
-  facets: readonly EventFacet[],
+  facets: readonly FacetFieldsFragment[],
 ): Map<string, number> {
   const order = new Map<string, number>();
 
   for (const [index, facet] of facets.entries()) {
-    order.set(
-      facet.name,
-      facet.isDefaultGroup === false ? facets.length + index : index,
-    );
+    order.set(facet.name, facet.isDefaultGroup ? index : facets.length + index);
   }
 
   return order;
@@ -205,7 +202,7 @@ function compareKeyedFirst(
  */
 function createBucket(
   reference: CalendarGroupReference,
-  key: CalendarEventGroupKey | undefined,
+  key: EventGroupKeyFieldsFragment | undefined,
   ordering: ReadonlyMap<string, number> | undefined,
 ): CalendarGroupBucket {
   return {
@@ -220,9 +217,9 @@ function createBucket(
  * The key of the deepest picked tag, first by path, so an event files under its own tag.
  */
 function findDeepestKey(
-  keys: readonly CalendarEventGroupKey[],
-): CalendarEventGroupKey | undefined {
-  let deepest: CalendarEventGroupKey | undefined;
+  keys: readonly EventGroupKeyFieldsFragment[],
+): EventGroupKeyFieldsFragment | undefined {
+  let deepest: EventGroupKeyFieldsFragment | undefined;
   let most = -1;
 
   for (const key of keys) {
@@ -274,10 +271,10 @@ function getPrimaryKey(
     picksTags?: boolean;
     roots: ReadonlyMap<string, number> | undefined;
   }>,
-): CalendarEventGroupKey | undefined {
+): EventGroupKeyFieldsFragment | undefined {
   const { isDefault, level, picksTags, roots } = options;
   const keys = event.groups[level] ?? [];
-  let best: CalendarEventGroupKey | undefined;
+  let best: EventGroupKeyFieldsFragment | undefined;
   let bestOrder = Number.POSITIVE_INFINITY;
 
   for (const key of isDefault && roots !== undefined ? keys : []) {
@@ -300,7 +297,7 @@ function getPrimaryKey(
  * A key's root's place in the order of roots, past every root when it has none.
  */
 function getRootPlace(
-  key: CalendarEventGroupKey | undefined,
+  key: EventGroupKeyFieldsFragment | undefined,
   roots: ReadonlyMap<string, number> | undefined,
 ): number {
   // The root is the path's first name; a key with no path has its label.

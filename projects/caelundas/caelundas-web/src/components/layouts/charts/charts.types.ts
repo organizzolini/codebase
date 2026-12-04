@@ -1,8 +1,5 @@
-import type {
-  MetricChange,
-  MetricDescriptor,
-  MetricGroup,
-} from "../metrics/metrics.types";
+import type { MetricFieldsFragment } from "../../../graphql/generated/operations";
+import type { MetricChange, MetricGroup } from "../metrics/metrics.types";
 
 // 🏷️ Types
 
@@ -53,7 +50,7 @@ export interface ChartBarOptions {
   /**
    * Writes a metric's value as text, as the chart's bars and tooltip show it.
    */
-  format: (metric: MetricDescriptor, value: null | number) => string;
+  format: (metric: MetricFieldsFragment, value: null | number) => string;
 }
 
 /**

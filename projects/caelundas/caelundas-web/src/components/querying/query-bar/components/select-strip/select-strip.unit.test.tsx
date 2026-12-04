@@ -1,25 +1,36 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import {
+  facet,
+  facetValue,
+} from "../../../../../../testing/calendar/calendar-builders";
+
 import { SelectStrip } from "./select-strip";
 
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 
 const FACETS = [
-  {
+  facet({
     id: "type",
     name: "Type",
     values: [
-      { count: 1, depth: 1, id: "aspect", name: "Aspect", path: "Aspect" },
-      {
+      facetValue({
+        count: 1,
+        depth: 1,
+        id: "aspect",
+        name: "Aspect",
+        path: "Aspect",
+      }),
+      facetValue({
         count: 1,
         depth: 2,
         id: "major",
         name: "Major",
         path: "Aspect / Major",
-      },
+      }),
     ],
-  },
+  }),
 ];
 
 function renderStrip(
