@@ -5,13 +5,7 @@ import {
   useState,
 } from "react";
 
-import {
-  readLookupHistory,
-  recordLookup,
-  recordSearch,
-  recordText,
-  writeLookupHistory,
-} from "./use-lookup-history.utilities";
+import { useHistoryStore } from "./hooks/use-history-store/use-history-store";
 
 import type {
   HistoryEntry,
@@ -28,37 +22,48 @@ import type {
  */
 export function useLookupHistory(): UseLookupHistoryResult {
   // 🪝 Hooks
+  const {
+    readLookupHistory,
+    recordLookup,
+    recordSearch,
+    recordText,
+    writeLookupHistory,
+  } = useHistoryStore();
+
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const latest = useReference<HistoryEntry[]>([]);
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const replace = useCallback((next: HistoryEntry[]): void => {
-    latest.current = next;
-    setEntries(next);
-    writeLookupHistory(next);
-  }, []);
+  const replace = useCallback(
+    (next: HistoryEntry[]): void => {
+      latest.current = next;
+      setEntries(next);
+      writeLookupHistory(next);
+    },
+    [writeLookupHistory],
+  );
 
   const record = useCallback(
     (draft: LookupDraft): void => {
       replace(recordLookup(latest.current, draft, Date.now()));
     },
-    [replace],
+    [recordLookup, replace],
   );
 
   const recordSearchQuery = useCallback(
     (query: string): void => {
       replace(recordSearch(latest.current, { query }, Date.now()));
     },
-    [replace],
+    [recordSearch, replace],
   );
 
   const recordTextOpening = useCallback(
     (draft: TextDraft): void => {
       replace(recordText(latest.current, draft, Date.now()));
     },
-    [replace],
+    [recordText, replace],
   );
 
   const clear = useCallback((): void => {
@@ -69,7 +74,7 @@ export function useLookupHistory(): UseLookupHistoryResult {
   useEffect(() => {
     latest.current = readLookupHistory();
     setEntries(latest.current);
-  }, []);
+  }, [readLookupHistory]);
 
   // 🎁 Result
   return {
