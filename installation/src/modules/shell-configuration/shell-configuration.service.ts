@@ -5,9 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
-
-import { ReporterService } from "../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import {
   COMPLETION_COMMANDS,
@@ -33,8 +31,7 @@ export class ShellConfigurationService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(ShellConfigurationService.name);
@@ -98,7 +95,7 @@ export class ShellConfigurationService {
 
   /** Configures one startup file. */
   private configureStartupFile(file: string): void {
-    this.reporter.print(`🐚 Configuring shell in ${file}...`);
+    console.info(`🐚 Configuring shell in ${file}...`);
 
     this.appendBlock(
       file,
@@ -112,7 +109,7 @@ export class ShellConfigurationService {
     this.appendTerraformCompletion(file);
     this.removeProcessesBlock(file);
 
-    this.reporter.print(`✅ Shell configuration updated in ${file}`);
+    console.info(`✅ Shell configuration updated in ${file}`);
   }
 
   /** Where Homebrew put nvm, which its startup script is sourced from. */
@@ -126,16 +123,14 @@ export class ShellConfigurationService {
   private printManualInstructions(): void {
     const nvmPrefix = this.findNvmPrefix();
 
-    this.reporter.print(
+    console.info(
       "⚠️  Unsupported shell. Please add the following to your shell config manually:",
     );
-    this.reporter.print('   export NVM_DIR="$HOME/.nvm"');
-    this.reporter.print(
-      `   [ -s "${nvmPrefix}/nvm.sh" ] && . "${nvmPrefix}/nvm.sh"`,
-    );
-    this.reporter.print('   export PNPM_HOME="$HOME/.local/share/pnpm"');
-    this.reporter.print("   export GPG_TTY=$(tty)");
-    this.reporter.print('   export NODE_OPTIONS="--max-old-space-size=2048"');
+    console.info('   export NVM_DIR="$HOME/.nvm"');
+    console.info(`   [ -s "${nvmPrefix}/nvm.sh" ] && . "${nvmPrefix}/nvm.sh"`);
+    console.info('   export PNPM_HOME="$HOME/.local/share/pnpm"');
+    console.info("   export GPG_TTY=$(tty)");
+    console.info('   export NODE_OPTIONS="--max-old-space-size=2048"');
   }
 
   /** Reads a startup file, or an empty string when there is none yet. */
@@ -166,7 +161,7 @@ export class ShellConfigurationService {
     const home = os.homedir();
     const shell = path.basename(process.env["SHELL"] ?? "");
 
-    this.reporter.print("🐚 Configuring shell...");
+    console.info("🐚 Configuring shell...");
 
     if (shell === "zsh") {
       this.configureStartupFile(path.join(home, ".zshrc"));

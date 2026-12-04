@@ -7,9 +7,8 @@ import {
   ExecutionService,
   requireSuccess,
   requireVariable,
+  stderrOf,
 } from "@codebase/processes";
-
-import { stderrOf } from "../../deployment.utilities";
 
 import { superseded, SUPERSEDED_LINE } from "./main-tip.constants";
 

@@ -1,9 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
-
-import { ReporterService } from "../../../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 /**
  * Installs a Homebrew formula when its command is missing, and says when an
@@ -15,8 +13,7 @@ export class SoftwareBrewService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareBrewService.name);
@@ -34,22 +31,22 @@ export class SoftwareBrewService {
    * Installs `formula` through Homebrew unless `name` is already a command.
    */
   public installOrCheck(name: string, formula: string = name): void {
-    this.reporter.print(`🔍 Checking for ${name} installation...`);
+    console.info(`🔍 Checking for ${name} installation...`);
 
     if (this.locator.locate(name) === undefined) {
-      this.reporter.print(`📦 ${name} not found. Installing via Homebrew...`);
+      console.info(`📦 ${name} not found. Installing via Homebrew...`);
       this.execution.executeOrThrow(["brew", "install", formula], {
         output: "inherit",
       });
-      this.reporter.print(`✅ ${name} installed via Homebrew`);
+      console.info(`✅ ${name} installed via Homebrew`);
 
       return;
     }
 
-    this.reporter.print(`👍 ${name} is already installed`);
+    console.info(`👍 ${name} is already installed`);
 
     if (this.listOutdated().includes(name)) {
-      this.reporter.print(
+      console.info(
         `🔄 ${name} is outdated. To update, run: brew upgrade ${formula}`,
       );
     }

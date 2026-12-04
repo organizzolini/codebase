@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService } from "@codebase/processes";
+import { LocatorService } from "@codebase/processes";
 
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
@@ -33,7 +33,7 @@ export class SoftwareService {
     private readonly softwareDatabaseService: SoftwareDatabaseService,
     private readonly softwareLinuxService: SoftwareLinuxService,
     private readonly sshSigningService: SshSigningService,
-    private readonly locator: CommandLocatorService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareService.name);

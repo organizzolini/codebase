@@ -4,9 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
-
-import { ReporterService } from "../../../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import type { HelmPlugin } from "../../software.types";
 
@@ -22,8 +20,7 @@ export class SoftwareHelmPluginsService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareHelmPluginsService.name);
@@ -96,12 +93,10 @@ export class SoftwareHelmPluginsService {
 
   /** Installs the plugin unless helm already lists it. */
   public install(plugin: HelmPlugin): void {
-    this.reporter.print(`🔍 Checking for the helm ${plugin.name} plugin...`);
+    console.info(`🔍 Checking for the helm ${plugin.name} plugin...`);
 
     if (this.isInstalled(plugin)) {
-      this.reporter.print(
-        `👍 The helm ${plugin.name} plugin is already installed`,
-      );
+      console.info(`👍 The helm ${plugin.name} plugin is already installed`);
 
       return;
     }
@@ -118,7 +113,7 @@ export class SoftwareHelmPluginsService {
       .executeOrThrow(["mktemp", "-d"])
       .stdout.trim();
 
-    this.reporter.print(
+    console.info(
       `📦 The helm ${plugin.name} plugin not found. Installing ${plugin.version}...`,
     );
 
@@ -141,7 +136,7 @@ export class SoftwareHelmPluginsService {
       this.execution.execute(["rm", "-rf", directory], { output: "inherit" });
     }
 
-    this.reporter.print(
+    console.info(
       `✅ The helm ${plugin.name} plugin ${plugin.version} installed`,
     );
   }

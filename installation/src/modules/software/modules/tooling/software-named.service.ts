@@ -6,7 +6,7 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
@@ -46,7 +46,7 @@ export class SoftwareNamedService {
     private readonly softwareGoToolsService: SoftwareGoToolsService,
     private readonly softwareHelmPluginsService: SoftwareHelmPluginsService,
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareNamedService.name);

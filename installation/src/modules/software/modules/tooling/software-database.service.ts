@@ -5,9 +5,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
-import { ReporterService } from "../../../reporter/reporter.service";
 import {
   PGDG_APT_SOURCE_FILE,
   PGDG_KEY_FILE,
@@ -31,8 +30,7 @@ export class SoftwareDatabaseService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareDatabaseService.name);
@@ -188,21 +186,21 @@ export class SoftwareDatabaseService {
 
   /** Installs PostgreSQL 18 unless its tools are already present. */
   public installPostgres(): void {
-    this.reporter.print(
+    console.info(
       "🔍 Checking for PostgreSQL 18 tools (pg_dump, pg_restore)...",
     );
 
     if (this.hasPostgres18()) {
-      this.reporter.print("👍 PostgreSQL 18 tools are already installed.");
+      console.info("👍 PostgreSQL 18 tools are already installed.");
     } else {
-      this.reporter.print(
+      console.info(
         "📦 PostgreSQL 18 tools not found or incorrect version. Installing...",
       );
       this.installPostgresClient();
-      this.reporter.print("✅ PostgreSQL 18 tools installed.");
+      console.info("✅ PostgreSQL 18 tools installed.");
     }
 
-    this.reporter.print(`   PostgreSQL:  ${this.readVersion("pg_dump")}`);
+    console.info(`   PostgreSQL:  ${this.readVersion("pg_dump")}`);
   }
 
   /**
@@ -210,18 +208,18 @@ export class SoftwareDatabaseService {
    * lint-staged finds a native binary on `PATH`.
    */
   public installSquawk(): void {
-    this.reporter.print("🔍 Checking for squawk installation...");
+    console.info("🔍 Checking for squawk installation...");
 
     if (this.locator.locate("squawk") === undefined) {
-      this.reporter.print("📦 squawk not found. Installing via pnpm...");
+      console.info("📦 squawk not found. Installing via pnpm...");
       this.execution.executeOrThrow(["pnpm", "add", "-g", "squawk-cli"], {
         output: "inherit",
       });
-      this.reporter.print("✅ squawk installed via pnpm.");
+      console.info("✅ squawk installed via pnpm.");
     } else {
-      this.reporter.print("👍 squawk is already installed.");
+      console.info("👍 squawk is already installed.");
     }
 
-    this.reporter.print(`   Squawk:      ${this.readVersion("squawk")}`);
+    console.info(`   Squawk:      ${this.readVersion("squawk")}`);
   }
 }

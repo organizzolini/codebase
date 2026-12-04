@@ -4,9 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService } from "@codebase/processes";
-
-import { stderrOf } from "../../integration.utilities";
+import { ExecutionService, stderrOf } from "@codebase/processes";
 
 import {
   BASELINE_ARTIFACT,

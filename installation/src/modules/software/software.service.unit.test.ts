@@ -1,7 +1,7 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
-import { CommandLocatorService } from "@codebase/processes";
+import { LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../testing/fake-machine";
@@ -80,7 +80,7 @@ describe(SoftwareService, () => {
         SoftwareDatabaseService,
         SoftwareLinuxService,
         SshSigningService,
-        CommandLocatorService,
+        LocatorService,
       ],
     });
 

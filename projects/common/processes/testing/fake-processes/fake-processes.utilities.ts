@@ -1,14 +1,15 @@
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  CommandLocatorService,
   ExecutionService,
-  ProcessSupervisorService,
+  LocatorService,
+  NxService,
+  SupervisorService,
 } from "../../src/index";
 
-import { FakeCommandLocatorService } from "./fake-command-locator.service";
 import { FakeExecutionService } from "./fake-execution.service";
-import { FakeProcessSupervisorService } from "./fake-process-supervisor.service";
+import { FakeLocatorService } from "./fake-locator.service";
+import { FakeSupervisorService } from "./fake-supervisor.service";
 
 import type { Command, ExecutionResult } from "../../src/index";
 import type { FakeExecutionCall } from "./fake-processes.types";
@@ -44,15 +45,15 @@ export function createProcessesFake(): {
   calls: FakeExecutionCall[];
   commands: string[];
   execution: FakeExecutionService;
-  locator: FakeCommandLocatorService;
+  locator: FakeLocatorService;
   missing: (command: string) => void;
   providers: Provider[];
   script: (command: Command, result?: Partial<ExecutionResult>) => void;
-  supervisor: FakeProcessSupervisorService;
+  supervisor: FakeSupervisorService;
 } {
   const execution = new FakeExecutionService();
-  const locator = new FakeCommandLocatorService();
-  const supervisor = new FakeProcessSupervisorService(execution);
+  const locator = new FakeLocatorService();
+  const supervisor = new FakeSupervisorService(execution);
 
   return {
     calls: execution.calls,
@@ -64,8 +65,9 @@ export function createProcessesFake(): {
     },
     providers: [
       { provide: ExecutionService, useValue: execution },
-      { provide: CommandLocatorService, useValue: locator },
-      { provide: ProcessSupervisorService, useValue: supervisor },
+      { provide: LocatorService, useValue: locator },
+      NxService,
+      { provide: SupervisorService, useValue: supervisor },
     ],
     script: (command, result) => {
       execution.script(command, result);

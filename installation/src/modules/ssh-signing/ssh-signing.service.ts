@@ -5,9 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
-
-import { ReporterService } from "../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import {
   ALLOWED_SIGNERS_FILE_NAME,
@@ -30,8 +28,7 @@ export class SshSigningService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SshSigningService.name);
@@ -53,14 +50,14 @@ export class SshSigningService {
       process.getuid?.() !== 0 ||
       this.locator.locate("apt-get") === undefined
     ) {
-      this.reporter.print(
+      console.info(
         "⚠️  ssh-keygen is missing and cannot be installed here, so SSH signatures cannot be verified.",
       );
 
       return;
     }
 
-    this.reporter.print(`📦 Installing ${OPENSSH_PACKAGE}...`);
+    console.info(`📦 Installing ${OPENSSH_PACKAGE}...`);
 
     const updated = this.execution.execute(["apt-get", "update", "-qq"], {
       output: "inherit",
@@ -78,7 +75,7 @@ export class SshSigningService {
     );
 
     if (updated.status !== 0 || installed.status !== 0) {
-      this.reporter.print(
+      console.info(
         `⚠️  Could not install ${OPENSSH_PACKAGE}, so SSH signatures cannot be verified.`,
       );
     }
@@ -142,7 +139,7 @@ export class SshSigningService {
   /** Installs `ssh-keygen` and points git at an allowed signers file. */
   public configureSshSigning(): void {
     if (this.readGitSetting("gpg.format") !== "ssh") {
-      this.reporter.print(
+      console.info(
         "👍 Git does not sign with SSH, so there are no SSH signatures to verify.",
       );
 
@@ -155,7 +152,7 @@ export class SshSigningService {
     const publicKey = this.readSignerKey();
 
     if (email === "" || publicKey === undefined) {
-      this.reporter.print(
+      console.info(
         "⚠️  Could not read the SSH signing key and committer email, so signatures cannot be verified.",
       );
 
@@ -168,6 +165,6 @@ export class SshSigningService {
       ["git", "config", "--global", "gpg.ssh.allowedSignersFile", file],
       { output: "inherit" },
     );
-    this.reporter.print(`🔏 SSH signatures are verified against ${file}.`);
+    console.info(`🔏 SSH signatures are verified against ${file}.`);
   }
 }

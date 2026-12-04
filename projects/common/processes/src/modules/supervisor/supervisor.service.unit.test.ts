@@ -4,7 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { ExecutionService } from "../execution/execution.service";
 
-import { ProcessSupervisorService } from "./process-supervisor.service";
+import { SupervisorService } from "./supervisor.service";
 
 import type { Command, ExecutionResult } from "../execution/execution.types";
 import type { DeepMocked } from "@golevelup/ts-vitest";
@@ -17,12 +17,12 @@ const step = (overrides: Partial<ExecutionResult>): ExecutionResult => ({
   ...overrides,
 });
 
-describe(ProcessSupervisorService, () => {
-  let service: ProcessSupervisorService;
+describe(SupervisorService, () => {
+  let service: SupervisorService;
   let execution: DeepMocked<ExecutionService>;
 
   beforeAll(async () => {
-    const built = await buildTestingModule(ProcessSupervisorService, {
+    const built = await buildTestingModule(SupervisorService, {
       mocks: [ExecutionService],
     });
 
@@ -38,11 +38,11 @@ describe(ProcessSupervisorService, () => {
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(ProcessSupervisorService, {
+    const { instance } = await buildTestingModule(SupervisorService, {
       mocks: [ExecutionService],
     });
 
-    expect(instance).toBeInstanceOf(ProcessSupervisorService);
+    expect(instance).toBeInstanceOf(SupervisorService);
   });
 
   describe("sequence", () => {

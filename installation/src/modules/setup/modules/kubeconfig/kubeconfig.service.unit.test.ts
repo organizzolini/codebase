@@ -3,14 +3,13 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../../../testing/environment";
 import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../testing/temporary-workspace";
-import { ReporterService } from "../../../reporter/reporter.service";
 
 import { KubeconfigService } from "./kubeconfig.service";
 
@@ -34,7 +33,7 @@ const VIEW_RESPONSE = JSON.stringify([
 describe(KubeconfigService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(KubeconfigService, {
-      mocks: [CommandLocatorService, ExecutionService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(KubeconfigService);
@@ -51,7 +50,7 @@ describe(KubeconfigService, () => {
     ): Promise<{ commands: string[]; subject: KubeconfigService }> => {
       const { commands, providers } = createFakeMachine(machine);
       const { module } = await buildTestingModule(KubeconfigService, {
-        providers: [...providers, ReporterService],
+        providers: [...providers],
       });
 
       return { commands, subject: await module.resolve(KubeconfigService) };

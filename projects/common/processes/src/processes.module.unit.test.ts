@@ -6,12 +6,12 @@ import {
   expectModuleImports,
 } from "@codebase/testing/nestjs";
 
-import { CommandLocatorModule } from "./modules/command-locator/command-locator.module";
-import { CommandLocatorService } from "./modules/command-locator/command-locator.service";
 import { ExecutionModule } from "./modules/execution/execution.module";
 import { ExecutionService } from "./modules/execution/execution.service";
-import { ProcessSupervisorModule } from "./modules/process-supervisor/process-supervisor.module";
-import { ProcessSupervisorService } from "./modules/process-supervisor/process-supervisor.service";
+import { LocatorModule } from "./modules/locator/locator.module";
+import { LocatorService } from "./modules/locator/locator.service";
+import { SupervisorModule } from "./modules/supervisor/supervisor.module";
+import { SupervisorService } from "./modules/supervisor/supervisor.service";
 import { ProcessesModule } from "./processes.module";
 
 describe(ProcessesModule, () => {
@@ -21,8 +21,8 @@ describe(ProcessesModule, () => {
     expectModuleImports(
       ProcessesModule,
       ExecutionModule,
-      ProcessSupervisorModule,
-      CommandLocatorModule,
+      SupervisorModule,
+      LocatorModule,
     );
   });
 
@@ -32,8 +32,8 @@ describe(ProcessesModule, () => {
     expectModuleExports(
       ProcessesModule,
       ExecutionModule,
-      ProcessSupervisorModule,
-      CommandLocatorModule,
+      SupervisorModule,
+      LocatorModule,
     );
   });
 
@@ -43,11 +43,7 @@ describe(ProcessesModule, () => {
     const built = await bootModule(ProcessesModule);
 
     expect(built.get(ExecutionService)).toBeInstanceOf(ExecutionService);
-    expect(built.get(ProcessSupervisorService)).toBeInstanceOf(
-      ProcessSupervisorService,
-    );
-    expect(built.get(CommandLocatorService)).toBeInstanceOf(
-      CommandLocatorService,
-    );
+    expect(built.get(SupervisorService)).toBeInstanceOf(SupervisorService);
+    expect(built.get(LocatorService)).toBeInstanceOf(LocatorService);
   });
 });

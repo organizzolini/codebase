@@ -11,7 +11,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
 
-import { CommandLocatorService } from "./command-locator.service";
+import { LocatorService } from "./locator.service";
 
 /** Points `PATH` at one fresh directory for the rest of the test. */
 function useBinDirectory(): string {
@@ -22,19 +22,19 @@ function useBinDirectory(): string {
   return directory;
 }
 
-describe(CommandLocatorService, () => {
-  let service: CommandLocatorService;
+describe(LocatorService, () => {
+  let service: LocatorService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(CommandLocatorService));
+    ({ instance: service } = await buildTestingModule(LocatorService));
   });
 
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
-    const { instance } = await buildTestingModule(CommandLocatorService);
+    const { instance } = await buildTestingModule(LocatorService);
 
-    expect(instance).toBeInstanceOf(CommandLocatorService);
+    expect(instance).toBeInstanceOf(LocatorService);
   });
 
   describe("locate", () => {

@@ -4,14 +4,13 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../../../testing/environment";
 import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { captureReport } from "../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../testing/temporary-workspace";
-import { ReporterService } from "../../../reporter/reporter.service";
 
 import { RemoteCacheService } from "./remote-cache.service";
 
@@ -28,7 +27,7 @@ const KEY_RESPONSE = JSON.stringify([
 describe(RemoteCacheService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(RemoteCacheService, {
-      mocks: [CommandLocatorService, ExecutionService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(RemoteCacheService);
@@ -45,7 +44,7 @@ describe(RemoteCacheService, () => {
     ): Promise<{ commands: string[]; subject: RemoteCacheService }> => {
       const { commands, providers } = createFakeMachine(machine);
       const { module } = await buildTestingModule(RemoteCacheService, {
-        providers: [...providers, ReporterService],
+        providers: [...providers],
       });
 
       return {

@@ -21,7 +21,12 @@ import { ExecutionService } from "./execution.service";
 
 import type { Command, ExecutionResult } from "./execution.types";
 
-const node = (script: string): Command => [process.execPath, "-e", script];
+const node = (script: string, ...args: string[]): Command => [
+  process.execPath,
+  "-e",
+  script,
+  ...args,
+];
 
 describe(ExecutionService, () => {
   let service: ExecutionService;
@@ -411,9 +416,10 @@ describe(ExecutionService, () => {
         createTemporaryDirectory("detached", TEMPORARY_ROOT),
         "done.txt",
       );
-      const script = `setTimeout(()=>require('fs').writeFileSync(${JSON.stringify(file)},'x'),200)`;
+      const script =
+        "setTimeout(()=>require('fs').writeFileSync(process.argv[1],'x'),200)";
 
-      service.startDetached(node(script));
+      service.startDetached(node(script, file));
 
       expect(fs.existsSync(file)).toBe(false);
 

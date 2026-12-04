@@ -11,10 +11,7 @@ import {
   vi,
 } from "vitest";
 
-import {
-  ExecutionService,
-  ProcessSupervisorService,
-} from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -30,10 +27,10 @@ const TOOLS = `target-version = "py315"\npythonVersion = "3.15"\n`;
 const OK = { status: 0, stderr: "", stdout: "", timedOut: false };
 
 describe(UpgradePythonService, () => {
-  const moduleOptions = { mocks: [ExecutionService, ProcessSupervisorService] };
+  const moduleOptions = { mocks: [ExecutionService, SupervisorService] };
   let service: UpgradePythonService;
   let execution: ExecutionService;
-  let supervisor: ProcessSupervisorService;
+  let supervisor: SupervisorService;
   let directory: string;
   let originalDirectory: string;
 
@@ -57,7 +54,7 @@ describe(UpgradePythonService, () => {
 
     service = await module.resolve(UpgradePythonService);
     execution = await module.resolve(ExecutionService);
-    supervisor = await module.resolve(ProcessSupervisorService);
+    supervisor = await module.resolve(SupervisorService);
   });
 
   beforeEach(() => {

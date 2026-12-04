@@ -4,11 +4,10 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../../../testing/fake-machine";
-import { ReporterService } from "../../../reporter/reporter.service";
 
 import { SoftwareGoToolsService } from "./software-go-tools.service";
 
@@ -37,7 +36,6 @@ describe(SoftwareGoToolsService, () => {
 
     const fake = createFakeMachine({ platform: "linux", ...machine });
     const { module } = await buildTestingModule(SoftwareGoToolsService, {
-      mocks: [ReporterService],
       providers: [...fake.providers],
     });
 
@@ -57,7 +55,7 @@ describe(SoftwareGoToolsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SoftwareGoToolsService, {
-      mocks: [CommandLocatorService, ExecutionService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(SoftwareGoToolsService);

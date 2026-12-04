@@ -1,6 +1,3 @@
-// 📤 Exports
-export { CommandLocatorModule } from "./modules/command-locator/command-locator.module";
-export { CommandLocatorService } from "./modules/command-locator/command-locator.service";
 export { ExecutionModule } from "./modules/execution/execution.module";
 export { ExecutionService } from "./modules/execution/execution.service";
 export type {
@@ -15,7 +12,13 @@ export {
   describeError,
   requireSuccess,
   requireVariable,
+  stderrOf,
 } from "./modules/execution/execution.utilities";
-export { ProcessSupervisorModule } from "./modules/process-supervisor/process-supervisor.module";
-export { ProcessSupervisorService } from "./modules/process-supervisor/process-supervisor.service";
+// 📤 Exports
+export { LocatorModule } from "./modules/locator/locator.module";
+export { LocatorService } from "./modules/locator/locator.service";
+export { NxModule } from "./modules/nx/nx.module";
+export { NxService } from "./modules/nx/nx.service";
+export { SupervisorModule } from "./modules/supervisor/supervisor.module";
+export { SupervisorService } from "./modules/supervisor/supervisor.service";
 export { ProcessesModule } from "./processes.module";

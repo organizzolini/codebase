@@ -4,7 +4,6 @@ import {
 } from "./upgrade-dependencies.constants";
 
 import type { Failure, StepReport } from "./upgrade-dependencies.types";
-import type { ExecutionResult } from "@codebase/processes";
 
 // 🌎 Utilities
 
@@ -78,16 +77,6 @@ export function renderPullRequestBody(
           ].join("\n\n"),
         ]),
   ].join("\n\n")}\n`;
-}
-
-/**
- * What a command wrote to standard error, followed by why it never ran or was stopped.
- * A command that is not installed prints nothing, so its reason is all there is to quote.
- */
-export function stderrOf(
-  result: Pick<ExecutionResult, "failure" | "stderr">,
-): string {
-  return `${result.stderr}${result.failure?.message ?? ""}`;
 }
 
 /** The distinct lines a step printed that begin with `⚠`. */

@@ -21,6 +21,13 @@ vi.mock("@codebase/processes", () => ({
   ExecutionService: class {
     public executeAsync = executeAsync;
   },
+  stderrOf: ({
+    failure,
+    stderr,
+  }: {
+    failure?: { message: string };
+    stderr: string;
+  }): string => `${stderr}${failure?.message ?? ""}`,
 }));
 
 /** The configuration every task of a test names. */

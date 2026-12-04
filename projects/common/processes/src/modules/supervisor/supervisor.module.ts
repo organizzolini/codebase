@@ -2,13 +2,13 @@ import { Module } from "@nestjs/common";
 
 import { ExecutionModule } from "../execution/execution.module";
 
-import { ProcessSupervisorService } from "./process-supervisor.service";
+import { SupervisorService } from "./supervisor.service";
 
 /** Provides the service that runs command sequences, detaches processes, and waits. */
 @Module({
   controllers: [],
-  exports: [ProcessSupervisorService],
+  exports: [SupervisorService],
   imports: [ExecutionModule],
-  providers: [ProcessSupervisorService],
+  providers: [SupervisorService],
 })
-export class ProcessSupervisorModule {}
+export class SupervisorModule {}

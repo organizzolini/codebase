@@ -4,9 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
-
-import { ReporterService } from "../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import type {
   ReleaseArchiveTool,
@@ -25,8 +23,7 @@ export class ReleaseArchivesService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(ReleaseArchivesService.name);
@@ -166,10 +163,10 @@ export class ReleaseArchivesService {
 
   /** Installs the tool into `~/.local/bin` unless it is already a command. */
   public install(tool: ReleaseArchiveTool): void {
-    this.reporter.print(`🔍 Checking for ${tool.name} installation...`);
+    console.info(`🔍 Checking for ${tool.name} installation...`);
 
     if (this.locator.locate(tool.name) !== undefined) {
-      this.reporter.print(`👍 ${tool.name} is already installed`);
+      console.info(`👍 ${tool.name} is already installed`);
 
       return;
     }
@@ -181,9 +178,7 @@ export class ReleaseArchivesService {
       directory: this.execution.executeOrThrow(["mktemp", "-d"]).stdout.trim(),
     };
 
-    this.reporter.print(
-      `📦 ${tool.name} not found. Installing ${tool.version}...`,
-    );
+    console.info(`📦 ${tool.name} not found. Installing ${tool.version}...`);
 
     try {
       this.fetch(tool, download);
@@ -194,6 +189,6 @@ export class ReleaseArchivesService {
       });
     }
 
-    this.reporter.print(`✅ ${tool.name} ${tool.version} installed`);
+    console.info(`✅ ${tool.name} ${tool.version} installed`);
   }
 }

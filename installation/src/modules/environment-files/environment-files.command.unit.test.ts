@@ -10,7 +10,6 @@ import { enterWorkspace } from "../../../testing/environment";
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ReporterService } from "../reporter/reporter.service";
 
 import { EnvironmentFilesCommand } from "./environment-files.command";
 import { EnvironmentFilesService } from "./environment-files.service";
@@ -32,7 +31,7 @@ describe(EnvironmentFilesCommand, () => {
       responses: { [LISTING_LINE]: { stdout: `${listedFiles.join("\n")}\n` } },
     });
     const { module } = await buildTestingModule(EnvironmentFilesCommand, {
-      providers: [EnvironmentFilesService, ReporterService, ...providers],
+      providers: [EnvironmentFilesService, ...providers],
     });
 
     return module.resolve(EnvironmentFilesCommand);

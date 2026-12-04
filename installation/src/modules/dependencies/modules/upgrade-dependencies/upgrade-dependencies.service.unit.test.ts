@@ -12,10 +12,7 @@ import {
   vi,
 } from "vitest";
 
-import {
-  ExecutionService,
-  ProcessSupervisorService,
-} from "@codebase/processes";
+import { ExecutionService, SupervisorService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -55,7 +52,7 @@ describe(UpgradeDependenciesService, () => {
     mocks: [
       ConfigService,
       ExecutionService,
-      ProcessSupervisorService,
+      SupervisorService,
       UpdateReuiSkillService,
       UpgradeNodeService,
       UpgradePnpmService,
@@ -115,7 +112,7 @@ describe(UpgradeDependenciesService, () => {
       ],
       providers: [
         ExecutionService,
-        ProcessSupervisorService,
+        SupervisorService,
         { provide: ConfigService, useValue: new ConfigService() },
       ],
     });

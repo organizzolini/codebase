@@ -17,6 +17,13 @@ vi.mock("@codebase/processes", () => ({
   ExecutionService: class {
     public executeAsync = executeAsync;
   },
+  stderrOf: ({
+    failure,
+    stderr,
+  }: {
+    failure?: { message: string };
+    stderr: string;
+  }): string => `${stderr}${failure?.message ?? ""}`,
 }));
 
 const OPTIONS = { configuration: "configuration/lint/cspell.config.yaml" };

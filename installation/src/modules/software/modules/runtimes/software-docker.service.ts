@@ -2,12 +2,11 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 import {
-  CommandLocatorService,
   ExecutionService,
-  ProcessSupervisorService,
+  LocatorService,
+  SupervisorService,
 } from "@codebase/processes";
 
-import { ReporterService } from "../../../reporter/reporter.service";
 import { DOCKER_READINESS_ATTEMPTS } from "../../software.constants";
 
 /**
@@ -22,9 +21,8 @@ export class SoftwareDockerService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly supervisor: ProcessSupervisorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
+    private readonly supervisor: SupervisorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareDockerService.name);
@@ -48,11 +46,11 @@ export class SoftwareDockerService {
 
   /** Launches Docker Desktop and waits for its daemon. */
   private async startDaemon(): Promise<void> {
-    this.reporter.print("🚀 Starting Docker Desktop...");
+    console.info("🚀 Starting Docker Desktop...");
     this.execution.executeOrThrow(["open", "-a", "Docker"], {
       output: "inherit",
     });
-    this.reporter.print("⏳ Waiting for Docker daemon to be ready...");
+    console.info("⏳ Waiting for Docker daemon to be ready...");
 
     for (let attempt = 0; attempt < DOCKER_READINESS_ATTEMPTS; attempt += 1) {
       if (this.isRunning()) {
@@ -63,12 +61,12 @@ export class SoftwareDockerService {
     }
 
     if (this.isRunning()) {
-      this.reporter.print(`✅ Docker is running: ${this.readVersion()}`);
+      console.info(`✅ Docker is running: ${this.readVersion()}`);
     } else {
-      this.reporter.print(
+      console.info(
         "⚠️  Docker daemon is taking longer than expected to start.",
       );
-      this.reporter.print(
+      console.info(
         "   Please wait for Docker Desktop to finish launching, then re-run setup.",
       );
     }
@@ -78,22 +76,22 @@ export class SoftwareDockerService {
 
   /** Installs Docker Desktop and starts its daemon when either is missing. */
   public async installDocker(): Promise<void> {
-    this.reporter.print("🔍 Checking for Docker installation...");
+    console.info("🔍 Checking for Docker installation...");
 
     if (this.locator.locate("docker") === undefined) {
-      this.reporter.print(
+      console.info(
         "📦 Docker not found. Installing Docker Desktop via Homebrew...",
       );
       this.execution.executeOrThrow(["brew", "install", "--cask", "docker"], {
         output: "inherit",
       });
-      this.reporter.print("✅ Docker Desktop installed");
+      console.info("✅ Docker Desktop installed");
     }
 
-    this.reporter.print("🐳 Ensuring Docker daemon is running...");
+    console.info("🐳 Ensuring Docker daemon is running...");
 
     if (this.isRunning()) {
-      this.reporter.print(`👍 Docker is running: ${this.readVersion()}`);
+      console.info(`👍 Docker is running: ${this.readVersion()}`);
     } else {
       await this.startDaemon();
     }

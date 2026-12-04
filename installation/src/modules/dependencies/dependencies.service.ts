@@ -7,8 +7,6 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 import { ExecutionService } from "@codebase/processes";
 
-import { ReporterService } from "../reporter/reporter.service";
-
 import {
   CLUSTER_ID_VARIABLE,
   CLUSTER_RESOURCE_ADDRESS,
@@ -39,7 +37,6 @@ export class DependenciesService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(DependenciesService.name);
@@ -67,7 +64,7 @@ export class DependenciesService {
 
     // The cluster id comes from the `.env` file, so it is passed to Terraform
     // and never printed.
-    this.reporter.print("📥 Importing the cluster into Terraform state...");
+    console.info("📥 Importing the cluster into Terraform state...");
     this.execution.executeOrThrow(
       ["terraform", "import", CLUSTER_RESOURCE_ADDRESS, clusterId],
       { ...options, output: "inherit" },
@@ -131,16 +128,16 @@ export class DependenciesService {
    */
   private resetNxCache(): void {
     if (process.env["NX_TASK_TARGET_PROJECT"] !== undefined) {
-      this.reporter.print(
+      console.info(
         "⚠️  Skipping Nx cache reset inside an Nx task. Run `nx reset` yourself.",
       );
 
       return;
     }
 
-    this.reporter.print("🔄 Resetting Nx cache...");
+    console.info("🔄 Resetting Nx cache...");
     this.execution.executeOrThrow(["nx", "reset"], { output: "inherit" });
-    this.reporter.print("✅ Nx cache reset");
+    console.info("✅ Nx cache reset");
   }
 
   /** Reduces a cluster id that may carry a node pool suffix to its digits. */
@@ -152,7 +149,7 @@ export class DependenciesService {
 
   /** Writes `~/.kube/config` from the cluster Terraform manages, when there is none. */
   private writeKubeconfig(workspaceRoot: string): void {
-    this.reporter.print("🔑 Setting up kubeconfig...");
+    console.info("🔑 Setting up kubeconfig...");
 
     const terraformDirectory = path.join(workspaceRoot, TERRAFORM_DIRECTORY);
     const variables = this.readEnvironmentFile(
@@ -166,9 +163,9 @@ export class DependenciesService {
       (environment[LINODE_TOKEN_VARIABLE] ?? "") === "" ||
       clusterValue === ""
     ) {
-      this.reporter.print(KUBECONFIG_SKIPPED_MESSAGE);
+      console.info(KUBECONFIG_SKIPPED_MESSAGE);
     } else if (fs.existsSync(kubeconfig)) {
-      this.reporter.print("👍 kubeconfig already exists at ~/.kube/config");
+      console.info("👍 kubeconfig already exists at ~/.kube/config");
     } else {
       const options = { cwd: terraformDirectory, env: environment };
 
@@ -177,7 +174,7 @@ export class DependenciesService {
 
       fs.mkdirSync(path.dirname(kubeconfig), { recursive: true });
       fs.writeFileSync(kubeconfig, decoded);
-      this.reporter.print("✅ kubeconfig saved to ~/.kube/config");
+      console.info("✅ kubeconfig saved to ~/.kube/config");
     }
   }
 
@@ -187,29 +184,29 @@ export class DependenciesService {
   public installDependencies(): void {
     const workspaceRoot = process.cwd();
 
-    this.reporter.print("📦 Installing Node dependencies...");
+    console.info("📦 Installing Node dependencies...");
     this.execution.executeOrThrow(["pnpm", "install"], {
       output: "inherit",
     });
-    this.reporter.print("✅ Node dependencies installed");
+    console.info("✅ Node dependencies installed");
 
     // Nx caches task outputs keyed by input hashes. Resetting on first setup
     // keeps stale cache hits from leaking across developer machines.
     this.resetNxCache();
 
-    this.reporter.print("🐍 Setting up Python virtual environment...");
+    console.info("🐍 Setting up Python virtual environment...");
     this.execution.executeOrThrow(
       ["uv", "sync", "--project", UV_WORKSPACE_PROJECT_PATH],
       { output: "inherit" },
     );
-    this.reporter.print("✅ Python dependencies installed (.venv)");
+    console.info("✅ Python dependencies installed (.venv)");
 
-    this.reporter.print("🏗  Initializing Terraform...");
+    console.info("🏗  Initializing Terraform...");
     this.execution.executeOrThrow(["terraform", "init"], {
       cwd: path.join(workspaceRoot, TERRAFORM_DIRECTORY),
       output: "inherit",
     });
-    this.reporter.print("✅ Terraform initialized");
+    console.info("✅ Terraform initialized");
 
     this.writeKubeconfig(workspaceRoot);
   }

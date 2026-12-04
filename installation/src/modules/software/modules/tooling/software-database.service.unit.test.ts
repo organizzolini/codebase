@@ -1,14 +1,12 @@
 import os from "node:os";
 import path from "node:path";
 
-import { createMock } from "@golevelup/ts-vitest";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../../../testing/fake-machine";
-import { ReporterService } from "../../../reporter/reporter.service";
 
 import { SoftwareDatabaseService } from "./software-database.service";
 
@@ -47,18 +45,15 @@ const APT_KEY_SCRATCH = `${APT_SCRATCH}.asc`;
 /** Builds the service over a fake machine, and returns it with the command lines it ran. */
 async function build(machine: FakeMachine = {}): Promise<{
   commands: string[];
-  reporter: ReporterService;
   service: SoftwareDatabaseService;
 }> {
   const { commands, providers } = createFakeMachine(machine);
-  const reporter = createMock<ReporterService>();
   const { module } = await buildTestingModule(SoftwareDatabaseService, {
-    providers: [...providers, { provide: ReporterService, useValue: reporter }],
+    providers: [...providers],
   });
 
   return {
     commands,
-    reporter,
     service: await module.resolve(SoftwareDatabaseService),
   };
 }
@@ -76,7 +71,7 @@ describe(SoftwareDatabaseService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SoftwareDatabaseService, {
-      mocks: [CommandLocatorService, ExecutionService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(SoftwareDatabaseService);

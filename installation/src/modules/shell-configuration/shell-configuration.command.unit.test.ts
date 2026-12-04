@@ -10,7 +10,6 @@ import { enterWorkspace } from "../../../testing/environment";
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ReporterService } from "../reporter/reporter.service";
 
 import { ShellConfigurationCommand } from "./shell-configuration.command";
 import { ShellConfigurationService } from "./shell-configuration.service";
@@ -32,7 +31,7 @@ describe(ShellConfigurationCommand, () => {
       responses: { "brew --prefix nvm": { stdout: `${NVM_PREFIX}\n` } },
     });
     const { module } = await buildTestingModule(ShellConfigurationCommand, {
-      providers: [ShellConfigurationService, ReporterService, ...providers],
+      providers: [ShellConfigurationService, ...providers],
     });
 
     return module.resolve(ShellConfigurationCommand);
@@ -248,7 +247,7 @@ describe(ShellConfigurationCommand, () => {
       responses: { "brew --prefix nvm": { status: 1 } },
     });
     const { module } = await buildTestingModule(ShellConfigurationCommand, {
-      providers: [ShellConfigurationService, ReporterService, ...providers],
+      providers: [ShellConfigurationService, ...providers],
     });
     const subject = await module.resolve(ShellConfigurationCommand);
 

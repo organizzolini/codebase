@@ -3,12 +3,10 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, stderrOf } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { TEMPORARY_ROOT } from "../testing/mocks";
-
-import { stderrOf } from "./deployment.utilities";
 
 describe("deployment utilities over the processes they run", () => {
   it("names why a command that is not installed never ran", () => {

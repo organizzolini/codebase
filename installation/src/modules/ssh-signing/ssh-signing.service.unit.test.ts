@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
@@ -11,7 +11,6 @@ import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createSignedCommit } from "../../../testing/ssh-signature";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ReporterService } from "../reporter/reporter.service";
 
 import { SshSigningService } from "./ssh-signing.service";
 
@@ -45,7 +44,7 @@ describe(SshSigningService, () => {
       },
     });
     const { module } = await buildTestingModule(SshSigningService, {
-      providers: [ReporterService, ...fake.providers],
+      providers: [...fake.providers],
     });
 
     return { fake, subject: await module.resolve(SshSigningService) };
@@ -69,7 +68,7 @@ describe(SshSigningService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SshSigningService, {
-      mocks: [CommandLocatorService, ExecutionService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(SshSigningService);

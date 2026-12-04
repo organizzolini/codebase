@@ -12,7 +12,6 @@ import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
 import { ReleaseArchivesService } from "../release-archives/release-archives.service";
-import { ReporterService } from "../reporter/reporter.service";
 import { SshSigningService } from "../ssh-signing/ssh-signing.service";
 
 import { SoftwareBrewService } from "./modules/platform/software-brew.service";
@@ -97,7 +96,6 @@ describe(SoftwareCommand, () => {
         SoftwarePythonService,
         SoftwareService,
         SshSigningService,
-        ReporterService,
         { provide: ConfigService, useValue: new ConfigService() },
         ...providers,
       ],

@@ -2,9 +2,9 @@ import { Injectable } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
 import {
-  CommandLocatorService,
   ExecutionService,
-  ProcessSupervisorService,
+  LocatorService,
+  SupervisorService,
 } from "../../src/index";
 
 import {
@@ -19,8 +19,8 @@ import {
 class SampleInstallerService {
   public constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly supervisor: ProcessSupervisorService,
+    private readonly locator: LocatorService,
+    private readonly supervisor: SupervisorService,
   ) {}
 
   public install(): string {

@@ -2,9 +2,7 @@
 
 import path from "node:path";
 
-import { ExecutionService } from "@codebase/processes";
-
-import { stderrOf } from "../../integration.utilities";
+import { ExecutionService, stderrOf } from "@codebase/processes";
 
 import { KNIP_BINARY } from "./knip.constants";
 import { buildKnipArguments } from "./knip.utilities";

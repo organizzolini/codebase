@@ -4,9 +4,9 @@ import path from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
-  CommandLocatorService,
   ExecutionService,
-  ProcessSupervisorService,
+  LocatorService,
+  SupervisorService,
 } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -14,7 +14,6 @@ import { enterWorkspace } from "../../../testing/environment";
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ReporterService } from "../reporter/reporter.service";
 
 import { LocalServicesService } from "./local-services.service";
 
@@ -37,7 +36,7 @@ describe(LocalServicesService, () => {
   ): Promise<{ fake: FakeMachineRecord; subject: LocalServicesService }> => {
     const fake = createFakeMachine(machine);
     const { module } = await buildTestingModule(LocalServicesService, {
-      providers: [ReporterService, ...fake.providers],
+      providers: [...fake.providers],
     });
 
     return { fake, subject: await module.resolve(LocalServicesService) };
@@ -58,12 +57,7 @@ describe(LocalServicesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LocalServicesService, {
-      mocks: [
-        CommandLocatorService,
-        ExecutionService,
-        ProcessSupervisorService,
-        ReporterService,
-      ],
+      mocks: [LocatorService, ExecutionService, SupervisorService],
     });
 
     expect(instance).toBeInstanceOf(LocalServicesService);

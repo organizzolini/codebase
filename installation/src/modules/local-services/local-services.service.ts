@@ -6,12 +6,10 @@ import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 import {
-  CommandLocatorService,
   ExecutionService,
-  ProcessSupervisorService,
+  LocatorService,
+  SupervisorService,
 } from "@codebase/processes";
-
-import { ReporterService } from "../reporter/reporter.service";
 
 import {
   DOCKER_DAEMON_LOG_PATH,
@@ -31,9 +29,8 @@ export class LocalServicesService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly supervisor: ProcessSupervisorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
+    private readonly supervisor: SupervisorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(LocalServicesService.name);
@@ -48,7 +45,7 @@ export class LocalServicesService {
   /** Makes sure a daemon answers, starting one when this machine can. */
   private async ensureDaemon(): Promise<boolean> {
     if (this.isDaemonRunning()) {
-      this.reporter.print("👍 A Docker daemon is already running.");
+      console.info("👍 A Docker daemon is already running.");
 
       return true;
     }
@@ -57,7 +54,7 @@ export class LocalServicesService {
       process.getuid?.() !== 0 ||
       this.locator.locate("dockerd") === undefined
     ) {
-      this.reporter.print(
+      console.info(
         "⚠️  No Docker daemon is reachable, so Postgres was not started.",
       );
 
@@ -65,12 +62,12 @@ export class LocalServicesService {
     }
 
     if (await this.startDaemon()) {
-      this.reporter.print("✅ The Docker daemon is running.");
+      console.info("✅ The Docker daemon is running.");
 
       return true;
     }
 
-    this.reporter.print(
+    console.info(
       "⚠️  The Docker daemon did not start, so Postgres was not started.",
     );
 
@@ -86,7 +83,7 @@ export class LocalServicesService {
   private async startDaemon(): Promise<boolean> {
     const logPath = path.join(os.homedir(), DOCKER_DAEMON_LOG_PATH);
 
-    this.reporter.print("🐳 Starting the Docker daemon...");
+    console.info("🐳 Starting the Docker daemon...");
     fs.mkdirSync(path.dirname(logPath), { recursive: true });
     this.supervisor.detach(["sh", "-c", `exec dockerd > "${logPath}" 2>&1`]);
 
@@ -113,7 +110,7 @@ export class LocalServicesService {
       return;
     }
 
-    this.reporter.print("🐘 Starting Postgres...");
+    console.info("🐘 Starting Postgres...");
 
     const result = this.execution.execute(
       ["pnpm", "exec", "nx", "run", POSTGRES_UP_TARGET],
@@ -121,7 +118,7 @@ export class LocalServicesService {
     );
 
     if (result.status !== 0) {
-      this.reporter.print(
+      console.info(
         `⚠️  Postgres did not start. Retry with: pnpm exec nx run ${POSTGRES_UP_TARGET}`,
       );
     }

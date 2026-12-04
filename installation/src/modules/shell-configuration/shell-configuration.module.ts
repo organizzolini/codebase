@@ -3,8 +3,6 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 import { ProcessesModule } from "@codebase/processes";
 
-import { ReporterModule } from "../reporter/reporter.module";
-
 import { ShellConfigurationCommand } from "./shell-configuration.command";
 import { ShellConfigurationService } from "./shell-configuration.service";
 
@@ -12,7 +10,7 @@ import { ShellConfigurationService } from "./shell-configuration.service";
 @Module({
   controllers: [],
   exports: [ShellConfigurationCommand, ShellConfigurationService],
-  imports: [LoggerModule, ProcessesModule, ReporterModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [ShellConfigurationCommand, ShellConfigurationService],
 })
 export class ShellConfigurationModule {}

@@ -5,9 +5,12 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, requireVariable } from "@codebase/processes";
+import {
+  ExecutionService,
+  requireVariable,
+  stderrOf,
+} from "@codebase/processes";
 
-import { stderrOf } from "../../deployment.utilities";
 import { NEWLY_PUBLISHED_FILE } from "../release-group/release-group.constants";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 

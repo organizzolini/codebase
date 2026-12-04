@@ -8,7 +8,7 @@ import type {
   ExecutionOptions,
   ExecutionResult,
   ExecutionService,
-  ProcessSupervisorService,
+  SupervisorService,
 } from "@codebase/processes";
 import type { Provider } from "@nestjs/common";
 
@@ -51,7 +51,7 @@ export function createFakeMachine(
 ): FakeMachineRecord {
   const fake = createProcessesFake();
   const execution: ExecutionService = fake.execution;
-  const supervisor: ProcessSupervisorService = fake.supervisor;
+  const supervisor: SupervisorService = fake.supervisor;
   const installed = new Set(machine.installed);
   const counts = new Map<string, number>();
   const detached: string[] = [];

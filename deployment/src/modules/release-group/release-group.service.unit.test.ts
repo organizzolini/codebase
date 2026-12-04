@@ -3,7 +3,7 @@ import fs from "node:fs";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, NxService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -90,7 +90,7 @@ describe(ReleaseGroupService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(ReleaseGroupService, {
-      mocks: [ExecutionService],
+      mocks: [ExecutionService, NxService],
       providers: [{ provide: ConfigService, useValue: new ConfigService() }],
     });
 

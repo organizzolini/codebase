@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
-import { MILLISECONDS_PER_SECOND } from "./process-supervisor.constants";
+import { MILLISECONDS_PER_SECOND } from "./supervisor.constants";
 
 import type {
   Command,
@@ -16,7 +16,7 @@ import type {
  * Every child process goes through `ExecutionService`, so a test replaces that one class.
  */
 @Injectable()
-export class ProcessSupervisorService {
+export class SupervisorService {
   // 🏗 Dependency Injection
 
   constructor(private readonly execution: ExecutionService) {}

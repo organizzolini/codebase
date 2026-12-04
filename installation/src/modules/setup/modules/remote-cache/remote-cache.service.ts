@@ -5,9 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
-
-import { ReporterService } from "../../../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import {
   alreadyConfiguredMessage,
@@ -37,8 +35,7 @@ export class RemoteCacheService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(RemoteCacheService.name);
@@ -68,7 +65,7 @@ export class RemoteCacheService {
     ]);
 
     if (result.status !== 0) {
-      this.reporter.print(keyFailedMessage(`${result.stdout}${result.stderr}`));
+      console.info(keyFailedMessage(`${result.stdout}${result.stderr}`));
 
       return undefined;
     }
@@ -76,7 +73,7 @@ export class RemoteCacheService {
     const keys = keyResponseSchema.safeParse(this.parse(result.stdout));
 
     if (!keys.success) {
-      this.reporter.print(NOT_A_KEY_MESSAGE);
+      console.info(NOT_A_KEY_MESSAGE);
 
       return undefined;
     }
@@ -141,13 +138,13 @@ export class RemoteCacheService {
     const file = this.environmentFile();
 
     if (fs.existsSync(file)) {
-      this.reporter.print(alreadyConfiguredMessage(file));
+      console.info(alreadyConfiguredMessage(file));
 
       return;
     }
 
     if (this.locator.locate(LINODE_CLI) === undefined) {
-      this.reporter.print(LINODE_CLI_MISSING_MESSAGE);
+      console.info(LINODE_CLI_MISSING_MESSAGE);
 
       return;
     }
@@ -156,7 +153,7 @@ export class RemoteCacheService {
 
     if (key !== undefined) {
       this.writeEnvironmentFile(file, key);
-      this.reporter.print(keyCreatedMessage(file));
+      console.info(keyCreatedMessage(file));
     }
   }
 }

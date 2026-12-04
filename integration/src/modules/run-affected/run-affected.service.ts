@@ -1,9 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService } from "@codebase/processes";
-
-import { stderrOf } from "../../integration.utilities";
+import { ExecutionService, stderrOf } from "@codebase/processes";
 
 import {
   INCLUDE_TEMPLATES_VALUE,

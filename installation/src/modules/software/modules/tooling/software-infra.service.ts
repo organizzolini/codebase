@@ -3,7 +3,6 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 import { ExecutionService } from "@codebase/processes";
 
-import { ReporterService } from "../../../reporter/reporter.service";
 import { INFRASTRUCTURE_TOOLS } from "../../software.constants";
 import { SoftwareBrewService } from "../platform/software-brew.service";
 
@@ -17,7 +16,6 @@ export class SoftwareInfraService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly reporter: ReporterService,
     private readonly softwareBrewService: SoftwareBrewService,
     private readonly logger: LoggerService,
   ) {
@@ -111,11 +109,11 @@ export class SoftwareInfraService {
       this.softwareBrewService.installOrCheck(name, formula);
     }
 
-    this.reporter.print("");
-    this.reporter.print("📋 Installed tool versions:");
+    console.info("");
+    console.info("📋 Installed tool versions:");
 
     for (const line of this.buildVersionLines()) {
-      this.reporter.print(line);
+      console.info(line);
     }
   }
 }

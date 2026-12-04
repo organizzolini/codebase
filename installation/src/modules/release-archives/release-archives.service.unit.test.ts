@@ -3,11 +3,10 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../testing/fake-machine";
-import { ReporterService } from "../reporter/reporter.service";
 
 import { ReleaseArchivesService } from "./release-archives.service";
 
@@ -74,7 +73,6 @@ async function build(
     },
   });
   const { module } = await buildTestingModule(ReleaseArchivesService, {
-    mocks: [ReporterService],
     providers: [...providers],
   });
 
@@ -92,7 +90,7 @@ describe(ReleaseArchivesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(ReleaseArchivesService, {
-      mocks: [CommandLocatorService, ExecutionService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(ReleaseArchivesService);

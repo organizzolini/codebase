@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, stderrOf } from "@codebase/processes";
 
-import { stderrOf } from "../../upgrade-dependencies.utilities";
 import { PackageManifestService } from "../package-manifest/package-manifest.service";
 
 import { VERSION_PATTERN } from "./upgrade-pnpm.constants";

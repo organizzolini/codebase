@@ -1,14 +1,13 @@
 import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
-import { CommandLocatorService } from "@codebase/processes";
+import { LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { DependenciesService } from "../dependencies/dependencies.service";
 import { EnvironmentFilesService } from "../environment-files/environment-files.service";
 import { LocalServicesService } from "../local-services/local-services.service";
-import { ReporterService } from "../reporter/reporter.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
 import { SoftwareService } from "../software/software.service";
 
@@ -40,7 +39,6 @@ async function createSteps(platform: NodeJS.Platform): Promise<Steps> {
   const shell = createMock<ShellConfigurationService>();
   const software = createMock<SoftwareService>();
   const { module } = await buildTestingModule(SetupService, {
-    mocks: [ReporterService],
     providers: [
       { provide: DependenciesService, useValue: dependencies },
       { provide: EnvironmentFilesService, useValue: environmentFiles },
@@ -73,11 +71,10 @@ describe(SetupService, () => {
         EnvironmentFilesService,
         KubeconfigService,
         LocalServicesService,
-        CommandLocatorService,
+        LocatorService,
         RemoteCacheService,
         ShellConfigurationService,
         SoftwareService,
-        ReporterService,
       ],
     });
 

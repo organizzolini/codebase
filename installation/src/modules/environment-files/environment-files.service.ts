@@ -6,8 +6,6 @@ import { Injectable } from "@nestjs/common";
 import { LoggerService } from "@codebase/observability";
 import { ExecutionService } from "@codebase/processes";
 
-import { ReporterService } from "../reporter/reporter.service";
-
 import {
   DEFAULT_FILE_NAME,
   DEFAULT_FILE_PATTERNS,
@@ -33,7 +31,6 @@ export class EnvironmentFilesService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly reporter: ReporterService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(EnvironmentFilesService.name);
@@ -60,7 +57,7 @@ export class EnvironmentFilesService {
       environmentFile,
       `\n${WORKSPACE_VARIABLE_COMMENT}\n${WORKSPACE_VARIABLE_NAME}=${workspaceRoot}\n`,
     );
-    this.reporter.print("✅ Added LOCAL_WORKSPACE_FOLDER to root .env");
+    console.info("✅ Added LOCAL_WORKSPACE_FOLDER to root .env");
   }
 
   /** Copies one `.env.default` to `.env` unless a `.env` is already there. */
@@ -73,14 +70,12 @@ export class EnvironmentFilesService {
     const defaultFile = path.join(directory, DEFAULT_FILE_NAME);
 
     if (fs.existsSync(environmentFile)) {
-      this.reporter.print(`👍 ${target.label} .env already exists`);
+      console.info(`👍 ${target.label} .env already exists`);
     } else if (fs.existsSync(defaultFile)) {
       fs.copyFileSync(defaultFile, environmentFile);
-      this.reporter.print(`✅ ${target.label} .env created from .env.default`);
+      console.info(`✅ ${target.label} .env created from .env.default`);
     } else {
-      this.reporter.print(
-        `⚠️  ${target.label} .env.default not found. Skipping.`,
-      );
+      console.info(`⚠️  ${target.label} .env.default not found. Skipping.`);
     }
   }
 
@@ -110,7 +105,7 @@ export class EnvironmentFilesService {
   public createEnvironmentFiles(): void {
     const workspaceRoot = process.cwd();
 
-    this.reporter.print("🔍 Setting up environment files...");
+    console.info("🔍 Setting up environment files...");
 
     for (const target of this.findTargets()) {
       this.createEnvironmentFile(workspaceRoot, target);

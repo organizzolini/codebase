@@ -4,9 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
-
-import { ReporterService } from "../../../reporter/reporter.service";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import {
   alreadyConfiguredMessage,
@@ -34,8 +32,7 @@ export class KubeconfigService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(KubeconfigService.name);
@@ -52,9 +49,7 @@ export class KubeconfigService {
     const result = this.execution.execute([LINODE_CLI, ...args, "--json"]);
 
     if (result.status !== 0) {
-      this.reporter.print(
-        linodeFailedMessage(`${result.stdout}${result.stderr}`),
-      );
+      console.info(linodeFailedMessage(`${result.stdout}${result.stderr}`));
 
       return undefined;
     }
@@ -78,7 +73,7 @@ export class KubeconfigService {
       : undefined;
 
     if (cluster === undefined) {
-      this.reporter.print(CLUSTER_NOT_FOUND_MESSAGE);
+      console.info(CLUSTER_NOT_FOUND_MESSAGE);
 
       return undefined;
     }
@@ -88,7 +83,7 @@ export class KubeconfigService {
     );
 
     if (!response.success) {
-      this.reporter.print(NOT_A_KUBECONFIG_MESSAGE);
+      console.info(NOT_A_KUBECONFIG_MESSAGE);
 
       return undefined;
     }
@@ -105,13 +100,13 @@ export class KubeconfigService {
     const file = path.join(process.cwd(), KUBECONFIG_FILE);
 
     if (fs.existsSync(file)) {
-      this.reporter.print(alreadyConfiguredMessage(file));
+      console.info(alreadyConfiguredMessage(file));
 
       return;
     }
 
     if (this.locator.locate(LINODE_CLI) === undefined) {
-      this.reporter.print(LINODE_CLI_MISSING_MESSAGE);
+      console.info(LINODE_CLI_MISSING_MESSAGE);
 
       return;
     }
@@ -121,7 +116,7 @@ export class KubeconfigService {
     if (kubeconfig !== undefined) {
       fs.mkdirSync(path.dirname(file), { mode: 0o700, recursive: true });
       fs.writeFileSync(file, kubeconfig, { mode: 0o600 });
-      this.reporter.print(kubeconfigCreatedMessage(file));
+      console.info(kubeconfigCreatedMessage(file));
     }
   }
 }

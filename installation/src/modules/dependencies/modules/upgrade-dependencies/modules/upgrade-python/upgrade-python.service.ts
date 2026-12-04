@@ -4,10 +4,9 @@ import { Injectable } from "@nestjs/common";
 
 import {
   ExecutionService,
-  ProcessSupervisorService,
+  stderrOf,
+  SupervisorService,
 } from "@codebase/processes";
-
-import { stderrOf } from "../../upgrade-dependencies.utilities";
 
 import {
   APPLICATION_PYPROJECT,
@@ -37,7 +36,7 @@ export class UpgradePythonService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly supervisor: ProcessSupervisorService,
+    private readonly supervisor: SupervisorService,
   ) {}
 
   // 🔐 Private Fields

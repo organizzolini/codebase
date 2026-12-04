@@ -5,7 +5,7 @@ import { Injectable } from "@nestjs/common";
 
 /** Finds commands on `PATH` and reports the operating system, which a test replaces. */
 @Injectable()
-export class CommandLocatorService {
+export class LocatorService {
   // 🏗 Dependency Injection
 
   constructor() {}

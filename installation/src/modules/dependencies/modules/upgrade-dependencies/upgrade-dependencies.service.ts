@@ -7,7 +7,8 @@ import { ConfigService } from "@nestjs/config";
 
 import {
   ExecutionService,
-  ProcessSupervisorService,
+  stderrOf,
+  SupervisorService,
 } from "@codebase/processes";
 
 import { UpdateReuiSkillService } from "../installed-skills/modules/update-reui-skill/update-reui-skill.service";
@@ -27,7 +28,6 @@ import {
 } from "./upgrade-dependencies.constants";
 import {
   renderPullRequestBody,
-  stderrOf,
   warningsOf,
 } from "./upgrade-dependencies.utilities";
 
@@ -57,19 +57,19 @@ export class UpgradeDependenciesService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
-    private readonly supervisor: ProcessSupervisorService,
-    upgradeNode: UpgradeNodeService,
-    upgradePnpm: UpgradePnpmService,
-    upgradePython: UpgradePythonService,
-    updateReuiSkill: UpdateReuiSkillService,
+    private readonly supervisor: SupervisorService,
+    private readonly upgradeNode: UpgradeNodeService,
+    private readonly upgradePnpm: UpgradePnpmService,
+    private readonly upgradePython: UpgradePythonService,
+    private readonly updateReuiSkill: UpdateReuiSkillService,
   ) {
     this.tasks = {
-      node: upgradeNode,
-      pnpm: upgradePnpm,
-      python: upgradePython,
+      node: this.upgradeNode,
+      pnpm: this.upgradePnpm,
+      python: this.upgradePython,
       reui: {
         upgrade: async () => {
-          await updateReuiSkill.update();
+          await this.updateReuiSkill.update();
 
           return REUI_SUMMARY;
         },

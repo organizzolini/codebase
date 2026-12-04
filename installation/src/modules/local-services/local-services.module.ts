@@ -3,8 +3,6 @@ import { Module } from "@nestjs/common";
 import { LoggerModule } from "@codebase/observability";
 import { ProcessesModule } from "@codebase/processes";
 
-import { ReporterModule } from "../reporter/reporter.module";
-
 import { LocalServicesCommand } from "./local-services.command";
 import { LocalServicesService } from "./local-services.service";
 
@@ -12,7 +10,7 @@ import { LocalServicesService } from "./local-services.service";
 @Module({
   controllers: [],
   exports: [LocalServicesCommand, LocalServicesService],
-  imports: [LoggerModule, ProcessesModule, ReporterModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [LocalServicesCommand, LocalServicesService],
 })
 export class LocalServicesModule {}

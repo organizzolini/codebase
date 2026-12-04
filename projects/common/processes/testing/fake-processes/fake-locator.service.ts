@@ -1,4 +1,4 @@
-import { CommandLocatorService } from "../../src/index";
+import { LocatorService } from "../../src/index";
 
 import { FAKE_BINARY_DIRECTORY } from "./fake-processes.constants";
 
@@ -6,7 +6,7 @@ import { FAKE_BINARY_DIRECTORY } from "./fake-processes.constants";
  * Finds every command under `FAKE_BINARY_DIRECTORY`, except those scripted as
  * missing, without touching `PATH`.
  */
-export class FakeCommandLocatorService extends CommandLocatorService {
+export class FakeLocatorService extends LocatorService {
   // 🔐 Private Fields
 
   private readonly missingCommands = new Set<string>();

@@ -10,7 +10,6 @@ import { enterWorkspace } from "../../../testing/environment";
 import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ReporterService } from "../reporter/reporter.service";
 
 import { DependenciesCommand } from "./dependencies.command";
 import { DependenciesService } from "./dependencies.service";
@@ -45,7 +44,7 @@ describe(DependenciesCommand, () => {
   }> => {
     const { commands, options, providers } = createFakeMachine(machine);
     const { module } = await buildTestingModule(DependenciesCommand, {
-      providers: [DependenciesService, ReporterService, ...providers],
+      providers: [DependenciesService, ...providers],
     });
 
     return {

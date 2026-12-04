@@ -14,7 +14,6 @@ import { DependenciesService } from "../dependencies/dependencies.service";
 import { EnvironmentFilesService } from "../environment-files/environment-files.service";
 import { LocalServicesService } from "../local-services/local-services.service";
 import { ReleaseArchivesService } from "../release-archives/release-archives.service";
-import { ReporterService } from "../reporter/reporter.service";
 import { ShellConfigurationService } from "../shell-configuration/shell-configuration.service";
 import { SoftwareBrewService } from "../software/modules/platform/software-brew.service";
 import { SoftwareLinuxService } from "../software/modules/platform/software-linux.service";
@@ -64,7 +63,6 @@ describe(SetupCommand, () => {
         SoftwarePythonService,
         SoftwareService,
         SshSigningService,
-        ReporterService,
         ...providers,
       ],
     });

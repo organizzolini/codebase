@@ -1,5 +1,5 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -7,21 +7,21 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createFakeMachine } from "../../../../../testing/fake-machine";
 import { RELEASE_ARCHIVE_TOOLS } from "../../../release-archives/release-archives.constants";
 import { ReleaseArchivesService } from "../../../release-archives/release-archives.service";
-import { ReporterService } from "../../../reporter/reporter.service";
 import { SoftwarePythonService } from "../runtimes/software-python.service";
 import { SoftwareDatabaseService } from "../tooling/software-database.service";
 
 import { SoftwareLinuxService } from "./software-linux.service";
 
 import type { DeepMocked } from "@golevelup/ts-vitest";
+import type { MockInstance } from "vitest";
 
 /** The steps Linux runs, as mocks, with the service built over them. */
 interface Steps {
   commands: string[];
   database: DeepMocked<SoftwareDatabaseService>;
+  info: MockInstance<Console["info"]>;
   python: DeepMocked<SoftwarePythonService>;
   releases: DeepMocked<ReleaseArchivesService>;
-  reporter: DeepMocked<ReporterService>;
   service: SoftwareLinuxService;
 }
 
@@ -30,7 +30,7 @@ async function createSteps(failing: string[] = []): Promise<Steps> {
   const database = createMock<SoftwareDatabaseService>();
   const python = createMock<SoftwarePythonService>();
   const releases = createMock<ReleaseArchivesService>();
-  const reporter = createMock<ReporterService>();
+  const info = vi.spyOn(console, "info").mockReturnValue(undefined);
   const { commands, providers } = createFakeMachine({
     platform: "linux",
     responses: Object.fromEntries(failing.map((line) => [line, { status: 1 }])),
@@ -41,16 +41,15 @@ async function createSteps(failing: string[] = []): Promise<Steps> {
       { provide: SoftwarePythonService, useValue: python },
       { provide: SoftwareDatabaseService, useValue: database },
       ...providers,
-      { provide: ReporterService, useValue: reporter },
     ],
   });
 
   return {
     commands,
     database,
+    info,
     python,
     releases,
-    reporter,
     service: await module.resolve(SoftwareLinuxService),
   };
 }
@@ -63,7 +62,6 @@ describe(SoftwareLinuxService, () => {
         SoftwarePythonService,
         SoftwareDatabaseService,
         ExecutionService,
-        ReporterService,
       ],
     });
 
@@ -86,7 +84,7 @@ describe(SoftwareLinuxService, () => {
     ]);
     expect(steps.database.installSquawk).toHaveBeenCalledWith();
     expect(steps.database.installPostgres).toHaveBeenCalledWith();
-    expect(steps.reporter.print).not.toHaveBeenCalled();
+    expect(steps.info).not.toHaveBeenCalled();
   });
 
   it("warns about a failed tool and carries on with the rest", async () => {
@@ -100,7 +98,7 @@ describe(SoftwareLinuxService, () => {
 
     steps.service.installLinuxTools();
 
-    expect(steps.reporter.print).toHaveBeenCalledWith(
+    expect(steps.info).toHaveBeenCalledWith(
       expect.stringContaining("trivy was not installed (Error: offline)"),
     );
     expect(steps.releases.install).toHaveBeenCalledTimes(
@@ -114,7 +112,7 @@ describe(SoftwareLinuxService, () => {
 
     steps.service.installLinuxTools();
 
-    expect(steps.reporter.print).toHaveBeenCalledWith(
+    expect(steps.info).toHaveBeenCalledWith(
       expect.stringContaining("The Python environment was not installed"),
     );
     expect(steps.database.installPostgres).toHaveBeenCalledWith();
@@ -135,13 +133,13 @@ describe(SoftwareLinuxService, () => {
 
     steps.service.installLinuxTools();
 
-    expect(steps.reporter.print).toHaveBeenCalledWith(
+    expect(steps.info).toHaveBeenCalledWith(
       expect.stringContaining("Python was not installed (Error: no network)"),
     );
-    expect(steps.reporter.print).toHaveBeenCalledWith(
+    expect(steps.info).toHaveBeenCalledWith(
       expect.stringContaining("squawk was not installed (Error: pnpm failed)"),
     );
-    expect(steps.reporter.print).toHaveBeenCalledWith(
+    expect(steps.info).toHaveBeenCalledWith(
       expect.stringContaining("PostgreSQL 18 was not installed"),
     );
   });

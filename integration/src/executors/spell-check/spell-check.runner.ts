@@ -2,9 +2,7 @@
 
 import path from "node:path";
 
-import { ExecutionService } from "@codebase/processes";
-
-import { stderrOf } from "../../integration.utilities";
+import { ExecutionService, stderrOf } from "@codebase/processes";
 
 import { CSPELL_BINARY } from "./spell-check.constants";
 import { buildCspellArguments } from "./spell-check.utilities";

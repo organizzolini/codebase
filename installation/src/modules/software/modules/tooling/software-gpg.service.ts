@@ -5,9 +5,8 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { CommandLocatorService, ExecutionService } from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
-import { ReporterService } from "../../../reporter/reporter.service";
 import { NO_KEY_INSTRUCTIONS } from "../../software.constants";
 
 /**
@@ -23,8 +22,7 @@ export class SoftwareGpgService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly locator: CommandLocatorService,
-    private readonly reporter: ReporterService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SoftwareGpgService.name);
@@ -38,7 +36,7 @@ export class SoftwareGpgService {
 
   /** Points gpg-agent at pinentry-mac unless it already names a program. */
   private configureAgent(): void {
-    this.reporter.print("🔐 Configuring gpg-agent to use pinentry-mac...");
+    console.info("🔐 Configuring gpg-agent to use pinentry-mac...");
 
     const directory = path.join(os.homedir(), ".gnupg");
     const configuration = path.join(directory, "gpg-agent.conf");
@@ -53,7 +51,7 @@ export class SoftwareGpgService {
       fs.existsSync(configuration) &&
       fs.readFileSync(configuration, "utf8").includes("pinentry-program")
     ) {
-      this.reporter.print("👍 gpg-agent.conf already configured");
+      console.info("👍 gpg-agent.conf already configured");
 
       return;
     }
@@ -62,13 +60,13 @@ export class SoftwareGpgService {
       configuration,
       `pinentry-program ${prefix}/bin/pinentry-mac\n`,
     );
-    this.reporter.print("✅ pinentry-mac configured in gpg-agent.conf");
+    console.info("✅ pinentry-mac configured in gpg-agent.conf");
   }
 
   /** Tells Git to sign with the key, unless a signing key is already set. */
   private configureSigning(keyId: string): void {
-    this.reporter.print("👍 GPG signing key found");
-    this.reporter.print(`   Key ID: ${keyId}`);
+    console.info("👍 GPG signing key found");
+    console.info(`   Key ID: ${keyId}`);
 
     const configured = this.execution.execute([
       "git",
@@ -78,7 +76,7 @@ export class SoftwareGpgService {
     ]);
 
     if (configured.status === 0) {
-      this.reporter.print("👍 git signing already configured globally");
+      console.info("👍 git signing already configured globally");
 
       return;
     }
@@ -95,7 +93,7 @@ export class SoftwareGpgService {
       ["git", "config", "--global", "gpg.program", "gpg"],
       { output: "inherit" },
     );
-    this.reporter.print(`✅ git global signing configured with key ${keyId}`);
+    console.info(`✅ git global signing configured with key ${keyId}`);
   }
 
   /** Finds the id of the first secret key, such as `ABCDEF1234567890`. */
@@ -117,22 +115,22 @@ export class SoftwareGpgService {
 
   /** Installs GPG and pinentry-mac through Homebrew unless GPG is present. */
   private installGpg(): void {
-    this.reporter.print("🔍 Checking for GPG installation...");
+    console.info("🔍 Checking for GPG installation...");
 
     if (this.locator.locate("gpg") === undefined) {
-      this.reporter.print("📦 GPG not found. Installing via Homebrew...");
+      console.info("📦 GPG not found. Installing via Homebrew...");
       this.execution.executeOrThrow(
         ["brew", "install", "gnupg", "pinentry-mac"],
         { output: "inherit" },
       );
-      this.reporter.print("✅ gnupg and pinentry-mac installed");
+      console.info("✅ gnupg and pinentry-mac installed");
 
       return;
     }
 
     const version = this.execution.execute(["gpg", "--version"]);
 
-    this.reporter.print(
+    console.info(
       `👍 GPG is already installed: ${version.stdout.split("\n", 1).join("")}`,
     );
   }
@@ -144,13 +142,13 @@ export class SoftwareGpgService {
     this.installGpg();
     this.configureAgent();
 
-    this.reporter.print("🔐 Checking for existing GPG signing key...");
+    console.info("🔐 Checking for existing GPG signing key...");
 
     const keyId = this.findSigningKeyId();
 
     if (keyId === undefined) {
       for (const line of NO_KEY_INSTRUCTIONS) {
-        this.reporter.print(line);
+        console.info(line);
       }
     } else {
       this.configureSigning(keyId);
