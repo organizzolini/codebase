@@ -123,8 +123,8 @@ export function resolveStdio(
 }
 
 /**
- * What a command wrote to standard error, followed by why it never ran or was stopped.
- * A command that is not installed prints nothing, so its reason is all there is to quote.
+ * What a command wrote to standard error, then why it never ran or was
+ * stopped, as a command that is not installed prints nothing.
  */
 export function stderrOf(
   result: Pick<ExecutionResult, "failure" | "stderr">,

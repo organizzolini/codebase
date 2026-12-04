@@ -1,7 +1,7 @@
 // ♟️ Constants
 import type { ExecutionResult } from "../../src/index";
 
-/** The result of a command nothing scripted: it exits 0 with no output. */
+/** The result of an unscripted command: exit 0, no output. */
 export const DEFAULT_RESULT: ExecutionResult = {
   status: 0,
   stderr: "",

@@ -74,9 +74,8 @@ export function mockDates(date: Date = DEFAULT_TEST_DATE): void {
 }
 
 /**
- * Makes each process `ExecutionService.executeAsync` is asked to start exit as
- * `outcome` says, starting nothing, until the test ends; returns the recorded
- * starts. A successful `pg_dump` writes the file it was given, as the tool does.
+ * Makes each process `executeAsync` starts exit as `outcome` says, starting
+ * nothing. A successful `pg_dump` writes its file. Returns the recorded starts.
  */
 export function mockProcesses(outcome: ProcessOutcome = {}): SpawnedProcess[] {
   const spawned: SpawnedProcess[] = [];

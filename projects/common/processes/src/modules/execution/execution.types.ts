@@ -28,12 +28,7 @@ export interface ExecutionOptions {
   readonly timeout?: number;
 }
 
-/**
- * Where a child process's standard output goes: back to the caller, to this
- * process's own streams, to a file, or both to the caller and, as it prints, to
- * this process's streams (`tee`, which only `executeAsync` relays: `execute`
- * refuses it with status 1).
- */
+/** Where standard output goes: the caller, this process, a file, or both. */
 export type ExecutionOutput =
   | "capture"
   | "inherit"

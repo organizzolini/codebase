@@ -192,6 +192,30 @@ describe(ExecutionService, () => {
       expect(result.failure?.message).toMatch(/\S/v);
     });
 
+    it("reports a plain error from setting up the output file", () => {
+      expect.hasAssertions();
+
+      vi.spyOn(fs, "openSync").mockImplementationOnce(() => {
+        throw new Error("disk full");
+      });
+
+      const result = service.execute(node("1"), { output: { file: "out" } });
+
+      expect(result.failure).toStrictEqual({ message: "disk full" });
+    });
+
+    it("reports a value that is not an error from setting up the output file", () => {
+      expect.hasAssertions();
+
+      vi.spyOn(fs, "openSync").mockImplementationOnce(() => {
+        throw "disk full";
+      });
+
+      const result = service.execute(node("1"), { output: { file: "out" } });
+
+      expect(result.failure?.message).toBe("disk full");
+    });
+
     it("reports an invalid working directory without throwing", async () => {
       expect.hasAssertions();
 

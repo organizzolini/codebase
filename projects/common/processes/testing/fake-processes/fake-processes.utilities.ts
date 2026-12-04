@@ -41,8 +41,8 @@ export async function buildProcessesTestingModule<Target>(
 }
 
 /**
- * Builds the three fakes, wired so the supervisor runs through the execution
- * fake: one record of every command line and call with its options, and one script to answer from.
+ * Builds the execution, supervisor and locator fakes, wired so the supervisor
+ * runs through the execution fake.
  */
 export function createProcessesFake(): {
   calls: FakeExecutionCall[];

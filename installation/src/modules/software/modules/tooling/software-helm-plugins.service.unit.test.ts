@@ -114,6 +114,26 @@ describe(SoftwareHelmPluginsService, () => {
     ).toBe("name: unittest\n");
   });
 
+  it("copies a plugin whose manifest has no install hook", async () => {
+    expect.hasAssertions();
+
+    const { commands, subject } = await build();
+    const scratch = directories[0] ?? "";
+
+    fs.writeFileSync(
+      path.join(scratch, "plugin", "plugin.yaml"),
+      "name: unittest\n",
+    );
+    subject.install(plugin);
+
+    expect(commands).toContain(
+      `cp -R ${path.join(scratch, "plugin")}/. /home/plugins/unittest`,
+    );
+    expect(
+      fs.readFileSync(path.join(scratch, "plugin", "plugin.yaml"), "utf8"),
+    ).toBe("name: unittest\n");
+  });
+
   it("fails when the tarball does not match its pinned checksum", async () => {
     expect.hasAssertions();
 

@@ -281,6 +281,17 @@ describe(SoftwareNamedService, () => {
     fs.rmSync(directory, { force: true, recursive: true });
   });
 
+  it("starts the path from the install directory when PATH is unset", async () => {
+    expect.hasAssertions();
+
+    const subject = await build();
+
+    delete process.env["PATH"];
+    subject.install(["gitleaks"]);
+
+    expect(process.env["PATH"]).toBe(`${BINARY_DIRECTORY}${path.delimiter}`);
+  });
+
   it("writes no path file when none is named", async () => {
     expect.hasAssertions();
 

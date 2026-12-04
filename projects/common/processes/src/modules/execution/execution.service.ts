@@ -128,8 +128,8 @@ export class ExecutionService {
   // 🌎 Public Methods
 
   /**
-   * Runs a command to completion and returns both output streams and the exit code. Never throws.
-   * Calls no helper: its callers sit deep in the call graph, so every frame here counts.
+   * Runs a command to completion and returns its output and exit code. Never
+   * throws. Calls no helper, as its callers sit deep in the call graph.
    */
   public execute(
     command: Command,
@@ -302,8 +302,8 @@ export class ExecutionService {
   }
 
   /**
-   * Starts a command that keeps running after this process, and does not wait for it.
-   * Never throws: a command that never starts is not reported, as nothing waits to hear it.
+   * Starts a command that outlives this process, without waiting. Never throws:
+   * a command that never starts goes unreported.
    */
   public startDetached(command: Command): void {
     const [executable, ...args] = command;
