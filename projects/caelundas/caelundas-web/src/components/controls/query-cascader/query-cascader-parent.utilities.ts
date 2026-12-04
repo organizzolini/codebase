@@ -222,7 +222,7 @@ function listValues(
 }
 
 /**
- * A parent's row: its children likewise, its icon led by its box.
+ * A parent's row: its children likewise, its icon led by a box when the parent is a pick.
  */
 function toParentRow(
   node: CascaderNode,
@@ -234,15 +234,16 @@ function toParentRow(
     icon: createElement(
       "span",
       { className: "ms-1 flex items-center gap-2" },
-      createElement(ParentBox, {
-        disabled: !context.canPick(node),
-        name: node.label,
-        onToggle: () => {
-          context.onValueChange(toggleParentBox(node, context));
-        },
-        radio: node.radio,
-        state: toBoxState(node, context),
-      }),
+      context.canPick(node)
+        ? createElement(ParentBox, {
+            name: node.label,
+            onToggle: () => {
+              context.onValueChange(toggleParentBox(node, context));
+            },
+            radio: node.radio,
+            state: toBoxState(node, context),
+          })
+        : null,
       node.icon,
     ),
   };
