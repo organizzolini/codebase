@@ -32,7 +32,7 @@ Each domain is a folder `src/modules/<domain>/` holding one file per concern, na
 | `<domain>.utilities.ts`   | Plain functions the service delegates to, with a `<domain>.utilities.unit.test.ts` |
 | `<domain>.<tier>.test.ts` | Tests beside the file, named per [write-tests](../write-tests/SKILL.md)            |
 
-The constants, types and utilities files are optional: generate one only when the module needs it. A constants file puts non-exported constants under `// 🔏 Private Constants`, ahead of the exported ones under `// 🌎 Public Constants`; a utilities file puts exported functions under `// 🌎 Public Functions` first, then the rest under `// 🔏 Private Functions`.
+The constants, types and utilities files are optional: generate one only when the module needs it. A constants file puts non-exported constants under `// 🔐 Private Constants`, ahead of the exported ones under `// 🔑 Public Constants`; a utilities file puts exported functions under `// 🌎 Public Functions` first, then the rest under `// 🔏 Private Functions`.
 
 A class file holds its imports and the class, nothing else at top level: helper types go to `.types.ts`, constants to `.constants.ts`, and a type is imported from where it is declared, never re-exported through the class file. One service per module; when a service grows, split a sub-domain into its own module.
 
