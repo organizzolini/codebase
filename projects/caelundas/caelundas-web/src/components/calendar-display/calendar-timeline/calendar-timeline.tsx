@@ -18,6 +18,7 @@ import {
   QUIET_VIEW_CLASS,
   renderBar,
   renderBarCard,
+  renderBarMenu,
   TIMELINE_GANTT_PROPS,
   TREE,
   TREE_PANE_FIT,
@@ -73,10 +74,6 @@ export interface CalendarTimelineProperties {
    */
   grouping: readonly EventGroupLevel[];
   /**
-   * Whether groups with no events are left out; shown when absent.
-   */
-  hideEmpty?: boolean | undefined;
-  /**
    * Called with the new day when the toolbar moves the timeline.
    */
   onDateChange: (date: Date) => void;
@@ -113,7 +110,6 @@ export function CalendarTimeline(
     facets,
     groupColors,
     grouping,
-    hideEmpty,
     onDateChange,
     onNavigationChange,
     scale = "month",
@@ -137,12 +133,11 @@ export function CalendarTimeline(
     () =>
       toTimelineRows(events, grouping, {
         fields: createEventGroupFields(facets),
-        hideEmpty,
         ranks: createTagRanks(facets),
         sort: sort ?? DEFAULT_SORTS,
         tagColors: groupColors,
       }),
-    [events, facets, groupColors, grouping, hideEmpty, sort],
+    [events, facets, groupColors, grouping, sort],
   );
   const groups = useTimelineGroups(rows, grouping);
   // Overlapping bars are moved into lanes, so nothing is drawn over anything.
@@ -210,6 +205,7 @@ export function CalendarTimeline(
           setZoomed({ scale, zoom: next });
         }}
         renderEvent={renderBar}
+        renderEventMenu={renderBarMenu}
         renderEventTooltip={renderBarCard}
         resources={layout.resources}
         scale={scale}

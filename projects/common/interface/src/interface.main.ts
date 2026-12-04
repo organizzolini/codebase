@@ -3,7 +3,7 @@ import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MainModule } from "./interface.module";
+import { InterfaceModule } from "./interface.module";
 
 /**
  * Bootstraps the interface command line, which an API's `schema` target runs
@@ -13,7 +13,7 @@ async function main(): Promise<void> {
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
-  await CommandFactory.run(MainModule, {
+  await CommandFactory.run(InterfaceModule, {
     bufferLogs: true,
     logger,
     serviceErrorHandler: (error: Error) => {

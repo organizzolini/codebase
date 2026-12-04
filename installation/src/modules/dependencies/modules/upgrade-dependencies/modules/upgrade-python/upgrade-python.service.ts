@@ -9,10 +9,9 @@ import {
 } from "@codebase/processes";
 
 import {
-  APPLICATION_PYPROJECT,
   INSTALL_COMMAND,
   LOCK_COMMANDS,
-  TEMPLATE_PYPROJECT,
+  REQUIRES_PYTHON_PYPROJECT,
   TOOLS_PYPROJECT,
   VERSION_PATTERN,
   VERSION_PROGRAM,
@@ -80,19 +79,17 @@ export class UpgradePythonService {
    */
   public upgrade(): string {
     const latest = this.newest();
-    const current = currentVersion(
-      fs.readFileSync(APPLICATION_PYPROJECT, "utf8"),
-    );
+    const requiresPython = fs.readFileSync(REQUIRES_PYTHON_PYPROJECT, "utf8");
+    const current = currentVersion(requiresPython);
 
     if (this.collator.compare(latest, current) < 0) {
       return `Python ${current} (the newest uv installs is ${latest})`;
     }
 
-    for (const file of [APPLICATION_PYPROJECT, TEMPLATE_PYPROJECT]) {
-      const text = fs.readFileSync(file, "utf8");
-
-      fs.writeFileSync(file, withRequiredVersion(text, latest));
-    }
+    fs.writeFileSync(
+      REQUIRES_PYTHON_PYPROJECT,
+      withRequiredVersion(requiresPython, latest),
+    );
 
     const tools = fs.readFileSync(TOOLS_PYPROJECT, "utf8");
 

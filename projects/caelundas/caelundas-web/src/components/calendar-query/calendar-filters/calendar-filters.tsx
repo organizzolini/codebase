@@ -30,6 +30,7 @@ import {
 import { countActiveEventFilterRules } from "./components/event-filter-model/event-filter-tree.utilities";
 import { FilterCascader } from "./components/filter-cascader/filter-cascader";
 import { FilterChipRow } from "./components/filter-chip-row/filter-chip-row";
+import { FilterFieldChip } from "./components/filter-field-chip/filter-field-chip";
 
 import type { StripFold } from "../calendar-group-strip/components/strip-fold-button/strip-fold-button.types";
 import type {
@@ -163,6 +164,14 @@ export function CalendarFilters(
             onFold={fold?.onFold}
             onQueryChange={handleQueryChange}
             query={query}
+            renderChip={(rule) => (
+              <FilterFieldChip
+                fields={fields}
+                offered={offeredFields ?? fields}
+                onQueryChange={handleQueryChange}
+                rule={rule}
+              />
+            )}
             size="sm"
           >
             <FilterChipRow isFolded={folded !== undefined} />

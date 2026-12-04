@@ -1,9 +1,9 @@
+import { formatDerivedKey } from "../event-group-model/components/event-group-labels/event-group-labels.utilities";
+import { compareNatural } from "../event-group-model/components/event-group-order/event-group-order.utilities";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
-import { formatDerivedKey } from "../event-group-model/event-group-labels.utilities";
-import { compareNatural } from "../event-group-model/event-group-order.utilities";
 
 import { measureGroup, sortGroupEvents } from "./event-group-sort.utilities";
 import {

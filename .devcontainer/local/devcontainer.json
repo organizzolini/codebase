@@ -196,18 +196,11 @@
       "nvmVersion": "latest",
       "version": "26"
     },
-    "ghcr.io/devcontainers/features/python:1": {
-      "enableShared": true,
-      "installJupyterlab": true,
-      "installTools": true,
-      "optimize": true,
-      "version": "3.14"
-    },
     "ghcr.io/devcontainers/features/terraform:1": {
       "installTerraformLS": false,
       "installTFsec": false,
       "tflint": "0.66.0",
-      "version": "1.14.5"
+      "version": "1.17.2"
     },
     "ghcr.io/devcontainers-extra/features/nx-npm:1": {
       "version": "22.7.3"
@@ -239,15 +232,11 @@
     "../../infrastructure/docker/docker-compose.yml",
     "docker-compose.yml"
   ],
-  "forwardPorts": [3000, 3001, 8889, 11434],
+  "forwardPorts": [3000, 8889, 11434],
   "name": "Codebase Devcontainer (Local)",
   "portsAttributes": {
     "3000": {
       "label": "Lexico Development Server",
-      "onAutoForward": "notify"
-    },
-    "3001": {
-      "label": "Open WebUI",
       "onAutoForward": "notify"
     },
     "8889": {

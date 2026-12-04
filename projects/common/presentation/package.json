@@ -60,7 +60,7 @@
   ],
   "type": "module",
   "typeCoverage": {
-    "atLeast": 99.84,
+    "atLeast": 100,
     "ignoreCatch": true,
     "ignoreFiles": [
       "src/components/**",

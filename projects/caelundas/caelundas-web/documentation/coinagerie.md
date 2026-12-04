@@ -13,6 +13,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **apogee**:
 - **appearance**:
 - **applicable**:
+- **apside**: Stem of Apsides, the Moon's nearest and farthest points, in the glyph key for its advancing and retreating tags.
 - **aquarius**: Zodiac sign and constellation name whose sign glyph maps to its icon file in the calendar glyphs.
 - **aspect**: Angular relationship between two bodies, such as a conjunction or a harmonic, filtered and colored as a tag root.
 - **astraea**: Asteroid whose name the project does not use in code; it appears only in the glossary list here.
@@ -54,13 +55,16 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decan**: Ten-degree third of a zodiac sign, numbered and drawn with the decan digit keycap in calendar glyphs.
 - **decile**: Aspect of 36 degrees, one tenth of the circle, drawn with its own decile-36 icon image in calendar glyphs.
 - **decuple**: Stellium label for a cluster of ten bodies, as the CLI's symbol map names it.
+- **deepen**:
 - **degree**: Angle unit for all night sky coordinates, such as the 90-degree default vertical field and full turns.
+- **dimension**:
 - **dominant**: The color most of a group's events share, which colors its chip when the color scheme gives its tag none.
 - **duodecuple**: Stellium label for a cluster of twelve bodies, as the CLI's symbol map names it.
 - **dusk**: Evening twilight stage, labeled Astronomical Dusk, Astronomical Twilight Evening or Civil Dusk, each with its own icon.
 - **earth**: Earth-centered reference in the Eclipse Frame filter, and the element name of earth signs in the Element filter.
 - **eclipse**: Event type for solar or lunar eclipses, colored red in the Type color scheme and offered in the Eclipse Frame filter.
 - **ecliptic**: Yearly path the Sun appears to follow across the sky, drawn as a line with style keys for color and width.
+- **either**:
 - **elongation**: Angular distance of a planet from the Sun, its stage shown by east or west arrow glyphs on the calendar.
 - **epoch**:
 - **equinox**: The moment the Sun crosses the celestial equator and day and night are near equal, a vernal or autumnal event in the Yearly cycle tags.
@@ -72,6 +76,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **flow**:
 - **forget**:
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
+- **funnel**:
 - **gap**: The spacing between a flex or grid layout's items, set with Tailwind gap utilities such as gap-2 in the calendar.
 - **gemini**: The zodiac sign of the twins, mapped from ♊ to its icon and drawn as a night-sky constellation figure.
 - **geocentric**: An Earth-centered eclipse marker, drawn as a globe emoji with its own SVG icon in the event glyph table.
@@ -89,6 +94,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hourglass**: The ⏳ emoji event glyph, mapped to its PNG icon in the calendar icon table.
 - **hygiea**: A main-belt asteroid no source or test file names, so this headword lives only in the glossary.
 - **imbolc**: The cross-quarter festival of early February, mapped to its PNG icon in the event glyph table.
+- **inert**:
 - **ingress**: A planet's entry into a new zodiac sign, tagged Type / Ingress so the calendar can color and filter it.
 - **instant**: A zero-length event: a moment with no duration, which the duration filter and legend list as Instant.
 - **ixion**: A trans-Neptunian plutino dwarf planet, not named in any source or test file, so only the glossary records it.
@@ -111,7 +117,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **magnitude**: A star's brightness on the astronomical scale, lower being brighter, stored per star and capped by the faintest-star setting.
 - **makemake**: A dwarf planet of the Kuiper belt that no source or test file names, leaving only this glossary entry.
 - **mantissa**:
+- **martian**: Marker tag of Mars's synodic cycle, drawn with the Mars glyph.
 - **median**:
+- **mercurian**: Marker tag of Mercury's synodic cycle, drawn with the Mercury glyph.
 - **mercury**: The innermost planet, named in the calendar's color scheme tests and in a Mercury retrograde filter fixture.
 - **monochrome**:
 - **moon**: Tag path naming the Moon, whose events a without-the-Moon collection excludes from its planetary aspect set.
@@ -137,6 +145,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **pentagram**: The star glyph for a five-pointed pattern, mapped to its own PNG icon in the glyph set.
 - **perigee**:
 - **personal**:
+- **phase**:
 - **pholus**: Trans-Neptunian body name that no code in this project uses, so it survives only as a glossary entry.
 - **piece**:
 - **pisces**: Zodiac sign whose glyph maps to its own SVG icon, and a constellation listed in the sky menu.
@@ -186,19 +195,24 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sun**: Central body of the solar system, whose glyph and events label Sun-relative stages and twilight.
 - **taurus**: Zodiac sign of the bull, whose glyph maps to its own SVG icon, and a constellation in the sky menu.
 - **temporality**: Derived filter field classing an event as Instant or Duration, from whether its start equals its end.
+- **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Body Signs view filters by.
 - **trapeze**: Four-body aspect pattern that no code in this project uses, so only this glossary names it.
 - **tridecile**: The 108-degree aspect, mapped to its own PNG icon in the glyph set.
 - **trine**: The 120-degree aspect, a harmonic-three pattern, shown in event names with a triangle glyph.
 - **trioctile**: The 135-degree aspect, mapped to its own PNG icon in the glyph set.
 - **triseptile**: A 154.29-degree aspect in the seventh-harmonic family, which no code in this project uses.
 - **twilight**: Sun-altitude dusk and dawn stage, a Type value with civil, nautical and astronomical bands.
+- **twin**:
 - **typhon**: Centaur body name that no code in this project uses, so it survives only as a glossary entry.
 - **undecile**: The 32.7-degree aspect, an eleventh-harmonic pattern, shown in event names with its own SVG icon.
 - **undecuple**: Stellium label for eleven bodies clustered together, mapped to a symbol in the stellium constants.
 - **under**:
 - **unmeasured**: Stand-in size used before a virtual list is measured, a 720 by 640 default height and width.
 - **unoffered**:
+- **unselectable**:
 - **uranus**: Ice giant body whose glyph maps to its own SVG icon in the glyph set.
+- **venusian**: Marker tag of Venus's synodic cycle, drawn with the Venus glyph.
+- **verb**: The word a Start or End row's description uses for its event time, starts or ends.
 - **vernal**: Names the March equinox in the Yearly cycle tags, when the Sun crosses the celestial equator northward.
 - **vesta**: Asteroid body whose glyph maps to its own SVG icon in the event glyph set.
 - **vigintile**: A 18-degree aspect, a twentieth-harmonic division, which no code in this project uses.

@@ -13,24 +13,20 @@ import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
 import { TableGroupsContext } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryCascader } from "../query-cascader/query-cascader";
+import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
 
-import {
-  isOfferedRow,
-  toRowValues,
-  toTaggedIds,
-} from "./calendar-group-strip-items.utilities";
-import {
-  listGroupChipNames,
-  toGroupRuns,
-  toRunLevels,
-} from "./calendar-group-strip-runs.utilities";
 import { TITLE } from "./calendar-group-strip.constants";
 import {
   createGroupItems,
   getGroupHint,
-  toGroupingChange,
-  toGroupValue,
 } from "./calendar-group-strip.utilities";
+import { isPickedRow } from "./components/calendar-group-strip-items/calendar-group-strip-items.utilities";
+import { createGroupHandlers } from "./components/calendar-group-strip-replace/calendar-group-strip-replace.utilities";
+import {
+  listGroupChipNames,
+  toGroupRuns,
+  toRunLevels,
+} from "./components/calendar-group-strip-runs/calendar-group-strip-runs.utilities";
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 import {
   createEventGroupFields,
@@ -84,7 +80,6 @@ export function CalendarGroupStrip(
   const { reference } = useStripLines();
   const { state } = use(TableGroupsContext);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  // The default's menu ticks every tag root, so a change edits that list; its chip opens the levels it draws.
   const { defaultLevels, grouping } = useMemo(
     () => ({
       defaultLevels: [...getDefaultGrouping(fields).keys()],
@@ -95,22 +90,28 @@ export function CalendarGroupStrip(
 
   // 🏗 Setup
   const items = useMemo(() => createGroupItems(fields), [fields]);
-  const rowValues = useMemo(
-    () => toRowValues(toGroupValue(grouping, isDefaultGrouping), fields),
-    [fields, grouping, isDefaultGrouping],
-  );
   const { runLevels, runs } = useMemo(() => {
     const grouped = toGroupRuns(grouping);
 
     return { runLevels: toRunLevels(grouped), runs: grouped };
   }, [grouping]);
-
-  const names = useMemo(
-    () => listGroupChipNames({ fields, isDefaultGrouping, runs, state, view }),
-    [fields, isDefaultGrouping, runs, state, view],
-  );
+  // Read here, not in a memo callback, which would add a frame to every stack beneath.
+  const names = listGroupChipNames({
+    fields,
+    isDefaultGrouping,
+    runs,
+    state,
+    view,
+  });
 
   // 💪 Handlers
+  const { applyValues, rowValues } = createGroupHandlers({
+    fields,
+    grouping,
+    isDefaultGrouping,
+    items,
+    onGroupingChange,
+  });
 
   // ♻️ Lifecycle
 
@@ -147,26 +148,21 @@ export function CalendarGroupStrip(
           <PopoverContent
             align="start"
             aria-label="Group by"
-            className="w-80 max-w-[90vw] p-0"
+            className={FACET_POPOVER_CLASS_NAME}
           >
             <QueryCascader
               cascade={false}
               defaultExpanded={[ALL_TAGS_FIELD]}
               items={items}
               mode="tree"
-              onValueChange={(next) => {
-                onGroupingChange(
-                  toGroupingChange(toTaggedIds(next, rowValues), {
-                    fields,
-                    grouping,
-                    isDefaultGrouping,
-                  }),
-                );
-              }}
-              placeholder="Group by"
-              selectable={isOfferedRow}
+              onValueChange={applyValues}
+              placeholder="Group by..."
+              selectable={isPickedRow}
               value={rowValues}
+              branchBoxes
+              branchSplit
               multiple
+              parentBoxes
             />
           </PopoverContent>
         </Popover>
@@ -179,6 +175,7 @@ export function CalendarGroupStrip(
             defaultLevels={defaultLevels}
             fields={fields}
             isDefaultGrouping={isDefaultGrouping}
+            items={items}
             onGroupingChange={onGroupingChange}
             runLevels={runLevels}
             runs={runs}

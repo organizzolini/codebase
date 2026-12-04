@@ -63,6 +63,7 @@ List each package a test imports as a development dependency. Domain fixture bui
 - Prefer `toStrictEqual` for values, and type-guard a mock's call arguments rather than casting them ([mocking.md](references/mocking.md#asserting-call-arguments)).
 - Keep fixtures minimal and specific to the assertion.
 - Fix clocks and random sources for time- or math-heavy logic so a branch test stays stable.
+- Give a slow test its own timeout, sized from CI, rather than raising the project's default ([performance.md](references/performance.md)).
 
 ## References
 
@@ -70,4 +71,5 @@ List each package a test imports as a development dependency. Domain fixture bui
 - [mocking.md](references/mocking.md) — `vi.mock` factories, the file system, child processes, call arguments
 - [react.md](references/react.md) — components, hooks, and routes
 - [end-to-end.md](references/end-to-end.md) — source and packed end-to-end tests
+- [performance.md](references/performance.md) — finding what makes a suite slow, and sizing its timeouts
 - [legacy-tests.md](references/legacy-tests.md) — moving an older suite onto the shared helpers

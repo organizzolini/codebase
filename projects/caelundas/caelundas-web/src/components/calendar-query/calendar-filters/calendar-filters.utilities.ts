@@ -1,4 +1,4 @@
-import { ListFilter } from "lucide-react";
+import { Funnel } from "lucide-react";
 import { createElement } from "react";
 
 import { Button, flattenFilterRules } from "@codebase/presentation";
@@ -134,7 +134,7 @@ export function renderFiltersButton(
       size: "sm",
       variant: "outline",
     },
-    createElement(ListFilter, { "aria-hidden": "true" }),
+    createElement(Funnel, { "aria-hidden": "true" }),
     TITLE,
   );
 }

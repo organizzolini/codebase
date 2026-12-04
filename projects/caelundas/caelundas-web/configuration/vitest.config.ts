@@ -33,10 +33,10 @@ export default mergeConfig(
       // Runs after the shared setup the base config lists.
       setupFiles: ["./testing/setup.ts"],
       /**
-       * Fifteen seconds per test, where Vitest's default is five: a jsdom test
-       * that opens the calendar's menus takes about a second and a half on a
-       * developer's machine, and a CI runner under load has taken more than
-       * five, ejecting a pull request from the merge queue.
+       * Fifteen seconds per test, where Vitest's default is five: the slowest
+       * jsdom test takes under two seconds on a developer's machine and 7.4
+       * on a cold CI runner under load, which ejected a pull request from the
+       * merge queue at five.
        */
       testTimeout: 15_000,
     },

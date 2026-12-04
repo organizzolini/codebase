@@ -2,6 +2,7 @@ import { createElement } from "react";
 
 import { TimelineBarCard } from "./components/timeline-bar-card/timeline-bar-card";
 import { TimelineBarContent } from "./components/timeline-bar-content/timeline-bar-content";
+import { TimelineBarMenu } from "./components/timeline-bar-menu/timeline-bar-menu";
 import {
   TIMELINE_DAY_INTERVAL,
   TIMELINE_UNIT_WIDTHS,
@@ -105,3 +106,15 @@ export const renderBarCard = (
   properties: GanttRenderEventProps<TimelineBar>,
 ): ReactNode =>
   createElement(TimelineBarCard, { occurrence: properties.occurrence });
+
+/** An event bar's context menu; none for count markers or titles. */
+export const renderBarMenu = (
+  properties: GanttRenderEventProps<TimelineBar>,
+): ReactNode => {
+  const records = properties.occurrence.event.data?.records ?? [];
+  const [record] = records;
+
+  return records.length === 1 && record !== undefined
+    ? createElement(TimelineBarMenu, { event: record })
+    : null;
+};

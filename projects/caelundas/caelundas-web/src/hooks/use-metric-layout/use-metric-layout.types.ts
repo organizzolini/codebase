@@ -13,10 +13,6 @@ import type { UseEventMetricsOptions } from "./hooks/use-event-metrics/use-event
  * The metrics' options, the sorts, and what the toolbar and date move.
  */
 export interface UseMetricLayoutOptions extends UseEventMetricsOptions {
-  /**
-   * Leaves out groups with no events; shown when absent.
-   */
-  hideEmpty?: boolean | undefined;
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: CalendarNavigation) => void;
   /**

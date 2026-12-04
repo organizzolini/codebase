@@ -1,0 +1,74 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "name": "affirmancy-cli",
+  "projectType": "application",
+  "sourceRoot": "projects/affirmancy/affirmancy-cli",
+  "tags": [
+    "framework:nest-commander",
+    "framework:nestjs",
+    "framework:typeorm",
+    "generator:nestjs-command-project",
+    "language:typescript",
+    "type:application"
+  ],
+  "targets": {
+    "build": {
+      "executor": "@nx/js:tsc",
+      "options": {
+        "assets": [
+          {
+            "glob": "README.md",
+            "input": "projects/affirmancy/affirmancy-cli",
+            "output": "."
+          }
+        ],
+        "generatePackageJson": false,
+        "main": "projects/affirmancy/affirmancy-cli/src/affirmancy-cli.main.ts",
+        "outputPath": "projects/affirmancy/affirmancy-cli/dist",
+        "tsConfig": "projects/affirmancy/affirmancy-cli/configuration/tsconfig.build.json"
+      },
+      "outputs": ["{options.outputPath}"]
+    },
+    "dependency-cruiser": {},
+    "deprecate-code": {},
+    "eslint": {},
+    "format-code": {},
+    "guard-code": {},
+    "knip": {},
+    "lint-code": {},
+    "markdown-lint": {},
+    "oxfmt": {},
+    "oxlint": {},
+    "prettier": {},
+    "spell-check": {},
+    "start": {
+      "cache": false,
+      "configurations": {
+        "generate-affirmations": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts generate-affirmations {args}"
+        },
+        "seed": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts seed {args}"
+        },
+        "thread": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts thread {args}"
+        },
+        "threads": {
+          "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts threads {args}"
+        }
+      },
+      "defaultConfiguration": "seed",
+      "description": "Run an Affirmancy command; `generate-affirmations` writes affirmations for chosen subjects, `threads` and `thread` read earlier threads from the checkpoints, `seed` loads the grammar and the subjects into an empty database, and running it again changes nothing",
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "SWC_NODE_PROJECT=configuration/tsconfig.json node --import @swc-node/register/esm-register src/affirmancy-cli.main.ts seed {args}",
+        "cwd": "{projectRoot}"
+      }
+    },
+    "test-code": {},
+    "type-coverage": {},
+    "typecheck": {},
+    "typecheck-code": {},
+    "vitest": {}
+  }
+}

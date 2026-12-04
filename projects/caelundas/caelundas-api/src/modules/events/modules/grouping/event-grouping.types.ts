@@ -21,3 +21,14 @@ export interface EventGroupLevel {
   parent?: string | undefined;
   tags: string[];
 }
+
+/** The SQL key of each period of one event time. */
+export interface PeriodKeysSql {
+  day: string;
+  hour: string;
+  month: string;
+  quarter: string;
+  week: string;
+  weekday: string;
+  year: string;
+}

@@ -91,7 +91,7 @@ const scopes = [
   },
   {
     description:
-      "Python Jupyter notebook application for LangGraph affirmation generation",
+      "NestJS CLI and Postgres schema that generate affirmations through OpenRouter",
     name: "affirmancy",
   },
   {
@@ -145,6 +145,10 @@ const scopes = [
   {
     description: "Static GitHub profile README project (markdown and assets)",
     name: "identity",
+  },
+  {
+    description: "Shared OpenRouter inference module",
+    name: "inference",
   },
   {
     description: "Helm charts, Terraform configs, and Kubernetes resources",

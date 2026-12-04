@@ -10,7 +10,7 @@ import {
   useTemporaryDirectory,
 } from "@codebase/testing";
 
-import { MainModule } from "../../codependix-cli.module";
+import { CodependixCliModule } from "../../codependix-cli.module";
 
 import { PathCommand } from "./path.command";
 
@@ -63,7 +63,7 @@ describe("path command", () => {
       const readExitCode = captureExitCode();
 
       const module = await Test.createTestingModule({
-        imports: [MainModule],
+        imports: [CodependixCliModule],
       }).compile();
       const command = module.get(PathCommand, { strict: false });
 

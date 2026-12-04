@@ -50,7 +50,7 @@ flowchart LR
   GraphRunModule
   InputModule
   LoggerModule([LoggerModule])
-  MainModule
+  CodependixCliModule
   MapModule
   ModuleGraphModule
   NeighborhoodModule
@@ -83,9 +83,9 @@ flowchart LR
   GraphRunModule --> ProjectGraphsModule
   GraphRunModule --> PythonImportsModule
   GraphRunModule --> WorkspaceGraphsModule
-  MainModule --> DiscoveryModule
-  MainModule --> MapModule
-  MainModule --> PathModule
+  CodependixCliModule --> DiscoveryModule
+  CodependixCliModule --> MapModule
+  CodependixCliModule --> PathModule
   MapModule --> BoundaryCheckModule
   MapModule --> CombinedOutputModule
   MapModule --> ConfigurationModule

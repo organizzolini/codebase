@@ -5,16 +5,20 @@ import { Cascader } from "@codebase/presentation";
 import { useScrollExpandedToTop } from "../../../hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
 
 import { QueryCascaderPanel } from "./components/query-cascader-panel/query-cascader-panel";
-import { LABELS, NOTHING } from "./query-cascader.constants";
 import {
-  findFullBranches,
-  resolveSelectable,
-  settleFullBranches,
-  toExpansion,
+  createPressHandlers,
+  toPickModel,
+  toRowItems,
+  toRowLabel,
+  toSharedProperties,
+} from "./query-cascader-press.utilities";
+import {
+  closeParentOnLeft,
+  listOpenBranches,
 } from "./query-cascader.utilities";
 
 import type { CascaderActionItem, CascaderNode } from "@codebase/presentation";
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 // 🔖 Type
 
@@ -25,6 +29,14 @@ export interface QueryCascaderProperties {
    */
   actions?: readonly CascaderActionItem[];
   /**
+   * Whether branches above rows that can be picked get a box that picks all, ticked, partly or empty; with several picks.
+   */
+  branchBoxes?: boolean;
+  /**
+   * Whether a branch box is its own tag, with a split button for its leaves; needs `branchBoxes`.
+   */
+  branchSplit?: boolean;
+  /**
    * Whether ticking a branch ticks everything beneath it, as picking several does by default; only when several can be picked.
    */
   cascade?: boolean;
@@ -32,7 +44,7 @@ export interface QueryCascaderProperties {
   /**
    * Values of the branches open at first; only as a tree.
    */
-  defaultExpanded?: readonly string[];
+  defaultExpanded?: readonly string[] | undefined;
   /**
    * Values of the branches open, when the parent keeps them; only as a tree.
    */
@@ -55,7 +67,15 @@ export interface QueryCascaderProperties {
    * Content drawn in place of the list when a branch is opened, by the branch's value; only when drilling.
    */
   panels?: Readonly<Record<string, ReactNode>>;
+  /**
+   * Whether parents get a box that picks or shows beneath; a press elsewhere only opens; with several picks.
+   */
+  parentBoxes?: boolean;
   placeholder: string;
+  /**
+   * Whether rows draw round radios in place of boxes, for a list picking one row; only when several can be picked.
+   */
+  radio?: boolean;
   /** Which rows can be picked; others open their branch when pressed. */
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   value: readonly string[];
@@ -71,6 +91,8 @@ export function QueryCascader(
 ): ReactNode {
   const {
     actions = [],
+    branchBoxes,
+    branchSplit,
     multiple = false,
     cascade = multiple,
     className,
@@ -81,6 +103,7 @@ export function QueryCascader(
     onExpandedChange,
     onValueChange,
     panels,
+    parentBoxes,
     placeholder,
     selectable,
     value,
@@ -89,17 +112,21 @@ export function QueryCascader(
   // 🪝 Hooks
   const [query, setQuery] = useState("");
   const { reference } = useScrollExpandedToTop();
+  // A tree keeps its open branches here, so Left can close a parent.
+  const [open, setOpen] = useState<readonly string[]>(() =>
+    listOpenBranches(expanded, defaultExpanded),
+  );
 
   // 🏗 Setup
-  const selection = resolveSelectable(cascade, selectable);
-  const isOffered = (node: CascaderNode): boolean =>
-    typeof selection === "function"
-      ? selection(node)
-      : selection === "any" || (node.children ?? []).length === 0;
-  // A branch with every row beneath it ticked shows ticked, whatever else it says.
-  const full = multiple
-    ? findFullBranches(items, value, isOffered)
-    : new Set<string>();
+  const model = toPickModel(items, {
+    branchBoxes,
+    branchSplit,
+    cascade,
+    parentBoxes,
+    selectable,
+    value,
+  });
+  const rows = toRowItems(items, model, properties);
   const panel = (
     <QueryCascaderPanel
       mode={mode}
@@ -107,21 +134,36 @@ export function QueryCascader(
       placeholder={placeholder}
     />
   );
-  const expansion = toExpansion(defaultExpanded, expanded, onExpandedChange);
-  const shared = {
-    ...expansion,
+  const current = listOpenBranches(expanded, open);
+  const update = (next: string[]): void => {
+    setOpen(next);
+    onExpandedChange?.(next);
+  };
+  const shared = toSharedProperties({
+    current,
+    defaultExpanded,
+    expanded,
     indicator: multiple,
-    inline: true,
-    inputValue: query,
-    labels: LABELS,
-    maxHeight: 288,
-    onInputValueChange: setQuery,
-    onOpenChange: NOTHING,
-    open: true,
-    searchScope: "deep",
-  } as const;
+    mode,
+    onExpandedChange,
+    query,
+    setQuery,
+    update,
+  });
 
   // 💪 Handlers
+  const { handleValueChange } = createPressHandlers({
+    items,
+    model,
+    onValueChange,
+    parentBoxes,
+    value,
+  });
+  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
+    if (mode === "tree") {
+      closeParentOnLeft(event, { current, items, update });
+    }
+  };
 
   // ♻️ Lifecycle
 
@@ -133,19 +175,19 @@ export function QueryCascader(
       ref={reference}
       className={className}
       data-testid="query-cascader"
+      onKeyDownCapture={handleKeyDown}
     >
       {multiple ? (
         <Cascader
           {...shared}
           actions={[...actions]}
           cascade={cascade}
-          items={[...items]}
+          items={rows}
           mode={mode}
-          onValueChange={(next) => {
-            onValueChange(settleFullBranches(next, full, { isOffered, items }));
-          }}
-          selectable={selection}
-          value={[...value, ...full]}
+          onValueChange={handleValueChange}
+          renderLabel={toRowLabel(model)}
+          selectable={model.selectable}
+          value={model.shown}
           multiple
         >
           {panel}

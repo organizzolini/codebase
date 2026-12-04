@@ -17,6 +17,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **conjunct**: The zero-degree aspect, as events and tags name it, such as Moon Conjunct Mars.
 - **constellation**: A named star figure the night sky draws on request, chosen by name, `all`, `zodiac`, or `none`.
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
+- **decan**:
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of night-sky inputs and geometry, as in `latitudeDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
@@ -35,7 +36,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **harmonic**: A numbered aspect family, such as Harmonic 6, whose trailing number filters can compare.
 - **hipparco**:
 - **horizon**: The line where the sky meets the ground; also the `astronomy-engine` function a unit test checks positions with.
-- **ingress**:
 - **instant**: An event whose start and end are equal, the `Instant` value of the temporality field.
 - **j2000**: The standard astronomical epoch of 1 January 2000, whose Julian day the sidereal-time calculation counts from.
 - **julian**: The Julian day, a continuous count of days that the sidereal-time calculation converts timestamps into.
@@ -75,7 +75,9 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.
 - **sun**: The Sun as a body; the word also appears inside Sunday, weekday 0.
+- **taurus**:
 - **temporality**: Filter field classing an event as `Instant` or `Duration`.
+- **transit**: The tag root for a body moving through a sign, a decan, or a half, which the Highlights and Planet-sign events presets filter by.
 - **tuesday**: Test name for a count of events that fall on a Tuesday.
 - **under**:
 - **unnamed**:

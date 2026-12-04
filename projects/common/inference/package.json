@@ -1,0 +1,41 @@
+{
+  "dependencies": {
+    "@codebase/observability": "workspace:*",
+    "@codebase/persistence": "workspace:*",
+    "@langchain/core": "catalog:",
+    "@langchain/langgraph": "catalog:",
+    "@langchain/langgraph-checkpoint-postgres": "catalog:",
+    "@langchain/openrouter": "catalog:",
+    "@nestjs/common": "catalog:",
+    "@nestjs/config": "catalog:",
+    "@nestjs/testing": "catalog:",
+    "reflect-metadata": "catalog:",
+    "typeorm": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@codebase/testing": "workspace:*",
+    "@golevelup/ts-vitest": "catalog:",
+    "@nx/eslint-plugin": "catalog:",
+    "@swc/helpers": "catalog:",
+    "@types/node": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
+    "vitest": "catalog:"
+  },
+  "main": "src/index.ts",
+  "name": "@codebase/inference",
+  "private": true,
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org"
+  },
+  "type": "module",
+  "typeCoverage": {
+    "atLeast": 100,
+    "ignoreFiles": [
+      "**/*.test.ts"
+    ],
+    "strict": true
+  },
+  "types": "src/index.ts"
+}

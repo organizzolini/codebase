@@ -104,7 +104,7 @@ describe("folding the query strips", () => {
     await waitFor(() => {
       expect(
         within(group).getByRole("button", { name: /2 Facets/u }).title,
-      ).toBe("Year, Month");
+      ).toBe("Start / Year, Start / Month");
     }, BUILDER_WAIT);
 
     expect(
@@ -113,7 +113,7 @@ describe("folding the query strips", () => {
 
     fireEvent.click(within(group).getByRole("button", { name: /2 Facets/u }));
 
-    await within(group).findByRole("button", { name: "Year options" });
+    await within(group).findByRole("button", { name: "Start / Year options" });
 
     expect(readLink()["fold"]).toBe("select");
     expect(within(select).getByTestId("strip-fold-button")).toBeDefined();
@@ -124,8 +124,8 @@ describe("folding the query strips", () => {
 
     const group = await findStrip("calendar-group-strip");
 
-    await within(group).findByRole("button", { name: "Month options" });
-    await foldFrom(group, "Month options");
+    await within(group).findByRole("button", { name: "Start / Month options" });
+    await foldFrom(group, "Start / Month options");
     await within(group).findByRole("button", { name: /2 Facets/u });
 
     expect(readLink()["fold"]).toBe("group");

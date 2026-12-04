@@ -10,6 +10,16 @@ import type { MonthGrid, MonthIndex } from "./calendar-month.types";
 
 // 🌎 Public Functions
 
+/** The first date of a weekday in the month, Sunday being 0. */
+export function getFirstWeekdayDate(firstDay: string, weekday: number): string {
+  const first = new Date(`${firstDay}T12:00:00.000Z`).getUTCDay();
+
+  return addCalendarDays(
+    firstDay,
+    (weekday - first + DAYS_PER_WEEK) % DAYS_PER_WEEK,
+  );
+}
+
 /**
  * The weeks a month draws: from the Sunday on or before its first day to the Saturday on or after its last.
  */
@@ -38,7 +48,7 @@ export function getMonthGrid(anchor: Date): MonthGrid {
 }
 
 /**
- * Files each event under the grid days it runs through, setting apart those that run through the whole month.
+ * Files each event under the days it runs through, setting apart whole-month and whole-week events.
  */
 export function indexMonthEvents(
   events: readonly CalendarEventRecord[],
@@ -49,20 +59,39 @@ export function indexMonthEvents(
     from: grid.weeks[0]?.[0] ?? grid.firstDay,
     through: grid.weeks.at(-1)?.at(-1) ?? grid.lastDay,
   };
-  const byDay = new Map<string, CalendarEventRecord[]>();
-  const allMonth: CalendarEventRecord[] = [];
+  const index: MonthIndex = {
+    allMonth: [],
+    byDay: new Map(),
+    byWeek: new Map(),
+  };
 
   for (const event of events) {
     const days = getEventDays(event, timeZone);
 
     if (days.from <= grid.firstDay && days.through >= grid.lastDay) {
-      allMonth.push(event);
+      index.allMonth.push(event);
     } else {
-      fileEvent(byDay, event, clampDays(days, drawn));
+      fileByWeek(index, event, {
+        days: clampDays(days, drawn),
+        weeks: grid.weeks,
+      });
     }
   }
 
-  return { allMonth, byDay };
+  return index;
+}
+
+// 🔏 Private Functions
+
+/**
+ * Lists an event under a key.
+ */
+function append(
+  filed: Map<string, CalendarEventRecord[]>,
+  key: string,
+  event: CalendarEventRecord,
+): void {
+  filed.set(key, [...(filed.get(key) ?? []), event]);
 }
 
 /**
@@ -82,24 +111,41 @@ function clampDays(
 }
 
 /**
- * Files an event under each day from one to another, both included.
+ * Files an event week by week: under the week when it fills it, else under its days.
  */
-function fileEvent(
+function fileByWeek(
+  index: Pick<MonthIndex, "byDay" | "byWeek">,
+  event: CalendarEventRecord,
+  span: Readonly<{
+    days: Readonly<{ from: string; through: string }>;
+    weeks: readonly (readonly string[])[];
+  }>,
+): void {
+  for (const week of span.weeks) {
+    const sunday = week[0] ?? "";
+
+    if (span.days.from <= sunday && span.days.through >= (week[6] ?? "")) {
+      append(index.byWeek, sunday, event);
+    } else {
+      fileDays(index.byDay, event, { days: span.days, week });
+    }
+  }
+}
+
+/**
+ * Files an event under each day of a week it runs through.
+ */
+function fileDays(
   byDay: Map<string, CalendarEventRecord[]>,
   event: CalendarEventRecord,
-  days: Readonly<{ from: string; through: string }>,
+  within: Readonly<{
+    days: Readonly<{ from: string; through: string }>;
+    week: readonly string[];
+  }>,
 ): void {
-  for (
-    let day = days.from;
-    day <= days.through;
-    day = addCalendarDays(day, 1)
-  ) {
-    const listed = byDay.get(day);
-
-    if (listed === undefined) {
-      byDay.set(day, [event]);
-    } else {
-      listed.push(event);
+  for (const day of within.week) {
+    if (day >= within.days.from && day <= within.days.through) {
+      append(byDay, day, event);
     }
   }
 }

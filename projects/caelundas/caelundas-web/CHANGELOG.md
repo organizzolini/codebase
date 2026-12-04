@@ -1,3 +1,21 @@
+## 0.0.10 (2026-12-03)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.9 (2026-12-03)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.8 (2026-12-03)
+
+This was a version bump only for caelundas-web to align it with other projects, there were no code changes.
+
+## 0.0.7 (2026-12-02)
+
+### 🚀 Features
+
+- **caelundas:** ✨ refine tag names, menu flags, Start and End groups and facet chip menus ([#2709](https://github.com/organizzolini/codebase/pull/2709), [#2708](https://github.com/organizzolini/codebase/issues/2708))
+
 ## 0.0.6 (2026-12-01)
 
 This was a version bump only for caelundas-web to align it with other projects, there were no code changes.

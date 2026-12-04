@@ -1,3 +1,34 @@
+## 0.0.50 (2026-12-03)
+
+### 🚀 Features
+
+- **affirmancy,inference:** ✨ convert affirmancy to a nestjs cli on openrouter and postgres ([#2753](https://github.com/organizzolini/codebase/pull/2753), [#2626](https://github.com/organizzolini/codebase/issues/2626), [#2752](https://github.com/organizzolini/codebase/issues/2752))
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.50
+- Updated coinagerie-vocabulary to 0.0.50
+- Updated coinagerie-output to 0.0.50
+- Updated coinagerie-core to 0.0.50
+
+## 0.0.49 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.49
+- Updated coinagerie-vocabulary to 0.0.49
+- Updated coinagerie-output to 0.0.49
+- Updated coinagerie-core to 0.0.49
+
+## 0.0.48 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.48
+- Updated coinagerie-vocabulary to 0.0.48
+- Updated coinagerie-output to 0.0.48
+- Updated coinagerie-core to 0.0.48
+
 ## 0.0.47 (2026-12-01)
 
 ### 🧱 Updated Dependencies

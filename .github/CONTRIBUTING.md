@@ -17,7 +17,7 @@ By participating, you agree to abide by the [Code of Conduct](CODE_OF_CONDUCT.md
     - [Workspace Structure](#workspace-structure)
   - [Development Workflow](#development-workflow)
     - [Basic Commands](#basic-commands)
-    - [Python Projects](#python-projects)
+    - [Python Tooling](#python-tooling)
     - [The Gates](#the-gates)
   - [Code Standards](#code-standards)
     - [Nx Boundaries](#nx-boundaries)
@@ -53,7 +53,7 @@ The fastest way to get started on macOS is the setup script, which installs ever
 
 - **macOS** with [Homebrew](https://brew.sh/) installed
 - **Git**: Latest stable version
-- **[Docker Desktop](https://www.docker.com/products/docker-desktop/)**: Required for the SearxNG, Open WebUI, and caelundas containers
+- **[Docker Desktop](https://www.docker.com/products/docker-desktop/)**: Required for the SearxNG and caelundas containers
 
 **Setup:**
 
@@ -67,11 +67,11 @@ cd codebase && bash scripts/installation.sh
 
 The script is a bootstrap. It installs what the real setup needs in order to run, then hands over to the [installation](../installation/AGENTS.md) project's `setup` command, which is tested TypeScript. It runs four stages in order:
 
-| Stage | Step                                | What it does                                                                                                                                                           |
-| ----- | ----------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1     | `scripts/utilities.sh`              | Validates the working directory, loads `.env`, enables `set -e`                                                                                                        |
-| 2     | Homebrew, `nvm`, Node, `pnpm`, `nx` | Checks Homebrew, then installs `nvm`, Node, `pnpm`, and `nx`                                                                                                           |
-| 3     | `pnpm install`                      | Installs the packages the `setup` command is written in                                                                                                                |
+| Stage | Step                                | What it does                                                                                                                                                                  |
+| ----- | ----------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | `scripts/utilities.sh`              | Validates the working directory, loads `.env`, enables `set -e`                                                                                                               |
+| 2     | Homebrew, `nvm`, Node, `pnpm`, `nx` | Checks Homebrew, then installs `nvm`, Node, `pnpm`, and `nx`                                                                                                                  |
+| 3     | `pnpm install`                      | Installs the packages the `setup` command is written in                                                                                                                       |
 | 4     | `installation setup`                | Configures the shell, installs the remaining tools, creates `.env` files, then runs `pnpm install`, `nx reset`, `uv sync --project configuration/python`, and Terraform setup |
 
 On Linux, which is what a Claude Code cloud session and the devcontainer run, the script takes a shorter path. It installs the Node version from `.nvmrc`, shims `node-gyp`, installs the packages, creates the `.env` files, runs the `software` step, which on Linux installs the tools a commit and the security gate need (Helm, kubectl, Terraform, gitleaks, Trivy, uv and Python, squawk, and the PostgreSQL 18 client), and then starts the Docker daemon, when the machine carries one and none is running, and the shared Postgres container. It skips Homebrew and the shell configuration, which are for a Mac. It also sets up the Husky init file, so git hooks find the tools in `~/.local/bin`, and the global `nx`. It is what a cloud environment's setup script should call.
@@ -82,7 +82,6 @@ A step that fails stops setup, and every step is safe to run again. To re-run on
 
 - **Node.js** toolchain — `nvm`, the Node version pinned in `.nvmrc`, and `pnpm`
 - **Python** toolchain — `uv` plus the Python it manages
-- **Ollama**, and it pulls the `gemma4:e2b` model the affirmancy ReAct agent uses
 - **PostgreSQL** for local database work
 - **GnuPG** and `pinentry-mac`, because commits must be signed
 - **Infrastructure and quality tools** — `gitleaks`, `terraform`, `trivy`, `jq`, `gh`, `helm`, `kubectl`
@@ -132,7 +131,6 @@ pnpm is pinned by `packageManager` in the root `package.json`. Node 26 no longer
 | Port  | Service           | Auto-Forward |
 | ----- | ----------------- | ------------ |
 | 3000  | Lexico Dev Server | Notify       |
-| 3001  | Open WebUI        | Notify       |
 | 8889  | SearxNG           | Notify       |
 | 11434 | Ollama API        | Silent       |
 
@@ -216,7 +214,7 @@ pnpm exec nx run meanderaw-cli:repl           # Interactive REPL
 pnpm exec nx run <project>:vitest             # Coverage is the default configuration
 pnpm exec nx run <project>:vitest:watch       # Watch mode
 pnpm exec nx run caelundas-cli:vitest:unit        # One kind: unit, integration, end-to-end
-pnpm exec nx run <project>:test-code      # Aggregate — reaches pytest too
+pnpm exec nx run <project>:test-code      # Aggregate — reaches every project's test target
 ```
 
 ```bash
@@ -241,44 +239,36 @@ pnpm exec nx run-many --target=knip              # or --configuration=write (cau
 pnpm exec nx affected --target=lint-code --base=main
 ```
 
-Always run tasks through Nx rather than the underlying tool, so caching and the task graph apply. Note there is **no `test` target** in this workspace — it is `vitest` for TypeScript projects and `pytest` for Python ones, both reachable through `test-code`.
+Always run tasks through Nx rather than the underlying tool, so caching and the task graph apply. Note there is **no `test` target** in this workspace — the test target is `vitest`, reached through `test-code`.
 
-### Python Projects
+### Python Tooling
 
-`affirmancy` is a Python project and does not share the TypeScript tool names. It lives in the shared `uv` workspace declared in `configuration/python/pyproject.toml`, so its dependencies come from that workspace config and `configuration/python/uv.lock` rather than a manifest of its own.
-
-| Concern   | TypeScript                   | Python          |
-| --------- | ---------------------------- | --------------- |
-| Format    | `oxfmt`                      | `ruff-format`   |
-| Lint      | `eslint`, `oxlint`           | `ruff-lint`     |
-| Types     | `typecheck`, `type-coverage` | `pyright`, `ty` |
-| Tests     | `vitest`                     | `pytest`        |
-| Dead code | `knip`                       | `vulture`       |
-
-The composite targets pick whichever set a project's `language:*` tag selects, so `lint-code` and `test-code` work unchanged either way — which is the reason to reach for those rather than a tool by name. See [write-python](.agents/skills/write-python/SKILL.md) for the full setup.
+No project in this workspace is Python today. The `uv` workspace in `configuration/python/pyproject.toml` holds the dev tools that the root targets run over files outside any project: `shellcheck` for shell scripts, `yamllint` for YAML, `vulture` for dead code, plus `sqlfluff` and `zizmor`. Its `[tool.ruff]`, `[tool.pyright]` and `[tool.pytest.ini_options]` sections are the settings a future Python project inherits, and a new Python project joins the workspace by adding itself to its `members`.
 
 ### The Gates
 
-Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and 🦹 Continuous Compliance, and each check below is one job of one of them. GitHub shows each with its emoji prefix. All of them are required on `main`: the ruleset in [infrastructure/terraform/github/main.tf](../infrastructure/terraform/github/main.tf) (`local.required_checks`) is the list, and the merge queue runs them again on the merge result. Each maps to targets you can run locally before pushing.
+Every pull request runs two workflows, 🧑‍🎤 Continuous Integration and 🦹 Continuous Compliance, and each check below is one job of one of them. GitHub shows each with its emoji prefix. All of them are required on `main`: the ruleset in [infrastructure/terraform/organizzolini/github.tf](../infrastructure/terraform/organizzolini/github.tf) (`local.required_checks`) is the list, and the merge queue runs them again on the merge result. Each maps to targets you can run locally before pushing.
 
-| Check                    | Runs                                                                                                                                                           | Local equivalent                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 🧑‍⚕️ Static                | Typecheck and type coverage, formatting, spelling, markdown and YAML, linting, dead code, and dependency checks                                                | `nx affected --target=typecheck-code,format-code,lint-code,deprecate-code --configuration=check` |
-| 💂 Guard                 | Catalog manifests, glossaries, the lockfile, project ports, the pull request template, the README project table, TypeORM migration SQL, and VS Code extensions | `nx affected --target=guard-code`                                                                |
-| 🔬 Callidescope Restrict | Call-stack depth and breadth limits                                                                                                                            | `nx affected --target=callidescope-restrict`                                                     |
-| 🕸️ Codependix Bound      | Dependency boundary rules                                                                                                                                      | `nx affected --target=codependix-bound`                                                          |
-| ⏲️ Codometer Limit       | The codometer limits that need no build: comment budgets and directory breadth and depth                                                                       | `nx affected --target=codometer-limit`                                                           |
-| 👔 Conformetry Validate  | Generated code against the templates it came from                                                                                                              | `nx affected --target=conformetry-validate`                                                      |
-| 🧑‍🔬 Test (seven checks)   | Unit, integration, and end-to-end tests with coverage thresholds, one check each for Codebase, Common, Affirmancy, Caelundas, IC Suite, Lexico, and Meanderaw  | `nx affected --target=test-code --configuration=coverage`                                        |
-| 🕵️ Secure                | Secrets, Python AST, dependency vulnerabilities, licenses, infrastructure misconfiguration                                                                     | `nx affected --target=secure-code`                                                               |
-| 👷 Build                 | Builds every buildable project and gates its declared compiled size                                                                                            | `nx affected --target=build-projects`                                                            |
-| 🤵 End to End IC Suite   | Packs the five ic-suite CLIs and four Nx plugins and runs `*.packed.test.ts` against the installed tarballs                                                    | `nx affected --target=end-to-end`                                                                |
-| 🧑‍🚀 Infrastructure        | The Terraform plan, posted as a pull request comment; only when `infrastructure/terraform` changes                                                             | `nx run infrastructure:terraform-plan:<root>`                                                    |
-| 🧑‍🏭 Devcontainer          | Builds and tests the dev container image; only when the dev container changes                                                                                  | `.devcontainer/scripts/test-devcontainer.sh`                                                     |
-| 🧑‍⚖️ Comply                | Branch name, pull request title, body, labels, assignees, linked issue, and release significance                                                               | See [Pull Request Process](#pull-request-process)                                                |
-| 👮 Enforce               | CODEOWNERS rules and workflow security                                                                                                                         | `compliance/src/compliance.main.ts audit-files`                                                  |
+| Check                    | Runs                                                                                                                                                                                                          | Local equivalent                                                                                 |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| 🧑‍⚕️ Static                | Typecheck and type coverage, formatting, spelling, markdown and YAML, linting, dead code, and dependency checks                                                                                               | `nx affected --target=typecheck-code,format-code,lint-code,deprecate-code --configuration=check` |
+| 💂 Guard                 | Catalog manifests, glossaries, the lockfile, project ports, the pull request template, the README project table, TypeORM migration SQL, and VS Code extensions                                                | `nx affected --target=guard-code`                                                                |
+| 🔬 Callidescope Restrict | Call-stack depth and breadth limits                                                                                                                                                                           | `nx affected --target=callidescope-restrict`                                                     |
+| 🕸️ Codependix Bound      | Dependency boundary rules                                                                                                                                                                                     | `nx affected --target=codependix-bound`                                                          |
+| ⏲️ Codometer Limit       | The codometer limits that need no build: comment budgets and directory breadth and depth                                                                                                                      | `nx affected --target=codometer-limit`                                                           |
+| 👔 Conformetry Validate  | Generated code against the templates it came from                                                                                                                                                             | `nx affected --target=conformetry-validate`                                                      |
+| 🧑‍🔬 Test (seven checks)   | Unit, integration, and end-to-end tests with coverage thresholds, one check each for Codebase, Common, Affirmancy (with a Postgres client for its database tests), Caelundas, IC Suite, Lexico, and Meanderaw | `nx affected --target=test-code --configuration=coverage`                                        |
+| 🕵️ Secure                | Secrets, Python AST, dependency vulnerabilities, licenses, infrastructure misconfiguration                                                                                                                    | `nx affected --target=secure-code`                                                               |
+| 👷 Build                 | Builds every buildable project and gates its declared compiled size                                                                                                                                           | `nx affected --target=build-projects`                                                            |
+| 🤵 End to End IC Suite   | Packs the five ic-suite CLIs and four Nx plugins and runs `*.packed.test.ts` against the installed tarballs                                                                                                   | `nx affected --target=end-to-end`                                                                |
+| 🧑‍🚀 Infrastructure        | The Terraform plan, posted as a pull request comment; only when `infrastructure/terraform` changes                                                                                                            | `nx run infrastructure:terraform-plan:<root>`                                                    |
+| 🧑‍🏭 Devcontainer          | Builds and tests the dev container image; only when the dev container changes                                                                                                                                 | `.devcontainer/scripts/test-devcontainer.sh`                                                     |
+| 🧑‍⚖️ Comply                | Branch name, pull request title, body, labels, assignees, linked issue, and release significance                                                                                                              | See [Pull Request Process](#pull-request-process)                                                |
+| 👮 Enforce               | CODEOWNERS rules and workflow security                                                                                                                                                                        | `compliance/src/compliance.main.ts audit-files`                                                  |
 
 The End to End IC Suite check runs the CLIs through a tarball sandbox and the plugins through a local Verdaccio registry. A draft pull request skips Continuous Integration entirely, so it shows none of these until it is marked ready. CodeQL's `Analyze` jobs are not in the list; a code-scanning rule on the ruleset covers them.
+
+Every Test leg also uploads its projects' coverage to [Codecov](https://app.codecov.io/gh/organizzolini/codebase), flagged by leg, on a push to `main` and on a pull request. It signs in with the `CODECOV_TOKEN` Actions secret, which an organization admin copies from Codecov, and a failed upload only warns. `.github/codecov.yml` holds its settings. Coverage appears under each project's `coverage/lcov.info` after `nx run <project>:vitest:coverage`.
 
 🚀 Continuous Deployment runs post-merge on `main` to release the workspace and to build and verify the dev container image. Builds are verified before merge, in the merge queue, and a pull request that changes the dev container builds and tests it there too.
 
@@ -372,7 +362,7 @@ If a hook fails, the git operation is blocked until you fix the error. `pre-comm
 
 Everything else the full gate checks (`eslint`, `knip`, `fallow`, `dependency-cruiser`, `type-coverage`, spelling, markdown, `helm-lint`, `compose-config`, `callidescope-gate`, `codependix-gate`, `conformetry-validate`) runs only in the CI workflows and in the `validate-code` skill, so a commit stays fast. Run `pnpm exec nx affected --target=typecheck-code,lint-code,format-code,deprecate-code,guard-code --configuration=check --base=main` before you push to see it early. The release commit made in CI runs the same fast set. `helm` and `docker compose` must be on your `PATH` for that run (both dev containers install them); `compose-config` creates the gitignored root `.env` from `.env.default` when it is missing and never overwrites an existing one.
 
-Each worktree has its own Nx cache, so a new one starts cold. The `pre-commit` hook and the `seed-session-nx-cache` session hook point Nx at a shared cache server on `127.0.0.1` (the `installation` project's `shared-nx-cache` command), which holds every task output any worktree on the machine has computed. To use it in your own terminal, run `eval "$(scripts/git/seed-session-nx-cache.sh env)"`. The server also reads through to a Linode Object Storage bucket, so a fresh worktree replays what CI already ran on `main`: `setup` creates a key for your machine with `linode-cli` (scoped to the bucket with `read_only`, because the CI secrets cannot be read back) and keeps it in `~/.config/codebase/nx-shared-cache-remote.env` with mode 600; run `nx run installation:start:remote-cache` to do just that step. Stop the running server once so the next session starts it with that file. The script reads the file and forces the server read-only whatever it says. A local machine never writes to the bucket, because its code has not been reviewed. In CI, `setup-codebase` starts the same server in every job: trusted runs (`main` and the merge queue) use the read-write key and `NX_SHARED_CACHE_REMOTE_WRITABLE`, pull requests use the read-only key. The bucket and both keys are declared in `infrastructure/terraform/linode`, and their GitHub secrets in `infrastructure/terraform/github`; the key's permission, not the server's flag, is what keeps a pull request from writing.
+Each worktree has its own Nx cache, so a new one starts cold. The `pre-commit` hook and the `seed-session-nx-cache` session hook point Nx at a shared cache server on `127.0.0.1` (the `installation` project's `shared-nx-cache` command), which holds every task output any worktree on the machine has computed. To use it in your own terminal, run `eval "$(scripts/git/seed-session-nx-cache.sh env)"`. The server also reads through to a Linode Object Storage bucket, so a fresh worktree replays what CI already ran on `main`: `setup` creates a key for your machine with `linode-cli` (scoped to the bucket with `read_only`, because the CI secrets cannot be read back) and keeps it in `~/.config/codebase/nx-shared-cache-remote.env` with mode 600; run `nx run installation:start:remote-cache` to do just that step. Stop the running server once so the next session starts it with that file. The script reads the file and forces the server read-only whatever it says. A local machine never writes to the bucket, because its code has not been reviewed. In CI, `setup-codebase` starts the same server in every job: trusted runs (`main` and the merge queue) use the read-write key and `NX_SHARED_CACHE_REMOTE_WRITABLE`, pull requests use the read-only key. The bucket and both keys are declared in `infrastructure/terraform/organizzolini/linode.tf`, and their GitHub secrets in `github.tf`; the key's permission, not the server's flag, is what keeps a pull request from writing.
 
 Both signing checks are run by Husky already — do not invoke `scripts/git/` signing scripts by hand in a normal commit or push.
 
@@ -455,7 +445,7 @@ Commits are validated by commitlint through Husky. See [commit-code](.agents/ski
 | Scope | Description |
 | ----- | ----------- |
 | `ic-suite` | Code measurement and validation toolchains and their shared conventions |
-| `affirmancy` | Python Jupyter notebook application for LangGraph affirmation generation |
+| `affirmancy` | NestJS CLI and Postgres schema that generate affirmations through OpenRouter |
 | `caelundas` | Node.js CLI for astronomical calendar generation (NASA JPL ephemeris) |
 | `configuration` | Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.) |
 | `compliance` | GitHub issue and pull request metadata, repository governance, and external resource policies |
@@ -467,6 +457,7 @@ Commits are validated by commitlint through Husky. See [commit-code](.agents/ski
 | `deployments` | GitHub Actions workflows and CI/CD pipeline configuration |
 | `documentation` | Markdown docs, skills, planning files, and AGENTS.md files |
 | `identity` | Static GitHub profile README project (markdown and assets) |
+| `inference` | Shared OpenRouter inference module |
 | `infrastructure` | Helm charts, Terraform configs, and Kubernetes resources |
 | `installation` | Developer-machine setup: environment files, dependencies, shell config, software |
 | `integration` | CI plumbing: steps around a CI job (affected run, Nx task-cache database) |
@@ -594,30 +585,29 @@ Each project ships a `.env.default` template with safe placeholder values. The i
 
 ### Root (`.env.default`)
 
-| Variable                                     | Purpose                                                             |
-| -------------------------------------------- | ------------------------------------------------------------------- |
-| `GH_TOKEN` / `GITHUB_TOKEN`                  | GitHub token for `gh`, release automation, and agent sessions       |
-| `CODEBASE_ENVIRONMENT`                       | Environment: `local`, `devcontainer-local`, or `devcontainer-cloud` |
-| `LOCAL_WORKSPACE_FOLDER`                     | Workspace path, appended by setup for `docker-compose` mounts       |
-| `OLLAMA_HOST`                                | Ollama server URL (default: `http://localhost:11434`)               |
-| `SEARXNG_HOST`                               | SearxNG server URL (default: `http://localhost:8889`)               |
-| `POSTGRES_HOST` / `POSTGRES_PORT`            | Local PostgreSQL connection target (`localhost`, `5432`)            |
-| `POSTGRES_USER` / `POSTGRES_PASSWORD`        | Local PostgreSQL credentials (`postgres` / `postgres`)              |
-| `POSTGRES_DB`                                | Local PostgreSQL database name (`postgres`)                         |
-| `GEMINI_API_KEY`                             | Gemini key used by OpenWiki documentation generation                |
-| `OPENWIKI_PROVIDER` / `OPENWIKI_MODEL`       | OpenWiki model selection                                            |
-| `OPENWIKI_TELEMETRY_DISABLED`                | Opts OpenWiki out of telemetry                                      |
-| `TF_VAR_linode_token`                        | Linode API token for Terraform provisioning                         |
-| `TF_VAR_linode_kubernetes_engine_cluster_id` | Linode Kubernetes Engine cluster ID for deployments                 |
+| Variable                               | Purpose                                                             |
+| -------------------------------------- | ------------------------------------------------------------------- |
+| `GH_TOKEN` / `GITHUB_TOKEN`            | GitHub token for `gh`, release automation, and agent sessions       |
+| `CODEBASE_ENVIRONMENT`                 | Environment: `local`, `devcontainer-local`, or `devcontainer-cloud` |
+| `LOCAL_WORKSPACE_FOLDER`               | Workspace path, appended by setup for `docker-compose` mounts       |
+| `OLLAMA_HOST`                          | Ollama server URL (default: `http://localhost:11434`)               |
+| `SEARXNG_HOST`                         | SearxNG server URL (default: `http://localhost:8889`)               |
+| `POSTGRES_HOST` / `POSTGRES_PORT`      | Local PostgreSQL connection target (`localhost`, `5432`)            |
+| `POSTGRES_USER` / `POSTGRES_PASSWORD`  | Local PostgreSQL credentials (`postgres` / `postgres`)              |
+| `POSTGRES_DB`                          | Local PostgreSQL database name (`postgres`)                         |
+| `GEMINI_API_KEY`                       | Gemini key used by OpenWiki documentation generation                |
+| `OPENWIKI_PROVIDER` / `OPENWIKI_MODEL` | OpenWiki model selection                                            |
+| `OPENWIKI_TELEMETRY_DISABLED`          | Opts OpenWiki out of telemetry                                      |
+| `TF_VAR_linode_token`                  | Linode API token for Terraform provisioning                         |
 
 ### caelundas-cli (`projects/caelundas/caelundas-cli/.env.default`)
 
-| Variable           | Default      | Purpose                                       |
-| ------------------ | ------------ | --------------------------------------------- |
-| `LATITUDE`         | `39.949309`  | Observer latitude for ephemeris calculations  |
-| `LONGITUDE`        | `-75.17169`  | Observer longitude for ephemeris calculations |
-| `START_DATE`       | `2026-07-01` | Calculation start date (YYYY-MM-DD)           |
-| `END_DATE`         | `2026-07-31` | Calculation end date (YYYY-MM-DD)             |
+| Variable     | Default      | Purpose                                       |
+| ------------ | ------------ | --------------------------------------------- |
+| `LATITUDE`   | `39.949309`  | Observer latitude for ephemeris calculations  |
+| `LONGITUDE`  | `-75.17169`  | Observer longitude for ephemeris calculations |
+| `START_DATE` | `2026-07-01` | Calculation start date (YYYY-MM-DD)           |
+| `END_DATE`   | `2026-07-31` | Calculation end date (YYYY-MM-DD)             |
 
 Other projects ship their own templates; read the `.env.default` beside the project you are working on.
 

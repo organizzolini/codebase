@@ -67,7 +67,7 @@ migrations/                              # The migrations, each with its .sql pa
 - **The tags are a directed acyclic graph.** `Tag` is `@Graph({ edge: "TagEdge", nodes: () => Tag })`,
   so `tag_edges` (`source_node` the parent, `target_node` the child, primary key the pair, cascading) is
   generated, never hand-written. A tag with no incoming edge is a root; a tag may have several parents
-  (Venus is under Planet / Inner / Personal and under Planet / Benefic, Aries under Sign / Sign, Fire, Cardinal and Positive). `tags.parent_id` and TypeORM's `@Tree` closure
+  (Venus is under Planet / Inner / Personal and under Planet / Polarity / Benefic, Aries under Sign / Sign, Fire, Cardinal and Positive). `tags.parent_id` and TypeORM's `@Tree` closure
   table are gone. `tag_trees` is a materialized view, `(ancestor_id, descendant_id)` over a recursive
   walk of every path with the tag itself included and each pair once, refreshed first (concurrently) by
   `refreshMetrics`; read ancestors and descendants from it, never from a path. A `tag_edges_guard`
@@ -81,7 +81,7 @@ longitude)`; never insert an event without it. Its columns are `name`, `note`, `
   zone is `timezone`.
 - **`tags.slug` is the machine-readable name,** `name` lowercased, each run of characters
   outside a-z and 0-9 replaced by one `-`, leading and trailing `-` trimmed (`Forming` is
-  `forming`, `Cross-Quarter Day` is `cross-quarter-day`), unique among siblings like the
+  `forming`, `Post-Beltane` is `post-beltane`), unique among siblings like the
   name, by the two guard triggers (the same name may repeat elsewhere in the tree).
 - **`tags.is_filterable`, `is_groupable`, `is_sortable` and `is_selectable` say what the web's menus offer,**
   `boolean not null default true` each, one set per tag whatever number of parents it has. They never say what

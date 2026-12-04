@@ -1,3 +1,33 @@
+## 0.0.16 (2026-12-03)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.15 (2026-12-03)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.14 (2026-12-03)
+
+### 🚀 Features
+
+- **caelundas:** ✨ write events as the run goes and store every instant ([#2834](https://github.com/organizzolini/codebase/pull/2834), [#2829](https://github.com/organizzolini/codebase/issues/2829))
+
+## 0.0.13 (2026-12-03)
+
+This was a version bump only for caelundas-cli to align it with other projects, there were no code changes.
+
+## 0.0.12 (2026-12-02)
+
+### 🔥 Performance
+
+- **caelundas:** ⚡️ cut the moment overhead from aspect detection ([#2746](https://github.com/organizzolini/codebase/pull/2746), [#2745](https://github.com/organizzolini/codebase/issues/2745))
+
+## 0.0.11 (2026-12-02)
+
+### 🚀 Features
+
+- **caelundas:** ✨ refine tag names, menu flags, Start and End groups and facet chip menus ([#2709](https://github.com/organizzolini/codebase/pull/2709), [#2708](https://github.com/organizzolini/codebase/issues/2708))
+
 ## 0.0.10 (2026-12-02)
 
 ### 🔥 Performance

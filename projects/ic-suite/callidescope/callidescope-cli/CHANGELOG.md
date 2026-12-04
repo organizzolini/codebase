@@ -1,3 +1,34 @@
+## 0.0.112 (2026-12-03)
+
+### 🚀 Features
+
+- **affirmancy,inference:** ✨ convert affirmancy to a nestjs cli on openrouter and postgres ([#2753](https://github.com/organizzolini/codebase/pull/2753), [#2626](https://github.com/organizzolini/codebase/issues/2626), [#2752](https://github.com/organizzolini/codebase/issues/2752))
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.112
+- Updated callidescope-output to 0.0.111
+- Updated callidescope-graph to 0.0.111
+- Updated callidescope-core to 0.0.111
+
+## 0.0.111 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.111
+- Updated callidescope-output to 0.0.110
+- Updated callidescope-graph to 0.0.110
+- Updated callidescope-core to 0.0.110
+
+## 0.0.110 (2026-12-03)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.110
+- Updated callidescope-output to 0.0.109
+- Updated callidescope-graph to 0.0.109
+- Updated callidescope-core to 0.0.109
+
 ## 0.0.109 (2026-12-01)
 
 ### 🧱 Updated Dependencies

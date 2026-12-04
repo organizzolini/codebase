@@ -1,4 +1,4 @@
-import { compareNatural } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-order.utilities";
+import { compareNatural } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
 import { SORT_SIGNS } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.constants";
 import { METRIC_SLUG_PATTERN } from "../../calendar-metrics.constants";
 import { findMetricValue } from "../../calendar-metrics.utilities";

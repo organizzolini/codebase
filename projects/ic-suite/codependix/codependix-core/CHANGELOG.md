@@ -1,3 +1,15 @@
+## 0.0.110 (2026-12-03)
+
+This was a version bump only for codependix-core to align it with other projects, there were no code changes.
+
+## 0.0.109 (2026-12-03)
+
+This was a version bump only for codependix-core to align it with other projects, there were no code changes.
+
+## 0.0.108 (2026-12-03)
+
+This was a version bump only for codependix-core to align it with other projects, there were no code changes.
+
 ## 0.0.107 (2026-12-01)
 
 This was a version bump only for codependix-core to align it with other projects, there were no code changes.

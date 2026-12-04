@@ -52,7 +52,7 @@ flowchart LR
   JsonModule
   LanguagesModule
   LoggerModule([LoggerModule])
-  MainModule
+  CoinagerieCliModule
   MarkdownModule
   PythonModule
   ScannerModule
@@ -88,9 +88,9 @@ flowchart LR
   LanguagesModule --> TomlModule
   LanguagesModule --> TypescriptModule
   LanguagesModule --> YamlModule
-  MainModule --> BatchModule
-  MainModule --> CollectModule
-  MainModule --> DiscoveryModule
+  CoinagerieCliModule --> BatchModule
+  CoinagerieCliModule --> CollectModule
+  CoinagerieCliModule --> DiscoveryModule
   PythonModule --> ScannerModule
   ShellModule --> ScannerModule
   SqlModule --> ScannerModule

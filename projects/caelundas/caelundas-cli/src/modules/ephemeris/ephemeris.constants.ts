@@ -30,6 +30,11 @@ export const allEphemerisNeeds: EphemerisNeeds = {
   illuminationBodies,
 };
 
+/**
+ * Timestamps `EphemerisService` keeps by minute: a window reads three
+ * neighboring minutes for each body of each pair, so a few hundred cover a sweep.
+ */
+export const TIMESTAMP_CACHE_LIMIT = 512;
 /** Kilometers in one astronomical unit (IAU 2012). */
 export const KILOMETERS_PER_ASTRONOMICAL_UNIT = 149_597_870.7;
 /** Mean radius of the Sun and Moon, in kilometers. */

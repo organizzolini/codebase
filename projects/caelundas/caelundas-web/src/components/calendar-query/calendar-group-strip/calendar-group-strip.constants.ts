@@ -1,6 +1,16 @@
+import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
+
 // ♟️ Constants
 
 export const TITLE = "Group";
+
+/** The Tag row, which picks the default. */
+export const TAG_PARENT = {
+  description: "Every tag root, in order.",
+  keywords: ["tags"],
+  label: "Tag",
+  value: ALL_TAGS_FIELD,
+};
 
 /** Joins a shared tag's id to a row's path. */
 export const SHARED_SEPARATOR = "@@";

@@ -24,12 +24,10 @@ import {
 } from "../caelundas/symbol-caelundas.constants";
 import { SOLAR_INTERVAL_NAMES } from "../perfective/modules/annual-solar-cycle/annual-solar-cycle.constants";
 import { eclipseTypeLabelByType } from "../perfective/modules/eclipses/eclipses.constants";
-import {
-  DECAN_TAG_BY_DECAN,
-  HALF_TAG_BY_HALF,
-} from "../perfective/modules/ingresses/ingresses.constants";
+import { DECAN_TAG_BY_DECAN } from "../perfective/modules/ingresses/ingresses.constants";
 
 import {
+  HALF_NAME_BY_RAW_TAG,
   KIND_AND_SEASON_BY_SOLAR_CYCLE_POINT,
   MARTIAN_SYNODIC_STAGE_BY_PHASE,
   NATURE_AND_HARMONIC_BY_ASPECT,
@@ -63,6 +61,9 @@ const COMPOUND_ASPECT: TagPath = [TAG_ROOT.aspect, "Compound"];
 /** The annual solar cycle's points sit directly beneath the Yearly root. */
 const ANNUAL_CYCLE: TagPath = [TAG_ROOT.yearly];
 
+/** The Sun's distance from the Earth: its extremes and the spans between. */
+const HELIOS: TagPath = [TAG_ROOT.yearly, "Helios"];
+
 /** The class of simple aspect each simple aspect name belongs to. */
 const ASPECT_CLASSES = [
   ["Major Aspect", majorAspects],
@@ -86,7 +87,7 @@ export const COMPOUND_CLASSES = [
 ] as const;
 
 /** The lunar month's node, with its phases beneath it. */
-const MONTHLY_CYCLE: TagPath = [TAG_ROOT.lunar, "Monthly Cycle"];
+const LUNAR_PHASE: TagPath = [TAG_ROOT.lunar, "Phase"];
 
 /** The planets' apparent direction, with stations and retrograde spans beneath it. */
 const DIRECTION: TagPath = [TAG_ROOT.planetary, "Direction"];
@@ -149,15 +150,19 @@ export const SHARED_TAG_MAP: TagMap = {
     ]),
   ),
   ...mapEach(Object.values(DECAN_TAG_BY_DECAN), (name) => [
-    TAG_ROOT.ingress,
+    TAG_ROOT.sign,
+    "Transit",
     "Decan",
     name,
   ]),
-  ...mapEach(Object.values(HALF_TAG_BY_HALF), (name) => [
-    TAG_ROOT.ingress,
-    "Peak",
-    name,
-  ]),
+  ...Object.fromEntries(
+    Object.entries(HALF_NAME_BY_RAW_TAG).map(
+      ([rawTag, name]): [string, readonly TagPath[]] => [
+        rawTag,
+        one([TAG_ROOT.sign, "Transit", "Half", name]),
+      ],
+    ),
+  ),
   ...mapEach(
     BODY_NAMES.map((name) => `${name} Focal`),
     (name) => [...COMPOUND_ASPECT, "Focal Body", name],
@@ -166,9 +171,10 @@ export const SHARED_TAG_MAP: TagMap = {
   ...mapNone(["Lunar", "Solar"]),
 };
 
-/** An aspect's phase: only exact is stored, as forming and dissolving bound its span. */
+/** An aspect's phase: forming and dissolving bound its span, exact is the moment it peaks. */
 const ASPECT_PHASE_TAG_MAP: TagMap = {
-  ...mapNone(["Dissolving", "Forming"]),
+  Dissolving: one([TAG_ROOT.aspect, "Phase", "Dissolving"]),
+  Forming: one([TAG_ROOT.aspect, "Phase", "Forming"]),
   Perfective: one([TAG_ROOT.aspect, "Phase", "Exact"]),
 };
 
@@ -253,10 +259,14 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
 export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
   ...PLANETARY_PHASE_TAG_MAPS,
   "Compound Aspect": COMPOUND_ASPECT_TAG_MAP,
-  // Stations only build the periods, so none is stored and none is a tag.
-  Direction: mapNone(["Direct", "Direction", "Retrograde"]),
+  // A station is the instant a planet turns, under Station by the direction it turns to.
+  Direction: {
+    ...mapNone(["Direction"]),
+    Direct: one([...DIRECTION, "Station", "Prograde"]),
+    Retrograde: one([...DIRECTION, "Station", "Retrograde"]),
+  },
   Directs: {
-    Directs: one([...DIRECTION, "Direct Period"]),
+    Directs: one([...DIRECTION, "Prograde"]),
   },
   Eclipse: {
     ...mapNone(["Eclipse", "Lunar", "Solar", ...ECLIPSE_TYPE_NAMES]),
@@ -274,10 +284,10 @@ export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
   Ingress: mapNone(["Decan", "Ingress", "Peak"]),
   "Planetary Phase": mapEach(["Planetary Phase"], () => [
     TAG_ROOT.planetary,
-    "Phase",
+    "Synodic",
   ]),
   Retrogrades: {
-    Retrogrades: one([...DIRECTION, "Retrograde Period"]),
+    Retrogrades: one([...DIRECTION, "Retrograde"]),
   },
   "Simple Aspect": SIMPLE_ASPECT_TAG_MAP,
   Twilight: {
@@ -314,7 +324,7 @@ export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
     "Annual Solar Cycle": [],
     ...mapEach(
       ["Advancing", "Aphelion", "Perihelion", "Retreating"],
-      (name) => [...ANNUAL_CYCLE, name],
+      (name) => [...HELIOS, name],
     ),
     ...mapEach(["Autumn", "Spring", "Summer", "Winter"], (name) => [
       TAG_ROOT.yearly,
@@ -331,7 +341,7 @@ export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
         ([name, [kind, season]]): [string, readonly TagPath[]] => [
           name,
           [
-            [...ANNUAL_CYCLE, kind, name],
+            [...ANNUAL_CYCLE, ...kind, name],
             [TAG_ROOT.yearly, "Season", season],
           ],
         ],
@@ -347,10 +357,10 @@ export const CONTEXT_TAG_MAPS: Readonly<Record<string, TagMap>> = {
     ]),
   },
   "Monthly Lunar Cycle": {
-    "Monthly Lunar Cycle": one(MONTHLY_CYCLE),
+    "Monthly Lunar Cycle": one(LUNAR_PHASE),
     ...mapEach(
       lunarPhases.map((phase) => _.startCase(phase)),
-      (name) => [...MONTHLY_CYCLE, name],
+      (name) => [...LUNAR_PHASE, name],
     ),
   },
 };

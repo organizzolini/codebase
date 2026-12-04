@@ -1,10 +1,4 @@
-import {
-  EyeOff,
-  Galaxy,
-  GitCompareArrows,
-  Palette,
-  Sparkles,
-} from "lucide-react";
+import { Galaxy, GitCompareArrows, Palette, Sparkles } from "lucide-react";
 import { createElement } from "react";
 
 import {
@@ -13,7 +7,6 @@ import {
   toVisibilityChange,
 } from "../../../hooks/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.utilities";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
-import { hasGroupRows } from "../../calendar-query/calendar-group-strip/calendar-group-strip.utilities";
 
 import {
   CONSTELLATION_CHOICES,
@@ -76,9 +69,6 @@ export function applyDisplayLeaf(
         onSkyChange(toConstellationsChange(choice.words));
       }
     },
-    hideEmpty: () => {
-      handlers.handleHideEmptyChange(!choices.hideEmpty);
-    },
     setting: () => {
       applySkyLeaf(group, value, skyContext);
     },
@@ -136,15 +126,6 @@ export function createDisplayItems(
           },
         ]
       : []),
-    ...(choices.view !== undefined && hasGroupRows(choices.view)
-      ? [
-          {
-            icon: toIcon(EyeOff),
-            label: "Hide empty groups",
-            value: "hideEmpty",
-          },
-        ]
-      : []),
     {
       children: createSkyItems(choices.listing),
       icon: toIcon(Galaxy),
@@ -193,7 +174,6 @@ export function toDisplayValue(choices: DisplayChoices): string[] {
     `symbols:${choices.symbols}`,
     ...(choices.colors ? ["colors"] : []),
     ...(choices.compare && isMetricView(choices.view) ? ["compare"] : []),
-    ...(choices.hideEmpty && hasGroupRows(choices.view) ? ["hideEmpty"] : []),
     `constellations:${describeConstellations(choices.sky.constellations)}`,
     ...toSkyValue(choices.sky, choices.listing),
   ];

@@ -180,7 +180,19 @@ const codependixConfiguration: CodependixConfiguration = {
         message:
           "A root module composes an application; nothing inside one may import it back. This is the one rule at this level, and the level had no gate of any kind before — neither this repository nor the ESLint ecosystem enforces anything about a NestJS container's shape, because a module edge is what the container resolved rather than what a file declared.",
         name: "nothing-imports-a-root-module",
-        to: { id: ["MainModule"] },
+        to: {
+          id: [
+            "MainModule",
+            "AffirmancyCliModule",
+            "CallidescopeCliModule",
+            "CodependixCliModule",
+            "CodometerCliModule",
+            "CoinagerieCliModule",
+            "ComplianceModule",
+            "ConformetryCliModule",
+            "InterfaceModule",
+          ],
+        },
       },
     ],
     nxProjects: [
@@ -912,7 +924,7 @@ const codependixConfiguration: CodependixConfiguration = {
         file: "src/caelundas-cli.module.ts",
       },
       "callidescope-cli": {
-        export: "MainModule",
+        export: "CallidescopeCliModule",
         file: "src/callidescope-cli.module.ts",
       },
       "callidescope-nx": {
@@ -920,7 +932,7 @@ const codependixConfiguration: CodependixConfiguration = {
         file: "src/callidescope-nx.module.ts",
       },
       "codependix-cli": {
-        export: "MainModule",
+        export: "CodependixCliModule",
         file: "src/codependix-cli.module.ts",
       },
       "codependix-nx": {
@@ -928,7 +940,7 @@ const codependixConfiguration: CodependixConfiguration = {
         file: "src/codependix-nx.module.ts",
       },
       "codometer-cli": {
-        export: "MainModule",
+        export: "CodometerCliModule",
         file: "src/codometer-cli.module.ts",
       },
       "codometer-nx": {
@@ -936,7 +948,7 @@ const codependixConfiguration: CodependixConfiguration = {
         file: "src/codometer-nx.module.ts",
       },
       "coinagerie-cli": {
-        export: "MainModule",
+        export: "CoinagerieCliModule",
         file: "src/coinagerie-cli.module.ts",
       },
       "coinagerie-nx": {
@@ -944,7 +956,7 @@ const codependixConfiguration: CodependixConfiguration = {
         file: "src/coinagerie-nx.module.ts",
       },
       "conformetry-cli": {
-        export: "MainModule",
+        export: "ConformetryCliModule",
         file: "src/conformetry-cli.module.ts",
       },
       "conformetry-nx": {

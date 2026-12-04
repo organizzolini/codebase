@@ -6,7 +6,7 @@ import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MainModule } from "./callidescope-cli.module";
+import { CallidescopeCliModule } from "./callidescope-cli.module";
 
 /**
  * Bootstraps the CLI. nest-commander's default handler leaves the exit code at zero,
@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
-  await CommandFactory.run(MainModule, {
+  await CommandFactory.run(CallidescopeCliModule, {
     bufferLogs: true,
     logger,
     serviceErrorHandler: (error: Error) => {

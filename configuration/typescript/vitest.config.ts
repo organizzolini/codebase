@@ -9,6 +9,10 @@ const sharedSetup = join(
   "../../projects/common/testing/src/setup.ts",
 );
 
+// Coverage reports name files from the repository root, not the project's, so
+// Codecov can tell apart the same file name in two projects.
+const workspaceRoot = join(import.meta.dirname, "../..");
+
 const vitestConfig = defineConfig({
   resolve: {
     tsconfigPaths: true,
@@ -18,7 +22,12 @@ const vitestConfig = defineConfig({
       exclude: ["src/**/*.test.ts"],
       include: ["src/**/*.ts"],
       provider: "v8",
-      reporter: ["text", "json-summary", "lcov", "html"],
+      reporter: [
+        "text",
+        "json-summary",
+        ["lcov", { projectRoot: workspaceRoot }],
+        "html",
+      ],
       reportOnFailure: true,
       thresholds: {
         branches: 96,

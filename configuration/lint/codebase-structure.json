@@ -1131,6 +1131,14 @@
           {
             "children": [
               {
+                "ruleId": "codebase-project"
+              }
+            ],
+            "name": "affirmancy"
+          },
+          {
+            "children": [
+              {
                 "ruleId": "web-application-project"
               },
               {

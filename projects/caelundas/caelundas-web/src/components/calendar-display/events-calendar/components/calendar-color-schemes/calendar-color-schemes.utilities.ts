@@ -2,8 +2,8 @@ import {
   TAG_FIELD_PREFIX,
   WEEKDAY_LABELS,
 } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
+import { formatDerivedKey } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/components/event-group-labels/event-group-labels.utilities";
 import { ALL_TAGS_FIELD } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants";
-import { formatDerivedKey } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-labels.utilities";
 import { readDepth } from "../../../../calendar-query/filter-tag-editor/event-filter-tag-tree.utilities";
 import { EVENT_COLOR_RULES } from "../calendar-colors/calendar-colors.constants";
 import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
@@ -119,6 +119,25 @@ function buildTagTree(
 }
 
 /**
+ * The ids of the tags directly beneath a tag.
+ */
+function findChildIds(nodes: readonly TagNode[], id: string): Set<string> {
+  const ids = new Set<string>();
+
+  for (const node of nodes) {
+    for (const child of node.id === id ? node.children : []) {
+      ids.add(child.id);
+    }
+
+    for (const found of findChildIds(node.children, id)) {
+      ids.add(found);
+    }
+  }
+
+  return ids;
+}
+
+/**
  * The color of the first root an event has a tag of, from its deepest tag there.
  */
 function findRootColor(
@@ -167,6 +186,7 @@ function listValues(field: EventGroupField): ColorLegendEntry[] {
   const keys: { key: string; label: string }[] = [];
 
   switch (field.id) {
+    case "end-hour":
     case "hour": {
       for (const hour of HOURS) {
         keys.push({ key: hour, label: formatDerivedKey("hour", hour) });
@@ -174,6 +194,7 @@ function listValues(field: EventGroupField): ColorLegendEntry[] {
 
       break;
     }
+    case "end-weekday":
     case "weekday": {
       for (const [day, label] of WEEKDAY_LABELS.entries()) {
         keys.push({ key: String(day), label });
@@ -294,22 +315,14 @@ function paintTags(
   field: EventGroupField,
   offset: number,
 ): LevelPainter {
-  const picked = level.tags ?? [];
-  const tops = new Set<string>(picked);
-
   const depths: number[] = [];
 
   for (const option of field.options) {
     depths.push(readDepth(option));
   }
 
-  if (picked.length === 0) {
-    for (const [index, option] of field.options.entries()) {
-      if (depths[index] === (level.depth ?? 1) - 1) {
-        tops.add(option.value);
-      }
-    }
-  }
+  const roots = buildTagTree(field.options, depths);
+  const tops = pickTops(level, { depths, field, roots });
 
   const context: PaintContext = {
     colors: new Map(),
@@ -318,8 +331,6 @@ function paintTags(
     tops,
     used: 0,
   };
-  const roots = buildTagTree(field.options, depths);
-
   for (const [index, root] of roots.entries()) {
     paintNode(context, {
       depth: 0,
@@ -383,4 +394,42 @@ function paintValues(field: EventGroupField, index: number): LevelPainter {
  */
 function pickColor(position: number): string {
   return String(COLOR_PALETTE[position % COLOR_PALETTE.length]);
+}
+
+/**
+ * The tags a level gives a palette color: those it picks, else the children of its parent, else those at its depth.
+ */
+function pickTops(
+  level: EventGroupLevel,
+  tree: Readonly<{
+    depths: readonly number[];
+    field: EventGroupField;
+    roots: readonly TagNode[];
+  }>,
+): Set<string> {
+  if (level.tags !== undefined && level.tags.length > 0) {
+    return new Set(level.tags);
+  }
+
+  return level.parent === undefined
+    ? pickTopsAtDepth(level.depth ?? 1, tree)
+    : findChildIds(tree.roots, level.parent);
+}
+
+/**
+ * The tags a depth beneath the root holds.
+ */
+function pickTopsAtDepth(
+  depth: number,
+  tree: Readonly<{ depths: readonly number[]; field: EventGroupField }>,
+): Set<string> {
+  const tops = new Set<string>();
+
+  for (const [index, option] of tree.field.options.entries()) {
+    if (tree.depths[index] === depth - 1) {
+      tops.add(option.value);
+    }
+  }
+
+  return tops;
 }

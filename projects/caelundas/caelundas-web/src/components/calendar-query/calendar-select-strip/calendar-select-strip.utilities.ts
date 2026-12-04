@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
-import { isOfferedRow } from "../calendar-group-strip/calendar-group-strip-items.utilities";
 import { createGroupItems } from "../calendar-group-strip/calendar-group-strip.utilities";
+import { isOfferedRow } from "../calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
 import { ALL_TAGS_FIELD } from "../calendar-group-strip/components/event-group-model/event-group-fields.constants";
 import { TagIcon } from "../tag-icon/tag-icon";
 

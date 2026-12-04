@@ -128,36 +128,17 @@ largest unit its length reaches (see `DURATION_UNITS` in `tags/tag-dimensions.co
 
 #### Which instants are stored
 
-A run finds every boundary, because it builds and completes the spans from them,
-but stores only the instants no span says. An instant that starts or ends a stored
-span is left out, since the span has the same minute (`ProgressiveService.withoutSpanBoundaries`,
-from the rules in `SPAN_BOUNDARY_RULES`, in `progressive.constants.ts`). The rule
-holds only while a span of the instant's family has it on that edge, so an instant
-whose span was not stored stays.
+Every instant is stored, including the ones a span starts or ends on: forming and
+dissolving, the moon phases, rise and set, the ingresses, eclipse beginning and
+ending, the points of the year, the twilight boundaries and the stations. Each is
+tagged as what it is, so a view can keep the spans, the instants, or both; a
+station is filed under `Planetary / Direction / Station` as `Retrograde` or
+`Prograde`.
 
-| Left out: the instants of                            | Because the span                                             |
-| ---------------------------------------------------- | ------------------------------------------------------------ |
-| Forming and Dissolving, of simple and compound       | Aspect in orb, and each compound aspect                      |
-| The eight Moon phases                                | Moon phase                                                   |
-| Lunar apogee and perigee                             | Lunar advancing and retreating                               |
-| Mercury, Venus, Mars rise and set; the elongations   | Visibility, widening and closing                             |
-| Mars opposition                                      | Mars widening and closing                                    |
-| Eclipse begin and end                                | Eclipse, in each frame                                       |
-| Sign, decan, and peak ingresses                      | Stay in a sign, a decan, or on a side of the peak            |
-| The sixteen points of the year, perihelion, aphelion | Season, interval of the year, solar advancing and retreating |
-| Civil, nautical, and astronomical dawn and dusk      | Twilight, Daylight, and Night                                |
-
-Stations are never stored, with or without a span: they only build the retrograde and direct periods
-(`SPAN_ONLY_INSTANT_TAGS`). These stay, because they last no time and no span starts or ends on them: exact
-aspects, eclipse maximum, brightest, solar and lunar zenith and nadir, sunrise
-and sunset, and moonrise and moonset, which bound both the Moon up and the Moon
-down span and are kept beside them.
-
-An upsert does not delete a row a run stops generating, so the instants earlier
-runs stored stay until they are pruned. After a run that stores the spans,
-[`documentation/prune-span-boundaries.sql`](documentation/prune-span-boundaries.sql)
-lists them with a count a family and deletes them on request; see its header for
-the commands.
+The run writes as it goes: each local day's perfective events are stored as the
+day is detected, then the progressive events in chunks of 100, and the read model
+is refreshed once at the end. A run that fails part way keeps what it wrote, and a
+re-run updates those rows in place.
 
 Mars has no greatest elongation, because it reaches 180° from the Sun. Its
 apparition runs from its rise in the morning sky, widening from the Sun to
@@ -294,7 +275,7 @@ pairwise conjunct bodies with three or more members.
   A retrograde re-entry across a sign boundary does not fire a peak ingress.
 - **Sign transit** is a body's stay in one sign, from its sign ingress to the
   next one, named like `Moon in Taurus`. It carries the ingress, sign, and body
-  tags, and classifies as `Ingress / Stay / Full Sign` and `Temporality /
+  tags, and classifies as `Sign / Transit / Full` and `Temporality /
 Progressive`, so filtering by body, sign, or progressive finds it. A
   retrograde re-entry starts a new stay in the sign it left. Every body that has
   sign ingresses gets one, so a body is always in a sign.
@@ -302,9 +283,8 @@ Progressive`, so filtering by body, sign, or progressive finds it. A
 Aries`, and **peak transit** its stay in the first or second 15° of a sign,
   before or after the peak, named like `Sun in first half of Aries`. A decan
   transit runs between sign and decan ingresses, a peak transit between sign
-  and peak ingresses, and each classifies as `Ingress / Stay / Decan Stay`
-  or `Half Stay`, with the decan or `Ingress / Peak / Before Peak` or `After
-Peak` beside it. Each slice is read from the ephemeris at
+  and peak ingresses, and each classifies only under its decan, `Sign / Transit / Decan / Second Decan`, or its half,
+  `Sign / Transit / Half / First Half` or `Second Half`, never `Sign / Transit / Full`. Each slice is read from the ephemeris at
   the change, not from the tags, since a retrograde body leaving a sign enters
   its last decan, and the second half, not the first.
 - **Window edges.** See Window edges above: the stay in progress at the window
@@ -377,14 +357,13 @@ Cardinal` and `Sign / Polarity / Positive` side by side:
 
 | Root          | Its nodes                                                                                                                                                                                                                                                                                                                                          |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `Sign`        | `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a traditional planet's `Dignity` in the sign it enters                                                                                                                                                                                                                         |
-| `Body`        | Every body under its class: `Luminary`, `Planet` (holding `Inner`, which holds `Personal` and `Social`, then `Outer`, `Benefic` and `Malefic`, and each planet directly), `Asteroid` or `Point`                                                                                                                                                    |
+| `Sign`        | `Transit`, a body moving through a sign (`Full` for the stay in the whole sign, `Decan` or `Half` for a part of it, each stay under exactly one), `Zodiac` (the twelve signs), `Element`, `Modality`, `Polarity`, and a traditional planet's `Dignity` in the sign it enters                                                                       |
+| `Body`        | Every body under its class: `Luminary`, `Planet` (holding `Inner`, which holds `Personal` and `Social`, then `Outer` and `Polarity`, holding `Benefic` and `Malefic`, and each planet directly), `Asteroid` or `Point`                                                                                                                             |
 | `Aspect`      | `Simple` (`Major`, `Minor` and `Specialty`) and `Compound` (`Triple`, `Quadruple`, `Quintuple`, `Sextuple` and `Stellium`) aspects by name, with their `Nature`, `Harmonic` (`Harmonic 1` to `Harmonic 12`) and `Phase` (`Exact`, the only phase stored); a compound pattern's `Focal Body` sits under `Compound`                                  |
-| `Lunar`       | The `Monthly Cycle`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                                  |
-| `Planetary`   | `Direction` (the retrograde and direct periods), `Phase` (`Mercurian`, `Venusian` and `Martian`) and `Synodic Stage`, a node for each of `Mercury`, `Venus` and `Mars` holding that planet's own stages (`Widening`, `Closing` and so on, one tag a planet, so planets share stage names)                                                          |
+| `Lunar`       | The `Phase`, with the Moon's phases, and its `Apsides`, with `Advancing` and `Retreating`                                                                                                                                                                                                                                                          |
+| `Planetary`   | `Direction` (`Retrograde` and `Prograde`), `Synodic` (`Mercurian`, `Venusian` and `Martian`) and `Synodic Stage`, a node for each of `Mercury`, `Venus` and `Mars` holding that planet's own stages (`Widening`, `Closing` and so on, one tag a planet, so planets share stage names)                                                              |
 | `Daily`       | The `Solar` and `Lunar` cycles of a day, each with its `Rise`, `Set`, `Zenith` and `Nadir` (and the Moon's `Moon Up` and `Moon Down` spans), its `Twilight` events and spans, and its `Daylight` and `Night` (under `Solar`)                                                                                                                       |
-| `Yearly`      | The turning points of the Sun's year (solstices, equinoxes, cross-quarter days, hexadecans, apsides, and the sixteen `Interval`s) and its `Season`                                                                                                                                                                                                 |
-| `Ingress`     | How long a body stays in a sign: `Stay` (`Full Sign`, `Decan Stay`, `Half Stay`), with the `Decan` and `Peak` it is in                                                                                                                                                                                                                             |
+| `Yearly`      | The turning points of the Sun's year (`Quarters`, holding the solstices and equinoxes, the `Eighths`, hexadecans, `Helios`, holding the apsides and their spans, and the sixteen `Interval`s) and its `Season`                                                                                                                                     |
 | `Eclipse`     | `Solar` and `Lunar` by type (`Total`, `Partial`, `Annular`), with their `Frame` (`Geocentric` or `Topocentric`) and `Phase`                                                                                                                                                                                                                        |
 | `Temporality` | `Perfective`, an instant in time, or `Progressive`, progressing over a duration of time, holding `Minutes`, `Hours`, `Days`, `Weeks`, `Months`, `Quarters`, `Years`, `Decades` and `Centuries`: the largest unit a span reaches (1 minute, 60 minutes, 24 hours, 7 days, 30 days, 91 days, 365 days, 3,650 days, 36,500 days), none for an instant |
 
@@ -401,7 +380,7 @@ and a `rank`, its place among its siblings from `tags/modules/tag-metadata/tag-m
 first created.
 
 An event links only to the deepest node of each branch it is classified
-under, and carries the nodes above through the tag trees view; a node declared under several parents (`TAG_EXTRA_PARENTS`, such as Venus under Planet / Benefic as well as Planet / Inner / Personal, Aries under Fire, Cardinal and Positive as well as Sign, or a square under Hard and Harmonic 4) is one node with an edge from each, so an event carrying it is under every parent.
+under, and carries the nodes above through the tag trees view; a node declared under several parents (`TAG_EXTRA_PARENTS`, such as Venus under Planet / Polarity / Benefic as well as Planet / Inner / Personal, Aries under Fire, Cardinal and Positive as well as Sign, or a square under Hard and Harmonic 4) is one node with an edge from each, so an event carrying it is under every parent.
 
 Coordinates are `numeric(9, 6)`: the driver returns them as strings, such as
 `"39.949309"`, and a number is written fixed to six decimals, so the natural key

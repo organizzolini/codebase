@@ -122,7 +122,7 @@ export function CalendarDisplayMenu(
               mode="tree"
               onExpandedChange={setOpened}
               onValueChange={handleValueChange}
-              placeholder="Search display options"
+              placeholder="Search displays..."
               selectable={isDisplayChoice}
               value={value}
               multiple

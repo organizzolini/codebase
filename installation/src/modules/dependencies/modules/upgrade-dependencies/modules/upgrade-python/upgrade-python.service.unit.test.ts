@@ -16,11 +16,11 @@ import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  APPLICATION_PYPROJECT,
-  TEMPLATE_PYPROJECT,
+  REQUIRES_PYTHON_PYPROJECT,
   TOOLS_PYPROJECT,
 } from "./upgrade-python.constants";
 import { UpgradePythonService } from "./upgrade-python.service";
+import { currentVersion } from "./upgrade-python.utilities";
 
 const PYPROJECT = `requires-python = ">=3.15,<3.16"\n`;
 const TOOLS = `target-version = "py315"\npythonVersion = "3.15"\n`;
@@ -62,16 +62,11 @@ describe(UpgradePythonService, () => {
     directory = createTemporaryDirectory("python");
     process.chdir(directory);
 
-    for (const file of [
-      APPLICATION_PYPROJECT,
-      TEMPLATE_PYPROJECT,
-      TOOLS_PYPROJECT,
-    ]) {
+    for (const file of [REQUIRES_PYTHON_PYPROJECT, TOOLS_PYPROJECT]) {
       fs.mkdirSync(path.dirname(file), { recursive: true });
     }
 
-    fs.writeFileSync(APPLICATION_PYPROJECT, PYPROJECT);
-    fs.writeFileSync(TEMPLATE_PYPROJECT, PYPROJECT);
+    fs.writeFileSync(REQUIRES_PYTHON_PYPROJECT, PYPROJECT);
     fs.writeFileSync(TOOLS_PYPROJECT, TOOLS);
     vi.mocked(execution.execute).mockReset();
     vi.mocked(supervisor.sequence).mockReset();
@@ -92,16 +87,31 @@ describe(UpgradePythonService, () => {
     expect(instance).toBeInstanceOf(UpgradePythonService);
   });
 
+  it("reads a requires-python file the repository has", () => {
+    expect.hasAssertions();
+
+    const repositoryRoot = path.resolve(
+      import.meta.dirname,
+      "../../../../../../../..",
+    );
+
+    process.chdir(repositoryRoot);
+
+    expect(fs.existsSync(REQUIRES_PYTHON_PYPROJECT)).toBe(true);
+    expect(currentVersion(read(REQUIRES_PYTHON_PYPROJECT))).toMatch(
+      /^3\.\d+$/u,
+    );
+  });
+
   it("moves every setting to a newer release and locks again", () => {
     expect.hasAssertions();
 
     newestIs("3.16");
 
     expect(service.upgrade()).toBe("Python 3.16");
-    expect(read(APPLICATION_PYPROJECT)).toBe(
+    expect(read(REQUIRES_PYTHON_PYPROJECT)).toBe(
       `requires-python = ">=3.16,<3.17"\n`,
     );
-    expect(read(TEMPLATE_PYPROJECT)).toBe(read(APPLICATION_PYPROJECT));
     expect(read(TOOLS_PYPROJECT)).toBe(
       `target-version = "py316"\npythonVersion = "3.16"\n`,
     );
@@ -116,7 +126,7 @@ describe(UpgradePythonService, () => {
     expect(service.upgrade()).toBe(
       "Python 3.15 (the newest uv installs is 3.14)",
     );
-    expect(read(APPLICATION_PYPROJECT)).toBe(PYPROJECT);
+    expect(read(REQUIRES_PYTHON_PYPROJECT)).toBe(PYPROJECT);
     expect(read(TOOLS_PYPROJECT)).toBe(TOOLS);
   });
 
@@ -126,7 +136,7 @@ describe(UpgradePythonService, () => {
     newestIs("3.15");
 
     expect(service.upgrade()).toBe("Python 3.15");
-    expect(read(APPLICATION_PYPROJECT)).toBe(PYPROJECT);
+    expect(read(REQUIRES_PYTHON_PYPROJECT)).toBe(PYPROJECT);
   });
 
   it("throws when uv cannot install or report a version", () => {
