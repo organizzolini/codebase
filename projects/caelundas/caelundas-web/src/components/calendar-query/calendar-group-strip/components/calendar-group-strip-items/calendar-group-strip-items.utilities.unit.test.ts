@@ -1,5 +1,7 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { useStripItems } from "../../../../../hooks/query/use-group-strip/hooks/use-strip-items/use-strip-items";
 import { createGroupItems } from "../../calendar-group-strip.utilities";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
@@ -7,14 +9,14 @@ import {
   dropListedRows,
   isOfferedRow,
   nestTagItems,
-  nestZodiacNodes,
-  toRowValues,
-  toTaggedIds,
 } from "./calendar-group-strip-items.utilities";
 
 import type { EventFacetValue } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TagItemRow } from "../../calendar-group-strip.types";
 import type { CascaderNode } from "@codebase/presentation";
+const { nestZodiacNodes, toRowValues, toTaggedIds } = renderHook(() =>
+  useStripItems(),
+).result.current;
 
 const BODY: EventFacetValue[] = [
   { count: 3, depth: 1, id: "planet", name: "Planet", path: "Planet" },

@@ -1,30 +1,17 @@
 import { Tags } from "lucide-react";
-import { Fragment, use } from "react";
+import { Fragment } from "react";
 
-import { TableGroupsContext } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import {
-  getCollapseHandlers,
-  toGroupValue,
-} from "../../calendar-group-strip.utilities";
-import {
-  isPickedRow,
-  toRowValues,
-  toTaggedIds,
-} from "../calendar-group-strip-items/calendar-group-strip-items.utilities";
-import { replaceGroupRun } from "../calendar-group-strip-replace/calendar-group-strip-replace.utilities";
-import {
-  flattenGroupRuns,
-  iconGroupRun,
-  labelGroupRun,
-  pathGroupRun,
-} from "../calendar-group-strip-runs/calendar-group-strip-runs.utilities";
+import { useGroupFields } from "../../../../../hooks/query/use-event-groups/hooks/use-group-fields/use-group-fields";
+import { useFacetMenu } from "../../../../../hooks/query/use-group-strip/hooks/use-facet-menu/use-facet-menu";
+import { useStripItems } from "../../../../../hooks/query/use-group-strip/hooks/use-strip-items/use-strip-items";
+import { useStripReplace } from "../../../../../hooks/query/use-group-strip/hooks/use-strip-replace/use-strip-replace";
+import { useStripRuns } from "../../../../../hooks/query/use-group-strip/hooks/use-strip-runs/use-strip-runs";
+import { useGroupStrip } from "../../../../../hooks/query/use-group-strip/use-group-strip";
 import { moveListItem } from "../chip-menu/chip-menu.utilities";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
-import { getRootGrouping } from "../event-group-model/event-group-fields.utilities";
-import { createTagsMenu } from "../facet-chip-menu/facet-chip-menu.utilities";
 import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 
 import { FIRST_CHIP_KEY } from "./group-run-chips.constants";
@@ -82,11 +69,27 @@ export function GroupRunChips(
   } = properties;
 
   // 🪝 Hooks
-  const tableGroups = use(TableGroupsContext);
+  const { replaceGroupRun } = useStripReplace();
+
+  const { flattenGroupRuns, iconGroupRun, labelGroupRun, pathGroupRun } =
+    useStripRuns();
+
+  const { createTagsMenu } = useFacetMenu();
+
+  const { getCollapseHandlers, toGroupValue } = useGroupStrip();
+
+  const { isPickedRow, toRowValues, toTaggedIds } = useStripItems();
+
+  const { getRootGrouping } = useGroupFields();
 
   // 🏗 Setup
   const grouping = flattenGroupRuns(runs);
-  const defaultValue = getRootGrouping(fields).map((level) => level.field);
+  const defaultValue: string[] = [];
+
+  for (const level of getRootGrouping(fields)) {
+    defaultValue.push(level.field);
+  }
+
   // A chip's menu lists the whole tree, as the Group list does; the row picked replaces its facet.
   const toMenu = (
     indexes: readonly number[],
@@ -103,15 +106,10 @@ export function GroupRunChips(
           return;
         }
 
+        const picked = isDefaultGrouping ? picks : toTaggedIds(next, value);
+
         onGroupingChange(
-          replaceGroupRun(
-            isDefaultGrouping ? picks : toTaggedIds(next, value),
-            {
-              fields,
-              grouping,
-              levels: indexes,
-            },
-          ),
+          replaceGroupRun(picked, { fields, grouping, levels: indexes }),
         );
       },
       selectable: isPickedRow,
@@ -119,6 +117,9 @@ export function GroupRunChips(
     });
 
   // 💪 Handlers
+  const regroup = (next: readonly GroupRun[]): void => {
+    onGroupingChange(flattenGroupRuns(next));
+  };
 
   // ♻️ Lifecycle
 
@@ -131,7 +132,7 @@ export function GroupRunChips(
           icon={<Tags aria-hidden="true" />}
           label={DEFAULT_GROUP_LABEL}
           menu={toMenu([...grouping.keys()], defaultValue)}
-          {...getCollapseHandlers(view, tableGroups, defaultLevels)}
+          {...getCollapseHandlers(view, defaultLevels)}
         />
       </Fragment>
     );
@@ -149,36 +150,30 @@ export function GroupRunChips(
             runLevels[index] ?? [],
             toRowValues(toGroupValue(run.levels, fields), fields),
           )}
-          {...getCollapseHandlers(view, tableGroups, runLevels[index] ?? [])}
+          {...getCollapseHandlers(view, runLevels[index] ?? [])}
           onMoveLeft={
             index === 0
               ? undefined
               : () => {
-                  onGroupingChange(
-                    flattenGroupRuns(moveListItem(runs, index, -1)),
-                  );
+                  regroup(moveListItem(runs, index, -1));
                 }
           }
           onMoveRight={
             index === runs.length - 1
               ? undefined
               : () => {
-                  onGroupingChange(
-                    flattenGroupRuns(moveListItem(runs, index, 1)),
-                  );
+                  regroup(moveListItem(runs, index, 1));
                 }
           }
           onOnly={
             runs.length === 1
               ? undefined
               : () => {
-                  onGroupingChange(flattenGroupRuns([run]));
+                  regroup([run]);
                 }
           }
           onRemove={() => {
-            onGroupingChange(
-              flattenGroupRuns(runs.filter((_other, at) => at !== index)),
-            );
+            regroup(runs.filter((_other, at) => at !== index));
           }}
           title={pathGroupRun(run, fields)}
         />

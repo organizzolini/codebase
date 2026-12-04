@@ -1,16 +1,18 @@
+import { renderHook } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
+import { useGroupFields } from "../../../../../hooks/query/use-event-groups/hooks/use-group-fields/use-group-fields";
 import { findFacets } from "../../../../calendar-display/events-calendar/components/events-api/events-api.utilities";
 
 import { ALL_TAGS_FIELD } from "./event-group-fields.constants";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-  getRootGrouping,
   resolveEventGrouping,
-  toGroupLevel,
 } from "./event-group-fields.utilities";
+const { getRootGrouping, toGroupLevel } = renderHook(() => useGroupFields())
+  .result.current;
 
 let fields: ReturnType<typeof createEventGroupFields> = [];
 

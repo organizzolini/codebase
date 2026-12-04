@@ -1,19 +1,36 @@
+import { renderHook } from "@testing-library/react";
+import { createElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 
-import { INITIAL_TABLE_GROUPS } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-
+import { useGroupStrip } from "../../../hooks/query/use-group-strip/use-group-strip";
 import {
-  createGroupItems,
+  INITIAL_TABLE_GROUPS,
+  TableGroupsContext,
+} from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
+
+import { createGroupItems } from "./calendar-group-strip.utilities";
+import { createEventGroupFields } from "./components/event-group-model/event-group-fields.utilities";
+
+import type { TableGroupsValue } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
+import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
+const {
   getCollapseHandlers,
   labelGroupLevel,
   toGrouping,
   toGroupingChange,
   toGroupValue,
-} from "./calendar-group-strip.utilities";
-import { createEventGroupFields } from "./components/event-group-model/event-group-fields.utilities";
+} = renderHook(() => useGroupStrip()).result.current;
 
-import type { TableGroupsValue } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.types";
-import type { EventGroupLevel } from "./components/event-group-model/event-groups.types";
+const toHandlers = (
+  view: CalendarViewName,
+  groups: TableGroupsValue,
+  levels: readonly number[],
+): ReturnType<typeof getCollapseHandlers> =>
+  renderHook(() => useGroupStrip().getCollapseHandlers(view, levels), {
+    wrapper: ({ children }) =>
+      createElement(TableGroupsContext, { value: groups }, children),
+  }).result.current;
 
 const FIELDS = createEventGroupFields([
   {
@@ -368,7 +385,7 @@ describe("calendar-group-strip utilities", () => {
   describe(getCollapseHandlers, () => {
     it("acts on the levels given and no others", () => {
       const collapseAll = vi.fn();
-      const handlers = getCollapseHandlers(
+      const handlers = toHandlers(
         "table",
         {
           canCollapse: (levels) => levels.includes(1),
@@ -402,7 +419,7 @@ describe("calendar-group-strip utilities", () => {
 
     it("offers Collapse all and Expand all in the Charts and Totals too", () => {
       for (const view of ["charts", "totals"] as const) {
-        const handlers = getCollapseHandlers(
+        const handlers = toHandlers(
           view,
           groups({ canCollapse: () => true, canExpand: () => true }),
           [0],
@@ -414,7 +431,7 @@ describe("calendar-group-strip utilities", () => {
     });
 
     it("offers neither in the views of days", () => {
-      const handlers = getCollapseHandlers(
+      const handlers = toHandlers(
         "week",
         groups({ canCollapse: () => true, canExpand: () => true }),
         [0],
@@ -425,7 +442,7 @@ describe("calendar-group-strip utilities", () => {
     });
 
     it("offers only Collapse all while no group is collapsed", () => {
-      const handlers = getCollapseHandlers(
+      const handlers = toHandlers(
         "table",
         groups({ canCollapse: () => true }),
         [0],
@@ -436,7 +453,7 @@ describe("calendar-group-strip utilities", () => {
     });
 
     it("offers only Expand all while every group is collapsed", () => {
-      const handlers = getCollapseHandlers(
+      const handlers = toHandlers(
         "table",
         groups({ canExpand: () => true }),
         [0],
@@ -447,7 +464,7 @@ describe("calendar-group-strip utilities", () => {
     });
 
     it("offers both while the groups are mixed", () => {
-      const handlers = getCollapseHandlers(
+      const handlers = toHandlers(
         "table",
         groups({ canCollapse: () => true, canExpand: () => true }),
         [0],
@@ -458,7 +475,7 @@ describe("calendar-group-strip utilities", () => {
     });
 
     it("offers them in the timeline too", () => {
-      const handlers = getCollapseHandlers(
+      const handlers = toHandlers(
         "timeline",
         groups({ canCollapse: () => true, canExpand: () => true }),
         [0],
@@ -473,7 +490,7 @@ describe("calendar-group-strip utilities", () => {
       const expandAll = vi.fn();
 
       for (const view of ["charts", "totals"] as const) {
-        const handlers = getCollapseHandlers(
+        const handlers = toHandlers(
           view,
           groups({ canCollapse, canExpand: () => true, expandAll }),
           [0],
@@ -492,7 +509,7 @@ describe("calendar-group-strip utilities", () => {
     it("judges them by the groups open once one has been opened or closed", () => {
       const canCollapse = vi.fn<(levels: readonly number[]) => boolean>();
 
-      getCollapseHandlers(
+      toHandlers(
         "charts",
         groups({
           canCollapse,
@@ -506,7 +523,7 @@ describe("calendar-group-strip utilities", () => {
 
     it("offers neither where there are no rows to close", () => {
       expect(
-        getCollapseHandlers(
+        toHandlers(
           "month",
           groups({ canCollapse: () => true, canExpand: () => true }),
           [0],

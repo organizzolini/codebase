@@ -19,10 +19,10 @@ import type { TagItemRow } from "../../calendar-group-strip.types";
 import type { EventGroupField } from "../event-group-model/event-groups.types";
 import type { CascaderNode } from "@codebase/presentation";
 
+// 🌎 Public Functions
+
 // Each function below is a leaf the caller strings together, as a call stack
 // beneath the menus has little room.
-
-// 🌎 Public Functions
 
 /**
  * What each offered tag says beneath its name: its note, event count and other parents.
@@ -84,13 +84,6 @@ export function isOfferedRow(node: Readonly<CascaderNode>): boolean {
 }
 
 /**
- * Whether a row is a pick: a tag or derived period, not a root, the Tags row or a folder.
- */
-export function isPickedRow(node: Readonly<CascaderNode>): boolean {
-  return isOfferedRow(node) && !node.value.startsWith(TAG_FIELD_PREFIX);
-}
-
-/**
  * Nests rows depth first under each parent, a Sign root's Element, Modality and Polarity inside its Zodiac.
  */
 export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
@@ -122,39 +115,6 @@ export function nestTagItems(rows: readonly TagItemRow[]): CascaderNode[] {
   }
 
   return roots;
-}
-
-/**
- * Nests Element, Modality and Polarity inside Zodiac after its signs; without Zodiac, unchanged.
- */
-export function nestZodiacNodes(
-  nodes: readonly CascaderNode[],
-): CascaderNode[] {
-  const kept: CascaderNode[] = [];
-  const moved: CascaderNode[] = [];
-  let zodiac = -1;
-
-  for (const node of nodes) {
-    if (ZODIAC_DIMENSIONS.includes(node.label)) {
-      moved.push(node);
-    } else {
-      kept.push(node);
-      zodiac = node.label === "Zodiac" ? kept.length - 1 : zodiac;
-    }
-  }
-
-  const target = kept[zodiac];
-
-  if (target === undefined || moved.length === 0) {
-    return [...nodes];
-  }
-
-  kept[zodiac] = {
-    ...target,
-    children: [...(target.children ?? []), ...moved],
-  };
-
-  return kept;
 }
 
 /**
@@ -202,69 +162,6 @@ export function toFieldItem(
     label: field.menuLabel ?? field.label,
     value: field.id,
   };
-}
-
-/**
- * The list's values for ticked ids: every row of a tag under several parents.
- */
-export function toRowValues(
-  ids: readonly string[],
-  fields: readonly Readonly<{ values: readonly EventFacetValue[] }>[],
-): string[] {
-  const values: string[] = [];
-  const shared = new Set<string>();
-
-  for (const field of fields) {
-    for (const value of field.values) {
-      if (ids.includes(value.id) && (value.alsoUnder ?? []).length > 0) {
-        shared.add(value.id);
-        values.push(`${value.id}${SHARED_SEPARATOR}${value.path}`);
-      }
-    }
-  }
-
-  for (const id of ids) {
-    if (!shared.has(id)) {
-      values.push(id);
-    }
-  }
-
-  return values;
-}
-
-/**
- * The tag ids a click leaves ticked, a tag under several parents being one tag.
- */
-export function toTaggedIds(
-  next: readonly string[],
-  previous: readonly string[],
-): string[] {
-  const before = new Set<string>();
-  const changed = new Set<string>();
-  const ticked = new Set<string>();
-
-  for (const value of previous) {
-    before.add(toTagId(value));
-
-    if (!next.includes(value)) {
-      changed.add(toTagId(value));
-    }
-  }
-
-  for (const value of next) {
-    if (!before.has(toTagId(value)) || !changed.has(toTagId(value))) {
-      ticked.add(toTagId(value));
-    }
-  }
-
-  return [...ticked];
-}
-
-/**
- * The tag id a row's value holds.
- */
-export function toTagId(value: string): string {
-  return value.split(SHARED_SEPARATOR)[0] ?? value;
 }
 
 /**

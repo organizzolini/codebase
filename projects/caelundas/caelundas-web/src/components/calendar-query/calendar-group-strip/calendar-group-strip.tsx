@@ -1,5 +1,5 @@
 import { ListTree } from "lucide-react";
-import { use, useMemo } from "react";
+import { useMemo } from "react";
 
 import {
   Button,
@@ -9,29 +9,21 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useGroupFields } from "../../../hooks/query/use-event-groups/hooks/use-group-fields/use-group-fields";
+import { useStripReplace } from "../../../hooks/query/use-group-strip/hooks/use-strip-replace/use-strip-replace";
+import { useStripRuns } from "../../../hooks/query/use-group-strip/hooks/use-strip-runs/use-strip-runs";
+import { useGroupStrip } from "../../../hooks/query/use-group-strip/use-group-strip";
 import { useStripLines } from "../../../hooks/query/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/query/use-strip-lines/use-strip-lines.constants";
-import { TableGroupsContext } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
 
 import { TITLE } from "./calendar-group-strip.constants";
-import {
-  createGroupItems,
-  getGroupHint,
-} from "./calendar-group-strip.utilities";
-import { isPickedRow } from "./components/calendar-group-strip-items/calendar-group-strip-items.utilities";
-import { createGroupHandlers } from "./components/calendar-group-strip-replace/calendar-group-strip-replace.utilities";
-import {
-  listGroupChipNames,
-  toGroupRuns,
-  toRunLevels,
-} from "./components/calendar-group-strip-runs/calendar-group-strip-runs.utilities";
+import { createGroupItems } from "./calendar-group-strip.utilities";
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 import {
   createEventGroupFields,
   getDefaultGrouping,
-  getRootGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
 import { GroupRunChips } from "./components/group-run-chips/group-run-chips";
 import { PickedGroupChips } from "./components/picked-group-chips/picked-group-chips";
@@ -77,16 +69,24 @@ export function CalendarGroupStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { createGroupHandlers } = useStripReplace();
+
+  const { listGroupChipNames, toGroupRuns, toRunLevels } = useStripRuns();
+
+  const { getGroupHint } = useGroupStrip();
+
+  const { getRootGrouping } = useGroupFields();
+
   const { reference } = useStripLines();
-  const { state } = use(TableGroupsContext);
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  const { defaultLevels, grouping } = useMemo(
-    () => ({
-      defaultLevels: [...getDefaultGrouping(fields).keys()],
-      grouping: isDefaultGrouping ? getRootGrouping(fields) : linked,
-    }),
-    [fields, isDefaultGrouping, linked],
-  );
+  const { defaultLevels, fields, grouping } = useMemo(() => {
+    const created = createEventGroupFields(facets);
+
+    return {
+      defaultLevels: [...getDefaultGrouping(created).keys()],
+      fields: created,
+      grouping: isDefaultGrouping ? getRootGrouping(created) : linked,
+    };
+  }, [getRootGrouping, facets, isDefaultGrouping, linked]);
 
   // 🏗 Setup
   const items = useMemo(() => createGroupItems(fields), [fields]);
@@ -94,18 +94,12 @@ export function CalendarGroupStrip(
     const grouped = toGroupRuns(grouping);
 
     return { runLevels: toRunLevels(grouped), runs: grouped };
-  }, [grouping]);
+  }, [toRunLevels, toGroupRuns, grouping]);
   // Read here, not in a memo callback, which would add a frame to every stack beneath.
-  const names = listGroupChipNames({
-    fields,
-    isDefaultGrouping,
-    runs,
-    state,
-    view,
-  });
+  const names = listGroupChipNames({ fields, isDefaultGrouping, runs, view });
 
   // 💪 Handlers
-  const { applyValues, rowValues } = createGroupHandlers({
+  const { applyValues, isPickedRow, rowValues } = createGroupHandlers({
     fields,
     grouping,
     isDefaultGrouping,

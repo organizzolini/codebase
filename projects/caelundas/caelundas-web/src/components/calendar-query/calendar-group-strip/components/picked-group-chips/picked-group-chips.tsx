@@ -1,11 +1,10 @@
 import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
+import { usePickedGroups } from "../../../../../hooks/query/use-group-strip/hooks/use-picked-groups/use-picked-groups";
+import { useGroupStrip } from "../../../../../hooks/query/use-group-strip/use-group-strip";
 import { TableGroupsContext } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import { hasGroupRows } from "../../calendar-group-strip.utilities";
 import { GroupLevelChip } from "../group-level-chip/group-level-chip";
-
-import { listPickedGroups } from "./picked-group-chips.utilities";
 
 import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { ReactNode } from "react";
@@ -30,6 +29,10 @@ export function PickedGroupChips(
   const { view } = properties;
 
   // 🪝 Hooks
+  const { listPickedGroups } = usePickedGroups();
+
+  const { hasGroupRows } = useGroupStrip();
+
   const { dispatch, state } = use(TableGroupsContext);
 
   // 🏗 Setup
