@@ -154,7 +154,7 @@ export async function refreshTagViews(
     `delete from filters where group_id in (select id from "groups" where slug = 'day')`,
   );
   await dataSource.query(
-    `insert into filters (group_id, period)
+    `insert into filters (group_id, date)
     select g.id, e.start_local_day from calendar_events e join "groups" g on g.slug = 'day'
     group by g.id, e.start_local_day`,
   );
@@ -179,7 +179,7 @@ export async function refreshTagViews(
     await dataSource.query(
       `insert into calendar_event_facts (filter_id, measure_id, measurement)
       select f.id, $1::uuid, ${aggregate}(${input}) from calendar_events e
-      join filters f on f.period = e.start_local_day
+      join filters f on f.date = e.start_local_day
       join "groups" g on g.id = f.group_id and g.slug = 'day'
       group by f.id having ${aggregate}(${input}) <> 0`,
       [id],

@@ -51,12 +51,12 @@ export class FactsService {
     await this.filters
       .createQueryBuilder()
       .insert()
-      .into(Filter, ["groupId", "date"])
+      .into(Filter, ["date", "groupId"])
       .valuesFromSelect(
         this.events
           .createQueryBuilder("e")
-          .select("cast(:dayGroup as uuid)", "group_id")
-          .addSelect("e.start_local_day", "date")
+          .select("e.start_local_day", "date")
+          .addSelect("cast(:dayGroup as uuid)", "group_id")
           .groupBy("e.startLocalDay")
           .setParameter("dayGroup", groups.day),
       )
@@ -69,13 +69,13 @@ export class FactsService {
     const insert = this.filters
       .createQueryBuilder()
       .insert()
-      .into(Filter, ["groupId", "parentId", "date", "tagId"])
+      .into(Filter, ["date", "groupId", "parentId", "tagId"])
       .valuesFromSelect(
         this.events
           .createQueryBuilder("e")
-          .select("cast(:tagGroup as uuid)", "group_id")
+          .select("e.start_local_day", "date")
+          .addSelect("cast(:tagGroup as uuid)", "group_id")
           .addSelect("cast(d.id as uuid)", "parent_id")
-          .addSelect("e.start_local_day", "date")
           .addSelect("t.ancestor_id", "tag_id")
           .innerJoin(CalendarEventTag, "et", "et.calendarEventId = e.id")
           .innerJoin(TagTree, "t", "t.descendantId = et.tagId")
