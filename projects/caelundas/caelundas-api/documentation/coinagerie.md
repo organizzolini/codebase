@@ -5,11 +5,11 @@
 The words this project uses, regenerated with this project's `coinagerie-check:write` Nx target.
 
 - **aggregator**:
-- **alioth**: A bright star of Ursa Major, used as a fixture in the night-sky unit tests.
+- **alioth**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **also**:
 - **altitude**: Angle above the horizon in degrees; `bottomAltitudeDegrees` sets the lowest altitude the night sky draws.
 - **angle**: The rotation in degrees the night sky is drawn at, set by sidereal time and the observer's longitude.
-- **appearance**: The night-sky options that set how the sky looks, such as colors and line widths, filled with defaults together.
+- **appearance**: The skyfield options that set how the sky looks, such as colors and line widths, filled with defaults together.
 - **applicable**:
 - **ascension**: Right ascension, a sky point's east-west coordinate in hours.
 - **aspect**: An angular relationship between two bodies, the root tag most calendar events are filed under.
@@ -23,11 +23,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: Part of the `@codebase/caelundas-db` package name, the entities and database module this API reads through.
 - **decan**:
 - **declination**: A sky point's north-south coordinate in degrees.
-- **degree**: The angle unit of night-sky inputs and geometry, as in `latitudeDegrees`.
+- **degree**: The angle unit of skyfield inputs and geometry, as in `latitudeDegrees`.
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
 - **dimension**:
 - **divide**:
-- **dubhe**: A bright star of Ursa Major, used as a fixture in the night-sky unit tests.
+- **dubhe**: A bright star of Ursa Major, used as a fixture in the skyfield unit tests.
 - **earth**: The planet whose rotation rate sets how fast the night sky turns, `EARTH_ROTATION_RADIANS_PER_SECOND`.
 - **ecliptic**: The Sun's yearly path across the sky, which the night sky draws as a line on request.
 - **either**:
@@ -72,10 +72,10 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.
 - **rotation**: The turning of the night sky around the pole, at Earth's rotation rate.
 - **saturn**:
-- **scorpius**: A constellation used as a fixture in the night-sky input tests.
+- **scorpius**: A constellation used as a fixture in the skyfield input tests.
 - **sidereal**: Sidereal time, the angle of the stars overhead, from which the night sky's starting rotation is computed.
 - **sky**: The night sky the API renders as an SVG of stars, constellation figures, and the ecliptic.
-- **skyfield**: The real stars drawn as an animated SVG backdrop, served beside the older night-sky names until they are dropped.
+- **skyfield**: The real stars drawn as an animated SVG backdrop, served by the skyfield query.
 - **south**: The direction of negative declination or latitude; see `southern`.
 - **southern**: Test name for a request from a southern latitude, which the night sky refuses.
 - **star**: A catalog star the night sky draws, sized and colored by its magnitude and color.

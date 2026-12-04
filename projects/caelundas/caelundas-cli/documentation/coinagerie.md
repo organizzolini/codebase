@@ -18,7 +18,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **aphelion**: The point where Earth is farthest from the Sun, one of the annual solar cycle events the module builds as a calendar entry.
 - **apogee**: The farthest point of the Moon's orbit from Earth, tracked as a lunar apsis and built into apogee and perigee calendar events.
 - **apside**: Extreme point of a body's orbit, mapped in the ephemeris constants to its Swiss Ephemeris integer for the node or apogee.
-- **aquarius**: Zodiac sign name used as a sign key in ingress events, and as the Aqr constellation row in the night-sky seed data.
+- **aquarius**: Zodiac sign name used as a sign key in ingress events, and as the Aqr constellation row in the skyfield seed data.
 - **ascension**: Right ascension of a star, stored on the star entity in hours and used to place stars when the night sky is drawn.
 - **aspect**: A fixed angular relationship between two bodies, such as conjunct or trine, detected by the aspects module and stored as calendar events.
 - **asteroid**: One of the four tracked asteroids, such as Ceres or Juno, included as bodies in aspect and ephemeris calculations.
@@ -27,7 +27,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **autumnal**: The autumnal equinox event, built by the annual solar cycle events service with the title Autumnal Equinox.
 - **azalt**: Swiss Ephemeris azalt function that converts ecliptic positions to azimuth and altitude in the horizon ephemeris service.
 - **azimuth**: Compass bearing of a body along the horizon, one of the horizon ephemeris fields the calendar can carry.
-- **band**: Latitude band index used by the night-sky projection code to bin star vertices and find their neighbors.
+- **band**: Latitude band index used by the skyfield projection code to bin star vertices and find their neighbors.
 - **beltane**: The Beltane cross-quarter event, built by the annual solar cycle service on the day between the spring equinox and solstice.
 - **benefic**:
 - **biquintile**: Harmonic aspect of 144 degrees, defined in the caelundas constants and detected by the specialty aspects service.
@@ -43,7 +43,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **civil**: First of three twilight kinds, with nautical and astronomical, that the twilight module emits to mark dawn and dusk.
 - **conjunct**: The zero-degree aspect, written as an adjective the way every aspect is named, as in Sun conjunct Moon; conjunction is the noun.
 - **conjunction**: The zero-degree alignment of two bodies, the aspect that every pair in a stellium must satisfy within the orb.
-- **constellation**: A star-chart region stored in the constellation table with its designation and zodiac, loaded by the night-sky command.
+- **constellation**: A star-chart region stored in the constellation table with its designation and zodiac, loaded by the skyfield command.
 - **coordinate**: A longitude, latitude, or azimuth pair for a body or observer, validated as the LATITUDE and LONGITUDE inputs.
 - **cradle**: Quadruple compound pattern mapped to a bed glyph in the symbol constants, one of the compound shapes the composer detects.
 - **crescent**: Moon phase span of 45 degrees of elongation from new Moon toward first quarter, one of the eight phases the caelundas times.
@@ -55,7 +55,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decade**:
 - **decan**: One of three 10-degree thirds of a zodiac sign, numbered 1 to 3, whose ingresses the ingresses module detects.
 - **decile**: Harmonic aspect at 36 degrees, one tenth of a full circle, drawn with a perpendicular symbol.
-- **declination**: Angle north or south of the celestial equator, used as the star catalog's dec coordinate in night-sky figures.
+- **declination**: Angle north or south of the celestial equator, used as the star catalog's dec coordinate in skyfield figures.
 - **decuple**: Stellium of ten bodies in conjunction, labeled decuple stellium and drawn with its own symbol in calendar events.
 - **degree**: Angular unit of ecliptic longitude, in which signs span 30 degrees, decans 10, and every orb and threshold is set.
 - **designation**: IAU abbreviation such as UMa that identifies a constellation, keyed as the constellation table's primary identifier.
@@ -65,7 +65,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **disc**: Apparent circular face of the Sun or Moon as seen from the observer, whose radius decides eclipse overlap geometry.
 - **divide**:
 - **domicile**:
-- **dubhe**: Alpha Ursae Majoris, a bright catalog star that night-sky unit tests use as a fixture.
+- **dubhe**: Alpha Ursae Majoris, a bright catalog star that skyfield unit tests use as a fixture.
 - **duodecuple**: Stellium of twelve bodies in conjunction, labeled duodecuple stellium and assigned its own symbol in the stellium constants.
 - **dusk**: Evening twilight moment when the Sun sinks through a depression angle, closing civil, nautical, or astronomical evening light.
 - **earth**: Home planet of the observer, whose orbit sets perihelion and aphelion and whose shadow causes lunar eclipses.
@@ -105,7 +105,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **hexagon**: Six-body compound pattern of six trines and six sextiles, detected as a valid arrangement of sextuple aspects.
 - **hexagram**: Six-body Star of David pattern, drawn from two interlocked triangles, that the sextuple-aspects service validates.
 - **hipparco**: Stem of Hipparcos, the star survey whose catalog number keys the stars table as hipparcos_number and ends each constellation edge.
-- **hor**: Constellation abbreviation for Horologium in the night-sky seed data, one of its non-zodiac constellations.
+- **hor**: Constellation abbreviation for Horologium in the skyfield seed data, one of its non-zodiac constellations.
 - **horizon**: The observer's visible boundary of sky, where altitude zero sits, used to define rise, set, and twilight thresholds.
 - **horizontal**: Coordinate frame of azimuth and elevation measured from the observer's horizon, the frame Sun and Moon altitudes are reported in.
 - **hourglass**: Quadruple compound pattern formed from squares and oppositions, its symbol an hourglass shape in tag tables.
@@ -113,7 +113,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **imbolc**: Celtic cross-quarter day in the annual solar cycle, placed between the winter solstice and the spring equinox.
 - **inferior**: Conjunction of an inner planet between Earth and the Sun, used for Mercury and Venus phase and conjunction events.
 - **infix**:
-- **ingest**: Load the star catalog and constellation figures into the database through the night-sky command.
+- **ingest**: Load the star catalog and constellation figures into the database through the skyfield command.
 - **ingress**: Moment a body crosses a sign, decan, or 15-degree midpoint boundary, the event the ingresses module detects.
 - **instant**: Moment with equal start and end, such as a single-minute event, stored as the same timestamp in both columns.
 - **jd**: Julian Day number, the continuous day count from the utc_to_jd function that Swiss Ephemeris uses for time.
@@ -126,17 +126,17 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **lammas**: The August cross-quarter day in the annual solar cycle, built by the Lammas event builder.
 - **latitude**: Angle north or south of the reference plane in degrees, also the observer's LATITUDE setting from -90 to 90.
 - **leo**: Zodiac sign and constellation named Leo, one of the twelve signs an event can be tagged with.
-- **libra**: Zodiac sign mapped to its own symbol in the caelundas symbol table and listed as a constellation in the night-sky seed.
+- **libra**: Zodiac sign mapped to its own symbol in the caelundas symbol table and listed as a constellation in the skyfield seed.
 - **lilith**: Lunar body tracked as the mean lunar apogee, a smooth average that sits alongside the osculating lunar apogee.
 - **limb**: Outer edge of the Sun or Moon's disc, whose upper edge sets the daily-cycle sunrise, sunset, moonrise and moonset times.
 - **longitude**: Angle in degrees placing a body along the ecliptic, and the observer east-west coordinate set by LONGITUDE.
 - **luminary**:
 - **lunar**: Relating to the Moon, covering its phases, nodes, apogee and perigee, daily rise and set, and eclipse events.
-- **mag**: Column of the night-sky star catalog holding a star's brightness on the astronomical magnitude scale.
-- **magnitude**: Brightness of a body on the astronomical scale, estimated by the phenomena service and listed in the night-sky star catalog.
+- **mag**: Column of the skyfield star catalog holding a star's brightness on the astronomical magnitude scale.
+- **magnitude**: Brightness of a body on the astronomical scale, estimated by the phenomena service and listed in the skyfield star catalog.
 - **malefic**:
 - **martian**: Group label in the caelundas constants for the Mars phase events, such as its conjunctions and opposition.
-- **merak**: Star in the Big Dipper, used as a sample catalog row in the night-sky service unit tests.
+- **merak**: Star in the Big Dipper, used as a sample catalog row in the skyfield service unit tests.
 - **mercurian**: Group label for Mercury's phase events in the caelundas constants and types, such as its elongations.
 - **mercury**: Planet body tracked for stations, conjunctions, and elongations, with a Mercury tag in the events seed data.
 - **modality**: Each sign's modality, cardinal, fixed, or mutable, which an event in that sign also carries as a tag.
@@ -169,7 +169,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **personal**:
 - **phase**: Stage of a body's cycle relative to the Sun, covering Moon phases and planetary phase events in this calendar.
 - **phenomenon**: Singular form of phenomena, the ephemeris service group that computes illumination, magnitude, and horizon events.
-- **pisces**: Zodiac sign spanning 330 to 360 degrees of longitude, named in the night-sky seed as Psc.
+- **pisces**: Zodiac sign spanning 330 to 360 degrees of longitude, named in the skyfield seed as Psc.
 - **planet**: Tag category grouping the bodies events are about. Unlike the astronomical term, it includes the Sun and Moon. Named Planet in the events seed data.
 - **planetary**: Describes phase and direction events of the non-luminary planets, such as Mercury's conjunctions or Mars's opposition.
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
@@ -184,7 +184,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **quincunx**: Aspect of 150 degrees between two bodies, listed with the semi-sextile and semi-square in the caelundas constants.
 - **quintile**: Aspect of 72 degrees, a fifth-harmonic angle listed in the caelundas aspect angle table.
 - **quintuple**: Compound aspect of five bodies, detected by the quintuple aspect composer from sets of pairwise aspects.
-- **ra**: Right ascension column in the night-sky star catalog, the equatorial coordinate that positions each star.
+- **ra**: Right ascension column in the skyfield star catalog, the equatorial coordinate that positions each star.
 - **radial**: Describes motion along the line from Earth to a body, whose sign change marks each lunar or solar apsis.
 - **radius**: Apparent angular size of the Sun or Moon's disc, which the daily-cycle timing accounts for at rise and set.
 - **rectangle**: Compound configuration formed by two oppositions joined by four sextiles, named in the aspect constants.
@@ -192,7 +192,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **refraction**: Atmospheric bending of light near the horizon, a 34 arcminute correction applied to rise and set times.
 - **retrograde**: Apparent backward motion of a planet across the sky, detected as stations and the periods between them.
 - **rise**: Daily-cycle event when a body's upper limb crosses above the horizon, the counterpart to set.
-- **sagittarius**: Zodiac sign and constellation spanning 240 to 270 degrees of longitude, listed as Sgr in the night-sky seed.
+- **sagittarius**: Zodiac sign and constellation spanning 240 to 270 degrees of longitude, listed as Sgr in the skyfield seed.
 - **samhain**: Celtic cross-quarter day falling near November 1, built by the annual solar cycle events service.
 - **saturn**: A body in the caelundas list, a slow outer planet whose positions, stations, and aspects come from the ephemeris.
 - **scorpio**: The eighth zodiac sign, spanning 210 to 240 degrees of longitude, mapped to the Water element and its symbol.
@@ -208,7 +208,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **sextuple**: Compound pattern of six bodies, such as a hexagram, that the sextuple-aspects module detects from its hexagon arrangement.
 - **shadow**: Umbra or penumbra cone that Earth or the Moon casts, whose geometry decides eclipse type and the totality of each eclipse.
 - **sixteenth**:
-- **sky**: The night-sky module's catalog of stars, constellations, and figure lines, and the command that renders that stored sky.
+- **sky**: The skyfield module's catalog of stars, constellations, and figure lines, and the command that renders that stored sky.
 - **skyfield**: The command that ingests the star catalog and constellation figures.
 - **social**:
 - **solar**: Relating to the Sun, naming the solar eclipse kind, the annual solar cycle module, and the solar events of daily cycles.
@@ -216,7 +216,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **south**: The south lunar node, opposite the north node, computed but used in no event; also the south part of the stored night sky.
 - **spring**: Season of the annual solar cycle from the vernal equinox to the summer solstice, tagged on events such as Beltane.
 - **square**: Major aspect at exactly 90 degrees of separation, one of the five major aspects and the base of T-square patterns.
-- **star**: Catalog star from the Hipparcos-keyed table, placed as a vertex of constellation figure lines by the night-sky module.
+- **star**: Catalog star from the Hipparcos-keyed table, placed as a vertex of constellation figure lines by the skyfield module.
 - **station**: Stationary point where a planet's longitude speed passes zero, recorded as morning or evening station events by the retrogrades module.
 - **stellium**: Group of three or more bodies that are all in conjunction within the 8 degree orb, detected as maximal cliques by the stellium module.
 - **subgraph**:
@@ -252,7 +252,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **venusian**: Adjective for Venus-specific phase events, such as morning and evening star visibility spans in the Venusian phase service.
 - **verb**: Label in event metadata that maps each aspect phase to its lowercase form, such as forming, dissolving, or perfective.
 - **vernal**: Describes the vernal equinox, the spring point of the annual solar cycle that the event service emits as an event.
-- **vertex**: Corner point of a constellation figure, matched to a catalog star within 0.05 degrees by the night-sky utilities.
+- **vertex**: Corner point of a constellation figure, matched to a catalog star within 0.05 degrees by the skyfield utilities.
 - **vesta**: One of four asteroids tracked as a body in aspects and positions, and usable as a vertex in sextuple hexagram composition.
 - **virgo**: The sixth zodiac sign, spanning 150 to 180 degrees of longitude, mapped to the Earth element and its symbol.
 - **visibility**: Morning or evening star visibility span of Mercury or Venus, the time a planet is seen before sunrise or after sunset.
