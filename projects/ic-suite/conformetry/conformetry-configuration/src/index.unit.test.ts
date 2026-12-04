@@ -26,12 +26,17 @@ describe("conformetry-configuration index", () => {
     expect(ALL_TEMPLATES_SELECTION).toBeDefined();
   });
 
-  it("publishes one service and one module, and no other collaborator", () => {
-    // Only the service and the module are public; the other collaborators are reached through the facade.
+  it("publishes the facade and the rendering service, and no other collaborator", () => {
+    // Only the facade and the rendering service, which the language validators inject for placeholder capture, are public; the other collaborators are reached through the facade.
     expect(
       Object.entries(surface)
         .filter(([name]) => name.endsWith("Service") || name.endsWith("Module"))
         .map(([name]) => name),
-    ).toStrictEqual(["ConfigurationModule", "ConfigurationService"]);
+    ).toStrictEqual([
+      "ConfigurationModule",
+      "ConfigurationService",
+      "RenderingModule",
+      "RenderingService",
+    ]);
   });
 });
