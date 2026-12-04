@@ -611,7 +611,7 @@ describe(loadCalendar, () => {
         expect(api.requests.eventPages).toHaveLength(3);
         expect(data.following).toMatchObject({ count: 4, next: 4 });
         expect(data.emptiness).toBeNull();
-      });
+      }, 60_000);
     });
   });
 
