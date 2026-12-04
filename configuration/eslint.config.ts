@@ -29,6 +29,7 @@ import eslintPluginYml from "eslint-plugin-yml";
 import tseslint from "typescript-eslint";
 
 import { conventionalLogMessagePlugin } from "@codebase/observability/eslint";
+import { noEnumPlugin } from "@codebase/observability/eslint/no-enum";
 
 import type { ConfigWithExtends } from "typescript-eslint";
 
@@ -679,9 +680,11 @@ export default [
     ],
     plugins: {
       "logger-convention": conventionalLogMessagePlugin,
+      "no-enum": noEnumPlugin,
     },
     rules: {
       "logger-convention/conventional-log-message": "error",
+      "no-enum/no-enum": "error",
     },
   },
 
@@ -1345,6 +1348,16 @@ export default [
             "Program > :not(ImportDeclaration):not(VariableDeclaration[kind='const']):not(ExportNamedDeclaration[declaration.type='VariableDeclaration'][declaration.kind='const']):not(ExportDefaultDeclaration[declaration.type='VariableDeclaration'][declaration.kind='const']):not(ClassDeclaration[superClass.type='Identifier'][superClass.name='Error']):not(ExportNamedDeclaration[declaration.type='ClassDeclaration'][declaration.superClass.type='Identifier'][declaration.superClass.name='Error']):not(ExportDefaultDeclaration[declaration.type='ClassDeclaration'][declaration.superClass.type='Identifier'][declaration.superClass.name='Error'])",
         },
       ],
+    },
+  },
+
+  // 🧩 GraphQL Type Files
+  // An entities or inputs file declares the object and input types of one module, so
+  // several classes belong in it; the module's name, not the class count, bounds it.
+  {
+    files: ["**/*.entities.ts", "**/*.inputs.ts"],
+    rules: {
+      "max-classes-per-file": "off",
     },
   },
 
