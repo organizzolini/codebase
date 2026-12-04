@@ -4,8 +4,8 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 import { mapConnection } from "@codebase/interface";
 
 import { LiteratureService } from "../../literature.service";
-import { toTokenType } from "../../literature.utilities";
 import { TokenConnectionType } from "../connections/literature-connection.entities";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 
 import { TokenType } from "./token.entities";
 import { TokensArguments } from "./tokens-arguments.entities";
@@ -22,6 +22,8 @@ export class TokensResolver {
   public constructor(
     @Inject(LiteratureService)
     private readonly literatureService: LiteratureService,
+    @Inject(LiteratureMappingService)
+    private readonly mappingService: LiteratureMappingService,
   ) {}
 
   // 🔎 Queries
@@ -35,7 +37,9 @@ export class TokensResolver {
       arguments_.lineId,
       arguments_,
     );
-    return mapConnection(tokens, toTokenType);
+    return mapConnection(tokens, (value) =>
+      this.mappingService.toTokenType(value),
+    );
   }
 
   // 🖋️ Mutations

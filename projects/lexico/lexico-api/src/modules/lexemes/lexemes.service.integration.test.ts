@@ -17,6 +17,8 @@ import {
 } from "../../../testing/database";
 
 import { LexemesService } from "./lexemes.service";
+import { FormsService } from "./modules/forms/forms.service";
+import { InflectionsService } from "./modules/inflections/inflections.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";
@@ -64,7 +66,11 @@ describe("lexemes service integration suite", () => {
     database = await startLexicoDatabaseTestingModule([Lexeme]);
 
     const lexemes: Repository<Lexeme> = database.repository(Lexeme);
-    service = new LexemesService(lexemes);
+    service = new LexemesService(
+      lexemes,
+      new FormsService(),
+      new InflectionsService(),
+    );
 
     puella = await lexemes.save(createNoun("puella", "girl, maiden"));
     rosa = await lexemes.save(createNoun("rosa", "rose"));

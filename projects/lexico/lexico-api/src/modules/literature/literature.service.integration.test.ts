@@ -17,6 +17,7 @@ import {
 } from "../../../testing/database";
 
 import { LiteratureService } from "./literature.service";
+import { LiteraturePaginationService } from "./modules/pagination/literature-pagination.service";
 
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -105,6 +106,7 @@ describe("literature pagination integration suite", () => {
       database.repository(Line),
       database.repository(Text),
       database.repository(Token),
+      new LiteraturePaginationService(),
     );
 
     authors["vergil"] = await seedAuthor("Vergil", "vergil");

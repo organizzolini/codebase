@@ -1,4 +1,4 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import {
   In,
@@ -9,7 +9,7 @@ import {
   Token,
 } from "@codebase/lexico-db";
 
-import { paginateQueryByParent } from "./literature-relations.utilities";
+import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 
 import type { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import type {
@@ -36,6 +36,8 @@ export class LiteratureRelationsService {
     private readonly textRepository: Repository<Text>,
     @InjectRepository(Token)
     private readonly tokenRepository: Repository<Token>,
+    @Inject(LiteratureRelationsPagingService)
+    private readonly pagingService: LiteratureRelationsPagingService,
   ) {}
 
   // 🔐 Private Fields
@@ -166,7 +168,7 @@ export class LiteratureRelationsService {
     parentTextIds: readonly string[],
     pagination?: PaginationArguments,
   ): Promise<Map<string, Connection<Text>>> {
-    return paginateQueryByParent(
+    return this.pagingService.paginateQueryByParent(
       {
         alias: "text",
         load: () => this.selectTexts(),
@@ -185,7 +187,7 @@ export class LiteratureRelationsService {
     textIds: readonly string[],
     pagination?: PaginationArguments,
   ): Promise<Map<string, Connection<Line>>> {
-    return paginateQueryByParent(
+    return this.pagingService.paginateQueryByParent(
       {
         alias: "line",
         load: () =>
@@ -209,7 +211,7 @@ export class LiteratureRelationsService {
     authorIds: readonly string[],
     pagination?: PaginationArguments,
   ): Promise<Map<string, Connection<Text>>> {
-    return paginateQueryByParent(
+    return this.pagingService.paginateQueryByParent(
       {
         alias: "text",
         load: () => this.selectTexts(),
@@ -231,7 +233,7 @@ export class LiteratureRelationsService {
     lineIds: readonly string[],
     pagination?: PaginationArguments,
   ): Promise<Map<string, Connection<Token>>> {
-    return paginateQueryByParent(
+    return this.pagingService.paginateQueryByParent(
       {
         alias: "token",
         load: () =>

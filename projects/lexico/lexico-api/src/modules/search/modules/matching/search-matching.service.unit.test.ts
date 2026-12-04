@@ -2,7 +2,7 @@
 
 /* cspell:words puella puellam puellamque aquave videsne vides neque atque denique amavisti amavisse amandi amatum */
 
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   AdjectivalForm,
@@ -15,38 +15,40 @@ import {
   ParticipleForm,
   SupineForm,
 } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme.entities";
-
+import { createLexemesMapper } from "../../../../../testing/mappers";
+import { LexemesService } from "../../../lexemes/lexemes.service";
+import { LexemeType } from "../../../lexemes/modules/lexeme-queries/lexeme.entities";
 import {
   LexemeSearchResult,
   SearchMatchSource,
-} from "./modules/search-results/search.entities";
-import {
-  decomposeEnclitic,
-  formatFormIdentifier,
-  fuzzyScoreToDistance,
-  maximumFuzzyDistance,
-  toEnglishMatchSource,
-  toLatinMatchSource,
-  toLexemeSearchResult,
-  toRankedScore,
-} from "./search.utilities";
+} from "../search-results/search.entities";
 
-describe("search utilities suite", () => {
-  describe(decomposeEnclitic, () => {
+import { SearchMatchingService } from "./search-matching.service";
+
+describe(SearchMatchingService, () => {
+  let service: SearchMatchingService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(SearchMatchingService, {
+      providers: [{ provide: LexemesService, useValue: createLexemesMapper() }],
+    }));
+  });
+
+  describe("decomposeEnclitic", () => {
     it("decomposes words ending in -que, -ve, -ne", () => {
       expect.hasAssertions();
 
-      expect(decomposeEnclitic("puellamque")).toStrictEqual({
+      expect(service.decomposeEnclitic("puellamque")).toStrictEqual({
         enclitic: "que",
         host: "puellam",
       });
-      expect(decomposeEnclitic("aquave")).toStrictEqual({
+      expect(service.decomposeEnclitic("aquave")).toStrictEqual({
         enclitic: "ve",
         host: "aqua",
       });
-      expect(decomposeEnclitic("videsne")).toStrictEqual({
+      expect(service.decomposeEnclitic("videsne")).toStrictEqual({
         enclitic: "ne",
         host: "vides",
       });
@@ -55,15 +57,15 @@ describe("search utilities suite", () => {
     it("does not strip false positive hosts like neque, atque, denique", () => {
       expect.hasAssertions();
 
-      expect(decomposeEnclitic("neque")).toStrictEqual({
+      expect(service.decomposeEnclitic("neque")).toStrictEqual({
         enclitic: null,
         host: "neque",
       });
-      expect(decomposeEnclitic("atque")).toStrictEqual({
+      expect(service.decomposeEnclitic("atque")).toStrictEqual({
         enclitic: null,
         host: "atque",
       });
-      expect(decomposeEnclitic("denique")).toStrictEqual({
+      expect(service.decomposeEnclitic("denique")).toStrictEqual({
         enclitic: null,
         host: "denique",
       });
@@ -72,14 +74,14 @@ describe("search utilities suite", () => {
     it("returns unmodified word when no enclitic matches", () => {
       expect.hasAssertions();
 
-      expect(decomposeEnclitic("amare")).toStrictEqual({
+      expect(service.decomposeEnclitic("amare")).toStrictEqual({
         enclitic: null,
         host: "amare",
       });
     });
   });
 
-  describe(formatFormIdentifier, () => {
+  describe("formatFormIdentifier", () => {
     it("formats FiniteVerbForm", () => {
       expect.hasAssertions();
 
@@ -90,7 +92,7 @@ describe("search utilities suite", () => {
       form.voice = "active";
       form.mood = "indicative";
 
-      expect(formatFormIdentifier(form)).toBe(
+      expect(service.formatFormIdentifier(form)).toBe(
         "first person singular present active indicative",
       );
     });
@@ -105,7 +107,7 @@ describe("search utilities suite", () => {
       form2.voice = "passive";
       form2.mood = "subjunctive";
 
-      expect(formatFormIdentifier(form2)).toBe(
+      expect(service.formatFormIdentifier(form2)).toBe(
         "second person plural imperfect passive subjunctive",
       );
 
@@ -116,7 +118,7 @@ describe("search utilities suite", () => {
       form3.voice = "active";
       form3.mood = "imperative";
 
-      expect(formatFormIdentifier(form3)).toBe(
+      expect(service.formatFormIdentifier(form3)).toBe(
         "third person singular future active imperative",
       );
     });
@@ -128,14 +130,14 @@ describe("search utilities suite", () => {
       nominal.case = "nominative";
       nominal.number = "singular";
 
-      expect(formatFormIdentifier(nominal)).toBe("nominative singular");
+      expect(service.formatFormIdentifier(nominal)).toBe("nominative singular");
 
       const adjectival = new AdjectivalForm();
       adjectival.case = "accusative";
       adjectival.number = "plural";
       adjectival.gender = "feminine";
 
-      expect(formatFormIdentifier(adjectival)).toBe(
+      expect(service.formatFormIdentifier(adjectival)).toBe(
         "accusative plural feminine",
       );
     });
@@ -147,7 +149,7 @@ describe("search utilities suite", () => {
       participle.tense = "perfect";
       participle.voice = "passive";
 
-      expect(formatFormIdentifier(participle)).toBe(
+      expect(service.formatFormIdentifier(participle)).toBe(
         "perfect passive participle",
       );
     });
@@ -159,30 +161,32 @@ describe("search utilities suite", () => {
       infinitive.tense = "present";
       infinitive.voice = "active";
 
-      expect(formatFormIdentifier(infinitive)).toBe(
+      expect(service.formatFormIdentifier(infinitive)).toBe(
         "present active infinitive",
       );
 
       const gerund = new GerundForm();
       gerund.case = "genitive";
 
-      expect(formatFormIdentifier(gerund)).toBe("genitive gerund");
+      expect(service.formatFormIdentifier(gerund)).toBe("genitive gerund");
 
       const supine = new SupineForm();
       supine.case = "accusative";
 
-      expect(formatFormIdentifier(supine)).toBe("accusative supine");
+      expect(service.formatFormIdentifier(supine)).toBe("accusative supine");
 
       const adverb = new AdverbForm();
       adverb.degree = "positive";
 
-      expect(formatFormIdentifier(adverb)).toBe("positive adverb");
+      expect(service.formatFormIdentifier(adverb)).toBe("positive adverb");
     });
 
     it("returns null for non-matching form instances", () => {
       expect.hasAssertions();
 
-      expect(formatFormIdentifier({} as unknown as NominalForm)).toBeNull();
+      expect(
+        service.formatFormIdentifier({} as unknown as NominalForm),
+      ).toBeNull();
     });
 
     it("formats finite verb form", () => {
@@ -195,7 +199,7 @@ describe("search utilities suite", () => {
       form.voice = "active";
       form.mood = "indicative";
 
-      expect(formatFormIdentifier(form)).toBe(
+      expect(service.formatFormIdentifier(form)).toBe(
         "first person singular present active indicative",
       );
     });
@@ -207,7 +211,7 @@ describe("search utilities suite", () => {
       form.case = "nominative";
       form.number = "singular";
 
-      expect(formatFormIdentifier(form)).toBe("nominative singular");
+      expect(service.formatFormIdentifier(form)).toBe("nominative singular");
     });
 
     it("formats adjectival form", () => {
@@ -218,7 +222,9 @@ describe("search utilities suite", () => {
       form.number = "plural";
       form.gender = "feminine";
 
-      expect(formatFormIdentifier(form)).toBe("accusative plural feminine");
+      expect(service.formatFormIdentifier(form)).toBe(
+        "accusative plural feminine",
+      );
     });
 
     it("formats participle form", () => {
@@ -228,7 +234,9 @@ describe("search utilities suite", () => {
       form.tense = "perfect";
       form.voice = "passive";
 
-      expect(formatFormIdentifier(form)).toBe("perfect passive participle");
+      expect(service.formatFormIdentifier(form)).toBe(
+        "perfect passive participle",
+      );
     });
 
     it("formats infinitive form", () => {
@@ -238,7 +246,9 @@ describe("search utilities suite", () => {
       form.tense = "present";
       form.voice = "active";
 
-      expect(formatFormIdentifier(form)).toBe("present active infinitive");
+      expect(service.formatFormIdentifier(form)).toBe(
+        "present active infinitive",
+      );
     });
 
     it("formats gerund form", () => {
@@ -247,7 +257,7 @@ describe("search utilities suite", () => {
       const form = new GerundForm();
       form.case = "genitive";
 
-      expect(formatFormIdentifier(form)).toBe("genitive gerund");
+      expect(service.formatFormIdentifier(form)).toBe("genitive gerund");
     });
 
     it("formats supine form", () => {
@@ -256,7 +266,7 @@ describe("search utilities suite", () => {
       const form = new SupineForm();
       form.case = "accusative";
 
-      expect(formatFormIdentifier(form)).toBe("accusative supine");
+      expect(service.formatFormIdentifier(form)).toBe("accusative supine");
     });
 
     it("formats adverb form", () => {
@@ -265,14 +275,14 @@ describe("search utilities suite", () => {
       const form = new AdverbForm();
       form.degree = "comparative";
 
-      expect(formatFormIdentifier(form)).toBe("comparative adverb");
+      expect(service.formatFormIdentifier(form)).toBe("comparative adverb");
     });
   });
 
-  describe(toLatinMatchSource, () => {
+  describe("toLatinMatchSource", () => {
     it("names the tier each Latin score comes from", () => {
       expect(
-        [1, 0.9, 0.8, 0.7].map((score) => toLatinMatchSource(score)),
+        [1, 0.9, 0.8, 0.7].map((score) => service.toLatinMatchSource(score)),
       ).toStrictEqual([
         SearchMatchSource.LEMMA_EXACT,
         SearchMatchSource.WORD_EXACT,
@@ -283,19 +293,19 @@ describe("search utilities suite", () => {
 
     it("reads each fuzzy score as a fuzzy match", () => {
       expect(
-        [0.3, 0.2].map((score) => toLatinMatchSource(score)),
+        [0.3, 0.2].map((score) => service.toLatinMatchSource(score)),
       ).toStrictEqual([SearchMatchSource.FUZZY, SearchMatchSource.FUZZY]);
     });
 
     it("reads a score no tier gives as a fuzzy match", () => {
-      expect(toLatinMatchSource(0.55)).toBe(SearchMatchSource.FUZZY);
+      expect(service.toLatinMatchSource(0.55)).toBe(SearchMatchSource.FUZZY);
     });
   });
 
-  describe(toEnglishMatchSource, () => {
+  describe("toEnglishMatchSource", () => {
     it("names the tier each English score comes from", () => {
       expect(
-        [1, 0.8, 0.6].map((score) => toEnglishMatchSource(score)),
+        [1, 0.8, 0.6].map((score) => service.toEnglishMatchSource(score)),
       ).toStrictEqual([
         SearchMatchSource.TRANSLATION_EXACT,
         SearchMatchSource.TRANSLATION_PREFIX,
@@ -304,33 +314,33 @@ describe("search utilities suite", () => {
     });
   });
 
-  describe(fuzzyScoreToDistance, () => {
+  describe("fuzzyScoreToDistance", () => {
     it("reads the edit distance a fuzzy score was given for", () => {
       expect(
-        [0.3, 0.2].map((score) => fuzzyScoreToDistance(score)),
+        [0.3, 0.2].map((score) => service.fuzzyScoreToDistance(score)),
       ).toStrictEqual([1, 2]);
     });
   });
 
-  describe(maximumFuzzyDistance, () => {
+  describe("maximumFuzzyDistance", () => {
     it("allows no edits to a short term, one to a medium one, and two to a long one", () => {
       expect(
         ["am", "amo", "amoro", "amabilis"].map((term) =>
-          maximumFuzzyDistance(term),
+          service.maximumFuzzyDistance(term),
         ),
       ).toStrictEqual([0, 1, 1, 2]);
     });
   });
 
-  describe(toRankedScore, () => {
+  describe("toRankedScore", () => {
     it("reads a negated numeric sort key back as the score", () => {
       expect(
-        ["-1", "-0.9", -0.6].map((key) => toRankedScore(key)),
+        ["-1", "-0.9", -0.6].map((key) => service.toRankedScore(key)),
       ).toStrictEqual([1, 0.9, 0.6]);
     });
   });
 
-  describe(toLexemeSearchResult, () => {
+  describe("toLexemeSearchResult", () => {
     it("maps a search match and the lexeme it matched to the result type", () => {
       expect.hasAssertions();
 
@@ -338,7 +348,7 @@ describe("search utilities suite", () => {
         id: "lex-1",
         lemma: "puella",
       });
-      const result = toLexemeSearchResult({
+      const result = service.toLexemeSearchResult({
         distance: 1,
         enclitic: "que",
         identifiers: ["accusative singular"],

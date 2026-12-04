@@ -11,9 +11,11 @@ import { createConnection, createEdge } from "@codebase/interface";
 import { Lexeme } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createSearchMatcher } from "../../../testing/mappers";
 import { ORPHANED_GRAPHQL_TYPES } from "../lexemes/lexemes.constants";
 import { LexemeType } from "../lexemes/modules/lexeme-queries/lexeme.entities";
 
+import { SearchMatchingService } from "./modules/matching/search-matching.service";
 import {
   LexemeSearchConnection,
   LexemeSearchResult,
@@ -27,7 +29,7 @@ import type { LexemeSearchMatch } from "./search.types";
 describe(SearchResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SearchResolver, {
-      mocks: [SearchService],
+      mocks: [SearchMatchingService, SearchService],
     });
 
     expect(instance).toBeInstanceOf(SearchResolver);
@@ -62,7 +64,7 @@ describe(SearchResolver, () => {
         .mockResolvedValue(mockConnection),
     });
 
-    const resolver = new SearchResolver(mockService);
+    const resolver = new SearchResolver(mockService, createSearchMatcher());
     const result = await resolver.searchLatin({
       after: "after-c",
       before: "before-c",
@@ -123,7 +125,7 @@ describe(SearchResolver, () => {
         .mockResolvedValue(mockConnection),
     });
 
-    const resolver = new SearchResolver(mockService);
+    const resolver = new SearchResolver(mockService, createSearchMatcher());
     const result = await resolver.searchEnglish({
       after: "cursor-1",
       before: "cursor-2",
@@ -160,7 +162,7 @@ describe(SearchResolver, () => {
 
     const { module } = await buildTestingModule(SearchResolver, {
       imports: [GraphQLSchemaBuilderModule],
-      mocks: [SearchService],
+      mocks: [SearchMatchingService, SearchService],
     });
 
     const schemaFactory = module.get(GraphQLSchemaFactory);

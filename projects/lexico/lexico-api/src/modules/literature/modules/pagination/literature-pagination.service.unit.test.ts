@@ -1,27 +1,15 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { toCursor } from "@codebase/interface";
-import { Author, Line, Text, Token, Word } from "@codebase/lexico-db";
+import { Line } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createRepositoryMock } from "../../../testing/mocks";
-import { WordType } from "../words/modules/word-queries/word.entities";
+import { createRepositoryMock } from "../../../../../testing/mocks";
+import { LOAD_CHUNK_SIZE } from "../../literature.constants";
 
-import { LOAD_CHUNK_SIZE } from "./literature.constants";
-import {
-  createEmptyConnection,
-  paginateQuery,
-  slicePage,
-  toAuthorType,
-  toLineType,
-  toTextType,
-  toTokenType,
-} from "./literature.utilities";
-import { AuthorType } from "./modules/authors/author.entities";
-import { LineType } from "./modules/lines/line.entities";
-import { TextType } from "./modules/texts/text.entities";
-import { TokenType } from "./modules/tokens/token.entities";
+import { LiteraturePaginationService } from "./literature-pagination.service";
 
-import type { ConnectionQuery, PageReadRow } from "./literature.types";
+import type { ConnectionQuery, PageReadRow } from "../../literature.types";
 
 const FIRST_ID = "01a10ee5-dd0a-77b5-97b1-2c6e9baec33e";
 const SECOND_ID = "01a10ee5-dd0a-77b5-97b1-2c6e9baec33f";
@@ -31,37 +19,6 @@ const THIRD_ID = "01a10ee5-dd0a-77b5-97b1-2c6e9baec340";
 interface PageStatement {
   readonly parameters: Record<string, unknown>;
   readonly sql: string;
-}
-
-/** Builds an author with ingestion metadata the API must not expose. */
-function createAuthor(): Author {
-  return Object.assign(new Author(), {
-    id: "author-1",
-    metadata: { era: "augustan" },
-    name: "Vergil",
-    slug: "vergil",
-  });
-}
-
-/** Builds a book of a work, loaded with its author and parent work. */
-function createBook(): Text {
-  const author = createAuthor();
-  const work = Object.assign(new Text(), {
-    author,
-    id: "text-1",
-    metadata: { books: 12 },
-    parentText: null,
-    slug: "vergil/aeneid",
-    title: "Aeneid",
-  });
-  return Object.assign(new Text(), {
-    author,
-    id: "text-2",
-    parentText: work,
-    slug: "vergil/aeneid/1",
-    title: "Book I",
-    type: "book",
-  });
 }
 
 /**
@@ -117,22 +74,34 @@ function createLineQuery(
   };
 }
 
-describe("literature utilities", () => {
-  describe(slicePage, () => {
+describe(LiteraturePaginationService, () => {
+  let service: LiteraturePaginationService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      LiteraturePaginationService,
+    ));
+  });
+
+  describe("slicePage", () => {
     it("cuts to first before last and flags each cut", () => {
       expect(
-        slicePage(["a", "b", "c", "d"], { first: 3, last: 2 }),
+        service.slicePage(["a", "b", "c", "d"], { first: 3, last: 2 }),
       ).toStrictEqual({
         hasNext: true,
         hasPrevious: true,
         ids: ["b", "c"],
       });
-      expect(slicePage(["a", "b"], { first: 0, last: null })).toStrictEqual({
+      expect(
+        service.slicePage(["a", "b"], { first: 0, last: null }),
+      ).toStrictEqual({
         hasNext: true,
         hasPrevious: false,
         ids: [],
       });
-      expect(slicePage(["a", "b"], { first: null, last: null })).toStrictEqual({
+      expect(
+        service.slicePage(["a", "b"], { first: null, last: null }),
+      ).toStrictEqual({
         hasNext: false,
         hasPrevious: false,
         ids: ["a", "b"],
@@ -140,9 +109,9 @@ describe("literature utilities", () => {
     });
   });
 
-  describe(createEmptyConnection, () => {
+  describe("createEmptyConnection", () => {
     it("holds no edges, no cursors, and no count", () => {
-      expect(createEmptyConnection()).toMatchObject({
+      expect(service.createEmptyConnection()).toMatchObject({
         edges: [],
         pageInfo: { hasNextPage: false, hasPreviousPage: false },
         totalCount: 0,
@@ -150,7 +119,7 @@ describe("literature utilities", () => {
     });
   });
 
-  describe(paginateQuery, () => {
+  describe("paginateQuery", () => {
     it("loads an unlimited page in chunks and drops rows that vanished before loading", async () => {
       expect.hasAssertions();
 
@@ -163,7 +132,7 @@ describe("literature utilities", () => {
       vi.mocked(query.load).mockResolvedValue(
         ids.slice(1).map((id) => Object.assign(new Line(), { id })),
       );
-      const connection = await paginateQuery(query);
+      const connection = await service.paginateQuery(query);
 
       expect(query.load).toHaveBeenCalledTimes(2);
       expect(
@@ -186,7 +155,7 @@ describe("literature utilities", () => {
         SECOND_ID,
         THIRD_ID,
       ]);
-      const connection = await paginateQuery(query, { first: 2 });
+      const connection = await service.paginateQuery(query, { first: 2 });
 
       expect(connection.edges.map((edge) => edge.node.id)).toStrictEqual([
         FIRST_ID,
@@ -211,7 +180,7 @@ describe("literature utilities", () => {
         SECOND_ID,
         FIRST_ID,
       ]);
-      const connection = await paginateQuery(query, { last: 2 });
+      const connection = await service.paginateQuery(query, { last: 2 });
 
       expect(connection.edges.map((edge) => edge.node.id)).toStrictEqual([
         SECOND_ID,
@@ -225,7 +194,7 @@ describe("literature utilities", () => {
       expect.hasAssertions();
 
       const { query, statements } = createLineQuery([FIRST_ID]);
-      const connection = await paginateQuery(query, {
+      const connection = await service.paginateQuery(query, {
         after: "not-a-cursor",
         before: toCursor({ id: "not-a-uuid" }),
         first: -1,
@@ -251,7 +220,7 @@ describe("literature utilities", () => {
         before: { id: FIRST_ID, key: 2 },
         hasRowBefore: false,
       });
-      const connection = await paginateQuery(query, {
+      const connection = await service.paginateQuery(query, {
         after: toCursor({ id: THIRD_ID }),
         before: toCursor({ id: FIRST_ID }),
       });
@@ -276,7 +245,7 @@ describe("literature utilities", () => {
       const { query, statements } = createLineQuery([SECOND_ID], {
         after: { id: FIRST_ID, key: 7 },
       });
-      const connection = await paginateQuery(
+      const connection = await service.paginateQuery(
         {
           ...query,
           cursor: {
@@ -306,92 +275,9 @@ describe("literature utilities", () => {
       const builder = query.filter();
       vi.mocked(builder.dataSource.query).mockResolvedValueOnce([]);
 
-      await expect(paginateQuery(query, { last: 1 })).resolves.toStrictEqual(
-        createEmptyConnection(),
-      );
-    });
-  });
-
-  describe(toAuthorType, () => {
-    it("maps an author, leaving out its metadata and the texts its resolver loads", () => {
-      expect.hasAssertions();
-
-      const author = createAuthor();
-      author.texts = [createBook()];
-      const mapped = toAuthorType(author);
-
-      expect(mapped).toBeInstanceOf(AuthorType);
-      expect(mapped).toMatchObject({ name: "Vergil", slug: "vergil" });
-      expect(mapped).not.toHaveProperty("metadata");
-      expect(mapped).not.toHaveProperty("texts");
-    });
-  });
-
-  describe(toTextType, () => {
-    it("maps a text's author and parent text, leaving out its metadata", () => {
-      expect.hasAssertions();
-
-      const mapped = toTextType(createBook());
-
-      expect(mapped).toBeInstanceOf(TextType);
-      expect(mapped.author).toBeInstanceOf(AuthorType);
-      expect(mapped.parentText).toBeInstanceOf(TextType);
-      expect(mapped.parentText).toMatchObject({
-        parentText: null,
-        title: "Aeneid",
-      });
-      expect(mapped).not.toHaveProperty("metadata");
-      expect(mapped.parentText).not.toHaveProperty("metadata");
-      expect(mapped).not.toHaveProperty("lines");
-    });
-  });
-
-  describe(toLineType, () => {
-    it("maps a line with its author and text, leaving its tokens to its resolver", () => {
-      expect.hasAssertions();
-
-      const book = createBook();
-      const line = Object.assign(new Line(), {
-        author: book.author,
-        data: "arma",
-        id: "line-1",
-        index: 0,
-        label: "1",
-        text: book,
-        tokens: [Object.assign(new Token(), { data: "arma", id: "token-1" })],
-      });
-      const mapped = toLineType(line);
-
-      expect(mapped).toBeInstanceOf(LineType);
-      expect(mapped).toMatchObject({ data: "arma", index: 0, label: "1" });
-      expect(mapped.author).toBeInstanceOf(AuthorType);
-      expect(mapped.text).toBeInstanceOf(TextType);
-      expect(mapped).not.toHaveProperty("tokens");
-    });
-  });
-
-  describe(toTokenType, () => {
-    it("maps a token's word, and keeps a token with no word null", () => {
-      expect.hasAssertions();
-
-      const token = Object.assign(new Token(), {
-        data: "arma",
-        id: "token-1",
-        index: 0,
-        isPunctuation: false,
-        word: Object.assign(new Word(), { data: "arma", id: "word-1" }),
-      });
-      const punctuation = Object.assign(new Token(), {
-        data: ",",
-        id: "token-2",
-        isPunctuation: true,
-        word: null,
-      });
-
-      expect(toTokenType(token)).toBeInstanceOf(TokenType);
-      expect(toTokenType(token).word).toBeInstanceOf(WordType);
-      expect(toTokenType(punctuation).word).toBeNull();
-      expect(toTokenType(punctuation).line).toBeUndefined();
+      await expect(
+        service.paginateQuery(query, { last: 1 }),
+      ).resolves.toStrictEqual(service.createEmptyConnection());
     });
   });
 });

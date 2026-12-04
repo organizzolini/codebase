@@ -7,6 +7,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createRepositoryMock } from "../../../testing/mocks";
 
 import { LiteratureService } from "./literature.service";
+import { LiteraturePaginationService } from "./modules/pagination/literature-pagination.service";
 
 import type { PageReadRow } from "./literature.types";
 import type { Repository } from "typeorm";
@@ -58,6 +59,7 @@ function stubPageStatement(
 describe(LiteratureService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LiteratureService, {
+      mocks: [LiteraturePaginationService],
       providers: [
         {
           provide: getRepositoryToken(Author),
@@ -96,6 +98,7 @@ describe(LiteratureService, () => {
       createRepositoryMock<Line>(),
       createRepositoryMock<Text>(),
       createRepositoryMock<Token>(),
+      new LiteraturePaginationService(),
     );
 
     await expect(service.findAuthorByLookup("author-1")).resolves.toBe(author);
@@ -127,6 +130,7 @@ describe(LiteratureService, () => {
       createRepositoryMock<Line>(),
       createRepositoryMock<Text>(),
       createRepositoryMock<Token>(),
+      new LiteraturePaginationService(),
     );
 
     const result = await service.listAuthorsConnection({ first: 10 });
@@ -153,6 +157,7 @@ describe(LiteratureService, () => {
       createRepositoryMock<Line>(),
       textRepo,
       createRepositoryMock<Token>(),
+      new LiteraturePaginationService(),
     );
 
     await expect(service.findTextByLookup("text-1")).resolves.toBe(text);
@@ -189,6 +194,7 @@ describe(LiteratureService, () => {
       lineRepo,
       createRepositoryMock<Text>(),
       tokenRepo,
+      new LiteraturePaginationService(),
     );
 
     const lines = await service.listLinesConnection(
@@ -268,6 +274,7 @@ describe(LiteratureService, () => {
       lineRepo,
       textRepo,
       createRepositoryMock<Token>(),
+      new LiteraturePaginationService(),
     );
 
     const result = await service.searchLiterature("vir", "author-1");
@@ -302,6 +309,7 @@ describe(LiteratureService, () => {
       lineRepo,
       textRepo,
       createRepositoryMock<Token>(),
+      new LiteraturePaginationService(),
     );
 
     await expect(service.findAuthorByLookup(null, null)).resolves.toBeNull();
@@ -344,6 +352,7 @@ describe(LiteratureService, () => {
       lineRepo,
       createRepositoryMock<Text>(),
       createRepositoryMock<Token>(),
+      new LiteraturePaginationService(),
     );
 
     await expect(service.searchLines("arma", "text-1")).resolves.toMatchObject({
@@ -399,6 +408,7 @@ describe(LiteratureService, () => {
       lineRepo,
       textRepo,
       createRepositoryMock<Token>(),
+      new LiteraturePaginationService(),
     );
 
     await expect(service.findAuthorByLookup(undefined, "virgil")).resolves.toBe(

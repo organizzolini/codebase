@@ -1,7 +1,11 @@
 /* cspell:words Mynors mynors stanbul İstanbul */
 
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { createLiteratureMapper } from "../../../../../../../testing/mappers";
+import { LiteratureMappingService } from "../../../mapping/literature-mapping.service";
 import { LIBRARY_DEFAULT_PAGE_SIZE } from "../../library.constants";
 import {
   LibraryGroupField,
@@ -9,19 +13,27 @@ import {
   LibrarySortField,
 } from "../sort/library-sort.entities";
 
-import {
-  escapeLikePattern,
-  findMatchRanges,
-  matchRangesOf,
-  parseLibraryArguments,
-} from "./library.utilities";
+import { LibraryQueryService } from "./library-query.service";
 
-describe("library utilities", () => {
-  describe(parseLibraryArguments, () => {
+describe(LibraryQueryService, () => {
+  let service: LibraryQueryService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(LibraryQueryService, {
+      providers: [
+        {
+          provide: LiteratureMappingService,
+          useValue: createLiteratureMapper(),
+        },
+      ],
+    }));
+  });
+
+  describe("parseLibraryArguments", () => {
     it("applies the page and page size defaults and treats blank search as none", () => {
       expect.hasAssertions();
 
-      expect(parseLibraryArguments({ search: "   " })).toStrictEqual({
+      expect(service.parseLibraryArguments({ search: "   " })).toStrictEqual({
         filters: {},
         page: 1,
         pageSize: LIBRARY_DEFAULT_PAGE_SIZE,
@@ -34,7 +46,7 @@ describe("library utilities", () => {
       expect.hasAssertions();
 
       expect(
-        parseLibraryArguments({
+        service.parseLibraryArguments({
           sort: [
             {
               direction: LibrarySortDirection.DESC,
@@ -57,7 +69,7 @@ describe("library utilities", () => {
       expect.hasAssertions();
 
       expect(
-        parseLibraryArguments({
+        service.parseLibraryArguments({
           group: [LibraryGroupField.ERA],
           sort: [
             { field: LibrarySortField.AUTHOR_START_YEAR },
@@ -77,7 +89,7 @@ describe("library utilities", () => {
       expect.hasAssertions();
 
       expect(
-        parseLibraryArguments({
+        service.parseLibraryArguments({
           group: [LibraryGroupField.ERA, LibraryGroupField.ERA],
         }).sort,
       ).toStrictEqual([{ direction: "ASC", field: "AUTHOR_ERA" }]);
@@ -86,7 +98,7 @@ describe("library utilities", () => {
     it("sorts by author name when the sort list is empty", () => {
       expect.hasAssertions();
 
-      expect(parseLibraryArguments({ sort: [] }).sort).toStrictEqual([
+      expect(service.parseLibraryArguments({ sort: [] }).sort).toStrictEqual([
         { direction: "ASC", field: "AUTHOR_NAME" },
       ]);
     });
@@ -95,38 +107,46 @@ describe("library utilities", () => {
       expect.hasAssertions();
 
       expect(
-        parseLibraryArguments({ page: 3, pageSize: 10, search: "  vergil " }),
+        service.parseLibraryArguments({
+          page: 3,
+          pageSize: 10,
+          search: "  vergil ",
+        }),
       ).toMatchObject({ page: 3, pageSize: 10, search: "vergil" });
     });
 
     it("rejects a page below one", () => {
       expect.hasAssertions();
 
-      expect(() => parseLibraryArguments({ page: 0 })).toThrow("Too small");
+      expect(() => service.parseLibraryArguments({ page: 0 })).toThrow(
+        "Too small",
+      );
     });
 
     it("rejects a page size above the limit", () => {
       expect.hasAssertions();
 
-      expect(() => parseLibraryArguments({ pageSize: 101 })).toThrow("Too big");
+      expect(() => service.parseLibraryArguments({ pageSize: 101 })).toThrow(
+        "Too big",
+      );
     });
   });
 
-  describe(escapeLikePattern, () => {
+  describe("escapeLikePattern", () => {
     it("escapes LIKE wildcards and the escape character itself", () => {
       expect.hasAssertions();
 
-      expect(escapeLikePattern(String.raw`50% of_a\b`)).toBe(
+      expect(service.escapeLikePattern(String.raw`50% of_a\b`)).toBe(
         String.raw`50\% of\_a\\b`,
       );
     });
   });
 
-  describe(findMatchRanges, () => {
+  describe("findMatchRanges", () => {
     it("finds every non-overlapping occurrence, case-insensitively", () => {
       expect.hasAssertions();
 
-      expect(findMatchRanges("title", "Ana Ana", "ana")).toStrictEqual([
+      expect(service.findMatchRanges("title", "Ana Ana", "ana")).toStrictEqual([
         { end: 3, field: "title", start: 0 },
         { end: 7, field: "title", start: 4 },
       ]);
@@ -135,15 +155,15 @@ describe("library utilities", () => {
     it("indexes the original value where lowercasing changes its length", () => {
       expect.hasAssertions();
 
-      expect(findMatchRanges("title", "İstanbul", "stanbul")).toStrictEqual([
-        { end: 8, field: "title", start: 1 },
-      ]);
+      expect(
+        service.findMatchRanges("title", "İstanbul", "stanbul"),
+      ).toStrictEqual([{ end: 8, field: "title", start: 1 }]);
     });
 
     it("reads regular-expression characters in a term literally", () => {
       expect.hasAssertions();
 
-      expect(findMatchRanges("title", "a.b axb", "a.b")).toStrictEqual([
+      expect(service.findMatchRanges("title", "a.b axb", "a.b")).toStrictEqual([
         { end: 3, field: "title", start: 0 },
       ]);
     });
@@ -151,17 +171,21 @@ describe("library utilities", () => {
     it("returns nothing without a term or a value", () => {
       expect.hasAssertions();
 
-      expect(findMatchRanges("title", "Aeneid", null)).toStrictEqual([]);
-      expect(findMatchRanges("title", null, "aeneid")).toStrictEqual([]);
+      expect(service.findMatchRanges("title", "Aeneid", null)).toStrictEqual(
+        [],
+      );
+      expect(service.findMatchRanges("title", null, "aeneid")).toStrictEqual(
+        [],
+      );
     });
   });
 
-  describe(matchRangesOf, () => {
+  describe("matchRangesOf", () => {
     it("collects the ranges of every field in field order", () => {
       expect.hasAssertions();
 
       expect(
-        matchRangesOf({ editors: "Mynors", title: "Mynors" }, "mynors"),
+        service.matchRangesOf({ editors: "Mynors", title: "Mynors" }, "mynors"),
       ).toStrictEqual([
         { end: 6, field: "editors", start: 0 },
         { end: 6, field: "title", start: 0 },

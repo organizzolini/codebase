@@ -5,17 +5,22 @@ import { mapNullableRelation } from "@codebase/interface";
 import { Line, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { LiteratureService } from "../../literature.service";
-import {
-  createEmptyConnection,
-  toLineType,
-  toTextType,
-} from "../../literature.utilities";
+import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
 
 import { TextsResolver } from "./texts.resolver";
 
 import type { Connection } from "@codebase/interface";
+
+const mapper = createLiteratureMapper();
+const toLineType = mapper.toLineType.bind(mapper);
+const toTextType = mapper.toTextType.bind(mapper);
+const pagination = new LiteraturePaginationService();
+const createEmptyConnection = <T>(): Connection<T> =>
+  pagination.createEmptyConnection<T>();
 
 /** A one-page connection holding the given nodes. */
 function connectionOf<Node>(nodes: Node[]): Connection<Node> {
@@ -37,7 +42,11 @@ function createLine(index: number): Line {
 describe(TextsResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TextsResolver, {
-      mocks: [LiteratureService, LiteratureRelationsLoader],
+      mocks: [
+        LiteratureMappingService,
+        LiteratureService,
+        LiteratureRelationsLoader,
+      ],
     });
 
     expect(instance).toBeInstanceOf(TextsResolver);
@@ -59,6 +68,7 @@ describe(TextsResolver, () => {
     const textsResolver = new TextsResolver(
       mockService,
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(textsResolver.text({ id: "text-1" })).resolves.toStrictEqual(
@@ -99,6 +109,7 @@ describe(TextsResolver, () => {
     const textsResolver = new TextsResolver(
       mockService,
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(
@@ -148,6 +159,7 @@ describe(TextsResolver, () => {
     const textsResolver = new TextsResolver(
       mockService,
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(
@@ -195,6 +207,7 @@ describe(TextsResolver, () => {
           LiteratureRelationsLoader["parentTextByText"]
         >({ load }),
       }),
+      createLiteratureMapper(),
     );
 
     await expect(
@@ -216,6 +229,7 @@ describe(TextsResolver, () => {
     const textsResolver = new TextsResolver(
       createMock<LiteratureService>(),
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(textsResolver.text({})).resolves.toBeNull();
@@ -241,6 +255,7 @@ describe(TextsResolver, () => {
           load,
         }),
       }),
+      createLiteratureMapper(),
     );
 
     const lines = await textsResolver.linesForText(toTextType(text), {
@@ -272,6 +287,7 @@ describe(TextsResolver, () => {
           LiteratureRelationsLoader["childTextsByParent"]
         >({ load }),
       }),
+      createLiteratureMapper(),
     );
 
     await expect(

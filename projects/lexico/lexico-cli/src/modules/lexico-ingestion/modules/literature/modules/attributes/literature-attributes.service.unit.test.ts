@@ -1,21 +1,27 @@
 import { createMock } from "@golevelup/ts-vitest";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import {
-  mergeAuthor,
-  parseText,
-  removeReplacedTexts,
-} from "./literature.utilities";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import type { LibraryEntry } from "./literature.types";
+import { LiteratureAttributesService } from "./literature-attributes.service";
+
+import type { LibraryEntry } from "../../literature.types";
 import type { Text } from "@codebase/lexico-db";
 import type { Repository } from "typeorm";
 
-describe("literature.utilities", () => {
-  describe(parseText, () => {
+describe(LiteratureAttributesService, () => {
+  let service: LiteratureAttributesService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      LiteratureAttributesService,
+    ));
+  });
+
+  describe("parseText", () => {
     it("maps frontmatter source fields onto typed text columns", () => {
       expect(
-        parseText({
+        service.parseText({
           collection: "Perseus",
           edition: "First edition",
           editors: "Editor One, Editor Two",
@@ -38,7 +44,7 @@ describe("literature.utilities", () => {
 
     it("maps inscription frontmatter onto typed inscription columns", () => {
       expect(
-        parseText({
+        service.parseText({
           collection: "EDCS",
           end_year: 50,
           find_spot: "Ostia",
@@ -62,7 +68,7 @@ describe("literature.utilities", () => {
     });
 
     it("reports a collection that is not a known source", () => {
-      expect(parseText({ collection: "Unknown" })).toStrictEqual({
+      expect(service.parseText({ collection: "Unknown" })).toStrictEqual({
         attributes: {},
         invalidFields: ["collection"],
       });
@@ -70,7 +76,7 @@ describe("literature.utilities", () => {
 
     it("keeps the valid fields when another field is invalid", () => {
       expect(
-        parseText({
+        service.parseText({
           collection: "Perseus",
           print_year: "nineteen oh one",
           publisher: "Publisher",
@@ -82,17 +88,17 @@ describe("literature.utilities", () => {
     });
 
     it("returns no attributes when frontmatter has none of the fields", () => {
-      expect(parseText({ title: "Aeneid" })).toStrictEqual({
+      expect(service.parseText({ title: "Aeneid" })).toStrictEqual({
         attributes: {},
         invalidFields: [],
       });
     });
   });
 
-  describe(mergeAuthor, () => {
+  describe("mergeAuthor", () => {
     it("maps author metadata dates and full name onto typed author columns", () => {
       expect(
-        mergeAuthor(
+        service.mergeAuthor(
           { metadata: { sourceUrl: "vergil.html" } },
           {
             birth_year: -70,
@@ -111,7 +117,7 @@ describe("literature.utilities", () => {
 
     it("omits fields the author metadata does not carry", () => {
       expect(
-        mergeAuthor({ metadata: null }, { full_name: "Ennius" }),
+        service.mergeAuthor({ metadata: null }, { full_name: "Ennius" }),
       ).toStrictEqual({
         fullName: "Ennius",
         metadata: {},
@@ -119,7 +125,7 @@ describe("literature.utilities", () => {
     });
   });
 
-  describe(removeReplacedTexts, () => {
+  describe("removeReplacedTexts", () => {
     const entry = (provider: string): LibraryEntry => ({
       authorSlug: "epigraphik-datenbank-clauss-slaby",
       fullPath: "roma/edcs-1.md",
@@ -136,9 +142,11 @@ describe("literature.utilities", () => {
         { id: "part-2" } as Text,
       ]);
 
-      const removed = await removeReplacedTexts(repository, "author-id", [
-        entry("epigraphik-datenbank-clauss-slaby"),
-      ]);
+      const removed = await service.removeReplacedTexts(
+        repository,
+        "author-id",
+        [entry("epigraphik-datenbank-clauss-slaby")],
+      );
 
       expect(removed).toBe(2);
       expect(repository.softDelete).toHaveBeenCalledWith(["part-1", "part-2"]);
@@ -148,9 +156,11 @@ describe("literature.utilities", () => {
       const repository = createMock<Repository<Text>>();
       repository.find.mockResolvedValueOnce([]);
 
-      const removed = await removeReplacedTexts(repository, "author-id", [
-        entry("epigraphik-datenbank-clauss-slaby"),
-      ]);
+      const removed = await service.removeReplacedTexts(
+        repository,
+        "author-id",
+        [entry("epigraphik-datenbank-clauss-slaby")],
+      );
 
       expect(removed).toBe(0);
       expect(repository.softDelete).not.toHaveBeenCalled();
@@ -159,9 +169,11 @@ describe("literature.utilities", () => {
     it("leaves an author that has no EDCS text untouched", async () => {
       const repository = createMock<Repository<Text>>();
 
-      const removed = await removeReplacedTexts(repository, "author-id", [
-        entry("perseus"),
-      ]);
+      const removed = await service.removeReplacedTexts(
+        repository,
+        "author-id",
+        [entry("perseus")],
+      );
 
       expect(removed).toBe(0);
       expect(repository.find).not.toHaveBeenCalled();

@@ -14,7 +14,7 @@ import {
   seedReadingPassage,
 } from "../../../../../testing/fixtures/reading-passage";
 import { createLiteratureServices } from "../../../../../testing/literature-services";
-import { toLineType } from "../../literature.utilities";
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 
 import { LinesResolver } from "./lines.resolver";
 
@@ -22,6 +22,9 @@ import type { LinesArguments } from "./line-arguments.entities";
 import type { LineType } from "./line.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+const mapper = createLiteratureMapper();
+const toLineType = mapper.toLineType.bind(mapper);
 
 /** A page of lines, reduced to what a reader observes. */
 interface LinesPage {
@@ -73,7 +76,11 @@ describe("lines resolver integration suite", () => {
     ]);
     passage = await seedReadingPassage(database.dataSource);
     const { createLoader, service } = createLiteratureServices(database);
-    resolver = new LinesResolver(service, createLoader());
+    resolver = new LinesResolver(
+      service,
+      createLoader(),
+      createLiteratureMapper(),
+    );
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

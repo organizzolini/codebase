@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import { Author, Text } from "@codebase/lexico-db";
 
+import { LibraryService } from "../../library.service";
+
 import { LatinLibraryBuilderService } from "./latin-library-builder.service";
 
 import type { AnyNode } from "domhandler";
@@ -10,7 +12,9 @@ import type { AnyNode } from "domhandler";
 // cspell:ignore alphabeta arma bibliasacra cano litora maro multum narma proemium secundus tertius vergilius virumque
 
 describe(LatinLibraryBuilderService, () => {
-  const latinLibraryBuilder = new LatinLibraryBuilderService();
+  const latinLibraryBuilder = new LatinLibraryBuilderService(
+    new LibraryService(),
+  );
 
   it("should build root authors and skip index links", () => {
     expect.hasAssertions();

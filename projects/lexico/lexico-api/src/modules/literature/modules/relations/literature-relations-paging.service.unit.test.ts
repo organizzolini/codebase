@@ -1,18 +1,20 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { createConnection, createEdge } from "@codebase/interface";
 import { Text } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createRepositoryMock } from "../../../../../testing/mocks";
-import { createEmptyConnection } from "../../literature.utilities";
+import { LiteraturePaginationService } from "../pagination/literature-pagination.service";
 
-import {
-  createConnectionLoader,
-  paginateQueryByParent,
-} from "./literature-relations.utilities";
+import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 
 import type { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import type { Connection } from "@codebase/interface";
+
+const paginationService = new LiteraturePaginationService();
+const createEmptyConnection = <T>(): Connection<T> =>
+  paginationService.createEmptyConnection<T>();
 
 /** A one-edge connection naming the parent and page it answered. */
 function connectionFor(
@@ -45,8 +47,17 @@ function pagesFor(
   );
 }
 
-describe("literature relations utilities", () => {
-  describe(createConnectionLoader, () => {
+describe(LiteratureRelationsPagingService, () => {
+  let service: LiteratureRelationsPagingService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      LiteratureRelationsPagingService,
+      { providers: [LiteraturePaginationService] },
+    ));
+  });
+
+  describe("createConnectionLoader", () => {
     it("pages every parent asking the same page in one call, and each distinct page in its own", async () => {
       expect.hasAssertions();
 
@@ -59,7 +70,7 @@ describe("literature relations utilities", () => {
         >()
         .mockResolvedValueOnce(pagesFor(["a", "b"], { first: 2 }))
         .mockResolvedValueOnce(pagesFor(["a"], {}));
-      const loader = createConnectionLoader(page);
+      const loader = service.createConnectionLoader(page);
 
       const answers = await Promise.all([
         loader.load({ pagination: { first: 2 }, parentId: "a" }),
@@ -83,7 +94,7 @@ describe("literature relations utilities", () => {
     it("answers a parent the page left out with an empty connection", async () => {
       expect.hasAssertions();
 
-      const loader = createConnectionLoader<{ id: string }>(
+      const loader = service.createConnectionLoader<{ id: string }>(
         vi
           .fn<() => Promise<Map<string, Connection<{ id: string }>>>>()
           .mockResolvedValue(new Map()),
@@ -95,7 +106,7 @@ describe("literature relations utilities", () => {
     });
   });
 
-  describe(paginateQueryByParent, () => {
+  describe("paginateQueryByParent", () => {
     it("drops a loaded row that names none of the requested parents", async () => {
       expect.hasAssertions();
 
@@ -118,7 +129,7 @@ describe("literature relations utilities", () => {
       const orphan = Object.assign(new Text(), { id: "orphan" });
       vi.mocked(builder.getMany).mockResolvedValue([child, orphan]);
 
-      const connections = await paginateQueryByParent(
+      const connections = await service.paginateQueryByParent(
         {
           alias: "text",
           load: () => builder,
@@ -146,7 +157,7 @@ describe("literature relations utilities", () => {
       vi.mocked(builder.getRawMany).mockResolvedValue([]);
       vi.mocked(builder.getMany).mockResolvedValue([]);
 
-      await paginateQueryByParent(
+      await service.paginateQueryByParent(
         {
           alias: "text",
           load: () => builder,

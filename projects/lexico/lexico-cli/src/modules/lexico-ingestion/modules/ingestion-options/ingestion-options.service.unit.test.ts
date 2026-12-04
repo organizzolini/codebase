@@ -1,46 +1,51 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { promptsMock } from "@codebase/testing";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { mockStandardInputTerminal } from "../../../testing/mocks";
+import { mockStandardInputTerminal } from "../../../../../testing/mocks";
+import { NO_SELECTION_CHOICE } from "../../lexico-ingestion.constants";
 
-import { NO_SELECTION_CHOICE } from "./lexico-ingestion.constants";
-import {
-  getOptionText,
-  requireChoice,
-  selectChoice,
-} from "./lexico-ingestion.utilities";
+import { IngestionOptionsService } from "./ingestion-options.service";
 
 const choices = [
   { title: "perseus", value: "perseus" },
   { title: "thelatinlibrary", value: "thelatinlibrary" },
 ];
 
-describe("lexico-ingestion utilities", () => {
-  describe(getOptionText, () => {
+describe(IngestionOptionsService, () => {
+  let service: IngestionOptionsService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(IngestionOptionsService));
+  });
+
+  describe("getOptionText", () => {
     it.each([
       ["a given value, trimmed", " ovid ", "ovid"],
       ["an empty value", "", undefined],
       ["a bare flag", true, undefined],
       ["an omitted flag", undefined, undefined],
     ] as const)("reads %s", (_name, value, expected) => {
-      expect(getOptionText(value)).toBe(expected);
+      expect(service.getOptionText(value)).toBe(expected);
     });
   });
 
-  describe(requireChoice, () => {
+  describe("requireChoice", () => {
     it("returns a value that is one of the choices", () => {
-      expect(requireChoice("perseus", choices, "missing")).toBe("perseus");
+      expect(service.requireChoice("perseus", choices, "missing")).toBe(
+        "perseus",
+      );
     });
 
     it("throws the given message for a value outside the choices", () => {
       expect(() =>
-        requireChoice("nope", choices, 'Provider "nope" not found.'),
+        service.requireChoice("nope", choices, 'Provider "nope" not found.'),
       ).toThrow('Provider "nope" not found.');
     });
   });
 
-  describe(selectChoice, () => {
+  describe("selectChoice", () => {
     const setStandardInputTerminal = mockStandardInputTerminal();
     const question = {
       choices,
@@ -56,20 +61,22 @@ describe("lexico-ingestion utilities", () => {
     it("takes no selection without prompting when standard input is not a terminal", async () => {
       setStandardInputTerminal(false);
 
-      await expect(selectChoice(question)).resolves.toBeUndefined();
+      await expect(service.selectChoice(question)).resolves.toBeUndefined();
       expect(promptsMock).not.toHaveBeenCalled();
     });
 
     it("returns the picked choice", async () => {
       promptsMock.mockResolvedValueOnce({ choice: "thelatinlibrary" });
 
-      await expect(selectChoice(question)).resolves.toBe("thelatinlibrary");
+      await expect(service.selectChoice(question)).resolves.toBe(
+        "thelatinlibrary",
+      );
     });
 
     it("returns no selection, not its title, when the leading entry is picked", async () => {
       promptsMock.mockResolvedValueOnce({ choice: NO_SELECTION_CHOICE });
 
-      await expect(selectChoice(question)).resolves.toBeUndefined();
+      await expect(service.selectChoice(question)).resolves.toBeUndefined();
 
       const [prompt] = promptsMock.mock.calls[0] ?? [];
 
@@ -82,7 +89,7 @@ describe("lexico-ingestion utilities", () => {
     it("throws when the prompt is cancelled", async () => {
       promptsMock.mockResolvedValueOnce({});
 
-      await expect(selectChoice(question)).rejects.toThrow(
+      await expect(service.selectChoice(question)).rejects.toThrow(
         "Prompt cancelled: Select the provider",
       );
     });

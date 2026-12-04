@@ -4,20 +4,31 @@ import { describe, expect, it, vi } from "vitest";
 import { Line, Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { LiteratureService } from "../../literature.service";
-import {
-  createEmptyConnection,
-  toLineType,
-  toTokenType,
-} from "../../literature.utilities";
+import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
 
 import { LinesResolver } from "./lines.resolver";
 
+import type { Connection } from "@codebase/interface";
+
+const mapper = createLiteratureMapper();
+const toLineType = mapper.toLineType.bind(mapper);
+const toTokenType = mapper.toTokenType.bind(mapper);
+const pagination = new LiteraturePaginationService();
+const createEmptyConnection = <T>(): Connection<T> =>
+  pagination.createEmptyConnection<T>();
+
 describe(LinesResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LinesResolver, {
-      mocks: [LiteratureService, LiteratureRelationsLoader],
+      mocks: [
+        LiteratureMappingService,
+        LiteratureService,
+        LiteratureRelationsLoader,
+      ],
     });
 
     expect(instance).toBeInstanceOf(LinesResolver);
@@ -47,6 +58,7 @@ describe(LinesResolver, () => {
     const linesResolver = new LinesResolver(
       mockService,
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(
@@ -94,6 +106,7 @@ describe(LinesResolver, () => {
     const linesResolver = new LinesResolver(
       mockService,
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(
@@ -136,6 +149,7 @@ describe(LinesResolver, () => {
           load,
         }),
       }),
+      createLiteratureMapper(),
     );
 
     await expect(

@@ -4,14 +4,16 @@ import { describe, expect, it, vi } from "vitest";
 import { Token } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { LiteratureService } from "../../literature.service";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 
 import { TokensResolver } from "./tokens.resolver";
 
 describe(TokensResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TokensResolver, {
-      mocks: [LiteratureService],
+      mocks: [LiteratureMappingService, LiteratureService],
     });
 
     expect(instance).toBeInstanceOf(TokensResolver);
@@ -38,7 +40,10 @@ describe(TokensResolver, () => {
         }),
     });
 
-    const tokensResolver = new TokensResolver(mockService);
+    const tokensResolver = new TokensResolver(
+      mockService,
+      createLiteratureMapper(),
+    );
 
     await expect(
       tokensResolver.tokens({

@@ -1,22 +1,28 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import {
-  cleanBoilerplate,
-  formatLineNumber,
-  hasValidTextContent,
-  isEnglishBoilerplate,
-  splitTextAttributes,
-  toBoundedSlug,
-  toBoundedTitle,
-} from "./library.utilities";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
-describe("library.utilities", () => {
-  describe(cleanBoilerplate, () => {
+import { LibraryService } from "./library.service";
+
+describe(LibraryService, () => {
+  let service: LibraryService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(LibraryService));
+  });
+
+  it("resolves with its dependencies", async () => {
+    const { instance } = await buildTestingModule(LibraryService);
+
+    expect(instance).toBeInstanceOf(LibraryService);
+  });
+
+  describe("cleanBoilerplate", () => {
     it("removes known boilerplate phrases and trims whitespace", () => {
       const text =
         "  The Latin Library text from The Classics Page Neo-Latin  ";
 
-      const cleanedText = cleanBoilerplate(text);
+      const cleanedText = service.cleanBoilerplate(text);
 
       expect(cleanedText).toBe("text from");
     });
@@ -24,91 +30,99 @@ describe("library.utilities", () => {
     it("returns original text when no boilerplate exists", () => {
       const text = "sample text line";
 
-      const cleanedText = cleanBoilerplate(text);
+      const cleanedText = service.cleanBoilerplate(text);
 
       expect(cleanedText).toBe("sample text line");
     });
   });
 
-  describe(formatLineNumber, () => {
+  describe("formatLineNumber", () => {
     it("moves end-of-line number to the front in bold", () => {
-      const formattedLine = formatLineNumber("sample text line   42");
+      const formattedLine = service.formatLineNumber("sample text line   42");
 
       expect(formattedLine).toBe("**42** sample text line");
     });
 
     it("formats bracketed prefixes", () => {
-      const formattedLine = formatLineNumber("[IV] text");
+      const formattedLine = service.formatLineNumber("[IV] text");
 
       expect(formattedLine).toBe("**[IV]** text");
     });
 
     it("formats decimal prefixes", () => {
-      const formattedLine = formatLineNumber("1.2.3. sentence");
+      const formattedLine = service.formatLineNumber("1.2.3. sentence");
 
       expect(formattedLine).toBe("**1.2.3.** sentence");
     });
 
     it("formats simple numeric prefixes", () => {
-      const formattedLine = formatLineNumber("12 words");
+      const formattedLine = service.formatLineNumber("12 words");
 
       expect(formattedLine).toBe("**12** words");
     });
 
     it("formats roman numeral prefixes", () => {
-      const formattedLine = formatLineNumber("XII sentence");
+      const formattedLine = service.formatLineNumber("XII sentence");
 
       expect(formattedLine).toBe("**XII** sentence");
     });
 
     it("keeps existing bold prefix unchanged", () => {
-      const formattedLine = formatLineNumber("**12** words");
+      const formattedLine = service.formatLineNumber("**12** words");
 
       expect(formattedLine).toBe("**12** words");
     });
 
     it("moves bolded end number to the front", () => {
-      const formattedLine = formatLineNumber("versus  **17**");
+      const formattedLine = service.formatLineNumber("versus  **17**");
 
       expect(formattedLine).toBe("**17** versus");
     });
   });
 
-  describe(hasValidTextContent, () => {
+  describe("hasValidTextContent", () => {
     it("returns false for empty paragraph list", () => {
-      const validTextContent = hasValidTextContent([]);
+      const validTextContent = service.hasValidTextContent([]);
 
       expect(validTextContent).toBe(false);
     });
 
     it("returns false when no alphabetical characters exist", () => {
-      const validTextContent = hasValidTextContent(["123", "--", "456"]);
+      const validTextContent = service.hasValidTextContent([
+        "123",
+        "--",
+        "456",
+      ]);
 
       expect(validTextContent).toBe(false);
     });
 
     it("returns true when alphabetical characters are present", () => {
-      const validTextContent = hasValidTextContent(["123", "word", "456"]);
+      const validTextContent = service.hasValidTextContent([
+        "123",
+        "word",
+        "456",
+      ]);
 
       expect(validTextContent).toBe(true);
     });
   });
 
-  describe(isEnglishBoilerplate, () => {
+  describe("isEnglishBoilerplate", () => {
     it("returns false when line has no words", () => {
-      const englishBoilerplate = isEnglishBoilerplate("123 --");
+      const englishBoilerplate = service.isEnglishBoilerplate("123 --");
 
       expect(englishBoilerplate).toBe(false);
     });
 
     it("returns true when stop word count is at least three", () => {
-      const englishBoilerplate = isEnglishBoilerplate("the and of");
+      const englishBoilerplate = service.isEnglishBoilerplate("the and of");
 
       expect(englishBoilerplate).toBe(true);
     });
 
     it("returns true for long lines with high stop-word ratio", () => {
-      const englishBoilerplate = isEnglishBoilerplate(
+      const englishBoilerplate = service.isEnglishBoilerplate(
         "the source and text by author with context",
       );
 
@@ -116,7 +130,7 @@ describe("library.utilities", () => {
     });
 
     it("returns false for latin-like content", () => {
-      const englishBoilerplate = isEnglishBoilerplate(
+      const englishBoilerplate = service.isEnglishBoilerplate(
         "alpha beta gamma delta epsilon zeta",
       );
 
@@ -124,9 +138,9 @@ describe("library.utilities", () => {
     });
   });
 
-  describe(splitTextAttributes, () => {
+  describe("splitTextAttributes", () => {
     it("moves typed source fields out of the remaining metadata", () => {
-      const result = splitTextAttributes("Perseus", {
+      const result = service.splitTextAttributes("Perseus", {
         cts_urn: "urn:cts:latinLit:phi0959.phi006.perseus-lat2",
         editors: ["Editor One", "Editor Two"],
         print_publication_date: "1901",
@@ -147,7 +161,9 @@ describe("library.utilities", () => {
     });
 
     it("omits typed fields the source does not provide", () => {
-      const result = splitTextAttributes("CSEL", { sourceUrl: "x.xml" });
+      const result = service.splitTextAttributes("CSEL", {
+        sourceUrl: "x.xml",
+      });
 
       expect(result).toStrictEqual({
         attributes: { collection: "CSEL" },
@@ -156,7 +172,7 @@ describe("library.utilities", () => {
     });
 
     it("leaves print_year unset when the date has no four-digit year", () => {
-      const result = splitTextAttributes("CSEL", {
+      const result = service.splitTextAttributes("CSEL", {
         print_publication_date: "s.d.",
       });
 
@@ -164,9 +180,11 @@ describe("library.utilities", () => {
     });
   });
 
-  describe(toBoundedSlug, () => {
+  describe("toBoundedSlug", () => {
     it("kebab-cases a short name unchanged in length", () => {
-      expect(toBoundedSlug("De Bello Gallico")).toBe("de-bello-gallico");
+      expect(service.toBoundedSlug("De Bello Gallico")).toBe(
+        "de-bello-gallico",
+      );
     });
 
     it("cuts a long name at a word boundary and keeps a hash for uniqueness", () => {
@@ -175,7 +193,7 @@ describe("library.utilities", () => {
         (_, index) => `Liber ${index}`,
       ).join(" ");
 
-      const slug = toBoundedSlug(heading);
+      const slug = service.toBoundedSlug(heading);
 
       expect(slug.length).toBeLessThanOrEqual(40);
       expect(slug).toMatch(/^liber-0-liber-1-liber-2-liber-3-[0-9a-z]{6}$/);
@@ -184,27 +202,29 @@ describe("library.utilities", () => {
     it("gives two long names with a shared start different slugs", () => {
       const start = "Liber ".repeat(20);
 
-      expect(toBoundedSlug(`${start} Primus`)).not.toBe(
-        toBoundedSlug(`${start} Secundus`),
+      expect(service.toBoundedSlug(`${start} Primus`)).not.toBe(
+        service.toBoundedSlug(`${start} Secundus`),
       );
     });
 
     it("is deterministic", () => {
       const heading = "Liber ".repeat(40);
 
-      expect(toBoundedSlug(heading)).toBe(toBoundedSlug(heading));
+      expect(service.toBoundedSlug(heading)).toBe(
+        service.toBoundedSlug(heading),
+      );
     });
   });
 
-  describe(toBoundedTitle, () => {
+  describe("toBoundedTitle", () => {
     it("leaves a title within the limit untouched", () => {
-      expect(toBoundedTitle("Aeneid")).toBe("Aeneid");
+      expect(service.toBoundedTitle("Aeneid")).toBe("Aeneid");
     });
 
     it("cuts a long title at a word boundary within 128 characters", () => {
       const title = "Liber ".repeat(60).trim();
 
-      const bounded = toBoundedTitle(title);
+      const bounded = service.toBoundedTitle(title);
 
       expect(bounded.length).toBeLessThanOrEqual(128);
       expect(bounded.endsWith("Liber…")).toBe(true);

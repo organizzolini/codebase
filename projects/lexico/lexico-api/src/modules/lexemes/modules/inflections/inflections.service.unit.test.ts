@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   AdjectiveInflection,
@@ -10,10 +10,11 @@ import {
   UninflectedInflection,
   VerbInflection,
 } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AdjectiveInflectionType } from "./adjective-inflection.entities";
 import { AdverbInflectionType } from "./adverb-inflection.entities";
-import { toInflectionType } from "./inflections.utilities";
+import { InflectionsService } from "./inflections.service";
 import { NounInflectionType } from "./noun-inflection.entities";
 import { PrepositionInflectionType } from "./preposition-inflection.entities";
 import { UninflectedInflectionType } from "./uninflected-inflection.entities";
@@ -29,7 +30,13 @@ function withDatabaseColumns<Entity extends Inflection>(
   });
 }
 
-describe(toInflectionType, () => {
+describe("toInflectionType", () => {
+  let service: InflectionsService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(InflectionsService));
+  });
+
   it.each([
     {
       expected: { declension: "third", gender: "masculine" },
@@ -80,7 +87,7 @@ describe(toInflectionType, () => {
     ({ expected, inflection, type }) => {
       expect.hasAssertions();
 
-      const mapped = toInflectionType(withDatabaseColumns(inflection));
+      const mapped = service.toInflectionType(withDatabaseColumns(inflection));
 
       expect(mapped).toBeInstanceOf(type);
       expect(mapped).toStrictEqual(
@@ -93,7 +100,7 @@ describe(toInflectionType, () => {
     expect.hasAssertions();
 
     expect(() =>
-      toInflectionType(withDatabaseColumns(new Inflection())),
+      service.toInflectionType(withDatabaseColumns(new Inflection())),
     ).toThrow(
       "Inflection inflection-1 has no GraphQL type for its class Inflection",
     );

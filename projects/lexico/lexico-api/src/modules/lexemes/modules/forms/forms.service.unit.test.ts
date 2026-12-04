@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import {
   AdjectivalForm,
@@ -12,11 +12,12 @@ import {
   ParticipleForm,
   SupineForm,
 } from "@codebase/lexico-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { AdjectivalFormType } from "./adjectival-form.entities";
 import { AdverbFormType } from "./adverb-form.entities";
 import { FiniteVerbFormType } from "./finite-verb-form.entities";
-import { toFormType } from "./forms.utilities";
+import { FormsService } from "./forms.service";
 import { GerundFormType } from "./gerund-form.entities";
 import { InfinitiveFormType } from "./infinitive-form.entities";
 import { NominalFormType } from "./nominal-form.entities";
@@ -35,7 +36,13 @@ function withDatabaseColumns<Entity extends Form>(form: Entity): Entity {
   });
 }
 
-describe(toFormType, () => {
+describe("toFormType", () => {
+  let service: FormsService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(FormsService));
+  });
+
   it.each([
     {
       expected: { case: "accusative", number: "plural" },
@@ -107,7 +114,7 @@ describe(toFormType, () => {
     ({ expected, form, type }) => {
       expect.hasAssertions();
 
-      const mapped = toFormType(withDatabaseColumns(form));
+      const mapped = service.toFormType(withDatabaseColumns(form));
 
       expect(mapped).toBeInstanceOf(type);
       expect(mapped).toStrictEqual(
@@ -119,7 +126,7 @@ describe(toFormType, () => {
   it("refuses a form of no known kind rather than return an unresolvable type", () => {
     expect.hasAssertions();
 
-    expect(() => toFormType(withDatabaseColumns(new Form()))).toThrow(
+    expect(() => service.toFormType(withDatabaseColumns(new Form()))).toThrow(
       "Form form-1 has no GraphQL type for its class Form",
     );
   });

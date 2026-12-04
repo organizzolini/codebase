@@ -1,6 +1,8 @@
 import { Author, Line, Text, Token } from "@codebase/lexico-db";
 
 import { LiteratureService } from "../src/modules/literature/literature.service";
+import { LiteraturePaginationService } from "../src/modules/literature/modules/pagination/literature-pagination.service";
+import { LiteratureRelationsPagingService } from "../src/modules/literature/modules/relations/literature-relations-paging.service";
 import { LiteratureRelationsLoader } from "../src/modules/literature/modules/relations/literature-relations.loader";
 import { LiteratureRelationsService } from "../src/modules/literature/modules/relations/literature-relations.service";
 
@@ -20,19 +22,23 @@ export interface LiteratureServices {
 export function createLiteratureServices(
   database: DatabaseTestingModule,
 ): LiteratureServices {
+  const paginationService = new LiteraturePaginationService();
+  const pagingService = new LiteratureRelationsPagingService(paginationService);
   const relations = new LiteratureRelationsService(
     database.repository(Line),
     database.repository(Text),
     database.repository(Token),
+    pagingService,
   );
 
   return {
-    createLoader: () => new LiteratureRelationsLoader(relations),
+    createLoader: () => new LiteratureRelationsLoader(relations, pagingService),
     service: new LiteratureService(
       database.repository(Author),
       database.repository(Line),
       database.repository(Text),
       database.repository(Token),
+      paginationService,
     ),
   };
 }
