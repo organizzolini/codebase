@@ -4,7 +4,7 @@ import { DERIVED_GROUPS } from "../../event-groups.constants";
 
 import type { DerivedPeriodId } from "../../event-groups.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const HOURS_PER_HALF_DAY = 12;
 
@@ -37,7 +37,7 @@ const DERIVED_KEY_FORMATS: Readonly<
   year: (key) => key,
 };
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Each derived field's key format, the end's as the start's.

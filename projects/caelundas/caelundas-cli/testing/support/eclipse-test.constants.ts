@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Kilometers in one astronomical unit (IAU 2012). */
 export const TEST_KILOMETERS_PER_ASTRONOMICAL_UNIT = 149_597_870.7;

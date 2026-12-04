@@ -1,8 +1,8 @@
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const TITLE = "Group";
 

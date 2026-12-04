@@ -11,7 +11,7 @@ import type {
   RollupTarget,
 } from "./event-metrics-rollup.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** The event row columns a rollup row has, besides the two starts. */
 const ROLLUP_EVENT_COLUMNS = [
@@ -78,7 +78,7 @@ const ROLLUP_ROWS_SQL = `
       ${EVENT_ROW_SQL.replaceAll("{e}", "x")}
     from x{crossingJoin}{untaggedRows}`;
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The events of the periods in no group of a tag level. */
 export const ROLLUP_UNTAGGED_SQL = `,

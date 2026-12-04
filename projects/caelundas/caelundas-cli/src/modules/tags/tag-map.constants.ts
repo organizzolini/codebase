@@ -47,7 +47,7 @@ import { TAG_ROOT, UNCLASSIFIED_RAW_TAGS } from "./tags.constants";
 
 import type { TagMap, TagPath } from "./tags.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** Every body's display name, as detectors tag it. */
 const BODY_NAMES = bodies.map((body) => bodyDisplayName(body));
@@ -185,7 +185,7 @@ const PLANETARY_PHASE_TAG_MAPS: Readonly<Record<string, TagMap>> = {
   }),
 };
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The class of compound aspect each compound pattern name belongs to. */
 export const COMPOUND_CLASSES = [

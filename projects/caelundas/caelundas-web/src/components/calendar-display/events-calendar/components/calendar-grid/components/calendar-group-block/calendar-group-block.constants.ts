@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Minutes a group's header takes in an open block: 1.75rem. */
 export const HEADER_MINUTES = 26;

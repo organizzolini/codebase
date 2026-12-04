@@ -1,10 +1,10 @@
 import type { GanttScale } from "@codebase/presentation";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const DAY_MINUTES = 1440;
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const MINUTE_MILLISECONDS = 60_000;
 

@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Constellations saved per chunk, edges included. */
 export const CONSTELLATION_SAVE_CHUNK_SIZE = 40;

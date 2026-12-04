@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * What a tag option carries: how far beneath its root it sits.

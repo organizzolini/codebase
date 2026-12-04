@@ -2,11 +2,11 @@ import path from "node:path";
 
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const instantSchema = z.iso.datetime({ offset: false });
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const MILLISECONDS_PER_MINUTE = 60_000;
 

@@ -1,8 +1,8 @@
 import type { GroupSort } from "../calendar-group-strip/components/event-group-tree/event-group-tree.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const TITLE = "Sort";
 

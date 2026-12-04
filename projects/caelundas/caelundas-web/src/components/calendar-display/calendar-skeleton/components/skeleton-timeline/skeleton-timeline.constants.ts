@@ -2,7 +2,7 @@ import { listKeys } from "../../calendar-skeleton.utilities";
 
 import type { SkeletonTimelineRow } from "./skeleton-timeline.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const SHAPES = [
   { bar: "w-1/3 ms-[5%]", depth: 0, width: "w-20" },
@@ -17,7 +17,7 @@ const SHAPES = [
 
 const ROW_KEYS = listKeys("row", 24);
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * How far a group's pill indents per level, in rem.

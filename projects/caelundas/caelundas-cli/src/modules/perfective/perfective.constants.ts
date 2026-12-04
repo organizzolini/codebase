@@ -1,8 +1,8 @@
 import type { FamilyEphemerisNeeds } from "../ephemeris/ephemeris.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Detector families a sweep runs; naming one skips the rest. */
 export const detectorFamilies = [

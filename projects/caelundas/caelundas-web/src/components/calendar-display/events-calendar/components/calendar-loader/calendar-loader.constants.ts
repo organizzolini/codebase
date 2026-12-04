@@ -6,9 +6,9 @@ import type {
   EventsDataset,
 } from "./calendar-records.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const CONSTANTS_CACHE = new Map<
   string,

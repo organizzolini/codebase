@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The line that closes the generated block of the Markdown file. */
 export const METRIC_EXPRESSIONS_END_ANCHOR = "<!-- metric-expressions:end -->";

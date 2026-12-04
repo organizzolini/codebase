@@ -14,7 +14,7 @@ import {
 import type { EventFilterField } from "./event-filters.types";
 import type { FilterOperator } from "@codebase/presentation";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const SET_OPERATORS: FilterOperator[] = [
   {
@@ -46,7 +46,7 @@ const RANGE_OPERATORS: FilterOperator[] = [
   },
 ];
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const NUMERIC_TAG_NAME = /\d$/u;
 

@@ -21,9 +21,9 @@ import type {
   SwissEphemerisSubject,
 } from "./ephemeris.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Every body, and every feature's bodies: what a sweep of all families needs. */
 export const allEphemerisNeeds: EphemerisNeeds = {

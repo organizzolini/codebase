@@ -9,9 +9,9 @@ import type {
   TimelineScale,
 } from "../calendar-views/calendar-views.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The API's default GraphQL URL, when the build variable is unset.

@@ -5,9 +5,9 @@ import {
   TAG_INFO_SQL,
 } from "./modules/filtering/modules/query-building/event-filter-sql.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** What a filter argument keeps, written once for both queries. */
 export const EVENT_FILTER_ARGUMENT_DESCRIPTION =

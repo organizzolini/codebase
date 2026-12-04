@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Most subgroups one group returns, in order. */
 export const MAXIMUM_METRIC_GROUPS = 500;

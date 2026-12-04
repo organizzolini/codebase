@@ -4,7 +4,7 @@ import { toMetricSlug } from "../../components/calendar-display/calendar-metrics
 import { MAXIMUM_AGENDA_DAYS } from "../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
 import { MAXIMUM_GROUP_DEPTH } from "../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 // A depth out of range is forgotten rather than the level dropped: the
 // level's depth is brought within its root's tree once the tree is read.
@@ -26,7 +26,7 @@ const filterRuleSchema = z.object({
   value: filterValueSchema.optional(),
 });
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const calendarDateSchema = z.iso.date();
 

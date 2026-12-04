@@ -7,7 +7,7 @@ import { createPeriodKeysSql } from "./event-grouping.utilities";
 
 import type { EventGroupLevel } from "./event-grouping.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const START_KEYS_SQL = createPeriodKeysSql(
   "e.start_local_day",
@@ -36,7 +36,7 @@ const EVENT_NODE_IDS_SQL = `(
       where et.calendar_event_id = e.id
     )`;
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Most levels a grouping nests, not counting the color level. */
 export const MAXIMUM_GROUP_LEVELS = 16;

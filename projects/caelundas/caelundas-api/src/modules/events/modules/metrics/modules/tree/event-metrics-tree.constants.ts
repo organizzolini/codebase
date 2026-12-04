@@ -1,8 +1,8 @@
 import { DURATION_BUCKETS } from "../../../filtering/modules/query-building/event-filter-fields.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Separates the names of a tag's rank. */
 export const RANK_SEPARATOR = " / ";

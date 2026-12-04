@@ -1,9 +1,9 @@
 import type { EventMetricsData } from "../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 import type { SettledMetrics } from "./use-event-metrics.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Metric reads kept, by their input, so stepping back reads nothing twice.

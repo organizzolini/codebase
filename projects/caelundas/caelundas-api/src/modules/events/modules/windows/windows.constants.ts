@@ -1,10 +1,10 @@
 import { TimelineScale } from "./timeline-scale.entities";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const DAY_MINUTES = 1440;
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * How many days the agenda lists from the day it opens on.

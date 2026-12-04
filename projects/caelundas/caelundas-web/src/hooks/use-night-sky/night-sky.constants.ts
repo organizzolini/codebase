@@ -1,8 +1,8 @@
 import type { ConstellationListing } from "./night-sky.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The backdrop's defaults: a faint sky. */
 export const DEFAULT_OPTIONS = {

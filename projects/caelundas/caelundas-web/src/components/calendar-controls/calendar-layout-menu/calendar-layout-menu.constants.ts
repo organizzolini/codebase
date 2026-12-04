@@ -17,9 +17,9 @@ import type {
 } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { LucideIcon } from "lucide-react";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const LAYOUT_MENU_TITLE = "Layout";
 

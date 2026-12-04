@@ -12,9 +12,9 @@ import type { TimelineBar } from "./calendar-timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const INTERACTIONS = { drag: false, resize: false, selectSlot: false };
 

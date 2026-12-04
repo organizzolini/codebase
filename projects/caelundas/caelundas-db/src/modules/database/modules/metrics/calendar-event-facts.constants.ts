@@ -1,4 +1,4 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** The id of the group `slug` names. */
 const group = (slug: string): string =>
@@ -125,7 +125,7 @@ const DELETE_FACTS_SQL = `
     where w.filter_id = r.filter_id and w.measure_id = r.measure_id
   )`;
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The refresh statements, in the order they must run. */
 export const METRICS_REFRESH_STATEMENTS: readonly string[] = [

@@ -3,9 +3,9 @@ import { ArrowDown, ArrowRight, ArrowUp } from "lucide-react";
 import type { MetricDirection } from "../../../calendar-metrics/calendar-metrics.types";
 import type { LucideIcon } from "lucide-react";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The arrow that shows each way a metric moved.

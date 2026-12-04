@@ -3,9 +3,9 @@ import { createContext } from "react";
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { DatePickerMode } from "./calendar-date-picker.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** What the Filter list calls to open the picker. */
 export const OpenDatePickerContext = createContext<(() => void) | null>(null);

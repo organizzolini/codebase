@@ -4,9 +4,9 @@ import { SHARED_SEPARATOR } from "../calendar-group-strip/calendar-group-strip.c
 
 import type { CascaderLabels } from "@codebase/presentation";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The path tail a shared tag's row value adds to its id. */
 export const SHARED_TAIL = new RegExp(`${SHARED_SEPARATOR}.*`);

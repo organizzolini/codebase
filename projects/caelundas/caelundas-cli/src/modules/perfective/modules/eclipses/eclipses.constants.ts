@@ -1,8 +1,8 @@
 import type { EclipseType } from "./eclipses.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Hours either side of a window edge scanned for an eclipse's contacts. */
 export const ECLIPSE_EDGE_SCAN_HOURS = 8;

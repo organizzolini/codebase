@@ -7,9 +7,9 @@ import type {
   TableGroupsValue,
 } from "./table-groups-provider.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Nothing known yet: no groups, none open, first page.

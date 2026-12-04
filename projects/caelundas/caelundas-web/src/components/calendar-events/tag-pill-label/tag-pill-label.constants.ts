@@ -1,8 +1,8 @@
 import { createContext } from "react";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The icon a tag gets with no icon or symbol.

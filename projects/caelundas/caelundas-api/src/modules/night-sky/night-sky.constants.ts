@@ -1,8 +1,8 @@
 import type { ColorSegment } from "./night-sky.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // 🌍 Astronomy
 

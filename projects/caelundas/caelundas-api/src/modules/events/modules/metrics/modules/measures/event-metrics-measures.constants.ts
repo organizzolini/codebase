@@ -11,7 +11,7 @@ import type {
   RolledMeasure,
 } from "./event-metrics-measures.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** The union of ranges in minutes, over `{ranges}`. */
 const UNION_MINUTES_SQL = `(select coalesce(sum(extract(epoch from upper(r) - lower(r))), 0) / 60 from unnest({ranges}) r)`;
@@ -28,7 +28,7 @@ const MERGEABLE_GRAINS: readonly MeasureGrain[] = ["day", "event"];
 /** Where the measures that do not merge are read: the events. */
 const EVENT_GRAIN: readonly MeasureGrain[] = ["event"];
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The columns of an event row a measure may read. */
 export const EVENT_ROW_COLUMNS: ReadonlySet<string> = new Set([

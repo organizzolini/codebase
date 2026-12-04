@@ -5,7 +5,7 @@ import { addCalendarDays } from "../../calendar-display/events-calendar/componen
 import type { DerivedPeriodId } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { EventQueryValue } from "./event-query-menu.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /**
  * Writes a `YYYY-MM-DD` day at noon UTC as a short date.
@@ -17,7 +17,7 @@ const formatShortDay = (day: string): string =>
     timeZone: "UTC",
   });
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Writes each period of a moment in its zone. */
 export const PERIOD_FORMATTERS: Readonly<

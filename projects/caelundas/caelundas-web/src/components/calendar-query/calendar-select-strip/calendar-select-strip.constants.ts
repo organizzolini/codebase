@@ -2,9 +2,9 @@ import { MousePointer2 } from "lucide-react";
 
 import type { LucideIcon } from "lucide-react";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const TITLE = "Select";
 

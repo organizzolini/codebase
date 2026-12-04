@@ -1,8 +1,8 @@
 import type { CalendarViewName } from "../../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Views whose busy days merge; the month has its own list.

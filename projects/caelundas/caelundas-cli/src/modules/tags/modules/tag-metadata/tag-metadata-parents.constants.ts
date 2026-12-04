@@ -1,4 +1,4 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 import _ from "lodash";
 
 import {
@@ -52,7 +52,7 @@ const PATTERN_ENTRIES = COMPOUND_CLASSES.flatMap(
   },
 );
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Other parents of a tag, by its path, each as a path; events carry the child, so a group counts through it.

@@ -2,9 +2,9 @@ import tzLookup from "@photostructure/tz-lookup";
 import moment from "moment-timezone";
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Earliest supported date for ephemeris calculations, based on NASA JPL DE431 data.

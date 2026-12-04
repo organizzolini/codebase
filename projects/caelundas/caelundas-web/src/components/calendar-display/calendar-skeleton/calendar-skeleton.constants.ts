@@ -2,11 +2,11 @@ import { listKeys } from "./calendar-skeleton.utilities";
 
 import type { CalendarViewName } from "../events-calendar/components/calendar-views/calendar-views.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const DAYS_PER_WEEK = 7;
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const COLUMN_COUNTS = {
   day: 1,

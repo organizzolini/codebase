@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** SQL for each derived field, in each event's own zone. */
 export const CALENDAR_FIELD_SQL = {

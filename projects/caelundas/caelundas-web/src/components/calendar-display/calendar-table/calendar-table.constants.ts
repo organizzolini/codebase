@@ -1,8 +1,8 @@
 import type { TableColumn } from "./calendar-table.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The columns every event has.

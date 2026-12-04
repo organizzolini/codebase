@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // The backdrop is fixed to the viewport and behind the content, out of reach
 // of the pointer, and its SVG fills it.

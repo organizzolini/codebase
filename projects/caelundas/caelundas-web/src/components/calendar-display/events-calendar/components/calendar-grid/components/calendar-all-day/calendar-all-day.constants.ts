@@ -1,8 +1,8 @@
 import { RectangleHorizontal, Shapes, Type } from "lucide-react";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The all-day row's states, least first.

@@ -1,6 +1,6 @@
 import type { ViewDefinition } from "./calendar-view-strip.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** The twelve signs in order beneath Zodiac, which Body Signs keeps. */
 const SIGNS: readonly string[] = [
@@ -18,7 +18,7 @@ const SIGNS: readonly string[] = [
   "Pisces",
 ].map((sign) => `Zodiac / ${sign}`);
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const TITLE = "View";
 

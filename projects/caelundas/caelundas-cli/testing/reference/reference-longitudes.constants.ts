@@ -6,7 +6,7 @@ import { aspectBodies } from "../../src/modules/caelundas/caelundas.constants";
 
 import { referenceSourceSchema } from "./reference-fixtures.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const bodySchema = z.enum(aspectBodies);
 
@@ -19,7 +19,7 @@ const stelliumEventSchema = z.strictObject({
   summary: z.string().min(1),
 });
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Where committed reference longitude fixtures live, one `<name>.json` each. */
 export const REFERENCE_LONGITUDES_DIRECTORY = path.join(

@@ -1,9 +1,9 @@
 import type { CalendarEventRecord } from "../calendar-loader/calendar-records.types";
 import type { CalendarEvent } from "@codebase/presentation";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * What the calendar is handed for the app-drawn month.

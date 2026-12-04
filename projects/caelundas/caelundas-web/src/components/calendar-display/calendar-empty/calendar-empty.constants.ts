@@ -1,8 +1,8 @@
 import type { PlainEmptiness } from "./calendar-empty.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const EMPTY_TITLES: Readonly<
   Record<PlainEmptiness, (period: string) => string>

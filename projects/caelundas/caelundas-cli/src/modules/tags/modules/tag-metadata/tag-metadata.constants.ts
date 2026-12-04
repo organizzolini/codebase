@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** A node's icon slug and note, by path. */
 export const TAG_METADATA: Readonly<

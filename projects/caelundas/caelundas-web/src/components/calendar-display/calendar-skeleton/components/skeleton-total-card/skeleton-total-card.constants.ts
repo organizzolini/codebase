@@ -1,8 +1,8 @@
 import { listKeys } from "../../calendar-skeleton.utilities";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The label widths of a card's subtotals.

@@ -5,7 +5,7 @@ import { anyOf } from "./presets.utilities";
 
 import type { Preset, PresetGroup, PresetRule } from "./presets.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** Tags a Moon-free preset drops, since lunar aspects change often. */
 const WITHOUT_THE_MOON: PresetRule = {
@@ -45,7 +45,7 @@ const SIGN_STAYS: PresetRule = {
   root: "Sign",
 };
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Preset the calendar opens on when its link names none. */
 export const DEFAULT_PRESET_ID = "highlights";

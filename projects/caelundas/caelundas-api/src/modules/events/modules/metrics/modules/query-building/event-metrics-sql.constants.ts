@@ -4,7 +4,7 @@ import {
   TAG_INFO_SQL,
 } from "../../../filtering/modules/query-building/event-filter-sql.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** Whether the raw event `e` carries the progressive tag. */
 const PROGRESSIVE_SQL = `exists (
@@ -29,7 +29,7 @@ const EVENT_METRICS_TAIL_SQL = `
   group by e.period{groupBy}
 `;
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // Computed from the raw event `e` and its tags, so the raw statements read what
 // the facts hold.

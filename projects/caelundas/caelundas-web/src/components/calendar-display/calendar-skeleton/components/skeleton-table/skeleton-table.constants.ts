@@ -2,7 +2,7 @@ import { listKeys } from "../../calendar-skeleton.utilities";
 
 import type { SkeletonTableRow } from "./skeleton-table.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const BLOCK: readonly Omit<SkeletonTableRow, "id">[] = [
   { depth: 0, kind: "group", width: "w-28" },
@@ -25,7 +25,7 @@ const BLOCK: readonly Omit<SkeletonTableRow, "id">[] = [
 
 const ROW_KEYS = listKeys("row", BLOCK.length * 2);
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The real table's column proportions: Group, Name, Start, End.

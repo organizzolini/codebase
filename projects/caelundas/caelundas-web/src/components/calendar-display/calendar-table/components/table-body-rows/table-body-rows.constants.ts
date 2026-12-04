@@ -5,9 +5,9 @@ import { areEventRowsEqual } from "../table-event-row/table-event-row.utilities"
 import { TableGroupRow } from "../table-group-row/table-group-row";
 import { TableMoreRow } from "../table-more-row/table-more-row";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The event row, drawn again only when its data changes.

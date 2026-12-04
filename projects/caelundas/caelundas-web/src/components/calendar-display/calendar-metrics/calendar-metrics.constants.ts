@@ -1,8 +1,8 @@
 import type { EventMetricUnit } from "../../../graphql/generated/operations";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The slugs each metric layout opens with, in order.

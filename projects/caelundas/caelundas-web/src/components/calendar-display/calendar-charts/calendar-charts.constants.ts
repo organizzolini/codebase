@@ -1,8 +1,8 @@
 import type { DurationUnit } from "./calendar-charts.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The scale of a share, which a bar of 100 fills.

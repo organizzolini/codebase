@@ -3,9 +3,9 @@ import {
   VENDORED_SURFACE_CLASS_NAMES,
 } from "./components/calendar-views/calendar-surfaces.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // A phone's week scrolls sideways in the content area, with the hour column and day headers fixed.
 // Page scroll mode lets that area own both axes; the "+N more" popover fits an event row.

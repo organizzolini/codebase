@@ -9,7 +9,7 @@ import {
   symbolBySpecialtyAspect,
 } from "./symbol-caelundas.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 // Local type aliases for ephemeris body subsets to avoid a circular import through ephemeris.types.ts
 // These are copies of the corresponding types in ephemeris.types.ts — update both if the body sets change.
@@ -115,7 +115,7 @@ const orbBySpecialtyAspect: Record<SpecialtyAspect, number> = {
   undecile: 1,
 };
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // export const symbolByPhase = {
 //   ...symbolByLunarPhase,

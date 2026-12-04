@@ -2,9 +2,9 @@ import { createContext } from "react";
 
 import type { CalendarSymbols } from "./calendar-symbols.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const DEFAULT_CALENDAR_SYMBOLS: CalendarSymbols = "glyphs";
 

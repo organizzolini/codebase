@@ -4,9 +4,9 @@ import type { EventMetricCatalogQuery } from "../../../../../graphql/generated/o
 import type { UseMetricCatalogResult } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { MetricCatalog } from "../../calendar-metrics.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The catalog's answer, kept so it is asked for once.

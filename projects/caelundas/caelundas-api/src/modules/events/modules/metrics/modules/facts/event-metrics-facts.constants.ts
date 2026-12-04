@@ -5,9 +5,9 @@ import {
   TAG_INFO_SQL,
 } from "../../../filtering/modules/query-building/event-filter-sql.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Tags in `{tags}` an event `e` carries, ancestors included. */
 export const FACTS_TAGS_MATCHING_SQL = `

@@ -1,8 +1,8 @@
 import type { DurationUnit } from "./calendar-format.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const MINUTES_PER_HOUR = 60;
 
