@@ -7,11 +7,12 @@ import {
 } from "@codebase/presentation";
 
 import { CalendarDayLink } from "../../../../calendar/events-calendar/components/calendar-day-link/calendar-day-link";
+import { formatDayHeading } from "../../../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { CalendarOverflowList } from "../../../../events/calendar-overflow-list/calendar-overflow-list";
-import { MONTH_GROUP_CAP } from "../../month.constants";
+import { DAY_CHIP_CLASS_NAME, MONTH_GROUP_CAP } from "../../month.constants";
 
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -73,10 +74,10 @@ export function CalendarMonthCell(
   const hidden = groups.length - MONTH_GROUP_CAP;
   const number = (
     <span
-      className={`flex size-5 items-center justify-center rounded-full text-xs ${isToday ? "bg-primary text-primary-foreground font-light" : ""}`}
+      className={`${DAY_CHIP_CLASS_NAME} ${isToday ? "bg-primary text-primary-foreground border-transparent" : ""}`}
       data-slot="event-calendar-month-day-number"
     >
-      {Number(day.slice(8))}
+      {formatDayHeading(new Date(`${day}T12:00:00.000Z`), "UTC")}
     </span>
   );
 

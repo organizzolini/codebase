@@ -1,4 +1,5 @@
 import { CalendarDayLink } from "../../../../calendar/events-calendar/components/calendar-day-link/calendar-day-link";
+import { DAY_CHIP_CLASS_NAME } from "../../month.constants";
 import { getFirstWeekdayDate } from "../../month.utilities";
 
 import type { DayOpener } from "../../month.types";
@@ -59,9 +60,10 @@ export function CalendarMonthWeekday(
     },
   );
   const tone = isToday
-    ? "text-foreground font-semibold"
+    ? "text-foreground border-foreground/60"
     : "text-muted-foreground";
-  const cell = `${tone} flex min-w-0 justify-center truncate text-sm leading-5 font-medium ${className}`;
+  const cell = `flex min-w-0 justify-center p-1 ${className}`;
+  const chip = `${DAY_CHIP_CLASS_NAME} ${tone}`;
 
   // 💪 Handlers
 
@@ -71,12 +73,12 @@ export function CalendarMonthWeekday(
   if (onOpenDay === undefined) {
     return (
       <div
-        className={`${cell} px-2 py-1`}
+        className={cell}
         data-testid="calendar-month-weekday"
         data-today={isToday || undefined}
         role="columnheader"
       >
-        {name}
+        <span className={chip}>{name}</span>
       </div>
     );
   }
@@ -90,7 +92,7 @@ export function CalendarMonthWeekday(
       role="columnheader"
     >
       <CalendarDayLink
-        className="block px-2 py-1"
+        className={chip}
         day={getFirstWeekdayDate(firstDay, weekday)}
         label={`Open the first week of ${month}, ${full}`}
         level="month"

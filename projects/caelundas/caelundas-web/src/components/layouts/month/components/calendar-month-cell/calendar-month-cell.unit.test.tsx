@@ -58,7 +58,7 @@ describe(CalendarMonthCell, () => {
   it("shows the day's number and its events as groups with their counts", () => {
     renderCell();
 
-    expect(screen.getByText("10")).toBeDefined();
+    expect(screen.getByText("Tue 10")).toBeDefined();
     expect(
       screen.getAllByTestId("chip-count").map((count) => count.textContent),
     ).toStrictEqual(["2", "1"]);
