@@ -1,11 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  isRequiredFilterRule,
-  listFoldedFilterNames,
-  renderFoldButton,
-} from "./calendar-filters.utilities";
+import { useFilterStrip } from "./use-filter-strip";
 
 import type { FilterRule } from "@codebase/presentation";
 
@@ -19,7 +15,24 @@ const DATE: FilterRule = {
 const WEEKDAY: FilterRule = { ...DATE, id: "weekday", path: ["weekday"] };
 const FIELDS = [{ id: "weekday", label: "Weekday" }];
 
-describe("calendar-filters utilities", () => {
+const { isRequiredFilterRule, listFoldedFilterNames, renderFoldButton } =
+  renderHook(() => useFilterStrip()).result.current;
+
+describe(useFilterStrip, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useFilterStrip());
+
+    expect(result.current).toStrictEqual({
+      createDateOpener: expect.any(Function) as unknown,
+      deriveFilterStrip: expect.any(Function) as unknown,
+      hasChipsAfterHead: expect.any(Function) as unknown,
+      isRequiredFilterRule: expect.any(Function) as unknown,
+      listFoldedFilterNames: expect.any(Function) as unknown,
+      renderFiltersButton: expect.any(Function) as unknown,
+      renderFoldButton: expect.any(Function) as unknown,
+    });
+  });
+
   describe(isRequiredFilterRule, () => {
     it("is true for the date range alone", () => {
       expect(isRequiredFilterRule(DATE)).toBe(true);

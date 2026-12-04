@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -5,19 +6,32 @@ import {
   filterGroup,
 } from "../../../../../../testing/event-filters";
 
-import { createFieldItems, moveRuleField } from "./filter-field-chip.utilities";
+import { useFieldChip } from "./use-field-chip";
 
 import type {
   EventFilterField,
   EventFilterNode,
-} from "../event-filter-model/event-filters.types";
+} from "../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 
 const WEEKDAY: Pick<EventFilterField, "defaultOperator" | "id"> = {
   defaultOperator: "is_any_of",
   id: "weekday",
 };
 
-describe("filter field chip utilities", () => {
+const { createFieldItems, moveRuleField } = renderHook(() => useFieldChip())
+  .result.current;
+
+describe(useFieldChip, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useFieldChip());
+
+    expect(result.current).toStrictEqual({
+      createFieldItems: expect.any(Function) as unknown,
+      findRuleOperator: expect.any(Function) as unknown,
+      moveRuleField: expect.any(Function) as unknown,
+    });
+  });
+
   describe(createFieldItems, () => {
     it("nests tag roots under a Tag row that only opens", () => {
       const items = createFieldItems([

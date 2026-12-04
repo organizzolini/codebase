@@ -1,16 +1,14 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createEventFilterFields } from "../event-filter-model/event-filter-fields.utilities";
+import { TAG_PARENT_VALUE } from "../../../../../components/calendar-query/calendar-filters/components/filter-cascader/filter-cascader.constants";
+import { useFilterFields } from "../use-filter-fields/use-filter-fields";
 
-import { TAG_PARENT_VALUE } from "./filter-cascader.constants";
-import {
-  createFilterItems,
-  isValue,
-  toFilterQuery,
-  toFilterValue,
-} from "./filter-cascader.utilities";
+import { useFilterCascader } from "./use-filter-cascader";
 
-import type { EventFilterQuery } from "../event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+const { createEventFilterFields } = renderHook(() => useFilterFields()).result
+  .current;
 
 const FIELDS = createEventFilterFields([
   {
@@ -90,7 +88,22 @@ const TEXT_RULE = {
   value: "ingress",
 };
 
-describe("filter-cascader utilities", () => {
+const { createFilterItems, isValue, toFilterQuery, toFilterValue } = renderHook(
+  () => useFilterCascader(),
+).result.current;
+
+describe(useFilterCascader, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useFilterCascader());
+
+    expect(result.current).toStrictEqual({
+      createFilterItems: expect.any(Function) as unknown,
+      isValue: expect.any(Function) as unknown,
+      toFilterQuery: expect.any(Function) as unknown,
+      toFilterValue: expect.any(Function) as unknown,
+    });
+  });
+
   describe(isValue, () => {
     it("takes a value as one to tick, and an attribute as one that only opens", () => {
       const [tag] = createFilterItems(FIELDS);

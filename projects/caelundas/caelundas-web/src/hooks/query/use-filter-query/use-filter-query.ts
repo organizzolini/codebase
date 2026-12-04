@@ -1,10 +1,7 @@
 import { useState } from "react";
 
 import { toEventFilterInput } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-input.utilities";
-import {
-  isSameEventFilter,
-  toLinkedEventFilter,
-} from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.utilities";
+import { useFilterTree } from "../use-filter-strip/hooks/use-filter-tree/use-filter-tree";
 
 import { getDefaultFilter } from "./use-filter-query.utilities";
 
@@ -24,6 +21,8 @@ export function useFilterQuery(
   onFilterChange: (filter: EventFilterQuery) => void,
 ): UseFilterQueryResult {
   // 🪝 Hooks
+  const { isSameEventFilter, toLinkedEventFilter } = useFilterTree();
+
   const defaultFilter = getDefaultFilter(presets);
   const [query, setQuery] = useState(filter ?? defaultFilter);
   const [seenFilter, setSeenFilter] = useState(filter);

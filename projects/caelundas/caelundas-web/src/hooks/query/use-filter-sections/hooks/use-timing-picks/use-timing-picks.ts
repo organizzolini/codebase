@@ -3,15 +3,12 @@ import { useMemo } from "react";
 import { formatDuration } from "../../../../../components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
 import { formatCalendarDate } from "../../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import {
-  readLocalHour,
-  readLocalWeekday,
-} from "../../../../../components/calendar-events/event-query-menu/event-query-menu.utilities";
-import {
   DERIVED_FIELD_IDS,
   DERIVED_OPERATORS,
   NUMBER_OPERATORS,
   WEEKDAYS,
 } from "../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
+import { useQueryMenu } from "../../../use-query-menu/use-query-menu";
 
 import type { CalendarEventRecord } from "../../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventQueryPick } from "../../../../../components/calendar-events/event-query-menu/event-query-menu.types";
@@ -24,6 +21,7 @@ import type { UseTimingPicksResult } from "./use-timing-picks.types";
  */
 export function useTimingPicks(): UseTimingPicksResult {
   // 🪝 Hooks
+  const { readLocalHour, readLocalWeekday } = useQueryMenu();
 
   // 🏗 Setup
 

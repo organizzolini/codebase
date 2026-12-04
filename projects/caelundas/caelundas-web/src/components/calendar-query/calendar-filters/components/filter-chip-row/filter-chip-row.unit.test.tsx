@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { Filters } from "@codebase/presentation";
@@ -8,7 +8,7 @@ import {
   filterGroup,
   tagRule,
 } from "../../../../../../testing/event-filters";
-import { createEventFilterFields } from "../event-filter-model/event-filter-fields.utilities";
+import { useFilterFields } from "../../../../../hooks/query/use-filter-strip/hooks/use-filter-fields/use-filter-fields";
 
 import { FilterChipRow } from "./filter-chip-row";
 
@@ -17,6 +17,8 @@ import type {
   EventFilterValue,
 } from "../event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
+const { createEventFilterFields } = renderHook(() => useFilterFields()).result
+  .current;
 
 const FIELDS = createEventFilterFields([
   {

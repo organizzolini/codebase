@@ -1,10 +1,10 @@
 import { createElement, useMemo } from "react";
 
-import { buildTagItems } from "../../../components/calendar-events/event-query-menu/components/event-query-content/components/event-query-tags/event-query-tags.utilities";
 import { NUMERIC_TAG_NAME } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-fields.constants";
 import { TAG_OPERATORS } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
 import { TagIcon } from "../../../components/calendar-query/tag-icon/tag-icon";
 import { useFilterPicks } from "../use-filter-picks/use-filter-picks";
+import { useTagItems } from "../use-query-menu/hooks/use-tag-items/use-tag-items";
 
 import { useTimingPicks } from "./hooks/use-timing-picks/use-timing-picks";
 
@@ -25,6 +25,8 @@ import type { UseFilterSectionsResult } from "./use-filter-sections.types";
  */
 export function useFilterSections(): UseFilterSectionsResult {
   // 🪝 Hooks
+  const { buildTagItems } = useTagItems();
+
   const { listTimingPicks } = useTimingPicks();
 
   const { isPickOn, togglePick } = useFilterPicks();
@@ -96,7 +98,7 @@ export function useFilterSections(): UseFilterSectionsResult {
     };
 
     return { buildFilterSections, isTagFilterable };
-  }, [isPickOn, listTimingPicks, togglePick]);
+  }, [isPickOn, listTimingPicks, togglePick, buildTagItems]);
 
   // ♻️ Lifecycle
 

@@ -11,9 +11,9 @@ import {
   useFilterState,
 } from "@codebase/presentation";
 
-import { isRequiredFilterRule } from "../../calendar-filters.utilities";
+import { useFieldChip } from "../../../../../hooks/query/use-filter-strip/hooks/use-field-chip/use-field-chip";
+import { useFilterStrip } from "../../../../../hooks/query/use-filter-strip/use-filter-strip";
 
-import { findRuleOperator } from "./filter-field-chip.utilities";
 import { FilterFieldKebab } from "./filter-field-kebab";
 import { FilterFieldName } from "./filter-field-name";
 import { FilterFieldValue } from "./filter-field-value";
@@ -53,6 +53,10 @@ export function FilterFieldChip(
   const { fields, offered, onQueryChange, rule } = properties;
 
   // 🪝 Hooks
+  const { isRequiredFilterRule } = useFilterStrip();
+
+  const { findRuleOperator } = useFieldChip();
+
   const actions = useFilterActions<EventFilterValue>();
   const { query } = useFilterState<EventFilterValue>();
   const focusStore = useFilterFocusStore();
@@ -69,7 +73,6 @@ export function FilterFieldChip(
 
   // 🏗 Setup
   const isFirst = flattenFilterRules(query)[0]?.id === rule.id;
-  const label = `${display.pathText} ${display.operatorLabel}${display.valueText}`;
   const focus = (segment: "menu" | "operator" | "value"): void => {
     focusStore.set({ autoOpen: false, id: rule.id, segment });
   };
@@ -96,7 +99,9 @@ export function FilterFieldChip(
   // 🎨 Markup
   return (
     <ButtonGroup
-      aria-label={actions.labels.filterLabel(label.trim())}
+      aria-label={actions.labels.filterLabel(
+        `${display.pathText} ${display.operatorLabel}${display.valueText}`.trim(),
+      )}
       data-focused={isFocused ? "" : undefined}
       data-incomplete={rule.operator === "" ? "" : undefined}
       data-rule-id={rule.id}

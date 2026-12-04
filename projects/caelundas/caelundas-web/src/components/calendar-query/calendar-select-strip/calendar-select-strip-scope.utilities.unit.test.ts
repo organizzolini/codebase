@@ -1,6 +1,7 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { createEventFilterFields } from "../calendar-filters/components/event-filter-model/event-filter-fields.utilities";
+import { useFilterFields } from "../../../hooks/query/use-filter-strip/hooks/use-filter-fields/use-filter-fields";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 
 import {
@@ -11,6 +12,8 @@ import {
   restrictGroupFields,
   restrictSortKeys,
 } from "./calendar-select-strip-scope.utilities";
+const { createEventFilterFields } = renderHook(() => useFilterFields()).result
+  .current;
 
 const FACETS = [
   {

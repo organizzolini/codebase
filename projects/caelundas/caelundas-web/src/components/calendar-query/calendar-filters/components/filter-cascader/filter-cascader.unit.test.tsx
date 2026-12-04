@@ -1,12 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createEventFilterFields } from "../event-filter-model/event-filter-fields.utilities";
+import { useFilterFields } from "../../../../../hooks/query/use-filter-strip/hooks/use-filter-fields/use-filter-fields";
 import { EMPTY_EVENT_FILTER } from "../event-filter-model/event-filter-tree.constants";
 
 import { FilterCascader } from "./filter-cascader";
 
 import type { EventFilterQuery } from "../event-filter-model/event-filters.types";
+const { createEventFilterFields } = renderHook(() => useFilterFields()).result
+  .current;
 
 const FIELDS = createEventFilterFields([
   {

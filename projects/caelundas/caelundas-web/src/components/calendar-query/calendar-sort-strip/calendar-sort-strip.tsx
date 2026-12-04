@@ -10,10 +10,10 @@ import {
 } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useFacetMenu } from "../../../hooks/query/use-group-strip/hooks/use-facet-menu/use-facet-menu";
 import { useStripLines } from "../../../hooks/query/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/query/use-strip-lines/use-strip-lines.constants";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { createFacetMenu } from "../calendar-group-strip/components/facet-chip-menu/facet-chip-menu.utilities";
 import { StripFoldSection } from "../calendar-group-strip/components/strip-fold-button/strip-fold-section";
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
@@ -84,6 +84,8 @@ export function CalendarSortStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { createFacetMenu } = useFacetMenu();
+
   const { catalog } = useMetricCatalog();
   const { reference } = useStripLines(true);
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
