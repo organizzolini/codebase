@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import { toWindowSearch } from "../../../../components/page/calendar-date-picker/calendar-date-picker.utilities";
+import { toDateSearch } from "../../../../components/page/calendar-date-picker/calendar-date-picker.utilities";
 import { mergeLayoutSearch } from "../../use-layout-params.utilities";
 
 import {
@@ -44,7 +44,7 @@ export function useLayout(): UseLayoutResult {
       write(toLayoutChange(layout));
     },
     handleRangeChange: (layout, range) => {
-      write({ ...toWindowSearch(layout, range), page: undefined });
+      write({ ...toDateSearch(layout, range), page: undefined });
     },
     handleScaleChange: (scale) => {
       write(toScaleChange(scale));

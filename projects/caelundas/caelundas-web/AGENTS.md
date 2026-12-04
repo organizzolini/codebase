@@ -164,11 +164,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `src/hooks/use-layout-params/layout-names.constants.ts`; the app owns that list, so a
   layout is added or cut there. The `layout` search parameter holds the one picked.
   Without it, the layout follows the width: the table below 768 pixels, the
-  month above, read synchronously so the first render is already right. There is
-  no agenda layout (the agenda is the table); a link from before still opens: `layout=agenda`
-  as the table, `layout=three-day` as the week (`RETIRED_LAYOUTS`).
-- Charts and Totals measure the events of the table's days (`layout.date` and `layout.days`,
-  the same window and the same filter and grouping) instead of listing them.
+  month above, read synchronously so the first render is already right.
+- Charts and Totals measure the events of the table's days (`layout.date` and `layout.end`,
+  the same days and the same filter and grouping) instead of listing them.
   `useMetrics` reads the API's `metrics` query through `queryApi`,
   keyed by its input and keeping the last answer while the next loads;
   `useMetricLayout` adds the sorts, navigation by days and the table's shared
@@ -220,7 +218,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   grouping, and a `tag:*` level own no rule. Both directions are in
   `useQueryParams` (`use-query-params.utilities.ts`), in the same `navigate`
   call as the edit: `handleGroupingChange` runs `applyGroupRules` over the link's
-  filter (or the default preset's when the link has none), rewriting, adding or
+  filter (or the default view's when the link has none), rewriting, adding or
   removing the owned rules, one per root, in the same history entry;
   `handleFilterChange` runs `syncGroupingFromFilter`, so a changed owned rule
   moves its level's tags and a removed or emptied one makes the level pick the
@@ -271,7 +269,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   link and the chip, and it takes effect on a metric layout. A month cell's
   "+N more" list keeps the order the events arrive in, which is the Sort
   strip's, or start then name when none is set.
-- Three widths are told apart, in `src/components/calendar/events-calendar/components/calendar-window/calendar-viewport.utilities.ts`: a
+- Three widths are told apart, in `src/components/calendar/events-calendar/components/calendar-viewport/calendar-viewport.utilities.ts`: a
   phone below 768 pixels, a tablet from 768, and a desktop from 1024. Below a
   desktop the view selector is a menu, as five buttons do not fit beside the
   other controls. On a phone the week also scrolls sideways with a sticky
@@ -370,9 +368,11 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   week, a week's day heading its day (`onDayOpen`), keeping every other link
   parameter; the day view's heading opens its week.
 - Each load reads only the days the view shows plus a day either side
-  (`getLayoutWindows` in `src/components/calendar/events-calendar/components/calendar-window/calendar-window.utilities.ts`), through a cache
-  keyed by window and filter. The table lists 30 days from the one it opens on, or
-  as many as the `layout.days` search parameter holds, up to 366.
+  (`getLayoutDays` in `src/components/calendar/events-calendar/components/calendar-days/calendar-days.utilities.ts`), through a cache
+  keyed by days and filter. The table, Charts and Totals show the whole month
+  of the date, or from the date through the day the `layout.end` search
+  parameter holds, up to 366 days; the toolbar's arrows step a whole month, or
+  a range by its own length.
 - The table loads one page at a time, with the API doing the sort, select and page (the client no longer sorts or trims columns): `layout=table` sends `eventPage` a `page` (`page` from 1 and `page.size`, default 100, in the link), the API pages the top-level rows after filter, sort and group, and the Page strip (beside the View strip, in the table only) steps between pages; a change of filter, group, sort, view, layout or day returns to the first. The table asks for its days as the data's zone midnights (`getZonedMidnight`), not UTC's, and the client no longer filters them again, so the API's total, page and rows agree. The page's groups are the API's counted tree: `keepListedGroups` keeps its top-level groups, in its order and with its counts, which the headers and the Show more rows show; the events of each group are still gathered from the page's events. A group's own Show more row loads its events `DEFAULT_PAGE_SIZE` at a time.
 - The route reads its search from the location and reloads with
   `shouldReload: true`, rather than through loader dependencies, so a later
@@ -446,7 +446,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   the count stands for them. `FilterStrip` holds
   the tree being edited, so an edit shows before the link catches up, and
   writes it to the link only when the compiled query changes: an unfinished
-  rule does not reload the calendar. The facets are read per window and filter.
+  rule does not reload the calendar. The facets are read per day range and filter.
 - A filter chip's left button (its field name) opens the list of every offered
   field, tag roots under a Tag row, with round radios and the rule's field
   picked (`FilterFieldChip`, drawn through the builder's `renderChip`, as the
@@ -479,7 +479,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
 count, and `alsoUnder` naming its other parents) is a row under each, with a small link
 mark and "also Benefic" under its name; ticking it anywhere ticks it everywhere, a
 parent's partial and full states count it once, and the rule's chip carries the same
-link mark. Event pills show it once. The Filter menu's tree (`filter-cascader.utilities.ts`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere and its parents showing partly ticked, and gives every branch above tags it offers, a field, a folder (a tag Filter leaves out) or a parent tag, a box (`branchBoxes` on `QueryCascader`) that ticks or clears all of them at once, ticked, partly or empty by how many are ticked; pressing its caret opens it instead. The branch's own value is never a pick, so the rule holds only the tags that have none beneath them (`createPickModel`), and a parent tag already picked, as a preset writes it, reads as all its tags. A folder's count stays. The Group menu lists the groupable tags, leaves too,
+link mark. Event pills show it once. The Filter menu's tree (`filter-cascader.utilities.ts`) gives a shared tag the same `id@@path` row values, a click on any row ticking or clearing it everywhere and its parents showing partly ticked, and gives every branch above tags it offers, a field, a folder (a tag Filter leaves out) or a parent tag, a box (`branchBoxes` on `QueryCascader`) that ticks or clears all of them at once, ticked, partly or empty by how many are ticked; pressing its caret opens it instead. The branch's own value is never a pick, so the rule holds only the tags that have none beneath them (`createPickModel`), and a parent tag already picked, as a view writes it, reads as all its tags. A folder's count stays. The Group menu lists the groupable tags, leaves too,
 and a shared tag is a row under each parent with "also Benefic" in its description and one id
 (the cascader holds one row to a value, so a shared row's value is `id@@path` and
 `toTaggedIds` and `toRowValues` make a click on any row tick or clear the tag everywhere).
@@ -490,7 +490,7 @@ tag order and Select's columns. Group offers every tag, leaves included (`isGrou
 opens, when a tag beneath it is offered, and goes with none, so no folder is empty; the flags
 shape the menus, and a link naming such a tag has it dropped, silently: the API ignores it in a filter or grouping, and `useUnofferedTagCleanup` rewrites the link without it (filter picks, group levels, sorts and columns) once the facets load.
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
-  shows (the facets are read for that window and cached per window), not of
+  shows (the facets are read for those days and cached per range of days), not of
   the whole dataset.
 - A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `use-query-params/hooks/use-view-strip/use-view-strip.utilities.ts`).
 - The fields come from the data: one per tag root, offering every tag beneath
@@ -518,8 +518,8 @@ A search lists every match flat, folders left out. Each tag's count is of the ev
   required date rule (`withDateRule`: path `date`, operator `between`, the first
   and last local day) first among the filter's top-level rules, so `events`,
   `eventGroups`, `eventPage`, `facets` and `metrics` take only a `filter`. The
-  days come from the layout, `layout.date`, `layout.days` and `layout.scale`,
-  worked out here by `getLayoutWindows`, a day wider either side. The date
+  days come from the layout, `layout.date`, `layout.end` and `layout.scale`,
+  worked out here by `getLayoutDays`, a day wider either side. The date
   control in the Filter strip's head, and the Date row of the Filters list,
   open the date picker that sets them.
 - The `layout.date` search parameter (`YYYY-MM-DD`) holds the day the view opens on;
@@ -568,7 +568,7 @@ focusable by themselves.
 
 ## Key files
 
-- [src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types.ts](src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types.ts): The event, facet, dataset and window types the views share
+- [src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types.ts](src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types.ts): The event, facet, dataset and period types the views share
 - [src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts](src/components/calendar/events-calendar/components/events-api/events-api.utilities.ts): `queryApi`, the one way the app reaches the API
 - [configuration/codegen.ts](configuration/codegen.ts): GraphQL Code Generator configuration
 - [src/routes/index.tsx](src/routes/index.tsx): The calendar page

@@ -20,7 +20,6 @@ function createOptions(
     filter: undefined,
     grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
     metrics: ["events"],
-    onDateChange: vi.fn<(date: Date) => void>(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",
@@ -337,7 +336,7 @@ describe(useMetricLayout, () => {
     renderHook(() => useMetricLayout(options), { wrapper });
 
     expect(options.onNavigationChange).toHaveBeenCalledWith(
-      expect.objectContaining({ title: "2026-03-01 – 2026-03-30" }),
+      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
     );
   });
 

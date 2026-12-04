@@ -58,7 +58,6 @@ async function renderChartWithStrip(): Promise<void> {
         filter={undefined}
         grouping={GROUPING}
         metrics={["events"]}
-        onDateChange={vi.fn<(date: Date) => void>()}
         onNavigationChange={vi.fn<() => void>()}
         sort={undefined}
         timeZone="America/New_York"

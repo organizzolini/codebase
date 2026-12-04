@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 
-import { formatCalendarDate } from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";

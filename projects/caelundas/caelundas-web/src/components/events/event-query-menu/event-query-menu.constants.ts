@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import { addCalendarDays } from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { addCalendarDays } from "../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 
 import type { DerivedPeriodId } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { EventQueryValue } from "./event-query-menu.types";

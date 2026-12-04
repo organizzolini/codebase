@@ -14,7 +14,7 @@ describe("use-layout-params utilities", () => {
         "layout.colors": undefined,
         "layout.compare": undefined,
         "layout.date": undefined,
-        "layout.days": undefined,
+        "layout.end": undefined,
         "layout.scale": undefined,
         "layout.symbols": undefined,
       });
@@ -22,7 +22,6 @@ describe("use-layout-params utilities", () => {
 
     it("reads the layout and the timeline's scale, and forgets what names none", () => {
       expect(readLayoutParameters({ layout: "week" }).layout).toBe("week");
-      expect(readLayoutParameters({ layout: "agenda" }).layout).toBe("table");
       expect(readLayoutParameters({ layout: "nope" }).layout).toBeUndefined();
       expect(
         readLayoutParameters({ "layout.scale": "year" })["layout.scale"],
@@ -41,15 +40,12 @@ describe("use-layout-params utilities", () => {
       ).toBeUndefined();
     });
 
-    it("reads the table's days within its limit, and forgets the rest", () => {
-      expect(readLayoutParameters({ "layout.days": 90 })["layout.days"]).toBe(
-        90,
-      );
+    it("reads the last day as a date, and forgets anything else", () => {
       expect(
-        readLayoutParameters({ "layout.days": 100_000 })["layout.days"],
-      ).toBeUndefined();
+        readLayoutParameters({ "layout.end": "2026-03-31" })["layout.end"],
+      ).toBe("2026-03-31");
       expect(
-        readLayoutParameters({ "layout.days": 0 })["layout.days"],
+        readLayoutParameters({ "layout.end": 30 })["layout.end"],
       ).toBeUndefined();
     });
 
@@ -107,7 +103,7 @@ describe("use-layout-params utilities", () => {
         "layout.colors": false,
         "layout.compare": true,
         "layout.date": "2026-03-01",
-        "layout.days": 60,
+        "layout.end": "2026-04-30",
         "layout.scale": "week",
         "layout.symbols": "emojis",
       };
@@ -123,10 +119,14 @@ describe("use-layout-params utilities", () => {
       expect(
         mergeLayoutSearch({ layout: "week", page: undefined })({
           layout: "month",
-          "layout.days": 7,
+          "layout.end": "2026-03-07",
           page: 3,
         }),
-      ).toStrictEqual({ layout: "week", "layout.days": 7, page: undefined });
+      ).toStrictEqual({
+        layout: "week",
+        "layout.end": "2026-03-07",
+        page: undefined,
+      });
     });
   });
 });

@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
+import { formatCalendarDate } from "../../../../../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import { formatDuration } from "../../../../../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
-import { formatCalendarDate } from "../../../../../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 import { NUMERIC_TAG_NAME } from "../../../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.constants";
 import {
   DERIVED_FIELD_IDS,

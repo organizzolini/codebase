@@ -1,9 +1,10 @@
-import { AGENDA_DAY_COUNT } from "../../../hooks/use-layout-params/layout-names.constants";
 import {
   addCalendarDays,
   formatCalendarDate,
-  parseCalendarDate,
-} from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+  getRangeDates,
+  shiftDayRange,
+  toTodayRange,
+} from "../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import { DEFAULT_PAGE_SIZE } from "../../querying/query-bar/components/page-strip/page-strip.constants";
 import { COMPACT_SPAN } from "../metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import { formatDurationSpan } from "../metrics/components/calendar-metrics-span/calendar-metrics-span.utilities";
@@ -18,6 +19,7 @@ import {
 } from "./table.constants";
 
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   EventGroupField,
@@ -34,37 +36,34 @@ import type {
 // 🔏 Private Functions
 
 /**
- * What the toolbar calls on the table: the days it lists a period at a time, stepped forward or back, and today.
+ * What the toolbar calls on the table: the days it lists, stepped forward or back, and the range that holds today.
  */
 export function createTableNavigation(
   context: Readonly<{
     anchor: Date;
-    dayCount: number;
-    onDateChange: (date: Date) => void;
+    lastDay?: string | undefined;
+    onRangeChange?: ((range: DateRangeValue) => void) | undefined;
     timeZone: string;
   }>,
 ): CalendarNavigation {
-  const { anchor, dayCount, onDateChange, timeZone } = context;
-  const range = getDayRange(
-    formatCalendarDate(anchor, timeZone),
-    timeZone,
-    dayCount,
-  );
+  const { anchor, lastDay, onRangeChange, timeZone } = context;
+  const { first, last } = getRangeDates(anchor, lastDay);
+  const apply = (range: { first: string; last: string }): void => {
+    onRangeChange?.({ from: range.first, to: range.last });
+  };
 
   return {
     next: () => {
-      onDateChange(
-        parseCalendarDate(addCalendarDays(range.from, dayCount), new Date()),
-      );
+      apply(shiftDayRange({ first, last }, 1));
     },
     prev: () => {
-      onDateChange(
-        parseCalendarDate(addCalendarDays(range.from, -dayCount), new Date()),
-      );
+      apply(shiftDayRange({ first, last }, -1));
     },
-    title: `${range.from} – ${addCalendarDays(range.through, -1)}`,
+    title: `${first} – ${last}`,
     today: () => {
-      onDateChange(new Date());
+      apply(
+        toTodayRange({ first, last }, formatCalendarDate(new Date(), timeZone)),
+      );
     },
   };
 }
@@ -155,14 +154,14 @@ export function getDayListing(
 // 🌎 Public Functions
 
 /**
- * The range of days from the day it opens on.
+ * The range of days from one day through another, one day when no last day is given.
  */
 export function getDayRange(
   from: string,
   timeZone: string,
-  dayCount = AGENDA_DAY_COUNT,
+  lastDay: string = from,
 ): DayRange {
-  return { from, through: addCalendarDays(from, dayCount), timeZone };
+  return { from, through: addCalendarDays(lastDay, 1), timeZone };
 }
 
 /**

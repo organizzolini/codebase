@@ -11,22 +11,22 @@ export function toCompareChange(enabled: boolean): LayoutChange {
 }
 
 /**
- * The link change for opening the layout below a day: its day, with the table's extra days and pages left behind.
+ * The link change for opening the layout below a day: its day, with the range's end and pages left behind.
  */
 export function toDayOpenChange(layout: LayoutName, day: string): LayoutChange {
   return {
     layout,
     "layout.date": day,
-    "layout.days": undefined,
+    "layout.end": undefined,
     page: undefined,
   };
 }
 
 /**
- * The link change for a layout: the table's extra days stay behind with it.
+ * The link change for a layout: the range's end stays behind with it.
  */
 export function toLayoutChange(layout: LayoutName): LayoutChange {
-  return { layout, "layout.days": undefined, page: undefined };
+  return { layout, "layout.end": undefined, page: undefined };
 }
 
 /**

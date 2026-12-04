@@ -10,8 +10,8 @@ import type {
  * The layout on screen and its anchor day.
  */
 export interface UseCalendarNavigationProperties {
-  agendaDays?: number | undefined;
   anchor: Date;
+  lastDay?: string | undefined;
   layout: LayoutName;
   scale?: TimelineScale | undefined;
   timeZone: string;

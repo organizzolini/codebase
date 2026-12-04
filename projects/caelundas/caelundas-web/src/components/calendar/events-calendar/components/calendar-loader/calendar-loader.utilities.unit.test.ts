@@ -8,9 +8,9 @@ import { createBusyEvents } from "../../../../../../testing/calendar/calendar-fi
 import { EMPTY_EVENT_FILTER } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
 import {
-  getLayoutWindows,
+  getLayoutDays,
   parseCalendarDate,
-} from "../calendar-window/calendar-window.utilities";
+} from "../calendar-days/calendar-days.utilities";
 import { findEventPage } from "../events-api/events-api.utilities";
 
 import { CONSTANTS_CACHE, FACETS_CACHE } from "./calendar-loader.constants";
@@ -255,7 +255,7 @@ describe(loadCalendar, () => {
       expect(api.requests.events).toHaveLength(0);
       expect(api.requests.eventGroups).toHaveLength(0);
       expect(data.groupOrder).toStrictEqual([
-        { children: [], count: 1, id: "/0:tag-venus" },
+        { children: [], count: 2, id: "/0:tag-venus" },
       ]);
     });
 
@@ -466,7 +466,7 @@ describe(loadCalendar, () => {
       const data = await loadCalendar({
         layout: "table",
         "layout.date": "2026-03-04",
-        "layout.days": 1,
+        "layout.end": "2026-03-04",
       });
 
       expect(
@@ -568,7 +568,7 @@ describe(loadCalendar, () => {
       });
 
       it("draws no empty notice on a metric layout whose first page holds only buffer events", async () => {
-        const { visible } = getLayoutWindows(
+        const { visible } = getLayoutDays(
           "charts",
           new Date("2026-03-01T00:00:00.000Z"),
         );
@@ -639,7 +639,7 @@ describe(loadCalendar, () => {
         events: createBusyEvents("2026-03-12T14:00:00.000Z", 3),
       });
       const data = await loadCalendar({ ...DAY, filter: VENUS });
-      const { visible } = getLayoutWindows(
+      const { visible } = getLayoutDays(
         "day",
         parseCalendarDate("2026-03-12", new Date()),
       );
@@ -690,7 +690,7 @@ describe(loadCalendar, () => {
     await loadCalendar({
       layout: "table",
       "layout.date": "2026-03-15",
-      "layout.days": 10,
+      "layout.end": "2026-03-24",
       "layout.scale": "week",
     });
 

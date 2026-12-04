@@ -1,27 +1,22 @@
-import {
-  AGENDA_DAY_COUNT,
-  DEFAULT_TIMELINE_SCALE,
-} from "../../../../../hooks/use-layout-params/layout-names.constants";
+import { DEFAULT_TIMELINE_SCALE } from "../../../../../hooks/use-layout-params/layout-names.constants";
 
 import {
   BUFFER_DAYS,
   DATE_FORMATS,
   DAY_MILLISECONDS,
+  MAXIMUM_RANGE_DAYS,
   MONTH_LEADING_DAYS,
   MONTH_TRAILING_DAYS,
   OFFSET_FORMATS,
   WEEK_DAYS,
-} from "./calendar-window.constants";
+} from "./calendar-days.constants";
 
 import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { DateSpan } from "../calendar-loader/calendar-records.types";
-import type {
-  LayoutWindowOptions,
-  LayoutWindows,
-} from "./calendar-window.types";
+import type { LayoutDays, LayoutDaysOptions } from "./calendar-days.types";
 
 /**
  * The calendar day a number of days after a `YYYY-MM-DD` one, or before it
@@ -55,14 +50,14 @@ export function formatCalendarDate(date: Date, timeZone: string): string {
  * The layout's days as UTC midnights, and the period read around them. With no
  * layout, both width defaults are covered.
  */
-export function getLayoutWindows(
+export function getLayoutDays(
   layout: LayoutName | undefined,
   anchor: Date,
-  options: LayoutWindowOptions = {},
-): LayoutWindows {
+  options: LayoutDaysOptions = {},
+): LayoutDays {
   if (layout === undefined) {
-    const month = getLayoutWindows("month", anchor);
-    const table = getLayoutWindows("table", anchor, options);
+    const month = getLayoutDays("month", anchor);
+    const table = getLayoutDays("table", anchor, options);
 
     return {
       read: joinSpans(month.read, table.read),
@@ -73,7 +68,7 @@ export function getLayoutWindows(
   const visible =
     layout === "timeline"
       ? getTimelineDays(options.scale ?? DEFAULT_TIMELINE_SCALE, anchor)
-      : getVisibleDays(layout, anchor, options.agendaDays ?? AGENDA_DAY_COUNT);
+      : getVisibleDays(layout, anchor, options.lastDay);
 
   return {
     read: {
@@ -81,6 +76,51 @@ export function getLayoutWindows(
       start: shiftDays(visible.start, -BUFFER_DAYS),
     },
     visible,
+  };
+}
+
+/**
+ * The first and last day, as `YYYY-MM-DD`, a range layout shows.
+ */
+export function getRangeDates(
+  anchor: Date,
+  lastDay?: string,
+): { first: string; last: string } {
+  const { end, start } = getRangeDays(anchor, lastDay);
+
+  return {
+    first: start.toISOString().slice(0, "YYYY-MM-DD".length),
+    last: shiftDays(end, -1).toISOString().slice(0, "YYYY-MM-DD".length),
+  };
+}
+
+/**
+ * The days a range layout shows: the anchor through the last day, up to a
+ * year, else the anchor's month.
+ */
+export function getRangeDays(anchor: Date, lastDay?: string): DateSpan {
+  const year = anchor.getUTCFullYear();
+  const month = anchor.getUTCMonth();
+  const day = new Date(Date.UTC(year, month, anchor.getUTCDate()));
+  // A last day is midnight UTC, standing for the calendar day like the others.
+  const last =
+    lastDay === undefined ? undefined : new Date(`${lastDay}T00:00:00Z`);
+
+  if (last === undefined || last < day) {
+    return {
+      end: new Date(Date.UTC(year, month + 1, 1)),
+      start: new Date(Date.UTC(year, month, 1)),
+    };
+  }
+
+  return {
+    end: new Date(
+      Math.min(
+        last.getTime() + DAY_MILLISECONDS,
+        day.getTime() + MAXIMUM_RANGE_DAYS * DAY_MILLISECONDS,
+      ),
+    ),
+    start: day,
   };
 }
 
@@ -105,20 +145,28 @@ export function isDayShown(
   shown: Readonly<{
     anchor: Date;
     layout: LayoutName;
-    options?: LayoutWindowOptions;
+    options?: LayoutDaysOptions;
   }>,
 ): boolean {
-  const { visible } = getLayoutWindows(
-    shown.layout,
-    shown.anchor,
-    shown.options,
-  );
+  const { visible } = getLayoutDays(shown.layout, shown.anchor, shown.options);
 
   // The days are UTC midnights standing for calendar days, so their ISO dates
   // are the days the layout shows.
   return (
     day >= visible.start.toISOString().slice(0, 10) &&
     day <= new Date(visible.end.getTime() - 1).toISOString().slice(0, 10)
+  );
+}
+
+/**
+ * Whether a span of days, as `YYYY-MM-DD`, is one whole calendar month.
+ */
+export function isWholeMonth(first: string, last: string): boolean {
+  const [year = 0, month = 1, date = 1] = first.split("-").map(Number);
+
+  return (
+    date === 1 &&
+    last === new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10)
   );
 }
 
@@ -134,6 +182,63 @@ export function parseCalendarDate(date: string | undefined, today: Date): Date {
   const [year = 0, month = 1, day = 1] = date.split("-").map(Number);
 
   return anchorDay(year, month - 1, day);
+}
+
+/**
+ * The span a step lands on: the next or previous month, else the same
+ * number of days on or back.
+ */
+export function shiftDayRange(
+  range: Readonly<{ first: string; last: string }>,
+  direction: -1 | 1,
+): { first: string; last: string } {
+  const { first, last } = range;
+
+  if (isWholeMonth(first, last)) {
+    const [year = 0, month = 1] = first.split("-").map(Number);
+    const start = new Date(Date.UTC(year, month - 1 + direction, 1));
+
+    return {
+      first: start.toISOString().slice(0, 10),
+      last: new Date(
+        Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + 1, 0),
+      )
+        .toISOString()
+        .slice(0, 10),
+    };
+  }
+
+  const count =
+    Math.round((Date.parse(last) - Date.parse(first)) / DAY_MILLISECONDS) + 1;
+
+  return {
+    first: addCalendarDays(first, direction * count),
+    last: addCalendarDays(last, direction * count),
+  };
+}
+
+/**
+ * The span that holds today: the month of it for a whole month, else the same
+ * number of days from today.
+ */
+export function toTodayRange(
+  range: Readonly<{ first: string; last: string }>,
+  today: string,
+): { first: string; last: string } {
+  if (isWholeMonth(range.first, range.last)) {
+    const [year = 0, month = 1] = today.split("-").map(Number);
+
+    return {
+      first: `${String(year)}-${String(month).padStart(2, "0")}-01`,
+      last: new Date(Date.UTC(year, month, 0)).toISOString().slice(0, 10),
+    };
+  }
+
+  const count = Math.round(
+    (Date.parse(range.last) - Date.parse(range.first)) / DAY_MILLISECONDS,
+  );
+
+  return { first: today, last: addCalendarDays(today, count) };
 }
 
 /**
@@ -192,7 +297,7 @@ function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
 function getVisibleDays(
   layout: Exclude<LayoutName, "timeline">,
   anchor: Date,
-  agendaDays: number,
+  lastDay: string | undefined,
 ): DateSpan {
   const day = new Date(
     Date.UTC(
@@ -223,14 +328,11 @@ function getVisibleDays(
     return { end: shiftDays(sunday, WEEK_DAYS), start: sunday };
   }
 
-  const length = {
-    charts: agendaDays,
-    day: 1,
-    table: agendaDays,
-    totals: agendaDays,
-  }[layout];
+  if (layout === "day") {
+    return { end: shiftDays(day, 1), start: day };
+  }
 
-  return { end: shiftDays(day, length), start: day };
+  return getRangeDays(anchor, lastDay);
 }
 
 /**

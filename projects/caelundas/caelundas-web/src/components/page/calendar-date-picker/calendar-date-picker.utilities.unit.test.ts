@@ -18,9 +18,9 @@ import {
   resolveMode,
   shiftGridCursor,
   shiftMonthCursor,
+  toDateSearch,
   toLocalDate,
   toLocalDay,
-  toWindowSearch,
 } from "./calendar-date-picker.utilities";
 
 // A Tuesday, so weeks, months and quarters all start before it.
@@ -127,12 +127,13 @@ describe("calendar date picker utilities", () => {
 
   describe("the days a view shows", () => {
     it("opens on the days each view shows now", () => {
-      expect(getPickerRange("table", ANCHOR, { agendaDays: 30 })).toStrictEqual(
-        {
-          from: TODAY,
-          to: "2026-12-23",
-        },
-      );
+      expect(
+        getPickerRange("table", ANCHOR, { lastDay: "2026-12-23" }),
+      ).toStrictEqual({ from: TODAY, to: "2026-12-23" });
+      expect(getPickerRange("table", ANCHOR, {})).toStrictEqual({
+        from: "2026-11-01",
+        to: "2026-11-30",
+      });
       expect(getPickerRange("month", ANCHOR, {})).toStrictEqual({
         from: "2026-11-01",
         to: "2026-11-30",
@@ -157,64 +158,60 @@ describe("calendar date picker utilities", () => {
   describe("the link's window for a range", () => {
     const november = { from: "2026-11-01", to: "2026-11-30" };
 
-    it("gives the table the first day and the days it lists", () => {
-      expect(toWindowSearch("table", november)).toStrictEqual({
+    it("gives the table the first day, and the last unless the range is a whole month", () => {
+      expect(toDateSearch("table", november)).toStrictEqual({
         "layout.date": "2026-11-01",
-        "layout.days": 30,
+        "layout.end": undefined,
+      });
+      expect(
+        toDateSearch("table", { from: "2026-11-03", to: "2026-11-09" }),
+      ).toStrictEqual({
+        "layout.date": "2026-11-03",
+        "layout.end": "2026-11-09",
       });
     });
 
     it("gives the Charts and Totals the table's window", () => {
-      expect(toWindowSearch("charts", november)).toStrictEqual({
+      expect(toDateSearch("charts", november)).toStrictEqual({
         "layout.date": "2026-11-01",
-        "layout.days": 30,
+        "layout.end": undefined,
       });
-      expect(toWindowSearch("totals", november)).toStrictEqual({
+      expect(toDateSearch("totals", november)).toStrictEqual({
         "layout.date": "2026-11-01",
-        "layout.days": 30,
+        "layout.end": undefined,
       });
-    });
-
-    it("caps the table at a year and a day", () => {
-      expect(
-        toWindowSearch("table", { from: "2026-01-01", to: "2030-01-01" })[
-          "layout.days"
-        ],
-      ).toBe(366);
     });
 
     it("gives the timeline the smallest scale that fits the range", () => {
       expect(
-        toWindowSearch("timeline", { from: TODAY, to: TODAY })["layout.scale"],
+        toDateSearch("timeline", { from: TODAY, to: TODAY })["layout.scale"],
       ).toBe("day");
       expect(
-        toWindowSearch("timeline", { from: "2026-11-22", to: "2026-11-28" })[
+        toDateSearch("timeline", { from: "2026-11-22", to: "2026-11-28" })[
           "layout.scale"
         ],
       ).toBe("week");
-      expect(toWindowSearch("timeline", november)["layout.scale"]).toBe(
-        "month",
-      );
+      expect(toDateSearch("timeline", november)["layout.scale"]).toBe("month");
       expect(
-        toWindowSearch("timeline", { from: "2026-10-01", to: "2026-12-31" })[
+        toDateSearch("timeline", { from: "2026-10-01", to: "2026-12-31" })[
           "layout.scale"
         ],
       ).toBe("quarter");
       expect(
-        toWindowSearch("timeline", { from: "2026-01-01", to: "2026-06-30" })[
+        toDateSearch("timeline", { from: "2026-01-01", to: "2026-06-30" })[
           "layout.scale"
         ],
       ).toBe("year");
     });
 
     it("opens the other views on the first day alone", () => {
-      expect(toWindowSearch("month", november)).toStrictEqual({
+      expect(toDateSearch("month", november)).toStrictEqual({
         "layout.date": "2026-11-01",
       });
-      expect(toWindowSearch("week", november)).toStrictEqual({
+      expect(toDateSearch("week", november)).toStrictEqual({
         "layout.date": "2026-11-01",
       });
-      expect(toWindowSearch("day", november)).toStrictEqual({
+      expect(toDateSearch("day", november)).toStrictEqual({
         "layout.date": "2026-11-01",
       });
     });

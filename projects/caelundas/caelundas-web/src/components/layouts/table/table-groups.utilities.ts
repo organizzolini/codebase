@@ -132,9 +132,10 @@ export function listGroupLevels(groups: readonly EventGroupNode[]): number[] {
 export function toResetKey(
   data: Readonly<{
     anchor: Date;
-    dayCount: number;
+    first: string;
     grouping: unknown;
     idsKey: string;
+    last: string;
     listed: readonly CalendarEventRecord[];
     sort: unknown;
     timeZone: string;
@@ -142,7 +143,8 @@ export function toResetKey(
 ): string {
   return [
     data.anchor.getTime(),
-    data.dayCount,
+    data.first,
+    data.last,
     data.timeZone,
     data.listed.length,
     data.listed[0]?.id,

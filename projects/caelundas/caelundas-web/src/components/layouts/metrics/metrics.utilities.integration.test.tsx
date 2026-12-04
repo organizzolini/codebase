@@ -31,7 +31,7 @@ describe("metric layouts", () => {
     ["charts", "Charts"],
     ["totals", "Totals"],
   ] as const)(
-    "opens the %s layout on the metrics of the table's days",
+    "opens the %s layout on the metrics of the date's month",
     async (view, label) => {
       await renderCalendarRoute(`/?layout=${view}&layout.date=2026-03-04`);
 
@@ -45,8 +45,8 @@ describe("metric layouts", () => {
 
       expect(request?.metrics).toStrictEqual([...CATALOG.defaults[view]]);
       expect(request?.filter?.rules?.[0]?.values).toStrictEqual([
-        "2026-03-04",
-        "2026-04-02",
+        "2026-03-01",
+        "2026-03-31",
       ]);
       expect(request?.compareToPrevious).toBe(false);
       expect(request?.grouping?.length).toBeGreaterThan(0);

@@ -6,6 +6,7 @@ import {
   useRef as useReference,
 } from "react";
 
+import { getRangeDates } from "../../../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import {
   INITIAL_TABLE_GROUPS,
   TableGroupsContext,
@@ -42,12 +43,12 @@ export function useTableRows(
 ): UseTableRowsResult {
   const {
     anchor,
-    dayCount,
     events,
     fields,
     firstPosition,
     grouping,
     groupOrder,
+    lastDay,
     sort,
     timeZone,
   } = options;
@@ -79,8 +80,8 @@ export function useTableRows(
       levelsKey: grouping.map((level) => level.field).join("|"),
       pathKey: listFirstPath(groups).join(ID_SEPARATOR),
       resetKey: toResetKey({
+        ...getRangeDates(anchor, lastDay),
         anchor,
-        dayCount,
         grouping,
         idsKey: ids,
         listed: events,
@@ -89,7 +90,7 @@ export function useTableRows(
       }),
       tiersKey: listGroupLevels(groups).join(ID_SEPARATOR),
     };
-  }, [anchor, dayCount, events, grouping, groups, sort, timeZone]);
+  }, [anchor, events, grouping, groups, lastDay, sort, timeZone]);
   // The ids as lists again, made anew only when they differ, so the reset below fires on a real change and not on every new array.
   const { firstPath, groupIds, groupLevels, levelIcons } = useMemo(
     () => ({

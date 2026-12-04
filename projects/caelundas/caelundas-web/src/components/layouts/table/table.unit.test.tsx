@@ -80,7 +80,6 @@ function renderTable(
       events={EVENTS}
       facets={FACETS}
       grouping={[]}
-      onDateChange={() => {}}
       onNavigationChange={() => {}}
       timeZone="UTC"
       {...properties}
@@ -97,7 +96,6 @@ describe(Table, () => {
         events={[]}
         facets={[]}
         grouping={[]}
-        onDateChange={() => {}}
         onNavigationChange={() => {}}
         timeZone="UTC"
       />,
@@ -185,7 +183,7 @@ describe(Table, () => {
     renderTable({ onNavigationChange });
 
     expect(onNavigationChange).toHaveBeenLastCalledWith(
-      expect.objectContaining({ title: "2026-03-01 – 2026-03-30" }),
+      expect.objectContaining({ title: "2026-03-01 – 2026-03-31" }),
     );
   });
 
@@ -221,7 +219,6 @@ describe(Table, () => {
             events={events}
             facets={FACETS}
             grouping={[]}
-            onDateChange={() => {}}
             onNavigationChange={() => {}}
             timeZone="UTC"
             {...extra}

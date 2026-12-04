@@ -1,14 +1,12 @@
-import {
-  MAXIMUM_AGENDA_DAYS,
-  TIMELINE_SCALES,
-} from "../../../hooks/use-layout-params/layout-names.constants";
+import { TIMELINE_SCALES } from "../../../hooks/use-layout-params/layout-names.constants";
 import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
-import { DAY_MILLISECONDS } from "../../calendar/events-calendar/components/calendar-window/calendar-window.constants";
+import { DAY_MILLISECONDS } from "../../calendar/events-calendar/components/calendar-days/calendar-days.constants";
 import {
   addCalendarDays,
-  getLayoutWindows,
+  getLayoutDays,
+  isWholeMonth,
   parseCalendarDate,
-} from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+} from "../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 
 import {
   DATE_PICKER_MODES,
@@ -25,7 +23,7 @@ import type {
 import type {
   DatePickerMode,
   DateRangeValue,
-  DateWindowSearch,
+  DateSearch,
   GridMode,
   PeriodCell,
 } from "./calendar-date-picker.types";
@@ -145,7 +143,7 @@ export function getPickerRange(
   layout: LayoutName,
   anchor: Date,
   options: Readonly<{
-    agendaDays?: number | undefined;
+    lastDay?: string | undefined;
     scale?: TimelineScale | undefined;
   }>,
 ): DateRangeValue {
@@ -155,7 +153,7 @@ export function getPickerRange(
     return getPeriod("month", day);
   }
 
-  const { visible } = getLayoutWindows(layout, anchor, options);
+  const { visible } = getLayoutDays(layout, anchor, options);
 
   return {
     from: toDay(visible.start.getTime()),
@@ -262,6 +260,28 @@ export function shiftMonthCursor(cursor: string, direction: -1 | 1): string {
 }
 
 /**
+ * The link's window for a range: the first day and last of a range layout, the timeline's fitting scale, or the first day.
+ */
+export function toDateSearch(
+  layout: LayoutName,
+  range: DateRangeValue,
+): DateSearch {
+  if (layout === "table" || isMetricLayout(layout)) {
+    // A whole month is the range's default, so its link names no end.
+    return {
+      "layout.date": range.from,
+      "layout.end": isWholeMonth(range.from, range.to) ? undefined : range.to,
+    };
+  }
+
+  if (layout === "timeline") {
+    return { "layout.date": range.from, "layout.scale": fitScale(range) };
+  }
+
+  return { "layout.date": range.from };
+}
+
+/**
  * A `YYYY-MM-DD` day as the picker's calendar draws it, at local midnight.
  */
 export function toLocalDate(day: string): Date {
@@ -278,27 +298,6 @@ export function toLocalDay(date: Date): string {
   const day = String(date.getDate()).padStart(2, "0");
 
   return `${date.getFullYear()}-${month}-${day}`;
-}
-
-/**
- * The link's window for a range: the table's days, the timeline's fitting scale, or the first day.
- */
-export function toWindowSearch(
-  layout: LayoutName,
-  range: DateRangeValue,
-): DateWindowSearch {
-  if (layout === "table" || isMetricLayout(layout)) {
-    return {
-      "layout.date": range.from,
-      "layout.days": Math.min(MAXIMUM_AGENDA_DAYS, countRangeDays(range)),
-    };
-  }
-
-  if (layout === "timeline") {
-    return { "layout.date": range.from, "layout.scale": fitScale(range) };
-  }
-
-  return { "layout.date": range.from };
 }
 
 /**
@@ -319,7 +318,7 @@ function fitScale(range: DateRangeValue): TimelineScale {
   const anchor = parseCalendarDate(range.from, new Date());
 
   for (const scale of TIMELINE_SCALES) {
-    const { visible } = getLayoutWindows("timeline", anchor, { scale });
+    const { visible } = getLayoutDays("timeline", anchor, { scale });
 
     if (visible.end.getTime() > toUtc(range.to)) {
       return scale;

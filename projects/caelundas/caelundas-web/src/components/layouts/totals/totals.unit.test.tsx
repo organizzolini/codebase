@@ -25,7 +25,6 @@ function createProperties(
     filter: undefined,
     grouping: [{ field: "tag:body" }, { field: "tag:body" }],
     metrics: ["events", "unique-names"],
-    onDateChange: vi.fn<(date: Date) => void>(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",

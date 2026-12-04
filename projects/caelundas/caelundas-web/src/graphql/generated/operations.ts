@@ -82,7 +82,7 @@ export type MetricUnit =
 export type MetricsInput = {
   /** Also computes every metric over the days of equal length right before the date rule's, to set as each value's previous. */
   compareToPrevious?: boolean | null | undefined;
-  /** Keeps only the events that meet this nested AND/OR filter, whose top-level date rule is the period measured. */
+  /** Keeps only the events that meet this nested AND/OR filter, whose top-level date rule names the days measured. */
   filter?: EventFilterGroupInput | null | undefined;
   /** The levels to group by, outermost first, as the events query reads them; each group holds its subgroups, one per level. */
   grouping?: Array<EventGroupLevelInput> | null | undefined;

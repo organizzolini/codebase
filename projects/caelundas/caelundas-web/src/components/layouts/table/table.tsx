@@ -7,7 +7,6 @@ import {
 
 import { Table as TableRoot } from "@codebase/presentation";
 
-import { AGENDA_DAY_COUNT } from "../../../hooks/use-layout-params/layout-names.constants";
 import { useTableRows } from "../../../hooks/use-query-params/hooks/use-grouping/hooks/use-table-rows/use-table-rows";
 import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
@@ -28,6 +27,7 @@ import type {
   CalendarEventRecord,
   GroupOrder,
 } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
@@ -37,7 +37,6 @@ import type { ReactNode, UIEvent } from "react";
 
 /** Events, tag roots, grouping, sorts, columns, days, and handlers. */
 export interface TableProperties {
-  agendaDays?: number | undefined;
   anchor: Date;
   className?: string;
   /**
@@ -59,11 +58,15 @@ export interface TableProperties {
    * The groups the API put on the page, in their order under the sort; every group, as built, when absent.
    */
   groupOrder?: null | readonly GroupOrder[] | undefined;
+  /**
+   * The last day the table lists, as `YYYY-MM-DD`; the date's whole month when absent.
+   */
+  lastDay?: string | undefined;
   onColumnsChange?:
     | ((columns: readonly string[] | undefined) => void)
     | undefined;
-  onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: CalendarNavigation) => void;
+  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   onSortChange?: ((sort: GroupSort[] | undefined) => void) | undefined;
   sort?: readonly GroupSort[] | undefined;
   timeZone: string;
@@ -76,7 +79,6 @@ export interface TableProperties {
  */
 export function Table(properties: Readonly<TableProperties>): ReactNode {
   const {
-    agendaDays = AGENDA_DAY_COUNT,
     anchor,
     className,
     columns: columnIds = NO_COLUMNS,
@@ -86,9 +88,10 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
     groupColors,
     grouping,
     groupOrder,
+    lastDay,
     onColumnsChange,
-    onDateChange,
     onNavigationChange,
+    onRangeChange,
     onSortChange,
     sort,
     timeZone,
@@ -107,12 +110,12 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
   }, [columnIds, facets, grouped]);
   const { levelIcons, more, rows, toggle } = useTableRows({
     anchor,
-    dayCount: agendaDays,
     events,
     fields,
     firstPosition,
     grouping,
     groupOrder,
+    lastDay,
     sort,
     timeZone,
   });
@@ -145,12 +148,12 @@ export function Table(properties: Readonly<TableProperties>): ReactNode {
     onNavigationChange(
       createTableNavigation({
         anchor,
-        dayCount: agendaDays,
-        onDateChange,
+        lastDay,
+        onRangeChange,
         timeZone,
       }),
     );
-  }, [agendaDays, anchor, onDateChange, onNavigationChange, timeZone]);
+  }, [anchor, lastDay, onNavigationChange, onRangeChange, timeZone]);
 
   // 🏁 Early Returns
 

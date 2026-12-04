@@ -55,7 +55,7 @@ describe("date picker in the toolbar", () => {
 
   it("opens from the title and applies a quarter to the table's window", async () => {
     await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-01&layout.days=30",
+      "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
     );
     await openFromTitle();
     fireEvent.click(screen.getByRole("button", { name: "Quarter" }));
@@ -65,7 +65,7 @@ describe("date picker in the toolbar", () => {
       expect(readSearch()).toMatchObject({
         layout: "table",
         "layout.date": "2026-04-01",
-        "layout.days": 91,
+        "layout.end": "2026-06-30",
       });
     });
     await waitFor(() => {
@@ -75,7 +75,7 @@ describe("date picker in the toolbar", () => {
 
   it("picks a whole month from the grid at once", async () => {
     await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-01&layout.days=30",
+      "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
     );
     await openFromTitle();
     fireEvent.click(screen.getByRole("button", { name: "Month" }));
@@ -84,14 +84,14 @@ describe("date picker in the toolbar", () => {
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
         "layout.date": "2026-04-01",
-        "layout.days": 30,
       });
+      expect(readSearch()["layout.end"]).toBeUndefined();
     });
   });
 
   it("applies a day's range with two clicks, closing on the second", async () => {
     await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-01&layout.days=30",
+      "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
     );
     await openFromTitle();
     fireEvent.click(screen.getByRole("button", { name: /March 10th, 2026/u }));
@@ -99,7 +99,7 @@ describe("date picker in the toolbar", () => {
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
         "layout.date": "2026-03-10",
-        "layout.days": 1,
+        "layout.end": "2026-03-10",
       });
     });
 
@@ -110,7 +110,7 @@ describe("date picker in the toolbar", () => {
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
         "layout.date": "2026-03-10",
-        "layout.days": 11,
+        "layout.end": "2026-03-20",
       });
     });
     await waitFor(() => {
@@ -120,7 +120,7 @@ describe("date picker in the toolbar", () => {
 
   it("applies a week from its chip", async () => {
     await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-01&layout.days=30",
+      "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
     );
     await openFromTitle();
     fireEvent.click(screen.getByRole("button", { name: "Week" }));
@@ -129,7 +129,7 @@ describe("date picker in the toolbar", () => {
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
         "layout.date": "2026-03-08",
-        "layout.days": 7,
+        "layout.end": "2026-03-14",
       });
     });
   });
@@ -153,7 +153,7 @@ describe("date picker in the toolbar", () => {
 
   it("opens from the Date item of the Filter list", async () => {
     await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-01&layout.days=30",
+      "/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30",
     );
 
     await findToolbar();

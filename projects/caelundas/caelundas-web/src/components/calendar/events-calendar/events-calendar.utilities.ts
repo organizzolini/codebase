@@ -22,23 +22,22 @@ import type { EventsDataset } from "./components/calendar-loader/calendar-record
  */
 export function createDatePicker(
   context: Readonly<{
-    agendaDays?: number | undefined;
     anchor: Date;
+    lastDay?: string | undefined;
     layout: LayoutName;
     onRangeChange?: ((range: DateRangeValue) => void) | undefined;
     scale: TimelineScale;
     timeZone: string;
   }>,
 ): CalendarToolbarProperties["datePicker"] {
-  const { agendaDays, anchor, layout, onRangeChange, scale, timeZone } =
-    context;
+  const { anchor, lastDay, layout, onRangeChange, scale, timeZone } = context;
 
   return onRangeChange === undefined
     ? undefined
     : {
         layout,
         onApply: onRangeChange,
-        range: getPickerRange(layout, anchor, { agendaDays, scale }),
+        range: getPickerRange(layout, anchor, { lastDay, scale }),
         timeZone,
       };
 }
