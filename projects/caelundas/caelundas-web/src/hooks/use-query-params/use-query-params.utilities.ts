@@ -231,7 +231,7 @@ function listOwnedValues(
 // 🌎 Public Functions
 
 /**
- * The tag root a rule mirrors when the Group facet owns it: a `group:` id, plain "has any of" (or the "is any of" an older link wrote).
+ * The tag root a rule mirrors when the Group facet owns it: a plain `group:` union rule.
  */
 function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
   return node.type === "rule" &&
