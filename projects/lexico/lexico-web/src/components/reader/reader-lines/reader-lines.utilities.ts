@@ -5,7 +5,6 @@ import { queryApi } from "../../search/search-results/search.utilities";
 
 import { READER_PAGE_SIZE } from "./reader-lines-api.constants";
 
-import type { TextDraft } from "../../../hooks/use-lookup-history/use-lookup-history.types";
 import type {
   GetTextInput,
   LineConnection,
@@ -13,15 +12,6 @@ import type {
 } from "./reader-lines.types";
 
 // 🌎 Public Functions
-
-/**
- * Names a text for a history entry: its parent work, then its own title.
- */
-export function describeOrigin(text: Readonly<ReaderText>): string {
-  return text.parentText === null
-    ? text.title
-    : `${text.parentText.title}, ${text.title}`;
-}
 
 /**
  * Makes the router answer not found, for a loader that has no text to show.
@@ -78,18 +68,6 @@ export function mergeLines(
   return {
     edges: [...loaded.edges, ...next.edges],
     pageInfo: next.pageInfo,
-  };
-}
-
-/**
- * What the history keeps of a text the reader opened: its slug, the title
- * naming its parent work, and its author.
- */
-export function textDraft(text: Readonly<ReaderText>): TextDraft {
-  return {
-    authorName: text.author.name,
-    slug: text.slug,
-    title: describeOrigin(text),
   };
 }
 

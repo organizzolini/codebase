@@ -8,7 +8,7 @@ import {
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
-import { stepFontSize } from "./font-size-control.utilities";
+import { useFontSize } from "../../../hooks/reader/use-font-size/use-font-size";
 
 import type { FontSize } from "./font-size-control.types";
 import type { ReactNode } from "react";
@@ -35,6 +35,7 @@ export function FontSizeControl(
   const { className, onChange, size } = properties;
 
   // 🪝 Hooks
+  const { stepFontSize } = useFontSize();
 
   // 🏗 Setup
 
