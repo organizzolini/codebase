@@ -2,7 +2,6 @@ set local lock_timeout = '10s';
 
 set local statement_timeout = '5min';
 
--- A span of ninety-one days to a year is now a month tag, and the quarter duration tag goes with its filters and facts.
 insert into calendar_event_tags (calendar_event_id, tag_id)
 select
     et.calendar_event_id,

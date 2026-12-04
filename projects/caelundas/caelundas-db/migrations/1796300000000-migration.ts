@@ -10,10 +10,10 @@ export class Migration1796300000000 implements MigrationInterface {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
     await queryRunner.query(
-      `INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT et."calendar_event_id", months."id" FROM "calendar_event_tags" et JOIN "tags" quarters ON et."tag_id" = quarters."id" JOIN "tag_edges" quarter_edges ON quarters."id" = quarter_edges."target_node" JOIN "tags" progressive ON quarter_edges."source_node" = progressive."id" JOIN "tag_edges" month_edges ON progressive."id" = month_edges."source_node" JOIN "tags" months ON month_edges."target_node" = months."id" WHERE quarters."name" = 'Quarters' AND progressive."name" = 'Progressive' AND months."name" = 'Months' ON CONFLICT DO NOTHING`,
+      `INSERT INTO "calendar_event_tags" ("calendar_event_id", "tag_id") SELECT et."calendar_event_id", months."id" FROM "calendar_event_tags" AS et INNER JOIN "tags" AS quarters ON et."tag_id" = quarters."id" INNER JOIN "tag_edges" AS quarter_edges ON quarters."id" = quarter_edges."target_node" INNER JOIN "tags" AS progressive ON quarter_edges."source_node" = progressive."id" INNER JOIN "tag_edges" AS month_edges ON progressive."id" = month_edges."source_node" INNER JOIN "tags" AS months ON month_edges."target_node" = months."id" WHERE quarters."name" = 'Quarters' AND progressive."name" = 'Progressive' AND months."name" = 'Months' ON CONFLICT DO NOTHING`,
     );
     await queryRunner.query(
-      `DELETE FROM "tags" quarters USING "tag_edges" quarter_edges, "tags" progressive WHERE quarters."name" = 'Quarters' AND quarters."id" = quarter_edges."target_node" AND quarter_edges."source_node" = progressive."id" AND progressive."name" = 'Progressive'`,
+      `DELETE FROM "tags" AS quarters USING "tag_edges" AS quarter_edges, "tags" AS progressive WHERE quarters."name" = 'Quarters' AND quarters."id" = quarter_edges."target_node" AND quarter_edges."source_node" = progressive."id" AND progressive."name" = 'Progressive'`,
     );
     await queryRunner.query(
       `DELETE FROM "filters" WHERE "group_id" IN (SELECT "id" FROM "groups" WHERE "slug" = 'quarter')`,

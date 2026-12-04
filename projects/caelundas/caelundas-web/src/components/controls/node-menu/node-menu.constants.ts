@@ -5,7 +5,7 @@ import type { LucideIcon } from "lucide-react";
 
 // ♟️ Constants
 
-/** The tags a node menu takes: descendants, then its children and leaves, indented beneath it. */
+/** The tags a node menu takes: descendants, then children and leaves nested. */
 export const NODE_RELATIONS: readonly {
   Icon: LucideIcon;
   indented: boolean;

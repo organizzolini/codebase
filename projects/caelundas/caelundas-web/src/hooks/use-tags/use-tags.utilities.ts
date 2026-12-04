@@ -52,7 +52,7 @@ export function focusSibling(element: HTMLElement, step: number): void {
 }
 
 /**
- * The picks after a menu item is pressed where a pick takes all beneath it: its tags all cleared when all read as picked, even through a parent that covers them, else all added.
+ * The picks after a menu item is pressed: its tags all cleared when all read as picked, even through a parent, else all added.
  */
 export function toggleCovered(
   picks: Readonly<{

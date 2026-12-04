@@ -4,7 +4,7 @@
 export const BOX_CLASS_NAME =
   "border-input flex size-4 shrink-0 items-center justify-center border transition-colors";
 
-/** A ticked or dashed box's solid fill, its mark pinned against a highlighted row. */
+/** A ticked or dashed box's solid fill, its mark pinned in color. */
 export const BOX_ON_CLASS_NAME =
   "bg-primary border-primary text-primary-foreground! **:text-primary-foreground! hover:bg-primary";
 
