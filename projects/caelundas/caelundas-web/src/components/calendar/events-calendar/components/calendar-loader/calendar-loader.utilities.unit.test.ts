@@ -259,14 +259,14 @@ describe(loadCalendar, () => {
       ]);
     });
 
-    it("reads the table's page over exactly the days it lists", async () => {
+    it("reads the table's page over the whole month of its date", async () => {
       const api = serveCalendarApi();
 
       await loadCalendar({ ...SORTED, layout: "table" });
 
       expect(
         readRequestedDays(api.requests.eventPages[0]?.filter),
-      ).toStrictEqual(["2026-03-15", "2026-04-13"]);
+      ).toStrictEqual(["2026-03-01", "2026-03-31"]);
     });
 
     it.each(["month", "week", "day"] as const)(
