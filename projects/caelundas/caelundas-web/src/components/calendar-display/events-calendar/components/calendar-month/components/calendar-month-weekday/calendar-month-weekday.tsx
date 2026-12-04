@@ -1,5 +1,5 @@
+import { useMonthGrid } from "../../../../../../../hooks/grid/use-month-grid/use-month-grid";
 import { CalendarDayLink } from "../../../calendar-day-link/calendar-day-link";
-import { getFirstWeekdayDate } from "../../calendar-month.utilities";
 
 import type { DayOpener } from "../../calendar-month.types";
 import type { ReactNode } from "react";
@@ -35,6 +35,7 @@ export function CalendarMonthWeekday(
   const { className = "", firstDay, name, onOpenDay, weekday } = properties;
 
   // 🪝 Hooks
+  const { getFirstWeekdayDate } = useMonthGrid();
 
   // 🏗 Setup
   const full = new Date(

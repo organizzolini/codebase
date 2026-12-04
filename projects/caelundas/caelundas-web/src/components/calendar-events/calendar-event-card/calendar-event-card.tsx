@@ -1,12 +1,11 @@
 import { useContext } from "react";
 
-import { formatEventWhen } from "../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+import { useCardGlyphs } from "../../../hooks/events/use-card-glyphs/use-card-glyphs";
+import { useEventFormat } from "../../../hooks/events/use-event-format/use-event-format";
+import { useEventLabel } from "../../../hooks/events/use-event-label/use-event-label";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
-import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { EventTagPills } from "../event-tag-pills/event-tag-pills";
-
-import { getCardGlyphs } from "./calendar-event-card.utilities";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -29,6 +28,9 @@ export function CalendarEventCard(
   const { className, event, label } = properties;
 
   // 🪝 Hooks
+  const { formatEventWhen } = useEventFormat();
+  const { getEventLabel } = useEventLabel();
+  const { getCardGlyphs } = useCardGlyphs();
   const symbols = useContext(CalendarSymbolsContext);
 
   // 🏗 Setup

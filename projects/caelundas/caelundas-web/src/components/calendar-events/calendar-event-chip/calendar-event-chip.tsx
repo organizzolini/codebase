@@ -1,8 +1,8 @@
 import { useContext } from "react";
 
+import { useEventLabel } from "../../../hooks/events/use-event-label/use-event-label";
 import { CalendarEventTooltip } from "../calendar-event-tooltip/calendar-event-tooltip";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
-import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { EventQueryMenu } from "../event-query-menu/event-query-menu";
 
@@ -38,6 +38,7 @@ export function CalendarEventChip(
   const { className = "min-w-0", description, event, plain } = properties;
 
   // 🪝 Hooks
+  const { getEventLabel } = useEventLabel();
   const symbols = useContext(CalendarSymbolsContext);
 
   // 🏗 Setup

@@ -1,14 +1,14 @@
 import { use, useMemo } from "react";
 
+import { useAllDay } from "../../../../../../../hooks/grid/use-all-day/use-all-day";
+import { useCalendarGroups } from "../../../../../../../hooks/grid/use-calendar-groups/use-calendar-groups";
 import { CalendarOpenGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../calendar-groups/calendar-groups.utilities";
 import { formatCalendarDate } from "../../../calendar-window/calendar-window.utilities";
 
 import { CalendarAllDayControl } from "./calendar-all-day-control";
 import { CalendarAllDayIcons } from "./calendar-all-day-icons";
 import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
-import { getAllDayRecords } from "./calendar-all-day.utilities";
 
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
@@ -53,6 +53,8 @@ export function CalendarAllDay(
   } = properties;
 
   // 🪝 Hooks
+  const { groupCalendarEvents } = useCalendarGroups();
+  const { getAllDayRecords } = useAllDay();
   const { ranks, roots, sorts } = use(CalendarGroupSortContext);
   const columns = useMemo(() => {
     const byDay = getAllDayRecords(segments);
@@ -78,7 +80,18 @@ export function CalendarAllDay(
     }
 
     return built;
-  }, [days, groupColors, grouping, ranks, segments, roots, sorts, timeZone]);
+  }, [
+    getAllDayRecords,
+    groupCalendarEvents,
+    days,
+    groupColors,
+    grouping,
+    ranks,
+    segments,
+    roots,
+    sorts,
+    timeZone,
+  ]);
 
   // 🏗 Setup
   const isContracted = mode === "contracted";

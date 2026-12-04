@@ -1,15 +1,13 @@
 import { useMemo } from "react";
 
 import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
-import { useGroupRow } from "../../../hooks/table-groups/use-group-row/use-group-row";
+import { useEventsCalendar } from "../../../hooks/calendar/use-events-calendar/use-events-calendar";
+import { useColorScheme } from "../../../hooks/colors/use-color-scheme/use-color-scheme";
 import { CalendarToolbar } from "../../calendar-controls/calendar-toolbar/calendar-toolbar";
-import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { CalendarMetrics } from "../calendar-metrics/calendar-metrics";
 import { CalendarTable } from "../calendar-table/calendar-table";
 import { CalendarTimeline } from "../calendar-timeline/calendar-timeline";
 
-import { createColorScheme } from "./components/calendar-color-schemes/calendar-color-schemes.utilities";
-import { colorEvents } from "./components/calendar-colors/calendar-colors.utilities";
 import { CalendarGrid } from "./components/calendar-grid/calendar-grid";
 import {
   EDGE_CLASS_NAMES,
@@ -19,7 +17,6 @@ import {
 } from "./components/calendar-views/calendar-surfaces.constants";
 import { DEFAULT_TIMELINE_SCALE } from "./components/calendar-views/calendar-views.constants";
 import { isMetricView } from "./components/calendar-views/calendar-views.utilities";
-import { createDatePicker } from "./events-calendar.utilities";
 
 import type { DateRangeValue } from "../../calendar-controls/calendar-date-picker/calendar-date-picker.types";
 import type { EventFilterQuery } from "../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
@@ -161,7 +158,7 @@ export function EventsCalendar(
   } = properties;
 
   // 🪝 Hooks
-  const { createGroupColors } = useGroupRow();
+  const { createDatePicker } = useEventsCalendar();
   const { handleNavigationChange, navigation } = useCalendarNavigation({
     agendaDays,
     anchor,
@@ -169,27 +166,14 @@ export function EventsCalendar(
     timeZone,
     view,
   });
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  const scheme = useMemo(
-    () => createColorScheme(grouping, fields),
-    [fields, grouping],
-  );
-  const groupColors = useMemo(
-    () => (colors ? createGroupColors(scheme.legend) : undefined),
-    [colors, scheme, createGroupColors],
-  );
-  const events = useMemo(
-    () => colorEvents(loadedEvents, colors, scheme.colorOf),
-    [colors, loadedEvents, scheme],
+  const { paintEvents } = useColorScheme();
+  const { events, groupColors } = useMemo(
+    () => paintEvents(loadedEvents, { colors, facets, grouping }),
+    [colors, facets, grouping, loadedEvents, paintEvents],
   );
 
   // 🏗 Setup
-  const groups = {
-    facets,
-    groupColors,
-    grouping,
-    sort,
-  };
+  const groups = { facets, groupColors, grouping, sort };
   // What every layout is handed alike.
   const shared = {
     anchor,

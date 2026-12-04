@@ -1,9 +1,9 @@
+import { useEventFormat } from "../../../../../../../hooks/events/use-event-format/use-event-format";
+import { useEventOutline } from "../../../../../../../hooks/grid/use-event-outline/use-event-outline";
 import { CalendarEventChip } from "../../../../../../calendar-events/calendar-event-chip/calendar-event-chip";
 import { EventQueryMenu } from "../../../../../../calendar-events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
-import { formatEventRange } from "../../../calendar-format/calendar-format.utilities";
-import { getEventOutline } from "../../../calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
 
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 import type { CSSProperties, ReactNode } from "react";
@@ -30,6 +30,8 @@ export function CalendarBlockEvent(
   const { event, style, timeZone } = properties;
 
   // 🪝 Hooks
+  const { formatEventRange } = useEventFormat();
+  const { getEventOutline } = useEventOutline();
 
   // 🏗 Setup
 

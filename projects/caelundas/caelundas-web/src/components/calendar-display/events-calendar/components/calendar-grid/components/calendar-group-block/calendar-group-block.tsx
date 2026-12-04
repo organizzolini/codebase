@@ -1,9 +1,9 @@
 import { use } from "react";
 
+import { useCalendarGroups } from "../../../../../../../hooks/grid/use-calendar-groups/use-calendar-groups";
+import { useOpenGroups } from "../../../../../../../hooks/grid/use-open-groups/use-open-groups";
 import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
-import { getSubGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../calendar-groups/calendar-groups.utilities";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
 
@@ -42,6 +42,8 @@ export function CalendarGroupBlock(
     properties;
 
   // 🪝 Hooks
+  const { getSubGroups } = useOpenGroups();
+  const { groupCalendarEvents } = useCalendarGroups();
   const sort = use(CalendarGroupSortContext);
   // Read here, not inside a memo callback, which would add a frame to every stack beneath.
   const [whole] = expanded

@@ -7,10 +7,9 @@ import {
 } from "@codebase/presentation";
 
 import { useFittingCount } from "../../../../../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count";
+import { useAllDay } from "../../../../../../../hooks/grid/use-all-day/use-all-day";
 import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
 import { CalendarOpenGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
-
-import { partitionGroups } from "./calendar-all-day.utilities";
 
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
@@ -43,6 +42,7 @@ export function CalendarAllDayIcons(
   const { day, groupColors, grouping, groups, timeZone } = properties;
 
   // 🪝 Hooks
+  const { partitionGroups } = useAllDay();
   const row = useReference<HTMLDivElement>(null);
   const [open, setOpen] = useState<ReadonlySet<string>>(() => new Set());
 

@@ -1,96 +1,56 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  addCalendarDays,
+  formatCalendarDate,
   getViewWindows,
-  isDayShown,
   parseCalendarDate,
 } from "./calendar-window.utilities";
 
 const THURSDAY = parseCalendarDate("2026-10-22", new Date());
 
-describe(isDayShown, () => {
-  it("shows the day a day view opens on, and no other", () => {
-    expect(isDayShown("2026-10-22", { anchor: THURSDAY, view: "day" })).toBe(
-      true,
-    );
-    expect(isDayShown("2026-10-21", { anchor: THURSDAY, view: "day" })).toBe(
-      false,
-    );
-    expect(isDayShown("2026-10-23", { anchor: THURSDAY, view: "day" })).toBe(
-      false,
-    );
+describe("calendar-window utilities", () => {
+  describe(addCalendarDays, () => {
+    it("moves a day forward and back", () => {
+      expect(addCalendarDays("2026-10-31", 1)).toBe("2026-11-01");
+      expect(addCalendarDays("2026-03-01", -1)).toBe("2026-02-28");
+    });
   });
 
-  it("shows the whole week around the day it opens on", () => {
-    expect(isDayShown("2026-10-18", { anchor: THURSDAY, view: "week" })).toBe(
-      true,
-    );
-    expect(isDayShown("2026-10-24", { anchor: THURSDAY, view: "week" })).toBe(
-      true,
-    );
-    expect(isDayShown("2026-10-17", { anchor: THURSDAY, view: "week" })).toBe(
-      false,
-    );
-    expect(isDayShown("2026-10-25", { anchor: THURSDAY, view: "week" })).toBe(
-      false,
-    );
+  describe(formatCalendarDate, () => {
+    it("writes the zone's day", () => {
+      const date = new Date("2026-10-22T02:00:00.000Z");
+
+      expect(formatCalendarDate(date, "UTC")).toBe("2026-10-22");
+      expect(formatCalendarDate(date, "America/Los_Angeles")).toBe(
+        "2026-10-21",
+      );
+    });
   });
 
-  it("shows the days of the month around the day it opens on", () => {
-    expect(isDayShown("2026-10-01", { anchor: THURSDAY, view: "month" })).toBe(
-      true,
-    );
-    expect(isDayShown("2026-10-31", { anchor: THURSDAY, view: "month" })).toBe(
-      true,
-    );
-    expect(isDayShown("2026-12-15", { anchor: THURSDAY, view: "month" })).toBe(
-      false,
-    );
+  describe(parseCalendarDate, () => {
+    it("anchors a day at noon UTC and defaults to today", () => {
+      expect(THURSDAY.toISOString()).toBe("2026-10-22T12:00:00.000Z");
+      expect(
+        parseCalendarDate(undefined, new Date(2026, 0, 5)).toISOString(),
+      ).toBe("2026-01-05T12:00:00.000Z");
+    });
   });
 
-  it("gives the Charts and Totals the table's days", () => {
-    const options = { agendaDays: 14 };
-    const table = getViewWindows("table", THURSDAY, options);
+  describe(getViewWindows, () => {
+    it("shows a week from Sunday", () => {
+      expect(getViewWindows("week", THURSDAY).visible).toStrictEqual({
+        end: new Date("2026-10-25T00:00:00.000Z"),
+        start: new Date("2026-10-18T00:00:00.000Z"),
+      });
+    });
 
-    expect(getViewWindows("charts", THURSDAY, options)).toStrictEqual(table);
-    expect(getViewWindows("totals", THURSDAY, options)).toStrictEqual(table);
-    expect(
-      isDayShown("2026-11-10", {
-        anchor: THURSDAY,
-        options: { agendaDays: 30 },
-        view: "charts",
-      }),
-    ).toBe(true);
-  });
+    it("covers both width defaults with no view", () => {
+      const { read } = getViewWindows(undefined, THURSDAY);
 
-  it("follows the table's days and the timeline's scale", () => {
-    expect(
-      isDayShown("2026-11-10", {
-        anchor: THURSDAY,
-        options: { agendaDays: 30 },
-        view: "table",
-      }),
-    ).toBe(true);
-    expect(
-      isDayShown("2026-12-30", {
-        anchor: THURSDAY,
-        options: { agendaDays: 30 },
-        view: "table",
-      }),
-    ).toBe(false);
-    expect(
-      isDayShown("2026-10-20", {
-        anchor: THURSDAY,
-        options: { scale: "week" },
-        view: "timeline",
-      }),
-    ).toBe(true);
-    expect(
-      isDayShown("2026-10-29", {
-        anchor: THURSDAY,
-        options: { scale: "week" },
-        view: "timeline",
-      }),
-    ).toBe(false);
+      expect(read.start.getTime()).toBeLessThanOrEqual(
+        getViewWindows("month", THURSDAY).read.start.getTime(),
+      );
+    });
   });
 });

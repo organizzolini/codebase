@@ -1,10 +1,11 @@
 import { use } from "react";
 
+import { useEventOutline } from "../../../../../../../hooks/grid/use-event-outline/use-event-outline";
+import { useGroupSpans } from "../../../../../../../hooks/grid/use-group-spans/use-group-spans";
+import { useOpenGroups } from "../../../../../../../hooks/grid/use-open-groups/use-open-groups";
 import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
-import { getEventOutline } from "../../../calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
-import { getSubGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
 
 import { CalendarBlockEvent } from "./calendar-block-event";
@@ -12,11 +13,6 @@ import {
   CARD_MINIMUM_MINUTES,
   GROUP_MINIMUM_MINUTES,
 } from "./calendar-group-block.constants";
-import {
-  getSpansOf,
-  getSpanStyle,
-  placeSpans,
-} from "./calendar-group-block.utilities";
 
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
@@ -50,6 +46,9 @@ export function CalendarBlockSpans(
     properties;
 
   // 🪝 Hooks
+  const { getEventOutline } = useEventOutline();
+  const { getSubGroups } = useOpenGroups();
+  const { getSpansOf, getSpanStyle, placeSpans } = useGroupSpans();
   const sort = use(CalendarGroupSortContext);
 
   // 🏗 Setup

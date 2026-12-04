@@ -1,14 +1,9 @@
+import { useEventFormat } from "../../../../../../../hooks/events/use-event-format/use-event-format";
+import { useEventOutline } from "../../../../../../../hooks/grid/use-event-outline/use-event-outline";
 import { CalendarEventChip } from "../../../../../../calendar-events/calendar-event-chip/calendar-event-chip";
 import { EventQueryMenu } from "../../../../../../calendar-events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
-import {
-  describeEvent,
-  formatEventRange,
-  formatEventTime,
-} from "../../../calendar-format/calendar-format.utilities";
-
-import { getEventOutline } from "./calendar-group-list.utilities";
 
 import type { CalendarEventRecord } from "../../../calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -49,6 +44,8 @@ export function CalendarGroupList(
   } = properties;
 
   // 🪝 Hooks
+  const { describeEvent, formatEventRange, formatEventTime } = useEventFormat();
+  const { getEventOutline } = useEventOutline();
 
   // 🏗 Setup
 

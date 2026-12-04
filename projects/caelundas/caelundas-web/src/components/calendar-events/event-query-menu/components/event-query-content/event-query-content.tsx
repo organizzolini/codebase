@@ -2,10 +2,10 @@ import { ArrowUpDown, Funnel, ListTree } from "lucide-react";
 
 import { ContextMenuContent } from "@codebase/presentation";
 
+import { useFilterSections } from "../../../../../hooks/query/use-filter-sections/use-filter-sections";
 import { EventQuerySubmenu } from "../event-query-submenu/event-query-submenu";
 import { stopMenuClick } from "../event-query-submenu/event-query-submenu.utilities";
 
-import { buildFilterSections } from "./components/event-query-filter/event-query-filter.utilities";
 import { buildGroupSections } from "./components/event-query-group/event-query-group.utilities";
 import { buildSortSections } from "./components/event-query-sort/event-query-sort.utilities";
 
@@ -35,6 +35,7 @@ export function EventQueryContent(
   const { className, event, query } = properties;
 
   // 🪝 Hooks
+  const { buildFilterSections } = useFilterSections();
 
   // 🏗 Setup
 

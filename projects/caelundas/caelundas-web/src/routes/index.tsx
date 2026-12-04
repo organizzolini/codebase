@@ -19,14 +19,8 @@ import {
   AGENDA_DAY_COUNT,
   CALENDAR_VIEW_PERIODS,
 } from "../components/calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
-import { getDefaultCalendarView } from "../components/calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
-import {
-  isWideViewport,
-  subscribeToViewport,
-} from "../components/calendar-display/events-calendar/components/calendar-window/calendar-viewport.utilities";
 import { parseCalendarDate } from "../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import { EventsCalendar } from "../components/calendar-display/events-calendar/events-calendar";
-import { readTimeZone } from "../components/calendar-display/events-calendar/events-calendar.utilities";
 import {
   CalendarSymbolsContext,
   DEFAULT_CALENDAR_SYMBOLS,
@@ -43,6 +37,9 @@ import {
   validateCalendarSearch,
 } from "../hooks/calendar/use-calendar-search/calendar-search.utilities";
 import { useCalendarSearch } from "../hooks/calendar/use-calendar-search/use-calendar-search";
+import { useCalendarViews } from "../hooks/calendar/use-calendar-views/use-calendar-views";
+import { useEventsCalendar } from "../hooks/calendar/use-events-calendar/use-events-calendar";
+import { useViewport } from "../hooks/calendar/use-viewport/use-viewport";
 
 import type { EventFacet } from "../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarViewName } from "../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
@@ -116,6 +113,9 @@ function IndexError(properties: Readonly<ErrorComponentProps>): ReactNode {
 // The calendar fills the viewport in the data's zone; the view the link names wins, else a phone opens on the table, wider on month.
 function IndexPage(): ReactNode {
   // 🪝 Hooks
+  const { getDefaultCalendarView } = useCalendarViews();
+  const { isWideViewport, subscribeToViewport } = useViewport();
+  const { readTimeZone } = useEventsCalendar();
   const { dataset, emptiness, events, facets, filter, grouping, presets } =
     Route.useLoaderData();
   // The calendar's own search only: structural sharing hands back the same

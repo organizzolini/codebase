@@ -1,11 +1,12 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../../../testing/calendar/calendar-event-query";
+import { useFilterSections } from "../../../../../../../hooks/query/use-filter-sections/use-filter-sections";
 import { createEventGroupFields } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { buildFilterSections } from "../event-query-filter/event-query-filter.utilities";
 import { buildGroupSections } from "../event-query-group/event-query-group.utilities";
 import { buildSortSections } from "../event-query-sort/event-query-sort.utilities";
 
@@ -16,6 +17,9 @@ import type {
   EventFacet,
   EventFacetValue,
 } from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+
+const { buildFilterSections } = renderHook(() => useFilterSections()).result
+  .current;
 
 const value = (
   id: string,
