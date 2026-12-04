@@ -4,9 +4,9 @@
 export const BOX_CLASS_NAME =
   "border-input focus-visible:ring-ring flex size-4 shrink-0 items-center justify-center border transition-colors outline-none focus-visible:ring-2";
 
-/** What a ticked box adds: the solid fill of a picked row. */
+/** A ticked box's solid fill, its tick pinned against a highlighted row. */
 export const BOX_ON_CLASS_NAME =
-  "bg-primary border-primary text-primary-foreground hover:bg-primary";
+  "bg-primary border-primary text-primary-foreground! **:text-primary-foreground! hover:bg-primary";
 
 /**
  * What an empty box adds: no fill, held under the pointer.

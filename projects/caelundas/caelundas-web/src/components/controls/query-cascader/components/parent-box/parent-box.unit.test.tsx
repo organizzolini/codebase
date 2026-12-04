@@ -119,6 +119,21 @@ describe(ParentBox, () => {
     expect(empty).not.toContain("bg-primary");
   });
 
+  it("pins a ticked box's tick color so a highlighted row cannot hide it", () => {
+    render(
+      <ParentBox
+        name="Lunar"
+        onToggle={() => {}}
+        state="checked"
+      />,
+    );
+
+    const checked = screen.getByRole("checkbox").className.split(" ");
+
+    expect(checked).toContain("text-primary-foreground!");
+    expect(checked).toContain("**:text-primary-foreground!");
+  });
+
   it("keeps a disabled box empty, unfilled and not clickable-looking", () => {
     render(
       <ParentBox
