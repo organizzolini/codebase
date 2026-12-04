@@ -1,8 +1,8 @@
 import type { FontSize } from "./font-size-control.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Browser storage key holding the chosen font size. */
 export const FONT_SIZE_KEY = "lexico-reader-font-size";

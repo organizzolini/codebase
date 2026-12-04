@@ -4,13 +4,13 @@ import type {
 } from "./manual.types";
 import type { Form } from "@codebase/lexico-db";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const CAESO_ABBREVIATION = "k";
 
 const MINO_ABBREVIATION = "min";
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const MANUAL_LEXEMES_TO_DELETE: readonly ManualDeletionLexeme[] = [
   { disambiguator: 0, lemma: "qui" },

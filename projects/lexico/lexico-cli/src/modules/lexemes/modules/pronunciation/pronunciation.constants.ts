@@ -4,9 +4,9 @@ import type {
   EcclesiasticalPhonemeMap,
 } from "./pronunciation.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // ♟️ Classical Latin phoneme maps
 export const classicalPhonemes: ClassicalPhonemeMap = {

@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Constants for translation skipping

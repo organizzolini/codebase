@@ -8,7 +8,7 @@ import {
   LibrarySortField,
 } from "./modules/sort/library-sort.entities";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** One author era, as the stored value. */
 const eraSchema = z.enum(authorEra);
@@ -33,7 +33,7 @@ const groupSchema = z
   .max(Object.keys(LibraryGroupField).length * 2)
   .nullish();
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The page a library request gets when it names no page size. */
 export const LIBRARY_DEFAULT_PAGE_SIZE = 24;

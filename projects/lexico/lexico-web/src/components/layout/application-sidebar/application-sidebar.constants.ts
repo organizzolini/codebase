@@ -2,9 +2,9 @@ import { History, Library, Search } from "lucide-react";
 
 import type { NavigationItem } from "./application-sidebar.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * The pages the sidebar links to.

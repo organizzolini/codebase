@@ -7,7 +7,7 @@ import {
   LibrarySortField,
 } from "../../../graphql/generated/operations";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** One whole-number bound of a range filter; anything else is dropped. */
 const bound = z.catch(z.optional(z.int()), (): undefined => undefined);
@@ -24,7 +24,7 @@ const librarySortEntrySchema = z.object({
   field: z.enum(LibrarySortField),
 });
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The authors-per-page choices the Page menu offers. */
 export const LIBRARY_LIMITS: readonly number[] = [10, 25, 50, 100];

@@ -1,8 +1,8 @@
 import * as z from "zod/mini";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The browser storage key the lookup history is kept under. */
 export const LOOKUP_HISTORY_KEY = "lexico-lookup-history";

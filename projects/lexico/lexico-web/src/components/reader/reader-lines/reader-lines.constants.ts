@@ -5,9 +5,9 @@ import { findText } from "./reader-lines.utilities";
 
 import type { ReaderText } from "./reader-lines.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Reads one text with a page of its lines, for the reader.

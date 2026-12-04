@@ -1,8 +1,8 @@
 import * as z from "zod/mini";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The most lines one reader request asks the API for. */
 export const READER_PAGE_SIZE = 50;

@@ -11,9 +11,9 @@ import {
 
 import type { LibraryTextsPage } from "./library-text-tree.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Reads one page of the Texts under a Text, for an expanded work.

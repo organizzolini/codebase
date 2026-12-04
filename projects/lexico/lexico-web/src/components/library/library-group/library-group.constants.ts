@@ -6,9 +6,9 @@ import type { LibraryAuthorRow } from "../library-grid/library-grid.types";
 import type { LibraryOption } from "../library-sort/components/library-option-menu/library-option-menu.types";
 import type { LibraryGroupOption } from "./library-group.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Each attribute authors can be grouped by, in menu order. */
 export const LIBRARY_GROUP_OPTIONS: readonly LibraryGroupOption[] = [

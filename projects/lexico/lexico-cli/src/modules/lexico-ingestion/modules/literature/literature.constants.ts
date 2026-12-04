@@ -4,13 +4,13 @@ import { authorEra, textCollections } from "@codebase/lexico-db";
 
 import type { AuthorEra, TextCollection } from "@codebase/lexico-db";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const knownCollections: readonly unknown[] = textCollections;
 
 const wikidataValueSchema = z.object({ value: z.string() }).optional();
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const DEFAULT_TEXT_CHUNK_SIZE = 5;
 

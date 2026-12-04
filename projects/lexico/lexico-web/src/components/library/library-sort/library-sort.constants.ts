@@ -24,9 +24,9 @@ import type { LibraryOption } from "./components/library-option-menu/library-opt
 import type { LibrarySortOption } from "./library-sort.types";
 import type { LucideIcon } from "lucide-react";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** One icon per attribute, shared by the filter and sort menus and chips. */
 export const LIBRARY_ATTRIBUTE_ICONS = {

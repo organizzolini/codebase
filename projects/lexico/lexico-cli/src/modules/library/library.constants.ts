@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const LIBRARY_PROVIDERS_TOKEN = "LIBRARY_PROVIDERS_TOKEN";
 

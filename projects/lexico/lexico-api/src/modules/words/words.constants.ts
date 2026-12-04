@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Word lookup joins: its forms, and its lexemes' relations. */
 export const WORD_RELATIONS = {

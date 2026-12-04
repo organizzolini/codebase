@@ -8,7 +8,7 @@ import {
   verbConjugationValues,
 } from "@codebase/lexico-db";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 const isCompactStringArray = (
   values: readonly (number | string)[] | Readonly<Record<string, never>>,
@@ -35,7 +35,7 @@ const nounGenderValueList = compactStringValues(nounGenders);
 const prepositionCaseValueList = compactStringValues(prepositionCases);
 const verbConjugationValueList = compactStringValues(verbConjugationValues);
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // ♟️ POS regex constants
 export const nounDeclensionRegex = new RegExp(

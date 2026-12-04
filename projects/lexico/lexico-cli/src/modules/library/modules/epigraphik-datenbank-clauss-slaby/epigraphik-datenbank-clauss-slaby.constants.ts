@@ -3,14 +3,14 @@
 
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** An optional attribute; a wrong-shaped value reads as absent. */
 const optionalAttribute = <T extends z.ZodType>(
   schema: T,
 ): z.ZodCatch<z.ZodOptional<z.ZodNullable<T>>> => schema.nullish().catch(null);
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const epigraphikDatenbankChunkResponseSchema = z.object({
   data: z.array(z.unknown()),
