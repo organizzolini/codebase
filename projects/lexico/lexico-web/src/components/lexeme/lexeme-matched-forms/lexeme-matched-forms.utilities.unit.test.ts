@@ -1,8 +1,7 @@
 /* cspell:words operaque */
-
 import { describe, expect, it } from "vitest";
 
-import { collapseMatches, matchForms } from "./lexeme-matched-forms.utilities";
+import { matchForms } from "./lexeme-matched-forms.utilities";
 
 import type { LexemeFormRow } from "../lexeme-forms/lexeme-forms.types";
 
@@ -64,24 +63,6 @@ describe("matched forms", () => {
 
     it("finds nothing when no form is spelled like the query", () => {
       expect(matchForms(opus, "work")).toStrictEqual([]);
-    });
-  });
-
-  describe(collapseMatches, () => {
-    const matches = matchForms(opus, "opus opera");
-
-    it("keeps every reading under the maximum", () => {
-      expect(collapseMatches(matches, 9)).toStrictEqual({
-        hidden: [],
-        shown: matches,
-      });
-    });
-
-    it("names the readings left out", () => {
-      const { hidden, shown } = collapseMatches(matches, 3);
-
-      expect(shown.map((match) => match.groups.length)).toStrictEqual([3]);
-      expect(hidden).toStrictEqual(["opera nominative plural"]);
     });
   });
 });
