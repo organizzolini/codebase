@@ -96,7 +96,7 @@ describe("the all-day row's utilities", () => {
   describe(formatAllDayLabel, () => {
     it("names one day by its date and several by the week's number", () => {
       expect(formatAllDayLabel(["2026-12-04"])).toBe("Dec 4");
-      expect(formatAllDayLabel(["2026-11-29", "2026-12-05"])).toBe("Week 49");
+      expect(formatAllDayLabel(["2026-11-29", "2026-12-05"])).toBe("W49");
       expect(formatAllDayLabel([])).toBeUndefined();
     });
   });

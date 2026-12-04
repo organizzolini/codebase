@@ -5,7 +5,7 @@ import { omitOldSkyKeys } from "./use-skyfield-params.utilities";
 
 import type {
   SkyfieldParameters,
-  UseSkyfieldParamsResult as UseSkyfieldParametersResult,
+  UseSkyfieldParamsResult,
 } from "./use-skyfield-params.types";
 
 // 🧩 Hook
@@ -13,7 +13,7 @@ import type {
 /**
  * Writes the skyfield's link changes, replacing the history entry and leaving only the new key spelling.
  */
-export function useSkyfieldParams(): UseSkyfieldParametersResult {
+export function useSkyfieldParams(): UseSkyfieldParamsResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
 

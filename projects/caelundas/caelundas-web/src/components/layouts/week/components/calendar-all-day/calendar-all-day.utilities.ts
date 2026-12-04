@@ -10,7 +10,7 @@ import type { EventCalendarSegment } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
- * Names the row's days: `Dec 4` for one day, `Week 49` for several.
+ * Names the row's days: `Dec 4` for one day, `W49` for several.
  */
 export function formatAllDayLabel(days: readonly string[]): string | undefined {
   const [first] = days;
@@ -20,7 +20,7 @@ export function formatAllDayLabel(days: readonly string[]): string | undefined {
   }
 
   if (days.length > 1) {
-    return `Week ${String(getWeekNumber(first))}`;
+    return `W${String(getWeekNumber(first))}`;
   }
 
   const date = new Date(`${first}T12:00:00.000Z`);

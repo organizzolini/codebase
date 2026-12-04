@@ -76,7 +76,7 @@ export function CalendarAllDayControl(
         <ContextMenuTrigger render={<span className="block w-full" />}>
           <Button
             aria-label={label}
-            className={`bg-background w-full min-w-0 cursor-pointer justify-center px-1.5 text-xs ${stacked ? "h-auto min-h-6 flex-col gap-0.5 py-1 leading-tight whitespace-normal" : "h-6 gap-1.5 whitespace-nowrap"}`}
+            className={`bg-background w-full min-w-0 cursor-pointer justify-center px-1.5 text-xs ${stacked ? "h-auto min-h-6 flex-col gap-0.5 py-1 leading-tight whitespace-nowrap" : "h-6 gap-1.5 whitespace-nowrap"}`}
             onClick={() => {
               onModeChange(next);
             }}

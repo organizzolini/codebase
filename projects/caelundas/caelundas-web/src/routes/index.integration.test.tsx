@@ -676,9 +676,9 @@ describe("index", () => {
     const api = readServedApi();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /^Week \d+: Name/u }),
+      await screen.findByRole("button", { name: /^W\d+: Name/u }),
     );
-    await screen.findByRole("button", { name: /^Week \d+: Card/u });
+    await screen.findByRole("button", { name: /^W\d+: Card/u });
 
     expect(router.state.location.search).toMatchObject({ "layout.ad": "e" });
     expect(api.requests.eventPages).toHaveLength(1);
