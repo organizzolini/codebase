@@ -2,9 +2,9 @@ import { vi } from "vitest";
 
 import type { PromptAnswers } from "./mocks.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Stand-in for `prompts`. Queue answers with `answerPrompts`, else empty. */
 export const promptsMock = vi

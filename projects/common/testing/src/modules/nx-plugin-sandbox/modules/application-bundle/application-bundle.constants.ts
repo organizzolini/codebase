@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Store ids that must never reach the image: transpilers, tests, linters, bundlers. */
 export const DEVELOPMENT_STORE_PREFIXES = [
