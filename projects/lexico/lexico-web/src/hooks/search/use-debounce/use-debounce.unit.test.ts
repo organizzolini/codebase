@@ -1,8 +1,11 @@
+import { renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { debounce } from "./search-bar.utilities";
+import { useDebounce } from "./use-debounce";
 
-describe(debounce, () => {
+const { debounce } = renderHook(() => useDebounce()).result.current;
+
+describe(useDebounce, () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -11,8 +14,16 @@ describe(debounce, () => {
     vi.useRealTimers();
   });
 
+  it("returns its result", () => {
+    const { result } = renderHook(() => useDebounce());
+
+    expect(result.current).toStrictEqual({
+      debounce: expect.any(Function) as unknown,
+    });
+  });
+
   it("runs once with the last argument after calls stop", () => {
-    const action = vi.fn();
+    const action = vi.fn<(argument: string) => void>();
     const debounced = debounce(action, 100);
 
     debounced("a");
@@ -28,7 +39,7 @@ describe(debounce, () => {
   });
 
   it("does not run a cancelled call", () => {
-    const action = vi.fn();
+    const action = vi.fn<(argument: string) => void>();
     const debounced = debounce(action, 100);
 
     debounced("a");
