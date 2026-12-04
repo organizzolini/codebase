@@ -6,6 +6,7 @@ import { createEventRecord } from "../../../testing/event-record";
 import { createSeedCatalog } from "../../../testing/metric-catalog";
 import { createTags } from "../../../testing/tag-index";
 import { EventsService } from "../events/events.service";
+import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
@@ -83,6 +84,14 @@ async function build(
         },
       },
       {
+        provide: FactsService,
+        useValue: {
+          canMeasure: vi.fn<() => boolean>().mockReturnValue(false),
+          measure: vi.fn<() => Promise<unknown>>(),
+          readField: vi.fn<() => undefined>().mockReturnValue(undefined),
+        },
+      },
+      {
         provide: MeasuresService,
         useValue: {
           getCatalog: vi
@@ -130,6 +139,7 @@ describe(MetricsService, () => {
     const { instance } = await buildTestingModule(MetricsService, {
       providers: [
         { provide: EventsService, useValue: {} },
+        { provide: FactsService, useValue: {} },
         { provide: FilteringService, useValue: {} },
         { provide: GroupingService, useValue: {} },
         { provide: MeasuresService, useValue: {} },

@@ -49,6 +49,7 @@ function measureOf(
     progressiveOnly: false,
     read: null,
     slug: kind,
+    stored: null,
     unit: "count",
     ...fields,
   };

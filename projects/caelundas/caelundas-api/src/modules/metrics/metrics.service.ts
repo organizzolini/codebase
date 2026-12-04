@@ -1,6 +1,7 @@
 import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { EventsService } from "../events/events.service";
+import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { MeasuresService } from "../measures/measures.service";
@@ -34,6 +35,7 @@ export class MetricsService {
 
   constructor(
     private readonly eventsService: EventsService,
+    private readonly factsService: FactsService,
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
@@ -49,6 +51,56 @@ export class MetricsService {
   // 🔏 Private Methods
 
   /**
+   * Measures a span in the database from the facts when they answer the query: whole days, a filter of only the date rule, and at most one calendar field to group by. Null when they do not.
+   */
+  private async measureFacts(
+    query: MetricsQuery,
+    options: Readonly<{
+      catalog: MetricCatalog;
+      metrics: readonly CatalogMetric[];
+      period: number;
+      span: MetricsSpan;
+    }>,
+  ): Promise<null | { rows: MetricsRows; total: (null | number)[] }> {
+    const { catalog, metrics, period, span } = options;
+    const field = this.factsService.readField(query.filter, query.grouping);
+
+    if (
+      span.dates === null ||
+      field === undefined ||
+      !this.factsService.canMeasure({ catalog, metrics })
+    ) {
+      return null;
+    }
+
+    const { groups, total } = await this.factsService.measure({
+      catalog,
+      dates: span.dates,
+      field,
+      metrics,
+    });
+
+    return {
+      rows: {
+        children: [],
+        levels: [
+          groups.map(({ key, values }) => ({
+            id: `/0:${key}`,
+            key,
+            label: null,
+            parentId: "",
+            path: null,
+            period,
+            rank: null,
+            values,
+          })),
+        ].slice(0, query.grouping.length),
+      },
+      total,
+    };
+  }
+
+  /**
    * Reads the events of one span and measures the whole set and every group.
    */
   private async measureSpan(
@@ -62,6 +114,12 @@ export class MetricsService {
     }>,
   ): Promise<{ rows: MetricsRows; total: (null | number)[] }> {
     const { catalog, metrics, names, period, span } = options;
+    const measured = await this.measureFacts(query, options);
+
+    if (measured !== null) {
+      return measured;
+    }
+
     const events = await this.eventsService.findEvents(
       span.dates === null
         ? { period: { end: new Date(span.end), start: new Date(span.start) } }

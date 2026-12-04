@@ -23,6 +23,7 @@ import type {
   ExpressionOperator,
   MetricCatalog,
   MetricCatalogRows,
+  StoredMeasure,
 } from "./measures.types";
 import type { MeasureEntity } from "./modules/catalog/measure.entities";
 import type { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
@@ -208,6 +209,7 @@ function buildMeasure(row: Measure): CatalogMeasure {
     progressiveOnly: spec.progressiveOnly ?? false,
     read: spec.read ?? null,
     slug: row.slug,
+    stored: toStored(row),
     unit,
   };
 }
@@ -386,6 +388,23 @@ function toMeasureEntity(measure: CatalogMeasure): MeasureEntity {
     slug: measure.slug,
     unit: measure.unit,
   };
+}
+
+/**
+ * The SQL a stored measure's row carries, or none when the row has no aggregate.
+ */
+function toStored(row: Measure): null | StoredMeasure {
+  const { aggregate, expression, predicate } = row;
+
+  if (
+    (aggregate !== "max" && aggregate !== "min" && aggregate !== "sum") ||
+    expression === null ||
+    expression === undefined
+  ) {
+    return null;
+  }
+
+  return { aggregate, expression, predicate: predicate ?? null };
 }
 
 /**

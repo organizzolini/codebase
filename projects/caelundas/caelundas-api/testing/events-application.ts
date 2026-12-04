@@ -112,13 +112,53 @@ export async function insertCalendarEvent(
   return event;
 }
 
-/** Refreshes the tag trees and tag sets the reads depend on. */
+/**
+ * Refreshes the tag trees and tag sets the reads depend on, and rebuilds the
+ * day facts the way `caelundas-cli` does, from the catalog's measure SQL.
+ */
 export async function refreshTagViews(
   database: DatabaseTestingModule,
 ): Promise<void> {
+  const { dataSource } = database;
+
   await database.module
     .get(CaelundasDatabaseService)
-    .refreshViews(database.dataSource.manager);
+    .refreshViews(dataSource.manager);
+  await dataSource.query(
+    `delete from filters where group_id in (select id from "groups" where slug = 'day')`,
+  );
+  await dataSource.query(
+    `insert into filters (group_id, period)
+    select g.id, e.start_local_day from calendar_events e join "groups" g on g.slug = 'day'
+    group by g.id, e.start_local_day`,
+  );
+
+  const measures = await dataSource.query<
+    {
+      aggregate: string;
+      expression: string;
+      id: string;
+      predicate: null | string;
+    }[]
+  >(
+    `select id, "aggregate", expression, predicate from measures where "aggregate" is not null`,
+  );
+
+  for (const { aggregate, expression, id, predicate } of measures) {
+    const input =
+      predicate === null
+        ? expression
+        : `case when ${predicate} then ${expression} end`;
+
+    await dataSource.query(
+      `insert into calendar_event_facts (filter_id, measure_id, measurement)
+      select f.id, $1::uuid, ${aggregate}(${input}) from calendar_events e
+      join filters f on f.period = e.start_local_day
+      join "groups" g on g.id = f.group_id and g.slug = 'day'
+      group by f.id having ${aggregate}(${input}) <> 0`,
+      [id],
+    );
+  }
 }
 
 /**

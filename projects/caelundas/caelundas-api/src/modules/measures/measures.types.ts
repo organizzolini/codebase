@@ -24,6 +24,8 @@ export interface CatalogMeasure {
   /** What it reads of an event; none for the kinds that read the event whole. */
   read: EventReader | null;
   slug: string;
+  /** The SQL that stores it in the facts; none when it is not stored. */
+  stored: null | StoredMeasure;
   unit: MetricUnit;
 }
 
@@ -76,4 +78,14 @@ export interface MetricCatalogRows {
   expressions: MetricExpression[];
   measures: Measure[];
   metrics: Metric[];
+}
+
+/** How a stored measure is computed in SQL, from its catalog row. */
+export interface StoredMeasure {
+  /** Combines the values of events, and of days. */
+  aggregate: "max" | "min" | "sum";
+  /** SQL over `calendar_events` as `e`: the value an event adds. */
+  expression: string;
+  /** SQL over `e` an event must meet; none counts all. */
+  predicate: null | string;
 }

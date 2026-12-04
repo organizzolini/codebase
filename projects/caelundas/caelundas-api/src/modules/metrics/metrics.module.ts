@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { EventsModule } from "../events/events.module";
+import { FactsModule } from "../facts/facts.module";
 import { FilteringModule } from "../filtering/filtering.module";
 import { GroupingModule } from "../grouping/grouping.module";
 import { MeasuresModule } from "../measures/measures.module";
@@ -20,6 +21,7 @@ import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
   exports: [MetricsService],
   imports: [
     EventsModule,
+    FactsModule,
     FilteringModule,
     GroupingModule,
     MeasuresModule,
