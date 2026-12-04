@@ -8,6 +8,7 @@ export const TAG_FIELD_PREFIX = "tag:";
  */
 export const TAG_OPERATORS = {
   hasAllOf: "has_all_of",
+  hasAnyOf: "has_any_of",
   isAnyOf: "is_any_of",
   isNoneOf: "is_none_of",
 } as const;

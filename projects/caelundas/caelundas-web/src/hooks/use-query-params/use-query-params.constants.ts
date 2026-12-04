@@ -1,12 +1,19 @@
 import { z } from "zod";
 
 import { toMetricSlug } from "../../components/layouts/metrics/metrics.utilities";
+import { TAG_OPERATORS } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { MAXIMUM_GROUP_DEPTH } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
 
 // ♟️ Constants
 
 /** The id prefix of a filter rule mirroring a Group level's tags. */
 export const GROUP_RULE_PREFIX = "group:";
+
+/** The operators of a rule a Group level owns: the union, and what older links wrote. */
+export const OWNED_OPERATORS: ReadonlySet<string> = new Set([
+  TAG_OPERATORS.hasAnyOf,
+  TAG_OPERATORS.isAnyOf,
+]);
 
 export const levelsSchema = z.array(z.unknown());
 

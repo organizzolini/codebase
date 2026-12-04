@@ -5,7 +5,10 @@ import {
 } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { ALL_TAGS_FIELD } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 
-import { GROUP_RULE_PREFIX } from "./use-query-params.constants";
+import {
+  GROUP_RULE_PREFIX,
+  OWNED_OPERATORS,
+} from "./use-query-params.constants";
 
 import type {
   EventFilterNode,
@@ -41,7 +44,7 @@ export function applyGroupRules(
     if (!state.placed.has(field)) {
       rules.push({
         id: createOwnedId(state.taken, field),
-        operator: TAG_OPERATORS.isAnyOf,
+        operator: TAG_OPERATORS.hasAnyOf,
         path: [field],
         type: "rule",
         value: tags,
@@ -228,13 +231,13 @@ function listOwnedValues(
 // 🌎 Public Functions
 
 /**
- * The tag root a rule mirrors when the Group facet owns it: a `group:` id, plain "is any of".
+ * The tag root a rule mirrors when the Group facet owns it: a `group:` id, plain "has any of" (or the "is any of" an older link wrote).
  */
 function readOwnedField(node: Readonly<EventFilterNode>): string | undefined {
   return node.type === "rule" &&
     node.id.startsWith(GROUP_RULE_PREFIX) &&
     node.negated !== true &&
-    node.operator === TAG_OPERATORS.isAnyOf &&
+    OWNED_OPERATORS.has(node.operator) &&
     node.path.length === 1 &&
     node.path[0]?.startsWith(TAG_FIELD_PREFIX) === true
     ? node.path[0]
@@ -285,7 +288,9 @@ function rewriteNodes(
     ) {
       state.placed.add(field);
       rules.push(
-        isSameValues(readValues(node), tags) ? node : { ...node, value: tags },
+        isSameValues(readValues(node), tags)
+          ? node
+          : { ...node, operator: TAG_OPERATORS.hasAnyOf, value: tags },
       );
     }
   }

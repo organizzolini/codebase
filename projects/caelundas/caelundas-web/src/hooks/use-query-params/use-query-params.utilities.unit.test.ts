@@ -50,7 +50,7 @@ function owned(value: string[]): EventFilterQuery {
     rules: [
       {
         id: "group:tag:body",
-        operator: "is_any_of",
+        operator: "has_any_of",
         path: ["tag:body"],
         type: "rule",
         value,
@@ -92,7 +92,7 @@ describe("the Group facet's filter rules", () => {
       ).toBe(EMPTY);
     });
 
-    it("adds an is-any-of rule for a level that picks tags, one per level", () => {
+    it("adds a has-any-of rule for a level that picks tags, one per level", () => {
       const filter = applyGroupRules(
         EMPTY,
         [
@@ -105,14 +105,14 @@ describe("the Group facet's filter rules", () => {
       expect(filter.rules).toStrictEqual([
         {
           id: "group:tag:body",
-          operator: "is_any_of",
+          operator: "has_any_of",
           path: ["tag:body"],
           type: "rule",
           value: ["sun", "moon"],
         },
         {
           id: "group:tag:sign",
-          operator: "is_any_of",
+          operator: "has_any_of",
           path: ["tag:sign"],
           type: "rule",
           value: ["aries"],
@@ -157,6 +157,51 @@ describe("the Group facet's filter rules", () => {
           FIELDS,
         ),
       ).toBe(OWNED);
+    });
+
+    it("writes one has-any-of rule for tags of two branches of a root", () => {
+      const filter = applyGroupRules(
+        EMPTY,
+        [{ field: "tag:body", tags: ["planet", "asteroid"] }],
+        FIELDS,
+      );
+
+      expect(filter.rules).toStrictEqual([
+        {
+          id: "group:tag:body",
+          operator: "has_any_of",
+          path: ["tag:body"],
+          type: "rule",
+          value: ["planet", "asteroid"],
+        },
+      ]);
+    });
+
+    it("reads a rule an older link wrote as is-any-of, and rewrites it to has-any-of", () => {
+      const older: EventFilterQuery = {
+        ...EMPTY,
+        rules: [
+          {
+            id: "group:tag:body",
+            operator: "is_any_of",
+            path: ["tag:body"],
+            type: "rule",
+            value: ["sun", "moon"],
+          },
+        ],
+      };
+
+      expect(
+        applyGroupRules(
+          older,
+          [{ field: "tag:body", tags: ["sun", "moon"] }],
+          FIELDS,
+        ),
+      ).toBe(older);
+      expect(
+        applyGroupRules(older, [{ field: "tag:body", tags: ["sun"] }], FIELDS)
+          .rules[0],
+      ).toMatchObject({ operator: "has_any_of", value: ["sun"] });
     });
 
     it("scopes an OR filter in an AND before adding its rule", () => {
@@ -213,7 +258,7 @@ describe("the Group facet's filter rules", () => {
       rules: [
         {
           id: "group:tag:body",
-          operator: "is_any_of",
+          operator: "has_any_of",
           path: ["tag:body"],
           type: "rule",
           value: "sun",

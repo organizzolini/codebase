@@ -69,7 +69,7 @@ describe("the Group facet's filter rules", () => {
     });
 
     expect(readGroupRules()[0]).toMatchObject({
-      operator: "is_any_of",
+      operator: "has_any_of",
       value: ["tag-transit"],
     });
 

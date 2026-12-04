@@ -89,7 +89,7 @@ describe(createEventFilterFields, () => {
     ).toStrictEqual(["2 events", "1 event"]);
   });
 
-  it("offers is any of, has all of, and is none of on a tag field", async () => {
+  it("offers is any of, has all of, has any of, and is none of on a tag field", async () => {
     const facets = await findFixtureFacets();
     const [field] = createEventFilterFields(facets);
     const operators =
@@ -98,6 +98,7 @@ describe(createEventFilterFields, () => {
     expect(operators.map((operator) => operator.label)).toStrictEqual([
       "is any of",
       "has all of",
+      "has any of",
       "is none of",
     ]);
   });

@@ -14,6 +14,26 @@ describe(toEventFilterInput, () => {
     expect(toEventFilterInput(undefined)).toBeNull();
   });
 
+  it("writes one has-any-of rule over two branches of a root, unsplit", () => {
+    expect(
+      toEventFilterInput(
+        filterGroup(
+          "and",
+          tagRule("body", "has_any_of", ["planet", "asteroid"]),
+        ),
+      ),
+    ).toStrictEqual({
+      combinator: "AND",
+      rules: [
+        {
+          operator: "has_any_of",
+          path: ["tag:tag-body"],
+          values: ["tag-planet", "tag-asteroid"],
+        },
+      ],
+    });
+  });
+
   it("writes a group's rules with the combinator in capitals and values as text", () => {
     expect(
       toEventFilterInput(

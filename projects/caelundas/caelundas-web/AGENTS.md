@@ -211,10 +211,12 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   "metric"`).
 - **Group levels own Filter rules.** A level that picks tags of one tag root
   (`{ field: "tag:<root>", tags }`, what the Group menu and the event menu's
-  Group by write) is mirrored as a top-level Filter rule `is_any_of` on that
-  root, id `group:<field>`, valued with the tags, so events outside the picked
-  tags are excluded for real and the rule shows as a chip the user may edit or
-  remove. The default (no `group`, or every root with no picked tags), an empty
+  Group by write) is mirrored as a top-level Filter rule `has_any_of` (the
+  union: the picks are alternatives, an event falls in every group it matches, so
+  the API never splits it by branch the way it splits a Filter pick of
+  `is_any_of`) on that root, id `group:<field>`, valued with the tags, so events
+  outside the picked tags are excluded for real and the rule shows as a chip the
+  user may edit or remove. The default (no `group`, or every root with no picked tags), an empty
   grouping, and a `tag:*` level own no rule. Both directions are in
   `useQueryParams` (`use-query-params.utilities.ts`), in the same `navigate`
   call as the edit: `handleGroupingChange` runs `applyGroupRules` over the link's
@@ -223,8 +225,9 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   `handleFilterChange` runs `syncGroupingFromFilter`, so a changed owned rule
   moves its level's tags and a removed or emptied one makes the level pick the
   whole root. A rule is owned while its id begins `group:` and it is a plain
-  not-negated "is any of" on one tag root, at the top level of an AND (an OR is
-  wrapped in an AND first); edit it into anything else and it is an ordinary rule.
+  not-negated "has any of" (or the "is any of" a link wrote before; the next
+  grouping change rewrites it to "has any of") on one tag root, at the top level
+  of an AND (an OR is wrapped in an AND first); edit it into anything else and it is an ordinary rule.
   The View strip's views set filter and group together and bypass this.
 - **One strip, one chip.** Select, Group, Sort and Filter are all drawn by
   `QueryStripBase` (its trigger, extras, fold button and chips, joined by
