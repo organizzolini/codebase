@@ -208,7 +208,9 @@ describe(ExecutionService, () => {
       expect.hasAssertions();
 
       vi.spyOn(fs, "openSync").mockImplementationOnce(() => {
-        throw "disk full";
+        const thrown: unknown = "disk full";
+
+        throw thrown;
       });
 
       const result = service.execute(node("1"), { output: { file: "out" } });
