@@ -12,8 +12,8 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useLibraryToolbar } from "../../../../../hooks/library/use-library-toolbar/use-library-toolbar";
 import { LIBRARY_STRIP_CHIPS } from "../../../library-toolbar/library-toolbar.constants";
-import { toCascaderItems } from "../../../library-toolbar/library-toolbar.utilities";
 
 import type { LibraryOption } from "./library-option-menu.types";
 import type { LucideIcon } from "lucide-react";
@@ -58,6 +58,7 @@ export function LibraryOptionMenu(
   } = properties;
 
   // 🪝 Hooks
+  const { toCascaderItems } = useLibraryToolbar();
 
   // 🏗 Setup
   const items = toCascaderItems(options);

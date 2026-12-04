@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -5,12 +6,7 @@ import {
   LibrarySortField,
 } from "../../../graphql/generated/operations";
 
-import {
-  describeSort,
-  flipSort,
-  reorderSorts,
-  toggleSort,
-} from "./library-sort.utilities";
+import { useLibrarySort } from "./use-library-sort";
 
 const ERA = {
   direction: LibrarySortDirection.Asc,
@@ -21,7 +17,22 @@ const TITLE = {
   field: LibrarySortField.TextTitle,
 };
 
-describe("library sort utilities", () => {
+const { describeSort, flipSort, reorderSorts, toggleSort } = renderHook(() =>
+  useLibrarySort(),
+).result.current;
+
+describe(useLibrarySort, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useLibrarySort());
+
+    expect(result.current).toStrictEqual({
+      describeSort: expect.any(Function) as unknown,
+      flipSort: expect.any(Function) as unknown,
+      reorderSorts: expect.any(Function) as unknown,
+      toggleSort: expect.any(Function) as unknown,
+    });
+  });
+
   describe(describeSort, () => {
     it("words an attribute", () => {
       expect(describeSort(LibrarySortField.AuthorEra).label).toBe("Author era");

@@ -1,8 +1,21 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { formatRange, listPages } from "./library-paging.utilities";
+import { useLibraryPaging } from "./use-library-paging";
 
-describe("library paging utilities", () => {
+const { formatRange, listPages } = renderHook(() => useLibraryPaging()).result
+  .current;
+
+describe(useLibraryPaging, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useLibraryPaging());
+
+    expect(result.current).toStrictEqual({
+      formatRange: expect.any(Function) as unknown,
+      listPages: expect.any(Function) as unknown,
+    });
+  });
+
   describe(listPages, () => {
     it("numbers every page from one", () => {
       expect(listPages(3)).toStrictEqual([1, 2, 3]);

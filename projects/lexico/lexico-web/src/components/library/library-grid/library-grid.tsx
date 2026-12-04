@@ -1,7 +1,7 @@
+import { useLibraryGrid } from "../../../hooks/library/use-library-grid/use-library-grid";
 import { Masonry } from "../../layout/masonry/masonry";
 import { LibraryAuthorCard } from "../library-author-card/library-author-card";
 
-import { sectionsOf } from "./library-grid.utilities";
 import { LibraryGroupHeading } from "./library-group-heading";
 
 import type { LibraryGroupField } from "../../../graphql/generated/operations";
@@ -32,6 +32,7 @@ export function LibraryGrid(
   const { authors, className, groups = [], query } = properties;
 
   // 🪝 Hooks
+  const { sectionsOf } = useLibraryGrid();
 
   // 🏗 Setup
   const sections = sectionsOf(authors, groups);

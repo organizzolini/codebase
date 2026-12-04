@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -5,14 +6,9 @@ import {
   LibraryGroupField,
 } from "../../../graphql/generated/operations";
 
-import {
-  describeGroup,
-  groupHeading,
-  reorderGroups,
-  toggleGroup,
-} from "./library-group.utilities";
+import { useLibraryGroup } from "./use-library-group";
 
-import type { LibraryAuthorRow } from "../library-grid/library-grid.types";
+import type { LibraryAuthorRow } from "../../../components/library/library-grid/library-grid.types";
 
 /** An author row with the era given. */
 function rowOf(era: AuthorEra | null): LibraryAuthorRow {
@@ -32,7 +28,22 @@ function rowOf(era: AuthorEra | null): LibraryAuthorRow {
   };
 }
 
-describe("library group utilities", () => {
+const { describeGroup, groupHeading, reorderGroups, toggleGroup } = renderHook(
+  () => useLibraryGroup(),
+).result.current;
+
+describe(useLibraryGroup, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useLibraryGroup());
+
+    expect(result.current).toStrictEqual({
+      describeGroup: expect.any(Function) as unknown,
+      groupHeading: expect.any(Function) as unknown,
+      reorderGroups: expect.any(Function) as unknown,
+      toggleGroup: expect.any(Function) as unknown,
+    });
+  });
+
   describe(groupHeading, () => {
     it("names the era an author falls under, or none", () => {
       expect(

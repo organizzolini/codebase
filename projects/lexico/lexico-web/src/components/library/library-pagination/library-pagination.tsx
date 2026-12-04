@@ -1,6 +1,6 @@
 import { Button } from "@codebase/presentation";
 
-import { pageNumbers } from "./library-pagination.utilities";
+import { useLibraryPagination } from "../../../hooks/library/use-library-pagination/use-library-pagination";
 
 import type { ReactNode } from "react";
 
@@ -27,6 +27,7 @@ export function LibraryPagination(
   const { className, onPageChange, page, pageCount } = properties;
 
   // 🪝 Hooks
+  const { pageNumbers } = useLibraryPagination();
 
   // 🏗 Setup
   const numbers = pageNumbers(page, pageCount);
