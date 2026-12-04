@@ -128,8 +128,8 @@ export class ExecutionService {
   // 🌎 Public Methods
 
   /**
-   * Runs a command to completion and returns its output and exit code. Never
-   * throws. Calls no helper, as its callers sit deep in the call graph.
+   * Runs a command to completion, returning its output and exit code. Never
+   * throws. Calls no helper, as its callers sit deep.
    */
   public execute(
     command: Command,

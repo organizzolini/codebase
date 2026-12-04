@@ -1,6 +1,6 @@
 // ♟️ Constants
 
-/** Exit code for a process that never started or did not exit on its own. */
+/** Exit code of a process that never started or did not exit. */
 export const ABNORMAL_EXIT_STATUS = 1;
 
 /** Enough for `git diff --name-only` over a very large change set. */
