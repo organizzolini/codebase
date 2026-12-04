@@ -1,4 +1,5 @@
-import { TagPillLabel } from "../../../../tags/tag-pill-label/tag-pill-label";
+import { Chip } from "../../../../controls/chip/chip";
+import { getTagChipProperties } from "../../../../controls/chip/chip.utilities";
 import { PILL_CLASS_NAME } from "../../table.constants";
 import { getTagCellEntries } from "../../table.utilities";
 
@@ -47,10 +48,7 @@ export function TableTagCell(
           className={`${PILL_CLASS_NAME} text-xs`}
           data-testid="table-tag-pill"
         >
-          <TagPillLabel
-            id={entry.id}
-            label={entry.label}
-          />
+          <Chip {...getTagChipProperties(entry.id, entry.label)} />
         </span>
       ))}
     </span>

@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CalendarSymbolsContext } from "../../../../events/event-glyphs/calendar-symbols.constants";
-import { TagIconsContext } from "../../../../tags/tag-pill-label/tag-pill-label.constants";
+import { TagIconsContext } from "../../../../tags/tag-lead/tag-lead-icons.constants";
 
 import { TableTagCell } from "./table-tag-cell";
 

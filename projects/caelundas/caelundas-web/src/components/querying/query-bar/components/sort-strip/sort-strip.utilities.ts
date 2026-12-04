@@ -26,7 +26,7 @@ import {
 
 import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
-import type { ChipProperties } from "../../../../controls/chip/chip";
+import type { StripChipProperties } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import type {
   MetricCatalog,
   MetricDescriptor,
@@ -123,7 +123,7 @@ export function createSortChipActions(
     onSortChange: (sort: GroupSort[] | undefined) => void;
   }>,
 ): Pick<
-  ChipProperties,
+  StripChipProperties,
   "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove" | "onReverse"
 > {
   const { isDefault, onSortChange } = context;

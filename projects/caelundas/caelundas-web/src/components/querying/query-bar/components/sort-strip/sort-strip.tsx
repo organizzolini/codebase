@@ -12,7 +12,7 @@ import {
 import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-strip-lines/use-strip-lines.constants";
-import { Chip } from "../../../../controls/chip/chip";
+import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
 import { keepHiddenValues } from "../../../../controls/query-cascader/query-cascader.utilities";
@@ -160,7 +160,7 @@ export function SortStrip(
           title={TITLE}
         >
           {sorts.map((current, index) => (
-            <Chip
+            <StripChip
               key={`${current.key}|${current.tag ?? ""}`}
               direction={current.direction}
               icon={getSortChipIcon(current, fields, catalog.bySlug)}

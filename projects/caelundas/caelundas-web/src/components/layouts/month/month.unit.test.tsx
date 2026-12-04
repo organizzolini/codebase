@@ -58,9 +58,7 @@ describe(Month, () => {
     const band = screen.getByTestId("calendar-all-month-bar");
 
     expect(within(band).getByText("All month")).toBeDefined();
-    expect(within(band).getByTestId("calendar-group-count").textContent).toBe(
-      "1",
-    );
+    expect(within(band).getByTestId("chip-count").textContent).toBe("1");
     expect(
       screen
         .getAllByTestId("calendar-month-cell")

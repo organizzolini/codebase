@@ -2,9 +2,9 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CalendarSymbolsContext } from "../../events/event-glyphs/calendar-symbols.constants";
-import { TagIconsContext } from "../tag-pill-label/tag-pill-label.constants";
 
 import { TagLead } from "./tag-lead";
+import { TagIconsContext } from "./tag-lead-icons.constants";
 
 describe(TagLead, () => {
   it("applies its class name", () => {

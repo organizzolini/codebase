@@ -5,7 +5,7 @@ import {
   formatEventSpan,
   formatEventTime,
 } from "../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
-import { EventTagPills } from "../../tags/event-tag-pills/event-tag-pills";
+import { TagChips } from "../../controls/chip/components/tag-chips/tag-chips";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
@@ -95,7 +95,7 @@ export function CalendarEventRow(
                 ? formatDuration(record.durationMinutes)
                 : `${formatEventSpan(record.start, record.end, timeZone)} · ${formatDuration(record.durationMinutes)}`}
             </span>
-            <EventTagPills
+            <TagChips
               className="mt-1 min-w-0"
               tags={record.tags}
             />

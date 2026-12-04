@@ -1,6 +1,6 @@
 import { formatEventRange } from "../../../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
-import { getEventOutline } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
-import { CalendarEventChip } from "../../../../events/calendar-event-chip/calendar-event-chip";
+import { getEventOutline } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-group-list/calendar-group-list.utilities";
+import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../table/components/table-name-cell/table-name-cell.utilities";
@@ -57,7 +57,7 @@ export function CalendarBlockEvent(
             {formatEventRange(event, timeZone)}
           </span>
           <span className="block min-w-0 overflow-hidden">
-            <CalendarEventChip event={event} />
+            <EventChip event={event} />
           </span>
         </div>
       </div>

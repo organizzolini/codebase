@@ -1,7 +1,7 @@
 import { useContext } from "react";
 
 import { formatEventWhen } from "../../calendar/events-calendar/components/calendar-format/calendar-format.utilities";
-import { EventTagPills } from "../../tags/event-tag-pills/event-tag-pills";
+import { TagChips } from "../../controls/chip/components/tag-chips/tag-chips";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { getEventLabel } from "../event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
@@ -79,7 +79,7 @@ export function CalendarEventCard(
       ) : null}
       {event.tags.length === 0 ? null : (
         <span className="mt-1 block max-w-xs">
-          <EventTagPills tags={event.tags} />
+          <TagChips tags={event.tags} />
         </span>
       )}
     </div>

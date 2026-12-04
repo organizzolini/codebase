@@ -1,7 +1,8 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { TagPillLabel } from "../tag-pill-label/tag-pill-label";
+import { Chip } from "../../controls/chip/chip";
+import { getTagChipProperties } from "../../controls/chip/chip.utilities";
 
 import { TagIconsProvider } from "./tag-icons-provider";
 
@@ -24,10 +25,7 @@ describe(TagIconsProvider, () => {
       <TagIconsProvider
         facets={[{ icon: "orbit", id: "root", name: "Root", values: [] }]}
       >
-        <TagPillLabel
-          id="root"
-          label="Root"
-        />
+        <Chip {...getTagChipProperties("root", "Root")} />
       </TagIconsProvider>,
     );
 
@@ -58,10 +56,7 @@ describe(TagIconsProvider, () => {
           },
         ]}
       >
-        <TagPillLabel
-          id="aspect"
-          label="Aspect"
-        />
+        <Chip {...getTagChipProperties("aspect", "Aspect")} />
       </TagIconsProvider>,
     );
 

@@ -1,14 +1,15 @@
 import { use } from "react";
 
-import { CalendarGroupChip } from "../../../../calendar/events-calendar/components/calendar-group-chip/calendar-group-chip";
-import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.utilities";
+import { Chip } from "../../../../controls/chip/chip";
+import { getGroupChipProperties } from "../../../../controls/chip/chip.utilities";
 
 import { CalendarBlockSpans } from "./calendar-block-spans";
 
-import type { SubGroups } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.types";
 import type { CalendarGroupReference } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { SubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
@@ -70,12 +71,13 @@ export function CalendarGroupBlock(
           className="sticky top-0 block"
           data-testid="calendar-group-block-label"
         >
-          <CalendarGroupChip
-            className="h-6!"
-            count={members.length}
-            expanded={false}
-            group={group}
-            bare
+          <Chip
+            {...getGroupChipProperties(group, {
+              bare: true,
+              className: "h-6!",
+              count: members.length,
+              expanded: false,
+            })}
           />
         </span>
       </span>
@@ -89,12 +91,13 @@ export function CalendarGroupBlock(
         className="bg-background/70 sticky top-0 z-10 block shrink-0 rounded-md"
         data-testid="calendar-group-block-label"
       >
-        <CalendarGroupChip
-          className="h-6!"
-          count={members.length}
-          group={group}
-          bare
-          expanded
+        <Chip
+          {...getGroupChipProperties(group, {
+            bare: true,
+            className: "h-6!",
+            count: members.length,
+            expanded: true,
+          })}
         />
       </span>
       <span

@@ -11,13 +11,13 @@ import {
 
 import { useFilterQuery } from "../../../../../hooks/use-query-params/hooks/use-filter-query/use-filter-query";
 import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
+import { FilterChipRow } from "../../../../controls/chip/components/filter-field-chip/filter-chip-row";
+import { FilterFieldChip } from "../../../../controls/chip/components/filter-field-chip/filter-field-chip";
 import { FilterCascader } from "../../../../controls/query-cascader/components/filter-cascader/filter-cascader";
 import { OpenDatePickerContext } from "../../../../page/calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 
 import { countActiveEventFilterRules } from "./components/event-filter-model/event-filter-tree.utilities";
-import { FilterChipRow } from "./components/filter-chip-row/filter-chip-row";
-import { FilterFieldChip } from "./components/filter-field-chip/filter-field-chip";
 import {
   EDITORS,
   FILTER_HEAD_CLASS_NAME,

@@ -1,80 +1,95 @@
-import { Fragment } from "react";
+import { CHIP_BUTTON_CLASS_NAME, CHIP_PILL_CLASS_NAME } from "./chip.constants";
+import { ChipContent } from "./components/chip-content/chip-content";
 
-import {
-  Button,
-  ButtonGroupText,
-  buttonGroupVariants,
-} from "@codebase/presentation";
-
-import { QueryStripFacet } from "../../querying/query-bar/components/query-strip-facet/query-strip-facet";
-
-import { CHIP_CLASS_NAME } from "./chip.constants";
-import { describeDirection } from "./chip.utilities";
-import { ChipMenu } from "./components/chip-menu/chip-menu";
-
-import type { FacetMenu } from "../../querying/query-bar/components/query-strip-facet/query-strip-facet.types";
-import type { ChipMenuProperties } from "./components/chip-menu/chip-menu";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 // 🔖 Type
 
-/** A chip's name, tags menu, optional direction and ellipsis-menu actions. */
-export interface ChipProperties extends Omit<
-  ChipMenuProperties,
-  "className" | "label" | "reverseTo"
-> {
-  className?: string;
+/**
+ * What a chip says and how it is drawn.
+ */
+export interface ChipProperties {
   /**
-   * A sort's direction, drawn as an arrow; Reverse turns it to the other.
+   * Names a button chip for a screen reader.
    */
-  direction?: "asc" | "desc" | undefined;
+  ariaLabel?: string | undefined;
   /**
-   * The symbol that leads the name.
+   * Extra content after the label.
+   */
+  children?: ReactNode;
+  /**
+   * Replaces the default pill; draw it bare inside a box with `CHIP_BARE_CLASS_NAME`.
+   */
+  className?: string;
+  count?: number | undefined;
+  /**
+   * Draws only the icon and the count, for a row too slim for the name.
+   */
+  dense?: boolean | undefined;
+  /**
+   * Whether what the chip opens is open; sets its chevron and `aria-expanded`.
+   */
+  expanded?: boolean | undefined;
+  /**
+   * The symbol that leads the label.
    */
   icon?: ReactNode;
-  label: string;
+  label?: string | undefined;
   /**
-   * The tags beneath the chip, which its name opens; its name is plain when absent.
+   * Replaces the label's default truncation.
    */
-  menu?: FacetMenu | undefined;
+  labelClassName?: string | undefined;
   /**
-   * What the tags menu's search asks for.
+   * The chip is a button with a handler, and plain with none.
    */
-  placeholder: string;
+  onPress?: (() => void) | undefined;
   /**
-   * The full tag path, for the tooltip and menu.
+   * Tints the chip.
    */
+  style?: CSSProperties | undefined;
+  testId?: string | undefined;
   title?: string | undefined;
 }
 
 // 🧩 Component
 
 /**
- * Renders a strip chip as its name, opening the tags beneath it, with an ellipsis menu to reverse, move, keep only or remove it.
+ * Draws a pill of a label, an icon and a count, tinted by its style; a button when given a handler.
  */
 export function Chip(properties: Readonly<ChipProperties>): ReactNode {
   const {
-    className = "mr-1",
-    direction,
+    ariaLabel,
+    children,
+    className = CHIP_PILL_CLASS_NAME,
+    count,
+    dense = false,
+    expanded,
     icon,
     label,
-    menu,
-    placeholder,
+    labelClassName = "truncate",
+    onPress,
+    style,
+    testId,
     title,
-    ...actions
   } = properties;
 
   // 🪝 Hooks
 
   // 🏗 Setup
-  const sorted = describeDirection(label, direction);
-  const name = title ?? label;
-  const face = (
-    <Fragment>
-      {icon}
-      {label}
-      {sorted && <sorted.Arrow aria-hidden="true" />}
-    </Fragment>
+  // A testId names a chip to the tests of what draws it.
+  const identity = testId === undefined ? {} : { "data-testid": testId };
+  const content = (
+    <ChipContent
+      count={count}
+      dense={dense}
+      expanded={expanded}
+      icon={icon}
+      isButton={onPress !== undefined}
+      label={label}
+      labelClassName={labelClassName}
+    >
+      {children}
+    </ChipContent>
   );
 
   // 💪 Handlers
@@ -82,46 +97,34 @@ export function Chip(properties: Readonly<ChipProperties>): ReactNode {
   // ♻️ Lifecycle
 
   // 🏁 Early Returns
+  if (onPress !== undefined) {
+    return (
+      <button
+        aria-expanded={expanded}
+        aria-label={ariaLabel}
+        className={`${className} ${CHIP_BUTTON_CLASS_NAME}`}
+        data-testid="chip"
+        onClick={onPress}
+        {...identity}
+        style={style}
+        title={title}
+        type="button"
+      >
+        {content}
+      </button>
+    );
+  }
 
   // 🎨 Markup
   return (
     <div
       className={className}
       data-testid="chip"
+      {...identity}
+      style={style}
+      title={title}
     >
-      <div className={buttonGroupVariants()}>
-        {menu === undefined ? (
-          <ButtonGroupText
-            className={CHIP_CLASS_NAME}
-            title={title}
-          >
-            {face}
-            {sorted && <span className="sr-only">{sorted.name}</span>}
-          </ButtonGroupText>
-        ) : (
-          <QueryStripFacet
-            label={name}
-            menu={menu}
-            placeholder={placeholder}
-            trigger={
-              <Button
-                aria-label={sorted?.ariaLabel}
-                className={CHIP_CLASS_NAME}
-                size="sm"
-                title={title}
-                variant="outline"
-              >
-                {face}
-              </Button>
-            }
-          />
-        )}
-        <ChipMenu
-          {...actions}
-          label={name}
-          reverseTo={sorted?.reverseTo}
-        />
-      </div>
+      {content}
     </div>
   );
 }

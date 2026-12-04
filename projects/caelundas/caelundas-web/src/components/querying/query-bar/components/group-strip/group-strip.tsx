@@ -11,6 +11,8 @@ import {
 
 import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-strip-lines/use-strip-lines.constants";
+import { GroupRunChips } from "../../../../controls/chip/components/strip-chip/components/group-run-chips/group-run-chips";
+import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
 import { TableGroupsContext } from "../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
@@ -22,7 +24,6 @@ import {
   getDefaultGrouping,
   getRootGrouping,
 } from "./components/event-group-model/event-group-fields.utilities";
-import { GroupRunChips } from "./components/group-run-chips/group-run-chips";
 import { isPickedRow } from "./components/group-strip-items/group-strip-items.utilities";
 import { createGroupHandlers } from "./components/group-strip-replace/group-strip-replace.utilities";
 import {
@@ -30,7 +31,6 @@ import {
   toGroupRuns,
   toRunLevels,
 } from "./components/group-strip-runs/group-strip-runs.utilities";
-import { PickedGroupChips } from "./components/picked-group-chips/picked-group-chips";
 import { TITLE } from "./group-strip.constants";
 import { createGroupItems, getGroupHint } from "./group-strip.utilities";
 

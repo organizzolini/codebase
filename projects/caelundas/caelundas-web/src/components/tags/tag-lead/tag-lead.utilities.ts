@@ -1,5 +1,5 @@
 import type { CalendarSymbols } from "../../events/event-glyphs/calendar-symbols.types";
-import type { TagLead } from "../tag-pill-label/tag-pill-label.types";
+import type { TagLead } from "./tag-lead-icons.types";
 
 // 🔏 Private Functions
 

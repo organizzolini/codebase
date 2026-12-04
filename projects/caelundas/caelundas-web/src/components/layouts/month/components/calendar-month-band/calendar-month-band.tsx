@@ -1,8 +1,8 @@
 import { use, useMemo } from "react";
 
-import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
 import { CalendarAllDayControl } from "../../../week/components/calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../week/components/calendar-all-day/calendar-all-day-icons";
 

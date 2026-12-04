@@ -136,7 +136,7 @@ describe(CalendarAllDay, () => {
   it("is one slim row of counts when contracted", () => {
     renderAllDay("contracted");
 
-    expect(screen.getAllByTestId("calendar-group-count")).toHaveLength(2);
+    expect(screen.getAllByTestId("chip-count")).toHaveLength(2);
     expect(screen.queryByTestId("calendar-group-list")).toBeNull();
   });
 

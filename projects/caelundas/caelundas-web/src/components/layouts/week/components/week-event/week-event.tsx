@@ -1,4 +1,4 @@
-import { CalendarEventChip } from "../../../../events/calendar-event-chip/calendar-event-chip";
+import { EventChip } from "../../../../controls/chip/components/event-chip/event-chip";
 import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { isEdgeId } from "../calendar-edges/calendar-edges.utilities";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
@@ -91,7 +91,7 @@ export function WeekEvent(
           className="sticky top-0 flex h-(--ec-event-min-h,2.25rem) items-center"
           data-testid="calendar-grid-event-label"
         >
-          <CalendarEventChip
+          <EventChip
             description={description}
             event={record}
           />

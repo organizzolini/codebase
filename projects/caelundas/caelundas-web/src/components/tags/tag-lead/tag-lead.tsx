@@ -3,9 +3,9 @@ import { use } from "react";
 import { CalendarSymbolsContext } from "../../events/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../events/event-glyphs/event-glyphs";
 import { TagIcon } from "../tag-icon/tag-icon";
-import { TagIconsContext } from "../tag-pill-label/tag-pill-label.constants";
-import { getTagLead } from "../tag-pill-label/tag-pill-label.utilities";
 
+import { TagIconsContext } from "./tag-lead-icons.constants";
+import { getTagLead } from "./tag-lead-icons.utilities";
 import { getLeadMode } from "./tag-lead.utilities";
 
 import type { ReactNode } from "react";

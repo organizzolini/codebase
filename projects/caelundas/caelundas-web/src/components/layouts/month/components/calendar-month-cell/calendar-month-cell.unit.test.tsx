@@ -60,9 +60,7 @@ describe(CalendarMonthCell, () => {
 
     expect(screen.getByText("10")).toBeDefined();
     expect(
-      screen
-        .getAllByTestId("calendar-group-count")
-        .map((count) => count.textContent),
+      screen.getAllByTestId("chip-count").map((count) => count.textContent),
     ).toStrictEqual(["2", "1"]);
   });
 

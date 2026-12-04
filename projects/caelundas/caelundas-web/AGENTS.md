@@ -74,10 +74,12 @@ src/
                                  # colors and groups, and its empty, error and skeleton states
     events/                      # An event drawn: chip, card, row, tooltip, glyphs, overflow list,
                                  # virtual list, cluster dialog and the right-click query menu
-    tags/                        # Tag icon, lead, pills and the icons provider
-    controls/                    # The chip (one Chip, and its ellipsis menu, for Group and Sort), the
-                                 # cascader (with the Filter's tag tree, filter-cascader, inside it),
-                                 # filter tag editor and branch split button
+    tags/                        # Tag icon, lead (its icons and symbols) and the icons provider
+    controls/                    # The chip: one Chip (a pill of icon, label and count, a button when
+                                 # pressed) with its variants in components/: strip-chip (Group and
+                                 # Sort, and the lists of them), filter-field-chip (and its row),
+                                 # event-chip and tag-chips; then the cascader (with the Filter's
+                                 # tag tree inside it), filter tag editor and branch split button
     querying/query-bar/          # The query bar, with its layout, view, page, select, group, sort
                                  # and filter strips, and the strip base and facet they share
     layouts/                     # One folder a layout: month, week, timeline, table, charts, totals

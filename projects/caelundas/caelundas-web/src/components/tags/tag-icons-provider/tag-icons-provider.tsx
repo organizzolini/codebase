@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { TagIconsContext } from "../tag-pill-label/tag-pill-label.constants";
-import { createTagIcons } from "../tag-pill-label/tag-pill-label.utilities";
+import { TagIconsContext } from "../tag-lead/tag-lead-icons.constants";
+import { createTagIcons } from "../tag-lead/tag-lead-icons.utilities";
 
 import type { EventFacet } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";

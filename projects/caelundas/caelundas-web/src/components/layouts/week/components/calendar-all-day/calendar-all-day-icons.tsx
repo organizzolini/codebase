@@ -7,8 +7,9 @@ import {
 } from "@codebase/presentation";
 
 import { useFittingCount } from "../../../../../hooks/use-calendar-grid-renderers/hooks/use-fitting-count/use-fitting-count";
-import { CalendarGroupChip } from "../../../../calendar/events-calendar/components/calendar-group-chip/calendar-group-chip";
-import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
+import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
+import { Chip } from "../../../../controls/chip/chip";
+import { getGroupChipProperties } from "../../../../controls/chip/chip.utilities";
 
 import { partitionGroups } from "./calendar-all-day.utilities";
 
@@ -83,15 +84,16 @@ export function CalendarAllDayIcons(
               data-fit-item=""
               inert={index < fitting ? undefined : true}
             >
-              <CalendarGroupChip
-                className="h-6 shrink-0"
-                color={group.color}
-                count={group.events.length}
-                group={group}
-                onToggle={() => {
-                  openGroup(group.id);
-                }}
-                dense
+              <Chip
+                {...getGroupChipProperties(group, {
+                  className: "h-6 shrink-0",
+                  color: group.color,
+                  count: group.events.length,
+                  dense: true,
+                  onToggle: () => {
+                    openGroup(group.id);
+                  },
+                })}
               />
             </span>
           ))}
@@ -113,14 +115,15 @@ export function CalendarAllDayIcons(
                 className="flex w-auto max-w-64 flex-col gap-1"
               >
                 {hidden.map((group) => (
-                  <CalendarGroupChip
+                  <Chip
                     key={group.id}
-                    color={group.color}
-                    count={group.events.length}
-                    group={group}
-                    onToggle={() => {
-                      openGroup(group.id);
-                    }}
+                    {...getGroupChipProperties(group, {
+                      color: group.color,
+                      count: group.events.length,
+                      onToggle: () => {
+                        openGroup(group.id);
+                      },
+                    })}
                   />
                 ))}
               </PopoverContent>

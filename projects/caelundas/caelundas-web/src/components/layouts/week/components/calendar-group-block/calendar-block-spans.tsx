@@ -1,9 +1,10 @@
 import { use } from "react";
 
-import { CalendarGroupChip } from "../../../../calendar/events-calendar/components/calendar-group-chip/calendar-group-chip";
-import { getEventOutline } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
-import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { getEventOutline } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-group-list/calendar-group-list.utilities";
+import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups.utilities";
+import { Chip } from "../../../../controls/chip/chip";
+import { getGroupChipProperties } from "../../../../controls/chip/chip.utilities";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../table/components/table-name-cell/table-name-cell.utilities";
 
@@ -95,11 +96,12 @@ export function CalendarBlockSpans(
             ...getEventOutline(),
           }}
         >
-          <CalendarGroupChip
-            className="h-6! shrink-0"
-            count={placed.item.group.events.length}
-            group={placed.item.group}
-            bare
+          <Chip
+            {...getGroupChipProperties(placed.item.group, {
+              bare: true,
+              className: "h-6! shrink-0",
+              count: placed.item.group.events.length,
+            })}
           />
           <div className="relative min-h-0 flex-1">
             <CalendarBlockSpans
