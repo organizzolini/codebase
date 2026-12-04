@@ -25,5 +25,5 @@ export const DAYS_PER_WEEK = 7;
  */
 export const MONTH_CLASS_NAME = "flex flex-1 flex-col border-t";
 
-/** The milliseconds in a day, which dates drawn at noon UTC are whole multiples of. */
+/** The milliseconds in a day. */
 export const MILLISECONDS_PER_DAY = 86_400_000;

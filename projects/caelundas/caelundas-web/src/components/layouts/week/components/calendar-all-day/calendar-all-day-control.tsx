@@ -31,6 +31,10 @@ export interface CalendarAllDayControlProperties {
   label?: string | undefined;
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
+  /**
+   * Whether the icon sits above a wrapping label.
+   */
+  stacked?: boolean;
 }
 
 // 🧩 Component
@@ -46,6 +50,7 @@ export function CalendarAllDayControl(
     label: name = ALL_DAY_NAME,
     mode,
     onModeChange,
+    stacked = false,
   } = properties;
 
   // 🪝 Hooks
@@ -71,7 +76,7 @@ export function CalendarAllDayControl(
         <ContextMenuTrigger render={<span className="block w-full" />}>
           <Button
             aria-label={label}
-            className="bg-background h-6 w-full min-w-0 cursor-pointer justify-center gap-1.5 px-1.5 text-xs whitespace-nowrap"
+            className={`bg-background w-full min-w-0 cursor-pointer justify-center px-1.5 text-xs ${stacked ? "h-auto min-h-6 flex-col gap-0.5 py-1 leading-tight whitespace-normal" : "h-6 gap-1.5 whitespace-nowrap"}`}
             onClick={() => {
               onModeChange(next);
             }}
@@ -83,7 +88,7 @@ export function CalendarAllDayControl(
               aria-hidden="true"
               className="size-3 shrink-0"
             />
-            {name}
+            <span className="text-center">{name}</span>
           </Button>
         </ContextMenuTrigger>
         <ContextMenuContent

@@ -48,7 +48,11 @@ export function getGroupChipProperties(
     icon:
       group.key === null
         ? undefined
-        : createElement(TagLead, { id: group.key, label: group.label }),
+        : createElement(
+            "span",
+            { className: "contents @max-[3.5rem]:hidden" },
+            createElement(TagLead, { id: group.key, label: group.label }),
+          ),
     label: group.label,
     labelClassName: "truncate @max-[8rem]:hidden",
     onPress: onToggle,

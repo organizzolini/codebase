@@ -124,6 +124,7 @@ export function CalendarAllDay(
           }
           mode={mode}
           onModeChange={onModeChange}
+          stacked
         />
       </div>
       <div
@@ -135,7 +136,7 @@ export function CalendarAllDay(
         {columns.map((column) => (
           <div
             key={column.time}
-            className="min-w-0 border-e p-1 last:border-e-0"
+            className="min-w-0 border-e p-1 last:border-e-transparent"
             data-slot="event-calendar-all-day-cell"
           >
             {isContracted ? (

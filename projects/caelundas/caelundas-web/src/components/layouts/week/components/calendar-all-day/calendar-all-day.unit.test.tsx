@@ -95,6 +95,27 @@ describe(CalendarAllDay, () => {
     );
   });
 
+  it("keeps every column's width equal, the last one's border transparent", () => {
+    render(
+      <CalendarAllDay
+        days={[DAY, new Date("2026-03-04T00:00:00Z")]}
+        groupColors={undefined}
+        grouping={[]}
+        mode="grouped"
+        onModeChange={() => {}}
+        segments={[]}
+        timeZone="UTC"
+      />,
+    );
+
+    const cells = document.querySelectorAll(
+      '[data-slot="event-calendar-all-day-cell"]',
+    );
+
+    expect(cells[1]?.className).toContain("last:border-e-transparent");
+    expect(cells[1]?.className).not.toContain("border-e-0");
+  });
+
   it("groups the day's events, each group closed", () => {
     renderAllDay("grouped");
 

@@ -89,7 +89,7 @@ export function CalendarMonthCell(
   // 🎨 Markup
   return (
     <div
-      className={`${className} ${isOutside ? "opacity-60" : ""} flex min-w-0 flex-col gap-0.5 border-e p-1 last:border-e-0`}
+      className={`${className} ${isOutside ? "opacity-60" : ""} flex min-w-0 flex-col gap-0.5 border-e p-1 last:border-e-transparent`}
       data-day={day}
       data-testid="calendar-month-cell"
       data-today={isToday || undefined}

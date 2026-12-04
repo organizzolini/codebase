@@ -135,6 +135,15 @@ describe(Chip, () => {
       expect(bare?.getAttribute("style")).toBeNull();
     });
 
+    it("hides its icon in a container too narrow for icon and count", () => {
+      render(<Chip {...getGroupChipProperties(GROUP, { count: 3 })} />);
+
+      expect(
+        screen.getByTestId("calendar-group-chip").querySelector(".contents")
+          ?.className,
+      ).toContain("@max-[3.5rem]:hidden");
+    });
+
     it("draws only the icon and count when dense, and no icon for events with no group", () => {
       render(
         <Chip
