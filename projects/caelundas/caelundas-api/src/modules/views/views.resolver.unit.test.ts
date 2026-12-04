@@ -76,7 +76,7 @@ describe(ViewsResolver, () => {
     expect(resolve).toHaveBeenLastCalledWith(facets);
   });
 
-  it("serves the views beside the views, from the same resolution", async () => {
+  it("serves the views and the default view from the same resolution", async () => {
     expect.hasAssertions();
 
     const resolved = [view("major-aspects"), view("highlights")];
@@ -85,7 +85,6 @@ describe(ViewsResolver, () => {
     resolve.mockReturnValue(resolved);
 
     await expect(resolver.views()).resolves.toBe(resolved);
-    await expect(resolver.defaultPreset()).resolves.toBe(resolved[1]);
     await expect(resolver.defaultView()).resolves.toBe(resolved[1]);
   });
 
@@ -96,6 +95,5 @@ describe(ViewsResolver, () => {
     resolve.mockReturnValue([]);
 
     await expect(resolver.defaultView()).resolves.toBeNull();
-    await expect(resolver.defaultPreset()).resolves.toBeNull();
   });
 });

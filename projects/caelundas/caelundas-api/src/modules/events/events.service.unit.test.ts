@@ -1,6 +1,5 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import moment from "moment-timezone";
-import { LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
+import { LessThanOrEqual, MoreThanOrEqual } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
@@ -244,7 +243,7 @@ describe(EventsService, () => {
       expect(ids(events)).toStrictEqual(["Venus"]);
     });
 
-    it("bounds what it loads by the local days, or the instants, of the range", async () => {
+    it("bounds what it loads by the local days of the range", async () => {
       expect.hasAssertions();
 
       const { eventFind, index, linkFind, service } = await build([]);
@@ -252,19 +251,13 @@ describe(EventsService, () => {
       await service.findEvents(
         {
           dates: ["2026-03-01", "2026-03-09"],
-          period: {
-            end: "2026-04-01T00:00:00Z",
-            start: "2026-03-01T00:00:00Z",
-          },
         },
         null,
         { index },
       );
 
       const where = {
-        end: MoreThanOrEqual(moment.utc("2026-03-01T00:00:00Z")),
         endLocalDay: MoreThanOrEqual("2026-03-01"),
-        start: LessThan(moment.utc("2026-04-01T00:00:00Z")),
         startLocalDay: LessThanOrEqual("2026-03-09"),
       };
 
@@ -279,7 +272,7 @@ describe(EventsService, () => {
 
       const { eventFind, index, linkFind, service } = await build([]);
 
-      await service.findEvents({ dates: null, period: null }, null, { index });
+      await service.findEvents({ dates: null }, null, { index });
 
       expect(eventFind).toHaveBeenCalledExactlyOnceWith({ where: {} });
       expect(linkFind).toHaveBeenCalledExactlyOnceWith({

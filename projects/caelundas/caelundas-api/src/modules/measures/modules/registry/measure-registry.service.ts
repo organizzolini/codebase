@@ -17,7 +17,7 @@ import type {
   AggregateContext,
   Aggregator,
   EmptyValue,
-  MeasuredPeriod,
+  MeasuredSpan,
 } from "./measure-registry.types";
 
 /**
@@ -32,15 +32,15 @@ export class MeasureRegistryService {
   // 🔏 Private Methods
 
   /**
-   * The events' time within the period, each as a start and an end, in epoch milliseconds.
+   * The events' time within the span, each as a start and an end, in epoch milliseconds.
    */
   private clip(
     events: readonly EventRecord[],
-    period: MeasuredPeriod,
+    span: MeasuredSpan,
   ): [number, number][] {
     return events.map((event) => [
-      Math.max(event.start.getTime(), period.start),
-      Math.min(event.end.getTime(), period.end),
+      Math.max(event.start.getTime(), span.start),
+      Math.min(event.end.getTime(), span.end),
     ]);
   }
 
@@ -62,13 +62,13 @@ export class MeasureRegistryService {
     return {
       "clipped-sum": (events, _measure, context) =>
         this.sum(
-          this.clip(events, context.period).map(
+          this.clip(events, context.span).map(
             ([start, end]) =>
               Math.max(0, end - start) / MILLISECONDS_PER_MINUTE,
           ),
         ),
       "clipped-union": (events, _measure, context) =>
-        this.unionMinutes(this.clip(events, context.period)),
+        this.unionMinutes(this.clip(events, context.span)),
       "count-distinct": (events, measure) =>
         new Set(events.map((event) => this.readerOf(measure.read)(event))).size,
       "distinct-names": (events) =>
@@ -106,7 +106,7 @@ export class MeasureRegistryService {
               ),
             ),
       period: (_events, _measure, context) =>
-        (context.period.end - context.period.start) / MILLISECONDS_PER_MINUTE,
+        (context.span.end - context.span.start) / MILLISECONDS_PER_MINUTE,
       "progressive-max": (events) => this.listDurations(events).at(-1) ?? null,
       "progressive-min": (events) => this.listDurations(events)[0] ?? null,
       "progressive-percentile": (events, measure) => {

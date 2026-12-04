@@ -43,7 +43,7 @@ export class MetricsTreeService {
           drafts.get(id) ??
           this.startGroup({ ...row, id }, source, { isPreview: true, level });
 
-        if (row.period === 0) {
+        if (row.slot === 0) {
           draft.current = row.values;
         } else {
           draft.previous = row.values;
@@ -56,7 +56,7 @@ export class MetricsTreeService {
 
   /**
    * Gathers the rows of every level into one group each, with the values of
-   * the periods the rows are of.
+   * the slots the rows are of.
    */
   private collectGroups(source: MetricsTreeSource): Map<string, MetricsDraft> {
     const drafts = new Map<string, MetricsDraft>();
@@ -67,7 +67,7 @@ export class MetricsTreeService {
           drafts.get(row.id) ??
           this.startGroup(row, source, { isPreview: false, level });
 
-        if (row.period === 0) {
+        if (row.slot === 0) {
           draft.current = row.values;
         } else {
           draft.previous = row.values;
@@ -235,18 +235,18 @@ export class MetricsTreeService {
 
   /**
    * The metrics in the order asked, over the current and previous rows; a
-   * period with no row reads as no events.
+   * slot with no row reads as no events.
    */
   public toMetricValues(
     metrics: readonly CatalogMetric[],
-    periods: Readonly<{
+    slots: Readonly<{
       compare: boolean;
       current: readonly (null | number)[] | undefined;
       previous: readonly (null | number)[] | undefined;
     }>,
   ): MetricValueEntity[] {
     const values: MetricValueEntity[] = [];
-    const { compare, current, previous } = periods;
+    const { compare, current, previous } = slots;
 
     for (const [index, metric] of metrics.entries()) {
       const empty = this.emptyValue(metric);

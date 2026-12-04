@@ -4,8 +4,7 @@ import { LayoutsResolver } from "./layouts.resolver";
 import { LayoutsService } from "./layouts.service";
 
 /**
- * Layouts module: what the Layout strip draws, the timeline's column length
- * and the deprecated windows a layout read.
+ * Layouts module: what the Layout strip draws, the timeline's column length.
  */
 @Module({
   controllers: [],

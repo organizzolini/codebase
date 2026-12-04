@@ -24,7 +24,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **decan**:
 - **declination**: A sky point's north-south coordinate in degrees.
 - **degree**: The angle unit of night-sky inputs and geometry, as in `latitudeDegrees`.
-- **deprecation**:
 - **designation**: A constellation's three-letter IAU abbreviation, such as `UMa`.
 - **dimension**:
 - **divide**:
@@ -92,7 +91,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **vega**: A bright star of Lyra, used as a fixture when no database is present.
 - **visible**: The period of days a calendar view shows, as opposed to the wider period read around it.
 - **weekday**: The day of the week an event starts on, numbered from Sunday as 0, a field to filter and group by.
-- **window**: A calendar layout the UI calls a View: agenda, day, three-day, week, month or timeline. In night sky, the viewport size the sky is drawn to fit.
 - **zodiac**: The twelve constellations the ecliptic crosses, the default set of figures the night sky draws.
 
 <!-- coinagerie:end -->

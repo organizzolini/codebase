@@ -105,7 +105,7 @@ type EventFacetValue {
   alsoUnder: [String!]!
 
   """
-  The events that carry the tag or any tag beneath it, among those that overlap the period, or all of them with none.
+  The events that carry the tag or any tag beneath it, among those that touch the days of the date filter, or all of them with none.
   """
   count: Int!
 
@@ -297,38 +297,6 @@ input EventGroupingInput {
   Up to three levels, outermost first, by tag root or by year, quarter, month, week, day, weekday, hour or duration.
   """
   levels: [EventGroupLevelInput!]
-}
-
-input EventMetricsInput {
-  """
-  Also computes every metric over the days of equal length right before the date rule's, to set as each value's previous.
-  """
-  compareToPrevious: Boolean = false
-
-  """
-  Keeps only the events that meet this nested AND/OR filter, whose top-level date rule is the period measured.
-  """
-  filter: EventFilterGroupInput
-
-  """
-  The levels to group by, outermost first, as the events query reads them; each group holds its subgroups, one per level.
-  """
-  grouping: [EventGroupLevelInput!]
-
-  """
-  The slugs of the metrics to compute for the whole set and each group, as the metricCatalog query lists them, such as duration.
-  """
-  metrics: [String!]!
-
-  """
-  The events that overlap this period are measured; the date rule of filter replaces it.
-  """
-  period: PeriodInput!
-
-  """
-  Restricts the unique-tags metric to the tags beneath this tag, which itself is not counted.
-  """
-  tagRoot: ID
 }
 
 type EventPage {
@@ -546,12 +514,12 @@ type MetricValue {
   metric: String!
 
   """
-  Its value over the previous period; null unless compareToPrevious is set.
+  Its value over the previous days; null unless compareToPrevious is set.
   """
   previous: Float
 
   """
-  Its value over the period; null when undefined, such as the median of nothing.
+  Its value over the days; null when undefined, such as the median of nothing.
   """
   value: Float
 }
@@ -563,7 +531,7 @@ input MetricsInput {
   compareToPrevious: Boolean = false
 
   """
-  Keeps only the events that meet this nested AND/OR filter, whose top-level date rule is the period measured.
+  Keeps only the events that meet this nested AND/OR filter, whose top-level date rule names the days measured.
   """
   filter: EventFilterGroupInput
 
@@ -585,7 +553,7 @@ input MetricsInput {
 
 type MetricsResult {
   """
-  The top-level groups with their subgroups nested through every level; a group present only in the previous period comes back with empty values and its previous set.
+  The top-level groups with their subgroups nested through every level; a group present only in the previous days comes back with empty values and its previous set.
   """
   groups: [MetricGroup!]!
 
@@ -596,141 +564,11 @@ type MetricsResult {
   total: [MetricValue!]!
 }
 
-type NightSky {
-  """
-  What the build measured. Only the tuning view needs it: ask for it and it is returned, leave it out and it is not.
-  """
-  measurements: NightSkyMeasurements!
-
-  """The star field as a standalone, animated SVG document."""
-  svg: String!
-}
-
-input NightSkyInput {
-  """Hexadecimal color at the bottom of the background."""
-  backgroundBottomColor: String
-
-  """Hexadecimal color at the top of the background."""
-  backgroundTopColor: String
-
-  """Altitude at the bottom edge, from -45 to 89. Defaults to 0."""
-  bottomAltitudeDegrees: Float
-
-  """
-  Figures to draw: constellation names such as ursa_major, or all, zodiac or none. Defaults to the zodiac.
-  """
-  constellations: [String!]
-
-  """Draws the zoomed-out tuning view instead of the backdrop."""
-  debug: Boolean
-
-  """Draws the ecliptic, the Sun's path. Defaults to true."""
-  ecliptic: Boolean
-
-  """Hexadecimal color of the ecliptic."""
-  eclipticColor: String
-
-  """Opacity of the ecliptic, from 0 to 1. Defaults to 0.12."""
-  eclipticOpacity: Float
-
-  """Width of the ecliptic in pixels, from 0 to 10. Defaults to 1."""
-  eclipticWidth: Float
-
-  """Faintest star drawn, from -2 to 12. Defaults to 6.5."""
-  faintestMagnitude: Float
-
-  """Pixel height of the area the SVG fills."""
-  height: Int!
-
-  """
-  Observer latitude above 0 and up to 90, north positive. Defaults to 90.
-  """
-  latitudeDegrees: Float
-
-  """Hexadecimal color of the figures."""
-  lineColor: String
-
-  """Opacity of the figures, from 0 to 1. Defaults to 0.24."""
-  lineOpacity: Float
-
-  """Width of the figures in pixels, from 0 to 10. Defaults to 0.8."""
-  lineWidth: Float
-
-  """Observer longitude, east positive, from -360 to 360. Defaults to -74."""
-  longitudeDegrees: Float
-
-  """On-screen drift speed at the window center, up to 1000. Defaults to 3."""
-  pixelsPerSecond: Float
-
-  """Multiplier on dot size, up to 10. Defaults to 1."""
-  starScale: Float
-
-  """
-  Draws the sky at its starting angle with no animation, for reduced motion.
-  """
-  still: Boolean
-
-  """
-  The moment the sky is drawn for, which sets its starting angle with the longitude. Defaults to now.
-  """
-  time: DateTime
-
-  """Degrees of altitude shown, up to 90. Defaults to 90."""
-  verticalFieldOfViewDegrees: Float
-
-  """Pixel width of the area the SVG fills."""
-  width: Int!
-}
-
-type NightSkyMeasurements {
-  bottomAltitudeDegrees: Float!
-
-  """Whether the field of view was cut to keep the pole off screen."""
-  fieldOfViewClamped: Boolean!
-  fieldOfViewLimitDegrees: Float!
-
-  """Seconds for one full turn at the requested drift speed."""
-  periodSeconds: Float!
-
-  """Pixels from the top edge up to the pole, the rotation center."""
-  poleDistanceAboveScreen: Float!
-
-  """How many times faster than the real sky the backdrop turns."""
-  realTimeMultiple: Float!
-
-  """Figure segments with any part drawn."""
-  segmentsDrawn: Int!
-  starsDrawn: Int!
-  starsInCatalog: Int!
-  svgLength: Int!
-  topAltitudeDegrees: Float!
-  verticalFieldOfViewDegrees: Float!
-}
-
-type Period {
-  """The moment the period stops at, which it does not include."""
-  end: DateTime!
-
-  """The first moment the period includes."""
-  start: DateTime!
-}
-
-input PeriodInput {
-  """The moment the period stops at, which it does not include."""
-  end: DateTime!
-
-  """The first moment the period includes."""
-  start: DateTime!
-}
-
 type Query {
   """
   The span the whole dataset covers and the zone its events were computed in, or null when it is empty.
   """
   dataset: EventsDataset
-
-  """The view the calendar opens on."""
-  defaultPreset: View @deprecated(reason: "Use defaultView.")
 
   """
   The view the calendar opens on, or null when the data has none of the tags it names.
@@ -742,7 +580,7 @@ type Query {
   """
   eventGroups(
     """
-    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) is the period read; rules that are not finished are left out.
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
     """
     filter: EventFilterGroupInput
 
@@ -750,7 +588,6 @@ type Query {
     The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
     """
     grouping: EventGroupingInput
-    period: PeriodInput @deprecated(reason: "Use the date rule of filter.")
 
     """
     The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
@@ -763,20 +600,12 @@ type Query {
     sort: [EventSortLevelInput!]
   ): [EventGroupNode!]!
 
-  """The metrics and measures a metrics query may name."""
-  eventMetricCatalog: MetricCatalog! @deprecated(reason: "Use metricCatalog.")
-
-  """
-  The metrics of the events that overlap a period and meet a filter, as a whole and for each group.
-  """
-  eventMetrics(input: EventMetricsInput!): MetricsResult! @deprecated(reason: "Use metrics, with the period as the date rule of its filter.")
-
   """
   One page of the events that meet the filter, after the sort and grouping: a page counts top-level rows, the groups when grouped and the events otherwise. Answers the total, the page, the page's groups with their counts, and the events in them.
   """
   eventPage(
     """
-    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) is the period read; rules that are not finished are left out.
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
     """
     filter: EventFilterGroupInput
 
@@ -789,7 +618,6 @@ type Query {
     The page of top-level rows wanted, after the filter, grouping and sort: groups when grouped, events otherwise. The first page of 100 when absent.
     """
     page: EventPageInput
-    period: PeriodInput @deprecated(reason: "Use the date rule of filter.")
 
     """
     The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
@@ -807,7 +635,7 @@ type Query {
   """
   events(
     """
-    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) is the period read; rules that are not finished are left out.
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
     """
     filter: EventFilterGroupInput
 
@@ -815,7 +643,6 @@ type Query {
     The levels to read each event's group keys for, and the field it is colored by; each event comes back with one list of keys per level, so an event with two planets is under both and one with no key at a level has an empty list there.
     """
     grouping: EventGroupingInput
-    period: PeriodInput @deprecated(reason: "Use the date rule of filter.")
 
     """
     The columns and tags wanted of each event; the events query returns only those. It never changes which groups exist, so eventGroups reads and ignores it.
@@ -833,10 +660,9 @@ type Query {
   """
   facets(
     """
-    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) is the period read; rules that are not finished are left out.
+    Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.
     """
     filter: EventFilterGroupInput
-    period: PeriodInput @deprecated(reason: "Use the date rule of filter.")
   ): [EventFacet!]!
 
   """Returns true if the GraphQL API service is running and healthy."""
@@ -853,17 +679,9 @@ type Query {
   metricCatalog: MetricCatalog!
 
   """
-  Metrics, named by slug, computed over the events that meet a filter, whose date rule is the period, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.
+  Metrics, named by slug, computed over the events that meet a filter, whose date rule names the days, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.
   """
   metrics(input: MetricsInput!): MetricsResult!
-
-  """
-  The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
-  """
-  nightSky(input: NightSkyInput!): NightSky! @deprecated(reason: "Use skyfield.")
-
-  """The named queries the calendar offers."""
-  presets: [View!]! @deprecated(reason: "Use views.")
 
   """
   The real stars as an animated SVG, drawn about the north celestial pole for a place and a window size.
@@ -874,23 +692,6 @@ type Query {
   The named filters the calendar offers, resolved against the tags the data has: a view naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.
   """
   views: [View!]!
-
-  """
-  The days a layout or a timeline scale shows around a day, and the period of events to read for them.
-  """
-  windows(
-    """Ignored."""
-    agendaDays: Int @deprecated(reason: "There is no agenda layout; the agenda is the table.")
-
-    """An instant on the day the layout opens on, read as its UTC day."""
-    anchor: DateTime!
-
-    """The calendar layout; the month when none is given."""
-    layout: Layout
-
-    """The span the timeline shows; month by default."""
-    scale: TimelineScale
-  ): Windows! @deprecated(reason: "Set the date rule of the filter to the days shown, and read layout for the timeline's column length.")
 }
 
 type Skyfield {
@@ -1027,19 +828,4 @@ type View {
 
   """The view's label."""
   name: String!
-}
-
-type Windows {
-  """
-  How long one column of the timeline's axis lasts at its scale, in minutes. Null for a layout other than the timeline.
-  """
-  columnMinutes: Float
-
-  """
-  The visible days and a day either side, so every event the observer's zone shows is held.
-  """
-  read: Period!
-
-  """The days the layout shows, from UTC midnight to UTC midnight."""
-  visible: Period!
 }

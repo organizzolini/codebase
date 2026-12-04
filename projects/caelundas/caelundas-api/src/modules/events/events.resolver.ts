@@ -16,11 +16,7 @@ import { TagsService } from "../tags/tags.service";
 
 import { EVENT_FILTER_ARGUMENT_DESCRIPTION } from "./events.constants";
 import { CalendarEventEntity, EventsDatasetEntity } from "./events.entities";
-import {
-  EventPageArguments,
-  EventsArguments,
-  PeriodInput,
-} from "./events.inputs";
+import { EventPageArguments, EventsArguments } from "./events.inputs";
 import { EventsService } from "./events.service";
 
 import type { EventFilterGroup } from "../filtering/filtering.types";
@@ -54,7 +50,6 @@ export class EventsResolver {
   private readFilter(
     query: Readonly<{
       filter?: EventFilterGroupEntity | null | undefined;
-      period?: null | PeriodInput | undefined;
     }>,
     index: TagIndex,
     options: Readonly<{ required: boolean }>,
@@ -64,13 +59,13 @@ export class EventsResolver {
     );
     const dates = this.filteringService.readDateRange(filter);
 
-    if (options.required && dates === null && !query.period) {
+    if (options.required && dates === null) {
       throw new BadRequestException(
         "A date filter is required: add the date rule, with the first and last day, to the filter.",
       );
     }
 
-    return { filter, range: { dates, period: query.period } };
+    return { filter, range: { dates } };
   }
 
   // 🔎 Queries
@@ -212,12 +207,6 @@ export class EventsResolver {
     name: "facets",
   })
   public async facets(
-    @Arguments("period", {
-      deprecationReason: "Use the date rule of filter.",
-      nullable: true,
-      type: () => PeriodInput,
-    })
-    period?: PeriodInput,
     @Arguments("filter", {
       description: EVENT_FILTER_ARGUMENT_DESCRIPTION,
       nullable: true,
@@ -226,7 +215,7 @@ export class EventsResolver {
     filter?: EventFilterGroupEntity | null,
   ): Promise<EventFacetEntity[]> {
     const index = await this.tagsService.index();
-    const query = { filter, period };
+    const query = { filter };
     const read = this.readFilter(query, index, { required: false });
 
     return this.eventsService.findFacets(read.range, read.filter, index);

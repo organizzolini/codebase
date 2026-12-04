@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  dateFilter,
   refreshTagViews,
   seedEvents,
   startEventsApplication,
@@ -67,8 +68,8 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
 
   describe("events", () => {
     const EVENTS = `
-      query Events($period: PeriodInput!) {
-        events(period: $period) {
+      query Events($filter: EventFilterGroupInput!) {
+        events(filter: $filter) {
           name
           note
           start
@@ -82,14 +83,11 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       }
     `;
 
-    it("answers each event that overlaps the period, earliest first, with its tags and local time", async () => {
+    it("answers each event that touches the days, earliest first, with its tags and local time", async () => {
       expect.hasAssertions();
 
       const { events } = await query(EVENTS, {
-        period: {
-          end: "2026-03-11T00:00:00.000Z",
-          start: "2026-03-01T00:00:00.000Z",
-        },
+        filter: dateFilter("2026-03-01", "2026-03-10"),
       });
 
       expect(events).toStrictEqual([
@@ -132,14 +130,11 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       ]);
     });
 
-    it("includes an instant at the period's first moment and excludes one at its end", async () => {
+    it("keeps an event on the first day of the range and leaves out one after its last", async () => {
       expect.hasAssertions();
 
       const { events } = await query(EVENTS, {
-        period: {
-          end: "2026-03-20T09:00:00.000Z",
-          start: "2026-03-10T12:00:00.000Z",
-        },
+        filter: dateFilter("2026-03-10", "2026-03-19"),
       });
 
       expect(
@@ -147,15 +142,12 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       ).toStrictEqual(["Moon Conjunct Mars"]);
     });
 
-    it("answers no events for a period the data does not reach", async () => {
+    it("answers no events for days the data does not reach", async () => {
       expect.hasAssertions();
 
       await expect(
         query(EVENTS, {
-          period: {
-            end: "2030-01-02T00:00:00.000Z",
-            start: "2030-01-01T00:00:00.000Z",
-          },
+          filter: dateFilter("2030-01-01", "2030-01-02"),
         }),
       ).resolves.toStrictEqual({ events: [] });
     });
@@ -163,8 +155,8 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
 
   describe("facets", () => {
     const FACETS = `
-      query Facets($period: PeriodInput) {
-        facets(period: $period) {
+      query Facets($filter: EventFilterGroupInput) {
+        facets(filter: $filter) {
           name
           values { name depth path count }
         }
@@ -189,7 +181,7 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       },
     ];
 
-    it("counts every event under each tag, descendants included, without a period", async () => {
+    it("counts every event under each tag, descendants included, without a date filter", async () => {
       expect.hasAssertions();
 
       await expect(query(FACETS)).resolves.toStrictEqual({
@@ -197,14 +189,11 @@ describe("events resolver end-to-end suite", { timeout: 60_000 }, () => {
       });
     });
 
-    it("counts only the events that overlap the period", async () => {
+    it("counts only the events that touch the days", async () => {
       expect.hasAssertions();
 
       const { facets } = await query(FACETS, {
-        period: {
-          end: "2026-03-06T00:00:00.000Z",
-          start: "2026-03-01T00:00:00.000Z",
-        },
+        filter: dateFilter("2026-03-01", "2026-03-05"),
       });
 
       expect(facets).toStrictEqual([

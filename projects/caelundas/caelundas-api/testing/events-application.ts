@@ -32,11 +32,37 @@ import type { Server } from "node:http";
 /** Starting Postgres and running the migration takes longer than a test. */
 export const DATABASE_TIMEOUT_MILLISECONDS = 120_000;
 
+/** The filter that holds the events touching the days from the first to the last. */
+export function dateFilter(first: string, last: string): DateFilter {
+  return {
+    combinator: "AND",
+    groups: [],
+    rules: [{ operator: "between", path: ["date"], values: [first, last] }],
+  };
+}
+
+/** The filter that holds the events of March 2026, the month the seed lies in. */
+export const MARCH_FILTER = dateFilter("2026-03-01", "2026-03-31");
+
+/** The filter that holds the events of March 2026 and also meet another filter. */
+export function inMarch(filter: unknown): DateFilter {
+  return filter === null || filter === undefined
+    ? MARCH_FILTER
+    : { ...MARCH_FILTER, groups: [filter] };
+}
+
 /** Validates the body of a GraphQL response. */
 const graphqlResponseSchema = z.object({
   data: z.record(z.string(), z.unknown()).nullish(),
   errors: z.array(z.object({ message: z.string() })).optional(),
 });
+
+/** A filter group as a client sends it, its rules and groups left loose. */
+export interface DateFilter {
+  combinator: string;
+  groups: unknown[];
+  rules: unknown[];
+}
 
 /** The events API served over HTTP from a migrated, seeded test database. */
 export interface EventsApplication {

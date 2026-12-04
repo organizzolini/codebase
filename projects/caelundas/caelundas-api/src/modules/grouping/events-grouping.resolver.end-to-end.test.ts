@@ -2,6 +2,8 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  inMarch,
+  MARCH_FILTER,
   refreshTagViews,
   seedEvents,
   seedFilterTags,
@@ -67,25 +69,20 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
   ): Promise<Record<string, GroupKey[][]>> {
     const body = await application.query(
       `query Events(
-        $period: PeriodInput!
         $filter: EventFilterGroupInput
         $grouping: EventGroupingInput
       ) {
-        events(period: $period, filter: $filter, grouping: $grouping) {
+        events(filter: $filter, grouping: $grouping) {
           name
           groups { key label path }
         }
       }`,
       {
-        filter: options.filter ?? null,
+        filter: inMarch(options.filter),
         grouping:
           grouping === null
             ? null
             : { colorBy: options.colorBy ?? null, levels: grouping },
-        period: {
-          end: "2026-04-01T00:00:00.000Z",
-          start: "2026-03-01T00:00:00.000Z",
-        },
       },
     );
 
@@ -422,16 +419,13 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       const body = await application.query(
-        `query Events($period: PeriodInput!, $grouping: EventGroupingInput) {
-          events(period: $period, grouping: $grouping) { id }
+        `query Events($filter: EventFilterGroupInput!, $grouping: EventGroupingInput) {
+          events(filter: $filter, grouping: $grouping) { id }
         }`,
         {
+          filter: MARCH_FILTER,
           grouping: {
             levels: Array.from({ length: 17 }, () => ({ field: "year" })),
-          },
-          period: {
-            end: "2026-04-01T00:00:00.000Z",
-            start: "2026-03-01T00:00:00.000Z",
           },
         },
       );
@@ -443,15 +437,12 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       const body = await application.query(
-        `query Events($period: PeriodInput!, $grouping: EventGroupingInput) {
-          events(period: $period, grouping: $grouping) { id }
+        `query Events($filter: EventFilterGroupInput!, $grouping: EventGroupingInput) {
+          events(filter: $filter, grouping: $grouping) { id }
         }`,
         {
+          filter: MARCH_FILTER,
           grouping: { levels: [{ depth: 99, field: `tag:${tags.planet.id}` }] },
-          period: {
-            end: "2026-04-01T00:00:00.000Z",
-            start: "2026-03-01T00:00:00.000Z",
-          },
         },
       );
 

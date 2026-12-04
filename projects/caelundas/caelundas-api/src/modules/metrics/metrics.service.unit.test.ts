@@ -248,40 +248,7 @@ describe(MetricsService, () => {
     });
   });
 
-  it("reads the deprecated period as instants, the filter left as it is", async () => {
-    expect.hasAssertions();
-
-    const { findEvents, query, service } = await build([event("a", "02")]);
-    const period = {
-      end: "2026-04-01T00:00:00.000Z",
-      start: "2026-03-01T00:00:00.000Z",
-    };
-    const other: EventFilterGroup = {
-      combinator: "and",
-      groups: [],
-      rules: [],
-    };
-
-    await service.findMetrics(
-      query({ compareToPrevious: true, filter: other, period }),
-    );
-
-    expect(findEvents.mock.calls[0]?.[0]).toStrictEqual({
-      period: {
-        end: new Date(period.end),
-        start: new Date(period.start),
-      },
-    });
-    expect(findEvents.mock.calls[0]?.[1]).toBe(other);
-    expect(findEvents.mock.calls[1]?.[0]).toStrictEqual({
-      period: {
-        end: new Date(period.start),
-        start: new Date("2026-01-29T00:00:00.000Z"),
-      },
-    });
-  });
-
-  it("asks for a date rule or a period", async () => {
+  it("asks for a date rule", async () => {
     expect.hasAssertions();
 
     const { query, service } = await build([]);

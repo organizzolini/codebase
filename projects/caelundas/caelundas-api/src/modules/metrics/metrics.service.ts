@@ -22,7 +22,7 @@ import type {
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
 /**
- * Measures the events that meet a filter, whose date rule is the period, over
+ * Measures the events that meet a filter, whose date rule names the days, over
  * the whole set and over the tree of groups a grouping makes of them.
  */
 @Injectable()
@@ -55,11 +55,11 @@ export class MetricsService {
     options: Readonly<{
       catalog: MetricCatalog;
       metrics: readonly CatalogMetric[];
-      period: number;
+      slot: number;
       span: MetricsSpan;
     }>,
   ): Promise<null | { rows: MetricsRows; total: (null | number)[] }> {
-    const { catalog, metrics, period, span } = options;
+    const { catalog, metrics, slot, span } = options;
     const field = this.factsService.readField(query.filter, query.grouping);
 
     if (
@@ -87,8 +87,8 @@ export class MetricsService {
             label: null,
             parentId: "",
             path: null,
-            period,
             rank: null,
+            slot,
             values,
           })),
         ].slice(0, query.grouping.length),
@@ -106,11 +106,11 @@ export class MetricsService {
       catalog: MetricCatalog;
       metrics: readonly CatalogMetric[];
       names: ReadonlyMap<string, string>;
-      period: number;
+      slot: number;
       span: MetricsSpan;
     }>,
   ): Promise<{ rows: MetricsRows; total: (null | number)[] }> {
-    const { catalog, metrics, names, period, span } = options;
+    const { catalog, metrics, names, slot, span } = options;
     const measured = await this.measureFacts(query, options);
 
     if (measured !== null) {
@@ -118,12 +118,8 @@ export class MetricsService {
     }
 
     const events = await this.eventsService.findEvents(
-      span.dates === null
-        ? { period: { end: new Date(span.end), start: new Date(span.start) } }
-        : { dates: span.dates },
-      span.dates === null
-        ? query.filter
-        : this.filteringService.moveDateRange(query.filter, span.dates),
+      { dates: span.dates },
+      this.filteringService.moveDateRange(query.filter, span.dates),
       { grouping: query.grouping, index: query.index },
     );
     const measure: MetricsMeasurer = (group) =>
@@ -131,7 +127,7 @@ export class MetricsService {
         this.registry.evaluate(metric.expression, catalog, (each) =>
           this.registry.aggregate(each, group, {
             index: query.index,
-            period: { end: span.end, start: span.start },
+            span: { end: span.end, start: span.start },
             tagRoot: query.tagRoot,
           }),
         ),
@@ -144,7 +140,7 @@ export class MetricsService {
           index: query.index,
           levels: query.grouping.length,
           measure,
-          period,
+          slot,
         },
       ),
       total: measure(events),
@@ -162,10 +158,7 @@ export class MetricsService {
     const dataset = await this.eventsService.describeDataset();
     const timezone = dataset?.timezone ?? DEFAULT_TIMEZONE;
     const spans = this.rowsService.toSpans(
-      {
-        dates: this.filteringService.readDateRange(query.filter),
-        period: query.period,
-      },
+      this.filteringService.readDateRange(query.filter),
       timezone,
       query.compareToPrevious,
     );
@@ -180,7 +173,7 @@ export class MetricsService {
     const options = { catalog, metrics, names };
     const current = await this.measureSpan(query, {
       ...options,
-      period: 0,
+      slot: 0,
       span: spans.current,
     });
     const previous =
@@ -188,7 +181,7 @@ export class MetricsService {
         ? null
         : await this.measureSpan(query, {
             ...options,
-            period: 1,
+            slot: 1,
             span: spans.previous,
           });
 

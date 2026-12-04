@@ -2,7 +2,7 @@
 
 /** What a filter argument keeps, written once for both queries. */
 export const EVENT_FILTER_ARGUMENT_DESCRIPTION =
-  "Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) is the period read; rules that are not finished are left out.";
+  "Keeps only the events that meet this nested AND/OR filter, whose top-level date rule (path date, operator between, the first and last local day) names the days read; rules that are not finished are left out.";
 
 /** What the grouping argument reads, written once. */
 export const EVENT_GROUPING_ARGUMENT_DESCRIPTION =
@@ -11,9 +11,6 @@ export const EVENT_GROUPING_ARGUMENT_DESCRIPTION =
 /** What the page argument cuts out, written once. */
 export const EVENT_PAGE_ARGUMENT_DESCRIPTION =
   "The page of top-level rows wanted, after the filter, grouping and sort: groups when grouped, events otherwise. The first page of 100 when absent.";
-
-/** Why the period argument is deprecated. */
-export const EVENT_PERIOD_DEPRECATION = "Use the date rule of filter.";
 
 /** What the select argument keeps, written once for both queries. */
 export const EVENT_SELECT_ARGUMENT_DESCRIPTION =

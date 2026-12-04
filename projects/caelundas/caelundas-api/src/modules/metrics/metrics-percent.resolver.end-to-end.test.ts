@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  dateFilter,
   insertCalendarEvent,
   refreshTagViews,
   startEventsApplication,
@@ -20,7 +21,7 @@ interface GroupResponse {
   values: ValueResponse[];
 }
 
-/** The `eventMetrics` result of a response. */
+/** The `metrics` result of a response. */
 interface MetricsResponse {
   groups: GroupResponse[];
   total: ValueResponse[];
@@ -41,15 +42,12 @@ const PERCENTS = [
 ];
 
 /** Ten days, 14400 minutes. */
-const PERIOD = {
-  end: "2026-05-11T00:00:00.000Z",
-  start: "2026-05-01T00:00:00.000Z",
-};
+const DAYS: [string, string] = ["2026-05-01", "2026-05-10"];
 
 const QUERY = `
   fragment Values on MetricValue { metric value previous }
-  query Metrics($input: EventMetricsInput!) {
-    eventMetrics(input: $input) {
+  query Metrics($input: MetricsInput!) {
+    metrics(input: $input) {
       total { ...Values }
       groups { label values { ...Values } }
     }
@@ -59,9 +57,9 @@ const QUERY = `
 /**
  * Measures the percent-of-time metrics over a seeded fixture of ten days:
  * Alpha holds two overlapping progressive spans, a plain span and a
- * progressive instant; Beta one progressive span crossing the period's start
+ * progressive instant; Beta one progressive span crossing the first day's start
  * and one plain span crossing its end; Gamma one progressive span, before the
- * period only.
+ * days only.
  */
 describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
@@ -78,21 +76,21 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
 
   /** Reads the percents, failing on any error. */
   async function measure(
-    period: { end: string; start: string },
+    days: [string, string],
     compareToPrevious = false,
   ): Promise<MetricsResponse> {
     const body = await application.query(QUERY, {
       input: {
         compareToPrevious,
+        filter: dateFilter(days[0], days[1]),
         grouping: [{ field: `tag:${kind.id}` }],
         metrics: PERCENTS,
-        period,
       },
     });
 
     expect(body.errors).toBeUndefined();
 
-    return (body.data as { eventMetrics: MetricsResponse }).eventMetrics;
+    return (body.data as { metrics: MetricsResponse }).metrics;
   }
 
   /** The values of a list, in the order of the percents, to six decimals. */
@@ -196,10 +194,10 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     await application.stop();
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
-  it("counts overlaps once when covered and per event when counted, of the period's length", async () => {
+  it("counts overlaps once when covered and per event when counted, of the days' length", async () => {
     expect.hasAssertions();
 
-    const { groups } = await measure(PERIOD);
+    const { groups } = await measure(DAYS);
 
     // Alpha: 1440 minutes covered (the 1080 of the overlapping pair and 360),
     // 1800 counted; progressive 1080 covered and 1440 counted; of 14400.
@@ -208,41 +206,28 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     ]);
   });
 
-  it("clips the events that cross the period's edges to it", async () => {
+  it("clips the events that cross the days' edges to them", async () => {
     expect.hasAssertions();
 
-    const { groups } = await measure(PERIOD);
+    const { groups } = await measure(DAYS);
 
-    // Beta's two spans last a day each, and half of each lies in the period.
+    // Beta's two spans last a day each, and half of each lies in the days.
     expect(percents(valuesOf(groups, "Beta"))).toStrictEqual([10, 10, 5, 5]);
   });
 
   it("adds no time for an instant, and measures the whole set", async () => {
     expect.hasAssertions();
 
-    const { total } = await measure(PERIOD);
+    const { total } = await measure(DAYS);
 
     expect(total.map(({ metric }) => metric)).toStrictEqual(PERCENTS);
     expect(percents(total)).toStrictEqual([20, 22.5, 12.5, 15]);
   });
 
-  it("may count more than the period when events overlap", async () => {
+  it("clips to the previous days and reads 0 for a group that has none now", async () => {
     expect.hasAssertions();
 
-    const { total } = await measure({
-      end: "2026-05-02T18:00:00.000Z",
-      start: "2026-05-02T06:00:00.000Z",
-    });
-
-    // Alpha One covers the first half of the 12 hours and Two all of it: the
-    // whole is covered, and 18 hours counted make 150%.
-    expect(percents(total).slice(0, 2)).toStrictEqual([100, 150]);
-  });
-
-  it("clips to the previous period and reads 0 for a group that has none now", async () => {
-    expect.hasAssertions();
-
-    const { groups, total } = await measure(PERIOD, true);
+    const { groups, total } = await measure(DAYS, true);
 
     // 2026-04-21 to 2026-05-01: Beta's first half-day and Gamma's six hours.
     expect(percents(total, "previous")).toStrictEqual([7.5, 7.5, 7.5, 7.5]);
@@ -258,28 +243,10 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     ]);
   });
 
-  it("reads nothing for a period of no length", async () => {
+  it("reads 0 over days without events", async () => {
     expect.hasAssertions();
 
-    const instant = "2026-05-02T09:00:00.000Z";
-    const { groups, total } = await measure({ end: instant, start: instant });
-
-    expect(percents(total)).toStrictEqual([null, null, null, null]);
-    expect(percents(valuesOf(groups, "Alpha"))).toStrictEqual([
-      null,
-      null,
-      null,
-      null,
-    ]);
-  });
-
-  it("reads 0 over a period without events", async () => {
-    expect.hasAssertions();
-
-    const { groups, total } = await measure({
-      end: "2025-01-02T00:00:00.000Z",
-      start: "2025-01-01T00:00:00.000Z",
-    });
+    const { groups, total } = await measure(["2025-01-01", "2025-01-02"]);
 
     expect(groups).toStrictEqual([]);
     expect(percents(total)).toStrictEqual([0, 0, 0, 0]);

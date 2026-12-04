@@ -21,8 +21,8 @@ function row(parts: Partial<MetricsRow> & { id: string }): MetricsRow {
     label: null,
     parentId: "",
     path: null,
-    period: 0,
     rank: null,
+    slot: 0,
     values: [1, 60],
     ...parts,
   };
@@ -72,7 +72,7 @@ describe(MetricsTreeService, () => {
         ]);
       });
 
-      it("reads a period with no row as zero counts and no other value", () => {
+      it("reads a slot with no row as zero counts and no other value", () => {
         expect.hasAssertions();
 
         expect(
@@ -87,7 +87,7 @@ describe(MetricsTreeService, () => {
         ]);
       });
 
-      it("sets what each period measured", () => {
+      it("sets what each slot measured", () => {
         expect.hasAssertions();
 
         expect(
@@ -137,18 +137,18 @@ describe(MetricsTreeService, () => {
         ]);
       });
 
-      it("sets a child's previous values from the previous period's row, and leaves out a child with no host", () => {
+      it("sets a child's previous values from the previous days's row, and leaves out a child with no host", () => {
         expect.hasAssertions();
 
         const [host] = service.buildMetricTree(
-          source([[row({ id: "/0:a", key: "a", label: "A", period: 1 })]], {
+          source([[row({ id: "/0:a", key: "a", label: "A", slot: 1 })]], {
             children: [
               row({
                 id: "x",
                 key: "b",
                 label: "B",
                 parentId: "/0:a",
-                period: 1,
+                slot: 1,
               }),
               row({ id: "y", key: "c", label: "C", parentId: "/0:missing" }),
             ],
@@ -346,7 +346,7 @@ describe(MetricsTreeService, () => {
         expect(tree.map(({ key }) => key)).toStrictEqual(["c", "d", "e", "b"]);
       });
 
-      it("returns a group of the previous period alone with empty values and its previous set", () => {
+      it("returns a group of the previous days alone with empty values and its previous set", () => {
         expect.hasAssertions();
 
         const tree = service.buildMetricTree(
@@ -365,8 +365,8 @@ describe(MetricsTreeService, () => {
                   key: "a",
                   label: "A",
                   path: "P",
-                  period: 1,
                   rank: "a",
+                  slot: 1,
                   values: [4, 30],
                 }),
                 row({
@@ -374,8 +374,8 @@ describe(MetricsTreeService, () => {
                   key: "b",
                   label: "B",
                   path: "P",
-                  period: 1,
                   rank: "b",
+                  slot: 1,
                   values: [2, 10],
                 }),
               ],
