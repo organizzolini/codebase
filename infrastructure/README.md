@@ -91,7 +91,6 @@ Owner prerequisites, all in one place:
 ```bash
 nx run persistence:postgres:up
 nx run infrastructure:searxng:up
-nx run infrastructure:open-webui:up
 ```
 
 ### Project Databases on an Existing Volume
@@ -123,7 +122,6 @@ it deletes the volume and every row in it.
 | Target               | Does                                                                   |
 | -------------------- | ---------------------------------------------------------------------- |
 | `searxng`            | `up`, `down`, `open` for the SearxNG metasearch service                |
-| `open-webui`         | `up`, `down`, `open` for the Open WebUI service                        |
 | `terraform-init`     | Initialize the `organizzolini` root against its Object Storage backend |
 | `terraform-plan`     | Plan the `organizzolini` root and write `plan.tfplan`                  |
 | `terraform-apply`    | Apply the `organizzolini` root                                         |

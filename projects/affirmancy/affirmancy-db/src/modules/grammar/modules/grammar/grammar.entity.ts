@@ -1,0 +1,91 @@
+import { Entity, JoinColumn, ManyToOne, Unique } from "typeorm";
+
+import {
+  Describable,
+  Emotable,
+  Nameable,
+  PostgresqlUpdatableEntity,
+  Sluggable,
+} from "@codebase/persistence";
+
+import type { GrammaticalDeixis } from "../clausal-axes/modules/grammatical-deixis/grammatical-deixis.entity";
+import type { GrammaticalNumber } from "../clausal-axes/modules/grammatical-number/grammatical-number.entity";
+import type { GrammaticalPerson } from "../clausal-axes/modules/grammatical-person/grammatical-person.entity";
+import type { GrammaticalPolarity } from "../clausal-axes/modules/grammatical-polarity/grammatical-polarity.entity";
+import type { GrammaticalAspect } from "../verbal-axes/modules/grammatical-aspect/grammatical-aspect.entity";
+import type { GrammaticalForm } from "../verbal-axes/modules/grammatical-form/grammatical-form.entity";
+import type { GrammaticalMood } from "../verbal-axes/modules/grammatical-mood/grammatical-mood.entity";
+import type { GrammaticalTense } from "../verbal-axes/modules/grammatical-tense/grammatical-tense.entity";
+import type { GrammaticalVoice } from "../verbal-axes/modules/grammatical-voice/grammatical-voice.entity";
+import type { Relation } from "typeorm";
+
+/** The width of a grammar emoji, in characters. */
+const GRAMMAR_EMOJI_LENGTH = 16;
+
+/**
+ * One affirmation grammar: a value on each axis, or none. The seed builds its
+ * name and slug from the values. No two rows choose the same values; the
+ * migration adds `NULLS NOT DISTINCT`.
+ */
+@Entity({
+  comment: "An affirmation grammar: one value, or none, on each axis",
+  name: "grammars",
+})
+@Unique([
+  "aspect",
+  "deixis",
+  "form",
+  "mood",
+  "number",
+  "person",
+  "polarity",
+  "tense",
+  "voice",
+])
+export class Grammar extends Sluggable(
+  Describable(
+    Nameable(
+      Emotable(PostgresqlUpdatableEntity, {
+        length: GRAMMAR_EMOJI_LENGTH,
+        required: true,
+      }),
+    ),
+    { required: true },
+  ),
+) {
+  @JoinColumn({ name: "aspect_id" })
+  @ManyToOne("GrammaticalAspect", { nullable: true, onDelete: "RESTRICT" })
+  aspect?: null | Relation<GrammaticalAspect>;
+
+  @JoinColumn({ name: "deixis_id" })
+  @ManyToOne("GrammaticalDeixis", { nullable: true, onDelete: "RESTRICT" })
+  deixis?: null | Relation<GrammaticalDeixis>;
+
+  @JoinColumn({ name: "form_id" })
+  @ManyToOne("GrammaticalForm", { nullable: true, onDelete: "RESTRICT" })
+  form?: null | Relation<GrammaticalForm>;
+
+  @JoinColumn({ name: "mood_id" })
+  @ManyToOne("GrammaticalMood", { nullable: true, onDelete: "RESTRICT" })
+  mood?: null | Relation<GrammaticalMood>;
+
+  @JoinColumn({ name: "number_id" })
+  @ManyToOne("GrammaticalNumber", { nullable: true, onDelete: "RESTRICT" })
+  number?: null | Relation<GrammaticalNumber>;
+
+  @JoinColumn({ name: "person_id" })
+  @ManyToOne("GrammaticalPerson", { nullable: true, onDelete: "RESTRICT" })
+  person?: null | Relation<GrammaticalPerson>;
+
+  @JoinColumn({ name: "polarity_id" })
+  @ManyToOne("GrammaticalPolarity", { nullable: true, onDelete: "RESTRICT" })
+  polarity?: null | Relation<GrammaticalPolarity>;
+
+  @JoinColumn({ name: "tense_id" })
+  @ManyToOne("GrammaticalTense", { nullable: true, onDelete: "RESTRICT" })
+  tense?: null | Relation<GrammaticalTense>;
+
+  @JoinColumn({ name: "voice_id" })
+  @ManyToOne("GrammaticalVoice", { nullable: true, onDelete: "RESTRICT" })
+  voice?: null | Relation<GrammaticalVoice>;
+}

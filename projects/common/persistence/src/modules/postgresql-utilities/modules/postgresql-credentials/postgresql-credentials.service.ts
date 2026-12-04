@@ -10,6 +10,7 @@ import {
 } from "../../postgresql-utilities.constants";
 
 import type { PostgresUriConnection } from "../../postgresql-utilities.types";
+import type { ExecutionResult } from "@codebase/processes";
 
 /**
  * Parses connection URIs, masks credentials in anything logged, and builds the
@@ -40,6 +41,14 @@ export class PostgresqlCredentialsService {
   }
 
   // 🌎 Public Methods
+
+  /**
+   * What a failed client tool said: its error output, else why it did not
+   * simply exit, else that it said nothing.
+   */
+  describePostgresFailure({ failure, stderr }: ExecutionResult): string {
+    return stderr.trim() || (failure?.message ?? "no error output");
+  }
 
   /**
    * Masks every URI password, and `password` wherever else it appears, with

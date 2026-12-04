@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 import { expectModuleImports } from "@codebase/testing/nestjs";
 
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { TaskDatabaseModule } from "../task-database/task-database.module";
 
 import { ImportPrTaskCacheCommand } from "./import-pr-task-cache.command";
@@ -22,7 +22,7 @@ describe(ImportPrTaskCacheModule, () => {
     expectModuleImports(
       ImportPrTaskCacheModule,
       LoggerModule,
-      ProcessRunnerModule,
+      ProcessesModule,
       TaskDatabaseModule,
     );
 

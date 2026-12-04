@@ -3,8 +3,8 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { requireSuccess } from "../../../process-runner/process-runner.utilities";
+import { ExecutionService, requireSuccess } from "@codebase/processes";
+
 import { ReleaseGroupService } from "../../../release-group/release-group.service";
 
 import {
@@ -26,7 +26,7 @@ export class ImageBuildFilesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly releaseGroupService: ReleaseGroupService,
   ) {}
 
@@ -40,7 +40,8 @@ export class ImageBuildFilesService {
   private buildFilesChangedSince(tag: string): boolean {
     return (
       requireSuccess(
-        this.processRunner.capture("git", [
+        this.execution.execute([
+          "git",
           "log",
           "-1",
           "--format=%H",
@@ -56,7 +57,8 @@ export class ImageBuildFilesService {
   /** The highest `<project>@<version>` tag, or none for a project never tagged. */
   private latestTag(project: string): string | undefined {
     return requireSuccess(
-      this.processRunner.capture("git", [
+      this.execution.execute([
+        "git",
         "tag",
         "--list",
         `${project}@*`,

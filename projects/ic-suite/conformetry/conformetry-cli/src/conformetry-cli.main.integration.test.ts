@@ -4,7 +4,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import { captureOutput } from "@codebase/testing";
 
-import { MainModule } from "./conformetry-cli.module";
+import { ConformetryCliModule } from "./conformetry-cli.module";
 import { GenerateCommand } from "./modules/generate/generate.command";
 import { InstancesCommand } from "./modules/instances/instances.command";
 import { TemplatesCommand } from "./modules/templates/templates.command";
@@ -20,12 +20,12 @@ import type { TestingModule } from "@nestjs/testing";
  * fails when a method is called. Compiling the actual graph is what proves
  * the wiring.
  */
-describe(MainModule, () => {
+describe(ConformetryCliModule, () => {
   let module: TestingModule;
 
   beforeAll(async () => {
     module = await Test.createTestingModule({
-      imports: [MainModule],
+      imports: [ConformetryCliModule],
     }).compile();
   });
 
@@ -83,7 +83,7 @@ describe(MainModule, () => {
         // Vitest turns into a throw that `CommandFactory` reports on stderr.
         process.argv = ["node", "conformetry", commandName];
 
-        await CommandFactory.run(MainModule, { logger: false });
+        await CommandFactory.run(ConformetryCliModule, { logger: false });
 
         expect(output.stderr()).toContain(
           "error: required option '--config <path>' not specified\n",
@@ -96,7 +96,7 @@ describe(MainModule, () => {
 
       process.argv = ["node", "conformetry", "templates", "--config", " "];
 
-      await CommandFactory.run(MainModule, { logger: false });
+      await CommandFactory.run(ConformetryCliModule, { logger: false });
 
       expect(output.stderr()).toContain(
         "A conformetry configuration path is required, but the --config flag is missing or blank.",

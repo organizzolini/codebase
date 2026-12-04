@@ -7,10 +7,15 @@ Dependency graphs exported by [codependix](https://github.com/Organizzolini/code
 <!-- codependix:start name="codependix-nx-projects" -->
 ```mermaid
 graph LR
+  affirmancy_cli["affirmancy-cli"]
+  affirmancy_core["affirmancy-core"]
+  affirmancy_db["affirmancy-db"]
   caelundas_api["caelundas-api"]
   caelundas_cli["caelundas-cli"]
   caelundas_db["caelundas-db"]
   configuration["configuration"]
+  inference["inference"]
+  infrastructure["infrastructure"]
   lexico_api["lexico-api"]
   lexico_cli["lexico-cli"]
   lexico_db["lexico-db"]
@@ -20,9 +25,14 @@ graph LR
   observability["observability"]
   persistence["persistence"]
   testing["testing"]
+  affirmancy_cli --> persistence
+  affirmancy_core --> persistence
+  affirmancy_db --> persistence
   caelundas_api --> persistence
   caelundas_cli --> persistence
   caelundas_db --> persistence
+  inference --> persistence
+  infrastructure -.-> persistence
   lexico_api --> persistence
   lexico_cli --> persistence
   lexico_db --> persistence
@@ -35,6 +45,8 @@ graph LR
   classDef subject fill:#7c3aed,color:#fff,stroke:#4c1d95,stroke-width:2px
   class persistence subject
 ```
+
+_Dashed edges are dependencies Nx inferred from configuration rather than from code._
 <!-- codependix:end name="codependix-nx-projects" -->
 
 ### NestJS Module Graph
@@ -45,17 +57,57 @@ flowchart LR
   DiscoveryModule
   LoggerModule([LoggerModule])
   MainModule
+  PostgresqlErdModule
   PostgresqlExportModule
   PostgresqlImportModule
+  PostgresqlMergeModule
   PostgresqlModule
+  PostgresqlPortForwardModule
+  PostgresqlSyncModule
+  PostgresqlTransferModule
   PostgresqlUtilitiesModule
+  RenderDirectedAcyclicGraphDataModule
+  RenderEdgesModule
+  RenderEntitiesModule
+  RenderGraphDataModule
+  RenderMermaidModule
+  RenderModule
+  RenderNodesModule
+  RenderOptionsModule
+  RenderTreeDataModule
+  RenderTreesModule
   TypeormMigrationSqlModule
   MainModule --> DiscoveryModule
+  MainModule --> PostgresqlErdModule
   MainModule --> PostgresqlExportModule
   MainModule --> PostgresqlImportModule
+  MainModule --> PostgresqlSyncModule
+  MainModule --> RenderDirectedAcyclicGraphDataModule
+  MainModule --> RenderGraphDataModule
+  MainModule --> RenderTreeDataModule
   MainModule --> TypeormMigrationSqlModule
   PostgresqlExportModule --> PostgresqlUtilitiesModule
   PostgresqlImportModule --> PostgresqlUtilitiesModule
+  PostgresqlSyncModule --> PostgresqlTransferModule
+  PostgresqlTransferModule --> PostgresqlMergeModule
+  PostgresqlTransferModule --> PostgresqlPortForwardModule
+  PostgresqlTransferModule --> PostgresqlUtilitiesModule
+  RenderDirectedAcyclicGraphDataModule --> RenderEdgesModule
+  RenderDirectedAcyclicGraphDataModule --> RenderEntitiesModule
+  RenderDirectedAcyclicGraphDataModule --> RenderModule
+  RenderDirectedAcyclicGraphDataModule --> RenderNodesModule
+  RenderDirectedAcyclicGraphDataModule --> RenderOptionsModule
+  RenderGraphDataModule --> RenderEdgesModule
+  RenderGraphDataModule --> RenderEntitiesModule
+  RenderGraphDataModule --> RenderModule
+  RenderGraphDataModule --> RenderNodesModule
+  RenderGraphDataModule --> RenderOptionsModule
+  RenderModule --> RenderMermaidModule
+  RenderTreeDataModule --> RenderEntitiesModule
+  RenderTreeDataModule --> RenderModule
+  RenderTreeDataModule --> RenderNodesModule
+  RenderTreeDataModule --> RenderOptionsModule
+  RenderTreeDataModule --> RenderTreesModule
 ```
 
 _Rounded modules are global: every module can inject them, so their edges are left out._
@@ -73,6 +125,18 @@ graph LR
   file_configuration_eslint_config_ts["configuration/eslint.config.ts"]
   file_configuration_vitest_config_ts["configuration/vitest.config.ts"]
   file_src_index_ts["src/index.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts["src/modules/postgresql-erd/postgresql-erd-metadata.utilities.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts["src/modules/postgresql-erd/postgresql-erd-sections.utilities.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_command_integration_test_ts["src/modules/postgresql-erd/postgresql-erd.command.integration.test.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_command_ts["src/modules/postgresql-erd/postgresql-erd.command.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_command_unit_test_ts["src/modules/postgresql-erd/postgresql-erd.command.unit.test.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_constants_ts["src/modules/postgresql-erd/postgresql-erd.constants.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_module_ts["src/modules/postgresql-erd/postgresql-erd.module.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_service_ts["src/modules/postgresql-erd/postgresql-erd.service.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_service_unit_test_ts["src/modules/postgresql-erd/postgresql-erd.service.unit.test.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_types_ts["src/modules/postgresql-erd/postgresql-erd.types.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_ts["src/modules/postgresql-erd/postgresql-erd.utilities.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_unit_test_ts["src/modules/postgresql-erd/postgresql-erd.utilities.unit.test.ts"]
   file_src_modules_postgresql_export_modules_scenarios_postgresql_export_arguments_command_integration_test_ts["src/modules/postgresql-export/modules/scenarios/postgresql-export-arguments.command.integration.test.ts"]
   file_src_modules_postgresql_export_modules_scenarios_postgresql_export_dry_run_command_integration_test_ts["src/modules/postgresql-export/modules/scenarios/postgresql-export-dry-run.command.integration.test.ts"]
   file_src_modules_postgresql_export_modules_scenarios_postgresql_export_dry_run_command_unit_test_ts["src/modules/postgresql-export/modules/scenarios/postgresql-export-dry-run.command.unit.test.ts"]
@@ -102,6 +166,31 @@ graph LR
   file_src_modules_postgresql_import_postgresql_import_constants_ts["src/modules/postgresql-import/postgresql-import.constants.ts"]
   file_src_modules_postgresql_import_postgresql_import_module_ts["src/modules/postgresql-import/postgresql-import.module.ts"]
   file_src_modules_postgresql_import_postgresql_import_types_ts["src/modules/postgresql-import/postgresql-import.types.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_constants_ts["src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.constants.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_module_ts["src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.module.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts["src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.integration.test.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts["src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_unit_test_ts["src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.service.unit.test.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts["src/modules/postgresql-sync/modules/postgresql-merge/postgresql-merge.types.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts["src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.constants.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_unit_test_ts["src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.constants.unit.test.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_module_ts["src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.module.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_integration_test_ts["src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.integration.test.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts["src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_unit_test_ts["src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.service.unit.test.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts["src/modules/postgresql-sync/modules/postgresql-port-forward/postgresql-port-forward.types.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts["src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.constants.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_unit_test_ts["src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.constants.unit.test.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts["src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.module.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts["src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.integration.test.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts["src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts["src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.service.unit.test.ts"]
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts["src/modules/postgresql-sync/modules/postgresql-transfer/postgresql-transfer.types.ts"]
+  file_src_modules_postgresql_sync_postgresql_sync_command_ts["src/modules/postgresql-sync/postgresql-sync.command.ts"]
+  file_src_modules_postgresql_sync_postgresql_sync_command_unit_test_ts["src/modules/postgresql-sync/postgresql-sync.command.unit.test.ts"]
+  file_src_modules_postgresql_sync_postgresql_sync_constants_ts["src/modules/postgresql-sync/postgresql-sync.constants.ts"]
+  file_src_modules_postgresql_sync_postgresql_sync_module_ts["src/modules/postgresql-sync/postgresql-sync.module.ts"]
+  file_src_modules_postgresql_sync_postgresql_sync_types_ts["src/modules/postgresql-sync/postgresql-sync.types.ts"]
   file_src_modules_postgresql_utilities_postgresql_dump_utilities_ts["src/modules/postgresql-utilities/postgresql-dump.utilities.ts"]
   file_src_modules_postgresql_utilities_postgresql_dump_utilities_unit_test_ts["src/modules/postgresql-utilities/postgresql-dump.utilities.unit.test.ts"]
   file_src_modules_postgresql_utilities_postgresql_truncate_utilities_ts["src/modules/postgresql-utilities/postgresql-truncate.utilities.ts"]
@@ -117,6 +206,16 @@ graph LR
   file_src_modules_postgresql_modules_base_entities_deletable_entity_ts["src/modules/postgresql/modules/base-entities/deletable.entity.ts"]
   file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts["src/modules/postgresql/modules/base-entities/identifiable.entity.ts"]
   file_src_modules_postgresql_modules_base_entities_updatable_entity_ts["src/modules/postgresql/modules/base-entities/updatable.entity.ts"]
+  file_src_modules_postgresql_modules_shared_columns_describable_entity_ts["src/modules/postgresql/modules/shared-columns/describable.entity.ts"]
+  file_src_modules_postgresql_modules_shared_columns_emotable_entity_ts["src/modules/postgresql/modules/shared-columns/emotable.entity.ts"]
+  file_src_modules_postgresql_modules_shared_columns_nameable_entity_ts["src/modules/postgresql/modules/shared-columns/nameable.entity.ts"]
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_ts["src/modules/postgresql/modules/shared-columns/shared-columns.constants.ts"]
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_unit_test_ts["src/modules/postgresql/modules/shared-columns/shared-columns.constants.unit.test.ts"]
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_entity_integration_test_ts["src/modules/postgresql/modules/shared-columns/shared-columns.entity.integration.test.ts"]
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_types_ts["src/modules/postgresql/modules/shared-columns/shared-columns.types.ts"]
+  file_src_modules_postgresql_modules_shared_columns_sluggable_entity_ts["src/modules/postgresql/modules/shared-columns/sluggable.entity.ts"]
+  file_src_modules_postgresql_modules_shared_columns_sortable_entity_ts["src/modules/postgresql/modules/shared-columns/sortable.entity.ts"]
+  file_src_modules_postgresql_modules_shared_columns_symbolizable_entity_ts["src/modules/postgresql/modules/shared-columns/symbolizable.entity.ts"]
   file_src_modules_postgresql_postgresql_constants_ts["src/modules/postgresql/postgresql.constants.ts"]
   file_src_modules_postgresql_postgresql_constants_unit_test_ts["src/modules/postgresql/postgresql.constants.unit.test.ts"]
   file_src_modules_postgresql_postgresql_module_integration_test_ts["src/modules/postgresql/postgresql.module.integration.test.ts"]
@@ -124,8 +223,109 @@ graph LR
   file_src_modules_postgresql_postgresql_service_ts["src/modules/postgresql/postgresql.service.ts"]
   file_src_modules_postgresql_postgresql_service_unit_test_ts["src/modules/postgresql/postgresql.service.unit.test.ts"]
   file_src_modules_postgresql_postgresql_types_ts["src/modules/postgresql/postgresql.types.ts"]
+  file_src_modules_postgresql_postgresql_utilities_integration_test_ts["src/modules/postgresql/postgresql.utilities.integration.test.ts"]
   file_src_modules_postgresql_postgresql_utilities_ts["src/modules/postgresql/postgresql.utilities.ts"]
   file_src_modules_postgresql_postgresql_utilities_unit_test_ts["src/modules/postgresql/postgresql.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_command_render_command_command_ts["src/modules/render/modules/render-command/render-command.command.ts"]
+  file_src_modules_render_modules_render_command_render_command_command_unit_test_ts["src/modules/render/modules/render-command/render-command.command.unit.test.ts"]
+  file_src_modules_render_modules_render_command_render_command_constants_ts["src/modules/render/modules/render-command/render-command.constants.ts"]
+  file_src_modules_render_modules_render_command_render_command_types_ts["src/modules/render/modules/render-command/render-command.types.ts"]
+  file_src_modules_render_modules_render_command_render_command_utilities_ts["src/modules/render/modules/render-command/render-command.utilities.ts"]
+  file_src_modules_render_modules_render_command_render_command_utilities_unit_test_ts["src/modules/render/modules/render-command/render-command.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_generated_command_integration_test_ts["src/modules/render/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data-generated.command.integration.test.ts"]
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_integration_test_ts["src/modules/render/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.integration.test.ts"]
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts["src/modules/render/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.ts"]
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_unit_test_ts["src/modules/render/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.command.unit.test.ts"]
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_constants_ts["src/modules/render/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.constants.ts"]
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts["src/modules/render/modules/render-directed-acyclic-graph-data/render-directed-acyclic-graph-data.module.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_cycles_utilities_ts["src/modules/render/modules/render-edges/render-edges-cycles.utilities.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts["src/modules/render/modules/render-edges/render-edges-limits.utilities.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_unit_test_ts["src/modules/render/modules/render-edges/render-edges-limits.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts["src/modules/render/modules/render-edges/render-edges-readers.utilities.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_constants_ts["src/modules/render/modules/render-edges/render-edges.constants.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_module_ts["src/modules/render/modules/render-edges/render-edges.module.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_service_integration_test_ts["src/modules/render/modules/render-edges/render-edges.service.integration.test.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_service_ts["src/modules/render/modules/render-edges/render-edges.service.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_service_unit_test_ts["src/modules/render/modules/render-edges/render-edges.service.unit.test.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_types_ts["src/modules/render/modules/render-edges/render-edges.types.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_utilities_ts["src/modules/render/modules/render-edges/render-edges.utilities.ts"]
+  file_src_modules_render_modules_render_edges_render_edges_utilities_unit_test_ts["src/modules/render/modules/render-edges/render-edges.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_ts["src/modules/render/modules/render-entities/render-entities-edges.utilities.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_unit_test_ts["src/modules/render/modules/render-entities/render-entities-edges.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts["src/modules/render/modules/render-entities/render-entities-generated.utilities.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts["src/modules/render/modules/render-entities/render-entities-generated.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_records_utilities_ts["src/modules/render/modules/render-entities/render-entities-records.utilities.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_constants_ts["src/modules/render/modules/render-entities/render-entities.constants.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_module_ts["src/modules/render/modules/render-entities/render-entities.module.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_service_ts["src/modules/render/modules/render-entities/render-entities.service.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_service_unit_test_ts["src/modules/render/modules/render-entities/render-entities.service.unit.test.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_types_ts["src/modules/render/modules/render-entities/render-entities.types.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_utilities_ts["src/modules/render/modules/render-entities/render-entities.utilities.ts"]
+  file_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts["src/modules/render/modules/render-entities/render-entities.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_graph_data_render_graph_data_generated_command_integration_test_ts["src/modules/render/modules/render-graph-data/render-graph-data-generated.command.integration.test.ts"]
+  file_src_modules_render_modules_render_graph_data_render_graph_data_owned_command_integration_test_ts["src/modules/render/modules/render-graph-data/render-graph-data-owned.command.integration.test.ts"]
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts["src/modules/render/modules/render-graph-data/render-graph-data.command.integration.test.ts"]
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts["src/modules/render/modules/render-graph-data/render-graph-data.command.ts"]
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_unit_test_ts["src/modules/render/modules/render-graph-data/render-graph-data.command.unit.test.ts"]
+  file_src_modules_render_modules_render_graph_data_render_graph_data_constants_ts["src/modules/render/modules/render-graph-data/render-graph-data.constants.ts"]
+  file_src_modules_render_modules_render_graph_data_render_graph_data_module_ts["src/modules/render/modules/render-graph-data/render-graph-data.module.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts["src/modules/render/modules/render-mermaid/render-mermaid-file-tree.utilities.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_unit_test_ts["src/modules/render/modules/render-mermaid/render-mermaid-file-tree.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts["src/modules/render/modules/render-mermaid/render-mermaid-flowchart.utilities.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts["src/modules/render/modules/render-mermaid/render-mermaid-sections.utilities.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_truncations_utilities_ts["src/modules/render/modules/render-mermaid/render-mermaid-truncations.utilities.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts["src/modules/render/modules/render-mermaid/render-mermaid.constants.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_module_ts["src/modules/render/modules/render-mermaid/render-mermaid.module.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_service_ts["src/modules/render/modules/render-mermaid/render-mermaid.service.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_service_unit_test_ts["src/modules/render/modules/render-mermaid/render-mermaid.service.unit.test.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts["src/modules/render/modules/render-mermaid/render-mermaid.types.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts["src/modules/render/modules/render-mermaid/render-mermaid.utilities.ts"]
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts["src/modules/render/modules/render-mermaid/render-mermaid.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_nodes_render_nodes_constants_ts["src/modules/render/modules/render-nodes/render-nodes.constants.ts"]
+  file_src_modules_render_modules_render_nodes_render_nodes_module_ts["src/modules/render/modules/render-nodes/render-nodes.module.ts"]
+  file_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts["src/modules/render/modules/render-nodes/render-nodes.service.integration.test.ts"]
+  file_src_modules_render_modules_render_nodes_render_nodes_service_ts["src/modules/render/modules/render-nodes/render-nodes.service.ts"]
+  file_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts["src/modules/render/modules/render-nodes/render-nodes.service.unit.test.ts"]
+  file_src_modules_render_modules_render_nodes_render_nodes_types_ts["src/modules/render/modules/render-nodes/render-nodes.types.ts"]
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts["src/modules/render/modules/render-nodes/render-nodes.utilities.ts"]
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_unit_test_ts["src/modules/render/modules/render-nodes/render-nodes.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_options_render_options_columns_utilities_ts["src/modules/render/modules/render-options/render-options-columns.utilities.ts"]
+  file_src_modules_render_modules_render_options_render_options_columns_utilities_unit_test_ts["src/modules/render/modules/render-options/render-options-columns.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_options_render_options_outputs_utilities_ts["src/modules/render/modules/render-options/render-options-outputs.utilities.ts"]
+  file_src_modules_render_modules_render_options_render_options_outputs_utilities_unit_test_ts["src/modules/render/modules/render-options/render-options-outputs.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_options_render_options_reads_utilities_ts["src/modules/render/modules/render-options/render-options-reads.utilities.ts"]
+  file_src_modules_render_modules_render_options_render_options_constants_ts["src/modules/render/modules/render-options/render-options.constants.ts"]
+  file_src_modules_render_modules_render_options_render_options_module_ts["src/modules/render/modules/render-options/render-options.module.ts"]
+  file_src_modules_render_modules_render_options_render_options_service_ts["src/modules/render/modules/render-options/render-options.service.ts"]
+  file_src_modules_render_modules_render_options_render_options_service_unit_test_ts["src/modules/render/modules/render-options/render-options.service.unit.test.ts"]
+  file_src_modules_render_modules_render_options_render_options_types_ts["src/modules/render/modules/render-options/render-options.types.ts"]
+  file_src_modules_render_modules_render_options_render_options_utilities_ts["src/modules/render/modules/render-options/render-options.utilities.ts"]
+  file_src_modules_render_modules_render_options_render_options_utilities_unit_test_ts["src/modules/render/modules/render-options/render-options.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_tree_data_render_tree_data_filetree_command_integration_test_ts["src/modules/render/modules/render-tree-data/render-tree-data-filetree.command.integration.test.ts"]
+  file_src_modules_render_modules_render_tree_data_render_tree_data_graph_command_integration_test_ts["src/modules/render/modules/render-tree-data/render-tree-data-graph.command.integration.test.ts"]
+  file_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts["src/modules/render/modules/render-tree-data/render-tree-data-output.command.integration.test.ts"]
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_integration_test_ts["src/modules/render/modules/render-tree-data/render-tree-data.command.integration.test.ts"]
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts["src/modules/render/modules/render-tree-data/render-tree-data.command.ts"]
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_unit_test_ts["src/modules/render/modules/render-tree-data/render-tree-data.command.unit.test.ts"]
+  file_src_modules_render_modules_render_tree_data_render_tree_data_constants_ts["src/modules/render/modules/render-tree-data/render-tree-data.constants.ts"]
+  file_src_modules_render_modules_render_tree_data_render_tree_data_module_ts["src/modules/render/modules/render-tree-data/render-tree-data.module.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_batches_utilities_ts["src/modules/render/modules/render-trees/render-trees-batches.utilities.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_batches_utilities_unit_test_ts["src/modules/render/modules/render-trees/render-trees-batches.utilities.unit.test.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts["src/modules/render/modules/render-trees/render-trees-readers.utilities.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts["src/modules/render/modules/render-trees/render-trees-sql.utilities.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_constants_ts["src/modules/render/modules/render-trees/render-trees.constants.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_module_ts["src/modules/render/modules/render-trees/render-trees.module.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_service_integration_test_ts["src/modules/render/modules/render-trees/render-trees.service.integration.test.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_service_ts["src/modules/render/modules/render-trees/render-trees.service.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_service_unit_test_ts["src/modules/render/modules/render-trees/render-trees.service.unit.test.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_types_ts["src/modules/render/modules/render-trees/render-trees.types.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_utilities_ts["src/modules/render/modules/render-trees/render-trees.utilities.ts"]
+  file_src_modules_render_modules_render_trees_render_trees_utilities_unit_test_ts["src/modules/render/modules/render-trees/render-trees.utilities.unit.test.ts"]
+  file_src_modules_render_render_constants_ts["src/modules/render/render.constants.ts"]
+  file_src_modules_render_render_module_ts["src/modules/render/render.module.ts"]
+  file_src_modules_render_render_service_ts["src/modules/render/render.service.ts"]
+  file_src_modules_render_render_service_unit_test_ts["src/modules/render/render.service.unit.test.ts"]
+  file_src_modules_render_render_types_ts["src/modules/render/render.types.ts"]
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.ts"]
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_unit_test_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql-extractor.service.unit.test.ts"]
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.command.ts"]
@@ -134,6 +334,8 @@ graph LR
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.module.ts"]
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_unit_test_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.module.unit.test.ts"]
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_types_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.types.ts"]
+  file_src_modules_typeorm_migration_sql_typeorm_migration_sql_utilities_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.utilities.ts"]
+  file_src_modules_typeorm_migration_sql_typeorm_migration_sql_utilities_unit_test_ts["src/modules/typeorm-migration-sql/typeorm-migration-sql.utilities.unit.test.ts"]
   file_src_persistence_main_end_to_end_test_ts["src/persistence.main.end-to-end.test.ts"]
   file_src_persistence_main_ts["src/persistence.main.ts"]
   file_src_persistence_main_unit_test_ts["src/persistence.main.unit.test.ts"]
@@ -148,12 +350,44 @@ graph LR
   file_testing_fixture_persistence_ts["testing/fixture-persistence.ts"]
   file_testing_fixtures_fixture_persistence_module_ts["testing/fixtures/fixture-persistence.module.ts"]
   file_testing_fixtures_gadget_entity_ts["testing/fixtures/gadget.entity.ts"]
+  file_testing_fixtures_graphs_generated_job_entity_ts["testing/fixtures/graphs/generated/job.entity.ts"]
+  file_testing_fixtures_graphs_generated_network_entity_ts["testing/fixtures/graphs/generated/network.entity.ts"]
+  file_testing_fixtures_graphs_generated_pipeline_entity_ts["testing/fixtures/graphs/generated/pipeline.entity.ts"]
+  file_testing_fixtures_graphs_generated_station_entity_ts["testing/fixtures/graphs/generated/station.entity.ts"]
+  file_testing_fixtures_graphs_graph_link_entity_ts["testing/fixtures/graphs/graph-link.entity.ts"]
+  file_testing_fixtures_graphs_invalid_broken_link_entity_ts["testing/fixtures/graphs/invalid/broken-link.entity.ts"]
+  file_testing_fixtures_graphs_owned_district_path_entity_ts["testing/fixtures/graphs/owned/district-path.entity.ts"]
+  file_testing_fixtures_graphs_owned_district_entity_ts["testing/fixtures/graphs/owned/district.entity.ts"]
+  file_testing_fixtures_graphs_owned_place_entity_ts["testing/fixtures/graphs/owned/place.entity.ts"]
+  file_testing_fixtures_graphs_route_link_entity_ts["testing/fixtures/graphs/route-link.entity.ts"]
+  file_testing_fixtures_graphs_step_link_entity_ts["testing/fixtures/graphs/step-link.entity.ts"]
+  file_testing_fixtures_graphs_task_link_entity_ts["testing/fixtures/graphs/task-link.entity.ts"]
   file_testing_fixtures_migrations_1767225600000_create_widgets_ts["testing/fixtures/migrations/1767225600000-create-widgets.ts"]
   file_testing_fixtures_migrations_1767225600001_create_parts_ts["testing/fixtures/migrations/1767225600001-create-parts.ts"]
+  file_testing_fixtures_migrations_1767225700000_create_race_probe_ts["testing/fixtures/migrations/1767225700000-create-race-probe.ts"]
+  file_testing_fixtures_migrations_1767225800000_break_ts["testing/fixtures/migrations/1767225800000-break.ts"]
+  file_testing_fixtures_postgresql_erd_article_entity_ts["testing/fixtures/postgresql-erd/article.entity.ts"]
+  file_testing_fixtures_postgresql_erd_category_entity_ts["testing/fixtures/postgresql-erd/category.entity.ts"]
+  file_testing_fixtures_postgresql_erd_department_entity_ts["testing/fixtures/postgresql-erd/department.entity.ts"]
+  file_testing_fixtures_postgresql_erd_employee_entity_ts["testing/fixtures/postgresql-erd/employee.entity.ts"]
+  file_testing_fixtures_postgresql_erd_external_organization_entity_ts["testing/fixtures/postgresql-erd/external-organization.entity.ts"]
+  file_testing_fixtures_postgresql_erd_external_owner_entity_ts["testing/fixtures/postgresql-erd/external-owner.entity.ts"]
+  file_testing_fixtures_postgresql_erd_external_region_entity_ts["testing/fixtures/postgresql-erd/external-region.entity.ts"]
+  file_testing_fixtures_postgresql_erd_no_entity_fixture_ts["testing/fixtures/postgresql-erd/no-entity.fixture.ts"]
+  file_testing_fixtures_postgresql_erd_reflected_view_entity_ts["testing/fixtures/postgresql-erd/reflected-view.entity.ts"]
+  file_testing_fixtures_ranked_ranked_tag_entity_ts["testing/fixtures/ranked/ranked-tag.entity.ts"]
   file_testing_fixtures_sample_greeting_constants_ts["testing/fixtures/sample-greeting.constants.ts"]
   file_testing_fixtures_sample_greeting_module_ts["testing/fixtures/sample-greeting.module.ts"]
   file_testing_fixtures_sample_widgets_module_ts["testing/fixtures/sample-widgets.module.ts"]
   file_testing_fixtures_sample_widgets_service_ts["testing/fixtures/sample-widgets.service.ts"]
+  file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts["testing/fixtures/shared-columns/ranked-symbol-row.entity.ts"]
+  file_testing_fixtures_shared_columns_short_note_row_entity_ts["testing/fixtures/shared-columns/short-note-row.entity.ts"]
+  file_testing_fixtures_trees_closure_tag_entity_ts["testing/fixtures/trees/closure-tag.entity.ts"]
+  file_testing_fixtures_trees_graphed_shelf_tag_entity_ts["testing/fixtures/trees/graphed/shelf-tag.entity.ts"]
+  file_testing_fixtures_trees_keyed_code_tag_entity_ts["testing/fixtures/trees/keyed/code-tag.entity.ts"]
+  file_testing_fixtures_trees_list_tag_entity_ts["testing/fixtures/trees/list-tag.entity.ts"]
+  file_testing_fixtures_trees_path_tag_entity_ts["testing/fixtures/trees/path-tag.entity.ts"]
+  file_testing_fixtures_trees_set_tag_entity_ts["testing/fixtures/trees/set-tag.entity.ts"]
   file_testing_fixtures_widget_entity_ts["testing/fixtures/widget.entity.ts"]
   file_testing_index_ts["testing/index.ts"]
   file_testing_mocks_ts["testing/mocks.ts"]
@@ -161,6 +395,33 @@ graph LR
   file_testing_postgres_container_postgres_container_types_ts["testing/postgres-container/postgres-container.types.ts"]
   file_testing_postgres_container_postgres_container_utilities_integration_test_ts["testing/postgres-container/postgres-container.utilities.integration.test.ts"]
   file_testing_postgres_container_postgres_container_utilities_ts["testing/postgres-container/postgres-container.utilities.ts"]
+  file_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts --> file_src_modules_postgresql_erd_postgresql_erd_constants_ts
+  file_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts --> file_src_modules_postgresql_erd_postgresql_erd_types_ts
+  file_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts --> file_src_modules_postgresql_erd_postgresql_erd_constants_ts
+  file_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts --> file_src_modules_postgresql_erd_postgresql_erd_types_ts
+  file_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts
+  file_src_modules_postgresql_erd_postgresql_erd_command_integration_test_ts --> file_src_index_ts
+  file_src_modules_postgresql_erd_postgresql_erd_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_postgresql_erd_postgresql_erd_command_ts --> file_src_modules_postgresql_erd_postgresql_erd_constants_ts
+  file_src_modules_postgresql_erd_postgresql_erd_command_ts --> file_src_modules_postgresql_erd_postgresql_erd_types_ts
+  file_src_modules_postgresql_erd_postgresql_erd_command_ts --> file_src_modules_postgresql_erd_postgresql_erd_utilities_ts
+  file_src_modules_postgresql_erd_postgresql_erd_command_unit_test_ts --> file_src_modules_postgresql_erd_postgresql_erd_command_ts
+  file_src_modules_postgresql_erd_postgresql_erd_command_unit_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_postgresql_erd_postgresql_erd_module_ts --> file_src_modules_postgresql_erd_postgresql_erd_command_ts
+  file_src_modules_postgresql_erd_postgresql_erd_module_ts --> file_src_modules_postgresql_erd_postgresql_erd_service_ts
+  file_src_modules_postgresql_erd_postgresql_erd_service_ts --> file_src_modules_postgresql_erd_postgresql_erd_types_ts
+  file_src_modules_postgresql_erd_postgresql_erd_service_ts --> file_src_modules_postgresql_erd_postgresql_erd_utilities_ts
+  file_src_modules_postgresql_erd_postgresql_erd_service_unit_test_ts --> file_src_modules_postgresql_erd_postgresql_erd_service_ts
+  file_src_modules_postgresql_erd_postgresql_erd_types_ts --> file_src_modules_postgresql_erd_postgresql_erd_constants_ts
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_src_modules_postgresql_erd_postgresql_erd_metadata_utilities_ts
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_src_modules_postgresql_erd_postgresql_erd_constants_ts
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_src_modules_postgresql_erd_postgresql_erd_types_ts
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_unit_test_ts --> file_src_index_ts
+  file_src_modules_postgresql_erd_postgresql_erd_utilities_unit_test_ts --> file_src_modules_postgresql_erd_postgresql_erd_sections_utilities_ts
   file_src_modules_postgresql_export_modules_scenarios_postgresql_export_arguments_command_integration_test_ts --> file_testing_command_line_runner_ts
   file_src_modules_postgresql_export_modules_scenarios_postgresql_export_arguments_command_integration_test_ts --> file_testing_fixture_persistence_ts
   file_src_modules_postgresql_export_modules_scenarios_postgresql_export_dry_run_command_integration_test_ts --> file_testing_command_line_runner_ts
@@ -245,6 +506,73 @@ graph LR
   file_src_modules_postgresql_import_postgresql_import_module_ts --> file_src_modules_postgresql_import_postgresql_import_command_ts
   file_src_modules_postgresql_import_postgresql_import_module_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_module_ts
   file_src_modules_postgresql_import_postgresql_import_types_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_module_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_src_modules_postgresql_utilities_postgresql_truncate_utilities_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_utilities_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_unit_test_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_module_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_module_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_module_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_module_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_constants_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_utilities_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_merge_postgresql_merge_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_unit_test_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_service_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts --> file_src_modules_postgresql_sync_modules_postgresql_port_forward_postgresql_port_forward_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
+  file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts --> file_src_modules_postgresql_postgresql_types_ts
+  file_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_src_modules_postgresql_sync_postgresql_sync_constants_ts
+  file_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_src_modules_postgresql_sync_postgresql_sync_types_ts
+  file_src_modules_postgresql_sync_postgresql_sync_command_ts --> file_src_modules_postgresql_postgresql_utilities_ts
+  file_src_modules_postgresql_sync_postgresql_sync_command_unit_test_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_service_ts
+  file_src_modules_postgresql_sync_postgresql_sync_command_unit_test_ts --> file_src_modules_postgresql_sync_postgresql_sync_command_ts
+  file_src_modules_postgresql_sync_postgresql_sync_command_unit_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_postgresql_sync_postgresql_sync_constants_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_types_ts
+  file_src_modules_postgresql_sync_postgresql_sync_constants_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_postgresql_sync_postgresql_sync_module_ts --> file_src_modules_postgresql_sync_modules_postgresql_transfer_postgresql_transfer_module_ts
+  file_src_modules_postgresql_sync_postgresql_sync_module_ts --> file_src_modules_postgresql_sync_postgresql_sync_command_ts
   file_src_modules_postgresql_utilities_postgresql_dump_utilities_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_constants_ts
   file_src_modules_postgresql_utilities_postgresql_dump_utilities_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_types_ts
   file_src_modules_postgresql_utilities_postgresql_dump_utilities_unit_test_ts --> file_src_modules_postgresql_utilities_postgresql_dump_utilities_ts
@@ -273,6 +601,23 @@ graph LR
   file_src_modules_postgresql_modules_base_entities_creatable_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
   file_src_modules_postgresql_modules_base_entities_deletable_entity_ts --> file_src_modules_postgresql_modules_base_entities_updatable_entity_ts
   file_src_modules_postgresql_modules_base_entities_updatable_entity_ts --> file_src_modules_postgresql_modules_base_entities_creatable_entity_ts
+  file_src_modules_postgresql_modules_shared_columns_describable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_types_ts
+  file_src_modules_postgresql_modules_shared_columns_emotable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_ts
+  file_src_modules_postgresql_modules_shared_columns_emotable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_types_ts
+  file_src_modules_postgresql_modules_shared_columns_nameable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_ts
+  file_src_modules_postgresql_modules_shared_columns_nameable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_types_ts
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_unit_test_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_ts
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_entity_integration_test_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_ts
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_entity_integration_test_ts --> file_testing_database_testing_database_testing_types_ts
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_entity_integration_test_ts --> file_testing_database_testing_database_testing_utilities_ts
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_entity_integration_test_ts --> file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts
+  file_src_modules_postgresql_modules_shared_columns_shared_columns_entity_integration_test_ts --> file_testing_fixtures_shared_columns_short_note_row_entity_ts
+  file_src_modules_postgresql_modules_shared_columns_sluggable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_ts
+  file_src_modules_postgresql_modules_shared_columns_sluggable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_types_ts
+  file_src_modules_postgresql_modules_shared_columns_sortable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_ts
+  file_src_modules_postgresql_modules_shared_columns_sortable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_types_ts
+  file_src_modules_postgresql_modules_shared_columns_symbolizable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_constants_ts
+  file_src_modules_postgresql_modules_shared_columns_symbolizable_entity_ts --> file_src_modules_postgresql_modules_shared_columns_shared_columns_types_ts
   file_src_modules_postgresql_postgresql_constants_unit_test_ts --> file_src_modules_postgresql_postgresql_constants_ts
   file_src_modules_postgresql_postgresql_module_integration_test_ts --> file_src_modules_postgresql_postgresql_module_ts
   file_src_modules_postgresql_postgresql_module_integration_test_ts --> file_src_modules_postgresql_postgresql_utilities_ts
@@ -283,19 +628,371 @@ graph LR
   file_src_modules_postgresql_postgresql_module_ts --> file_src_modules_postgresql_postgresql_constants_ts
   file_src_modules_postgresql_postgresql_module_ts --> file_src_modules_postgresql_postgresql_service_ts
   file_src_modules_postgresql_postgresql_module_ts --> file_src_modules_postgresql_postgresql_types_ts
+  file_src_modules_postgresql_postgresql_module_ts --> file_src_modules_postgresql_postgresql_utilities_ts
   file_src_modules_postgresql_postgresql_service_ts --> file_src_modules_postgresql_postgresql_constants_ts
   file_src_modules_postgresql_postgresql_service_ts --> file_src_modules_postgresql_postgresql_types_ts
   file_src_modules_postgresql_postgresql_service_ts --> file_src_modules_postgresql_postgresql_utilities_ts
   file_src_modules_postgresql_postgresql_service_unit_test_ts --> file_src_modules_postgresql_postgresql_constants_ts
   file_src_modules_postgresql_postgresql_service_unit_test_ts --> file_src_modules_postgresql_postgresql_service_ts
   file_src_modules_postgresql_postgresql_types_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_src_modules_postgresql_postgresql_utilities_ts
+  file_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_testing_fixtures_migrations_1767225700000_create_race_probe_ts
+  file_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_testing_fixtures_migrations_1767225800000_break_ts
+  file_src_modules_postgresql_postgresql_utilities_integration_test_ts --> file_testing_index_ts
   file_src_modules_postgresql_postgresql_utilities_ts --> file_src_modules_postgresql_postgresql_constants_ts
   file_src_modules_postgresql_postgresql_utilities_ts --> file_src_modules_postgresql_postgresql_types_ts
+  file_src_modules_postgresql_postgresql_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
   file_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_src_modules_postgresql_postgresql_constants_ts
   file_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_src_modules_postgresql_postgresql_types_ts
   file_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_src_modules_postgresql_postgresql_utilities_ts
+  file_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_testing_fixtures_graphs_generated_network_entity_ts
+  file_src_modules_postgresql_postgresql_utilities_unit_test_ts --> file_testing_fixtures_graphs_generated_station_entity_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_modules_render_command_render_command_constants_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_modules_render_command_render_command_types_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_modules_render_options_render_options_outputs_utilities_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_render_constants_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_modules_render_command_render_command_command_ts --> file_src_modules_render_render_types_ts
+  file_src_modules_render_modules_render_command_render_command_command_unit_test_ts --> file_src_modules_render_modules_render_command_render_command_command_ts
+  file_src_modules_render_modules_render_command_render_command_command_unit_test_ts --> file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts
+  file_src_modules_render_modules_render_command_render_command_command_unit_test_ts --> file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts
+  file_src_modules_render_modules_render_command_render_command_command_unit_test_ts --> file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts
+  file_src_modules_render_modules_render_command_render_command_command_unit_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_command_render_command_constants_ts --> file_src_modules_render_modules_render_command_render_command_utilities_ts
+  file_src_modules_render_modules_render_command_render_command_types_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_command_render_command_types_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_command_render_command_types_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_command_render_command_utilities_ts --> file_src_modules_render_modules_render_command_render_command_types_ts
+  file_src_modules_render_modules_render_command_render_command_utilities_unit_test_ts --> file_src_modules_render_modules_render_command_render_command_utilities_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_generated_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_generated_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_integration_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_integration_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_modules_render_command_render_command_command_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_modules_render_command_render_command_types_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_constants_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_modules_render_edges_render_edges_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_unit_test_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts --> file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_command_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts --> file_src_modules_render_modules_render_edges_render_edges_module_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts --> file_src_modules_render_modules_render_entities_render_entities_module_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts --> file_src_modules_render_modules_render_nodes_render_nodes_module_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts --> file_src_modules_render_modules_render_options_render_options_module_ts
+  file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts --> file_src_modules_render_render_module_ts
+  file_src_modules_render_modules_render_edges_render_edges_cycles_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_constants_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_truncations_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_limits_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_constants_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_options_render_options_columns_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_options_render_options_reads_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_constants_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_module_ts --> file_src_modules_render_modules_render_edges_render_edges_service_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_integration_test_ts --> file_src_modules_render_modules_render_edges_render_edges_service_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_integration_test_ts --> file_src_modules_render_modules_render_edges_render_edges_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_integration_test_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_integration_test_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_ts --> file_src_modules_render_modules_render_edges_render_edges_limits_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_ts --> file_src_modules_render_modules_render_edges_render_edges_readers_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_ts --> file_src_modules_render_modules_render_edges_render_edges_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_ts --> file_src_modules_render_modules_render_options_render_options_columns_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_ts --> file_src_modules_render_modules_render_options_render_options_reads_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_edges_render_edges_service_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_service_ts
+  file_src_modules_render_modules_render_edges_render_edges_types_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_types_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_types_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_cycles_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_constants_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_ts --> file_src_modules_render_modules_render_edges_render_edges_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_cycles_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_types_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_utilities_ts
+  file_src_modules_render_modules_render_edges_render_edges_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_unit_test_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_edges_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_edges_utilities_unit_test_ts --> file_testing_fixtures_widget_entity_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_records_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_testing_fixtures_graphs_generated_job_entity_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_testing_fixtures_graphs_generated_network_entity_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_testing_fixtures_graphs_generated_pipeline_entity_ts
+  file_src_modules_render_modules_render_entities_render_entities_generated_utilities_unit_test_ts --> file_testing_fixtures_graphs_generated_station_entity_ts
+  file_src_modules_render_modules_render_entities_render_entities_records_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_records_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_constants_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_constants_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_module_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_entities_render_entities_service_ts --> file_src_modules_postgresql_postgresql_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_service_ts --> file_src_modules_render_modules_render_entities_render_entities_edges_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_service_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_service_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_service_ts --> file_src_modules_render_modules_render_options_render_options_columns_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_service_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_service_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_ts --> file_src_modules_postgresql_postgresql_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_ts --> file_src_modules_postgresql_postgresql_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_records_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts --> file_testing_fixtures_trees_closure_tag_entity_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts --> file_testing_fixtures_trees_list_tag_entity_ts
+  file_src_modules_render_modules_render_entities_render_entities_utilities_unit_test_ts --> file_testing_fixtures_widget_entity_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_generated_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_generated_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_owned_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_owned_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_modules_render_command_render_command_command_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_modules_render_command_render_command_types_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_modules_render_edges_render_edges_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_modules_render_graph_data_render_graph_data_constants_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_edges_render_edges_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_command_unit_test_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_src_modules_render_modules_render_edges_render_edges_module_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_src_modules_render_modules_render_entities_render_entities_module_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_src_modules_render_modules_render_graph_data_render_graph_data_command_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_src_modules_render_modules_render_nodes_render_nodes_module_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_src_modules_render_modules_render_options_render_options_module_ts
+  file_src_modules_render_modules_render_graph_data_render_graph_data_module_ts --> file_src_modules_render_render_module_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_truncations_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_module_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_service_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_file_tree_utilities_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_service_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_service_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_constants_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_flowchart_utilities_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_sections_utilities_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_module_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_ts --> file_src_modules_render_modules_render_nodes_render_nodes_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_ts --> file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_src_modules_postgresql_postgresql_constants_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_testing_fixtures_graphs_generated_network_entity_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_service_unit_test_ts --> file_testing_fixtures_graphs_generated_station_entity_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_types_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_records_utilities_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_constants_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_src_modules_render_modules_render_nodes_render_nodes_constants_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_src_modules_render_modules_render_nodes_render_nodes_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_src_modules_render_modules_render_options_render_options_reads_utilities_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_nodes_render_nodes_utilities_unit_test_ts --> file_src_modules_render_modules_render_nodes_render_nodes_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_columns_utilities_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_options_render_options_columns_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_options_render_options_columns_utilities_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_columns_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_columns_utilities_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_options_render_options_columns_utilities_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_options_render_options_columns_utilities_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_outputs_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_options_render_options_outputs_utilities_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_options_render_options_outputs_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_options_render_options_outputs_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_options_render_options_outputs_utilities_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_outputs_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_reads_utilities_ts --> file_src_modules_render_modules_render_options_render_options_columns_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_reads_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_options_render_options_module_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_options_render_options_service_ts --> file_src_modules_render_modules_render_options_render_options_outputs_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_service_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_options_render_options_service_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_options_render_options_service_ts --> file_src_modules_render_modules_render_options_render_options_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_service_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_options_render_options_service_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_options_render_options_service_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_types_ts --> file_src_modules_postgresql_postgresql_types_ts
+  file_src_modules_render_modules_render_options_render_options_types_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_options_render_options_utilities_ts --> file_src_modules_postgresql_utilities_postgresql_utilities_utilities_ts
+  file_src_modules_render_modules_render_options_render_options_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_options_render_options_utilities_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_options_render_options_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_options_render_options_utilities_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_utilities_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_filetree_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_filetree_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_graph_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_graph_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_output_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_integration_test_ts --> file_testing_command_line_runner_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_modules_render_command_render_command_command_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_modules_render_command_render_command_types_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_modules_render_tree_data_render_tree_data_constants_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_modules_render_trees_render_trees_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_unit_test_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_unit_test_ts --> file_src_modules_render_modules_render_nodes_render_nodes_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_unit_test_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_unit_test_ts --> file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_unit_test_ts --> file_src_modules_render_modules_render_trees_render_trees_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_command_unit_test_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_module_ts --> file_src_modules_render_modules_render_entities_render_entities_module_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_module_ts --> file_src_modules_render_modules_render_nodes_render_nodes_module_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_module_ts --> file_src_modules_render_modules_render_options_render_options_module_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_module_ts --> file_src_modules_render_modules_render_tree_data_render_tree_data_command_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_module_ts --> file_src_modules_render_modules_render_trees_render_trees_module_ts
+  file_src_modules_render_modules_render_tree_data_render_tree_data_module_ts --> file_src_modules_render_render_module_ts
+  file_src_modules_render_modules_render_trees_render_trees_batches_utilities_ts --> file_src_modules_render_modules_render_options_render_options_reads_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_batches_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_constants_ts
+  file_src_modules_render_modules_render_trees_render_trees_batches_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_batches_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_batches_utilities_unit_test_ts --> file_src_modules_render_modules_render_trees_render_trees_batches_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_options_render_options_columns_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_options_render_options_reads_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_batches_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_constants_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_src_modules_render_modules_render_options_render_options_reads_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_constants_ts
+  file_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_sql_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_constants_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_module_ts --> file_src_modules_render_modules_render_trees_render_trees_service_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_integration_test_ts --> file_src_modules_render_modules_render_entities_render_entities_service_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_integration_test_ts --> file_src_modules_render_modules_render_options_render_options_service_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_integration_test_ts --> file_src_modules_render_modules_render_trees_render_trees_service_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_integration_test_ts --> file_src_modules_render_modules_render_trees_render_trees_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_integration_test_ts --> file_testing_fixture_persistence_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_ts --> file_src_modules_render_modules_render_options_render_options_columns_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_ts --> file_src_modules_render_modules_render_options_render_options_reads_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_ts --> file_src_modules_render_modules_render_options_render_options_constants_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_ts --> file_src_modules_render_modules_render_trees_render_trees_readers_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_ts --> file_src_modules_render_modules_render_trees_render_trees_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_ts --> file_src_modules_render_modules_render_trees_render_trees_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_service_unit_test_ts --> file_src_modules_render_modules_render_trees_render_trees_service_ts
+  file_src_modules_render_modules_render_trees_render_trees_types_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_types_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_truncations_utilities_ts
+  file_src_modules_render_modules_render_trees_render_trees_utilities_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_utilities_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_constants_ts
+  file_src_modules_render_modules_render_trees_render_trees_utilities_ts --> file_src_modules_render_modules_render_trees_render_trees_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_utilities_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_utilities_unit_test_ts --> file_src_modules_render_modules_render_trees_render_trees_types_ts
+  file_src_modules_render_modules_render_trees_render_trees_utilities_unit_test_ts --> file_src_modules_render_modules_render_trees_render_trees_utilities_ts
+  file_src_modules_render_render_constants_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_render_module_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_module_ts
+  file_src_modules_render_render_module_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_render_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_service_ts
+  file_src_modules_render_render_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_render_service_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_utilities_ts
+  file_src_modules_render_render_service_ts --> file_src_modules_render_modules_render_options_render_options_outputs_utilities_ts
+  file_src_modules_render_render_service_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
+  file_src_modules_render_render_service_ts --> file_src_modules_render_modules_render_options_render_options_utilities_ts
+  file_src_modules_render_render_service_ts --> file_src_modules_render_render_constants_ts
+  file_src_modules_render_render_service_ts --> file_src_modules_render_render_types_ts
+  file_src_modules_render_render_service_unit_test_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_service_ts
+  file_src_modules_render_render_service_unit_test_ts --> file_src_modules_render_render_service_ts
+  file_src_modules_render_render_types_ts --> file_src_modules_render_modules_render_mermaid_render_mermaid_types_ts
+  file_src_modules_render_render_types_ts --> file_src_modules_render_modules_render_options_render_options_types_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_constants_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_types_ts
+  file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_utilities_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_unit_test_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_extractor_service_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_types_ts
@@ -305,9 +1002,16 @@ graph LR
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_unit_test_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_command_ts
   file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_unit_test_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts
+  file_src_modules_typeorm_migration_sql_typeorm_migration_sql_utilities_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_constants_ts
+  file_src_modules_typeorm_migration_sql_typeorm_migration_sql_utilities_unit_test_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_utilities_ts
   file_src_persistence_main_ts --> file_src_persistence_module_ts
+  file_src_persistence_module_ts --> file_src_modules_postgresql_erd_postgresql_erd_module_ts
   file_src_persistence_module_ts --> file_src_modules_postgresql_export_postgresql_export_module_ts
   file_src_persistence_module_ts --> file_src_modules_postgresql_import_postgresql_import_module_ts
+  file_src_persistence_module_ts --> file_src_modules_postgresql_sync_postgresql_sync_module_ts
+  file_src_persistence_module_ts --> file_src_modules_render_modules_render_directed_acyclic_graph_data_render_directed_acyclic_graph_data_module_ts
+  file_src_persistence_module_ts --> file_src_modules_render_modules_render_graph_data_render_graph_data_module_ts
+  file_src_persistence_module_ts --> file_src_modules_render_modules_render_tree_data_render_tree_data_module_ts
   file_src_persistence_module_ts --> file_src_modules_typeorm_migration_sql_typeorm_migration_sql_module_ts
   file_src_persistence_module_unit_test_ts --> file_src_persistence_module_ts
   file_src_persistence_module_unit_test_ts --> file_testing_command_line_runner_ts
@@ -335,11 +1039,53 @@ graph LR
   file_testing_fixtures_fixture_persistence_module_ts --> file_src_modules_postgresql_postgresql_module_ts
   file_testing_fixtures_fixture_persistence_module_ts --> file_testing_fixtures_widget_entity_ts
   file_testing_fixtures_gadget_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
+  file_testing_fixtures_graphs_generated_job_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_generated_network_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_generated_network_entity_ts --> file_testing_fixtures_graphs_generated_station_entity_ts
+  file_testing_fixtures_graphs_generated_pipeline_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_generated_pipeline_entity_ts --> file_testing_fixtures_graphs_generated_job_entity_ts
+  file_testing_fixtures_graphs_generated_station_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_generated_utilities_ts
+  file_testing_fixtures_graphs_generated_station_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_types_ts
+  file_testing_fixtures_graphs_generated_station_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_graph_link_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_invalid_broken_link_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_owned_district_path_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_owned_district_path_entity_ts --> file_testing_fixtures_graphs_owned_district_entity_ts
+  file_testing_fixtures_graphs_owned_district_path_entity_ts --> file_testing_fixtures_graphs_owned_place_entity_ts
+  file_testing_fixtures_graphs_owned_district_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_owned_place_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_route_link_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_step_link_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_graphs_task_link_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
+  file_testing_fixtures_postgresql_erd_article_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
+  file_testing_fixtures_postgresql_erd_article_entity_ts --> file_testing_fixtures_postgresql_erd_category_entity_ts
+  file_testing_fixtures_postgresql_erd_category_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
+  file_testing_fixtures_postgresql_erd_department_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
+  file_testing_fixtures_postgresql_erd_employee_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
+  file_testing_fixtures_postgresql_erd_employee_entity_ts --> file_testing_fixtures_postgresql_erd_department_entity_ts
+  file_testing_fixtures_postgresql_erd_external_organization_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
+  file_testing_fixtures_postgresql_erd_external_organization_entity_ts --> file_testing_fixtures_postgresql_erd_external_region_entity_ts
+  file_testing_fixtures_postgresql_erd_external_owner_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
+  file_testing_fixtures_postgresql_erd_external_owner_entity_ts --> file_testing_fixtures_postgresql_erd_external_organization_entity_ts
+  file_testing_fixtures_postgresql_erd_external_region_entity_ts --> file_src_modules_postgresql_modules_base_entities_identifiable_entity_ts
   file_testing_fixtures_sample_greeting_module_ts --> file_testing_fixtures_sample_greeting_constants_ts
   file_testing_fixtures_sample_widgets_module_ts --> file_testing_fixtures_fixture_persistence_module_ts
   file_testing_fixtures_sample_widgets_module_ts --> file_testing_fixtures_sample_widgets_service_ts
   file_testing_fixtures_sample_widgets_module_ts --> file_testing_fixtures_widget_entity_ts
   file_testing_fixtures_sample_widgets_service_ts --> file_testing_fixtures_widget_entity_ts
+  file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts --> file_src_modules_postgresql_modules_base_entities_updatable_entity_ts
+  file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_describable_entity_ts
+  file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_emotable_entity_ts
+  file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_nameable_entity_ts
+  file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_sluggable_entity_ts
+  file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_sortable_entity_ts
+  file_testing_fixtures_shared_columns_ranked_symbol_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_symbolizable_entity_ts
+  file_testing_fixtures_shared_columns_short_note_row_entity_ts --> file_src_modules_postgresql_modules_base_entities_updatable_entity_ts
+  file_testing_fixtures_shared_columns_short_note_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_describable_entity_ts
+  file_testing_fixtures_shared_columns_short_note_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_emotable_entity_ts
+  file_testing_fixtures_shared_columns_short_note_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_nameable_entity_ts
+  file_testing_fixtures_shared_columns_short_note_row_entity_ts --> file_src_modules_postgresql_modules_shared_columns_sluggable_entity_ts
+  file_testing_fixtures_trees_graphed_shelf_tag_entity_ts --> file_src_modules_render_modules_render_entities_render_entities_utilities_ts
   file_testing_fixtures_widget_entity_ts --> file_src_modules_postgresql_modules_base_entities_deletable_entity_ts
   file_testing_postgres_container_postgres_container_types_ts --> file_src_modules_postgresql_postgresql_types_ts
   file_testing_postgres_container_postgres_container_utilities_integration_test_ts --> file_testing_fixtures_migrations_1767225600000_create_widgets_ts

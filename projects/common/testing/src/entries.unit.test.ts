@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 // 🧪 Tests
 
-const FORBIDDEN = /^(execa|verdaccio)(\/|$)/u;
+const FORBIDDEN = /^(@codebase\/processes|verdaccio)(\/|$)/u;
 
 /** Walks relative imports and re-exports from an entry, collecting bare specifiers. */
 function reachablePackages(entry: string): string[] {
@@ -42,7 +42,7 @@ function reachablePackages(entry: string): string[] {
 }
 
 describe("entries", () => {
-  it("never reach execa or Verdaccio from any entry but end-to-end", () => {
+  it("never reach the processes package or Verdaccio from any entry but end-to-end", () => {
     const entries = [
       "file-system",
       "index",
@@ -64,7 +64,7 @@ describe("entries", () => {
       path.join(import.meta.dirname, "end-to-end.ts"),
     );
 
-    expect(reached).toContain("execa");
+    expect(reached).toContain("@codebase/processes");
     expect(reached).toContain("verdaccio");
   });
 });

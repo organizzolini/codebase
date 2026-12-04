@@ -1,0 +1,23 @@
+import { Column, Entity, JoinColumn, ManyToOne } from "typeorm";
+
+import { LookupBase } from "../../../subject/modules/lookup-base/lookup-base.entity";
+
+import type { CardSuit } from "../card-suit/card-suit.entity";
+import type { Relation } from "typeorm";
+
+/** A playing-card suit (Hearts, Clubs, Diamonds, Spades), mapped to a tarot suit. */
+@Entity({
+  comment: "A playing-card suit and the tarot suit it maps to",
+  name: "playing_card_suits",
+})
+export class PlayingCardSuit extends LookupBase {
+  @Column("varchar", {
+    comment: "The Latin name of the suit (e.g. 'Corda')",
+    length: 64,
+  })
+  latinName!: string;
+
+  @JoinColumn({ name: "tarot_suit_id" })
+  @ManyToOne("CardSuit", { nullable: false, onDelete: "RESTRICT" })
+  tarotSuit!: Relation<CardSuit>;
+}

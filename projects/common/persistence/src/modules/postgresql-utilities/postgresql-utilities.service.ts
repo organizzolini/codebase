@@ -1,10 +1,11 @@
-import { execFile } from "node:child_process";
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
+
+import { ExecutionService } from "@codebase/processes";
 
 import { PostgresqlCredentialsService } from "./modules/postgresql-credentials/postgresql-credentials.service";
 import { PostgresqlDumpService } from "./modules/postgresql-dump/postgresql-dump.service";
@@ -51,6 +52,7 @@ export class PostgresqlUtilitiesService {
   constructor(
     private readonly credentials: PostgresqlCredentialsService,
     private readonly dumps: PostgresqlDumpService,
+    private readonly execution: ExecutionService,
     private readonly tableNames: PostgresqlTablesService,
   ) {}
 
@@ -102,31 +104,17 @@ export class PostgresqlUtilitiesService {
     args: readonly string[],
     connection?: PostgresUriConnection,
   ): Promise<PostgresClientOutput> {
-    const environment = this.credentials.postgresProcessEnvironment(connection);
-    const { error, stderr, stdout } = await new Promise<{
-      error: (Error & { code?: null | number | string }) | null;
-      stderr: string;
-      stdout: string;
-    }>((resolve) => {
-      execFile(
-        tool,
-        args,
-        {
-          env: environment,
-          maxBuffer: POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
-        },
-        (failure, output, errorOutput) => {
-          resolve({ error: failure, stderr: errorOutput, stdout: output });
-        },
-      );
+    const result = await this.execution.executeAsync([tool, ...args], {
+      env: this.credentials.postgresProcessEnvironment(connection),
+      maxBuffer: POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
+      replaceEnvironment: true,
     });
-    if (error === null) return { stderr, stdout };
+    if (result.status === 0) return result;
 
-    const detail = stderr.trim() === "" ? error.message : stderr.trim();
     throw new PostgresClientError({
-      code: error.code ?? undefined,
+      code: result.failure?.code ?? result.status,
       detail: this.credentials.maskPostgresCredentials(
-        detail,
+        this.credentials.describePostgresFailure(result),
         connection?.password,
       ),
       tool,
@@ -164,30 +152,20 @@ export class PostgresqlUtilitiesService {
    * @throws PostgresClientToolError when it is missing or the wrong version.
    */
   async ensureTool(tool: PostgresClientTool): Promise<void> {
-    const { error, stderr, stdout } = await new Promise<{
-      error: Error | null;
-      stderr: string;
-      stdout: string;
-    }>((resolve) => {
-      execFile(
-        tool,
-        ["--version"],
-        { maxBuffer: POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES },
-        (failure, out, error_) => {
-          resolve({ error: failure, stderr: error_, stdout: out });
-        },
-      );
+    const result = await this.execution.executeAsync([tool, "--version"], {
+      maxBuffer: POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
     });
 
-    if (error !== null) {
+    if (result.status !== 0) {
       throw new PostgresClientToolError(
         tool,
-        "code" in error && error.code === "ENOENT"
+        result.failure?.code === "ENOENT"
           ? "was not found on your PATH"
-          : `could not report its version: ${stderr.trim() === "" ? error.message : stderr.trim()}`,
+          : `could not report its version: ${this.credentials.describePostgresFailure(result)}`,
       );
     }
 
+    const { stdout } = result;
     const major = this.parsePostgresMajorVersion(stdout);
     if (major === undefined) {
       throw new PostgresClientToolError(

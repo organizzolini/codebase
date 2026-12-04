@@ -7,7 +7,7 @@ import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MainModule } from "./codometer-cli.module";
+import { CodometerCliModule } from "./codometer-cli.module";
 import { withDefaultCommand } from "./codometer-cli.utilities";
 
 /**
@@ -25,7 +25,7 @@ async function main(): Promise<void> {
     ...withDefaultCommand(process.argv.slice(2)),
   ];
 
-  await CommandFactory.run(MainModule, {
+  await CommandFactory.run(CodometerCliModule, {
     bufferLogs: true,
     logger,
     serviceErrorHandler: (error: Error) => {

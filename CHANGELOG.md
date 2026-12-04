@@ -2,6 +2,24 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.25.2](https://github.com/organizzolini/codebase/compare/v6.25.1...v6.25.2) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override cross-spawn to its patched 7.1.1, inside the cooldown ([#2862](https://github.com/organizzolini/codebase/issues/2862)) ([36323b3](https://github.com/organizzolini/codebase/commit/36323b3703884c0b78c148748a891328b4660b1b)), closes [#2861](https://github.com/organizzolini/codebase/issues/2861)
+
+## [6.25.1](https://github.com/organizzolini/codebase/compare/v6.25.0...v6.25.1) (2026-12-04)
+
+### 🐛 Bug Fixes
+
+* **installation:** 🐛 drop the python feature so the devcontainer builds within its timeout ([#2850](https://github.com/organizzolini/codebase/issues/2850)) ([81a8143](https://github.com/organizzolini/codebase/commit/81a8143f863182d672ff10c8267f529cb5a4835b)), closes [#2849](https://github.com/organizzolini/codebase/issues/2849)
+
+## [6.25.0](https://github.com/organizzolini/codebase/compare/v6.24.1...v6.25.0) (2026-12-03)
+
+### ✨ Features
+
+* **affirmancy,inference:** ✨ convert affirmancy to a nestjs cli on openrouter and postgres ([#2753](https://github.com/organizzolini/codebase/issues/2753)) ([2a19145](https://github.com/organizzolini/codebase/commit/2a191455d82ab1da5838c57a7eda87dc5b31e0b7)), closes [#2752](https://github.com/organizzolini/codebase/issues/2752) [#2626](https://github.com/organizzolini/codebase/issues/2626) [#2625](https://github.com/organizzolini/codebase/issues/2625) [#2752](https://github.com/organizzolini/codebase/issues/2752)
+
 ## [6.24.1](https://github.com/organizzolini/codebase/compare/v6.24.0...v6.24.1) (2026-12-03)
 
 ### ♻️ Code Refactoring

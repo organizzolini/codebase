@@ -6,7 +6,7 @@ import { environmentSchema } from "./{{nameKebabCase}}.constants";
 import { LoggerModule } from "@codebase/observability";
 
 /**
- * Root NestJS application module.
+ * Root NestJS application module, named for the project: `{{namePascalCase}}Module`.
  */
 @Module({
   imports: [
@@ -20,4 +20,4 @@ import { LoggerModule } from "@codebase/observability";
     LoggerModule,
   ],
 })
-export class MainModule {}
+export class {{namePascalCase}}Module {}

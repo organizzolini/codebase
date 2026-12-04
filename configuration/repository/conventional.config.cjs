@@ -91,7 +91,7 @@ const scopes = [
   },
   {
     description:
-      "Python Jupyter notebook application for LangGraph affirmation generation",
+      "NestJS CLI and Postgres schema that generate affirmations through OpenRouter",
     name: "affirmancy",
   },
   {
@@ -147,6 +147,10 @@ const scopes = [
     name: "identity",
   },
   {
+    description: "Shared OpenRouter inference module",
+    name: "inference",
+  },
+  {
     description: "Helm charts, Terraform configs, and Kubernetes resources",
     name: "infrastructure",
   },
@@ -166,6 +170,11 @@ const scopes = [
   {
     description: "Shared React/shadcn component library",
     name: "presentation",
+  },
+  {
+    description:
+      "Shared Nest package that runs and manages commands and processes",
+    name: "processes",
   },
   {
     description: "Shared TypeORM entities and GraphQL types",

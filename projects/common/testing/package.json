@@ -1,13 +1,13 @@
 {
   "dependencies": {
     "@codebase/observability": "workspace:*",
+    "@codebase/processes": "workspace:*",
     "@golevelup/ts-vitest": "catalog:",
     "@nestjs/common": "catalog:",
     "@nestjs/testing": "catalog:",
     "@nx/devkit": "catalog:",
     "@tanstack/react-router": "catalog:",
     "@testing-library/react": "catalog:",
-    "execa": "catalog:",
     "prompts": "catalog:",
     "react": "catalog:",
     "reflect-metadata": "catalog:",

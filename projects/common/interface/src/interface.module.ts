@@ -10,7 +10,7 @@ import { GraphqlSchemaModule } from "./modules/graphql-schema/graphql-schema.mod
 import { GraphqlServerModule } from "./modules/graphql-server/graphql-server.module";
 
 /**
- * Root NestJS application module.
+ * Root NestJS application module, named for the project: `InterfaceModule`.
  */
 @Module({
   imports: [
@@ -27,4 +27,4 @@ import { GraphqlServerModule } from "./modules/graphql-server/graphql-server.mod
     LoggerModule,
   ],
 })
-export class MainModule {}
+export class InterfaceModule {}

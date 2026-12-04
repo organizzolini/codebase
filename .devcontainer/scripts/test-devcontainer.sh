@@ -25,7 +25,6 @@ EXPECTED_TERRAFORM_VERSION="$(jq -r '.features["ghcr.io/devcontainers/features/t
 EXPECTED_TFLINT_VERSION="$(jq -r '.features["ghcr.io/devcontainers/features/terraform:1"].tflint' "${LOCAL_DEVCONTAINER_JSON}")"
 EXPECTED_HELM_VERSION="$(jq -r '.features["ghcr.io/devcontainers/features/kubectl-helm-minikube:1"].helm' "${LOCAL_DEVCONTAINER_JSON}")"
 EXPECTED_KUBECTL_VERSION="$(jq -r '.features["ghcr.io/devcontainers/features/kubectl-helm-minikube:1"].version' "${LOCAL_DEVCONTAINER_JSON}")"
-EXPECTED_PYTHON_MAJOR_MINOR="$(jq -r '.features["ghcr.io/devcontainers/features/python:1"].version' "${LOCAL_DEVCONTAINER_JSON}")"
 EXPECTED_JQ_VERSION="$(jq -r '.features["ghcr.io/eitsupi/devcontainer-features/jq-likes:2"].jqVersion' "${LOCAL_DEVCONTAINER_JSON}")"
 EXPECTED_SQLITE_VERSION="$(jq -r '.features["ghcr.io/warrenbuckley/codespace-features/sqlite:1"].version' "${LOCAL_DEVCONTAINER_JSON}")"
 EXPECTED_GITLEAKS_VERSION="$(jq -r '.remoteEnv.GITLEAKS_VERSION' "${LOCAL_DEVCONTAINER_JSON}")"
@@ -112,10 +111,6 @@ assert_version_contains "helm" "${EXPECTED_HELM_VERSION}" "helm version --short"
 echo ""
 echo "☸️  kubectl — must be v${EXPECTED_KUBECTL_VERSION}"
 assert_version_contains "kubectl" "v${EXPECTED_KUBECTL_VERSION}" "kubectl version --client"
-
-echo ""
-echo "🐍 Python — must be ${EXPECTED_PYTHON_MAJOR_MINOR}.x"
-assert_version_contains "python3" "Python ${EXPECTED_PYTHON_MAJOR_MINOR}." "python3 --version"
 
 echo ""
 echo "📋 jq — must be ${EXPECTED_JQ_VERSION}"

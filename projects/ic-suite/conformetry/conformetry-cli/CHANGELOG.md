@@ -1,3 +1,27 @@
+## 0.0.115 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.115
+- Updated conformetry-generation to 0.0.115
+- Updated conformetry-validation to 0.0.114
+- Updated conformetry-output to 0.0.114
+- Updated conformetry-core to 0.0.113
+
+## 0.0.114 (2026-12-03)
+
+### 🚀 Features
+
+- **affirmancy,inference:** ✨ convert affirmancy to a nestjs cli on openrouter and postgres ([#2753](https://github.com/organizzolini/codebase/pull/2753), [#2626](https://github.com/organizzolini/codebase/issues/2626), [#2752](https://github.com/organizzolini/codebase/issues/2752))
+
+### 🧱 Updated Dependencies
+
+- Updated conformetry-configuration to 0.0.114
+- Updated conformetry-generation to 0.0.114
+- Updated conformetry-validation to 0.0.113
+- Updated conformetry-output to 0.0.113
+- Updated conformetry-core to 0.0.112
+
 ## 0.0.113 (2026-12-03)
 
 ### 🧱 Updated Dependencies

@@ -1,0 +1,57 @@
+{
+  "$schema": "../../../node_modules/nx/schemas/project-schema.json",
+  "implicitDependencies": ["!testing"],
+  "name": "processes",
+  "namedInputs": {
+    "default": [
+      "!{projectRoot}/.cspell/**",
+      "!{projectRoot}/.eslintcache/**",
+      "!{projectRoot}/conformetry-templates/**",
+      "!{projectRoot}/cspell.config.yaml",
+      "{projectRoot}/**/*",
+      "shared-globals",
+      "testing-source"
+    ],
+    "testing-source": [
+      "{workspaceRoot}/projects/common/testing/package.json",
+      "{workspaceRoot}/projects/common/testing/src/**/*"
+    ],
+    "typescript-files": [
+      "{projectRoot}/**/*.{ts,tsx,mts,cts}",
+      "{projectRoot}/**/*.json",
+      "{projectRoot}/tsconfig*.json",
+      "shared-globals",
+      "testing-source"
+    ]
+  },
+  "projectType": "library",
+  "sourceRoot": "projects/common/processes",
+  "tags": [
+    "framework:nestjs",
+    "generator:nestjs-service-project",
+    "language:typescript",
+    "name:processes",
+    "type:package"
+  ],
+  "targets": {
+    "build": {},
+    "dependency-cruiser": {},
+    "deprecate-code": {},
+    "eslint": {},
+    "format-code": {},
+    "guard-code": {},
+    "knip": {},
+    "lint-code": {},
+    "markdown-lint": {},
+    "oxfmt": {},
+    "oxlint": {},
+    "prettier": {},
+    "spell-check": {},
+    "test-code": {},
+    "type-coverage": {},
+    "typecheck": {},
+    "typecheck-code": {},
+    "vitest": {},
+    "yaml-lint": {}
+  }
+}

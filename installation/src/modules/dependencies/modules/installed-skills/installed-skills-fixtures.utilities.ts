@@ -70,7 +70,7 @@ export function createFakeProcessRunner(
         return answerGit(command.args);
       }
       if (behavior.skillsUnavailable === true) {
-        return { available: false, status: null };
+        return { available: false, status: 1 };
       }
       return restore();
     },

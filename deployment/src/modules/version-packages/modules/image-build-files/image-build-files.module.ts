@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
-import { ProcessRunnerModule } from "../../../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
+
 import { ReleaseGroupModule } from "../../../release-group/release-group.module";
 
 import { ImageBuildFilesService } from "./image-build-files.service";
@@ -9,7 +10,7 @@ import { ImageBuildFilesService } from "./image-build-files.service";
 @Module({
   controllers: [],
   exports: [ImageBuildFilesService],
-  imports: [ProcessRunnerModule, ReleaseGroupModule],
+  imports: [ProcessesModule, ReleaseGroupModule],
   providers: [ImageBuildFilesService],
 })
 export class ImageBuildFilesModule {}

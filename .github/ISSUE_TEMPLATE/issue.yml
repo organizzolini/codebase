@@ -54,11 +54,13 @@ body:
         - deployments
         - documentation
         - identity
+        - inference
         - infrastructure
         - installation
         - integration
         - lexico
         - presentation
+        - processes
         - lexico-db
         - lexico-cli
         - meanderaw

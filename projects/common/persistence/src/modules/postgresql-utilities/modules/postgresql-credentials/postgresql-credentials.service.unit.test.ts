@@ -29,6 +29,25 @@ describe(PostgresqlCredentialsService, () => {
     expect(service).toBeInstanceOf(PostgresqlCredentialsService);
   });
 
+  describe("describePostgresFailure", () => {
+    it.each([
+      [" boom\n", undefined, "boom"],
+      ["", "spawn pg_dump ENOENT", "spawn pg_dump ENOENT"],
+      ["boom", "ignored", "boom"],
+      ["  ", undefined, "no error output"],
+    ])("reads stderr %j and failure %j as %j", (stderr, message, detail) => {
+      expect(
+        service.describePostgresFailure({
+          ...(message === undefined ? {} : { failure: { message } }),
+          status: 1,
+          stderr,
+          stdout: "",
+          timedOut: false,
+        }),
+      ).toBe(detail);
+    });
+  });
+
   describe("parsePostgresUri", () => {
     it("parses every part of a postgresql URI, decoding its credentials", () => {
       expect(

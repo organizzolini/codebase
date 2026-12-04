@@ -84,12 +84,17 @@
 `││ ├` **[coinagerie-core](projects/ic-suite/coinagerie/coinagerie-core)** - Shared vocabulary and glossary contracts [![npm](https://img.shields.io/npm/v/@coinagerie/core?logo=npm&label=npm)](https://www.npmjs.com/package/@coinagerie/core)\
 `││ ├` **[coinagerie-agents](projects/ic-suite/coinagerie/coinagerie-agents)** - Guidance for using vocabulary tools\
 `││ └` **[coinagerie-examples](projects/ic-suite/coinagerie/coinagerie-examples)** - Examples of vocabulary collection features\
-`│├` 🔮 **[affirmancy](projects/affirmancy)** - Generates affirmations with an interactive agent\
+`│├` 🔮 **[affirmancy](projects/affirmancy)** - NestJS CLI that generates affirmations with OpenRouter and stores them in Postgres\
+`││├` **[affirmancy-cli](projects/affirmancy/affirmancy-cli)** - Command-line app that seeds the database and generates affirmations\
+`││├` **[affirmancy-core](projects/affirmancy/affirmancy-core)** - LangGraph.js pipeline: prompts, answer schemas, research, and the graphs\
+`││└` **[affirmancy-db](projects/affirmancy/affirmancy-db)** - TypeORM entities and migrations for the affirmancy Postgres schema\
 `│├` 🤝 **common** — Shared utilities across projects\
 `││├` **🐘 [persistence](projects/common/persistence)** - Shared Postgres connections and migrations, plus table copy and graph commands\
 `││├` **✉️ [interface](projects/common/interface)** - Shared GraphQL package for APIs and their clients, in server and client modules\
 `││├` **🎨 [presentation](projects/common/presentation)** - Shared React component library built on shadcn/ui, Base UI, and Tailwind CSS\
 `││├` **👀 [observability](projects/common/observability)** - Shared NestJS logging on pino: JSON in production, readable output in development\
+`││├` **🧠 [inference](projects/common/inference)** - Shared OpenRouter chat model: four temperature tiers, retries with backoff, and token usage per call\
+`││├` **⚙️ [processes](projects/common/processes)** - Shared NestJS service that runs child processes without a shell and reports every outcome as a result\
 `││└` **🧪 [testing](projects/common/testing)** - Shared test setup, temporary directories, mocks, and packed-package runners\
 `│└` **🧔‍♂️ [identity](projects/identity)** - Personal GitHub profile README\
 `├` **💾 [installation](installation)** - Sets up developer machines, devcontainers, and sessions, and checks each new session\
@@ -156,11 +161,10 @@
 [![Mustache](https://img.shields.io/badge/Mustache-Templates-7B4A2B)](https://mustache.github.io/)
 [![OpenWiki](https://img.shields.io/badge/OpenWiki-Generated%20Wiki-2F6FEB)](https://github.com/langchain-ai/openwiki)
 [![API Extractor](https://img.shields.io/badge/API%20Extractor-API%20Reports-0078D4)](https://api-extractor.com/)
-[![LangChain](https://img.shields.io/badge/LangChain-AI-1C3C3C?logo=langchain)](https://python.langchain.com/)
+[![LangChain](https://img.shields.io/badge/LangChain-AI-1C3C3C?logo=langchain)](https://docs.langchain.com/oss/javascript/langchain/overview)
 [![LangGraph](https://img.shields.io/badge/LangGraph-Agents-1C3C3C?logo=langchain)](https://langchain-ai.github.io/langgraph/)
 [![Ollama](https://img.shields.io/badge/Ollama-Local%20LLM-000000?logo=ollama)](https://ollama.com/)
 [![OpenRouter](https://img.shields.io/badge/OpenRouter-LLM%20Gateway-6467F2?logo=openrouter&logoColor=white)](https://openrouter.ai/)
-[![Open WebUI](https://img.shields.io/badge/Open%20WebUI-Chat-000000)](https://openwebui.com/)
 [![SearXNG](https://img.shields.io/badge/SearXNG-Search-3050FF?logo=searxng)](https://docs.searxng.org/)
 [![Trafilatura](https://img.shields.io/badge/Trafilatura-Web%20Text%20Extraction-4B6EAF)](https://trafilatura.readthedocs.io/)
 [![Pydantic](https://img.shields.io/badge/Pydantic-Validation-E92063?logo=pydantic)](https://docs.pydantic.dev/)

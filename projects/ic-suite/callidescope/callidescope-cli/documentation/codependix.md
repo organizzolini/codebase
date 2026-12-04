@@ -57,7 +57,7 @@ flowchart LR
   InputModule
   LimitsModule
   LoggerModule([LoggerModule])
-  MainModule
+  CallidescopeCliModule
   OutputJsonModule
   OutputMarkdownModule
   ProgramModule
@@ -109,12 +109,12 @@ flowchart LR
   GraphModule --> SignaturesModule
   LimitsModule --> ConfigurationModule
   LimitsModule --> WorkspaceModule
-  MainModule --> BreadthModule
-  MainModule --> CallidescopeModule
-  MainModule --> ConfigurationModule
-  MainModule --> DepthModule
-  MainModule --> DiscoveryModule
-  MainModule --> LimitsModule
+  CallidescopeCliModule --> BreadthModule
+  CallidescopeCliModule --> CallidescopeModule
+  CallidescopeCliModule --> ConfigurationModule
+  CallidescopeCliModule --> DepthModule
+  CallidescopeCliModule --> DiscoveryModule
+  CallidescopeCliModule --> LimitsModule
   ProgramModule --> WorkspaceModule
   ProjectReportsModule --> GraphModule
   ProjectReportsModule --> SignaturesModule

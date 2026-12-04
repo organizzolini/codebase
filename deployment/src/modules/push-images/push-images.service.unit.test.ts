@@ -4,20 +4,26 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
-  FakeProcessRunner,
   succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import {
+  scriptCommands,
+  streamedLines,
+  TEMPORARY_ROOT,
+} from "../../../testing/mocks";
 
 import { VALUES_GLOB } from "./push-images.constants";
 import { PushImagesService } from "./push-images.service";
+
+import type { CommandCall } from "../../../testing/mocks";
 
 const API_VALUES =
   "projects/caelundas/caelundas-api/infrastructure/helm-values.yaml";
@@ -109,8 +115,15 @@ describe(PushImagesService, () => {
       inWorkflow ? path.join(workspace, "github-output") : undefined,
     );
 
-    runner = new FakeProcessRunner(
-      Object.fromEntries(
+    const { fake, module } = await buildProcessesTestingModule(
+      PushImagesService,
+      {
+        providers: [{ provide: ConfigService, useValue: new ConfigService() }],
+      },
+    );
+
+    runs = scriptCommands(fake, {
+      ...Object.fromEntries(
         Object.values(REFERENCES).flatMap((reference) => [
           [
             inspect(reference),
@@ -122,25 +135,19 @@ describe(PushImagesService, () => {
           ],
         ]),
       ),
-      0,
-      pushes,
-    );
-
-    const { instance } = await buildTestingModule(PushImagesService, {
-      providers: [
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+      ...Object.fromEntries(
+        Object.entries(pushes).map(([line, status]) => [line, { status }]),
+      ),
     });
 
-    return instance;
+    return module.resolve(PushImagesService);
   };
 
   /** Reads a file from the temporary workspace. */
   const read = (file: string): string =>
     fs.readFileSync(path.join(workspace, file), "utf8");
 
-  let runner: FakeProcessRunner;
+  let runs: CommandCall[];
   let workspace: string;
 
   beforeEach(() => {
@@ -158,7 +165,7 @@ describe(PushImagesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(PushImagesService, {
-      mocks: [ConfigService, ProcessRunnerService],
+      mocks: [ConfigService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(PushImagesService);
@@ -192,6 +199,24 @@ describe(PushImagesService, () => {
     service.run();
 
     expect(read(NO_IMAGE_VALUES)).toBe(VALUES[NO_IMAGE_VALUES]);
+  });
+
+  it("leaves an image untagged when its project has no project.json", async () => {
+    expect.hasAssertions();
+
+    const orphan = "projects/example/orphan/infrastructure/helm-values.yaml";
+    writeFileTree(workspace, {
+      [orphan]:
+        "image:\n  repository: ghcr.io/organizzolini/orphan\n  tag: 1.0.0\n",
+    });
+
+    const service = await buildService();
+
+    service.run();
+
+    expect(read(orphan)).toBe(
+      "image:\n  repository: ghcr.io/organizzolini/orphan\n  tag: 1.0.0\n",
+    );
   });
 
   it("writes a flow sequence the way the formatter does, without padding", async () => {
@@ -236,8 +261,8 @@ describe(PushImagesService, () => {
     });
 
     expect(service.run()).toBe(0);
-    expect(runner.streamed.map((call) => call.args.join(" "))).toStrictEqual([
-      "exec nx run caelundas-cli:docker:push",
+    expect(streamedLines(runs)).toStrictEqual([
+      "pnpm exec nx run caelundas-cli:docker:push",
     ]);
     expect(read(CLI_VALUES)).toContain('tag: "1.2.3"');
     expect(read(API_VALUES)).toContain('tag: "0.0.4"');
@@ -250,7 +275,7 @@ describe(PushImagesService, () => {
 
     service.run();
 
-    expect(runner.streamed).toHaveLength(0);
+    expect(streamedLines(runs)).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
       `⏭️ ${REFERENCES.cli} is already pushed`,
     );
@@ -291,7 +316,7 @@ describe(PushImagesService, () => {
     const service = await buildService({ held: [REFERENCES.api] });
 
     expect(service.run()).toBe(0);
-    expect(runner.streamed).toHaveLength(2);
+    expect(streamedLines(runs)).toHaveLength(2);
   });
 
   it("prints what it would push and write on a dry run, changing nothing", async () => {
@@ -305,7 +330,7 @@ describe(PushImagesService, () => {
 
     service.run();
 
-    expect(runner.streamed).toHaveLength(0);
+    expect(streamedLines(runs)).toHaveLength(0);
     expect(console.info).toHaveBeenCalledWith(
       `🌵 Dry run, would push ${REFERENCES.cli}`,
     );
@@ -326,7 +351,7 @@ describe(PushImagesService, () => {
     });
 
     expect(service.run()).toBe(3);
-    expect(runner.streamed).toHaveLength(2);
+    expect(streamedLines(runs)).toHaveLength(2);
     expect(read("image-attestation-subjects.txt")).toBe(
       `${digestOf(REFERENCES.api)}  ghcr.io/organizzolini/caelundas-api\n`,
     );

@@ -1,16 +1,16 @@
 import { ConfigService } from "@nestjs/config";
 import { describe, expect, it } from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 
 import { PublishPackagesService } from "./publish-packages.service";
 
 describe(PublishPackagesService, () => {
   const moduleOptions = {
-    mocks: [ConfigService, ProcessRunnerService, ReleaseGroupService],
+    mocks: [ConfigService, ExecutionService, ReleaseGroupService],
   };
 
   it("resolves with its dependencies", async () => {

@@ -1,9 +1,9 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
 import { MainTipModule } from "../main-tip/main-tip.module";
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { TagPackagesModule } from "../tag-packages/tag-packages.module";
 
 import { ImageBuildFilesModule } from "./modules/image-build-files/image-build-files.module";
@@ -18,7 +18,7 @@ import { VersionPackagesService } from "./version-packages.service";
     ImageBuildFilesModule,
     LoggerModule,
     MainTipModule,
-    ProcessRunnerModule,
+    ProcessesModule,
     TagPackagesModule,
   ],
   providers: [VersionPackagesCommand, VersionPackagesService],

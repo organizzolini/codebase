@@ -5,9 +5,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { ReporterService } from "../reporter/reporter.service";
+import {
+  ExecutionService,
+  GitService,
+  LocatorService,
+} from "@codebase/processes";
 
 import {
   ALLOWED_SIGNERS_FILE_NAME,
@@ -29,8 +31,9 @@ export class SshSigningService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
+    private readonly git: GitService,
+    private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SshSigningService.name);
@@ -44,34 +47,40 @@ export class SshSigningService {
 
   /** Installs `ssh-keygen` through apt when it is missing and apt is usable. */
   private installSshKeygen(): void {
-    if (this.processRunner.locate("ssh-keygen") !== undefined) {
+    if (this.locator.locate("ssh-keygen") !== undefined) {
       return;
     }
 
     if (
       process.getuid?.() !== 0 ||
-      this.processRunner.locate("apt-get") === undefined
+      this.locator.locate("apt-get") === undefined
     ) {
-      this.reporter.print(
+      console.info(
         "⚠️  ssh-keygen is missing and cannot be installed here, so SSH signatures cannot be verified.",
       );
 
       return;
     }
 
-    this.reporter.print(`📦 Installing ${OPENSSH_PACKAGE}...`);
+    console.info(`📦 Installing ${OPENSSH_PACKAGE}...`);
 
-    const updated = this.processRunner.run("apt-get", ["update", "-qq"]);
-    const installed = this.processRunner.run("apt-get", [
-      "install",
-      "-y",
-      "-qq",
-      "--no-install-recommends",
-      OPENSSH_PACKAGE,
-    ]);
+    const updated = this.execution.execute(["apt-get", "update", "-qq"], {
+      output: "inherit",
+    });
+    const installed = this.execution.execute(
+      [
+        "apt-get",
+        "install",
+        "-y",
+        "-qq",
+        "--no-install-recommends",
+        OPENSSH_PACKAGE,
+      ],
+      { output: "inherit" },
+    );
 
     if (updated.status !== 0 || installed.status !== 0) {
-      this.reporter.print(
+      console.info(
         `⚠️  Could not install ${OPENSSH_PACKAGE}, so SSH signatures cannot be verified.`,
       );
     }
@@ -79,30 +88,30 @@ export class SshSigningService {
 
   /** Reads one git setting, or an empty string when it is unset. */
   private readGitSetting(name: string): string {
-    const result = this.processRunner.run("git", ["config", "--get", name], {
-      capture: true,
-    });
-
-    return result.status === 0 ? result.stdout.trim() : "";
+    return this.git.getConfig(name) ?? "";
   }
 
   /** Signs a throwaway commit and reads the signer's public key out of it. */
   private readSignerKey(): string | undefined {
-    const probe = this.processRunner.run(
+    const probe = this.execution.execute([
       "git",
-      ["commit-tree", EMPTY_TREE_HASH, "-m", PROBE_MESSAGE, "-S"],
-      { capture: true },
-    );
+      "commit-tree",
+      EMPTY_TREE_HASH,
+      "-m",
+      PROBE_MESSAGE,
+      "-S",
+    ]);
 
     if (probe.status !== 0) {
       return undefined;
     }
 
-    const commit = this.processRunner.run(
+    const commit = this.execution.execute([
       "git",
-      ["cat-file", "commit", probe.stdout.trim()],
-      { capture: true },
-    );
+      "cat-file",
+      "commit",
+      probe.stdout.trim(),
+    ]);
 
     return commit.status === 0 ? readSshPublicKey(commit.stdout) : undefined;
   }
@@ -133,7 +142,7 @@ export class SshSigningService {
   /** Installs `ssh-keygen` and points git at an allowed signers file. */
   public configureSshSigning(): void {
     if (this.readGitSetting("gpg.format") !== "ssh") {
-      this.reporter.print(
+      console.info(
         "👍 Git does not sign with SSH, so there are no SSH signatures to verify.",
       );
 
@@ -146,7 +155,7 @@ export class SshSigningService {
     const publicKey = this.readSignerKey();
 
     if (email === "" || publicKey === undefined) {
-      this.reporter.print(
+      console.info(
         "⚠️  Could not read the SSH signing key and committer email, so signatures cannot be verified.",
       );
 
@@ -155,12 +164,7 @@ export class SshSigningService {
 
     const file = this.writeAllowedSigners(email, publicKey);
 
-    this.processRunner.runOrThrow("git", [
-      "config",
-      "--global",
-      "gpg.ssh.allowedSignersFile",
-      file,
-    ]);
-    this.reporter.print(`🔏 SSH signatures are verified against ${file}.`);
+    this.git.setGlobalConfig("gpg.ssh.allowedSignersFile", file);
+    console.info(`🔏 SSH signatures are verified against ${file}.`);
   }
 }

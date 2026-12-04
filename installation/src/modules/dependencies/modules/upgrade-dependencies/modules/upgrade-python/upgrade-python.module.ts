@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ProcessRunnerModule } from "../../../../../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { UpgradePythonService } from "./upgrade-python.service";
 
@@ -8,7 +8,7 @@ import { UpgradePythonService } from "./upgrade-python.service";
 @Module({
   controllers: [],
   exports: [UpgradePythonService],
-  imports: [ProcessRunnerModule],
+  imports: [ProcessesModule],
   providers: [UpgradePythonService],
 })
 export class UpgradePythonModule {}

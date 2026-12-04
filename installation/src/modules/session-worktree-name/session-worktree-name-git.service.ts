@@ -1,6 +1,6 @@
-import { spawnSync } from "node:child_process";
-
 import { Injectable } from "@nestjs/common";
+
+import { ExecutionService } from "@codebase/processes";
 
 import type { GitResult } from "./session-worktree-name.types";
 
@@ -14,7 +14,7 @@ import type { GitResult } from "./session-worktree-name.types";
 export class SessionWorktreeNameGitService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly execution: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -29,22 +29,16 @@ export class SessionWorktreeNameGitService {
    * it started, its status, and its output.
    */
   public run(args: readonly string[]): GitResult {
-    const completion = spawnSync("git", [...args], {
+    const result = this.execution.execute(["git", ...args], {
       cwd: process.cwd(),
-      encoding: "utf8",
-      stdio: ["ignore", "pipe", "ignore"],
     });
 
-    // A `git` that never started leaves no standard output at all, not an
-    // empty one, whatever the declared type says.
-    if (completion.error !== undefined) {
-      return { available: false, status: null, stdout: "" };
-    }
-
+    // A `git` that never started fails with a system code, such as ENOENT; one
+    // killed by a signal did start, and its exit is reported as a failure.
     return {
-      available: true,
-      status: completion.status,
-      stdout: completion.stdout,
+      available: result.failure?.code === undefined,
+      status: result.status,
+      stdout: result.stdout,
     };
   }
 }

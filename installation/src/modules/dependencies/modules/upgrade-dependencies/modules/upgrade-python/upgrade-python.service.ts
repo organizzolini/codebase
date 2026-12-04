@@ -2,13 +2,16 @@ import fs from "node:fs";
 
 import { Injectable } from "@nestjs/common";
 
-import { ProcessRunnerService } from "../../../../../process-runner/process-runner.service";
+import {
+  ExecutionService,
+  stderrOf,
+  SupervisorService,
+} from "@codebase/processes";
 
 import {
-  APPLICATION_PYPROJECT,
   INSTALL_COMMAND,
   LOCK_COMMANDS,
-  TEMPLATE_PYPROJECT,
+  REQUIRES_PYTHON_PYPROJECT,
   TOOLS_PYPROJECT,
   VERSION_PATTERN,
   VERSION_PROGRAM,
@@ -30,7 +33,10 @@ import {
 export class UpgradePythonService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly processRunner: ProcessRunnerService) {}
+  constructor(
+    private readonly execution: ExecutionService,
+    private readonly supervisor: SupervisorService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -43,9 +49,9 @@ export class UpgradePythonService {
 
   /** The `major.minor` of the newest stable Python, once uv has installed it. */
   private newest(): string {
-    const [executable, ...args] = INSTALL_COMMAND;
-    const install = this.processRunner.capture(executable, args);
-    const probe = this.processRunner.capture("uv", [
+    const install = this.execution.execute(INSTALL_COMMAND);
+    const probe = this.execution.execute([
+      "uv",
       "run",
       "--no-project",
       "--python",
@@ -58,7 +64,7 @@ export class UpgradePythonService {
 
     if (install.status !== 0 || !VERSION_PATTERN.test(version)) {
       throw new Error(
-        `uv did not report a Python version: ${install.stderr}${probe.stderr}${version}`.trim(),
+        `uv did not report a Python version: ${stderrOf(install)}${stderrOf(probe)}${version}`.trim(),
       );
     }
 
@@ -73,29 +79,27 @@ export class UpgradePythonService {
    */
   public upgrade(): string {
     const latest = this.newest();
-    const current = currentVersion(
-      fs.readFileSync(APPLICATION_PYPROJECT, "utf8"),
-    );
+    const requiresPython = fs.readFileSync(REQUIRES_PYTHON_PYPROJECT, "utf8");
+    const current = currentVersion(requiresPython);
 
     if (this.collator.compare(latest, current) < 0) {
       return `Python ${current} (the newest uv installs is ${latest})`;
     }
 
-    for (const file of [APPLICATION_PYPROJECT, TEMPLATE_PYPROJECT]) {
-      const text = fs.readFileSync(file, "utf8");
-
-      fs.writeFileSync(file, withRequiredVersion(text, latest));
-    }
+    fs.writeFileSync(
+      REQUIRES_PYTHON_PYPROJECT,
+      withRequiredVersion(requiresPython, latest),
+    );
 
     const tools = fs.readFileSync(TOOLS_PYPROJECT, "utf8");
 
     fs.writeFileSync(TOOLS_PYPROJECT, withToolVersions(tools, latest));
 
-    const locked = this.processRunner.captureSequence(LOCK_COMMANDS);
+    const locked = this.supervisor.sequence(LOCK_COMMANDS);
 
     if (locked.status !== 0) {
       throw new Error(
-        `Python ${latest} does not lock and sync: ${locked.stderr}`,
+        `Python ${latest} does not lock and sync: ${stderrOf(locked)}`,
       );
     }
 

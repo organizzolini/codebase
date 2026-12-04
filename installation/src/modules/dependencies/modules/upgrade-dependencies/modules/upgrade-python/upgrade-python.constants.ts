@@ -1,14 +1,14 @@
-import type { Command } from "../../../../../process-runner/process-runner.types";
+import type { Command } from "@codebase/processes";
 
 // 🔐 Private Constants
 
 // 🔑 Public Constants
 
-/** Application whose `requires-python` states the version; the template must match. */
-export const APPLICATION_PYPROJECT = "projects/affirmancy/pyproject.toml";
-
-/** The template of the notebook applications, which follows the application. */
-export const TEMPLATE_PYPROJECT =
+/**
+ * The notebook template pyproject whose `requires-python` states the Python
+ * version.
+ */
+export const REQUIRES_PYTHON_PYPROJECT =
   "configuration/ic-suite/conformetry-templates/jupyter-notebook-application/{{nameKebabCase}}/pyproject.toml";
 
 /** The workspace configuration, whose ruff and pyright versions follow too. */

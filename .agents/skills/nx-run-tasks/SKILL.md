@@ -43,6 +43,8 @@ Use `nx affected` to only run tasks on projects that have been changed and proje
 nx affected -t build test lint
 ```
 
+A change to a shared config (`configuration/tsconfig.json`, `nx.json`) affects most of the workspace, and heavy batch gates such as `callidescope-restrict` then run out of memory. Name the projects you touched instead: `NODE_OPTIONS=--max-old-space-size=8192 nx run-many -t <target> --projects=<touched>`.
+
 By default it compares against the base branch. You can customize this:
 
 - `nx affected -t test --base=main --head=HEAD` — compare against a specific base and head

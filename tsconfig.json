@@ -20,6 +20,15 @@
       "path": "./integration/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/affirmancy/affirmancy-cli/configuration/tsconfig.json"
+    },
+    {
+      "path": "./projects/affirmancy/affirmancy-core/configuration/tsconfig.json"
+    },
+    {
+      "path": "./projects/affirmancy/affirmancy-db/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/caelundas/caelundas-api/configuration/tsconfig.json"
     },
     {
@@ -32,6 +41,9 @@
       "path": "./projects/caelundas/caelundas-web/configuration/tsconfig.json"
     },
     {
+      "path": "./projects/common/inference/configuration/tsconfig.json"
+    },
+    {
       "path": "./projects/common/interface/configuration/tsconfig.json"
     },
     {
@@ -42,6 +54,9 @@
     },
     {
       "path": "./projects/common/presentation/configuration/tsconfig.json"
+    },
+    {
+      "path": "./projects/common/processes/configuration/tsconfig.json"
     },
     {
       "path": "./projects/common/testing/configuration/tsconfig.json"

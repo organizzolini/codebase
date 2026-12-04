@@ -7,7 +7,7 @@ const setContextMock = vi.fn<(context: string) => void>();
 const errorMock = vi.fn<(message: string, trace?: string) => void>();
 
 vi.mock("./interface.module", () => ({
-  MainModule: function MainModule() {
+  InterfaceModule: function InterfaceModule() {
     return undefined;
   },
 }));
@@ -30,7 +30,7 @@ describe("main bootstrap", () => {
     vi.restoreAllMocks();
   });
 
-  it("boots the command factory on MainModule with buffered logs", async () => {
+  it("boots the command factory on InterfaceModule with buffered logs", async () => {
     const runSpy = vi.spyOn(CommandFactory, "run").mockResolvedValue(undefined);
 
     await import("./interface.main");

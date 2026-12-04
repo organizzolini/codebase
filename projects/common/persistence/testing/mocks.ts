@@ -2,10 +2,9 @@ import fs from "node:fs";
 
 import { afterEach, beforeEach, onTestFinished, vi } from "vitest";
 
-import { mockExecFile } from "@codebase/testing";
+import { ExecutionService } from "@codebase/processes";
 
-import type { ExecFileMock } from "@codebase/testing";
-import type * as ChildProcess from "node:child_process";
+import type { Command, ExecutionResult } from "@codebase/processes";
 import type { ExecException } from "node:child_process";
 
 /**
@@ -13,14 +12,14 @@ import type { ExecException } from "node:child_process";
  */
 export const DEFAULT_TEST_DATE = new Date("2025-03-20T14:46:00Z");
 
-/** Next mocked `execFile` process's behavior, and every start so far. */
+/** Next mocked process's behavior, and every start so far. */
 const processes: { outcome: ProcessOutcome; spawned: SpawnedProcess[] } = {
   outcome: {},
   spawned: [],
 };
 
 /**
- * One process the mocked `execFile` was asked to start.
+ * One process the mocked execution service was asked to start.
  */
 export interface SpawnedProcess {
   readonly args: readonly string[];
@@ -35,7 +34,7 @@ export interface SpawnedProcess {
 }
 
 /**
- * How every process the mocked `execFile` starts will exit.
+ * How every process the mocked execution service starts will exit.
  */
 interface ProcessOutcome {
   readonly error?: ExecException;
@@ -74,40 +73,40 @@ export function mockDates(date: Date = DEFAULT_TEST_DATE): void {
   });
 }
 
-/** The shared `node:child_process` mock, its `execFile` following {@link mockProcesses}. */
-export function mockPostgresChildProcess(
-  actual: typeof ChildProcess,
-): ExecFileMock {
-  return mockExecFile(actual, ({ args, environment, file }) => {
-    const exit = outcomeFor(file, args, processes.outcome);
-    processes.spawned.push({
-      args,
-      environment,
-      file,
-      useList: useListOf(args),
-    });
-    // A pg_dump that succeeds has written the file it was given.
-    for (const argument of args) {
-      if (
-        exit.error === undefined &&
-        file === "pg_dump" &&
-        argument.startsWith("--file=")
-      ) {
-        fs.writeFileSync(argument.slice("--file=".length), "dump");
-      }
-    }
-    return exit;
-  });
-}
-
 /**
- * Makes each process the mocked `execFile` starts exit as `outcome` says; returns the recorded starts.
- * Replace `node:child_process` with {@link mockPostgresChildProcess}.
+ * Makes each process `executeAsync` starts exit as `outcome` says, starting
+ * nothing. A successful `pg_dump` writes its file. Returns the recorded starts.
  */
 export function mockProcesses(outcome: ProcessOutcome = {}): SpawnedProcess[] {
   const spawned: SpawnedProcess[] = [];
   processes.outcome = outcome;
   processes.spawned = spawned;
+  const spy = vi
+    .spyOn(ExecutionService.prototype, "executeAsync")
+    .mockImplementation(async ([file, ...args]: Command, options = {}) => {
+      await Promise.resolve();
+      const exit = outcomeFor(file, args, processes.outcome);
+      processes.spawned.push({
+        args,
+        environment: options.env,
+        file,
+        useList: useListOf(args),
+      });
+      // A pg_dump that succeeds has written the file it was given.
+      for (const argument of args) {
+        if (
+          exit.error === undefined &&
+          file === "pg_dump" &&
+          argument.startsWith("--file=")
+        ) {
+          fs.writeFileSync(argument.slice("--file=".length), "dump");
+        }
+      }
+      return resultOf(exit);
+    });
+  onTestFinished(() => {
+    spy.mockRestore();
+  });
   return spawned;
 }
 
@@ -150,6 +149,32 @@ function outcomeFor(
   }
   if (args.includes("--list")) return outcome.list ?? outcome;
   return outcome;
+}
+
+/** What `executeAsync` reports for a process that exited as `exit` says. */
+function resultOf({
+  error,
+  stderr = "",
+  stdout = "",
+}: StepOutcome): ExecutionResult {
+  if (error === undefined) {
+    return { status: 0, stderr, stdout, timedOut: false };
+  }
+  const exited = typeof error.code === "number";
+  return {
+    ...(exited
+      ? {}
+      : {
+          failure: {
+            ...(typeof error.code === "string" ? { code: error.code } : {}),
+            message: error.message,
+          },
+        }),
+    status: exited ? Number(error.code) : 1,
+    stderr,
+    stdout,
+    timedOut: false,
+  };
 }
 
 /** The contents of the `--use-list` file named in `args`, if any. */

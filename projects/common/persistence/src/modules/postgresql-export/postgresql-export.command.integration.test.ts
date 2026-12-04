@@ -1,4 +1,3 @@
-import { execFile } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
@@ -15,6 +14,7 @@ import {
 } from "vitest";
 
 import { startPostgresContainer } from "@codebase/persistence/testing";
+import { ExecutionService } from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../testing/command-line-runner";
@@ -29,16 +29,9 @@ import type { FixtureDatabase } from "../../../testing/fixture-persistence";
 import type { PostgresUriConnection } from "../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresConnection } from "../postgresql/postgresql.types";
 import type { StartedPostgresContainer } from "@codebase/persistence/testing";
-import type * as Testing from "@codebase/testing";
 
-// 🎯 The real execFile, wrapped so each test can read the arguments and
-// environment every client tool was started with.
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockChildProcess } =
-    await vi.importActual<typeof Testing>("@codebase/testing");
-
-  return mockChildProcess(await importOriginal());
-});
+/** Every client tool the commands start, still run for real. */
+const executions = vi.spyOn(ExecutionService.prototype, "executeAsync");
 
 /** The same connection in the shape the client tools are handed it. */
 function uriConnection(connection: PostgresConnection): PostgresUriConnection {
@@ -66,21 +59,15 @@ describe("postgresql-export", () => {
 
   /** Runs `pg_restore` with `args` against the target, credentials in its environment. */
   async function restore(...args: string[]): Promise<string> {
-    return new Promise((resolve, reject) => {
-      execFile(
-        "pg_restore",
-        args,
-        {
-          env: new PostgresqlCredentialsService().postgresProcessEnvironment(
-            uriConnection(target.connection),
-          ),
-        },
-        (error, stdout, stderr) => {
-          if (error === null) resolve(stdout);
-          else reject(new Error(`pg_restore failed: ${stderr}`));
-        },
-      );
-    });
+    const { status, stderr, stdout } =
+      await new ExecutionService().executeAsync(["pg_restore", ...args], {
+        env: new PostgresqlCredentialsService().postgresProcessEnvironment(
+          uriConnection(target.connection),
+        ),
+        replaceEnvironment: true,
+      });
+    if (status !== 0) throw new Error(`pg_restore failed: ${stderr}`);
+    return stdout;
   }
 
   /** The table-of-contents lines of a dump that name a table or its rows. */
@@ -138,7 +125,7 @@ describe("postgresql-export", () => {
 
   beforeEach(async () => {
     directory = createTemporaryDirectory("fixture-export");
-    vi.mocked(execFile).mockClear();
+    executions.mockClear();
     await targetDataSource.query(
       "DROP SCHEMA fixture CASCADE; CREATE SCHEMA fixture",
     );
@@ -287,12 +274,9 @@ describe("postgresql-export", () => {
         path.join(directory, "widgets.dump"),
       ]);
 
-      const [tool, args, options] =
-        vi
-          .mocked(execFile)
-          .mock.calls.find(
-            ([, toolArguments]) => toolArguments?.[0] !== "--version",
-          ) ?? [];
+      const [[tool, ...args] = [], options] =
+        executions.mock.calls.find(([command]) => command[1] !== "--version") ??
+        [];
 
       expect(result.exitCode).toBe(0);
       expect(tool).toBe("pg_dump");
@@ -396,7 +380,7 @@ describe("postgresql-export", () => {
         expect(result.exitCode).toBe(1);
         expect(result.stderr).toContain(file);
         expect(result.stderr).toContain("--overwrite");
-        expect(vi.mocked(execFile)).not.toHaveBeenCalled();
+        expect(executions).not.toHaveBeenCalled();
         expect(fs.readFileSync(file).equals(original)).toBe(true);
       },
       INTEGRATION_TEST_TIMEOUT_MILLISECONDS,

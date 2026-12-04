@@ -4,15 +4,14 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 
 import { SoftwareHelmPluginsService } from "./software-helm-plugins.service";
 
-import type { FakeMachine } from "../../../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../../../testing/fake-machine";
 import type { HelmPlugin } from "../../software.types";
 
 describe(SoftwareHelmPluginsService, () => {
@@ -29,7 +28,7 @@ describe(SoftwareHelmPluginsService, () => {
   const build = async (
     machine: FakeMachine = {},
   ): Promise<
-    ReturnType<typeof createFakeProcessRunner> & {
+    ReturnType<typeof createFakeMachine> & {
       subject: SoftwareHelmPluginsService;
     }
   > => {
@@ -42,7 +41,7 @@ describe(SoftwareHelmPluginsService, () => {
       "name: unittest\nplatformHooks:\n  install: curl\n",
     );
 
-    const fake = createFakeProcessRunner({
+    const fake = createFakeMachine({
       platform: "linux",
       ...machine,
       responses: {
@@ -57,8 +56,7 @@ describe(SoftwareHelmPluginsService, () => {
       },
     });
     const { module } = await buildTestingModule(SoftwareHelmPluginsService, {
-      mocks: [ReporterService],
-      providers: [{ provide: ProcessRunnerService, useValue: fake.runner }],
+      providers: [...fake.providers],
     });
 
     return {
@@ -76,7 +74,7 @@ describe(SoftwareHelmPluginsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SoftwareHelmPluginsService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(SoftwareHelmPluginsService);
@@ -111,6 +109,26 @@ describe(SoftwareHelmPluginsService, () => {
       `cp -R ${path.join(scratch, "plugin")}/. /home/plugins/unittest`,
     );
     expect(commands.at(-1)).toBe(`rm -rf ${scratch}`);
+    expect(
+      fs.readFileSync(path.join(scratch, "plugin", "plugin.yaml"), "utf8"),
+    ).toBe("name: unittest\n");
+  });
+
+  it("copies a plugin whose manifest has no install hook", async () => {
+    expect.hasAssertions();
+
+    const { commands, subject } = await build();
+    const scratch = directories[0] ?? "";
+
+    fs.writeFileSync(
+      path.join(scratch, "plugin", "plugin.yaml"),
+      "name: unittest\n",
+    );
+    subject.install(plugin);
+
+    expect(commands).toContain(
+      `cp -R ${path.join(scratch, "plugin")}/. /home/plugins/unittest`,
+    );
     expect(
       fs.readFileSync(path.join(scratch, "plugin", "plugin.yaml"), "utf8"),
     ).toBe("name: unittest\n");

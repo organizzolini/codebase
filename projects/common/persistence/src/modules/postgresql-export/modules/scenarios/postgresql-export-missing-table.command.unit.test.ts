@@ -1,19 +1,9 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import { processFailure } from "@codebase/testing";
 
 import { runCliCommandLine } from "../../../../../testing/command-line-runner";
 import { mockProcesses } from "../../../../../testing/mocks";
-
-import type * as PostgresMocks from "../../../../../testing/mocks";
-
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockPostgresChildProcess } = await vi.importActual<
-    typeof PostgresMocks
-  >("../../../../../testing/mocks");
-
-  return mockPostgresChildProcess(await importOriginal());
-});
 
 const PASSWORD = "hunter2-secret";
 const SOURCE_URI = `postgresql://fixture_username:${PASSWORD}@database.example.com:6543/fixture_development`;
