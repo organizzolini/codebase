@@ -26,7 +26,7 @@ export function useTimelineClusters(): UseTimelineClustersResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Gathers one row's markers into runs, each starting within one marker's width of its first, and draws each run as one bar.
+     * Gathers a row's markers into runs, one bar each.
      */
     const clusterRow = (
       markers: readonly GanttEvent<TimelineBar>[],
@@ -71,7 +71,7 @@ export function useTimelineClusters(): UseTimelineClustersResult {
       return drawn;
     };
     /**
-     * Gathers markers that would overlap into bars counting them; a run starting within one marker's width of the first becomes a cluster.
+     * Gathers overlapping markers into count bars.
      */
     const clusterTimelineBars = (
       bars: readonly GanttEvent<TimelineBar>[],
@@ -98,7 +98,7 @@ export function useTimelineClusters(): UseTimelineClustersResult {
       return drawn;
     };
     /**
-     * How much time one marker's width covers at a scale and zoom, in milliseconds; closer markers would overlap, so they cluster.
+     * The time one marker's width covers at a scale and zoom.
      */
     const getClusterSpan = (scale: GanttScale, zoom: number): number => {
       return (

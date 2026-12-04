@@ -6,7 +6,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Plans which of the table's rows stay stuck under the header, and how far each is pushed up.
+ * Plans which rows stay stuck under the header.
  */
 export interface UseStickyPlanResult {
   /**

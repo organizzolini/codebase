@@ -20,7 +20,7 @@ export function useStickyRows(): UseStickyRowsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Applies the plan to a scroller's rows: each clipped, pushed, and its divider hidden.
+     * Applies the plan to a scroller's rows.
      */
     const clipUnderStickyStack = (container: HTMLElement | null): void => {
       const elements = [

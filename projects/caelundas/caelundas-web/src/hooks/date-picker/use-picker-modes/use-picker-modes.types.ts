@@ -7,7 +7,7 @@ import type { CalendarViewName } from "../../../components/calendar-display/even
 // 🏷️ Types
 
 /**
- * Offers the picker its modes, resolves the one in use, and hints at its layout.
+ * Offers the picker its modes and resolves the one in use.
  */
 export interface UsePickerModesResult {
   /**

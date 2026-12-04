@@ -6,7 +6,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Reduces how many rows each list of the table shows, and what is stored of them.
+ * Reduces how many rows each list shows.
  */
 export interface UseGroupPagesResult {
   /**

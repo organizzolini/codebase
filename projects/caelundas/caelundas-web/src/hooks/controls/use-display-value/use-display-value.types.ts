@@ -4,7 +4,7 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * What the Display menu ticks, and how a click on it is read.
+ * What the Display menu ticks, and how a click reads.
  */
 export interface UseDisplayValueResult {
   /**

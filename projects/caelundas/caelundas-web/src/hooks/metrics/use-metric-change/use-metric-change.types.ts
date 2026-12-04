@@ -6,7 +6,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Writes how a metric moved from the previous period: its change in units, its percent and its direction.
+ * Writes how a metric moved: units, percent and direction.
  */
 export interface UseMetricChangeResult {
   /**

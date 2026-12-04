@@ -37,7 +37,7 @@ export function useGroupRegistry(): UseGroupRegistryResult {
       return members.size === ids.length && ids.every((id) => members.has(id));
     };
     /**
-     * The state once a layout shows its groups: seen ones keep their state, and the first path of unseen ones opens.
+     * The state once a layout shows its groups; unseen first paths open.
      */
     const registerTableGroups = (
       state: TableGroupsState,
@@ -81,7 +81,7 @@ export function useGroupRegistry(): UseGroupRegistryResult {
       };
     };
     /**
-     * The state after the table's data changed: every list starts over at the first page, and only the first path of groups is open.
+     * The state after data changes: first pages, first path open.
      */
     const resetTableGroups = (
       state: TableGroupsState,

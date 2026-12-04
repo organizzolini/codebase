@@ -4,7 +4,7 @@ import type { GanttEvent } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * Reads a run of markers: the names and records it holds, its preview title, and the bar that stands for it.
+ * Reads a run of markers: its names, title and bar.
  */
 export interface UseClusterRunsResult {
   /**

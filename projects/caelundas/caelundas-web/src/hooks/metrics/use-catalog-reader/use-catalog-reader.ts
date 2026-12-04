@@ -32,7 +32,7 @@ export function useCatalogReader(): UseCatalogReaderResult {
       CATALOG_CACHE.delete(CATALOG_KEY);
     };
     /**
-     * Asks the API for the catalog once and keeps the answer; a failed read is forgotten, so the next asks again.
+     * Reads the catalog once and keeps it; a failure is forgotten.
      */
     const askMetricCatalog = async (): Promise<
       EventMetricCatalogQuery["eventMetricCatalog"]
@@ -59,7 +59,7 @@ export function useCatalogReader(): UseCatalogReaderResult {
       return buildMetricCatalog(await askMetricCatalog());
     };
     /**
-     * How a read stands: ready with the catalog, an error without it but with a cause, else loading.
+     * How a read stands: ready, error with cause, else loading.
      */
     const toCatalogStatus = (
       settled: Readonly<SettledCatalog>,

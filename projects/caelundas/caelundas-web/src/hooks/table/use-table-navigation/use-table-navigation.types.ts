@@ -4,7 +4,7 @@ import type { CalendarEventRecord } from "../../../components/calendar-display/e
 // 🏷️ Types
 
 /**
- * Steps the table through its days, lists its events and opens or closes its groups.
+ * Steps the table through days, lists events, toggles groups.
  */
 export interface UseTableNavigationResult {
   /**

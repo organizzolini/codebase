@@ -29,7 +29,7 @@ export function useChartAxis(): UseChartAxisResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The largest unit the value holds at least twice over, else the smallest.
+     * The largest unit held twice over, else the smallest.
      */
     const pickDurationUnit = (minutes: number): DurationUnit => {
       return (
@@ -38,7 +38,7 @@ export function useChartAxis(): UseChartAxisResult {
       );
     };
     /**
-     * The smallest 1, 2, 5 or 10 times a power of ten, no less than a size or one.
+     * The smallest 1, 2, 5 or 10 times a power of ten.
      */
     const pickTickStep = (size: number): number => {
       const wanted = Math.max(1, size);
@@ -56,7 +56,7 @@ export function useChartAxis(): UseChartAxisResult {
       return (mantissa <= 5 ? 5 : 10) * magnitude;
     };
     /**
-     * A value axis: a share's whole; for a duration, whole ticks in the unit its biggest value calls for; else to the biggest value.
+     * A value axis: whole shares, whole duration units, else to the biggest.
      */
     const buildChartAxis = (
       metric: Readonly<MetricDescriptor>,
@@ -105,7 +105,7 @@ export function useChartAxis(): UseChartAxisResult {
       return maximum;
     };
     /**
-     * A tick of the value axis kept short: counts compact, durations in the axis's unit, shares as percents.
+     * A short tick: compact counts, axis-unit durations, percent shares.
      */
     const formatChartTick = (
       metric: Readonly<MetricDescriptor>,

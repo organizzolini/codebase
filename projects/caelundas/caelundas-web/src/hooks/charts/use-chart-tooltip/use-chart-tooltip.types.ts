@@ -6,7 +6,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Reads a chart's bars for its tooltip: the segment under the pointer, its rows and its labels.
+ * Reads a chart's bars for its tooltip.
  */
 export interface UseChartTooltipResult {
   /**

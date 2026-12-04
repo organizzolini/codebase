@@ -29,7 +29,7 @@ export function useTableModel(): UseTableModelResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Adds a list's first events as rows up to its limit, then a row to show more.
+     * Adds a list's first events as rows, then a show-more row.
      */
     const appendEvents = (
       rows: TableRowModel[],
@@ -75,7 +75,7 @@ export function useTableModel(): UseTableModelResult {
       }
     };
     /**
-     * The table's rows, depth first: each group, then what is open beneath it, a page of each list.
+     * The table's rows, depth first, a page of each list.
      */
     const toTableRows = (
       groups: readonly EventGroupNode[],

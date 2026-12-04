@@ -29,7 +29,7 @@ export function useMetricChange(): UseMetricChangeResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * A change in percent as text with its sign; empty when there is none, or it rounds to none.
+     * A percent change as signed text; empty when none.
      */
     const formatChangePercent = (percent: null | number): string => {
       if (percent === null || percent === 0) {
@@ -64,7 +64,7 @@ export function useMetricChange(): UseMetricChangeResult {
       return `${COUNT_FORMAT.format(amount)} ${named}`;
     };
     /**
-     * A change as a percent of the previous value, to one decimal; none when the previous was none.
+     * A change as a percent of the previous value; none without one.
      */
     const toChangePercent = (
       delta: number,
@@ -75,7 +75,7 @@ export function useMetricChange(): UseMetricChangeResult {
         : Math.round((delta / Math.abs(previous)) * 1000) / 10;
     };
     /**
-     * How a metric moved from the previous period: the change in its units, its percent, and its direction; nothing without a previous value.
+     * How a metric moved: units, percent, direction.
      */
     const formatMetricChange = (
       metric: Readonly<MetricDescriptor>,

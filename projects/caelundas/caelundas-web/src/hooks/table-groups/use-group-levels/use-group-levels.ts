@@ -20,7 +20,7 @@ export function useGroupLevels(): UseGroupLevelsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The groups opened by name that are still open, with one more when it is open.
+     * The named groups still open, plus one more when open.
      */
     const keepPickedGroups = (
       state: Pick<TableGroupsState, "picked">,
@@ -36,7 +36,7 @@ export function useGroupLevels(): UseGroupLevelsResult {
         : kept;
     };
     /**
-     * The state after the groups at some levels are all closed or all opened, the other levels left as they are.
+     * The state after closing or opening every group at some levels.
      */
     const setLevelsExpanded = (
       state: TableGroupsState,

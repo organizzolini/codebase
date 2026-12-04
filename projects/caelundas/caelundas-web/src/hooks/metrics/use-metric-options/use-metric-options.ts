@@ -24,7 +24,7 @@ export function useMetricOptions(): UseMetricOptionsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Whether a metric is a date, not a duration or a count, so a chart's axis cannot scale it.
+     * Whether a metric is a date, so no chart axis scales it.
      */
     const isInstantMetric = (
       metric: Readonly<MetricDescriptor> | undefined,
@@ -32,7 +32,7 @@ export function useMetricOptions(): UseMetricOptionsResult {
       return metric?.unit === "INSTANT";
     };
     /**
-     * Whether the picker offers a metric on a view: the Charts leave out the dates.
+     * Whether the picker offers a metric on a view.
      */
     const isOffered = (
       metric: Readonly<MetricDescriptor>,
@@ -53,7 +53,7 @@ export function useMetricOptions(): UseMetricOptionsResult {
       };
     };
     /**
-     * The picker's nested choices: the catalog's metrics under Counts, Durations, Share of time and Times, each with its icon and note.
+     * The picker's nested metric choices, each with icon and note.
      */
     const getMetricOptions = (
       catalog: Readonly<MetricCatalog>,

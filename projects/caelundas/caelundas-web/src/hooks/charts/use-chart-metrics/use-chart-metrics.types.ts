@@ -3,7 +3,7 @@ import type { MetricCatalog } from "../../../components/calendar-display/calenda
 // 🏷️ Types
 
 /**
- * Lists the metrics the Charts draw: those a link names, without the dates, or the Charts' defaults.
+ * Lists the metrics the Charts draw.
  */
 export interface UseChartMetricsResult {
   /**

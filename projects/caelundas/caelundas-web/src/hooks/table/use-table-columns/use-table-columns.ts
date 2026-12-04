@@ -23,7 +23,7 @@ export function useTableColumns(): UseTableColumnsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The column an id names: a base column, a tag root, or a tag with tags beneath it.
+     * The column an id names: base, tag root, or tag.
      */
     const findColumn = (
       id: string,
@@ -63,7 +63,7 @@ export function useTableColumns(): UseTableColumnsResult {
       return `${String(COLUMN_WIDTH_REM[column.kind])}rem`;
     };
     /**
-     * The width of the table, the whole of its room or the columns' widths together if more.
+     * The table's width: its room, or the columns' widths if more.
      */
     const getTableWidth = (columns: readonly TableColumn[]): string => {
       const total = columns.reduce(
@@ -74,13 +74,13 @@ export function useTableColumns(): UseTableColumnsResult {
       return `max(100%, ${String(total)}rem)`;
     };
     /**
-     * Whether a column leads the table and says an event's place in its list, rather than a value of it.
+     * Whether a column shows an event's place, not a value.
      */
     const isPositionColumn = (column: TableColumn): boolean => {
       return column.kind === "group" || column.kind === "number";
     };
     /**
-     * Whether a column shows a time or a length of time, which its cells draw as a pill.
+     * Whether a column shows a time, drawn as a pill.
      */
     const isTimeColumn = (column: TableColumn): boolean => {
       return (
@@ -90,7 +90,7 @@ export function useTableColumns(): UseTableColumnsResult {
       );
     };
     /**
-     * The columns a link's ids name, in order; unknown ids are left out and none means the defaults.
+     * The columns a link's ids name; none means defaults.
      */
     const resolveColumns = (
       ids: readonly string[] | undefined,

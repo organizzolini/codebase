@@ -20,7 +20,7 @@ export function useRowWatch(): UseRowWatchResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The timeline body's rows in order, each with its height as laid out.
+     * The body's rows in order, with laid-out heights.
      */
     const readRowBoxes = (viewport: HTMLElement): TimelineRowBox[] => {
       return [
@@ -31,7 +31,7 @@ export function useRowWatch(): UseRowWatchResult {
       }));
     };
     /**
-     * How far the timeline body has scrolled above its viewport's top, and how tall the viewport is.
+     * How far the body scrolled above the viewport, and its height.
      */
     const readViewport = (
       viewport: HTMLElement,
@@ -45,7 +45,7 @@ export function useRowWatch(): UseRowWatchResult {
       };
     };
     /**
-     * Reports visible rows once a frame at most, now and on each scroll or resize, until the returned cleanup runs.
+     * Reports visible rows once a frame, until cleanup runs.
      */
     const watchVisibleRows = (
       container: HTMLElement,

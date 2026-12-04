@@ -10,7 +10,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Draws the bars of a metric's chart, stacked by subgroups where the metric adds up.
+ * Draws a metric's bars, stacked by subgroups where it adds up.
  */
 export interface UseChartBarsResult {
   /**

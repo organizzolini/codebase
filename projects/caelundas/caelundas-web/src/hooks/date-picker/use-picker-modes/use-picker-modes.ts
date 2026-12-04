@@ -26,7 +26,7 @@ export function usePickerModes(): UsePickerModesResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The modes a layout can show: none finer than the unit it draws.
+     * The modes a layout shows: none finer than its unit.
      */
     const listOfferedModes = (view: CalendarViewName): DatePickerMode[] => {
       const minimum = MODE_RANKS[LAYOUT_UNITS[view] ?? "day"];
@@ -41,7 +41,7 @@ export function usePickerModes(): UsePickerModesResult {
       return modes;
     };
     /**
-     * The mode a layout keeps: the one asked for, or the smallest it offers.
+     * The mode kept: the one asked for, or the smallest.
      */
     const resolveMode = (
       mode: DatePickerMode,
@@ -52,13 +52,13 @@ export function usePickerModes(): UsePickerModesResult {
       return offered.includes(mode) ? mode : (offered[0] ?? "day");
     };
     /**
-     * Whether a mode picks by a grid of cells rather than by days.
+     * Whether a mode picks by grid cells, not days.
      */
     const isGridMode = (mode: DatePickerMode): mode is GridMode => {
       return mode !== "day" && mode !== "week";
     };
     /**
-     * What a layout that shows one unit says of a longer span: it opens on the start.
+     * What a one-unit layout says of a longer span.
      */
     const getLayoutHint = (
       view: CalendarViewName,

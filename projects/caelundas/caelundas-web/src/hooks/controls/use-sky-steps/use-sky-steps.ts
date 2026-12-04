@@ -15,7 +15,7 @@ import type { CascaderNode } from "@codebase/presentation";
 // 🧩 Hook
 
 /**
- * The values the Sky's settings offer to pick: a step of a number, a swatch of a color, and the step a setting is nearest.
+ * The steps, swatches and nearest step the Sky's settings offer to pick.
  */
 export function useSkySteps(): UseSkyStepsResult {
   // 🪝 Hooks

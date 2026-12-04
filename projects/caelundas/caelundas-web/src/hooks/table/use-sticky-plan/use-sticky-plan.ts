@@ -24,7 +24,7 @@ export function useStickyPlan(): UseStickyPlanResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Where each group's section ends: the top of the next group no deeper than it, or none.
+     * Where each group's section ends, or none.
      */
     const getBoundaries = (rows: readonly StickyRow[]): number[] => {
       const later = [NO_ROW];
@@ -46,7 +46,7 @@ export function useStickyPlan(): UseStickyPlanResult {
       return boundaries;
     };
     /**
-     * How far the next section has pushed a stuck group up, as a share of its height; none when it is not stuck.
+     * How far the next section pushed a stuck group up.
      */
     const getPush = (
       row: StickyRow,
@@ -61,7 +61,7 @@ export function useStickyPlan(): UseStickyPlanResult {
         : undefined;
     };
     /**
-     * How a row that is not stuck shows: whole, partly cut by the stack, or gone.
+     * How an unstuck row shows: whole, partly cut, or gone.
      */
     const getRowPlan = (row: StickyRow, stackBottom: number): StickyPlan => {
       const covered = (stackBottom - row.top) / (row.bottom - row.top);
@@ -77,7 +77,7 @@ export function useStickyPlan(): UseStickyPlanResult {
       };
     };
     /**
-     * How a stuck group shows: whole, pushed up and cut as the next section nears, or gone.
+     * How a stuck group shows: whole, pushed up and cut, or gone.
      */
     const getStuckPlan = (pushed: number, lowest: boolean): StickyPlan => {
       if (pushed >= 1) {
@@ -91,7 +91,7 @@ export function useStickyPlan(): UseStickyPlanResult {
       };
     };
     /**
-     * Where a stuck group's visible part ends, or the scroller's top when it is gone.
+     * Where a stuck group's visible part ends.
      */
     const getVisibleBottom = (
       row: StickyRow,
@@ -105,7 +105,7 @@ export function useStickyPlan(): UseStickyPlanResult {
         : containerTop + ((row.depth ?? 0) + 1 - pushed) * height;
     };
     /**
-     * How each row shows under the sticky stack: pushed out, cut away, or whole, covered dividers hidden.
+     * How each row shows under the sticky stack.
      */
     const planStickyRows = (
       rows: readonly StickyRow[],

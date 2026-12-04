@@ -26,7 +26,7 @@ export function useGroupCounts(): UseGroupCountsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * Adds what one event shows in a column to a set: its start or end time, or the tags beneath a tag column's path.
+     * Adds what an event shows in a column to a set.
      */
     const addCellValues = (
       values: Set<string>,
@@ -53,7 +53,7 @@ export function useGroupCounts(): UseGroupCountsResult {
       );
     };
     /**
-     * How many distinct values a column has among a group's events: its own count for the name column, none for the group column.
+     * How many distinct values a column has among a group's events.
      */
     const countGroupValues = (
       node: EventGroupNode,
@@ -80,7 +80,7 @@ export function useGroupCounts(): UseGroupCountsResult {
       return values.size;
     };
     /**
-     * How many distinct values a group's row says for each column, in the columns' order.
+     * Each column's distinct values among a group's events, in order.
      */
     const getGroupCounts = (
       node: EventGroupNode,
@@ -96,7 +96,7 @@ export function useGroupCounts(): UseGroupCountsResult {
       return counts;
     };
     /**
-     * The most events in one list, the events in all lists, and the rows shown; a list is a leaf group's events.
+     * The most events in one list, all lists' events, and rows shown.
      */
     const toListStats = (
       groups: readonly EventGroupNode[],

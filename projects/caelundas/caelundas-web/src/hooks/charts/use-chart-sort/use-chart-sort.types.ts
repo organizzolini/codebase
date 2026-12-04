@@ -5,7 +5,7 @@ import type { UseMetricLayoutResult } from "../../metrics/use-metric-layout/use-
 // 🏷️ Types
 
 /**
- * Orders a chart by a metric, and says why a chart has nothing to draw.
+ * Orders a chart by a metric, or says why it is empty.
  */
 export interface UseChartSortResult {
   /**

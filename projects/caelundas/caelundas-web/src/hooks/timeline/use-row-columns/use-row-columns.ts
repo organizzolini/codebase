@@ -25,7 +25,7 @@ export function useRowColumns(): UseRowColumnsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * A renderer of the rows' names, each led by its icon, tinted with its group's color, and a group's a caret toggle.
+     * A renderer of row names with icons, tints and caret toggles.
      */
     const createRowLabelRenderer = (
       groups: ReadonlyMap<string, TimelineGroup>,
@@ -54,8 +54,7 @@ export function useRowColumns(): UseRowColumnsResult {
       };
     };
     /**
-     * The tree panel's one extra column: how many distinct events each row
-     * holds.
+     * The tree panel's extra column: distinct events per row.
      */
     const toCountColumns = (
       counts: ReadonlyMap<string, number>,

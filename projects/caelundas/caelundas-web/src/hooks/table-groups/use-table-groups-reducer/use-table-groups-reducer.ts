@@ -28,7 +28,7 @@ export function useTableGroupsReducer(): UseTableGroupsReducerResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * What can be done to the groups at some levels: close some while one is open, open some while one is closed.
+     * What can be done to groups at some levels: close or open.
      */
     const getCollapseActions = (
       state: Pick<TableGroupsState, "expanded" | "groupIds" | "groupLevels">,
@@ -47,7 +47,7 @@ export function useTableGroupsReducer(): UseTableGroupsReducerResult {
       return { canCollapse: open > 0, canExpand: open < total };
     };
     /**
-     * The state after a change to which groups are open, or to which groups there are.
+     * The state after a change of open groups or of groups.
      */
     const reduceGroupActions = (
       state: TableGroupsState,
@@ -101,7 +101,7 @@ export function useTableGroupsReducer(): UseTableGroupsReducerResult {
       };
     };
     /**
-     * The shared state after a change, the same state when nothing changes, so nothing draws again.
+     * The shared state after a change; the same one when unchanged.
      */
     const reduceTableGroups = (
       state: TableGroupsState,

@@ -8,7 +8,7 @@ import type { MetricDescriptor } from "../../../components/calendar-display/cale
 // 🏷️ Types
 
 /**
- * Scales a chart: its axis, its tallest bar and its ticks as text.
+ * Scales a chart: axis, tallest bar and tick text.
  */
 export interface UseChartAxisResult {
   /**

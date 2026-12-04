@@ -7,7 +7,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Describes the metric groups' ids and flattens the tree to the rows it shows.
+ * Describes the metric groups and flattens the tree to rows.
  */
 export interface UseMetricGroupsResult {
   /**

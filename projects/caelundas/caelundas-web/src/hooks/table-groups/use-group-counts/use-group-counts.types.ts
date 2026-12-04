@@ -8,7 +8,7 @@ import type { EventGroupNode } from "../../../components/calendar-query/calendar
 // 🏷️ Types
 
 /**
- * Counts what the table's groups hold: distinct values per column, per group and per list.
+ * Counts what the table's groups hold.
  */
 export interface UseGroupCountsResult {
   /**

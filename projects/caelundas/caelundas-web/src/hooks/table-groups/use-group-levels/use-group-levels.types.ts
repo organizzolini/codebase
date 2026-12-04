@@ -7,7 +7,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Opens or closes every group of some levels, keeping the groups picked by name.
+ * Opens or closes every group of some levels.
  */
 export interface UseGroupLevelsResult {
   /**

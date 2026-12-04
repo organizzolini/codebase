@@ -6,7 +6,7 @@ import type { CSSProperties } from "react";
 // 🏷️ Types
 
 /**
- * Colors and sizes a group's row in the table: its tint, height, indent and top.
+ * Colors and sizes a group's row: tint, height, indent, top.
  */
 export interface UseGroupRowResult {
   /**

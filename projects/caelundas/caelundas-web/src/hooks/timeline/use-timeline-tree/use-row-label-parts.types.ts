@@ -3,7 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 // 🏷️ Types
 
 /**
- * The caret a group row leads with and the class and tint of its name pill.
+ * A group row's caret and its name pill's class and tint.
  */
 export interface UseRowLabelPartsResult {
   /**

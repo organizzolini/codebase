@@ -22,7 +22,7 @@ export function usePickerCursors(): UsePickerCursorsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The cursor a grid opens at for a range: its year, or the first year of the twelve holding it.
+     * The cursor a grid opens at for a range.
      */
     const getGridCursor = (mode: GridMode, range: DateRangeValue): number => {
       const year = Number(range.from.slice(0, 4));
@@ -46,7 +46,7 @@ export function usePickerCursors(): UsePickerCursorsResult {
       return cursor + direction * (mode === "year" ? 12 : 1);
     };
     /**
-     * The first of the month a range starts in, where the week grid opens.
+     * The first of the month a range starts in.
      */
     const getMonthCursor = (range: DateRangeValue): string => {
       return `${range.from.slice(0, "YYYY-MM".length)}-01`;

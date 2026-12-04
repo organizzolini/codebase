@@ -27,7 +27,7 @@ export function usePickerCells(): UsePickerCellsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * What a cell of the grid says: a month's name, a quarter or half-year's number, a year.
+     * What a grid cell says: month, quarter, half-year or year.
      */
     const describeCell = (mode: GridMode, month: number): string => {
       if (mode === "month") {
@@ -37,7 +37,7 @@ export function usePickerCells(): UsePickerCellsResult {
       return `${mode === "quarter" ? "Q" : "H"}${month / MODE_MONTHS[mode] + 1}`;
     };
     /**
-     * The cells of the month, quarter, half-year or year grid at a cursor: the year, or the first year of twelve.
+     * The cells of the grid at a cursor.
      */
     const listPeriodCells = (mode: GridMode, cursor: number): PeriodCell[] => {
       const cells: PeriodCell[] = [];
@@ -65,7 +65,7 @@ export function usePickerCells(): UsePickerCellsResult {
       return cells;
     };
     /**
-     * A week as a compact range: `Nov 22 – 28`, or `Nov 29 – Dec 5` across months.
+     * A week as a compact range: `Nov 22 – 28`.
      */
     const formatWeekLabel = (range: DateRangeValue): string => {
       const [, fromMonth = "1", fromDate = "1"] = range.from.split("-");
@@ -79,7 +79,7 @@ export function usePickerCells(): UsePickerCellsResult {
       return `${from} – ${MONTH_LABELS[Number(toMonth) - 1] ?? ""} ${Number(toDate)}`;
     };
     /**
-     * The weeks, Sunday to Saturday, that touch the month a cursor opens: one chip each.
+     * The Sunday-to-Saturday weeks touching the cursor's month.
      */
     const listWeekCells = (cursor: string): PeriodCell[] => {
       const last = getPeriod("month", cursor).to;

@@ -7,7 +7,7 @@ import type { MetricGroup } from "../../../components/calendar-display/calendar-
 // 🏷️ Types
 
 /**
- * Colors a chart: its groups, each series, and whether it is one plain color.
+ * Colors a chart's groups and series.
  */
 export interface UseChartColorsResult {
   /**

@@ -33,7 +33,7 @@ export function useGroupPages(): UseGroupPagesResult {
       );
     };
     /**
-     * The state after a change to the page size, the pages loaded, a list's own loading, or the lists' sizes.
+     * The state after a page-size, pages, loading or list-size change.
      */
     const reducePageActions = (
       state: TableGroupsState,

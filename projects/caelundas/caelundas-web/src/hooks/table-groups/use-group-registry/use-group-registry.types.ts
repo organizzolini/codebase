@@ -3,7 +3,7 @@ import type { TableGroupsState } from "../../../components/calendar-display/cale
 // 🏷️ Types
 
 /**
- * Registers and resets the table's groups, and tells when their ids or members changed.
+ * Registers and resets the table's groups.
  */
 export interface UseGroupRegistryResult {
   /**

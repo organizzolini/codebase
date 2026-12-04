@@ -35,7 +35,7 @@ export function useGroupIds(): UseGroupIdsResult {
       );
     };
     /**
-     * The ids of the first path through the groups: the first group at each level, down its first branch to the first leaf group.
+     * The ids of the first path: the first group per level.
      */
     const listFirstPath = (groups: readonly EventGroupNode[]): string[] => {
       const path: string[] = [];
@@ -53,13 +53,13 @@ export function useGroupIds(): UseGroupIdsResult {
       return listGroupEntries(groups).map((entry) => entry.id);
     };
     /**
-     * The level of every group of the tree, in the order of their sorted ids.
+     * Every group's level, in the order of its sorted ids.
      */
     const listGroupLevels = (groups: readonly EventGroupNode[]): number[] => {
       return listGroupEntries(groups).map((entry) => entry.level);
     };
     /**
-     * The table's data by value, so the pages loaded stay when the same data is made anew.
+     * The table's data by value, so loaded pages survive remaking.
      */
     const toResetKey = (
       data: Readonly<{

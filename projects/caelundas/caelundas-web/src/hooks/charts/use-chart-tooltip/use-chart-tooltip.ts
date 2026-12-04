@@ -25,7 +25,7 @@ export function useChartTooltip(): UseChartTooltipResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The piece at a position of a bar; none where the bar has fewer.
+     * The piece at a bar position, or none.
      */
     const findChartSegment = (
       bar: ChartBar,
@@ -34,7 +34,7 @@ export function useChartTooltip(): UseChartTooltipResult {
       return position === undefined ? undefined : bar.segments[position];
     };
     /**
-     * The first rows of a tooltip's list, the previous period's among them, and how many were left out.
+     * A tooltip's first rows and how many were left out.
      */
     const limitTooltipRows = <Row extends { name?: unknown }>(
       rows: readonly Row[] | undefined,
@@ -47,7 +47,7 @@ export function useChartTooltip(): UseChartTooltipResult {
       return { hidden: all.length - shown.length, shown };
     };
     /**
-     * A chart's stacked series, one per stack position, so they stay few however many groups show.
+     * A chart's stacked series, one per stack position.
      */
     const listChartSeries = (bars: readonly ChartBar[]): number[] => {
       let count = 0;
@@ -59,7 +59,7 @@ export function useChartTooltip(): UseChartTooltipResult {
       return Array.from({ length: count }, (_value, position) => position);
     };
     /**
-     * A group's label cut to fit under its column, with an ellipsis when it was cut.
+     * A group's label cut to fit its column.
      */
     const truncateChartLabel = (label = ""): string => {
       return label.length > LABEL_LENGTH

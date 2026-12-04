@@ -48,7 +48,7 @@ export function useMetricFormat(): UseMetricFormatResult {
       return format.format(epochMilliseconds);
     };
     /**
-     * One metric's value among a group's or the total's, or nothing when it was not asked for.
+     * One metric's value, or nothing when not asked for.
      */
     const findMetricValue = (
       values: readonly MetricValue[],
@@ -63,7 +63,7 @@ export function useMetricFormat(): UseMetricFormatResult {
       return undefined;
     };
     /**
-     * A metric's number as text, by its unit: separated counts, a span of time, a percent, or a date and time in the zone.
+     * A metric's number as text, by its unit.
      */
     const formatMetricValue = (
       metric: Readonly<MetricDescriptor>,

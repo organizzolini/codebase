@@ -20,7 +20,7 @@ export function useMetricGroups(): UseMetricGroupsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The sorted ids of every group, each one's level, and the first path: what the table's shared state is told.
+     * The sorted group ids, their levels, and the first path.
      */
     const describeMetricGroups = (
       groups: readonly MetricGroup[],
@@ -56,7 +56,7 @@ export function useMetricGroups(): UseMetricGroupsResult {
       };
     };
     /**
-     * The groups the tree shows with some open: each open group gives way to its subgroups, and the rest show themselves, in order.
+     * The groups the tree shows, open ones giving way to subgroups.
      */
     const flattenMetricGroups = (
       groups: readonly MetricGroup[],

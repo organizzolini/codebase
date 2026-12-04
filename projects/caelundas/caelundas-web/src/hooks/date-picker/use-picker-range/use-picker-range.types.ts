@@ -7,7 +7,7 @@ import type { CalendarViewName } from "../../../components/calendar-display/even
 // 🏷️ Types
 
 /**
- * Reads a picked range: its days, its text, its dates and the link's window for it.
+ * Reads a picked range: days, text, dates and window.
  */
 export interface UsePickerRangeResult {
   /**

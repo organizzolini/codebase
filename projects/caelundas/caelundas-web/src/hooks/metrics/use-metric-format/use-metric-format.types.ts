@@ -6,7 +6,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Writes a metric's value, and how it moved, as text by its unit.
+ * Writes a metric's value and movement as text.
  */
 export interface UseMetricFormatResult {
   /**

@@ -24,7 +24,7 @@ export function useChartSort(): UseChartSortResult {
       return sort.key === "metric" && sort.metric === metric;
     };
     /**
-     * The sorts after a click on a metric's sort button: appended ascending, then descending, then removed.
+     * The sorts after a click: ascending, descending, then removed.
      */
     const cycleMetricSort = (
       sorts: readonly GroupSort[] | undefined,
@@ -49,7 +49,7 @@ export function useChartSort(): UseChartSortResult {
       return next.length === 0 ? undefined : next;
     };
     /**
-     * The way a metric's sort orders the groups; none when no sort is by it.
+     * How a metric's sort orders the groups; none when unsorted.
      */
     const findMetricSortDirection = (
       sorts: readonly GroupSort[] | undefined,
@@ -58,7 +58,7 @@ export function useChartSort(): UseChartSortResult {
       return sorts?.find((sort) => isMetricSort(sort, metric))?.direction;
     };
     /**
-     * Why there is no chart to draw: a failed read, metrics not read yet, or no group; nothing when there is one.
+     * Why no chart draws: failed read, unread, or no group.
      */
     const findChartsNotice = (
       layout: Pick<UseMetricLayoutResult, "data" | "rows" | "status">,

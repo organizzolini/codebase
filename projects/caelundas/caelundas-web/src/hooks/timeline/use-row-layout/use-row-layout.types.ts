@@ -10,7 +10,7 @@ import type { GanttEvent } from "@codebase/presentation";
 // 🏷️ Types
 
 /**
- * Lays timeline group rows out: the rows of a group, its events' bars, and the groups still to place.
+ * Lays group rows out: rows, event bars, groups left to place.
  */
 export interface UseRowLayoutResult {
   /**

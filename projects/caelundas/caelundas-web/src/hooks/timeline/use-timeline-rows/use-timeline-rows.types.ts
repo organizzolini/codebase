@@ -12,7 +12,7 @@ import type {
 // 🏷️ Types
 
 /**
- * Lays the timeline's events out as Gantt rows by a grouping and sort.
+ * Lays events out as Gantt rows.
  */
 export interface UseTimelineRowsResult {
   /**

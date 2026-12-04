@@ -4,7 +4,7 @@ import type { EventGroupNode } from "../../../components/calendar-query/calendar
 // 🏷️ Types
 
 /**
- * Lists the ids, levels and first path of the table's groups, and the key that resets them.
+ * Lists the table groups' ids, levels and first path.
  */
 export interface UseGroupIdsResult {
   /**

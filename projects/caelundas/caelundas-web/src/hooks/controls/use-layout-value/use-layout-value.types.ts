@@ -7,7 +7,7 @@ import type { UseCalendarDisplayResult } from "../../calendar/use-calendar-displ
 // 🏷️ Types
 
 /**
- * What the Layout menu ticks and opens, and how a pick is written to the link.
+ * What the Layout menu ticks, and how a pick is written.
  */
 export interface UseLayoutValueResult {
   /**

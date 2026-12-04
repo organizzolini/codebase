@@ -37,7 +37,7 @@ export function useChartBars(): UseChartBarsResult {
       return `${String(Math.round(ratio * PERCENT_SCALE))}%`;
     };
     /**
-     * The whole the shares are taken of: the sum of the groups' values where the metric adds up, else none.
+     * The whole the shares are taken of, else none.
      */
     const findWhole = (
       rows: readonly MetricNode[],
@@ -52,7 +52,7 @@ export function useChartBars(): UseChartBarsResult {
       return metric.additive ? sum : 0;
     };
     /**
-     * What a group's bar is drawn from: its subgroups for a metric that adds up, else the group whole.
+     * What a group's bar draws: its subgroups, else the group.
      */
     const listParts = (
       node: MetricNode,
@@ -74,7 +74,7 @@ export function useChartBars(): UseChartBarsResult {
       return { previous: found?.previous ?? null, value: found?.value ?? null };
     };
     /**
-     * The pieces a group's bar is drawn from, each in its color with its share of every bar shown.
+     * A group bar's pieces, each colored with its share.
      */
     const toSegments = (
       node: MetricNode,
@@ -103,7 +103,7 @@ export function useChartBars(): UseChartBarsResult {
       return segments;
     };
     /**
-     * The bars of one metric's chart, a bar for each group shown, stacked by subgroups where the metric adds up.
+     * One metric's bars, stacked by subgroups where it adds up.
      */
     const buildChartBars = (
       rows: readonly MetricNode[],

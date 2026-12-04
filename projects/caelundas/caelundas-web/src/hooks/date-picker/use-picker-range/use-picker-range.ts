@@ -35,7 +35,7 @@ export function usePickerRange(): UsePickerRangeResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The smallest timeline scale whose span, opened on a range's first day, holds it all.
+     * The smallest timeline scale whose span holds the range.
      */
     const fitScale = (range: DateRangeValue): TimelineScale => {
       const anchor = parseCalendarDate(range.from, new Date());
@@ -59,7 +59,7 @@ export function usePickerRange(): UsePickerRangeResult {
       );
     };
     /**
-     * Reads a range as one day or `from – to`, the form the toolbar's titles take.
+     * A range as one day or `from – to`.
      */
     const formatRange = (range: DateRangeValue): string => {
       return range.from === range.to
@@ -84,7 +84,7 @@ export function usePickerRange(): UsePickerRangeResult {
       return `${date.getFullYear()}-${month}-${day}`;
     };
     /**
-     * The link's window for a range: the table's days, the timeline's fitting scale, or the first day.
+     * The link's window for a range, by view.
      */
     const toWindowSearch = (
       view: CalendarViewName,

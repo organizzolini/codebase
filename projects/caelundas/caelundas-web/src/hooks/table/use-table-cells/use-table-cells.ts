@@ -25,7 +25,7 @@ export function useTableCells(): UseTableCellsResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * The names of the tags an event has at or beneath a path, a tag beneath it by its path past the prefix.
+     * The names of an event's tags at or beneath a path.
      */
     const getTagCellText = (
       record: CalendarEventRecord,
@@ -58,7 +58,7 @@ export function useTableCells(): UseTableCellsResult {
       return format.format(date);
     };
     /**
-     * How long an event lasts as its largest units, or "Instant" when it lasts no time.
+     * How long an event lasts, or "Instant".
      */
     const formatEventDuration = (record: CalendarEventRecord): string => {
       return record.durationMinutes === 0
@@ -66,7 +66,7 @@ export function useTableCells(): UseTableCellsResult {
         : formatDurationSpan(record.durationMinutes, COMPACT_SPAN);
     };
     /**
-     * What a column's cell shows for an event: its name, a time, or the tags it has beneath the column's tag.
+     * What a column's cell shows for an event.
      */
     const getCellText = (
       record: CalendarEventRecord,
@@ -95,7 +95,7 @@ export function useTableCells(): UseTableCellsResult {
       );
     };
     /**
-     * The tags an event has beneath a path, each once, with their ids and paths past it.
+     * An event's tags beneath a path, each once, with ids and paths.
      */
     const getTagCellEntries = (
       record: CalendarEventRecord,

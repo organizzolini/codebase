@@ -37,7 +37,7 @@ export function useClusterRuns(): UseClusterRunsResult {
       return { names, records };
     };
     /**
-     * A cluster's title: its names, comma separated and cut short, with how many more follow.
+     * A cluster's title: its names, cut short, and how many follow.
      */
     const previewEvents = (names: readonly string[]): string => {
       let preview = "";
@@ -64,7 +64,7 @@ export function useClusterRuns(): UseClusterRunsResult {
         : clipped;
     };
     /**
-     * One bar for a run of markers: the marker itself when alone, or a count bar running until the run ends.
+     * One bar for a run: the lone marker, or a count bar.
      */
     const toCluster = (
       first: GanttEvent<TimelineBar>,

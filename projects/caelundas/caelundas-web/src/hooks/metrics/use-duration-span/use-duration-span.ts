@@ -25,7 +25,7 @@ export function useDurationSpan(): UseDurationSpanResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * A duration in minutes as its units, largest first, to the minute: `8 years, 11 months`; under a day, `3 h 20 min`.
+     * A duration in minutes as units, largest first: `3 h 20 min`.
      */
     const formatDurationSpan = (
       minutes: number,

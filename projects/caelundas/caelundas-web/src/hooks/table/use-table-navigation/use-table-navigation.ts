@@ -27,7 +27,7 @@ export function useTableNavigation(): UseTableNavigationResult {
   // 💪 Handlers
   const result = useMemo(() => {
     /**
-     * What the toolbar calls on the table: the days it lists a period at a time, stepped forward or back, and today.
+     * What the toolbar calls on the table: step and today.
      */
     const createTableNavigation = (
       context: Readonly<{
@@ -68,7 +68,7 @@ export function useTableNavigation(): UseTableNavigationResult {
       };
     };
     /**
-     * The events the table lists: those listed within the days from the anchor, in the data's zone.
+     * The events listed within the days from the anchor.
      */
     const listTableEvents = (
       context: Readonly<{
@@ -95,7 +95,7 @@ export function useTableNavigation(): UseTableNavigationResult {
       return listed;
     };
     /**
-     * The open groups with one more opened, or closed again if it was open.
+     * The open groups with one toggled.
      */
     const toggleExpanded = (
       expanded: ReadonlySet<string>,

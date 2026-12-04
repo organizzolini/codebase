@@ -30,7 +30,7 @@ export function useMetricTree(): UseMetricTreeResult {
       return findMetricValue(group.values, metric)?.value ?? 0;
     };
     /**
-     * How two groups order under one sort: by tag rank, name, or a metric's value, a missing value counting as zero.
+     * How two groups order under a sort: tag rank, name, or value.
      */
     const compareMetricGroups = (
       sort: GroupSort,
@@ -51,7 +51,7 @@ export function useMetricTree(): UseMetricTreeResult {
       return sign * compareNatural(left.rank ?? NO_RANK, right.rank ?? NO_RANK);
     };
     /**
-     * The tree with every level ordered by the sorts, the first sort first; the same tree when there are none.
+     * The tree with every level ordered by the sorts.
      */
     const sortMetricGroups = (
       groups: readonly MetricGroup[],

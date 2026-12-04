@@ -3,7 +3,7 @@ import type { CalendarNavigation } from "../../../components/calendar-controls/c
 // 🏷️ Types
 
 /**
- * The days to step through from the anchor, and who is told how.
+ * The days to step through, and who hears of it.
  */
 export interface UseNavigationSyncOptions {
   anchor: Date;
@@ -14,7 +14,7 @@ export interface UseNavigationSyncOptions {
 }
 
 /**
- * Tells the toolbar how to step through the days from the anchor, again whenever they change.
+ * Steps the toolbar through the days from the anchor.
  */
 export interface UseNavigationSyncResult {
   /**
