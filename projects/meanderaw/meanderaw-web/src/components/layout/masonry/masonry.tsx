@@ -1,7 +1,8 @@
 import { Children } from "react";
 
+import { useMasonry } from "../../../hooks/layout/use-masonry/use-masonry";
+
 import { CARD_CLASS } from "./masonry.constants";
-import { dealColumns, keyOf } from "./masonry.utilities";
 
 import type { ReactNode } from "react";
 
@@ -25,6 +26,7 @@ export function Masonry(properties: Readonly<MasonryProperties>): ReactNode {
   const { children, className, columns } = properties;
 
   // 🪝 Hooks
+  const { dealColumns, keyOf } = useMasonry();
 
   // 🏗 Setup
   const dealt = dealColumns(Children.toArray(children), columns);
