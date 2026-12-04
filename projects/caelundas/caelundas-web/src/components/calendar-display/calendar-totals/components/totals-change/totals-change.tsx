@@ -1,8 +1,8 @@
+import { useCompactMetricFormat } from "../../../../../hooks/use-calendar-display/use-compact-metric-format";
 import {
   formatMetricChange,
   formatMetricValue,
 } from "../../../calendar-metrics/calendar-metrics.utilities";
-import { formatMetricValueCompact } from "../../../calendar-metrics/components/calendar-metrics-compact/calendar-metrics-compact.utilities";
 
 import { DIRECTION_ARROWS, DIRECTION_WORDS } from "./totals-change.constants";
 
@@ -41,6 +41,7 @@ export function TotalsChange(
   } = properties;
 
   // 🪝 Hooks
+  const { formatMetricValueCompact } = useCompactMetricFormat();
 
   // 🏗 Setup
   const change = formatMetricChange(metric, value, previous);

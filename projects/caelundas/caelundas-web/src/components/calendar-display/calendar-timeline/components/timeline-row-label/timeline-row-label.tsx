@@ -1,6 +1,5 @@
+import { useRowLabelParts } from "../../../../../hooks/use-timeline-tree/use-row-label-parts";
 import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
-
-import { createRowCaret, getRowPill } from "./timeline-row-label.utilities";
 
 import type { ReactNode } from "react";
 
@@ -58,9 +57,13 @@ export function TimelineRowLabel(
   } = properties;
 
   // 🪝 Hooks
+  const { caret, pillClassName, tint } = useRowLabelParts(
+    collapsed,
+    fallback,
+    color,
+  );
 
   // 🏗 Setup
-  const { className: pillClassName, style: tint } = getRowPill(fallback, color);
 
   // 💪 Handlers
 
@@ -74,7 +77,7 @@ export function TimelineRowLabel(
   // 🎨 Markup
   const lead = (
     <>
-      {onToggle === undefined ? null : createRowCaret(collapsed)}
+      {onToggle === undefined ? null : caret}
       <TagLead
         className="mr-1 inline-flex shrink-0 items-center align-middle leading-none"
         icon={icon}

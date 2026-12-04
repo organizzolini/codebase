@@ -1,13 +1,13 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
+import { useCompactMetricFormat } from "../../../../../hooks/use-calendar-display/use-compact-metric-format";
+import { useRowFigures } from "../../../../../hooks/use-metric-layout/use-row-figures";
 import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
 import { formatMetricValue } from "../../../calendar-metrics/calendar-metrics.utilities";
-import { formatMetricValueCompact } from "../../../calendar-metrics/components/calendar-metrics-compact/calendar-metrics-compact.utilities";
 import { TotalsChange } from "../totals-change/totals-change";
 
 import { TotalsShareBar } from "./totals-share-bar";
 import { NEUTRAL_COLOR } from "./totals-subtotal.constants";
-import { readRowFigures } from "./totals-subtotal.utilities";
 
 import type {
   MetricDescriptor,
@@ -57,9 +57,10 @@ export function TotalsSubtotal(
   const { group, isExpandable } = node;
 
   // 🪝 Hooks
+  const { formatMetricValueCompact } = useCompactMetricFormat();
+  const { previous, share, value } = useRowFigures(group, metric, whole);
 
   // 🏗 Setup
-  const { previous, share, value } = readRowFigures(group, metric, whole);
   const full = formatMetricValue(metric, value, timeZone);
   const brief = formatMetricValueCompact(metric, value, timeZone);
   const abbreviated = brief !== full;

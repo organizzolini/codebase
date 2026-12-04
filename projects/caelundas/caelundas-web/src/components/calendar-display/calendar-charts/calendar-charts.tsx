@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 
+import { useCompactMetricFormat } from "../../../hooks/use-calendar-display/use-compact-metric-format";
 import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricLayout } from "../../../hooks/use-metric-layout/use-metric-layout";
 import { listChartMetrics } from "../calendar-metrics/calendar-metrics.utilities";
-import { formatMetricValueCompact } from "../calendar-metrics/components/calendar-metrics-compact/calendar-metrics-compact.utilities";
 
 import {
   buildChartBars,
@@ -40,6 +40,7 @@ export function CalendarCharts(
 
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
+  const { formatMetricValueCompact } = useCompactMetricFormat();
   // Dates cannot be charted, so a link that names them draws the rest.
   const metrics = useMemo(
     () => listChartMetrics(catalog, properties.metrics),

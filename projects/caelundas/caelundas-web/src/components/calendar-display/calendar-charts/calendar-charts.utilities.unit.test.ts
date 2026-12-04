@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -5,8 +6,8 @@ import {
   createChartSegment,
 } from "../../../../testing/chart-bars";
 import { getMetric } from "../../../../testing/metrics/metric-catalog";
+import { useCompactMetricFormat } from "../../../hooks/use-calendar-display/use-compact-metric-format";
 import { EMPTY_VALUE } from "../calendar-metrics/calendar-metrics.constants";
-import { formatMetricValueCompact } from "../calendar-metrics/components/calendar-metrics-compact/calendar-metrics-compact.utilities";
 
 import {
   buildChartBars,
@@ -30,6 +31,8 @@ import type {
   MetricNode,
 } from "../calendar-metrics/calendar-metrics.types";
 
+const { formatMetricValueCompact } = renderHook(() => useCompactMetricFormat())
+  .result.current;
 const EVENTS = getMetric("events");
 const TOTAL_DURATION = getMetric("duration");
 const UNIQUE_NAMES = getMetric("unique-names");
