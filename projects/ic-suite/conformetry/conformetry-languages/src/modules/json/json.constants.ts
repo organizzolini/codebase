@@ -1,8 +1,8 @@
 import type { LanguageValidatorDescriptor } from "@conformetry/core";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Extensions the JSON validator claims. */
 export const JSON_VALIDATOR_FILE_EXTENSIONS = [".json", ".jsonc"];

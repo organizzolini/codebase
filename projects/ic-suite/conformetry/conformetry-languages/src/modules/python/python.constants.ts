@@ -1,8 +1,8 @@
 import type { LanguageValidatorDescriptor } from "@conformetry/core";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Weight for a bridge finding that declares none. */
 export const DEFAULT_BRIDGE_WEIGHT = 1;

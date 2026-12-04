@@ -4,7 +4,7 @@ import { assertNoCollisions } from "./configuration.utilities";
 
 import type { GeneratorHook } from "@conformetry/core";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** Any JSON value, used to accept arbitrary JSON Schema input fragments. */
 const jsonSchemaDefinitionSchema: z.ZodType = z.lazy(() => {
@@ -25,7 +25,7 @@ const generatorHookSchema = (hookName: string): z.ZodType<GeneratorHook> => {
   });
 };
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /**
  * Raised when a run names no configuration file.

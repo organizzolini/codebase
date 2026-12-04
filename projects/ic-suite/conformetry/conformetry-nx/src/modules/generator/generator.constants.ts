@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Emitted plugin location, gitignored: a re-emit reverts edits. */
 export const DEFAULT_OUTPUT_PATH = ".conformetry/nx-generators";

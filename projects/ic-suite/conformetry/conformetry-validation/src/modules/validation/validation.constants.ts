@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Default score when unset: a perfect match, keeping runs strict. */
 export const DEFAULT_THRESHOLD = 1;

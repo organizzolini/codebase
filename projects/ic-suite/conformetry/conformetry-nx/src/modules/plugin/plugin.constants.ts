@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Glob for project descriptions; no glob can name the configured path. */
 export const PROJECT_CONFIGURATION_GLOB = "**/project.json";

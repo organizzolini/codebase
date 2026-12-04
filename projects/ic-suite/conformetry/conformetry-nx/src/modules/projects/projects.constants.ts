@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Filename Nx configures a project with. */
 export const PROJECT_CONFIGURATION_FILENAME = "project.json";

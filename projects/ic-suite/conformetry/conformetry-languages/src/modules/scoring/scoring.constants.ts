@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Weight of a finding that declares none. */
 export const DEFAULT_ERROR_WEIGHT = 1;

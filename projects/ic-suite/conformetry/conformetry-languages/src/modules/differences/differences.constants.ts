@@ -3,9 +3,9 @@ import type {
   ConformetryDifferenceType,
 } from "@conformetry/core";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Recognized error languages, for narrowing untrusted payloads. */
 export const CONFORMETRY_ERROR_LANGUAGES: readonly ConformetryDifferenceLanguage[] =

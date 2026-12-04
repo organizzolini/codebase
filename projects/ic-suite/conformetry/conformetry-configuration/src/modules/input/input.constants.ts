@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Options that configure the generator, not its inputs. */
 export const RESERVED_GENERATOR_OPTION_NAMES = new Set([

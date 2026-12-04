@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The plugin's package name, used to find its entry in `nx.json`. */
 export const CONFORMETRY_NX_PLUGIN_NAME = "@conformetry/nx";

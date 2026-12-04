@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Indent width for `--json` output, shared so every listing parses alike. */
 export const JSON_INDENT = 2;

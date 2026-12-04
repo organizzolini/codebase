@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Map key joining an instance's directory, name, and scope kind. */
 export const INSTANCE_KEY_SEPARATOR = "\u0000";

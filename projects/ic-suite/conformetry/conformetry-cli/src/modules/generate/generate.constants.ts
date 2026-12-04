@@ -1,8 +1,8 @@
 import { InputError } from "@conformetry/configuration";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** No template given or chosen; names are listed for non-interactive callers. */
 export const missingTemplateError = (

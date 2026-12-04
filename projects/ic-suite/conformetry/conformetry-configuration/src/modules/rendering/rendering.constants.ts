@@ -1,8 +1,8 @@
 import type { RenderOptions } from "mustache";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Render options; HTML escaping is off so `&` stays literal. */
 export const MUSTACHE_RENDER_OPTIONS: RenderOptions = {
