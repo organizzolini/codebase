@@ -1,5 +1,9 @@
 import type { SolfeggioSeed } from "./solfeggio.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 7 Solfeggio tones, with their pitch, interval, ratio, mode and function. */
 export const SOLFEGGIO_SEEDS: readonly SolfeggioSeed[] = [
   {

@@ -4,6 +4,8 @@ import type {
   TIMELINE_SCALES,
 } from "./calendar-views.constants";
 
+// 🏷️ Types
+
 /**
  * A link view name; the constants list defines the views.
  */

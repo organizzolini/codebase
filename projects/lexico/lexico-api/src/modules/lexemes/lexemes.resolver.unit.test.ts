@@ -8,12 +8,22 @@ import { describe, expect, it, vi } from "vitest";
 import { Lexeme } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createRepositoryMock } from "../../../testing/mocks";
+
 import { ORPHANED_GRAPHQL_TYPES } from "./lexemes.constants";
 import { LexemesResolver } from "./lexemes.resolver";
 import { LexemesService } from "./lexemes.service";
+import { FormsService } from "./modules/forms/forms.service";
+import { InflectionsService } from "./modules/inflections/inflections.service";
 import { LexemeType } from "./modules/lexeme-queries/lexeme.entities";
 
 describe(LexemesResolver, () => {
+  const mapper = new LexemesService(
+    createRepositoryMock<Lexeme>(),
+    new FormsService(),
+    new InflectionsService(),
+  );
+
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LexemesResolver, {
       mocks: [LexemesService],
@@ -33,6 +43,7 @@ describe(LexemesResolver, () => {
       findById: vi
         .fn<LexemesService["findById"]>()
         .mockResolvedValue(mockLexeme),
+      toLexemeType: (lexeme) => mapper.toLexemeType(lexeme),
     });
 
     const resolver = new LexemesResolver(mockService);
@@ -55,6 +66,7 @@ describe(LexemesResolver, () => {
       findByIds: vi
         .fn<LexemesService["findByIds"]>()
         .mockResolvedValue([mockLexeme1, mockLexeme2]),
+      toLexemeType: (lexeme) => mapper.toLexemeType(lexeme),
     });
 
     const resolver = new LexemesResolver(mockService);

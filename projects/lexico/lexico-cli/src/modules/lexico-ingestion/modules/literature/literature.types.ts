@@ -1,11 +1,11 @@
-// 🏷️ Types
-
 import type {
   CommandOptionChoice,
   CommandOptionValue,
 } from "../../lexico-ingestion.types";
 import type { Author, Text, TextCollection } from "@codebase/lexico-db";
 import type { PhrasingContent } from "mdast";
+
+// 🏷️ Types
 
 /** Typed author columns read from author metadata, in entity property names. */
 export interface AuthorAttributes {

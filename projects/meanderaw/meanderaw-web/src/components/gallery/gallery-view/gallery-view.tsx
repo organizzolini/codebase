@@ -3,6 +3,7 @@ import { useState } from "react";
 
 import { Button, ButtonGroup } from "@codebase/presentation";
 
+import { useGalleryView } from "../../../hooks/gallery/use-gallery-view/use-gallery-view";
 import { STRIP_CLASS } from "../gallery-cascader/components/gallery-segment/gallery-segment.constants";
 import { GalleryCascader } from "../gallery-cascader/gallery-cascader";
 import {
@@ -12,12 +13,6 @@ import {
 import { GallerySurface } from "../gallery-surface/gallery-surface";
 
 import { DisplayStrip } from "./components/display-strip/display-strip";
-import {
-  createViewNodes,
-  createViewPresets,
-  describeView,
-  isPresetActive,
-} from "./gallery-view.utilities";
 
 import type { ViewState } from "../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { GalleryCharacteristic } from "../meander-gallery/meanders-api.types";
@@ -47,6 +42,9 @@ export function GalleryView(
   const { characteristics, className, current, onApply } = properties;
 
   // 🪝 Hooks
+  const { createViewNodes, createViewPresets, describeView, isPresetActive } =
+    useGalleryView();
+
   const [open, setOpen] = useState(false);
 
   // 🏗 Setup

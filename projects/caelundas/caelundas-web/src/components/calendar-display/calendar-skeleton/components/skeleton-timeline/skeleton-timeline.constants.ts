@@ -2,12 +2,7 @@ import { listKeys } from "../../calendar-skeleton.utilities";
 
 import type { SkeletonTimelineRow } from "./skeleton-timeline.types";
 
-// ♟️ Constants
-
-/**
- * How far a group's pill indents per level, in rem.
- */
-export const INDENT_REM = 0.75;
+// 🔐 Private Constants
 
 const SHAPES = [
   { bar: "w-1/3 ms-[5%]", depth: 0, width: "w-20" },
@@ -21,6 +16,13 @@ const SHAPES = [
 ] as const;
 
 const ROW_KEYS = listKeys("row", 24);
+
+// 🔑 Public Constants
+
+/**
+ * How far a group's pill indents per level, in rem.
+ */
+export const INDENT_REM = 0.75;
 
 /**
  * Group rows of varied depth, each with a bar in time.

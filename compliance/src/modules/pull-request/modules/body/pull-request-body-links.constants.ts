@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import { z } from "zod";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const PULL_REQUEST_RELATED_HEADING = "## 🔗 Related";
 

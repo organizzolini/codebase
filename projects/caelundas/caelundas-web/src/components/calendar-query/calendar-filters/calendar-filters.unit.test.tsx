@@ -1,14 +1,16 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { fieldRule, filterGroup } from "../../../../testing/event-filters";
+import { useFilterFields } from "../../../hooks/query/use-filter-strip/hooks/use-filter-fields/use-filter-fields";
 import { CalendarNavigationSlot } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-slot.constants";
 
 import { CalendarFilters } from "./calendar-filters";
 import { STRIP_CLASS_NAME } from "./calendar-filters.constants";
-import { createEventFilterFields } from "./components/event-filter-model/event-filter-fields.utilities";
 
 import type { StripFold } from "../calendar-group-strip/components/strip-fold-button/strip-fold-button.types";
+const { createEventFilterFields } = renderHook(() => useFilterFields()).result
+  .current;
 
 describe(CalendarFilters, () => {
   it("applies its class name", () => {

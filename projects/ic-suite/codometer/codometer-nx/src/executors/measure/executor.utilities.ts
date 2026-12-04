@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { spawn } from "node:child_process";
 import path from "node:path";
 
@@ -14,6 +12,8 @@ import type {
   MeasureVerdict,
   ProcessOutput,
 } from "./executor.types";
+
+// 🌎 Public Functions
 
 /**
  * The shell command of one measurement: directories first, then the flags,
@@ -148,6 +148,8 @@ export async function runGroup(
     }),
   );
 }
+
+// 🔏 Private Functions
 
 /** Whether a parsed value is one verdict as the command line prints it. */
 function isVerdict(value: unknown): value is MeasureVerdict {

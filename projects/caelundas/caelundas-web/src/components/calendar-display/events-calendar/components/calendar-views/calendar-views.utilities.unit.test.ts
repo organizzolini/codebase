@@ -1,15 +1,17 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
+
+import { useCalendarViews } from "../../../../../hooks/calendar/use-calendar-views/use-calendar-views";
 
 import {
   CALENDAR_VIEW_LABELS,
   CALENDAR_VIEW_PERIODS,
   CALENDAR_VIEWS,
 } from "./calendar-views.constants";
-import {
-  isMetricView,
-  parseCalendarView,
-  toEventCalendarView,
-} from "./calendar-views.utilities";
+import { isMetricView, parseCalendarView } from "./calendar-views.utilities";
+
+const { toEventCalendarView } = renderHook(() => useCalendarViews()).result
+  .current;
 
 describe("calendar-views utilities", () => {
   describe(isMetricView, () => {

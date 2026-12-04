@@ -1,10 +1,10 @@
 import { use, useMemo } from "react";
 
+import { useCalendarGroups } from "../../../../../../../hooks/grid/use-calendar-groups/use-calendar-groups";
 import { CalendarAllDayControl } from "../../../calendar-grid/components/calendar-all-day/calendar-all-day-control";
 import { CalendarAllDayIcons } from "../../../calendar-grid/components/calendar-all-day/calendar-all-day-icons";
 import { CalendarOpenGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../calendar-groups/calendar-groups.utilities";
 
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "../../../calendar-grid/components/calendar-all-day/calendar-all-day.types";
@@ -56,6 +56,7 @@ export function CalendarMonthBand(
   } = properties;
 
   // 🪝 Hooks
+  const { groupCalendarEvents } = useCalendarGroups();
   const { ranks, roots, sorts } = use(CalendarGroupSortContext);
   const groups = useMemo(
     () =>
@@ -66,7 +67,7 @@ export function CalendarMonthBand(
         roots,
         sorts,
       }),
-    [events, groupColors, grouping, ranks, roots, sorts],
+    [groupCalendarEvents, events, groupColors, grouping, ranks, roots, sorts],
   );
 
   // 🏗 Setup

@@ -1,6 +1,6 @@
 import { Table, TableHeader } from "@codebase/presentation";
 
-import { getTableWidth } from "../../calendar-table.utilities";
+import { useTableColumns } from "../../../../../hooks/table/use-table-columns/use-table-columns";
 import { TableColumnHeads } from "../table-column-heads/table-column-heads";
 import { TableSizer } from "../table-sizer/table-sizer";
 
@@ -40,6 +40,7 @@ export function TableHeadStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { getTableWidth } = useTableColumns();
 
   // 🏗 Setup
 

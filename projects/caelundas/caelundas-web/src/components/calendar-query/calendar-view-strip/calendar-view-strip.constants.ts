@@ -1,18 +1,6 @@
 import type { ViewDefinition } from "./calendar-view-strip.types";
 
-// ♟️ Constants
-
-export const TITLE = "View";
-
-export const ALL_EVENTS_ID = "all-events";
-
-export const CUSTOM_ID = "custom";
-
-/** A chip styled like the buttons beside it. */
-export const CHIP_CLASS_NAME = "bg-background dark:bg-input/30";
-
-/** The icon of the chip while the link matches no view. */
-export const CUSTOM_VIEW_ICON = "pencil-ruler";
+// 🔐 Private Constants
 
 /** The twelve signs in order beneath Zodiac, which Body Signs keeps. */
 const SIGNS: readonly string[] = [
@@ -29,6 +17,20 @@ const SIGNS: readonly string[] = [
   "Aquarius",
   "Pisces",
 ].map((sign) => `Zodiac / ${sign}`);
+
+// 🔑 Public Constants
+
+export const TITLE = "View";
+
+export const ALL_EVENTS_ID = "all-events";
+
+export const CUSTOM_ID = "custom";
+
+/** A chip styled like the buttons beside it. */
+export const CHIP_CLASS_NAME = "bg-background dark:bg-input/30";
+
+/** The icon of the chip while the link matches no view. */
+export const CUSTOM_VIEW_ICON = "pencil-ruler";
 
 /** The views, in menu order. */
 export const VIEWS: readonly ViewDefinition[] = [

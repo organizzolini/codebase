@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Milliseconds in one minute. */
 export const MILLISECONDS_PER_MINUTE = 60_000;

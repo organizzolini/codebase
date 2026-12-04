@@ -2,7 +2,9 @@ import { createContext } from "react";
 
 import type { CalendarGroupSort } from "./calendar-groups.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The sorts and tag ranks the busy cells order their groups by.

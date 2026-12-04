@@ -1,15 +1,11 @@
 import { TableCell, TableRow } from "@codebase/presentation";
 
+import { useEventIndent } from "../../../../../hooks/table/use-event-indent/use-event-indent";
+import { useTableCells } from "../../../../../hooks/table/use-table-cells/use-table-cells";
+import { useTableColumns } from "../../../../../hooks/table/use-table-columns/use-table-columns";
 import { PILL_CLASS_NAME } from "../../calendar-table.constants";
-import {
-  getCellText,
-  isPositionColumn,
-  isTimeColumn,
-} from "../../calendar-table.utilities";
 import { TableNameCell } from "../table-name-cell/table-name-cell";
 import { TableTagCell } from "../table-tag-cell/table-tag-cell";
-
-import { getEventIndent } from "./table-event-row.utilities";
 
 import type { TableColumn, TableRowModel } from "../../calendar-table.types";
 import type { ReactNode } from "react";
@@ -35,6 +31,9 @@ export function TableEventRow(
   const { className, columns, row, timeZone } = properties;
 
   // 🪝 Hooks
+  const { getCellText } = useTableCells();
+  const { isPositionColumn, isTimeColumn } = useTableColumns();
+  const { indent } = useEventIndent(row.depth);
 
   // 🏗 Setup
 
@@ -53,9 +52,7 @@ export function TableEventRow(
       {columns.map((column, index) => (
         <TableCell
           key={column.id}
-          style={
-            index === 0 ? { paddingLeft: getEventIndent(row.depth) } : undefined
-          }
+          style={index === 0 ? { paddingLeft: indent } : undefined}
         >
           {isPositionColumn(column) ? (
             <span

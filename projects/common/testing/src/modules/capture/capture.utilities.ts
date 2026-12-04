@@ -3,6 +3,8 @@ import { expect, onTestFinished, vi } from "vitest";
 import type { CapturedOutput } from "./capture.types";
 import type { MockInstance } from "vitest";
 
+// 🌎 Public Functions
+
 /**
  * Clears `process.exitCode` for the running test, so a command's code cannot
  * leak; returns a reader. The prior code is restored after the test.
@@ -80,6 +82,8 @@ export function mockProcessExit(): MockInstance<typeof process.exit> {
 
   return exitSpy;
 }
+
+// 🔏 Private Functions
 
 /** The exit code the process will end with, as the code under test left it. */
 function readExitCode(): typeof process.exitCode {

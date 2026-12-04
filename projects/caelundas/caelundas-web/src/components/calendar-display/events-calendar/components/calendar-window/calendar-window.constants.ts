@@ -1,3 +1,7 @@
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 export const DAY_MILLISECONDS = 86_400_000;
 
 // One formatter per zone: the agenda formats every event's day, and building

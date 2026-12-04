@@ -6,13 +6,9 @@ import {
   DialogTitle,
 } from "@codebase/presentation";
 
+import { useClusterRows } from "../../../hooks/events/use-cluster-rows/use-cluster-rows";
 import { VirtualList } from "../../calendar-display/virtual-list/virtual-list";
 import { CalendarEventRow } from "../calendar-event-row/calendar-event-row";
-
-import {
-  getEventRowKey,
-  getRowHeight,
-} from "./calendar-cluster-dialog.utilities";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -48,6 +44,7 @@ export function CalendarClusterDialog(
   const { className, members, onClose, timeZone, title } = properties;
 
   // 🪝 Hooks
+  const { getEventRowKey, getRowHeight } = useClusterRows();
 
   // 🏗 Setup
 

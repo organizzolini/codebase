@@ -4,7 +4,7 @@ import {
   TAG_INFO_SQL,
 } from "../../../filtering/modules/query-building/event-filter-sql.constants";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** Whether the raw event `e` carries the progressive tag. */
 const PROGRESSIVE_SQL = `exists (
@@ -21,6 +21,15 @@ const PROGRESSIVE_SQL = `exists (
 
 /** An event's whole minutes. */
 const MINUTES_SQL = `floor(extract(epoch from e."end" - e."start") / 60)::integer`;
+
+/** The metrics of the groups a level makes, a row each. */
+const EVENT_METRICS_TAIL_SQL = `
+  select e.period{columns}
+  from events_in_periods e{levels}{where}
+  group by e.period{groupBy}
+`;
+
+// 🔑 Public Constants
 
 // Computed from the raw event `e` and its tags, so the raw statements read what
 // the facts hold.
@@ -68,13 +77,6 @@ export const EVENT_METRICS_HEAD_SQL = `
 /** Joins each event to its tag sets, which the children read. */
 export const EVENT_TAG_SETS_JOIN_SQL = `
     join calendar_event_tag_sets ts on ts.calendar_event_id = e.id`;
-
-/** The metrics of the groups a level makes, a row each. */
-const EVENT_METRICS_TAIL_SQL = `
-  select e.period{columns}
-  from events_in_periods e{levels}{where}
-  group by e.period{groupBy}
-`;
 
 /** The metrics of the groups a level makes. */
 export const EVENT_METRICS_SQL = `${EVENT_METRICS_HEAD_SQL}${EVENT_METRICS_TAIL_SQL}`;

@@ -3,6 +3,8 @@ import type { TAG_OPERATORS } from "../filtering/modules/query-building/event-fi
 import type { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 
+// 🏷️ Types
+
 /** A named filter set, written by tag names, not ids. */
 export interface Preset {
   description: string;

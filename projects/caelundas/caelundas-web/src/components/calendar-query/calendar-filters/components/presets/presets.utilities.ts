@@ -8,6 +8,8 @@ import type {
 } from "../event-filter-model/event-filters.types";
 import type { ResolvedPreset } from "./presets.types";
 
+// 🌎 Public Functions
+
 /**
  * Reads a preset the API answered as the calendar's own ReUI filter tree,
  * each node given an id from the preset's.
@@ -20,6 +22,8 @@ export function toPreset(preset: PresetFieldsFragment): ResolvedPreset {
     name: preset.name,
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Reads an API filter group as a ReUI group: rules first, then nested groups.

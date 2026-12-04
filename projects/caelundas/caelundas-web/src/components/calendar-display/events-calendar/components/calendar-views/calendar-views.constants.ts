@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /**
  * Every view the calendar offers, in the order the toolbar lists them.
  */

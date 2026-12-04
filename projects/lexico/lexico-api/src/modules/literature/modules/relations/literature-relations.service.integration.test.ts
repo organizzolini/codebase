@@ -17,12 +17,17 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
 } from "../../../../../testing/database";
-import { createEmptyConnection } from "../../literature.utilities";
+import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
 
+import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsService } from "./literature-relations.service";
 
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+const pagination = new LiteraturePaginationService();
+const createEmptyConnection = <T>(): Connection<T> =>
+  pagination.createEmptyConnection<T>();
 
 /** Boundary matrices run hundreds of statements, so they need time. */
 const MATRIX_TIMEOUT_MILLISECONDS = 120_000;
@@ -156,6 +161,7 @@ describe("literature relations integration suite", () => {
       database.repository(Line),
       database.repository(Text),
       database.repository(Token),
+      new LiteratureRelationsPagingService(new LiteraturePaginationService()),
     );
 
     authors["vergil"] = await database

@@ -3,16 +3,10 @@ import { useMemo } from "react";
 
 import { TableCell, TableRow } from "@codebase/presentation";
 
+import { useGroupCounts } from "../../../../../hooks/table-groups/use-group-counts/use-group-counts";
+import { useGroupRow } from "../../../../../hooks/table-groups/use-group-row/use-group-row";
 import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../calendar-table.constants";
-import { getGroupCounts } from "../../table-groups.utilities";
-
-import {
-  getGroupHeight,
-  getGroupIndent,
-  getGroupTint,
-  getGroupTop,
-} from "./table-group-row.utilities";
 
 import type { TableColumn, TableRowModel } from "../../calendar-table.types";
 import type { ReactNode } from "react";
@@ -52,9 +46,12 @@ export function TableGroupRow(
   } = properties;
 
   // 🪝 Hooks
+  const { getGroupHeight, getGroupIndent, getGroupTint, getGroupTop } =
+    useGroupRow();
+  const { getGroupCounts } = useGroupCounts();
   const counts = useMemo(
     () => getGroupCounts(row.node, columns, timeZone),
-    [columns, row.node, timeZone],
+    [columns, row.node, timeZone, getGroupCounts],
   );
 
   // 🏗 Setup

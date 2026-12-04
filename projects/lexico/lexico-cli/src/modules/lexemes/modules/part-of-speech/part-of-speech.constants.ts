@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import {
   adjectiveDeclensionValues,
   adjectiveDegreeValues,
@@ -9,6 +7,8 @@ import {
   prepositionCases,
   verbConjugationValues,
 } from "@codebase/lexico-db";
+
+// 🔐 Private Constants
 
 const isCompactStringArray = (
   values: readonly (number | string)[] | Readonly<Record<string, never>>,
@@ -34,6 +34,8 @@ const nounDeclensionValueList = compactStringValues(nounDeclensionValues);
 const nounGenderValueList = compactStringValues(nounGenders);
 const prepositionCaseValueList = compactStringValues(prepositionCases);
 const verbConjugationValueList = compactStringValues(verbConjugationValues);
+
+// 🔑 Public Constants
 
 // ♟️ POS regex constants
 export const nounDeclensionRegex = new RegExp(

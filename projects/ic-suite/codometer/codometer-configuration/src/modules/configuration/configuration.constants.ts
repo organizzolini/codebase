@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import type {
   CodometerAnalysis,
   CodometerCommentLanguage,
@@ -9,6 +7,10 @@ import type {
   CodometerInput,
 } from "./configuration.types";
 import type { CodometerSeverity } from "@codometer/core";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Extensions the configuration loader can read. */
 export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([

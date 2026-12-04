@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** Each is optional, since each command decides which it needs. */
 export const environmentSchema = z.object({
   /** Set by most CI providers; `installed-skills` words its remediation for a cloud agent. */

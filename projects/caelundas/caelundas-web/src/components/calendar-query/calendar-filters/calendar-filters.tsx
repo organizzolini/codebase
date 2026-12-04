@@ -9,8 +9,10 @@ import {
   useMediaQuery,
 } from "@codebase/presentation";
 
-import { useFilterQuery } from "../../../hooks/use-filter-query/use-filter-query";
-import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
+import { useFilterQuery } from "../../../hooks/query/use-filter-query/use-filter-query";
+import { useFilterTree } from "../../../hooks/query/use-filter-strip/hooks/use-filter-tree/use-filter-tree";
+import { useFilterStrip } from "../../../hooks/query/use-filter-strip/use-filter-strip";
+import { useStripLines } from "../../../hooks/query/use-strip-lines/use-strip-lines";
 import { OpenDatePickerContext } from "../../calendar-controls/calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationSlot } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-slot.constants";
 
@@ -21,13 +23,6 @@ import {
   TABLET_QUERY,
   TITLE,
 } from "./calendar-filters.constants";
-import {
-  createDateOpener,
-  deriveFilterStrip,
-  renderFiltersButton,
-  renderFoldButton,
-} from "./calendar-filters.utilities";
-import { countActiveEventFilterRules } from "./components/event-filter-model/event-filter-tree.utilities";
 import { FilterCascader } from "./components/filter-cascader/filter-cascader";
 import { FilterChipRow } from "./components/filter-chip-row/filter-chip-row";
 import { FilterFieldChip } from "./components/filter-field-chip/filter-field-chip";
@@ -85,6 +80,15 @@ export function CalendarFilters(
   } = properties;
 
   // 🪝 Hooks
+  const {
+    createDateOpener,
+    deriveFilterStrip,
+    renderFiltersButton,
+    renderFoldButton,
+  } = useFilterStrip();
+
+  const { countActiveEventFilterRules } = useFilterTree();
+
   const isTablet = useMediaQuery(TABLET_QUERY);
   const navigation = useContext(CalendarNavigationSlot);
   const openDatePicker = useContext(OpenDatePickerContext);

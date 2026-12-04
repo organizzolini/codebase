@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Glob characters; walks start at the literal prefix. */
 export const GLOB_MAGIC_CHARACTERS = /[!*+?@[\]{}()]/;

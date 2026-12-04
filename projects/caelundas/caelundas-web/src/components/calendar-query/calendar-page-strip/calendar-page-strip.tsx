@@ -9,12 +9,12 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
+import { useStripLines } from "../../../hooks/query/use-strip-lines/use-strip-lines";
+import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/query/use-strip-lines/use-strip-lines.constants";
+import { usePageStrip } from "../../../hooks/strips/use-page-strip/use-page-strip";
 import { TableGroupsContext } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 
 import { TITLE } from "./calendar-page-strip.constants";
-import { clampPages, getPageCount } from "./calendar-page-strip.utilities";
 import { PageMenu } from "./components/page-menu/page-menu";
 
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
@@ -37,6 +37,8 @@ export function CalendarPageStrip(
   const { className, view } = properties;
 
   // 🪝 Hooks
+  const { clampPages, getPageCount } = usePageStrip();
+
   const { reference } = useStripLines(view === "table");
   const { dispatch, state } = use(TableGroupsContext);
 

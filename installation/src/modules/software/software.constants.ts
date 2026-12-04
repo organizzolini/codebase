@@ -1,8 +1,10 @@
-// ♟️ Constants
-
 import { RELEASE_ARCHIVE_TOOLS } from "../release-archives/release-archives.constants";
 
 import type { GoTool, HelmPlugin, InfrastructureTool } from "./software.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The check that asks Python whether it is new enough. */
 export const PYTHON_VERSION_CHECK =

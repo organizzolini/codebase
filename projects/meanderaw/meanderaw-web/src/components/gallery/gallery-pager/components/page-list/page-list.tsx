@@ -7,8 +7,9 @@ import {
   DropdownMenuLabel,
 } from "@codebase/presentation";
 
+import { usePageOffset } from "../../../../../hooks/gallery/use-page-offset/use-page-offset";
+
 import { PAGE_ITEM_HEIGHT, PAGE_OVERSCAN } from "./page-list.constants";
-import { startOffset } from "./page-list.utilities";
 
 import type { ReactNode } from "react";
 
@@ -35,6 +36,8 @@ export function PageList(properties: Readonly<PageListProperties>): ReactNode {
   const { first, last, onPage, pageCount } = properties;
 
   // 🪝 Hooks
+  const { startOffset } = usePageOffset();
+
   const [element, setElement] = useState<HTMLElement | null>(null);
   const virtualizer = useVirtualizer({
     count: pageCount,

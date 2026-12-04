@@ -7,6 +7,7 @@ import { PronunciationModule } from "../../../lexemes/modules/pronunciation/pron
 import { TranslationsModule } from "../../../lexemes/modules/translations/translations.module";
 import { WordsModule } from "../../../lexemes/modules/words/words.module";
 import { ManualModule } from "../../../manual/manual.module";
+import { IngestionOptionsModule } from "../ingestion-options/ingestion-options.module";
 
 import { DictionaryCommand } from "./dictionary.command";
 
@@ -17,6 +18,7 @@ import { DictionaryCommand } from "./dictionary.command";
   controllers: [],
   exports: [DictionaryCommand],
   imports: [
+    IngestionOptionsModule,
     FormsModule,
     LexemesModule,
     ManualModule,

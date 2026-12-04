@@ -14,6 +14,7 @@ import { NumeralsService } from "../../../numerals/numerals.service";
 
 import { LiteratureWordLinkingService } from "./literature-word-linking.service";
 import { LiteratureService } from "./literature.service";
+import { LiteratureAttributesService } from "./modules/attributes/literature-attributes.service";
 import { LiteratureLibraryScanService } from "./modules/text-ingestion/literature-library-scan.service";
 import { LiteratureTextIngestionService } from "./modules/text-ingestion/literature-text-ingestion.service";
 import { LiteratureWordNormalizationService } from "./modules/text-ingestion/literature-word-normalization.service";
@@ -100,6 +101,7 @@ describe(LiteratureService, () => {
   beforeAll(async () => {
     const built = await buildTestingModule(LiteratureService, {
       providers: [
+        LiteratureAttributesService,
         {
           provide: getRepositoryToken(Author),
           useValue: createRepositoryMock<Author>(),
@@ -216,6 +218,7 @@ describe(LiteratureService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LiteratureService, {
       providers: [
+        LiteratureAttributesService,
         {
           provide: getRepositoryToken(Author),
           useValue: createRepositoryMock<Author>(),
@@ -270,6 +273,7 @@ describe(LiteratureService, () => {
       literatureTextIngestionService,
       literatureWordLinkingService,
       logger,
+      new LiteratureAttributesService(),
     );
 
     expect(initializedService).toBeDefined();
@@ -281,6 +285,7 @@ describe(LiteratureService, () => {
 
     await buildTestingModule(LiteratureService, {
       providers: [
+        LiteratureAttributesService,
         { provide: getRepositoryToken(Author), useValue: authorRepository },
         { provide: getRepositoryToken(Line), useValue: lineRepository },
         { provide: NumeralsService, useValue: numeralsService },

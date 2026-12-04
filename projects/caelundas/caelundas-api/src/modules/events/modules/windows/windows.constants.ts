@@ -1,6 +1,10 @@
 import { TimelineScale } from "./timeline-scale.entities";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+const DAY_MINUTES = 1440;
+
+// 🔑 Public Constants
 
 /**
  * How many days the agenda lists from the day it opens on.
@@ -11,8 +15,6 @@ export const AGENDA_DAY_COUNT = 30;
 export const BUFFER_DAYS = 1;
 
 export const DAY_MILLISECONDS = 86_400_000;
-
-const DAY_MINUTES = 1440;
 
 /** Minutes per timeline column, at each scale. */
 export const COLUMN_MINUTES: Readonly<Record<TimelineScale, number>> = {

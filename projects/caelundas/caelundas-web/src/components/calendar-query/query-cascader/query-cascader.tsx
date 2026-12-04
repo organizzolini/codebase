@@ -2,20 +2,11 @@ import { useState } from "react";
 
 import { Cascader } from "@codebase/presentation";
 
-import { useScrollExpandedToTop } from "../../../hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
+import { useCascaderPress } from "../../../hooks/cascader/use-cascader-press/use-cascader-press";
+import { useQueryCascader } from "../../../hooks/cascader/use-query-cascader/use-query-cascader";
+import { useScrollExpandedToTop } from "../../../hooks/query/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
 
 import { QueryCascaderPanel } from "./components/query-cascader-panel/query-cascader-panel";
-import {
-  createPressHandlers,
-  toPickModel,
-  toRowItems,
-  toRowLabel,
-  toSharedProperties,
-} from "./query-cascader-press.utilities";
-import {
-  closeParentOnLeft,
-  listOpenBranches,
-} from "./query-cascader.utilities";
 
 import type { CascaderActionItem, CascaderNode } from "@codebase/presentation";
 import type { KeyboardEvent, ReactNode } from "react";
@@ -110,6 +101,9 @@ export function QueryCascader(
   } = properties;
 
   // 🪝 Hooks
+  const press = useCascaderPress();
+  const { closeParentOnLeft, listOpenBranches } = useQueryCascader();
+
   const [query, setQuery] = useState("");
   const { reference } = useScrollExpandedToTop();
   // A tree keeps its open branches here, so Left can close a parent.
@@ -118,7 +112,7 @@ export function QueryCascader(
   );
 
   // 🏗 Setup
-  const model = toPickModel(items, {
+  const model = press.toPickModel(items, {
     branchBoxes,
     branchSplit,
     cascade,
@@ -126,7 +120,7 @@ export function QueryCascader(
     selectable,
     value,
   });
-  const rows = toRowItems(items, model, properties);
+  const rows = press.toRowItems(items, model, properties);
   const panel = (
     <QueryCascaderPanel
       mode={mode}
@@ -139,7 +133,7 @@ export function QueryCascader(
     setOpen(next);
     onExpandedChange?.(next);
   };
-  const shared = toSharedProperties({
+  const shared = press.toSharedProperties({
     current,
     defaultExpanded,
     expanded,
@@ -152,7 +146,7 @@ export function QueryCascader(
   });
 
   // 💪 Handlers
-  const { handleValueChange } = createPressHandlers({
+  const { handleValueChange } = press.createPressHandlers({
     items,
     model,
     onValueChange,
@@ -185,7 +179,7 @@ export function QueryCascader(
           items={rows}
           mode={mode}
           onValueChange={handleValueChange}
-          renderLabel={toRowLabel(model)}
+          renderLabel={press.toRowLabel(model)}
           selectable={model.selectable}
           value={model.shown}
           multiple

@@ -1,14 +1,8 @@
-import { isLookupEntry } from "../../../hooks/use-lookup-history/use-lookup-history.utilities";
+import { useEntryKind } from "../../../hooks/history/use-entry-kind/use-entry-kind";
+import { useHistoryList } from "../../../hooks/history/use-history-list/use-history-list";
 import { HistoryLexeme } from "../history-lexeme/history-lexeme";
 
-import {
-  entryDetail,
-  entryKey,
-  entryOrigin,
-  entryTitle,
-} from "./history-list.utilities";
-
-import type { HistoryEntry } from "../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../hooks/history/use-lookup-history/use-lookup-history.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type
@@ -46,6 +40,9 @@ export function HistoryList(
   } = properties;
 
   // 🪝 Hooks
+  const { entryDetail, entryKey, entryOrigin, entryTitle } = useHistoryList();
+
+  const { isLookupEntry } = useEntryKind();
 
   // 🏗 Setup
 

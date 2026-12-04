@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Marker that guards each block against being appended twice. */
 export const MARKERS = {

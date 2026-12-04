@@ -3,18 +3,18 @@ import { useMemo } from "react";
 
 import { Button, ButtonGroup } from "@codebase/presentation";
 
+import { useFieldNodes } from "../../../hooks/cascader/use-field-nodes/use-field-nodes";
+import { useMoveItem } from "../../../hooks/gallery/use-move-item/use-move-item";
 import { GallerySegment } from "../gallery-cascader/components/gallery-segment/gallery-segment";
 import {
   SEGMENT_CLASS,
   STRIP_CLASS,
 } from "../gallery-cascader/components/gallery-segment/gallery-segment.constants";
-import { moveItem } from "../gallery-cascader/components/gallery-segment/gallery-segment.utilities";
 import { GalleryCascader } from "../gallery-cascader/gallery-cascader";
 import {
   DESCRIPTION_CLASS,
   SURFACE_PICKER_CLASS,
 } from "../gallery-cascader/gallery-cascader.constants";
-import { createFieldNodes } from "../gallery-cascader/gallery-cascader.utilities";
 import { GallerySurface } from "../gallery-surface/gallery-surface";
 
 import {
@@ -49,7 +49,14 @@ export function GalleryGroupBy(
   const { className, fields, grouping, onGroupingChange } = properties;
 
   // 🪝 Hooks
-  const items = useMemo(() => createFieldNodes(fields), [fields]);
+  const { moveItem } = useMoveItem();
+
+  const { createFieldNodes } = useFieldNodes();
+
+  const items = useMemo(
+    () => createFieldNodes(fields),
+    [createFieldNodes, fields],
+  );
 
   // 🏗 Setup
 

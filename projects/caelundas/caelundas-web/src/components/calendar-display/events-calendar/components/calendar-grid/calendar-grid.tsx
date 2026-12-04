@@ -2,15 +2,15 @@ import { useMemo } from "react";
 
 import { EventCalendar, EventCalendarContent } from "@codebase/presentation";
 
-import { useCalendarClusters } from "../../../../../hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
-import { useCalendarGridRenderers } from "../../../../../hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
-import { createTagRanks } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
+import { useCalendarClusters } from "../../../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
+import { useCalendarGridRenderers } from "../../../../../hooks/calendar/use-calendar-grid-renderers/use-calendar-grid-renderers";
+import { useCalendarViews } from "../../../../../hooks/calendar/use-calendar-views/use-calendar-views";
+import { useEventsCalendar } from "../../../../../hooks/calendar/use-events-calendar/use-events-calendar";
+import { useCalendarGroups } from "../../../../../hooks/grid/use-calendar-groups/use-calendar-groups";
+import { useGroupSorting } from "../../../../../hooks/query/use-event-groups/hooks/use-group-sorting/use-group-sorting";
 import { NO_NATIVE_TOOLTIP } from "../../events-calendar.constants";
-import { getViewLayout } from "../../events-calendar.utilities";
 import { CalendarGroupSortContext } from "../calendar-groups/calendar-groups.constants";
-import { getRootOrder } from "../calendar-groups/calendar-groups.utilities";
 import { CalendarMonth } from "../calendar-month/calendar-month";
-import { toEventCalendarView } from "../calendar-views/calendar-views.utilities";
 
 import { CalendarGridNavigation } from "./calendar-grid-navigation";
 
@@ -92,10 +92,15 @@ export function CalendarGrid(
   } = properties;
 
   // 🪝 Hooks
-  const roots = useMemo(() => getRootOrder(facets), [facets]);
+  const { createTagRanks } = useGroupSorting();
+
+  const { getViewLayout } = useEventsCalendar();
+  const { getRootOrder } = useCalendarGroups();
+  const { toEventCalendarView } = useCalendarViews();
+  const roots = useMemo(() => getRootOrder(facets), [getRootOrder, facets]);
   const groupSort = useMemo(
     () => ({ ranks: createTagRanks(facets), roots, sorts: sort }),
-    [facets, roots, sort],
+    [createTagRanks, facets, roots, sort],
   );
   const clustered = useCalendarClusters({
     anchor,

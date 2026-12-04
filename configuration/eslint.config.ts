@@ -1361,10 +1361,6 @@ export default [
   // Utility files should expose only imports plus top-level functions.
   {
     files: ["**/*.utilities.ts"],
-    ignores: [
-      "**/projects/caelundas/caelundas-cli/testing/aspect-test.utilities.ts",
-      "**/testing/aspect-test.utilities.ts",
-    ],
     rules: {
       "no-restricted-syntax": [
         "error",

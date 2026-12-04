@@ -23,7 +23,7 @@ import {
   FACETS_CACHE,
 } from "./calendar-loader.constants";
 
-import type { CalendarSearch } from "../../../../../hooks/use-calendar-search/calendar-search.types";
+import type { CalendarSearch } from "../../../../../hooks/calendar/use-calendar-search/calendar-search.types";
 import type { EventFilterQuery } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type { ResolvedPreset } from "../../../../calendar-query/calendar-filters/components/presets/presets.types";
 import type { EventGroupLevel } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
@@ -34,6 +34,8 @@ import type {
   EventsDataset,
   Period,
 } from "./calendar-records.types";
+
+// 🌎 Public Functions
 
 /**
  * Reads the events in the view's period, plus a buffer, that pass the filter.
@@ -80,6 +82,8 @@ export async function loadCalendar(
     presets,
   };
 }
+
+// 🔏 Private Functions
 
 /**
  * Explains why the view's days hold no events. A second query runs only when

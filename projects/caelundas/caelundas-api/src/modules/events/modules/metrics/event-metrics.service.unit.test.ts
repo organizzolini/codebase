@@ -1,3 +1,4 @@
+import { getEntityManagerToken } from "@nestjs/typeorm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -12,11 +13,15 @@ import { EventFilterValuesService } from "../filtering/modules/values/event-filt
 import { EventGroupingService } from "../grouping/event-grouping.service";
 
 import { EventMetricsService } from "./event-metrics.service";
+import { EventMetricsCatalogBuilderService } from "./modules/catalog/event-metrics-catalog-builder.service";
 import { EventMetricsCatalogService } from "./modules/catalog/event-metrics-catalog.service";
+import { EventMetricsFactsRowsService } from "./modules/facts/event-metrics-facts-rows.service";
 import { EventMetricsFactsService } from "./modules/facts/event-metrics-facts.service";
+import { EventMetricsMeasuresService } from "./modules/measures/event-metrics-measures.service";
 import { EventMetricsQueryService } from "./modules/query-building/event-metrics-query.service";
+import { EventMetricsRollupService } from "./modules/rollups/event-metrics-rollup.service";
+import { EventMetricsTreeService } from "./modules/tree/event-metrics-tree.service";
 
-import type { MetricCatalog } from "./modules/catalog/event-metrics-catalog.types";
 import type { EventMetricsInputEntity } from "./modules/inputs/event-metrics-input.entities";
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
@@ -51,14 +56,13 @@ describe(EventMetricsService, () => {
     EventFilterValuesService,
     EventGroupingService,
     EventMetricsQueryService,
-    {
-      provide: EventMetricsCatalogService,
-      useValue: {
-        getCatalog: vi
-          .fn<() => Promise<MetricCatalog>>()
-          .mockResolvedValue(createSeedCatalog()),
-      },
-    },
+    EventMetricsRollupService,
+    EventMetricsTreeService,
+    EventMetricsCatalogBuilderService,
+    EventMetricsCatalogService,
+    EventMetricsFactsRowsService,
+    EventMetricsMeasuresService,
+    { provide: getEntityManagerToken(), useValue: {} },
     { provide: EventMetricsFactsService, useValue: { compile: compileFacts } },
     {
       provide: EventsService,
@@ -73,6 +77,10 @@ describe(EventMetricsService, () => {
   });
 
   beforeEach(() => {
+    vi.spyOn(
+      EventMetricsCatalogService.prototype,
+      "getCatalog",
+    ).mockResolvedValue(createSeedCatalog());
     select.mockReset();
     compileFacts.mockReset();
     // The facts answer nothing unless a test says so, leaving the events.

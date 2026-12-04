@@ -1,9 +1,10 @@
 import { cn, Frame, FramePanel } from "@codebase/presentation";
 
+import { useLibraryTextTree } from "../../../hooks/library/use-library-text-tree/use-library-text-tree";
+
 import { LibraryNumberGrid } from "./components/library-number-range/library-number-grid";
 import { LibraryNumberRange } from "./components/library-number-range/library-number-range";
 import { LibraryTextNode } from "./library-text-node";
-import { splitLevel } from "./library-text-tree.utilities";
 
 import type { LibraryTextRow } from "../library-grid/library-grid.types";
 import type { ReactNode } from "react";
@@ -41,6 +42,7 @@ export function LibraryTextTree(
   } = properties;
 
   // 🪝 Hooks
+  const { splitLevel } = useLibraryTextTree();
 
   // 🏗 Setup
   const { groups, rows: listed } = splitLevel(rows, depth);

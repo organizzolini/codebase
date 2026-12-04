@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Injection token for the options `CheckpointerModule.forRoot` receives. */
 export const CHECKPOINTER_OPTIONS = Symbol("CHECKPOINTER_OPTIONS");

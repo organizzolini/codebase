@@ -58,6 +58,7 @@ import {
 } from "../../ephemeris.constants";
 import { EphemerisConstantsService } from "../constants-lookup/ephemeris-constants.service";
 import { MathService } from "../math/math.service";
+import { EphemerisResultService } from "../results/ephemeris-result.service";
 import { EphemerisTimeService } from "../time/ephemeris-time.service";
 
 import { EphemerisCoordinateService } from "./ephemeris-coordinate.service";
@@ -99,6 +100,7 @@ describe(EphemerisCoordinateService, () => {
       { provide: EphemerisConstantsService, useValue: constantsService },
       { provide: MathService, useValue: mathService },
       { provide: EphemerisTimeService, useValue: timeService },
+      EphemerisResultService,
     ],
   };
 

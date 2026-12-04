@@ -1,5 +1,3 @@
-// 🛠️ Utilities
-
 import { spawn } from "node:child_process";
 
 import type {
@@ -10,6 +8,8 @@ import type {
   CheckVerdictRecord,
   ProcessOutput,
 } from "./executor.types";
+
+// 🌎 Public Functions
 
 /**
  * Groups batch tasks that share a command and mode, so each group shares one
@@ -102,6 +102,8 @@ export async function runGroup(args: {
 
   return results;
 }
+
+// 🔏 Private Functions
 
 /** The shell command that judges every directory of a group in one process. */
 function buildCommand(group: CheckTaskGroup): string {

@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
+import { useTagPill } from "../../../hooks/query/use-tag-pill/use-tag-pill";
 import { TagIconsContext } from "../tag-pill-label/tag-pill-label.constants";
-import { createTagIcons } from "../tag-pill-label/tag-pill-label.utilities";
 
 import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -26,7 +26,9 @@ export function TagIconsProvider(
   const { children, className, facets } = properties;
 
   // 🪝 Hooks
-  const icons = useMemo(() => createTagIcons(facets), [facets]);
+  const { createTagIcons } = useTagPill();
+
+  const icons = useMemo(() => createTagIcons(facets), [createTagIcons, facets]);
 
   // 🏗 Setup
 

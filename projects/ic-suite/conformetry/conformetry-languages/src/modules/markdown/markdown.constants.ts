@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { LanguageValidatorDescriptor } from "@conformetry/core";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Extensions the markdown validator claims. */
 export const MARKDOWN_VALIDATOR_FILE_EXTENSIONS = [".md"];

@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Metric path counting the files a target's globs claimed. */
 export const FILES_METRIC_PATH = "files";

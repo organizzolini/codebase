@@ -3,6 +3,7 @@ import { Args as Arguments, Query, Resolver } from "@nestjs/graphql";
 
 import { mapConnection } from "@codebase/interface";
 
+import { SearchMatchingService } from "./modules/matching/search-matching.service";
 import { SearchEnglishArguments } from "./modules/search-arguments/search-english-arguments.entities";
 import { SearchLatinArguments } from "./modules/search-arguments/search-latin-arguments.entities";
 import {
@@ -11,7 +12,6 @@ import {
 } from "./modules/search-results/search.entities";
 import { ENGLISH_SEARCH_RESULT_LIMIT } from "./search.constants";
 import { SearchService } from "./search.service";
-import { toLexemeSearchResult } from "./search.utilities";
 
 import type { Connection } from "@codebase/interface";
 
@@ -24,6 +24,8 @@ export class SearchResolver {
 
   public constructor(
     @Inject(SearchService) private readonly searchService: SearchService,
+    @Inject(SearchMatchingService)
+    private readonly matchingService: SearchMatchingService,
   ) {}
 
   // 🔎 Queries
@@ -40,7 +42,7 @@ export class SearchResolver {
   ): Promise<Connection<LexemeSearchResult>> {
     return mapConnection(
       await this.searchService.searchEnglish(arguments_.query, arguments_),
-      toLexemeSearchResult,
+      (value) => this.matchingService.toLexemeSearchResult(value),
     );
   }
 
@@ -57,7 +59,7 @@ export class SearchResolver {
   ): Promise<Connection<LexemeSearchResult>> {
     return mapConnection(
       await this.searchService.searchLatin(arguments_.query, arguments_),
-      toLexemeSearchResult,
+      (value) => this.matchingService.toLexemeSearchResult(value),
     );
   }
 

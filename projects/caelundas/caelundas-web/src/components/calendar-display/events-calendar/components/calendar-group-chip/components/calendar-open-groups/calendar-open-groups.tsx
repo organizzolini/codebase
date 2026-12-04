@@ -1,14 +1,10 @@
 import { use, useState } from "react";
 
+import { useOpenGroups } from "../../../../../../../hooks/grid/use-open-groups/use-open-groups";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
 import { CalendarGroupList } from "../calendar-group-list/calendar-group-list";
 
 import { CalendarGroupCard } from "./calendar-group-card";
-import {
-  getInitialOpen,
-  getSubGroups,
-  toggleOpen,
-} from "./calendar-open-groups.utilities";
 
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
@@ -83,6 +79,7 @@ export function CalendarOpenGroups(
   } = properties;
 
   // 🪝 Hooks
+  const { getInitialOpen, getSubGroups, toggleOpen } = useOpenGroups();
   const sort = use(CalendarGroupSortContext);
   const [toggled, setToggled] = useState<ReadonlySet<string>>(() =>
     getInitialOpen(initialOpen),

@@ -1,7 +1,7 @@
+import { useEdgeBlocks } from "../../../../../hooks/grid/use-edge-blocks/use-edge-blocks";
 import { CalendarEventChip } from "../../../../calendar-events/calendar-event-chip/calendar-event-chip";
 import { EventQueryMenu } from "../../../../calendar-events/event-query-menu/event-query-menu";
 
-import { isEdgeId } from "./components/calendar-edges/calendar-edges.utilities";
 import { CalendarGroupBlock } from "./components/calendar-group-block/calendar-group-block";
 
 import type { EventGrouping } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
@@ -55,6 +55,7 @@ export function CalendarGridEvent(
   } = properties;
 
   // 🪝 Hooks
+  const { isEdgeId } = useEdgeBlocks();
 
   // 🏗 Setup
   // 💪 Handlers

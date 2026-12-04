@@ -1,14 +1,9 @@
 import { useMemo } from "react";
 
+import { useOverflowRows } from "../../../hooks/events/use-overflow-rows/use-overflow-rows";
 import { formatCalendarDay } from "../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
 import { VirtualList } from "../../calendar-display/virtual-list/virtual-list";
 import { CalendarEventRow } from "../calendar-event-row/calendar-event-row";
-
-import {
-  getEventRowKey,
-  getRowHeight,
-  listDayEvents,
-} from "./calendar-overflow-list.utilities";
 
 import type { CalendarEventRecord } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -39,11 +34,12 @@ export function CalendarOverflowList(
   const { className, day, events, timeZone } = properties;
 
   // 🪝 Hooks
+  const { getEventRowKey, getRowHeight, listDayEvents } = useOverflowRows();
   // The day's events in order, each once, an event already under way when
   // the day began marked ongoing, the way the table lists them.
   const rows = useMemo(
     () => listDayEvents(events, day, timeZone),
-    [day, events, timeZone],
+    [listDayEvents, day, events, timeZone],
   );
 
   // 🏗 Setup

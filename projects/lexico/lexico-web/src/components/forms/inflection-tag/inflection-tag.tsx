@@ -1,6 +1,6 @@
 import { PillBadge } from "@codebase/presentation";
 
-import { describeTag } from "./inflection-tag.utilities";
+import { useInflectionTag } from "../../../hooks/forms/use-inflection-tag/use-inflection-tag";
 
 import type { ReactNode } from "react";
 
@@ -28,6 +28,7 @@ export function InflectionTag(
   const { className, selected = false, value } = properties;
 
   // 🪝 Hooks
+  const { describeTag } = useInflectionTag();
 
   // 🏗 Setup
   const { label, name, variant } = describeTag(value, selected);

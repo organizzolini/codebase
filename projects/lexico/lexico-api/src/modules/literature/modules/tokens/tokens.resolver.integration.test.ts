@@ -15,6 +15,7 @@ import {
   seedReadingPassage,
 } from "../../../../../testing/fixtures/reading-passage";
 import { createLiteratureServices } from "../../../../../testing/literature-services";
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 
 import { TokensResolver } from "./tokens.resolver";
 
@@ -78,7 +79,10 @@ describe("tokens resolver integration suite", () => {
       Word,
     ]);
     passage = await seedReadingPassage(database.dataSource);
-    resolver = new TokensResolver(createLiteratureServices(database).service);
+    resolver = new TokensResolver(
+      createLiteratureServices(database).service,
+      createLiteratureMapper(),
+    );
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

@@ -15,15 +15,16 @@ Every shape below has a conformetry generator, and the generator's template is
 also the standard the file is validated against. Generate rather than writing
 the file by hand:
 
-| Shape                 | Generator                                                                                         | Lands in                                   |
-| --------------------- | ------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| Component folder      | `nx g conformetry:react-component-folder --name=user-card --project=<project>`                    | `src/components/user-card/`                |
-| Component in a folder | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>` | `src/components/user-card/user-avatar.tsx` |
-| Hook folder           | `nx g conformetry:react-hook-folder --name=use-user --project=<project>`                          | `src/hooks/use-user/`                      |
-| Hook in a folder      | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`     | `src/hooks/use-user/use-user-name.ts`      |
-| Route                 | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>`            | `src/routes/word.$id.tsx`                  |
-| Server functions      | `nx g conformetry:tanstack-server-function --name=bookmarks --project=<project>`                  | `src/modules/bookmarks/`                   |
-| Application           | `nx g conformetry:tanstack-application --name=<name> --directory=projects`                        | `projects/<name>/`                         |
+| Shape                       | Generator                                                                                                                                                        | Lands in                                      |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Component folder            | `nx g conformetry:react-component-folder --name=user-card --project=<project>`                                                                                   | `src/components/user-card/`                   |
+| Component in a folder       | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>`                                                                | `src/components/user-card/user-avatar.tsx`    |
+| Hook folder                 | `nx g conformetry:react-hook-folder --name=use-user --project=<project>` (add `--directory=<path>/src/hooks/<group>` to land it in a grouping folder)           | `src/hooks/use-user/`, or `src/hooks/<group>/use-user/` |
+| Hook in a folder            | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`                                                                    | `src/hooks/use-user/use-user-name.ts`         |
+| Types, constants, utilities | `nx g conformetry:typescript-types-file --name=user-card --module=user-card --project=<project>` (also `typescript-constants-file`, `typescript-utilities-file`) | `src/components/user-card/user-card.types.ts` |
+| Route                       | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>`                                                                           | `src/routes/word.$id.tsx`                     |
+| Server functions            | `nx g conformetry:tanstack-server-function --name=bookmarks --project=<project>`                                                                                 | `src/modules/bookmarks/`                      |
+| Application                 | `nx g conformetry:tanstack-application --name=<name> --directory=projects`                                                                                       | `projects/<name>/`                            |
 
 A template is the standard its instances are validated against, bodies
 included: every declaration, statement, and section comment it writes must
@@ -46,7 +47,7 @@ that holds anything else:
 | `*.utilities.ts`                               | Function declarations                                                |
 
 `src/` holds `components/`, `hooks/`, and `routes/`, and every component and
-hook sits in a folder of its own with its `.types.ts`, `.constants.ts`, and
+hook sits in a folder of its own (a hooks folder that outgrows twelve entries groups its hook folders under feature folders, `src/hooks/<group>/use-<name>/`) with its `.types.ts`, `.constants.ts`, and
 `.utilities.ts`, the way a NestJS service sits in its module. `src/components/`
 holds feature folders — components that work together, such as the calendar's
 views — and each feature folder holds component folders. A component folder
@@ -60,8 +61,8 @@ naturally, under its own name, such as `calendar-window.utilities.ts` inside
 `src/components/calendar-display/events-calendar/`. `constants/`, `types/`, `utilities/`, and
 `lib/` folders are not allowed, and any other `.ts` file in `src/` — a barrel
 `index.ts`, a loose helper — fails as a kind it is not. A folder's own
-constants, types, or utilities file may hold only its section markers until
-the folder needs them; knip and fallow leave those placeholders alone.
+constants, types, or utilities file is optional: generate it when the folder
+needs one, and a utilities file comes with its unit test.
 
 The workspace's size and complexity limits — `max-lines`, `max-lines-per-function`,
 `max-statements`, `max-depth`, `max-nested-callbacks`, three parameters, and a
@@ -266,7 +267,8 @@ root layout already owns the `<main>`.
 There are no separate loader or action files. Reads are GET server functions
 called from a route's `loader`. Writes are POST server functions called from a
 component through `useServerFn`, followed by `router.invalidate()`. A server
-function module keeps its logic in `<feature>.utilities.ts`, outside
+function handler that grows past a few lines moves its logic to
+`<feature>.utilities.ts` (generate it with `typescript-utilities-file`), outside
 `createServerFn`, so the logic is unit tested without the Start runtime.
 
 ## State Management

@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** A matrix's cursor encoding, and whether it stays quick. */
 export interface MatrixOptions {
   /** Encodes the cursor a connection hands out for an id; `{ id }` by default. */

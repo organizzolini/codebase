@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { DetectorFamily } from "../../src/modules/perfective/perfective.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Summary text marking each detector family; an unmatched one throws.

@@ -10,6 +10,7 @@ import {
   flattenFilterRules,
 } from "@codebase/presentation";
 
+import { useLibraryToolbar } from "../../../hooks/library/use-library-toolbar/use-library-toolbar";
 import { LibraryGroup } from "../library-group/library-group";
 import { LibraryPaging } from "../library-paging/library-paging";
 import { LibrarySearch } from "../library-search/library-search";
@@ -19,12 +20,6 @@ import {
   FILTER_BUTTON_LABEL,
   LIBRARY_FILTER_STRIP,
 } from "./library-toolbar.constants";
-import {
-  createLibraryFilterFields,
-  isSameFilters,
-  toFilterParameters,
-  toFilterQuery,
-} from "./library-toolbar.utilities";
 
 import type { LibraryGroupField } from "../../../graphql/generated/operations";
 import type { LibraryFilterParameters } from "../library-grid/library-grid.types";
@@ -86,6 +81,13 @@ export function LibraryToolbar(
   } = properties;
 
   // 🪝 Hooks
+  const {
+    createLibraryFilterFields,
+    isSameFilters,
+    toFilterParameters,
+    toFilterQuery,
+  } = useLibraryToolbar();
+
   const [query, setQuery] = useState(() => toFilterQuery(filters));
   const [seenFilters, setSeenFilters] = useState(filters);
 

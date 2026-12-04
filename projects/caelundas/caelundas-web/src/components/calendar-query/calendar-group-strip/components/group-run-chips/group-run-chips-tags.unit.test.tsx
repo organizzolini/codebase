@@ -1,7 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createGroupItems } from "../../calendar-group-strip.utilities";
+import { useGroupItems } from "../../../../../hooks/strips/use-group-items/use-group-items";
+import { useGroupRows } from "../../../../../hooks/strips/use-group-rows/use-group-rows";
 import { createEventGroupFields } from "../event-group-model/event-group-fields.utilities";
 
 import { GroupRunChips } from "./group-run-chips";
@@ -9,6 +10,8 @@ import { GroupRunChips } from "./group-run-chips";
 import type { EventFacetValue } from "../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { GroupRun } from "../../calendar-group-strip.types";
 import type { EventGroupLevel } from "../event-group-model/event-groups.types";
+const { createGroupItems } = renderHook(() => useGroupItems(useGroupRows()))
+  .result.current;
 
 const value = (
   id: string,

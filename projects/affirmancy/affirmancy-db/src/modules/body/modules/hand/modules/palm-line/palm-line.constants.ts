@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 17 palm lines: major, planet and minor lines. */
 export const PALM_LINE_SEEDS: readonly SubjectSeed[] = [
   {

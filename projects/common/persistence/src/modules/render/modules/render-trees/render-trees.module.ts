@@ -1,5 +1,10 @@
 import { Module } from "@nestjs/common";
 
+import { RenderMermaidModule } from "../render-mermaid/render-mermaid.module";
+import { RenderOptionsModule } from "../render-options/render-options.module";
+
+import { RenderTreesBatchesModule } from "./modules/render-trees-batches/render-trees-batches.module";
+import { RenderTreesGraphModule } from "./modules/render-trees-graph/render-trees-graph.module";
 import { RenderTreesService } from "./render-trees.service";
 
 /**
@@ -9,7 +14,12 @@ import { RenderTreesService } from "./render-trees.service";
 @Module({
   controllers: [],
   exports: [RenderTreesService],
-  imports: [],
+  imports: [
+    RenderMermaidModule,
+    RenderOptionsModule,
+    RenderTreesBatchesModule,
+    RenderTreesGraphModule,
+  ],
   providers: [RenderTreesService],
 })
 export class RenderTreesModule {}

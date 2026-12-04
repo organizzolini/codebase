@@ -3,7 +3,9 @@ import { Shapes, Smile } from "lucide-react";
 import type { CalendarSymbols } from "../../calendar-events/event-glyphs/calendar-symbols.types";
 import type { LucideIcon } from "lucide-react";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const DISPLAY_MENU_TITLE = "Display";
 

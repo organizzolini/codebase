@@ -4,7 +4,13 @@ import { authorEra, textCollections } from "@codebase/lexico-db";
 
 import type { AuthorEra, TextCollection } from "@codebase/lexico-db";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+const knownCollections: readonly unknown[] = textCollections;
+
+const wikidataValueSchema = z.object({ value: z.string() }).optional();
+
+// 🔑 Public Constants
 
 export const DEFAULT_TEXT_CHUNK_SIZE = 5;
 
@@ -86,8 +92,6 @@ export const COMBINING_MARKS_PATTERN = /[\u0300-\u036F]/gu;
 /** Name of the EDCS library provider. */
 export const EDCS_PROVIDER = "epigraphik-datenbank-clauss-slaby";
 
-const knownCollections: readonly unknown[] = textCollections;
-
 /** Source fields a provider writes into a text's frontmatter. */
 export const textFrontmatterSchema = z.object({
   collection: z
@@ -141,8 +145,6 @@ export const WIKIDATA_MAXIMUM_BACKOFF_MILLISECONDS = 30_000;
 /** The catalogue folder in a source URL, such as `phi0959` or `stoa0054`. */
 export const CATALOGUE_IDENTIFIER_PATTERN =
   /\/data\/((?:phi|stoa|tlg)\d+[a-z]?)\//;
-
-const wikidataValueSchema = z.object({ value: z.string() }).optional();
 
 /** One Wikidata response row; a field is absent when unmatched. */
 export const wikidataResponseSchema = z.object({

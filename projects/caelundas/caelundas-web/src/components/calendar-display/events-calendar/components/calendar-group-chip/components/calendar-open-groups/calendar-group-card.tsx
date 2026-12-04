@@ -1,9 +1,5 @@
+import { useOpenGroups } from "../../../../../../../hooks/grid/use-open-groups/use-open-groups";
 import { CalendarGroupChip } from "../../calendar-group-chip";
-
-import {
-  getCardClassName,
-  getCardStyle,
-} from "./calendar-open-groups.utilities";
 
 import type { CalendarEventGroup } from "../../../calendar-groups/calendar-groups.types";
 import type { ReactNode } from "react";
@@ -35,6 +31,7 @@ export function CalendarGroupCard(
   const { children, group, isOpen, nested, onToggle } = properties;
 
   // 🪝 Hooks
+  const { getCardClassName, getCardStyle } = useOpenGroups();
 
   // 🏗 Setup
 

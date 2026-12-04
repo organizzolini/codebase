@@ -112,7 +112,7 @@ Deferred work is marked as a `shortcut:` comment, the form [ponytail](../ponytai
 // Configuration
 
 // Bad: #region blocks
-//#region 🔧 Configuration
+//#region 🔐 Private Constants
 //#endregion
 ```
 
@@ -129,7 +129,7 @@ When a file benefits from logical groupings, mark each section with a single-lin
 ```
 
 - **Emoji first** — conveys purpose at a glance
-- **Capital first letter** — `// 🔧 Configuration`, not `// 🔧 configuration`
+- **Capital first letter** — `// 🔐 Private Constants`, not `// 🔐 private constants`
 - **Single line** — no closing marker, no surrounding dash lines
 - **Python** uses `#` instead of `//` — same rules otherwise
 
@@ -138,18 +138,13 @@ When a file benefits from logical groupings, mark each section with a single-lin
 #### TypeScript / JavaScript
 
 ```typescript
-// 🔧 Configuration
+// 🔐 Private Constants
 
 const MAX_RETRIES = 3;
-const API_TIMEOUT = 5_000;
 
-// 🎭 Mocks
+// 🔑 Public Constants
 
-vi.mock("./api.js");
-
-// 🧪 Tests
-
-describe("MyService", () => { ... });
+export const API_TIMEOUT = 5_000;
 ```
 
 #### NestJS service layout
@@ -173,43 +168,28 @@ export class MyService {
 #### Python
 
 ```python
-# 🔧 Configuration
+# 🔐 Private Constants
 
 MAX_RETRIES = 3
 
-# 🧪 Tests
+# 🔑 Public Constants
 
-class TestMyService(unittest.TestCase): ...
+API_TIMEOUT = 5_000
 ```
 
 ### Emoji Reference
 
-| Emoji | Typical use                        |
-| ----- | ---------------------------------- |
-| 🏗     | Dependency injection, constructors |
-| 🔧    | Configuration, constants           |
-| 🗄️    | Types, data structures             |
-| 🏷️    | Type aliases, interfaces           |
-| ♟️    | Constants module                   |
-| 🔐    | Private fields                     |
-| 🔑    | Public fields                      |
-| 🔏    | Private methods                    |
-| 🌎    | Public methods                     |
-| 🎭    | Mocks                              |
-| 🧪    | Tests                              |
-| 🔗    | Relations, associations, links     |
-| 🔎    | Queries                            |
-| 🖋️    | Mutations                          |
-| 📋    | Headings, lists                    |
-| 📦    | Code blocks, packages              |
-| 📝    | Paragraphs, docs                   |
-| 🖼️    | Images                             |
-| ✏️    | Inline formatting                  |
-| ✅    | Completed / passing                |
-| ➖    | Thematic breaks                    |
-| 💬    | Blockquotes                        |
-| 📊    | Tables                             |
-| 📚    | Grammar groups, large topic areas  |
+| Emoji | Typical use                           |
+| ----- | ------------------------------------- |
+| 🏗     | Dependency injection, constructors    |
+| 🏷️    | Type aliases, interfaces              |
+| 🔐    | Private fields, constants             |
+| 🔑    | Public fields, constants              |
+| 🔏    | Private methods, functions            |
+| 🌎    | Public methods, functions             |
+| 🔗    | Relations, associations, links        |
+| 🔎    | Queries                               |
+| 🖋️    | Mutations                             |
 
 ### Rules Summary
 

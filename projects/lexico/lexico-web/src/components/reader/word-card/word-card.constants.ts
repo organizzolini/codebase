@@ -3,7 +3,9 @@ import { createServerFn as createServerFunction } from "@tanstack/react-start";
 import { getWordCandidatesInputSchema } from "./word-card-api.constants";
 import { findWordCandidates } from "./word-card.utilities";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * Looks up the readings of one clicked word, for the word card.

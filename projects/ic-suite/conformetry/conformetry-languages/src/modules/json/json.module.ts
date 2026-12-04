@@ -1,3 +1,4 @@
+import { RenderingModule } from "@conformetry/configuration";
 import { Module } from "@nestjs/common";
 
 import { ScoringModule } from "../scoring/scoring.module";
@@ -14,7 +15,7 @@ import { JsonService } from "./json.service";
 @Module({
   controllers: [],
   exports: [JsonComparisonService, JsonService],
-  imports: [ScoringModule],
+  imports: [RenderingModule, ScoringModule],
   providers: [JsonComparisonService, JsonService],
 })
 export class JsonModule {}

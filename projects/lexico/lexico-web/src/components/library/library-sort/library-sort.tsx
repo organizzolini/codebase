@@ -1,20 +1,15 @@
 import { ArrowDown, ArrowDownUp, ArrowUp } from "lucide-react";
 
 import { LibrarySortDirection } from "../../../graphql/generated/operations";
+import { useLibrarySort } from "../../../hooks/library/use-library-sort/use-library-sort";
+import { useMoveValue } from "../../../hooks/library/use-move-value/use-move-value";
 import { LibraryChip } from "../../library-strip/library-chip/library-chip";
-import { moveValue } from "../../library-strip/library-chip/library-chip.utilities";
-import { LibraryOptionMenu } from "../library-toolbar/library-option-menu";
 
+import { LibraryOptionMenu } from "./components/library-option-menu/library-option-menu";
 import {
   LIBRARY_SORT_FIELDS,
   LIBRARY_SORT_MENU_OPTIONS,
 } from "./library-sort.constants";
-import {
-  describeSort,
-  flipSort,
-  reorderSorts,
-  toggleSort,
-} from "./library-sort.utilities";
 
 import type { LibrarySortField } from "../../../graphql/generated/operations";
 import type { LibrarySortEntry } from "./library-sort.types";
@@ -43,6 +38,9 @@ export function LibrarySort(
   const { className, onSorts, sorts = [] } = properties;
 
   // 🪝 Hooks
+  const { describeSort, flipSort, reorderSorts, toggleSort } = useLibrarySort();
+
+  const { moveValue } = useMoveValue();
 
   // 🏗 Setup
 

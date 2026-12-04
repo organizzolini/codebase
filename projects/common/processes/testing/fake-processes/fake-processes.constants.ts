@@ -1,5 +1,8 @@
-// ♟️ Constants
 import type { ExecutionResult } from "../../src/index";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The result of an unscripted command: exit 0, no output. */
 export const DEFAULT_RESULT: ExecutionResult = {

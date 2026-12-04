@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Exit code of a process that never started or did not exit. */
 export const ABNORMAL_EXIT_STATUS = 1;

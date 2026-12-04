@@ -1,8 +1,8 @@
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricList } from "../../../hooks/metrics/use-metric-list/use-metric-list";
 import { CalendarCharts } from "../calendar-charts/calendar-charts";
 import { CalendarTotals } from "../calendar-totals/calendar-totals";
 
-import { resolveMetrics } from "./calendar-metrics.utilities";
 import { MetricsPending } from "./components/metrics-pending/metrics-pending";
 
 import type { MetricViewName } from "../events-calendar/components/calendar-views/calendar-views.types";
@@ -42,6 +42,7 @@ export function CalendarMetrics(
 
   // 🪝 Hooks
   const { catalog, error, retry, status } = useMetricCatalog();
+  const { resolveMetrics } = useMetricList();
 
   // 🏗 Setup
   const shared = {

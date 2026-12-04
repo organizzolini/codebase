@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 6 asteroids; Lilith and Chiron stay here. */
 export const ASTROLOGY_ASTEROID_SEEDS: readonly SubjectSeed[] = [
   {

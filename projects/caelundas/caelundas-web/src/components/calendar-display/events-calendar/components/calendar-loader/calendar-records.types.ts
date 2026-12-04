@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /**
  * A group an event falls in: a tag or derived value.
  */
@@ -20,7 +22,7 @@ export interface CalendarEventGroupKey {
  */
 export interface CalendarEventRecord {
   /**
-   * The color views paint it in, set by `colorEvents`; none for a view's default.
+   * The color views paint it in, set by `useEventColors`; none for a view's default.
    */
   color: null | string;
   /**

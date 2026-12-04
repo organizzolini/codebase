@@ -1,5 +1,3 @@
-// ♟️ Constants
-
 import { GrammaticalDeixisExample } from "./modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis-example.entity";
 import { GRAMMATICAL_DEIXIS_SEEDS } from "./modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis.constants";
 import { GrammaticalDeixis } from "./modules/clausal-axes/modules/grammatical-deixis/grammatical-deixis.entity";
@@ -32,6 +30,10 @@ import type {
   GrammaticalAxisDefinition,
   GrammaticalAxisKey,
 } from "./grammar.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The nine axes, in the order the Python `Grammar.specifiers` lists them. */
 export const GRAMMATICAL_AXES = [

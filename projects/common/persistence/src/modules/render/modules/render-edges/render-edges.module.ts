@@ -1,5 +1,9 @@
 import { Module } from "@nestjs/common";
 
+import { RenderMermaidModule } from "../render-mermaid/render-mermaid.module";
+import { RenderOptionsModule } from "../render-options/render-options.module";
+
+import { RenderEdgesLinksModule } from "./modules/render-edges-links/render-edges-links.module";
 import { RenderEdgesService } from "./render-edges.service";
 
 /**
@@ -9,7 +13,7 @@ import { RenderEdgesService } from "./render-edges.service";
 @Module({
   controllers: [],
   exports: [RenderEdgesService],
-  imports: [],
+  imports: [RenderEdgesLinksModule, RenderMermaidModule, RenderOptionsModule],
   providers: [RenderEdgesService],
 })
 export class RenderEdgesModule {}

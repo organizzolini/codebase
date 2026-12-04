@@ -3,10 +3,11 @@ import DataLoader from "dataloader";
 
 import { LOAD_CHUNK_SIZE } from "../../literature.constants";
 
+import { LiteratureRelationsPagingService } from "./literature-relations-paging.service";
 import { LiteratureRelationsService } from "./literature-relations.service";
-import { createConnectionLoader } from "./literature-relations.utilities";
 
-import type { TextSiblings } from "../../literature.types";
+import type { ConnectionRequest, TextSiblings } from "../../literature.types";
+import type { Connection } from "@codebase/interface";
 import type { Line, Text, Token } from "@codebase/lexico-db";
 
 /**
@@ -21,7 +22,32 @@ export class LiteratureRelationsLoader {
   public constructor(
     @Inject(LiteratureRelationsService)
     private readonly literatureRelationsService: LiteratureRelationsService,
-  ) {}
+    @Inject(LiteratureRelationsPagingService)
+    pagingService: LiteratureRelationsPagingService,
+  ) {
+    this.childTextsByParent = pagingService.createConnectionLoader<Text>(
+      async (parentIds, pagination) =>
+        this.literatureRelationsService.listChildTextsByParent(
+          parentIds,
+          pagination,
+        ),
+    );
+    this.linesByText = pagingService.createConnectionLoader<Line>(
+      async (textIds, pagination) =>
+        this.literatureRelationsService.listLinesByText(textIds, pagination),
+    );
+    this.textsByAuthor = pagingService.createConnectionLoader<Text>(
+      async (authorIds, pagination) =>
+        this.literatureRelationsService.listTextsByAuthor(
+          authorIds,
+          pagination,
+        ),
+    );
+    this.tokensByLine = pagingService.createConnectionLoader<Token>(
+      async (lineIds, pagination) =>
+        this.literatureRelationsService.listTokensByLine(lineIds, pagination),
+    );
+  }
 
   // 🔐 Private Fields
 
@@ -38,19 +64,18 @@ export class LiteratureRelationsLoader {
   );
 
   /** Pages a text's child texts, in title order. */
-  public readonly childTextsByParent = createConnectionLoader<Text>(
-    async (parentIds, pagination) =>
-      this.literatureRelationsService.listChildTextsByParent(
-        parentIds,
-        pagination,
-      ),
-  );
+  public readonly childTextsByParent: DataLoader<
+    ConnectionRequest,
+    Connection<Text>,
+    string
+  >;
 
   /** Pages a text's lines, in index order. */
-  public readonly linesByText = createConnectionLoader<Line>(
-    async (textIds, pagination) =>
-      this.literatureRelationsService.listLinesByText(textIds, pagination),
-  );
+  public readonly linesByText: DataLoader<
+    ConnectionRequest,
+    Connection<Line>,
+    string
+  >;
 
   /** Finds a text's parent text: null for a top-level or unknown text. */
   public readonly parentTextByText = new DataLoader<string, null | Text>(
@@ -75,16 +100,18 @@ export class LiteratureRelationsLoader {
   );
 
   /** Pages an author's texts, in title order. */
-  public readonly textsByAuthor = createConnectionLoader<Text>(
-    async (authorIds, pagination) =>
-      this.literatureRelationsService.listTextsByAuthor(authorIds, pagination),
-  );
+  public readonly textsByAuthor: DataLoader<
+    ConnectionRequest,
+    Connection<Text>,
+    string
+  >;
 
   /** Pages a line's tokens, in index order, with each token's word. */
-  public readonly tokensByLine = createConnectionLoader<Token>(
-    async (lineIds, pagination) =>
-      this.literatureRelationsService.listTokensByLine(lineIds, pagination),
-  );
+  public readonly tokensByLine: DataLoader<
+    ConnectionRequest,
+    Connection<Token>,
+    string
+  >;
 
   // 🔏 Private Methods
 

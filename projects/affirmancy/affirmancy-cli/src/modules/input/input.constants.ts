@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The slash that qualifies a subject slug with its type. */
 export const SUBJECT_QUALIFIER = "/";

@@ -1,6 +1,8 @@
 import * as cheerio from "cheerio";
 import { describe, expect, it, vi } from "vitest";
 
+import { LibraryService } from "../../library.service";
+
 import { PerseusLibraryTextExtractionService } from "./perseus-library-text-extraction.service";
 
 import type { PerseusMarkdownFile } from "../../providers.types";
@@ -8,7 +10,7 @@ import type { AnyNode } from "domhandler";
 
 describe(PerseusLibraryTextExtractionService, () => {
   const perseusLibraryTextExtractionProvider =
-    new PerseusLibraryTextExtractionService();
+    new PerseusLibraryTextExtractionService(new LibraryService());
 
   it("should skip text parts for known excluded keywords", () => {
     const shouldSkipTextPart = (

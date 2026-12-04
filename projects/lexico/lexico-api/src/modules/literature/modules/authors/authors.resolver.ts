@@ -11,11 +11,11 @@ import { mapConnection } from "@codebase/interface";
 
 import { PaginationArguments } from "../../../search/modules/search-arguments/pagination-arguments.entities";
 import { LiteratureService } from "../../literature.service";
-import { toAuthorType, toTextType } from "../../literature.utilities";
 import {
   AuthorConnectionType,
   TextConnectionType,
 } from "../connections/literature-connection.entities";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
 import { SearchAuthorsArguments } from "../search/search-authors-arguments.entities";
 
@@ -37,6 +37,8 @@ export class AuthorsResolver {
     private readonly literatureService: LiteratureService,
     @Inject(LiteratureRelationsLoader)
     private readonly literatureRelationsLoader: LiteratureRelationsLoader,
+    @Inject(LiteratureMappingService)
+    private readonly mappingService: LiteratureMappingService,
   ) {}
 
   // 🔎 Queries
@@ -59,7 +61,7 @@ export class AuthorsResolver {
       resolvedId,
       resolvedSlug,
     );
-    return author === null ? null : toAuthorType(author);
+    return author === null ? null : this.mappingService.toAuthorType(author);
   }
 
   /**
@@ -71,7 +73,7 @@ export class AuthorsResolver {
   ): Promise<Connection<AuthorType>> {
     return mapConnection(
       await this.literatureService.listAuthorsConnection(arguments_),
-      toAuthorType,
+      (value) => this.mappingService.toAuthorType(value),
     );
   }
 
@@ -88,7 +90,9 @@ export class AuthorsResolver {
       pagination: arguments_,
       parentId: author.id,
     });
-    return mapConnection(texts, toTextType);
+    return mapConnection(texts, (value) =>
+      this.mappingService.toTextType(value),
+    );
   }
 
   // 🖋️ Mutations
@@ -102,7 +106,7 @@ export class AuthorsResolver {
   ): Promise<Connection<AuthorType>> {
     return mapConnection(
       await this.literatureService.searchAuthors(arguments_.query, arguments_),
-      toAuthorType,
+      (value) => this.mappingService.toAuthorType(value),
     );
   }
 }

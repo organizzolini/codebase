@@ -7,13 +7,13 @@ import {
   initializeSwissEphemeris,
   TIMESTAMP_CACHE_LIMIT,
 } from "./ephemeris.constants";
-import { toEphemerisTimestamp } from "./ephemeris.utilities";
 import { EphemerisAggregationService } from "./modules/aggregation/ephemeris-aggregation.service";
 import { EphemerisConstantsService } from "./modules/constants-lookup/ephemeris-constants.service";
 import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coordinate.service";
 import { assertEphemerisFilesPresent } from "./modules/ephemeris-download/ephemeris-download.utilities";
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";
+import { EphemerisResultService } from "./modules/results/ephemeris-result.service";
 import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
 
 import type { Body } from "../caelundas/caelundas.types";
@@ -47,6 +47,7 @@ export class EphemerisService {
     private readonly ephemerisHorizonService: EphemerisHorizonService,
     private readonly ephemerisPhenomenaService: EphemerisPhenomenaService,
     private readonly ephemerisTimeService: EphemerisTimeService,
+    private readonly results: EphemerisResultService,
   ) {
     initializeSwissEphemeris();
   }
@@ -103,7 +104,7 @@ export class EphemerisService {
     if (this.timestampByMinute.size >= TIMESTAMP_CACHE_LIMIT) {
       this.timestampByMinute.clear();
     }
-    const timestamp = toEphemerisTimestamp(minute);
+    const timestamp = this.results.toEphemerisTimestamp(minute);
     this.timestampByMinute.set(epoch, timestamp);
     return timestamp;
   }

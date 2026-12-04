@@ -9,23 +9,23 @@ import { createElement, useMemo } from "react";
 
 import { Button, ButtonGroup } from "@codebase/presentation";
 
+import { useFieldNodes } from "../../../hooks/cascader/use-field-nodes/use-field-nodes";
+import { useGallerySort } from "../../../hooks/gallery/use-gallery-sort/use-gallery-sort";
+import { useMoveItem } from "../../../hooks/gallery/use-move-item/use-move-item";
 import { MAXIMUM_SORTS } from "../../../hooks/use-gallery-search/use-gallery-search.constants";
 import { GallerySegment } from "../gallery-cascader/components/gallery-segment/gallery-segment";
 import {
   SEGMENT_CLASS,
   STRIP_CLASS,
 } from "../gallery-cascader/components/gallery-segment/gallery-segment.constants";
-import { moveItem } from "../gallery-cascader/components/gallery-segment/gallery-segment.utilities";
 import { GalleryCascader } from "../gallery-cascader/gallery-cascader";
 import {
   DESCRIPTION_CLASS,
   SURFACE_PICKER_CLASS,
 } from "../gallery-cascader/gallery-cascader.constants";
-import { createFieldNodes } from "../gallery-cascader/gallery-cascader.utilities";
 import { GallerySurface } from "../gallery-surface/gallery-surface";
 
 import { DIRECTION_ARROWS } from "./gallery-sort.constants";
-import { createSortFields, reverseSort } from "./gallery-sort.utilities";
 
 import type { SortEntry } from "../../../hooks/use-gallery-search/use-gallery-search.types";
 import type { GalleryCharacteristic } from "../meander-gallery/meanders-api.types";
@@ -56,11 +56,17 @@ export function GallerySort(
   const { characteristics, className, onSortsChange, sorts } = properties;
 
   // 🪝 Hooks
+  const { createSortFields, reverseSort, toggleSort } = useGallerySort();
+  const { moveItem } = useMoveItem();
+  const { createFieldNodes } = useFieldNodes();
   const fields = useMemo(
     () => createSortFields(characteristics),
-    [characteristics],
+    [characteristics, createSortFields],
   );
-  const items = useMemo(() => createFieldNodes(fields), [fields]);
+  const items = useMemo(
+    () => createFieldNodes(fields),
+    [createFieldNodes, fields],
+  );
 
   // 🏗 Setup
   const labelOf = (key: string): string =>
@@ -69,16 +75,7 @@ export function GallerySort(
   // 💪 Handlers
   // Ticking adds a field, ascending, at the end, up to the most.
   const handleToggle = (key: string): void => {
-    if (sorts.some(({ field }) => field === key)) {
-      onSortsChange(sorts.filter(({ field }) => field !== key));
-    } else {
-      onSortsChange(
-        [...sorts, { direction: "asc" as const, field: key }].slice(
-          0,
-          MAXIMUM_SORTS,
-        ),
-      );
-    }
+    onSortsChange(toggleSort(sorts, key));
   };
 
   const handleReverse = (index: number): void => {

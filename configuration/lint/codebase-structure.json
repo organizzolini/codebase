@@ -17,15 +17,12 @@
     "templatePlaceholder": "\\{\\{[A-Za-z]+\\}\\}"
   },
   "rules": {
-    "any-file": {
-      "name": "*"
-    },
     "codebase-project": {
       "children": [
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": ".vscode"
@@ -33,7 +30,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "configuration"
@@ -41,7 +38,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "documentation"
@@ -52,7 +49,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "infrastructure"
@@ -70,10 +67,10 @@
             {
               "children": [
                 {
-                  "ruleId": "kebab-case-folder"
+                  "ruleId": "kind-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "components"
@@ -84,7 +81,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "lib"
@@ -95,7 +92,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "routes"
@@ -103,10 +100,10 @@
             {
               "children": [
                 {
-                  "ruleId": "kebab-case-folder"
+                  "ruleId": "kind-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "hooks"
@@ -117,7 +114,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "styles"
@@ -128,7 +125,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "assets"
@@ -136,10 +133,10 @@
             {
               "children": [
                 {
-                  "ruleId": "kebab-case-folder"
+                  "ruleId": "executor-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "executors"
@@ -147,10 +144,10 @@
             {
               "children": [
                 {
-                  "ruleId": "kebab-case-folder"
+                  "ruleId": "executor-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "generators"
@@ -182,10 +179,10 @@
         {
           "children": [
             {
-              "ruleId": "kebab-case-folder"
+              "ruleId": "kind-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "non-bare-file"
             }
           ],
           "name": "testing"
@@ -193,7 +190,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "migrations"
@@ -204,7 +201,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "scripts"
@@ -215,7 +212,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "examples"
@@ -226,7 +223,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "skills"
@@ -237,7 +234,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "data"
@@ -248,7 +245,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "coverage"
@@ -259,7 +256,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "output"
@@ -270,13 +267,21 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "public"
         },
         {
-          "ruleId": "any-file"
+          "ruleId": "restricted-file"
+        }
+      ],
+      "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
+    },
+    "component-feature-folder": {
+      "children": [
+        {
+          "ruleId": "component-folder"
         }
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
@@ -305,7 +310,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": ".vscode"
@@ -313,7 +318,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "configuration"
@@ -321,7 +326,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "documentation"
@@ -339,10 +344,10 @@
             {
               "children": [
                 {
-                  "ruleId": "kebab-case-folder"
+                  "ruleId": "kind-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "components"
@@ -353,7 +358,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "lib"
@@ -364,7 +369,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "routes"
@@ -372,10 +377,10 @@
             {
               "children": [
                 {
-                  "ruleId": "kebab-case-folder"
+                  "ruleId": "kind-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "hooks"
@@ -386,7 +391,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "styles"
@@ -397,7 +402,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "assets"
@@ -405,10 +410,10 @@
             {
               "children": [
                 {
-                  "ruleId": "kebab-case-folder"
+                  "ruleId": "executor-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "executors"
@@ -416,10 +421,10 @@
             {
               "children": [
                 {
-                  "ruleId": "kebab-case-folder"
+                  "ruleId": "executor-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "generators"
@@ -451,10 +456,10 @@
         {
           "children": [
             {
-              "ruleId": "kebab-case-folder"
+              "ruleId": "kind-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "non-bare-file"
             }
           ],
           "name": "testing"
@@ -465,7 +470,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "scripts"
@@ -476,7 +481,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "examples"
@@ -487,7 +492,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "skills"
@@ -498,7 +503,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "data"
@@ -509,7 +514,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "coverage"
@@ -520,7 +525,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "output"
@@ -531,7 +536,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "public"
@@ -542,7 +547,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "agents"
@@ -553,7 +558,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "openwiki"
@@ -564,19 +569,30 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "codebase"
         },
         {
-          "ruleId": "any-file"
+          "ruleId": "restricted-file"
         }
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     },
     "entity-file": {
       "name": "^[a-z0-9-]+.entity(.(unit|integration|end-to-end).test)?.(ts|mts|cts)$"
+    },
+    "executor-folder": {
+      "children": [
+        {
+          "ruleId": "kebab-case-folder"
+        },
+        {
+          "ruleId": "non-bare-file"
+        }
+      ],
+      "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     },
     "hook-folder": {
       "children": [
@@ -597,12 +613,20 @@
       ],
       "name": "^use-[a-z0-9-]+$"
     },
+    "hook-group-folder": {
+      "children": [
+        {
+          "ruleId": "hook-folder"
+        }
+      ],
+      "name": "^(?!use-)[a-z0-9-]+$"
+    },
     "infrastructure-project": {
       "children": [
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": ".vscode"
@@ -610,7 +634,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "configuration"
@@ -618,7 +642,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "documentation"
@@ -629,7 +653,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "docker"
@@ -640,7 +664,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "helm"
@@ -651,13 +675,13 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "terraform"
         },
         {
-          "ruleId": "any-file"
+          "ruleId": "restricted-file"
         }
       ],
       "name": "infrastructure"
@@ -671,7 +695,18 @@
           "ruleId": "template-placeholder-folder"
         },
         {
-          "ruleId": "any-file"
+          "ruleId": "restricted-file"
+        }
+      ],
+      "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
+    },
+    "kind-folder": {
+      "children": [
+        {
+          "ruleId": "kind-folder"
+        },
+        {
+          "ruleId": "non-bare-file"
         }
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
@@ -698,8 +733,14 @@
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     },
+    "non-bare-file": {
+      "name": "^(?!(constants|types|utilities)(.(unit|integration|end-to-end).test)?.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$)[^/]+$"
+    },
+    "restricted-file": {
+      "name": "^(?!([a-z0-9-]+.)?(constants|types|utilities)(.(unit|integration|end-to-end).test)?.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$)[^/]+$"
+    },
     "source-entry-file": {
-      "name": "^(?!(main|repl)[.])(constants|index|router|routeTree.gen|types|utilities|{templatePlaceholder}|[a-z0-9-]+)(.(unit|integration|end-to-end).test)?.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$"
+      "name": "^(?!(main|repl)[.])(?!(constants|types|utilities)(.(unit|integration|end-to-end).test)?.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$)(index|router|routeTree.gen|{templatePlaceholder}|[a-z0-9-]+)(.(unit|integration|end-to-end).test)?.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$"
     },
     "source-entry-support-file": {
       "name": "^(?!(main|repl)[.])({templatePlaceholder}|[a-z0-9-]+).(command|constants|entities|factories|loader|main|module|repl|resolver|service|types|utilities)(.(unit|integration|end-to-end).test)?.(ts|tsx|mts|cts|js|jsx|mjs|cjs)$"
@@ -716,7 +757,7 @@
           "ruleId": "template-placeholder-folder"
         },
         {
-          "ruleId": "any-file"
+          "ruleId": "restricted-file"
         }
       ],
       "name": "^{templatePlaceholder}$"
@@ -726,7 +767,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": ".vscode"
@@ -734,7 +775,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "configuration"
@@ -742,7 +783,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "documentation"
@@ -750,7 +791,7 @@
         {
           "children": [
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "infrastructure"
@@ -768,7 +809,7 @@
             {
               "children": [
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "non-bare-file"
                 }
               ],
               "enforceExistence": "__constants_folders_are_forbidden_in_web_applications__",
@@ -777,7 +818,7 @@
             {
               "children": [
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "non-bare-file"
                 }
               ],
               "enforceExistence": "__lib_folders_are_forbidden_in_web_applications__",
@@ -786,7 +827,7 @@
             {
               "children": [
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "non-bare-file"
                 }
               ],
               "enforceExistence": "__types_folders_are_forbidden_in_web_applications__",
@@ -795,7 +836,7 @@
             {
               "children": [
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "non-bare-file"
                 }
               ],
               "enforceExistence": "__utilities_folders_are_forbidden_in_web_applications__",
@@ -805,6 +846,9 @@
               "children": [
                 {
                   "ruleId": "hook-folder"
+                },
+                {
+                  "ruleId": "hook-group-folder"
                 }
               ],
               "name": "hooks"
@@ -823,7 +867,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "routes"
@@ -834,7 +878,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "styles"
@@ -845,7 +889,7 @@
                   "ruleId": "kebab-case-folder"
                 },
                 {
-                  "ruleId": "any-file"
+                  "ruleId": "restricted-file"
                 }
               ],
               "name": "assets"
@@ -862,10 +906,10 @@
         {
           "children": [
             {
-              "ruleId": "kebab-case-folder"
+              "ruleId": "kind-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "non-bare-file"
             }
           ],
           "name": "testing"
@@ -876,7 +920,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "scripts"
@@ -887,7 +931,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "data"
@@ -898,7 +942,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "coverage"
@@ -909,7 +953,7 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "output"
@@ -920,24 +964,16 @@
               "ruleId": "kebab-case-folder"
             },
             {
-              "ruleId": "any-file"
+              "ruleId": "restricted-file"
             }
           ],
           "name": "public"
         },
         {
-          "ruleId": "any-file"
+          "ruleId": "restricted-file"
         }
       ],
       "name": "^[a-z0-9-]+-web$"
-    },
-    "component-feature-folder": {
-      "children": [
-        {
-          "ruleId": "component-folder"
-        }
-      ],
-      "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     }
   },
   "structure": {
@@ -948,7 +984,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": ".agents"
@@ -959,7 +995,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": ".claude"
@@ -970,7 +1006,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": ".devcontainer"
@@ -989,7 +1025,7 @@
           {
             "children": [
               {
-                "ruleId": "any-file"
+                "ruleId": "restricted-file"
               }
             ],
             "name": "ISSUE_TEMPLATE"
@@ -998,7 +1034,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": ".github"
@@ -1027,7 +1063,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": ".pnpm-store"
@@ -1047,7 +1083,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": ".vscode"
@@ -1071,7 +1107,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": "configuration"
@@ -1103,7 +1139,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": "notepads"
@@ -1206,7 +1242,7 @@
           {
             "children": [
               {
-                "ruleId": "any-file"
+                "ruleId": "non-bare-file"
               }
             ],
             "name": "identity"
@@ -1255,7 +1291,7 @@
             "ruleId": "kebab-case-folder"
           },
           {
-            "ruleId": "any-file"
+            "ruleId": "restricted-file"
           }
         ],
         "name": "scripts"

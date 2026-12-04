@@ -9,25 +9,19 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useCalendarDisplay } from "../../../hooks/use-calendar-display/use-calendar-display";
+import { useCalendarDisplay } from "../../../hooks/calendar/use-calendar-display/use-calendar-display";
+import { useDisplayValue } from "../../../hooks/controls/use-display-value/use-display-value";
+import { useLayoutItems } from "../../../hooks/controls/use-layout-items/use-layout-items";
+import { useLayoutValue } from "../../../hooks/controls/use-layout-value/use-layout-value";
 import { CALENDAR_VIEW_LABELS } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
 import { QueryCascader } from "../../calendar-query/query-cascader/query-cascader";
 import { CHIP_CLASS_NAME } from "../calendar-display-menu/calendar-display-menu.constants";
-import { findToggledLeaf } from "../calendar-display-menu/calendar-display-menu.utilities";
 
 import {
   LAYOUT_MENU_TITLE,
   LAYOUT_TREE_CLASS_NAME,
   VIEW_ICONS,
 } from "./calendar-layout-menu.constants";
-import {
-  applyLayoutLeaf,
-  createLayoutItems,
-  isLayoutChoice,
-  toForcedBranches,
-  toLayoutValue,
-  toOpenBranches,
-} from "./calendar-layout-menu.utilities";
 
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { ReactNode } from "react";
@@ -54,6 +48,10 @@ export function CalendarLayoutMenu(
   const { handlers, state } = useCalendarDisplay(timeZone);
   const [isOpen, setIsOpen] = useState(false);
   const [opened, setOpened] = useState<string[]>([]);
+  const { findToggledLeaf } = useDisplayValue();
+  const { createLayoutItems, isLayoutChoice } = useLayoutItems();
+  const { applyLayoutLeaf, toForcedBranches, toLayoutValue, toOpenBranches } =
+    useLayoutValue();
 
   // 🏗 Setup
   const value = toLayoutValue(view, state.scale);

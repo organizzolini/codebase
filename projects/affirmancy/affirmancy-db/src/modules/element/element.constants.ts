@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { ElementCompositionSeed, ElementSeed } from "./element.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The 4 primary elements, then the 16 compound ones. */
 export const ELEMENT_SEEDS: readonly ElementSeed[] = [

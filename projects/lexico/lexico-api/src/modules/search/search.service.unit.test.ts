@@ -7,9 +7,12 @@ import { describe, expect, it, vi } from "vitest";
 import { Lexeme, Translation, Word } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createSearchMatcher } from "../../../testing/mappers";
 import { createRepositoryMock } from "../../../testing/mocks";
+import { LiteraturePaginationService } from "../literature/modules/pagination/literature-pagination.service";
 import { MacronsService } from "../macrons/macrons.service";
 
+import { SearchMatchingService } from "./modules/matching/search-matching.service";
 import { ENGLISH_SEARCH_RESULT_LIMIT } from "./search.constants";
 import { SearchService } from "./search.service";
 
@@ -47,6 +50,8 @@ function createSearchService(): {
     wordRepository,
     translationRepository,
     new MacronsService(),
+    createSearchMatcher(),
+    new LiteraturePaginationService(),
     logger,
   );
 
@@ -62,6 +67,7 @@ function createSearchService(): {
 describe(SearchService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SearchService, {
+      mocks: [LiteraturePaginationService, SearchMatchingService],
       providers: [
         MacronsService,
         ...[Lexeme, Word, Translation].map((entity) => ({

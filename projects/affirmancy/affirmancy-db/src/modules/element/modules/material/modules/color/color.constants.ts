@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 12 `subjects.py` colors, plus Aqua and Purple. */
 export const COLOR_SEEDS: readonly SubjectSeed[] = [
   {

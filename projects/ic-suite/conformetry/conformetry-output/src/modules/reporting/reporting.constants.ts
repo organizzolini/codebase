@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Indent applied to the fields nested under one error. */
 export const REPORT_ERROR_DETAIL_INDENT = "        ";

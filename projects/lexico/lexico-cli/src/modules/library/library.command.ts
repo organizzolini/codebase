@@ -8,11 +8,7 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import {
-  getOptionText,
-  requireChoice,
-  selectChoice,
-} from "../lexico-ingestion/lexico-ingestion.utilities";
+import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
 
 import { LIBRARY_PROVIDERS_TOKEN } from "./library.constants";
 
@@ -38,6 +34,8 @@ export class LibraryCommand extends CommandRunner {
     private readonly logger: LoggerService,
     @Inject(LIBRARY_PROVIDERS_TOKEN)
     private readonly providers: LibrarySourceProvider[],
+    @Inject(IngestionOptionsService)
+    private readonly optionsService: IngestionOptionsService,
   ) {
     super();
     this.logger.setContext(LibraryCommand.name);
@@ -143,28 +141,28 @@ export class LibraryCommand extends CommandRunner {
     text: string | undefined;
   }> {
     const providerChoices = this.getProviderChoices();
-    const providerText = getOptionText(options.provider);
+    const providerText = this.optionsService.getOptionText(options.provider);
     const providerName = providerText
-      ? requireChoice(
+      ? this.optionsService.requireChoice(
           providerText,
           providerChoices,
           `Provider "${providerText}" not found.`,
         )
-      : await selectChoice({
+      : await this.optionsService.selectChoice({
           choices: providerChoices,
           message: "Select the provider",
           noSelectionTitle: "All",
         });
     const author =
-      getOptionText(options.author) ??
-      (await selectChoice({
+      this.optionsService.getOptionText(options.author) ??
+      (await this.optionsService.selectChoice({
         choices: await this.getAuthorChoices(providerName),
         message: "Select the author",
         noSelectionTitle: "All",
       }));
     const text =
-      getOptionText(options.text) ??
-      (await selectChoice({
+      this.optionsService.getOptionText(options.text) ??
+      (await this.optionsService.selectChoice({
         choices: await this.getTextChoices(providerName, author),
         message: "Select the text",
         noSelectionTitle: "All",

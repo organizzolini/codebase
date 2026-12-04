@@ -1,27 +1,21 @@
 import { useMemo } from "react";
 
-import { getDefaultFilter } from "../../../hooks/use-filter-query/use-filter-query.utilities";
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { resolveMetrics } from "../../calendar-display/calendar-metrics/calendar-metrics.utilities";
+import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricList } from "../../../hooks/metrics/use-metric-list/use-metric-list";
+import { useDefaultFilter } from "../../../hooks/query/use-filter-query/hooks/use-default-filter/use-default-filter";
+import { useFilterFields } from "../../../hooks/query/use-filter-strip/hooks/use-filter-fields/use-filter-fields";
+import { useFilterTree } from "../../../hooks/query/use-filter-strip/hooks/use-filter-tree/use-filter-tree";
+import { useFoldStrip } from "../../../hooks/strips/use-fold-strip/use-fold-strip";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
 import { CalendarFilters } from "../calendar-filters/calendar-filters";
-import { createEventFilterFields } from "../calendar-filters/components/event-filter-model/event-filter-fields.utilities";
-import { toLinkedEventFilter } from "../calendar-filters/components/event-filter-model/event-filter-tree.utilities";
 import { CalendarGroupStrip } from "../calendar-group-strip/calendar-group-strip";
 import {
   createEventGroupFields,
   resolveEventGrouping,
 } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import {
-  createStripFolds,
-  parseFoldedStrips,
-} from "../calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities";
+import { parseFoldedStrips } from "../calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities";
 import { CalendarPageStrip } from "../calendar-page-strip/calendar-page-strip";
 import { CalendarSelectStrip } from "../calendar-select-strip/calendar-select-strip";
-import {
-  getSelectedColumnIds,
-  restrictFilterFields,
-} from "../calendar-select-strip/calendar-select-strip-scope.utilities";
 import { MetricSelectStrip } from "../calendar-select-strip/components/metric-select-strip/metric-select-strip";
 import { CalendarSortStrip } from "../calendar-sort-strip/calendar-sort-strip";
 import { CalendarViewStrip } from "../calendar-view-strip/calendar-view-strip";
@@ -109,36 +103,35 @@ export function CalendarQueryControls(
   } = properties;
 
   // 🪝 Hooks
+  const { resolveMetrics } = useMetricList();
+  const { getDefaultFilter } = useDefaultFilter();
+  const { createStripFolds } = useFoldStrip();
+  const { toLinkedEventFilter } = useFilterTree();
+  const { listFilterFields } = useFilterFields();
   const { catalog } = useMetricCatalog();
-  const { fields, offered } = useMemo(() => {
-    const all = createEventFilterFields(facets);
 
-    return {
-      fields: all,
-      offered:
-        view === "table"
-          ? restrictFilterFields(all, getSelectedColumnIds(columns))
-          : all,
-    };
-  }, [columns, facets, view]);
-
-  const grouping = useMemo(
-    () => resolveEventGrouping(linked, createEventGroupFields(facets)),
-    [facets, linked],
-  );
-  const folds = useMemo(
-    () => createStripFolds(parseFoldedStrips(fold), onFoldChange),
-    [fold, onFoldChange],
+  const { fields, folds, grouping, offered } = useMemo(
+    () => ({
+      ...listFilterFields(facets, view, columns),
+      folds: createStripFolds(parseFoldedStrips(fold), onFoldChange),
+      grouping: resolveEventGrouping(linked, createEventGroupFields(facets)),
+    }),
+    [
+      columns,
+      createStripFolds,
+      facets,
+      fold,
+      linked,
+      listFilterFields,
+      onFoldChange,
+      view,
+    ],
   );
 
   // 🏗 Setup
-
   // 💪 Handlers
-
   // ♻️ Lifecycle
-
   // 🏁 Early Returns
-
   // 🎨 Markup
   return (
     <div

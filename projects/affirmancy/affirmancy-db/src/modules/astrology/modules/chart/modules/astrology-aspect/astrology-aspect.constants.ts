@@ -1,5 +1,9 @@
 import type { AstrologyAspectSeed } from "../../../../astrology.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 18 aspects; `subjects.py`'s duplicate Tredecile is dropped. */
 export const ASTROLOGY_ASPECT_SEEDS: readonly AstrologyAspectSeed[] = [
   {

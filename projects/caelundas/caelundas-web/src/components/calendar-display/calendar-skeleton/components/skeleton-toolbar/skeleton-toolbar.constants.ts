@@ -1,6 +1,8 @@
 import type { CalendarViewName } from "../../../events-calendar/components/calendar-views/calendar-views.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /**
  * The toolbar's tablet height: four rows with a Select strip, else three.

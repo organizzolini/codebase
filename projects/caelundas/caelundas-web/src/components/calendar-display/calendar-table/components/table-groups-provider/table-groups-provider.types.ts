@@ -1,6 +1,6 @@
-// 🏷️ Types
-
 import type { Dispatch } from "react";
+
+// 🏷️ Types
 
 /**
  * A group opened by clicking it, named for the Group strip.

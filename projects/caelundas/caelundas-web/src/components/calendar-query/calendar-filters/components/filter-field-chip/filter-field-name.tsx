@@ -2,13 +2,12 @@ import { useMemo } from "react";
 
 import { Button, ButtonGroupText } from "@codebase/presentation";
 
+import { useFieldChip } from "../../../../../hooks/query/use-filter-strip/hooks/use-field-chip/use-field-chip";
+import { useFacetMenu } from "../../../../../hooks/query/use-group-strip/hooks/use-facet-menu/use-facet-menu";
 import { CHIP_CLASS_NAME } from "../../../calendar-group-strip/calendar-group-strip.constants";
 import { FacetChipMenu } from "../../../calendar-group-strip/components/facet-chip-menu/facet-chip-menu";
-import { createFacetMenu } from "../../../calendar-group-strip/components/facet-chip-menu/facet-chip-menu.utilities";
 import { DERIVED_FIELD_IDS } from "../event-filter-model/event-filters.constants";
 import { TAG_PARENT_VALUE } from "../filter-cascader/filter-cascader.constants";
-
-import { createFieldItems, moveRuleField } from "./filter-field-chip.utilities";
 
 import type {
   EventFilterField,
@@ -43,12 +42,19 @@ export function FilterFieldName(
   const { display, field, offered, onQueryChange, query, rule } = properties;
 
   // 🪝 Hooks
+  const { createFieldItems, moveRuleField } = useFieldChip();
+
+  const { createFacetMenu } = useFacetMenu();
+
   const choices = useMemo(
     () =>
       offered.filter((candidate) => candidate.id !== DERIVED_FIELD_IDS.date),
     [offered],
   );
-  const items = useMemo(() => createFieldItems(choices), [choices]);
+  const items = useMemo(
+    () => createFieldItems(choices),
+    [createFieldItems, choices],
+  );
 
   // 🏗 Setup
   const ids = new Set(choices.map((candidate) => candidate.id));

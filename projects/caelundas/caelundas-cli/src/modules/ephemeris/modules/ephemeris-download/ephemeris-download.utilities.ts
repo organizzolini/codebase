@@ -9,7 +9,7 @@ import {
 
 import type { EphemerisFilename } from "./ephemeris-download.types";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Throws when any data file is missing from `directory`.
@@ -49,3 +49,5 @@ export function isEphemerisFilePresent(file: string): boolean {
 export function resolveEphemerisDirectory(): string {
   return path.resolve(EPHEMERIS_DIRECTORY);
 }
+
+// 🔏 Private Functions

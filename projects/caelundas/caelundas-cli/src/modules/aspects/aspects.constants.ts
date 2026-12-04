@@ -1,5 +1,8 @@
-// ♟️ Constants
 import type { Body } from "../caelundas/caelundas.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Probe step, in minutes, of an aspect search with a fast body. */
 export const ASPECT_SEARCH_FAST_STEP_MINUTES = 360;
@@ -24,8 +27,10 @@ export const SLOW_ASPECT_BODIES: readonly Body[] = [
 ];
 
 export const SIMPLE_ASPECT_DETECTORS_TOKEN = "SIMPLE_ASPECT_DETECTORS_TOKEN";
+
 export const COMPOSITE_ASPECT_DETECTORS_TOKEN =
   "COMPOSITE_ASPECT_DETECTORS_TOKEN";
+
 export const PROGRESSIVE_ASPECT_DETECTORS_TOKEN =
   "PROGRESSIVE_ASPECT_DETECTORS_TOKEN";
 

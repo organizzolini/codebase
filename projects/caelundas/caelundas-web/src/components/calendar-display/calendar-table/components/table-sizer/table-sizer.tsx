@@ -1,6 +1,6 @@
 import { TableHead, TableHeader, TableRow } from "@codebase/presentation";
 
-import { getColumnWidth } from "../../calendar-table.utilities";
+import { useTableColumns } from "../../../../../hooks/table/use-table-columns/use-table-columns";
 
 import type { TableColumn } from "../../calendar-table.types";
 import type { ReactNode } from "react";
@@ -24,6 +24,7 @@ export function TableSizer(
   const { className, columns } = properties;
 
   // 🪝 Hooks
+  const { getColumnWidth } = useTableColumns();
 
   // 🏗 Setup
 

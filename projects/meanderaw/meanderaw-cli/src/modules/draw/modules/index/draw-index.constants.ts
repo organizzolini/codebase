@@ -2,7 +2,9 @@
 // abbreviation of "navigation" this file chose to write.
 // cspell:ignore nav
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Tile repeats per band: six shows the period. */
 export const BAND_REPEAT_COUNT = 6;

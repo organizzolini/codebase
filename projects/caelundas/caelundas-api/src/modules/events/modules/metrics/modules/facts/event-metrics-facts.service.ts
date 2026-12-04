@@ -5,13 +5,7 @@ import { TAG_FIELD_PREFIX } from "../../../filtering/modules/query-building/even
 import { EventFilterParametersService } from "../../../filtering/modules/query-building/event-filter-parameters.service";
 import { UUID_PATTERN } from "../../../filtering/modules/values/event-filter-values.constants";
 import { EventGroupingService } from "../../../grouping/event-grouping.service";
-import { collectMeasures } from "../catalog/event-metrics-catalog.utilities";
-import {
-  compileEventAggregate,
-  compileMetricColumns,
-  isSideMeasure,
-  listEventColumns,
-} from "../measures/event-metrics-measures.utilities";
+import { EventMetricsMeasuresService } from "../measures/event-metrics-measures.service";
 
 import {
   FACTS_AGGREGATE_SQL,
@@ -21,6 +15,7 @@ import {
   FACTS_CHILD_NAME_SQL,
   FACTS_DIMENSION_SQL,
   FACTS_DISTINCT_SQL,
+  FACTS_EVENT_COLUMN_SQL,
   FACTS_EVENTS_SQL,
   FACTS_LEVEL_SQL,
   FACTS_PICKED_KEYS_SQL,
@@ -28,7 +23,6 @@ import {
   FACTS_TAG_ROOT_SQL,
   FACTS_TAGS_MATCHING_SQL,
 } from "./event-metrics-facts.constants";
-import { readEventColumn } from "./event-metrics-facts.utilities";
 
 import type { EventFilterParameters } from "../../../filtering/event-filter.types";
 import type { EventGroupLevel } from "../../../grouping/event-grouping.types";
@@ -54,6 +48,9 @@ export class EventMetricsFactsService {
     private readonly groupingService: EventGroupingService,
     @Inject(EventFilterParametersService)
     private readonly parametersService: EventFilterParametersService,
+
+    @Inject(EventMetricsMeasuresService)
+    private readonly measuresService: EventMetricsMeasuresService,
   ) {}
 
   // 🔏 Private Methods
@@ -68,7 +65,9 @@ export class EventMetricsFactsService {
     tagsWhere: string,
   ): string {
     const columns = this.compileMeasures(measures);
-    const sides = measures.filter((measure) => isSideMeasure(measure));
+    const sides = measures.filter((measure) =>
+      this.measuresService.isSideMeasure(measure),
+    );
     let sql = "";
 
     for (let level = -1; level < count; level++) {
@@ -223,8 +222,8 @@ export class EventMetricsFactsService {
     let sql = "";
 
     for (const measure of measures) {
-      if (!isSideMeasure(measure)) {
-        sql += `,\n      (${compileEventAggregate(measure, "x")})::float8 as "m_${measure.slug}"`;
+      if (!this.measuresService.isSideMeasure(measure)) {
+        sql += `,\n      (${this.measuresService.compileEventAggregate(measure, "x")})::float8 as "m_${measure.slug}"`;
       }
     }
 
@@ -306,7 +305,7 @@ export class EventMetricsFactsService {
   ): string {
     if (
       request.tagRoot === null ||
-      !measures.some((measure) => isSideMeasure(measure))
+      !measures.some((measure) => this.measuresService.isSideMeasure(measure))
     ) {
       return "";
     }
@@ -369,6 +368,16 @@ export class EventMetricsFactsService {
     return parts.join(" union all ");
   }
 
+  /**
+   * The SQL that reads an event row's column from the facts row `f`: the
+   * column, or its formula where the view holds none.
+   */
+  private readEventColumn(column: string): string {
+    return Object.hasOwn(FACTS_EVENT_COLUMN_SQL, column)
+      ? (FACTS_EVENT_COLUMN_SQL[column] ?? "")
+      : `f."${column}"`;
+  }
+
   // 🌎 Public Methods
 
   /**
@@ -396,7 +405,10 @@ export class EventMetricsFactsService {
 
     parameters.values.push(...(filter?.parameters ?? []));
 
-    const measures = collectMeasures(request.metrics, request.catalog);
+    const measures = this.measuresService.collectMeasures(
+      request.metrics,
+      request.catalog,
+    );
     const tagsWhere = this.compileTagsWhere(request, measures, parameters);
     const dimension = this.compileDimension(levels, children, parameters);
     const named = levels.some((level) => level.picked.length > 0);
@@ -409,12 +421,14 @@ export class EventMetricsFactsService {
         children ? ", e.ancestor_tag_ids" : "",
       )
         .replace("{extra}", () =>
-          listEventColumns(measures)
-            .map((column) => `, ${readEventColumn(column)} as "${column}"`)
+          this.measuresService
+            .listEventColumns(measures)
+            .map((column) => `, ${this.readEventColumn(column)} as "${column}"`)
             .join(""),
         )
         .replace("{eventColumns}", () =>
-          listEventColumns(measures)
+          this.measuresService
+            .listEventColumns(measures)
             .map((column) => `, e."${column}"`)
             .join(""),
         )
@@ -438,7 +452,7 @@ export class EventMetricsFactsService {
           ).join(""),
         )
         .replace("{metrics}", () =>
-          compileMetricColumns(request.metrics, {
+          this.measuresService.compileMetricColumns(request.metrics, {
             catalog: request.catalog,
             resolve: (measure) => `r."m_${measure.slug}"`,
           }),
@@ -446,7 +460,9 @@ export class EventMetricsFactsService {
         .replace("{union}", () =>
           this.listUnions(
             count,
-            measures.filter((measure) => isSideMeasure(measure)),
+            measures.filter((measure) =>
+              this.measuresService.isSideMeasure(measure),
+            ),
           ),
         )
         .replace(

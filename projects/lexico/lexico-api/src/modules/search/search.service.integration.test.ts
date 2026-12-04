@@ -27,6 +27,8 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
 } from "../../../testing/database";
+import { createSearchMatcher } from "../../../testing/mappers";
+import { LiteraturePaginationService } from "../literature/modules/pagination/literature-pagination.service";
 import { MacronsService } from "../macrons/macrons.service";
 
 import { SearchMatchSource } from "./modules/search-results/search.entities";
@@ -117,6 +119,8 @@ describe("search service integration suite", () => {
       database.repository(Word),
       database.repository(Translation),
       new MacronsService(),
+      createSearchMatcher(),
+      new LiteraturePaginationService(),
       createMock<LoggerService>(),
     );
   }, DATABASE_TIMEOUT_MILLISECONDS);

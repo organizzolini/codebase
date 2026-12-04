@@ -10,10 +10,10 @@ import {
   facetRowSchema,
   FACETS_SQL,
   groupKeysSchema,
+  NATURAL_COLLATOR,
 } from "./events.constants";
 import { EventFilterService } from "./modules/filtering/event-filter.service";
 import { EventGroupingService } from "./modules/grouping/event-grouping.service";
-import { compareRankedPaths } from "./modules/natural-order/natural-order.utilities";
 import { PresetsService } from "./modules/presets/presets.service";
 import { WindowsService } from "./modules/windows/windows.service";
 
@@ -79,6 +79,31 @@ export class EventsService {
   }
 
   /**
+   * Orders paths level by level, by `rank` then name with digits as numbers, so "Harmonic 2" precedes "Harmonic 10".
+   */
+  private compareRankedPaths(
+    left: readonly RankedName[],
+    right: readonly RankedName[],
+  ): number {
+    for (const [index, { name, rank }] of left.entries()) {
+      const other = right[index];
+
+      if (other === undefined) {
+        return 1;
+      }
+
+      const result =
+        rank - other.rank || NATURAL_COLLATOR.compare(name, other.name);
+
+      if (result !== 0) {
+        return result;
+      }
+    }
+
+    return left.length === right.length ? 0 : -1;
+  }
+
+  /**
    * A tag root, with no tags beneath it yet.
    */
   private toFacetRoot(row: z.infer<typeof facetRowSchema>): EventFacetEntity {
@@ -135,7 +160,7 @@ export class EventsService {
 
     for (const facet of facets.values()) {
       facet.values.sort((left, right) =>
-        compareRankedPaths(
+        this.compareRankedPaths(
           levelsByPath.get(`${left.id}\u0000${left.path}`) ?? [],
           levelsByPath.get(`${right.id}\u0000${right.path}`) ?? [],
         ),

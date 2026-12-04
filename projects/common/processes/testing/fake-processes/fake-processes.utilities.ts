@@ -19,6 +19,8 @@ import type { FakeExecutionCall } from "./fake-processes.types";
 import type { TestingModuleOptions } from "@codebase/testing/nestjs";
 import type { Provider, Type } from "@nestjs/common";
 
+// 🌎 Public Functions
+
 /**
  * Compiles a testing module around the class with the fakes bound in place of
  * the real services, and returns the fake alongside it.
@@ -81,3 +83,5 @@ export function createProcessesFake(): {
     supervisor,
   };
 }
+
+// 🔏 Private Functions

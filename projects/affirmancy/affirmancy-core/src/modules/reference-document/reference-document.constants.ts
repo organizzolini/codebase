@@ -2,7 +2,9 @@ import { Annotation } from "@langchain/langgraph";
 
 import { RESEARCH_STATE } from "../research-graph/research-graph.constants";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The node that writes the reference document from the sources. */
 export const GENERATE_DOCUMENT_NODE = "generate_document";

@@ -4,7 +4,7 @@ import { GRAMMAR_NAME_ORDER } from "./grammar.constants";
 
 import type { GrammarValueNames } from "./grammar.types";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /**
  * Builds a grammar's Title Case name from its axis value names; a Finite form
@@ -30,3 +30,5 @@ export function describeGrammarName(values: GrammarValueNames): string {
 export function describeGrammarSlug(name: string): string {
   return slugify(name);
 }
+
+// 🔏 Private Functions

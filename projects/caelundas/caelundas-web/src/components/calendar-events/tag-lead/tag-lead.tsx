@@ -1,12 +1,11 @@
 import { use } from "react";
 
+import { useLeadMode } from "../../../hooks/query/use-tag-pill/hooks/use-lead-mode/use-lead-mode";
+import { useTagPill } from "../../../hooks/query/use-tag-pill/use-tag-pill";
 import { TagIcon } from "../../calendar-query/tag-icon/tag-icon";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { TagIconsContext } from "../tag-pill-label/tag-pill-label.constants";
-import { getTagLead } from "../tag-pill-label/tag-pill-label.utilities";
-
-import { getLeadMode } from "./tag-lead.utilities";
 
 import type { ReactNode } from "react";
 
@@ -37,6 +36,10 @@ export function TagLead(properties: Readonly<TagLeadProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const { getTagLead } = useTagPill();
+
+  const { getLeadMode } = useLeadMode();
+
   const icons = use(TagIconsContext);
   const symbols = use(CalendarSymbolsContext);
 

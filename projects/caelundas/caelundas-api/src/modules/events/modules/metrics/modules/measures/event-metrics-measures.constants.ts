@@ -11,7 +11,7 @@ import type {
   RolledMeasure,
 } from "./event-metrics-measures.types";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 /** The union of ranges in minutes, over `{ranges}`. */
 const UNION_MINUTES_SQL = `(select coalesce(sum(extract(epoch from upper(r) - lower(r))), 0) / 60 from unnest({ranges}) r)`;
@@ -21,6 +21,14 @@ const CLIPPED_RANGE_SQL = `tstzrange(greatest({a}."start", {a}.period_start), le
 
 /** Narrows an aggregate to the events that last. */
 const PROGRESSIVE_FILTER_SQL = `filter (where {a}."end" > {a}."start"{and})`;
+
+/** Where the measures that merge across days are read. */
+const MERGEABLE_GRAINS: readonly MeasureGrain[] = ["day", "event"];
+
+/** Where the measures that do not merge are read: the events. */
+const EVENT_GRAIN: readonly MeasureGrain[] = ["event"];
+
+// 🔑 Public Constants
 
 /** The columns of an event row a measure may read. */
 export const EVENT_ROW_COLUMNS: ReadonlySet<string> = new Set([
@@ -34,12 +42,6 @@ export const EVENT_ROW_COLUMNS: ReadonlySet<string> = new Set([
   "start",
   "tag_ids",
 ]);
-
-/** Where the measures that merge across days are read. */
-const MERGEABLE_GRAINS: readonly MeasureGrain[] = ["day", "event"];
-
-/** Where the measures that do not merge are read: the events. */
-const EVENT_GRAIN: readonly MeasureGrain[] = ["event"];
 
 /** The columns every event row of the facts statements carries. */
 export const EVENT_BASE_COLUMNS: ReadonlySet<string> = new Set([

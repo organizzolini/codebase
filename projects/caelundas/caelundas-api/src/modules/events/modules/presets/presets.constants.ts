@@ -5,10 +5,7 @@ import { anyOf } from "./presets.utilities";
 
 import type { Preset, PresetGroup, PresetRule } from "./presets.types";
 
-// ♟️ Constants
-
-/** Preset the calendar opens on when its link names none. */
-export const DEFAULT_PRESET_ID = "highlights";
+// 🔐 Private Constants
 
 /** Tags a Moon-free preset drops, since lunar aspects change often. */
 const WITHOUT_THE_MOON: PresetRule = {
@@ -47,6 +44,11 @@ const SIGN_STAYS: PresetRule = {
   paths: ["Transit / Full"],
   root: "Sign",
 };
+
+// 🔑 Public Constants
+
+/** Preset the calendar opens on when its link names none. */
+export const DEFAULT_PRESET_ID = "highlights";
 
 /** Presets in menu order; missing tags are skipped, not fatal. */
 export const PRESETS: readonly Preset[] = [

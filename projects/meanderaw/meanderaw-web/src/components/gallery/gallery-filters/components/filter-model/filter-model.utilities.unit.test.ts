@@ -1,6 +1,8 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { FIXTURE_CHARACTERISTICS } from "../../../../../../testing/meanders-api";
+import { useRuleCount } from "../../../../../hooks/filters/use-rule-count/use-rule-count";
 
 import {
   countEntries,
@@ -10,7 +12,6 @@ import {
 } from "./filter-limits.utilities";
 import { DEFAULT_ROWS_FILTER } from "./filter-model.constants";
 import {
-  countRules,
   createFilterFields,
   sanitizeFilter,
   toFilterInput,
@@ -22,6 +23,7 @@ import type {
   FilterGroup,
   FilterRule,
 } from "./filter-model.types";
+const { countRules } = renderHook(() => useRuleCount()).result.current;
 
 const FIELDS = createFilterFields(FIXTURE_CHARACTERISTICS);
 

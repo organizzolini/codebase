@@ -1,8 +1,9 @@
-// ♟️ Constants
-
-import { describePostgresContent } from "../postgresql-utilities/postgresql-utilities.utilities";
-
+import type { PostgresContent } from "../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresqlExportPlan } from "./postgresql-export.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Missing-option messages, keyed by option, each showing its usage. */
 export const POSTGRESQL_EXPORT_OPTION_MESSAGES = {
@@ -59,11 +60,11 @@ export const dryRunMessages = (
     tables,
   }: Pick<PostgresqlExportPlan, "connection" | "content" | "file" | "tables">,
   exists: boolean,
+  describe: (content: PostgresContent) => string,
 ): string[] => [
-  `🔍 Planning export of ${describePostgresContent(content)} from database "${database}" on ${host} to ${file}; nothing was connected to or changed`,
+  `🔍 Planning export of ${describe(content)} from database "${database}" on ${host} to ${file}; nothing was connected to or changed`,
   ...tables.map(
-    (table) =>
-      `🔍 Planning to export ${describePostgresContent(content)} of ${table}`,
+    (table) => `🔍 Planning to export ${describe(content)} of ${table}`,
   ),
   `🔍 Planning to ${exists ? "overwrite" : "create"} ${file}`,
 ];

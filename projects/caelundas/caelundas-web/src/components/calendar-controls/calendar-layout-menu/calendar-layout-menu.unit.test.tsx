@@ -11,7 +11,7 @@ const display = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../hooks/use-calendar-display/use-calendar-display"),
+  import("../../../hooks/calendar/use-calendar-display/use-calendar-display"),
   () => ({
     useCalendarDisplay: () =>
       ({

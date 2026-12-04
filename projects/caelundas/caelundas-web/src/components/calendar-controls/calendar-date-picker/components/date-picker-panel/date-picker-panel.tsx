@@ -2,15 +2,10 @@ import { useState } from "react";
 
 import { Calendar } from "@codebase/presentation";
 
+import { usePickerModes } from "../../../../../hooks/date-picker/use-picker-modes/use-picker-modes";
+import { usePickerPeriod } from "../../../../../hooks/date-picker/use-picker-period/use-picker-period";
+import { usePickerRange } from "../../../../../hooks/date-picker/use-picker-range/use-picker-range";
 import { formatCalendarDate } from "../../../../calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
-import {
-  getLayoutHint,
-  getPeriod,
-  isGridMode,
-  resolveMode,
-  toLocalDate,
-  toLocalDay,
-} from "../../calendar-date-picker.utilities";
 import { DatePickerFooter } from "../date-picker-footer/date-picker-footer";
 import { DatePickerModes } from "../date-picker-modes/date-picker-modes";
 import { DatePickerPeriods } from "../date-picker-periods/date-picker-periods";
@@ -58,6 +53,10 @@ export function DatePickerPanel(
   } = properties;
 
   // 🪝 Hooks
+  const { getPeriod } = usePickerPeriod();
+
+  const { getLayoutHint, isGridMode, resolveMode } = usePickerModes();
+  const { toLocalDate, toLocalDay } = usePickerRange();
   const [pickedMode, setPickedMode] = useState<DatePickerMode>("day");
   // The first day of a range being picked, until its last is clicked.
   const [pending, setPending] = useState<string | undefined>();

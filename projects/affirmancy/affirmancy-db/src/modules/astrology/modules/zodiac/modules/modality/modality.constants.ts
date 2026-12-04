@@ -1,5 +1,9 @@
 import type { ModalitySeed } from "../../../../astrology.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 3 modalities, each with its alchemical element. */
 export const MODALITY_SEEDS: readonly ModalitySeed[] = [
   {

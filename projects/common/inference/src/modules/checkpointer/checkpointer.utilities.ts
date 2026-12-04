@@ -3,7 +3,7 @@ import { FRAMEWORK_METADATA_PATTERN } from "./checkpointer.constants";
 import type { PostgresConnection } from "@codebase/persistence";
 import type { PostgresSaver } from "@langchain/langgraph-checkpoint-postgres";
 
-// 🌎 Utilities
+// 🌎 Public Functions
 
 /** The connection as a Postgres address; the login is escaped for the address. */
 export function connectionString(connection: PostgresConnection): string {
@@ -36,3 +36,5 @@ export function withConfigMetadata(saver: PostgresSaver): PostgresSaver {
 
   return saver;
 }
+
+// 🔏 Private Functions

@@ -9,19 +9,22 @@ import {
   symbolBySpecialtyAspect,
 } from "./symbol-caelundas.constants";
 
-// ♟️ Constants
+// 🔐 Private Constants
 
 // Local type aliases for ephemeris body subsets to avoid a circular import through ephemeris.types.ts
 // These are copies of the corresponding types in ephemeris.types.ts — update both if the body sets change.
 /** Bodies for which azimuth/elevation ephemerides are generated. */
 type AzimuthElevationEphemerisBody = Extract<Body, "moon" | "sun">;
+
 /** Union of all tracked celestial bodies, derived from the symbol map. */
 type Body = keyof typeof symbolByBody;
+
 /** Bodies for which distance ephemerides are generated. */
 type DistanceEphemerisBody = Extract<
   Body,
   "mars" | "mercury" | "moon" | "sun" | "venus"
 >;
+
 /** Bodies for which illumination ephemerides are generated. */
 type IlluminationEphemerisBody = Extract<
   Body,
@@ -37,13 +40,82 @@ const aspectSymbols = {
 
 /** Union of all supported aspect keys from the merged aspect symbol maps. */
 type Aspect = keyof typeof aspectSymbols;
+
 // Local type aliases derived from constants to avoid circular imports with caelundas.types.ts
 /** Union of major-aspect keys from the major-aspect symbol map. */
 type MajorAspect = keyof typeof symbolByMajorAspect;
+
 /** Union of minor aspect keys derived from the minor-aspect symbol map. */
 type MinorAspect = keyof typeof symbolByMinorAspect;
+
 /** Union of specialty aspect keys derived from the specialty-aspect symbol map. */
 type SpecialtyAspect = keyof typeof symbolBySpecialtyAspect;
+
+// export const aspectSymbols: AspectSymbol[] = Object.values(symbolByAspect);
+
+// 🔮 Aspect Orbs
+
+/**
+ * Maps each major aspect to its exact angle in degrees.
+ */
+const angleByMajorAspect: Record<MajorAspect, number> = {
+  conjunct: 0,
+  opposite: 180,
+  sextile: 60,
+  square: 90,
+  trine: 120,
+};
+
+/**
+ * Maps each minor aspect to its exact angle in degrees.
+ */
+const angleByMinorAspect: Record<MinorAspect, number> = {
+  quincunx: 150,
+  semisextile: 30,
+  semisquare: 45,
+  sesquiquadrate: 135,
+};
+
+/** Exact angle in degrees of each specialty aspect. */
+const angleBySpecialtyAspect: Record<SpecialtyAspect, number> = {
+  biquintile: 144,
+  decile: 36,
+  novile: 40,
+  quintile: 72,
+  septile: 51.428_571_428_571_43,
+  tredecile: 108,
+  undecile: 32.727_272_727_272_73,
+};
+
+/** Allowed orb in degrees for each major aspect. */
+const orbByMajorAspect: Record<MajorAspect, number> = {
+  conjunct: 8,
+  opposite: 8,
+  sextile: 4,
+  square: 6,
+  trine: 6,
+};
+
+/** Allowed orb in degrees for each minor aspect. */
+const orbByMinorAspect: Record<MinorAspect, number> = {
+  quincunx: 3,
+  semisextile: 2,
+  semisquare: 2,
+  sesquiquadrate: 2,
+};
+
+/** Allowed orb in degrees for each specialty aspect. */
+const orbBySpecialtyAspect: Record<SpecialtyAspect, number> = {
+  biquintile: 2,
+  decile: 1,
+  novile: 1,
+  quintile: 2,
+  septile: 1,
+  tredecile: 1,
+  undecile: 1,
+};
+
+// 🔑 Public Constants
 
 // export const symbolByPhase = {
 //   ...symbolByLunarPhase,
@@ -60,6 +132,7 @@ type SpecialtyAspect = keyof typeof symbolBySpecialtyAspect;
  * Aspect lifecycle: forming, perfective at peak, then dissolving.
  */
 export const aspectPhases = ["forming", "perfective", "dissolving"] as const;
+
 /** Eclipse event phases: start, peak, and end. */
 export const eclipsePhases = ["beginning", "maximum", "ending"] as const;
 
@@ -130,6 +203,7 @@ export const aspectBodies = [
 
 /** Zodiac sign names in tropical order, starting with Aries (0°). */
 export const signs = typedObjectKeys(symbolBySign);
+
 // export const signSymbols: SignSymbol[] = Object.values(symbolBySign);
 
 // 🔟 Decans
@@ -160,12 +234,14 @@ export const signs = typedObjectKeys(symbolBySign);
  * Includes ascending/descending nodes and apogee/perigee points.
  */
 export const nodes = typedObjectKeys(symbolByNode);
+
 // export const nodeSymbols: NodeSymbol[] = Object.values(symbolByNode);
 
 // 🔭 Bodies
 
 /** All tracked celestial bodies: planets, asteroids, comets, and nodes. */
 export const bodies = typedObjectKeys(symbolByBody);
+
 // export const bodySymbols: BodySymbol[] = Object.values(symbolByBody);
 
 /** Bodies queried for azimuth/elevation, for rise, set, and culmination. */
@@ -199,6 +275,7 @@ export const distanceBodies: DistanceEphemerisBody[] = [
 
 /** Major aspect names: the five Ptolemaic aspects. */
 export const majorAspects = typedObjectKeys(symbolByMajorAspect);
+
 // export const majorAspectSymbols: MajorAspectSymbol[] =
 //   Object.values(symbolByMajorAspect);
 
@@ -209,6 +286,7 @@ export const majorAspects = typedObjectKeys(symbolByMajorAspect);
  * Includes semi-sextile, semi-square, sesquiquadrate, quincunx.
  */
 export const minorAspects = typedObjectKeys(symbolByMinorAspect);
+
 // export const minorAspectSymbols: MinorAspectSymbol[] =
 //   Object.values(symbolByMinorAspect);
 
@@ -216,6 +294,7 @@ export const minorAspects = typedObjectKeys(symbolByMinorAspect);
 
 /** Specialty aspect names, harmonic divisions by 5, 7, 9. */
 export const specialtyAspects = typedObjectKeys(symbolBySpecialtyAspect);
+
 // export const specialtyAspectSymbols: SpecialtyAspectSymbol[] = Object.values(
 //   symbolBySpecialtyAspect,
 // );
@@ -227,41 +306,6 @@ export const specialtyAspects = typedObjectKeys(symbolBySpecialtyAspect);
  * Combines major, minor, and specialty aspects.
  */
 export const aspects = typedObjectKeys(aspectSymbols);
-// export const aspectSymbols: AspectSymbol[] = Object.values(symbolByAspect);
-
-// 🔮 Aspect Orbs
-
-/**
- * Maps each major aspect to its exact angle in degrees.
- */
-const angleByMajorAspect: Record<MajorAspect, number> = {
-  conjunct: 0,
-  opposite: 180,
-  sextile: 60,
-  square: 90,
-  trine: 120,
-};
-
-/**
- * Maps each minor aspect to its exact angle in degrees.
- */
-const angleByMinorAspect: Record<MinorAspect, number> = {
-  quincunx: 150,
-  semisextile: 30,
-  semisquare: 45,
-  sesquiquadrate: 135,
-};
-
-/** Exact angle in degrees of each specialty aspect. */
-const angleBySpecialtyAspect: Record<SpecialtyAspect, number> = {
-  biquintile: 144,
-  decile: 36,
-  novile: 40,
-  quintile: 72,
-  septile: 51.428_571_428_571_43,
-  tredecile: 108,
-  undecile: 32.727_272_727_272_73,
-};
 
 /**
  * Complete mapping of all aspects to their exact angles in degrees.
@@ -270,34 +314,6 @@ export const angleByAspect: Record<Aspect, number> = {
   ...angleByMajorAspect,
   ...angleByMinorAspect,
   ...angleBySpecialtyAspect,
-};
-
-/** Allowed orb in degrees for each major aspect. */
-const orbByMajorAspect: Record<MajorAspect, number> = {
-  conjunct: 8,
-  opposite: 8,
-  sextile: 4,
-  square: 6,
-  trine: 6,
-};
-
-/** Allowed orb in degrees for each minor aspect. */
-const orbByMinorAspect: Record<MinorAspect, number> = {
-  quincunx: 3,
-  semisextile: 2,
-  semisquare: 2,
-  sesquiquadrate: 2,
-};
-
-/** Allowed orb in degrees for each specialty aspect. */
-const orbBySpecialtyAspect: Record<SpecialtyAspect, number> = {
-  biquintile: 2,
-  decile: 1,
-  novile: 1,
-  quintile: 2,
-  septile: 1,
-  tredecile: 1,
-  undecile: 1,
 };
 
 /** Orb tolerance in degrees for every aspect, used in detection. */
@@ -386,6 +402,7 @@ export const orbByAspect: Record<Aspect, number> = {
  * Array of lunar phase names in order through the lunar month.
  */
 export const lunarPhases = typedObjectKeys(symbolByLunarPhase);
+
 // export const lunarPhaseSymbols: LunarPhaseSymbol[] =
 //   Object.values(symbolByLunarPhase);
 

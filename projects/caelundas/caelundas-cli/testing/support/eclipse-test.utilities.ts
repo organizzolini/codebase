@@ -9,6 +9,8 @@ import {
 
 import type { EclipseCoordinates } from "../../src/modules/perfective/modules/eclipses/eclipses.types";
 
+// 🌎 Public Functions
+
 /**
  * Separation at P1/P4 for the test distances, computed independently of the service from the penumbral radius.
  */
@@ -86,6 +88,8 @@ export function getTrackWindow(args: {
     previous: at(args.minutes - 1),
   };
 }
+
+// 🔏 Private Functions
 
 /** Angle subtended by `kilometers` at `distance` AU, degrees. */
 function subtend(kilometers: number, distance: number): number {

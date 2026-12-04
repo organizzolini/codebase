@@ -7,7 +7,7 @@ import {
 
 import type { FilterRule, RowsFilter } from "./filter-model.types";
 
-// 🔏 Private Functions
+// 🌎 Public Functions
 
 /**
  * Keeps a linked rows rule that is a whole-number comparison, ranges low first; else the default.
@@ -26,14 +26,14 @@ export function sanitizeRows(rows: RowsFilter | undefined): RowsFilter {
   return { operator, value };
 }
 
-// 🌎 Public Functions
-
 /**
  * Names the rows filter as the rule it is, on the rows field.
  */
 export function toRowsRule(rows: RowsFilter): FilterRule {
   return { field: ROWS_FILTER_FIELD.key, ...rows };
 }
+
+// 🔏 Private Functions
 
 /**
  * Whether the value suits the operator: whole numbers, a pair for a range.

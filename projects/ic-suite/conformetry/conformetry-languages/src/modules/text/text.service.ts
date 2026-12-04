@@ -1,5 +1,5 @@
-import { capturePlaceholderValues } from "@conformetry/configuration";
-import { Injectable } from "@nestjs/common";
+import { RenderingService } from "@conformetry/configuration";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { TEXT_VALIDATOR_DESCRIPTOR } from "./text.constants";
 
@@ -22,7 +22,10 @@ import type {
 export class TextService implements ConformetryLanguageValidator {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @Inject(RenderingService)
+    private readonly renderingService: RenderingService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -44,7 +47,7 @@ export class TextService implements ConformetryLanguageValidator {
       const captures =
         remaining === 0
           ? undefined
-          : capturePlaceholderValues({
+          : this.renderingService.capturePlaceholderValues({
               instanceText: instanceLine,
               templateText: args.line,
             });

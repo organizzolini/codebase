@@ -18,6 +18,7 @@ import {
   runCommandLine,
 } from "../../../testing/command-harness";
 import { mockStandardInputTerminal } from "../../../testing/mocks";
+import { IngestionOptionsService } from "../lexico-ingestion/modules/ingestion-options/ingestion-options.service";
 
 import { LibraryCommand } from "./library.command";
 import { LIBRARY_PROVIDERS_TOKEN } from "./library.constants";
@@ -82,7 +83,7 @@ describe(LibraryCommand, () => {
     providerPerseus = perseusProvider;
 
     const built = await buildTestingModule(LibraryCommand, {
-      providers: createModuleProviders(),
+      providers: [...createModuleProviders(), IngestionOptionsService],
     });
 
     command = built.instance;
@@ -100,7 +101,7 @@ describe(LibraryCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LibraryCommand, {
-      providers: createModuleProviders(),
+      providers: [...createModuleProviders(), IngestionOptionsService],
     });
 
     expect(instance).toBeInstanceOf(LibraryCommand);
@@ -108,7 +109,7 @@ describe(LibraryCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(LibraryCommand, {
-      providers: createModuleProviders(),
+      providers: [...createModuleProviders(), IngestionOptionsService],
     });
   });
 
@@ -894,7 +895,11 @@ describe(LibraryCommand, () => {
       process.chdir(temporaryDirectory);
 
       const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
-      const command = new LibraryCommand(logger, []);
+      const command = new LibraryCommand(
+        logger,
+        [],
+        new IngestionOptionsService(),
+      );
 
       expect(command).toBeDefined();
       expect(existsSync(path.join(temporaryDirectory, "output"))).toBe(true);
@@ -913,7 +918,11 @@ describe(LibraryCommand, () => {
       process.chdir(temporaryDirectory);
 
       const logger: DeepMocked<LoggerService> = createMock<LoggerService>();
-      const command = new LibraryCommand(logger, []);
+      const command = new LibraryCommand(
+        logger,
+        [],
+        new IngestionOptionsService(),
+      );
 
       expect(command).toBeDefined();
       expect(existsSync(outputDirectory)).toBe(true);
@@ -936,6 +945,7 @@ describe(LibraryCommand, () => {
       await runCommandLine({
         argv: ["library", ...flags],
         providers: [
+          IngestionOptionsService,
           LibraryCommand,
           { provide: LoggerService, useValue: createMock<LoggerService>() },
           { provide: LIBRARY_PROVIDERS_TOKEN, useValue: providers },

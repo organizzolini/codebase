@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Prefix of tag field ids; a path alone names its root. */
 export const TAG_FIELD_PREFIX = "tag:";

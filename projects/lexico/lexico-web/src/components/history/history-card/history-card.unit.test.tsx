@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { HistoryCard } from "./history-card";
 
-import type { HistoryEntry } from "../../../hooks/use-lookup-history/use-lookup-history.types";
+import type { HistoryEntry } from "../../../hooks/history/use-lookup-history/use-lookup-history.types";
 
 const LOOKUP: HistoryEntry = {
   definition: "weapons",

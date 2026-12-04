@@ -1,5 +1,9 @@
 import type { SubjectSeed } from "../../../../../subject/subject.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 2 polarities; Active is Positive, Passive is Negative. */
 export const POLARITY_SEEDS: readonly SubjectSeed[] = [
   {

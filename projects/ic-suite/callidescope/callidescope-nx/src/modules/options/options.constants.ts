@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** Name this plugin is registered under in a workspace's `nx.json`. */
 export const CALLIDESCOPE_NX_PLUGIN_NAME = "@callidescope/nx";

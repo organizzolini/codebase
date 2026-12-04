@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** A thread id: the UUID the core gives each thread. */
 export const THREAD_ID_PATTERN =

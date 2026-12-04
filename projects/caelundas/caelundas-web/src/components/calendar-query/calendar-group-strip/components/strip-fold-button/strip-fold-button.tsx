@@ -2,7 +2,7 @@ import { UnfoldHorizontal } from "lucide-react";
 
 import { Button } from "@codebase/presentation";
 
-import { formatFoldCount } from "./strip-fold-button.utilities";
+import { useFoldStrip } from "../../../../../hooks/strips/use-fold-strip/use-fold-strip";
 
 import type { ReactNode } from "react";
 
@@ -35,6 +35,7 @@ export function StripFoldButton(
   const { className, names, onUnfold, title } = properties;
 
   // 🪝 Hooks
+  const { formatFoldCount } = useFoldStrip();
 
   // 🏗 Setup
   const text = formatFoldCount(names.length);

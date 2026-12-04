@@ -1,6 +1,8 @@
 import { z } from "zod";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const GITHUB_OUTPUT_VARIABLE = "GITHUB_OUTPUT";
 

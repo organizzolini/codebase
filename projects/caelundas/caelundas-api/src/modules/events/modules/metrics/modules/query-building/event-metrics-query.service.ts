@@ -5,12 +5,7 @@ import { EventFilterParametersService } from "../../../filtering/modules/query-b
 import { UUID_PATTERN } from "../../../filtering/modules/values/event-filter-values.constants";
 import { EventGroupingService } from "../../../grouping/event-grouping.service";
 import { METRIC_COLUMN_PREFIX } from "../../event-metrics.constants";
-import { collectMeasures } from "../catalog/event-metrics-catalog.utilities";
-import {
-  compileEventAggregate,
-  compileMetricColumns,
-  listEventColumns,
-} from "../measures/event-metrics-measures.utilities";
+import { EventMetricsMeasuresService } from "../measures/event-metrics-measures.service";
 
 import {
   EVENT_METRICS_CHILDREN_SQL,
@@ -47,6 +42,9 @@ export class EventMetricsQueryService {
     private readonly groupingService: EventGroupingService,
     @Inject(EventFilterParametersService)
     private readonly parametersService: EventFilterParametersService,
+
+    @Inject(EventMetricsMeasuresService)
+    private readonly measuresService: EventMetricsMeasuresService,
   ) {}
 
   // 🔏 Private Methods
@@ -56,8 +54,14 @@ export class EventMetricsQueryService {
    * the raw event, so the statement reads what the facts hold.
    */
   private compileColumns(request: EventMetricsQueryRequest): string {
-    const measures = collectMeasures(request.metrics, request.catalog);
-    const columns = listEventColumns(measures, RAW_CARRIED_COLUMNS);
+    const measures = this.measuresService.collectMeasures(
+      request.metrics,
+      request.catalog,
+    );
+    const columns = this.measuresService.listEventColumns(
+      measures,
+      RAW_CARRIED_COLUMNS,
+    );
 
     const computed = columns
       .flatMap((column) => {
@@ -133,9 +137,9 @@ export class EventMetricsQueryService {
     request: EventMetricsQueryRequest,
     parameters: EventFilterParameters,
   ): string {
-    const counted = collectMeasures(request.metrics, request.catalog).some(
-      (measure) => measure.aggregate === "distinct-tags",
-    );
+    const counted = this.measuresService
+      .collectMeasures(request.metrics, request.catalog)
+      .some((measure) => measure.aggregate === "distinct-tags");
     let root = "";
 
     if (request.tagRoot !== null && counted) {
@@ -148,10 +152,10 @@ export class EventMetricsQueryService {
       root = TAG_ROOT_SQL.replaceAll("{root}", bound);
     }
 
-    return compileMetricColumns(request.metrics, {
+    return this.measuresService.compileMetricColumns(request.metrics, {
       catalog: request.catalog,
       resolve: (measure) =>
-        `(${compileEventAggregate(measure, "e", root)})::float8`,
+        `(${this.measuresService.compileEventAggregate(measure, "e", root)})::float8`,
     });
   }
 

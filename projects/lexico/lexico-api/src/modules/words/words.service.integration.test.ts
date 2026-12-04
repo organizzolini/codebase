@@ -15,10 +15,12 @@ import {
   DATABASE_TIMEOUT_MILLISECONDS,
   startLexicoDatabaseTestingModule,
 } from "../../../testing/database";
+import { createLexemesMapper } from "../../../testing/mappers";
 import {
   type SeededWordLookups,
   seedWordLookups,
 } from "../../../testing/word-lookups";
+import { FormsService } from "../lexemes/modules/forms/forms.service";
 
 import { WordsService } from "./words.service";
 
@@ -46,6 +48,8 @@ describe("words service integration suite", () => {
       database.repository(Word),
       database.repository(WordForm),
       database.repository(WordLexeme),
+      createLexemesMapper(),
+      new FormsService(),
     );
     seeded = await seedWordLookups(database.repository);
   }, DATABASE_TIMEOUT_MILLISECONDS);

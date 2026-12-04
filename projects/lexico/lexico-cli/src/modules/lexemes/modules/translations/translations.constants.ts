@@ -1,4 +1,7 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /**
  * Constants for translation skipping
  */

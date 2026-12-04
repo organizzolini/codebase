@@ -13,16 +13,19 @@ import {
   UNKNOWN_ENTITY_ID,
 } from "../../../../../testing/fixtures/author-text-catalog";
 import { createLiteratureServices } from "../../../../../testing/literature-services";
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 import {
   nodesOf,
   walkBackward,
   walkForward,
 } from "../../../../../testing/relay-connection-walk";
-import { toAuthorType } from "../../literature.utilities";
 
 import { AuthorsResolver } from "./authors.resolver";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+const mapper = createLiteratureMapper();
+const toAuthorType = mapper.toAuthorType.bind(mapper);
 
 /**
  * Resolves authors against a real `lexico_testing` database built by lexico's
@@ -44,7 +47,11 @@ describe("authors resolver integration suite", () => {
     ]);
     catalog = await seedAuthorTextCatalog(database);
     const { createLoader, service } = createLiteratureServices(database);
-    resolver = new AuthorsResolver(service, createLoader());
+    resolver = new AuthorsResolver(
+      service,
+      createLoader(),
+      createLiteratureMapper(),
+    );
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

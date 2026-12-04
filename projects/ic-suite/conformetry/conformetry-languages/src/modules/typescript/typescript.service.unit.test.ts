@@ -1,3 +1,4 @@
+import { RenderingService } from "@conformetry/configuration";
 import { createMock, type DeepMocked } from "@golevelup/ts-vitest";
 import { beforeAll, describe, expect, it } from "vitest";
 
@@ -52,6 +53,7 @@ describe(TypescriptService, () => {
   beforeAll(async () => {
     const built = await buildTestingModule(TypescriptService, {
       providers: [
+        RenderingService,
         ScoringService,
         TypescriptCommentsService,
         TypescriptNodesService,
@@ -65,6 +67,7 @@ describe(TypescriptService, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(TypescriptService, {
       providers: [
+        RenderingService,
         ScoringService,
         TypescriptCommentsService,
         TypescriptNodesService,
@@ -415,6 +418,7 @@ describe(TypescriptService, () => {
 
       const built = await buildTestingModule(TypescriptService, {
         providers: [
+          RenderingService,
           {
             provide: TypescriptCommentsService,
             useValue: mockTypeScriptCommentsService,

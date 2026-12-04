@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** Select-list columns for a grouping, and its $n placeholder values. */
 export interface CompiledEventGrouping {
   parameters: unknown[];

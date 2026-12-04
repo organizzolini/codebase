@@ -6,11 +6,11 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useCalendarGroups } from "../../../../../../../hooks/grid/use-calendar-groups/use-calendar-groups";
 import { CalendarOverflowList } from "../../../../../../calendar-events/calendar-overflow-list/calendar-overflow-list";
 import { CalendarDayLink } from "../../../calendar-day-link/calendar-day-link";
 import { CalendarOpenGroups } from "../../../calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../calendar-groups/calendar-groups.utilities";
 import { MONTH_GROUP_CAP } from "../../calendar-month.constants";
 
 import type { EventGrouping } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
@@ -56,6 +56,7 @@ export function CalendarMonthCell(
   } = properties;
 
   // 🪝 Hooks
+  const { groupCalendarEvents } = useCalendarGroups();
   const { ranks, roots, sorts } = use(CalendarGroupSortContext);
   const groups = useMemo(
     () =>
@@ -66,7 +67,7 @@ export function CalendarMonthCell(
         roots,
         sorts,
       }),
-    [events, groupColors, grouping, ranks, roots, sorts],
+    [groupCalendarEvents, events, groupColors, grouping, ranks, roots, sorts],
   );
 
   // 🏗 Setup

@@ -2,12 +2,13 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { Checkbox } from "@codebase/presentation";
 
+import { useTagEditor } from "../../../hooks/tags/use-tag-editor/use-tag-editor";
+
 import {
   INDENT_REM,
   INDETERMINATE_CLASS_NAME,
   TAG_NOTE,
 } from "./filter-tag-editor.constants";
-import { describeHandle, showsPickCount } from "./filter-tag-editor.utilities";
 import { TagRowDetail } from "./tag-row-detail";
 
 import type { TagTreeRow } from "./event-filter-tag-tree.types";
@@ -35,6 +36,7 @@ export function TagRow(properties: Readonly<TagRowProperties>): ReactNode {
   const { className, onKeyDown, onOpenChange, onToggle, row } = properties;
 
   // 🪝 Hooks
+  const { describeHandle, showsPickCount } = useTagEditor();
 
   // 🏗 Setup
   const { item } = row;

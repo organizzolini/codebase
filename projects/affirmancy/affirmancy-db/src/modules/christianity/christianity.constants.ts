@@ -1,6 +1,8 @@
-// ♟️ Constants
-
 import type { LookupSeed } from "../subject/subject.types";
+
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 /** The three spheres of angelic choirs, highest first. */
 export const ANGELIC_CHOIR_SPHERE_SEEDS: readonly LookupSeed[] = [

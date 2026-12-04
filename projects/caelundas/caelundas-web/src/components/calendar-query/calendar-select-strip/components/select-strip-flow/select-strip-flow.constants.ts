@@ -1,4 +1,6 @@
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 // Items abut on one shared border, pulled back over the toolbar's gap. Only
 // the strip's first and last corners are rounded; line-break edges stay

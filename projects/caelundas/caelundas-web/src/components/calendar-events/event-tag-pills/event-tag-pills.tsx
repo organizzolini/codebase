@@ -1,6 +1,5 @@
+import { useTagColor } from "../../../hooks/query/use-tag-pill/hooks/use-tag-color/use-tag-color";
 import { TagPillLabel } from "../tag-pill-label/tag-pill-label";
-
-import { getTagColor } from "./calendar-tag-colors.utilities";
 
 import type { CalendarEventTag } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CSSProperties, ReactNode } from "react";
@@ -26,6 +25,7 @@ export function EventTagPills(
   const { className, tags = [] } = properties;
 
   // 🪝 Hooks
+  const { getTagColor } = useTagColor();
 
   // 🏗 Setup
   // A tag under two parents arrives once a path but is one pill.

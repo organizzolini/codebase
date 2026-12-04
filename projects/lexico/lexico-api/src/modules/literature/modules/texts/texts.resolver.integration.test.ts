@@ -16,12 +16,12 @@ import {
   UNKNOWN_ENTITY_ID,
 } from "../../../../../testing/fixtures/author-text-catalog";
 import { createLiteratureServices } from "../../../../../testing/literature-services";
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 import {
   nodesOf,
   walkBackward,
   walkForward,
 } from "../../../../../testing/relay-connection-walk";
-import { toTextType } from "../../literature.utilities";
 
 import { TextsResolver } from "./texts.resolver";
 
@@ -29,6 +29,9 @@ import type { LineType } from "../lines/line.entities";
 import type { TextType } from "./text.entities";
 import type { Connection } from "@codebase/interface";
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
+
+const mapper = createLiteratureMapper();
+const toTextType = mapper.toTextType.bind(mapper);
 
 /** The nodes of a connection, in page order. */
 function nodesIn<Node>(connection: Connection<Node>): Node[] {
@@ -70,7 +73,11 @@ describe("texts resolver integration suite", () => {
     ]);
     catalog = await seedAuthorTextCatalog(database);
     const { createLoader, service } = createLiteratureServices(database);
-    resolver = new TextsResolver(service, createLoader());
+    resolver = new TextsResolver(
+      service,
+      createLoader(),
+      createLiteratureMapper(),
+    );
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

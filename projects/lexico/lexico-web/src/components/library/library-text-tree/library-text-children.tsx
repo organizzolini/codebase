@@ -2,8 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 
 import { Button } from "@codebase/presentation";
 
+import { useLibraryTextTree } from "../../../hooks/library/use-library-text-tree/use-library-text-tree";
+
 import { getLibraryChildren } from "./library-text-tree.constants";
-import { mergeRows } from "./library-text-tree.utilities";
 
 import type { LibraryTextRow } from "../library-grid/library-grid.types";
 import type { ReactNode } from "react";
@@ -36,6 +37,8 @@ export function LibraryTextChildren(
     properties;
 
   // 🪝 Hooks
+  const { mergeRows } = useLibraryTextTree();
+
   const [rows, setRows] = useState<LibraryTextRow[]>([]);
   const [page, setPage] = useState(0);
   const [isLoading, setIsLoading] = useState(false);
@@ -62,7 +65,7 @@ export function LibraryTextChildren(
         setIsLoading(false);
       }
     },
-    [parentTextId, search],
+    [mergeRows, parentTextId, search],
   );
 
   // ♻️ Lifecycle

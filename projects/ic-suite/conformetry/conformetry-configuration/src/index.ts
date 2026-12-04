@@ -36,11 +36,9 @@ export type {
 } from "./modules/instance-discovery/instance-discovery.types";
 export type { ConformetryInstanceGroup } from "./modules/instance-group/instance-group.types";
 export { MissingSubstitutionError } from "./modules/rendering/rendering.constants";
+export { RenderingModule } from "./modules/rendering/rendering.module";
+export { RenderingService } from "./modules/rendering/rendering.service";
 export type { Substitutions } from "./modules/rendering/rendering.types";
-export {
-  capturePlaceholderValues,
-  createPlaceholderValue,
-} from "./modules/rendering/rendering.utilities";
 export type { TemplateDefinition } from "./modules/template-discovery/template-discovery.types";
 export type {
   GeneratorHook,

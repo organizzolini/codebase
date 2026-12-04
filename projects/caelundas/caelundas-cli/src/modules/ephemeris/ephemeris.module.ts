@@ -7,6 +7,7 @@ import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coor
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { MathModule } from "./modules/math/math.module";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";
+import { EphemerisResultService } from "./modules/results/ephemeris-result.service";
 import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
 
 /**
@@ -22,6 +23,7 @@ import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
     EphemerisConstantsService,
     EphemerisCoordinateService,
     EphemerisPhenomenaService,
+    EphemerisResultService,
     EphemerisHorizonService,
     EphemerisAggregationService,
     EphemerisService,

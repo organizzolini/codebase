@@ -9,6 +9,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useViewStrip } from "../../../hooks/strips/use-view-strip/use-view-strip";
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { TagIcon } from "../tag-icon/tag-icon";
 
@@ -18,12 +19,6 @@ import {
   CUSTOM_VIEW_ICON,
   TITLE,
 } from "./calendar-view-strip.constants";
-import {
-  findActiveViewId,
-  getViewSelection,
-  listViewChoices,
-  resolveViews,
-} from "./calendar-view-strip.utilities";
 
 import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterQuery } from "../calendar-filters/components/event-filter-model/event-filters.types";
@@ -55,9 +50,12 @@ export function CalendarViewStrip(
   const { className, facets, group, onSelect, query, sort } = properties;
 
   // 🪝 Hooks
+  const { findActiveViewId, getViewSelection, listViewChoices, resolveViews } =
+    useViewStrip();
+
   const [isOpen, setIsOpen] = useState(false);
 
-  const views = useMemo(() => resolveViews(facets), [facets]);
+  const views = useMemo(() => resolveViews(facets), [facets, resolveViews]);
 
   // 🏗 Setup
   const choices = listViewChoices(views);

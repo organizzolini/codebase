@@ -9,20 +9,10 @@ import {
 
 import { ChartContainer, ChartTooltip } from "@codebase/presentation";
 
-import {
-  buildChartAxis,
-  findChartMaximum,
-  formatChartTick,
-} from "../../calendar-charts-axis.utilities";
+import { useChartAxis } from "../../../../../hooks/charts/use-chart-axis/use-chart-axis";
+import { useChartColors } from "../../../../../hooks/charts/use-chart-colors/use-chart-colors";
+import { useChartTooltip } from "../../../../../hooks/charts/use-chart-tooltip/use-chart-tooltip";
 import { PREVIOUS_SERIES } from "../../calendar-charts.constants";
-import {
-  findChartSegment,
-  findPreviousPaint,
-  findSeriesPaint,
-  isMonochrome,
-  listChartSeries,
-  truncateChartLabel,
-} from "../../calendar-charts.utilities";
 import { ChartBarTooltip } from "../chart-bar-tooltip/chart-bar-tooltip";
 
 import type { MetricDescriptor } from "../../../calendar-metrics/calendar-metrics.types";
@@ -57,6 +47,10 @@ export function ChartPlot(
   const { bars, metric, onOpen, onToggle } = properties;
 
   // 🪝 Hooks
+  const { findChartSegment, listChartSeries, truncateChartLabel } =
+    useChartTooltip();
+  const { findPreviousPaint, findSeriesPaint, isMonochrome } = useChartColors();
+  const { buildChartAxis, findChartMaximum, formatChartTick } = useChartAxis();
 
   // 🏗 Setup
   const config: ChartConfig = {};

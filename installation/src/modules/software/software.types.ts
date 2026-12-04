@@ -1,7 +1,7 @@
-// 🏷️ Types
-
 import type { environmentSchema } from "../../installation.constants";
 import type { z } from "zod";
+
+// 🏷️ Types
 
 /** A Go program built from a pinned tag. */
 export interface GoTool {

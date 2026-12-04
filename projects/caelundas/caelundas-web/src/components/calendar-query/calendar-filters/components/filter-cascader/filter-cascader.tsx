@@ -1,17 +1,12 @@
 import { CalendarDays } from "lucide-react";
 import { useMemo } from "react";
 
-import { toTaggedIds } from "../../../calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
+import { useQueryCascader } from "../../../../../hooks/cascader/use-query-cascader/use-query-cascader";
+import { useFilterCascader } from "../../../../../hooks/query/use-filter-strip/hooks/use-filter-cascader/use-filter-cascader";
+import { useStripItems } from "../../../../../hooks/query/use-group-strip/hooks/use-strip-items/use-strip-items";
 import { QueryCascader } from "../../../query-cascader/query-cascader";
-import { keepHiddenValues } from "../../../query-cascader/query-cascader.utilities";
 
 import { TAG_PARENT_VALUE } from "./filter-cascader.constants";
-import {
-  createFilterItems,
-  isValue,
-  toFilterQuery,
-  toFilterValue,
-} from "./filter-cascader.utilities";
 
 import type {
   EventFilterField,
@@ -55,7 +50,17 @@ export function FilterCascader(
   } = properties;
 
   // 🪝 Hooks
-  const items = useMemo(() => createFilterItems(offered), [offered]);
+  const { keepHiddenValues } = useQueryCascader();
+
+  const { createFilterItems, isValue, toFilterQuery, toFilterValue } =
+    useFilterCascader();
+
+  const { toTaggedIds } = useStripItems();
+
+  const items = useMemo(
+    () => createFilterItems(offered),
+    [createFilterItems, offered],
+  );
   const actions = useMemo(
     () =>
       onDateOpen === undefined

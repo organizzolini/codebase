@@ -3,6 +3,10 @@ import { z } from "zod";
 import { CAELUNDAS_PROJECT } from "@codebase/caelundas-db";
 import { postgresEnvironmentSchema } from "@codebase/persistence";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** Postgres bind-parameter limit; bulk inserts are split under it. */
 export const POSTGRES_MAXIMUM_PARAMETERS = 65_535;
 

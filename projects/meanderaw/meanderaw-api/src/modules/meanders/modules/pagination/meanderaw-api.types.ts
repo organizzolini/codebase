@@ -1,5 +1,7 @@
 import type { PageInfo } from "./meanderaw-api.entities";
 
+// 🏷️ Types
+
 /**
  * Constructor type for class references.
  */

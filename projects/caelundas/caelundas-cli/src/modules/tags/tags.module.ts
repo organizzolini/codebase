@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { TagClassifierService } from "./modules/classification/tag-classifier.service";
 import { TagsService } from "./tags.service";
 
 /**
@@ -8,8 +9,8 @@ import { TagsService } from "./tags.service";
  */
 @Module({
   controllers: [],
-  exports: [TagsService],
+  exports: [TagClassifierService, TagsService],
   imports: [],
-  providers: [TagsService],
+  providers: [TagClassifierService, TagsService],
 })
 export class TagsModule {}

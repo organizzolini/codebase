@@ -1,9 +1,9 @@
 import { ButtonGroup } from "@codebase/presentation";
 
-import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
+import { useStripLines } from "../../../../../hooks/query/use-strip-lines/use-strip-lines";
+import { useFoldStrip } from "../../../../../hooks/strips/use-fold-strip/use-fold-strip";
 import { StripFoldButton } from "../../../calendar-group-strip/components/strip-fold-button/strip-fold-button";
 import { StripFoldContext } from "../../../calendar-group-strip/components/strip-fold-button/strip-fold-button.constants";
-import { toFoldedStrip } from "../../../calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities";
 
 import {
   ITEM_CLASS_NAME,
@@ -35,6 +35,8 @@ export function SelectStripFlow(
   const { chips, fold, label, trigger } = properties;
 
   // 🪝 Hooks
+  const { toFoldedStrip } = useFoldStrip();
+
   const { reference } = useStripLines();
 
   // 🏗 Setup

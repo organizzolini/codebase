@@ -3,6 +3,8 @@ import { expect } from "vitest";
 
 import type { Type } from "@nestjs/common";
 
+// 🌎 Public Functions
+
 /**
  * Asserts that a module's `@Module` metadata exports every token given.
  */
@@ -32,6 +34,8 @@ export function expectModuleProvides(
 ): void {
   expectModuleMetadata(MODULE_METADATA.PROVIDERS, module, providers);
 }
+
+// 🔏 Private Functions
 
 /**
  * Asserts that one list in a module's metadata holds every entry given; a

@@ -1,5 +1,9 @@
 import type { AstrologyPlanetSeed } from "../../../../astrology.types";
 
+// 🔐 Private Constants
+
+// 🔑 Public Constants
+
 /** The 10 planets, Sun to Pluto. */
 export const ASTROLOGY_PLANET_SEEDS: readonly AstrologyPlanetSeed[] = [
   {

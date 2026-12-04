@@ -23,8 +23,8 @@ import {
 } from "../../../testing/support/database";
 import { findStoredEvents } from "../../../testing/support/stored-events.utilities";
 import { tagRepository } from "../../../testing/support/tag-repository";
+import { TagClassifierService } from "../tags/modules/classification/tag-classifier.service";
 import { TagsService } from "../tags/tags.service";
-import { classifyEvent, tagSlug } from "../tags/tags.utilities";
 
 import { CALENDAR_EVENT_BATCH_SIZE } from "./calendar-events.constants";
 import { CalendarEventsModule } from "./calendar-events.module";
@@ -435,7 +435,7 @@ describe("calendar events service integration", () => {
       return tagRepository(database.dataSource).save({
         name,
         parent,
-        slug: tagSlug(name),
+        slug: database.module.get(TagsService, { strict: false }).tagSlug(name),
       });
     }
 
@@ -893,11 +893,14 @@ describe("calendar events service integration", () => {
 
       const resolver = database.module.get(TagsService, { strict: false });
       const now = moment.utc("2026-10-10T00:00:00Z");
-      const venusPaths = classifyEvent({
-        end: now,
-        start: now,
-        tags: ["Astronomy", "Astrology", "Venus"],
-      }).filter((path) => path.at(-1) === "Venus");
+      const venusPaths = database.module
+        .get(TagClassifierService, { strict: false })
+        .classifyEvent({
+          end: now,
+          start: now,
+          tags: ["Astronomy", "Astrology", "Venus"],
+        })
+        .filter((path) => path.at(-1) === "Venus");
       const resolve = async (): Promise<Map<string, string>> =>
         database.dataSource.transaction(async (manager) =>
           resolver.resolve(manager, venusPaths),

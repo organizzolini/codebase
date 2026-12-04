@@ -1,19 +1,21 @@
-import { render, screen } from "@testing-library/react";
+import { render, renderHook, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
 import { findFixtureFacets } from "../../../../../../testing/calendar/calendar-facets";
 import { FIXTURE_TAGS } from "../../../../../../testing/calendar/calendar-fixture";
+import { useFilterFields } from "../../../../../hooks/query/use-filter-strip/hooks/use-filter-fields/use-filter-fields";
 import { findFacets } from "../../../../calendar-display/events-calendar/components/events-api/events-api.utilities";
 
 import {
-  createEventFilterFields,
   createTagOptions,
   describeRoot,
-  describeTagOption,
   listOfferedValues,
 } from "./event-filter-fields.utilities";
+const { createEventFilterFields, describeTagOption } = renderHook(() =>
+  useFilterFields(),
+).result.current;
 
 const DERIVED_FIELDS = [
   ["date", "Date"],

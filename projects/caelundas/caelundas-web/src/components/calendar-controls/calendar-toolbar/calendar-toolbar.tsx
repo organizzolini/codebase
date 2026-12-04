@@ -1,10 +1,9 @@
 import { useState } from "react";
 
+import { useHasContent } from "../../../hooks/calendar/use-calendar-display/use-has-content";
 import { OpenDatePickerContext } from "../calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationGroup } from "../calendar-navigation-group/calendar-navigation-group";
 import { CalendarNavigationSlot } from "../calendar-navigation-group/calendar-navigation-slot.constants";
-
-import { hasContent } from "./calendar-toolbar.utilities";
 
 import type {
   CalendarDatePickerBinding,
@@ -48,9 +47,9 @@ export function CalendarToolbar(
   // 🪝 Hooks
 
   const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const { hasContent: hasFilters } = useHasContent(filters);
 
   // 🏗 Setup
-  const hasFilters = hasContent(filters);
   const picker =
     datePicker === undefined
       ? undefined

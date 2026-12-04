@@ -2,6 +2,8 @@ import { createTreeWithEmptyWorkspace } from "@nx/devkit/testing";
 
 import type { Tree } from "@nx/devkit";
 
+// 🌎 Public Functions
+
 /**
  * Builds an in-memory Nx workspace holding each given file at its workspace
  * path, for testing a generator, executor, or plugin.
@@ -17,3 +19,5 @@ export function createWorkspaceTree(
 
   return tree;
 }
+
+// 🔏 Private Functions

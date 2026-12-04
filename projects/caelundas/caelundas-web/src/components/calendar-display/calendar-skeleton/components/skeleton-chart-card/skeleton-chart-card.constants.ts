@@ -1,6 +1,8 @@
 import { listKeys } from "../../calendar-skeleton.utilities";
 
-// ♟️ Constants
+// 🔐 Private Constants
+
+// 🔑 Public Constants
 
 export const TICK_KEYS = listKeys("tick", 5);
 

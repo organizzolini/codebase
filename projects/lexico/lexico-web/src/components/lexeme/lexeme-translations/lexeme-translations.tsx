@@ -2,10 +2,10 @@ import { useCallback, useState } from "react";
 
 import { cn } from "@codebase/presentation";
 
+import { useClippedCount } from "../../../hooks/lexeme/use-clipped-count/use-clipped-count";
 import { LexemeSection } from "../lexeme-section/lexeme-section";
 
 import { NEXT_STATE, PREVIEW_CLASS } from "./lexeme-translations.constants";
-import { countClipped } from "./lexeme-translations.utilities";
 
 import type { SectionState } from "../lexeme-section/lexeme-section.types";
 import type { ReactNode } from "react";
@@ -32,6 +32,8 @@ export function LexemeTranslations(
   const { className, translations } = properties;
 
   // 🪝 Hooks
+  const { countClipped } = useClippedCount();
+
   const [state, setState] = useState<SectionState>("half");
   const [clipped, setClipped] = useState(0);
 
@@ -51,23 +53,26 @@ export function LexemeTranslations(
   /**
    * Counts what the preview hides now and whenever the list changes size.
    */
-  const measure = useCallback((node: HTMLUListElement | null) => {
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? undefined
-        : new ResizeObserver(() => {
-            setClipped(node === null ? 0 : countClipped(node));
-          });
+  const measure = useCallback(
+    (node: HTMLUListElement | null) => {
+      const observer =
+        typeof ResizeObserver === "undefined"
+          ? undefined
+          : new ResizeObserver(() => {
+              setClipped(node === null ? 0 : countClipped(node));
+            });
 
-    if (node !== null) {
-      setClipped(countClipped(node));
-      observer?.observe(node);
-    }
+      if (node !== null) {
+        setClipped(countClipped(node));
+        observer?.observe(node);
+      }
 
-    return () => {
-      observer?.disconnect();
-    };
-  }, []);
+      return () => {
+        observer?.disconnect();
+      };
+    },
+    [countClipped],
+  );
 
   // 🏁 Early Returns
 

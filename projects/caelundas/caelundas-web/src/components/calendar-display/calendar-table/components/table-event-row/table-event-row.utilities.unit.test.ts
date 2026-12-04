@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { areEventRowsEqual, getEventIndent } from "./table-event-row.utilities";
+import { areEventRowsEqual } from "./table-event-row.utilities";
 
 import type { EventRowComparison } from "./table-event-row.types";
 
@@ -25,12 +25,6 @@ const BASE: EventRowComparison = {
 };
 
 describe("table-event-row utilities", () => {
-  describe(getEventIndent, () => {
-    it("pads a half rem past the group's indent", () => {
-      expect(getEventIndent(2)).toBe("3rem");
-    });
-  });
-
   describe(areEventRowsEqual, () => {
     it("treats a rebuilt row of the same event and depth as the same", () => {
       expect(areEventRowsEqual(BASE, { ...BASE, row: { ...BASE.row } })).toBe(

@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 
+import { PostgresqlErdRenderModule } from "./modules/postgresql-erd-render/postgresql-erd-render.module";
 import { PostgresqlErdCommand } from "./postgresql-erd.command";
 import { PostgresqlErdService } from "./postgresql-erd.service";
 
@@ -7,7 +8,7 @@ import { PostgresqlErdService } from "./postgresql-erd.service";
 @Module({
   controllers: [],
   exports: [PostgresqlErdCommand, PostgresqlErdService],
-  imports: [],
+  imports: [PostgresqlErdRenderModule],
   providers: [PostgresqlErdCommand, PostgresqlErdService],
 })
 export class PostgresqlErdModule {}

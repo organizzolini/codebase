@@ -8,21 +8,32 @@ import { describe, expect, it, vi } from "vitest";
 import { Author, Text } from "@codebase/lexico-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createLiteratureMapper } from "../../../../../testing/mappers";
 import { LiteratureService } from "../../literature.service";
-import {
-  createEmptyConnection,
-  toAuthorType,
-  toTextType,
-} from "../../literature.utilities";
+import { LiteraturePaginationService } from "../../modules/pagination/literature-pagination.service";
+import { LiteratureMappingService } from "../mapping/literature-mapping.service";
 import { LiteratureRelationsLoader } from "../relations/literature-relations.loader";
 import { TextsResolver } from "../texts/texts.resolver";
 
 import { AuthorsResolver } from "./authors.resolver";
 
+import type { Connection } from "@codebase/interface";
+
+const mapper = createLiteratureMapper();
+const toAuthorType = mapper.toAuthorType.bind(mapper);
+const toTextType = mapper.toTextType.bind(mapper);
+const pagination = new LiteraturePaginationService();
+const createEmptyConnection = <T>(): Connection<T> =>
+  pagination.createEmptyConnection<T>();
+
 describe(AuthorsResolver, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(AuthorsResolver, {
-      mocks: [LiteratureService, LiteratureRelationsLoader],
+      mocks: [
+        LiteratureMappingService,
+        LiteratureService,
+        LiteratureRelationsLoader,
+      ],
     });
 
     expect(instance).toBeInstanceOf(AuthorsResolver);
@@ -59,6 +70,7 @@ describe(AuthorsResolver, () => {
           load,
         }),
       }),
+      createLiteratureMapper(),
     );
 
     await expect(
@@ -109,6 +121,7 @@ describe(AuthorsResolver, () => {
     const authorsResolver = new AuthorsResolver(
       mockService,
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(
@@ -148,6 +161,7 @@ describe(AuthorsResolver, () => {
     const authorsResolver = new AuthorsResolver(
       mockService,
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(
@@ -170,6 +184,7 @@ describe(AuthorsResolver, () => {
     const authorsResolver = new AuthorsResolver(
       createMock<LiteratureService>(),
       createMock<LiteratureRelationsLoader>(),
+      createLiteratureMapper(),
     );
 
     await expect(authorsResolver.author({})).resolves.toBeNull();
@@ -184,7 +199,11 @@ describe(AuthorsResolver, () => {
 
     const { module } = await buildTestingModule(AuthorsResolver, {
       imports: [GraphQLSchemaBuilderModule],
-      mocks: [LiteratureService, LiteratureRelationsLoader],
+      mocks: [
+        LiteratureMappingService,
+        LiteratureService,
+        LiteratureRelationsLoader,
+      ],
       providers: [TextsResolver],
     });
 

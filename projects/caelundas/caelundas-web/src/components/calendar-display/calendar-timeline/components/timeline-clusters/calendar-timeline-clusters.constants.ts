@@ -1,8 +1,12 @@
 import type { GanttScale } from "@codebase/presentation";
 
-export const MINUTE_MILLISECONDS = 60_000;
+// 🔐 Private Constants
 
 const DAY_MINUTES = 1440;
+
+// 🔑 Public Constants
+
+export const MINUTE_MILLISECONDS = 60_000;
 
 /**
  * Marker width in rem, so neighbors do not touch.

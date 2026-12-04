@@ -1,3 +1,5 @@
+// 🏷️ Types
+
 /** A boolean SQL expression over the events view, aliased `e`. */
 export interface CompiledEventFilter {
   parameters: unknown[];

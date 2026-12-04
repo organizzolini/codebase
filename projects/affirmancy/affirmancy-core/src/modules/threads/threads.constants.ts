@@ -5,19 +5,7 @@ import {
   THREAD_KINDS,
 } from "../research-graph/research-graph.constants";
 
-// ♟️ Constants
-
-/** State channel holding each model call. */
-export const MODEL_CALLS_CHANNEL = "modelCalls";
-
-/** What the metadata of an affirmancy thread holds. */
-export const threadMetadataSchema = z.object({
-  application: z.literal(THREAD_APPLICATION),
-  kind: z.enum(THREAD_KINDS),
-  subjectId: z.string(),
-  subjectSlug: z.string(),
-  subjectType: z.string(),
-});
+// 🔐 Private Constants
 
 const tokenUsageSchema = z.object({
   inputTokens: z.number(),
@@ -33,6 +21,20 @@ const verdictSchema = z.object({
 const axisValueSchema = z
   .object({ name: z.string(), note: z.string() })
   .nullish();
+
+// 🔑 Public Constants
+
+/** State channel holding each model call. */
+export const MODEL_CALLS_CHANNEL = "modelCalls";
+
+/** What the metadata of an affirmancy thread holds. */
+export const threadMetadataSchema = z.object({
+  application: z.literal(THREAD_APPLICATION),
+  kind: z.enum(THREAD_KINDS),
+  subjectId: z.string(),
+  subjectSlug: z.string(),
+  subjectType: z.string(),
+});
 
 /** One model call as the graph state keeps it. */
 export const modelCallSchema = z.object({
