@@ -3,8 +3,8 @@ import { useCallback, useMemo, useState } from "react";
 import {
   createGroupOf,
   isDefaultGrouping,
-} from "../../../../components/calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
-import { getLayoutWindows } from "../../../../components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
+} from "../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { getLayoutWindows } from "../../../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 import { addEdgeBlocks } from "../../../../components/layouts/week/components/calendar-edges/calendar-edges.utilities";
 import { getOpenBlockMinutes } from "../../../../components/layouts/week/components/calendar-group-block/calendar-group-block.utilities";
 import { toCalendarEvents } from "../../../../components/layouts/week/week.utilities";
@@ -16,7 +16,7 @@ import {
   CLUSTERED_VIEWS,
 } from "./use-calendar-clusters.constants";
 
-import type { CalendarEventRecord } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   UseCalendarClustersProperties,
   UseCalendarClustersResult,

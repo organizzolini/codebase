@@ -3,13 +3,13 @@
 import type {
   CalendarEventRecord,
   GroupOrder,
-} from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableRowModel } from "../../components/layouts/table/table.types";
 import type {
   EventGroupField,
   EventGroupLevel,
-} from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+} from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 
 /**
  * The events and how they are grouped, sorted, and ranged.

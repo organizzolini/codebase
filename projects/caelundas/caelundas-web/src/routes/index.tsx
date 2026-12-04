@@ -5,38 +5,38 @@ import {
 } from "@tanstack/react-router";
 import { type ReactNode, useMemo, useSyncExternalStore } from "react";
 
-import { CalendarDisplayMenu } from "../components/calendar-controls/calendar-display-menu/calendar-display-menu";
-import {
-  CalendarSymbolsContext,
-  DEFAULT_CALENDAR_SYMBOLS,
-} from "../components/calendar-events/event-glyphs/calendar-symbols.constants";
-import { EventQueryContext } from "../components/calendar-events/event-query-menu/event-query-menu.constants";
-import { TagIconsProvider } from "../components/calendar-events/tag-icons-provider/tag-icons-provider";
-import { CalendarEmpty } from "../components/calendar-page/calendar-empty/calendar-empty";
-import { CalendarError } from "../components/calendar-page/calendar-error/calendar-error";
-import { CalendarSkeleton } from "../components/calendar-page/calendar-skeleton/calendar-skeleton";
 import {
   getCalendarReloadKey,
   readCalendarSearch,
   validateCalendarSearch,
-} from "../components/calendar-page/events-calendar/calendar-search.utilities";
-import { loadedKeys } from "../components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { loadCalendar } from "../components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.utilities";
+} from "../components/calendar/events-calendar/calendar-search.utilities";
+import { CalendarEmpty } from "../components/calendar/events-calendar/components/calendar-empty/calendar-empty";
+import { CalendarError } from "../components/calendar/events-calendar/components/calendar-error/calendar-error";
+import { loadedKeys } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
+import { loadCalendar } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities";
+import { CalendarSkeleton } from "../components/calendar/events-calendar/components/calendar-skeleton/calendar-skeleton";
 import {
   isWideViewport,
   subscribeToViewport,
-} from "../components/calendar-page/events-calendar/components/calendar-window/calendar-viewport.utilities";
-import { parseCalendarDate } from "../components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
-import { EventsCalendar } from "../components/calendar-page/events-calendar/events-calendar";
-import { readTimeZone } from "../components/calendar-page/events-calendar/events-calendar.utilities";
+} from "../components/calendar/events-calendar/components/calendar-window/calendar-viewport.utilities";
+import { parseCalendarDate } from "../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { EventsCalendar } from "../components/calendar/events-calendar/events-calendar";
+import { readTimeZone } from "../components/calendar/events-calendar/events-calendar.utilities";
+import {
+  CalendarSymbolsContext,
+  DEFAULT_CALENDAR_SYMBOLS,
+} from "../components/events/event-glyphs/calendar-symbols.constants";
+import { EventQueryContext } from "../components/events/event-query-menu/event-query-menu.constants";
 import { MetricCatalogProvider } from "../components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider";
 import { TableGroupsProvider } from "../components/layouts/table/components/table-groups-provider/table-groups-provider";
 import { parseAllDayMode } from "../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
-import { EMPTY_EVENT_FILTER } from "../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
-import { LayoutStrip } from "../components/query-bar/layout-strip/layout-strip";
-import { getFirstPosition } from "../components/query-bar/page-strip/page-strip.utilities";
-import { QueryBar } from "../components/query-bar/query-bar/query-bar";
+import { CalendarDisplayMenu } from "../components/page/calendar-display-menu/calendar-display-menu";
+import { EMPTY_EVENT_FILTER } from "../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { createEventGroupFields } from "../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { LayoutStrip } from "../components/querying/query-bar/components/layout-strip/layout-strip";
+import { getFirstPosition } from "../components/querying/query-bar/components/page-strip/page-strip.utilities";
+import { QueryBar } from "../components/querying/query-bar/query-bar";
+import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
 import { useCalendarPages } from "../hooks/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
 import {
   AGENDA_DAY_COUNT,
@@ -47,9 +47,9 @@ import { useLayoutParams } from "../hooks/use-layout-params/use-layout-params";
 import { dropUnofferedTags } from "../hooks/use-query-params/query-params-flags.utilities";
 import { useQueryParams } from "../hooks/use-query-params/use-query-params";
 
-import type { EventFacet } from "../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { PageData } from "../components/calendar-page/events-calendar/components/events-api/events-api.types";
-import type { ResolvedView } from "../components/query-bar/view-strip/components/views/views.types";
+import type { EventFacet } from "../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { PageData } from "../components/calendar/events-calendar/components/events-api/events-api.types";
+import type { ResolvedView } from "../components/querying/query-bar/components/view-strip/components/views/views.types";
 import type { LayoutName } from "../hooks/use-layout-params/layout-names.types";
 import type { UseLayoutParamsResult } from "../hooks/use-layout-params/use-layout-params.types";
 import type { UseQueryParamsResult } from "../hooks/use-query-params/use-query-params.types";

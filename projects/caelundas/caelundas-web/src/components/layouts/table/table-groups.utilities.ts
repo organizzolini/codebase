@@ -1,4 +1,4 @@
-import { DERIVED_GROUP_ICONS } from "../../query-bar/group-strip/components/event-group-model/event-groups.constants";
+import { DERIVED_GROUP_ICONS } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
 
 import {
   formatCellTime,
@@ -9,8 +9,8 @@ import {
 import type {
   CalendarEventRecord,
   GroupOrder,
-} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupNode } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
+} from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGroupNode } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TableColumn } from "./table.types";
 
 // 🔏 Private Functions

@@ -1,8 +1,8 @@
 // 🏷️ Types
 
 import type { MetricsData } from "../../../../components/layouts/metrics/metrics.types";
-import type { EventFilterQuery } from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupLevel } from "../../../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { EventFilterQuery } from "../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupLevel } from "../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
 /**
  * How the last settled read ended, and the read it was for.

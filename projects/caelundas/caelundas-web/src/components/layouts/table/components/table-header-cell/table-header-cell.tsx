@@ -16,7 +16,7 @@ import {
   TableHead,
 } from "@codebase/presentation";
 
-import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
+import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { PILL_CLASS_NAME } from "../../table.constants";
 import { isPositionColumn } from "../../table.utilities";
 

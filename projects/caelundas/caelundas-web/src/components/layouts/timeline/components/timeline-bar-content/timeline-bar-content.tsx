@@ -1,5 +1,5 @@
-import { CalendarEventChip } from "../../../../calendar-events/calendar-event-chip/calendar-event-chip";
-import { EventQueryNestedContext } from "../../../../calendar-events/event-query-menu/event-query-menu.constants";
+import { CalendarEventChip } from "../../../../events/calendar-event-chip/calendar-event-chip";
+import { EventQueryNestedContext } from "../../../../events/event-query-menu/event-query-menu.constants";
 
 import type { TimelineBar } from "../../timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";

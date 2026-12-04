@@ -1,11 +1,11 @@
-import { compareNatural } from "../../../../query-bar/group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
-import { SORT_SIGNS } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.constants";
+import { compareNatural } from "../../../../querying/query-bar/components/group-strip/components/event-group-order/event-group-order.utilities";
+import { SORT_SIGNS } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.constants";
 import { METRIC_SLUG_PATTERN } from "../../metrics.constants";
 import { findMetricValue } from "../../metrics.utilities";
 
 import { NO_RANK } from "./calendar-metrics-tree.constants";
 
-import type { GroupSort } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type {
   MetricGroup,
   MetricNode,

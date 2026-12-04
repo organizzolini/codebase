@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { pickEmptiness, toError } from "./use-calendar-pages.utilities";
 
-import type { FollowingPages } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.types";
+import type { FollowingPages } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
 
 const PERIOD = {
   end: new Date("2026-03-13T00:00:00.000Z"),

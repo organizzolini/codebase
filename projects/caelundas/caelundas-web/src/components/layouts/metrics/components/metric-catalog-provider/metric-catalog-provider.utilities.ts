@@ -1,4 +1,4 @@
-import { findMetricCatalog } from "../../../../calendar-page/events-calendar/components/events-api/events-api.utilities";
+import { findMetricCatalog } from "../../../../calendar/events-calendar/components/events-api/events-api.utilities";
 import { DEFAULT_METRICS } from "../../metrics.constants";
 
 import {

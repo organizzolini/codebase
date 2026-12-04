@@ -1,7 +1,7 @@
 import { createElement } from "react";
 
 import { isMetricLayout } from "../../../hooks/use-layout-params/layout-names.utilities";
-import { TagIcon } from "../../query-pickers/tag-icon/tag-icon";
+import { TagIcon } from "../../tags/tag-icon/tag-icon";
 
 import { COMPACT_SPAN } from "./components/calendar-metrics-span/calendar-metrics-span.constants";
 import { formatDurationSpan } from "./components/calendar-metrics-span/calendar-metrics-span.utilities";

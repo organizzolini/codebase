@@ -1,7 +1,7 @@
-import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGrouping } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
-import type { ViewSelection } from "../../components/query-bar/view-strip/view-strip.types";
+import type { EventFilterQuery } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGrouping } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
+import type { ViewSelection } from "../../components/querying/query-bar/components/view-strip/view-strip.types";
 
 // 🏷️ Types
 

@@ -1,8 +1,8 @@
-import { toCalendarEvent } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-events.utilities";
+import { toCalendarEvent } from "../../calendar/events-calendar/components/calendar-loader/calendar-events.utilities";
 
 import { NO_EVENTS } from "./week.constants";
 
-import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarEventsContext } from "./week.types";
 import type { CalendarEvent } from "@codebase/presentation";
 

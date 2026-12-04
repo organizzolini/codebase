@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { TableGroupRow } from "./table-group-row";
 
-import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableColumn, TableRowModel } from "../../table.types";
 
 type GroupRow = Extract<TableRowModel, { kind: "group" }>;

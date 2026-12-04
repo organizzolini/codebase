@@ -1,7 +1,7 @@
 import {
   getRowOffsets,
   getVirtualWindow,
-} from "../../../../calendar-page/virtual-list/calendar-virtual-window.utilities";
+} from "../../../../events/virtual-list/calendar-virtual-window.utilities";
 
 import { TIMELINE_OVERSCAN } from "./calendar-timeline-window.constants";
 

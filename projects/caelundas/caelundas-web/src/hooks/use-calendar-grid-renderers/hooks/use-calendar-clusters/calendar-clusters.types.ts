@@ -1,5 +1,5 @@
-import type { CalendarGroupReference } from "../../../../components/calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarGroupReference } from "../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 
 // 🏷️ Types
 

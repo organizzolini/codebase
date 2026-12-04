@@ -1,6 +1,6 @@
-import { moveListItem } from "../../../../query-bar/group-strip/components/chip-menu/chip-menu.utilities";
+import { moveListItem } from "../../../../querying/query-bar/components/group-strip/components/chip-menu/chip-menu.utilities";
 
-import type { GroupSort } from "../../../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TableColumn } from "../../table.types";
 import type { HeaderActions } from "../table-header-cell/table-header-cell.types";
 import type {

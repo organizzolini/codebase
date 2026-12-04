@@ -5,12 +5,12 @@ import {
   getTagStates,
   toggleTag,
   toTagTreeRows,
-} from "../../components/query-pickers/filter-tag-editor/event-filter-tag-tree.utilities";
+} from "../../components/controls/filter-tag-editor/event-filter-tag-tree.utilities";
 
 import { KEY_ACTIONS } from "./use-tag-picker.constants";
 import { focusSibling, withoutFolders } from "./use-tag-picker.utilities";
 
-import type { TagTreeRow } from "../../components/query-pickers/filter-tag-editor/event-filter-tag-tree.types";
+import type { TagTreeRow } from "../../components/controls/filter-tag-editor/event-filter-tag-tree.types";
 import type {
   UseTagPickerProperties,
   UseTagPickerResult,

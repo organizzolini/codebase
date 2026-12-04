@@ -3,7 +3,7 @@ import { useMemo } from "react";
 
 import { TableCell, TableRow } from "@codebase/presentation";
 
-import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
+import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { getGroupCounts } from "../../table-groups.utilities";
 import { PILL_CLASS_NAME } from "../../table.constants";
 

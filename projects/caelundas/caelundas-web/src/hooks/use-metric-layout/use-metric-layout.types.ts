@@ -1,12 +1,12 @@
 // 🏷️ Types
 
-import type { CalendarNavigation } from "../../components/calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   MetricGroup,
   MetricNode,
   MetricsData,
 } from "../../components/layouts/metrics/metrics.types";
-import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { CalendarNavigation } from "../../components/page/calendar-navigation-group/calendar-navigation-group.types";
+import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { UseMetricsOptions } from "./hooks/use-metrics/use-metrics.types";
 
 /**

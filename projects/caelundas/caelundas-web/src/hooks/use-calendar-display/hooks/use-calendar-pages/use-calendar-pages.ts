@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 
-import { describeEmptiness } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.utilities";
+import { describeEmptiness } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.utilities";
 
 import { NOTHING_FOLLOWED } from "./use-calendar-pages.constants";
 import {

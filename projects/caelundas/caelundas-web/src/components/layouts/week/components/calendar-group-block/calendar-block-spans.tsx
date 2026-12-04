@@ -1,9 +1,9 @@
 import { use } from "react";
 
-import { CalendarGroupChip } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/calendar-group-chip";
-import { getEventOutline } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
-import { getSubGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
-import { CellGroupOrderingContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { CalendarGroupChip } from "../../../../calendar/events-calendar/components/calendar-group-chip/calendar-group-chip";
+import { getEventOutline } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-group-list/calendar-group-list.utilities";
+import { getSubGroups } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.utilities";
+import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { NAME_TINT_PERCENT } from "../../../table/components/table-name-cell/table-name-cell.constants";
 import { getNameTint } from "../../../table/components/table-name-cell/table-name-cell.utilities";
 
@@ -18,9 +18,9 @@ import {
   placeSpans,
 } from "./calendar-group-block.utilities";
 
-import type { CalendarEventGroup } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

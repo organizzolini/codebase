@@ -1,4 +1,4 @@
-import type { CalendarNavigation } from "../../components/calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
+import type { CalendarNavigation } from "../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   LayoutName,
   TimelineScale,

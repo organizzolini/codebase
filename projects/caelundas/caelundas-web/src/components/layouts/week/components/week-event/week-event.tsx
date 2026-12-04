@@ -1,11 +1,11 @@
-import { CalendarEventChip } from "../../../../calendar-events/calendar-event-chip/calendar-event-chip";
-import { EventQueryMenu } from "../../../../calendar-events/event-query-menu/event-query-menu";
+import { CalendarEventChip } from "../../../../events/calendar-event-chip/calendar-event-chip";
+import { EventQueryMenu } from "../../../../events/event-query-menu/event-query-menu";
 import { isEdgeId } from "../calendar-edges/calendar-edges.utilities";
 import { CalendarGroupBlock } from "../calendar-group-block/calendar-group-block";
 
-import type { CalendarGroupReference } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarGroupReference } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

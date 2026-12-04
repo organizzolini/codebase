@@ -1,4 +1,4 @@
-import { CalendarEventCard } from "../../../../calendar-events/calendar-event-card/calendar-event-card";
+import { CalendarEventCard } from "../../../../events/calendar-event-card/calendar-event-card";
 
 import type { TimelineBar } from "../../timeline.types";
 import type { GanttRenderEventProps } from "@codebase/presentation";

@@ -1,7 +1,7 @@
-import type { DateRangeValue } from "../../components/calendar-controls/calendar-date-picker/calendar-date-picker.types";
-import type { CalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.types";
+import type { CalendarSymbols } from "../../components/events/event-glyphs/calendar-symbols.types";
 import type { DayOpener } from "../../components/layouts/month/month.types";
 import type { AllDayMode } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.types";
+import type { DateRangeValue } from "../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { LayoutName, TimelineScale } from "./layout-names.types";
 
 // 🏷️ Types

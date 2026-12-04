@@ -5,8 +5,8 @@ import { Gantt, GanttView } from "@codebase/presentation";
 import { useBarDialog } from "../../../hooks/use-timeline-tree/hooks/use-bar-dialog/use-bar-dialog";
 import { useTimelineGroups } from "../../../hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
 import { useTimelineTree } from "../../../hooks/use-timeline-tree/use-timeline-tree";
-import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar-page/events-calendar/calendar-surfaces.constants";
-import { createEventGroupFields } from "../../query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
+import { VENDORED_SURFACE_CLASS_NAMES } from "../../calendar/events-calendar/calendar-surfaces.constants";
+import { createEventGroupFields } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import { createTimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.utilities";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
@@ -34,13 +34,13 @@ import {
   watchVisibleRows,
 } from "./timeline.utilities";
 
-import type { CalendarNavigation } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   CalendarEventRecord,
   EventFacet,
   GroupOrder,
-} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGroupLevel } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
+} from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
+import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.types";
 import type { TimelineBar } from "./timeline.types";
 import type { GanttScale } from "@codebase/presentation";

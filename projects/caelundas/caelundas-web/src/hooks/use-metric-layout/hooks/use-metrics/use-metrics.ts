@@ -3,14 +3,14 @@ import { useEffect, useState } from "react";
 import {
   addCalendarDays,
   formatCalendarDate,
-} from "../../../../components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
-import { findMetrics } from "../../../../components/calendar-page/events-calendar/components/events-api/events-api.utilities";
+} from "../../../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { findMetrics } from "../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { getDayRange } from "../../../../components/layouts/table/table.utilities";
 import {
   toEventFilterInput,
   withDateRule,
-} from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filter-input.utilities";
-import { toEventGroupingInput } from "../../../../components/query-bar/group-strip/components/event-group-model/event-group-input.utilities";
+} from "../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
+import { toEventGroupingInput } from "../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-input.utilities";
 import { AGENDA_DAY_COUNT } from "../../../use-layout-params/layout-names.constants";
 
 import { METRICS_CACHE, NOTHING_SETTLED } from "./use-metrics.constants";

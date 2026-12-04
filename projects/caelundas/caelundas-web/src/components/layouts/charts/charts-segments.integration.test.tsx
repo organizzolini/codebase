@@ -4,12 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { serveCalendarApi } from "../../../../testing/calendar/calendar-api";
 import { stubChartSize } from "../../../../testing/chart-size";
 import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
-import { GroupStrip } from "../../query-bar/group-strip/group-strip";
+import { GroupStrip } from "../../querying/query-bar/components/group-strip/group-strip";
 import { TableGroupsProvider } from "../table/components/table-groups-provider/table-groups-provider";
 
 import { Charts } from "./charts";
 
-import type { EventGroupLevel } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevel } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
 // jsdom lays nothing out, so a chart is given a size to draw its bars at.
 vi.mock("@codebase/presentation", async () => {

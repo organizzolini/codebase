@@ -3,8 +3,8 @@ import {
   addCalendarDays,
   formatCalendarDate,
   parseCalendarDate,
-} from "../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
-import { DEFAULT_PAGE_SIZE } from "../../query-bar/page-strip/page-strip.constants";
+} from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { DEFAULT_PAGE_SIZE } from "../../querying/query-bar/components/page-strip/page-strip.constants";
 import { COMPACT_SPAN } from "../metrics/components/calendar-metrics-span/calendar-metrics-span.constants";
 import { formatDurationSpan } from "../metrics/components/calendar-metrics-span/calendar-metrics-span.utilities";
 
@@ -17,12 +17,12 @@ import {
   TIME_FORMATS,
 } from "./table.constants";
 
-import type { CalendarNavigation } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
-import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   EventGroupField,
   EventGroupNode,
-} from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
+} from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type {
   DayRange,
   TableColumn,

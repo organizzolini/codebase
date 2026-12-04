@@ -1,6 +1,6 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
+import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { formatMetricValueCompact } from "../../../metrics/components/calendar-metrics-compact/calendar-metrics-compact.utilities";
 import { formatMetricValue } from "../../../metrics/metrics.utilities";
 import { TotalsChange } from "../totals-change/totals-change";

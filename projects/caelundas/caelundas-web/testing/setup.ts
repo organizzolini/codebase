@@ -12,7 +12,7 @@ import {
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
-} from "../src/components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.constants";
+} from "../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
 import { CATALOG_CACHE } from "../src/components/layouts/metrics/components/metric-catalog-provider/metric-catalog-provider.constants";
 import { METRICS_CACHE } from "../src/hooks/use-metric-layout/hooks/use-metrics/use-metrics.constants";
 

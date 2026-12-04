@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { DEFAULT_CALENDAR_SYMBOLS } from "../../components/calendar-events/event-glyphs/calendar-symbols.constants";
+import { DEFAULT_CALENDAR_SYMBOLS } from "../../components/events/event-glyphs/calendar-symbols.constants";
 import { DEFAULT_TIMELINE_SCALE } from "../use-layout-params/layout-names.constants";
 import { useLayoutParams } from "../use-layout-params/use-layout-params";
 import { readLayoutParameters } from "../use-layout-params/use-layout-params.utilities";

@@ -1,4 +1,4 @@
-import { parseCalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.utilities";
+import { parseCalendarSymbols } from "../../components/events/event-glyphs/calendar-symbols.utilities";
 import {
   parseAllDayMode,
   toAllDaySearch,

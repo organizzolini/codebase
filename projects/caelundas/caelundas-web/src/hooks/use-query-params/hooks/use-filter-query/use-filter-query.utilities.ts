@@ -1,8 +1,8 @@
-import { EMPTY_EVENT_FILTER } from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { DEFAULT_VIEW_ID } from "../../../../components/query-bar/view-strip/components/views/views.constants";
+import { EMPTY_EVENT_FILTER } from "../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { DEFAULT_VIEW_ID } from "../../../../components/querying/query-bar/components/view-strip/components/views/views.constants";
 
-import type { EventFilterQuery } from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
-import type { ResolvedView } from "../../../../components/query-bar/view-strip/components/views/views.types";
+import type { EventFilterQuery } from "../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { ResolvedView } from "../../../../components/querying/query-bar/components/view-strip/components/views/views.types";
 
 // 🔏 Private Functions
 

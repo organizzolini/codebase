@@ -12,7 +12,7 @@ import { renderWithCatalog } from "../../../../testing/metrics/metric-catalog";
 
 import { Charts } from "./charts";
 
-import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { MetricLayoutProperties } from "../metrics/metrics-layout.types";
 
 function createProperties(

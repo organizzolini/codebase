@@ -5,25 +5,25 @@ import { EventCalendar, EventCalendarContent } from "@codebase/presentation";
 import { useCalendarClusters } from "../../../hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
 import { useCalendarGridRenderers } from "../../../hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
 import { toEventCalendarView } from "../../../hooks/use-layout-params/layout-names.utilities";
-import { CellGroupOrderingContext } from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { CellGroupOrderingContext } from "../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import {
   getRootOrder,
   toGroupSort,
-} from "../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
-import { NO_NATIVE_TOOLTIP } from "../../calendar-page/events-calendar/events-calendar.constants";
-import { getLayoutGeometry } from "../../calendar-page/events-calendar/events-calendar.utilities";
+} from "../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { NO_NATIVE_TOOLTIP } from "../../calendar/events-calendar/events-calendar.constants";
+import { getLayoutGeometry } from "../../calendar/events-calendar/events-calendar.utilities";
 import { Month } from "../month/month";
 
 import { WeekNavigation } from "./week-navigation";
 
 import type { GridLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
-import type { CalendarNavigation } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
 import type {
   CalendarEventRecord,
   EventFacet,
-} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+} from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarNavigation } from "../../page/calendar-navigation-group/calendar-navigation-group.types";
+import type { EventGrouping } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { DayOpener } from "../month/month.types";
 import type { AllDayMode } from "./components/calendar-all-day/calendar-all-day.types";
 import type { ReactNode } from "react";

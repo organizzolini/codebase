@@ -5,9 +5,9 @@ import {
   FACETS_CACHE,
   GROUPS_CACHE,
   PAGES_CACHE,
-} from "../../src/components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { createEventGroupFields } from "../../src/components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
-import { buildEventGroups } from "../../src/components/query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
+} from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
+import { createEventGroupFields } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
+import { buildEventGroups } from "../../src/components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,

@@ -1,17 +1,17 @@
 import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useMemo } from "react";
 
-import { EMPTY_EVENT_FILTER } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../../components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
+import { EMPTY_EVENT_FILTER } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import { createEventGroupFields } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   dropHiddenSorts,
   getSelectedColumnIds,
-} from "../../components/query-bar/select-strip/select-strip-scope.utilities";
+} from "../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
 
 import { toFilterSearch, toGroupSearch } from "./use-query-params.utilities";
 
-import type { EventFacet } from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventFacet } from "../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventFilterQuery } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   QueryParameters,
   UseQueryParamsResult,

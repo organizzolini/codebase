@@ -1,18 +1,18 @@
 import { use, useMemo } from "react";
 
-import { CalendarOpenGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
-import { CellGroupOrderingContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
-import { formatCalendarDate } from "../../../../calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
+import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
+import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { formatCalendarDate } from "../../../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 
 import { CalendarAllDayControl } from "./calendar-all-day-control";
 import { CalendarAllDayIcons } from "./calendar-all-day-icons";
 import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
 import { getAllDayRecords } from "./calendar-all-day.utilities";
 
-import type { CalendarEventGroup } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.types";
-import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
+import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { AllDayMode } from "./calendar-all-day.types";
 import type { EventCalendarSegment } from "@codebase/presentation";
 import type { ReactNode } from "react";

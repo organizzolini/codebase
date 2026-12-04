@@ -1,9 +1,9 @@
 import { use } from "react";
 
-import { EventQueryItems } from "../../../../calendar-events/event-query-menu/components/event-query-items/event-query-items";
-import { EventQueryContext } from "../../../../calendar-events/event-query-menu/event-query-menu.constants";
+import { EventQueryItems } from "../../../../events/event-query-menu/components/event-query-items/event-query-items";
+import { EventQueryContext } from "../../../../events/event-query-menu/event-query-menu.constants";
 
-import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

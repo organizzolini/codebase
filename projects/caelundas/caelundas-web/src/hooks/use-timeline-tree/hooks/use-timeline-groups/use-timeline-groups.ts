@@ -16,7 +16,7 @@ import {
 } from "./use-timeline-groups.utilities";
 
 import type { TimelineRows } from "../../../../components/layouts/timeline/timeline.types";
-import type { EventGroupLevel } from "../../../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupLevel } from "../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { UseTimelineGroupsResult } from "./use-timeline-groups.types";
 
 // 🧩 Hook

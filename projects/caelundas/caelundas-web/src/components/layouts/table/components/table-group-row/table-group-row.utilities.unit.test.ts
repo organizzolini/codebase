@@ -9,7 +9,7 @@ import {
   getGroupTop,
 } from "./table-group-row.utilities";
 
-import type { EventGroupNode } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { EventGroupNode } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
 describe("table-group-row utilities", () => {
   describe(createGroupColors, () => {

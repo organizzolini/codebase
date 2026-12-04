@@ -1,4 +1,4 @@
-import type { CalendarSymbols } from "../../components/calendar-events/event-glyphs/calendar-symbols.types";
+import type { CalendarSymbols } from "../../components/events/event-glyphs/calendar-symbols.types";
 import type { TimelineScale } from "../use-layout-params/layout-names.types";
 import type { UseLayoutParamsResult } from "../use-layout-params/use-layout-params.types";
 import type { SkyfieldParameters } from "../use-skyfield-params/use-skyfield-params.types";

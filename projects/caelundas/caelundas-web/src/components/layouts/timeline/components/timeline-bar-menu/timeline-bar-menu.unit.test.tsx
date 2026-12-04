@@ -11,7 +11,7 @@ import {
   createQueryValue,
   QUERY_EVENT,
 } from "../../../../../../testing/calendar/calendar-event-query";
-import { EventQueryContext } from "../../../../calendar-events/event-query-menu/event-query-menu.constants";
+import { EventQueryContext } from "../../../../events/event-query-menu/event-query-menu.constants";
 
 import { TimelineBarMenu } from "./timeline-bar-menu";
 

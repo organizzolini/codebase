@@ -1,10 +1,10 @@
 import { createElement } from "react";
 
-import { getEventLabel } from "../../calendar-events/event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
+import { getEventLabel } from "../../events/event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 import {
   buildEventGroups,
   orderEventGroups,
-} from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
+} from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 import { createNodeColors } from "../table/components/table-group-row/table-group-row.utilities";
 
 import { TimelineRowLabel } from "./components/timeline-row-label/timeline-row-label";
@@ -19,12 +19,12 @@ import {
 import type {
   CalendarEventRecord,
   GroupOrder,
-} from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventGroupField,
   EventGrouping,
   EventGroupNode,
-} from "../../query-bar/group-strip/components/event-group-model/event-groups.types";
+} from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { TimelineRowBox } from "./components/timeline-window/calendar-timeline-window.types";
 import type {
   PendingGroup,

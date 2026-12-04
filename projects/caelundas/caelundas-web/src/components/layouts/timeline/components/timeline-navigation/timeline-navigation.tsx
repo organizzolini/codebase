@@ -2,7 +2,7 @@ import { useLayoutEffect } from "react";
 
 import { useGanttNavigation } from "@codebase/presentation";
 
-import type { CalendarNavigation } from "../../../../calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
+import type { CalendarNavigation } from "../../../../page/calendar-navigation-group/calendar-navigation-group.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

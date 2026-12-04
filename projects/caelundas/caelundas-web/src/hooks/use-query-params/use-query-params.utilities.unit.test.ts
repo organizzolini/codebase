@@ -7,8 +7,8 @@ import {
   toGroupSearch,
 } from "./use-query-params.utilities";
 
-import type { EventFilterQuery } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
-import type { EventGroupField } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { EventFilterQuery } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
+import type { EventGroupField } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 
 /**
  * A tag root's field with no tags of its own.

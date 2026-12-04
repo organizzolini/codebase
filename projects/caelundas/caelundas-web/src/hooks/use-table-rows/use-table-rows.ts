@@ -23,7 +23,7 @@ import { toTableRows } from "../../components/layouts/table/table.utilities";
 import {
   buildEventGroups,
   orderEventGroups,
-} from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
+} from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.utilities";
 
 import { ID_SEPARATOR } from "./use-table-rows.constants";
 

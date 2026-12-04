@@ -1,4 +1,4 @@
-import { getEventLabel } from "../../../../components/calendar-events/event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
+import { getEventLabel } from "../../../../components/events/event-glyphs/components/calendar-glyphs/calendar-glyphs.utilities";
 
 import type { TimelineBar } from "../../../../components/layouts/timeline/timeline.types";
 import type { OpenedBar } from "./use-bar-dialog.types";

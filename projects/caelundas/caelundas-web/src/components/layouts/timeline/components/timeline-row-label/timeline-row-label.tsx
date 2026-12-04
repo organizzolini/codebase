@@ -1,4 +1,4 @@
-import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
+import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 
 import { createRowCaret, getRowPill } from "./timeline-row-label.utilities";
 

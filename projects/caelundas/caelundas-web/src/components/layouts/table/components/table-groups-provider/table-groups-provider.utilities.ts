@@ -1,4 +1,4 @@
-import { DEFAULT_PAGE_SIZE } from "../../../../query-bar/page-strip/page-strip.constants";
+import { DEFAULT_PAGE_SIZE } from "../../../../querying/query-bar/components/page-strip/page-strip.constants";
 import { toggleExpanded } from "../../table.utilities";
 
 import type {

@@ -1,8 +1,8 @@
-import { TagPillLabel } from "../../../../calendar-events/tag-pill-label/tag-pill-label";
+import { TagPillLabel } from "../../../../tags/tag-pill-label/tag-pill-label";
 import { PILL_CLASS_NAME } from "../../table.constants";
 import { getTagCellEntries } from "../../table.utilities";
 
-import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

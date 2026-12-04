@@ -1,7 +1,7 @@
 import { getSortMetric } from "../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 
 import type { MetricsData } from "../../components/layouts/metrics/metrics.types";
-import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 
 // 🔏 Private Functions
 

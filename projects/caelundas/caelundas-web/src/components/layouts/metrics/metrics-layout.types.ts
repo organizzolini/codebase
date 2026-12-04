@@ -1,5 +1,5 @@
 import type { UseMetricLayoutOptions } from "../../../hooks/use-metric-layout/use-metric-layout.types";
-import type { GroupSort } from "../../query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { GroupSort } from "../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 
 // 🏷️ Types
 

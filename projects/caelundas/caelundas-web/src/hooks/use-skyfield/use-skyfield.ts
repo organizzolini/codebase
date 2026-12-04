@@ -7,7 +7,7 @@ import {
   useSyncExternalStore,
 } from "react";
 
-import { queryApi } from "../../components/calendar-page/events-calendar/components/events-api/events-api.utilities";
+import { queryApi } from "../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 import { SkyfieldDocument } from "../../graphql/generated/operations";
 
 import { useWindowSize } from "./hooks/use-window-size/use-window-size";

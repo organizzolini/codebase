@@ -1,9 +1,9 @@
-import { scopeFilter } from "../../components/calendar-events/event-query-menu/components/event-query-content/components/event-query-filter/event-query-filter-rules.utilities";
+import { scopeFilter } from "../../components/events/event-query-menu/components/event-query-content/components/event-query-filter/event-query-filter-rules.utilities";
 import {
   TAG_FIELD_PREFIX,
   TAG_OPERATORS,
-} from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.constants";
-import { ALL_TAGS_FIELD } from "../../components/query-bar/group-strip/components/event-group-model/event-group-fields.constants";
+} from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
+import { ALL_TAGS_FIELD } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.constants";
 
 import { GROUP_RULE_PREFIX } from "./use-query-params.constants";
 
@@ -11,12 +11,12 @@ import type {
   EventFilterNode,
   EventFilterQuery,
   EventFilterRule,
-} from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
+} from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventGroupField,
   EventGrouping,
   EventGroupLevel,
-} from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
+} from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { QueryParameters } from "./use-query-params.types";
 
 // 🔏 Private Functions

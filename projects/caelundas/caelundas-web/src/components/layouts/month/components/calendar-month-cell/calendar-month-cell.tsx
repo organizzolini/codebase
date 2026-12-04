@@ -6,15 +6,15 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { CalendarOverflowList } from "../../../../calendar-events/calendar-overflow-list/calendar-overflow-list";
-import { CalendarDayLink } from "../../../../calendar-page/events-calendar/components/calendar-day-link/calendar-day-link";
-import { CalendarOpenGroups } from "../../../../calendar-page/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
-import { CellGroupOrderingContext } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { groupCalendarEvents } from "../../../../calendar-page/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { CalendarDayLink } from "../../../../calendar/events-calendar/components/calendar-day-link/calendar-day-link";
+import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups";
+import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
+import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { CalendarOverflowList } from "../../../../events/calendar-overflow-list/calendar-overflow-list";
 import { MONTH_GROUP_CAP } from "../../month.constants";
 
-import type { CalendarEventRecord } from "../../../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
-import type { EventGrouping } from "../../../../query-bar/group-strip/components/event-group-model/event-groups.types";
+import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGrouping } from "../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { DayOpener } from "../../month.types";
 import type { ReactNode } from "react";
 

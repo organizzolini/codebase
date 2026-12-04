@@ -6,7 +6,7 @@ import { TableGroupsProvider } from "./components/table-groups-provider/table-gr
 import { TableGroupsContext } from "./components/table-groups-provider/table-groups-provider.constants";
 import { Table } from "./table";
 
-import type { CalendarEventRecord } from "../../calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TableGroupsValue } from "./components/table-groups-provider/table-groups-provider.types";
 import type { ReactNode } from "react";
 

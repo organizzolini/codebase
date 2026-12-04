@@ -1,14 +1,14 @@
-import type { TagMenuFlag } from "../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+import type { TagMenuFlag } from "../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type {
   EventFilterQuery,
   EventFilterRule,
-} from "../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
+} from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventGroupField,
   EventGrouping,
   EventGroupLevel,
-} from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+} from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { QueryParameters } from "./use-query-params.types";
 
 // 🔏 Private Functions

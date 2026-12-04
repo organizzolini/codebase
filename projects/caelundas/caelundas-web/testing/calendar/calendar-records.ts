@@ -1,7 +1,7 @@
 import type {
   CalendarEventGroupKey,
   CalendarEventRecord,
-} from "../../src/components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../src/components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 
 /**
  * An event record from its id, its span and the tag roots it falls under, for the views' tests.

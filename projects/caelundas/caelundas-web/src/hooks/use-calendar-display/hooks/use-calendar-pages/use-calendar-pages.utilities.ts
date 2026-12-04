@@ -1,10 +1,10 @@
-import { findEventPage } from "../../../../components/calendar-page/events-calendar/components/events-api/events-api.utilities";
+import { findEventPage } from "../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
 
 import type {
   CalendarEmptiness,
   FollowingPages,
-} from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.types";
-import type { CalendarEventRecord } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
+import type { CalendarEventRecord } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { SettledEmptiness } from "./use-calendar-pages.types";
 
 /**

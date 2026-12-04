@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { toMetricSlug } from "../../components/layouts/metrics/metrics.utilities";
-import { MAXIMUM_GROUP_DEPTH } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.constants";
+import { MAXIMUM_GROUP_DEPTH } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
 
 // ♟️ Constants
 

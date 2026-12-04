@@ -6,7 +6,7 @@ import { createBusyEvents } from "../../../../../testing/calendar/calendar-fixtu
 
 import { useCalendarPages } from "./use-calendar-pages";
 
-import type { FollowingPages } from "../../../../components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.types";
+import type { FollowingPages } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-loader.types";
 
 const PERIOD = {
   end: new Date("2026-03-13T00:00:00.000Z"),

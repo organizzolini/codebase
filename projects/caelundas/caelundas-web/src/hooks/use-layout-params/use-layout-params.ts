@@ -1,8 +1,8 @@
 import { useNavigate } from "@tanstack/react-router";
 
-import { toWindowSearch } from "../../components/calendar-controls/calendar-date-picker/calendar-date-picker.utilities";
-import { formatCalendarDate } from "../../components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 import { toAllDaySearch } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
+import { toWindowSearch } from "../../components/page/calendar-date-picker/calendar-date-picker.utilities";
 
 import type { QueryParameters } from "../use-query-params/use-query-params.types";
 import type {

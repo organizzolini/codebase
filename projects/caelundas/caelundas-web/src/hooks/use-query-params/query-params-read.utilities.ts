@@ -1,10 +1,10 @@
 import { parseMetrics } from "../../components/layouts/metrics/metrics.utilities";
-import { normalizeEventFilter } from "../../components/query-bar/filter-strip/components/event-filter-model/event-filter-tree.utilities";
-import { MAXIMUM_GROUP_LEVELS } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.constants";
+import { normalizeEventFilter } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.utilities";
+import { MAXIMUM_GROUP_LEVELS } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
 import {
   parseFoldedStrips,
   toFoldSearch,
-} from "../../components/query-bar/query-bar/components/query-strip-base/query-strip-base.utilities";
+} from "../../components/querying/query-bar/components/query-strip-base/query-strip-base.utilities";
 
 import {
   columnsSchema,
@@ -14,8 +14,8 @@ import {
   levelsSchema,
 } from "./use-query-params.constants";
 
-import type { EventGrouping } from "../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
-import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
+import type { EventGrouping } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
+import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { QueryParameters } from "./use-query-params.types";
 
 // 🔏 Private Functions
