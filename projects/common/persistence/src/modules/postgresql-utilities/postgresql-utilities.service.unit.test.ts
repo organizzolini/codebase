@@ -9,6 +9,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { mockProcesses } from "../../../testing/mocks";
 
+import { PostgresqlCredentialsService } from "./modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlDumpService } from "./modules/postgresql-dump/postgresql-dump.service";
+import { PostgresqlTablesService } from "./modules/postgresql-tables/postgresql-tables.service";
 import {
   PostgresClientError,
   PostgresClientToolError,
@@ -33,6 +36,13 @@ vi.mock("node:child_process", async (importOriginal) => {
 
   return mockPostgresChildProcess(await importOriginal());
 });
+
+/** The real services the client tools service injects. */
+const PROVIDERS = [
+  PostgresqlCredentialsService,
+  PostgresqlDumpService,
+  PostgresqlTablesService,
+];
 
 const CONNECTION: PostgresUriConnection = {
   database: "fixture_development",
@@ -114,13 +124,35 @@ describe(PostgresqlUtilitiesService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlUtilitiesService,
+      { providers: PROVIDERS },
     ));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+    const { instance } = await buildTestingModule(PostgresqlUtilitiesService, {
+      providers: PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(PostgresqlUtilitiesService);
+  });
+
+  describe("parsePostgresMajorVersion", () => {
+    it.each([
+      ["pg_dump (PostgreSQL) 18.6", 18],
+      ["pg_restore (PostgreSQL) 18.0\n", 18],
+      ["pg_dump (PostgreSQL) 18beta1", 18],
+      ["pg_dump (PostgreSQL) 17.6", 17],
+      ["pg_dump (PostgreSQL) 16.4 (Ubuntu 16.4-1.pgdg22.04+1)", 16],
+    ])("reads the major version from %j", (output, major) => {
+      expect(service.parsePostgresMajorVersion(output)).toBe(major);
+    });
+
+    it.each(["", "   \n", "command not found", "pg_dump (PostgreSQL) dev"])(
+      "reads nothing from unexpected output %j",
+      (output) => {
+        expect(service.parsePostgresMajorVersion(output)).toBeUndefined();
+      },
+    );
   });
 
   describe("ensureTool", () => {
@@ -373,7 +405,10 @@ describe(PostgresqlUtilitiesService, () => {
       vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue(
         new Error(`login failed for ${CONNECTION.password}`),
       );
-      const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+      const { instance } = await buildTestingModule(
+        PostgresqlUtilitiesService,
+        { providers: PROVIDERS },
+      );
 
       const failure = await instance
         .listTables({ connection: CONNECTION, schema: "fixture" })
@@ -387,7 +422,10 @@ describe(PostgresqlUtilitiesService, () => {
       expect.hasAssertions();
 
       vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue("refused");
-      const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+      const { instance } = await buildTestingModule(
+        PostgresqlUtilitiesService,
+        { providers: PROVIDERS },
+      );
 
       await expect(
         instance.listTables({ connection: CONNECTION, schema: "fixture" }),

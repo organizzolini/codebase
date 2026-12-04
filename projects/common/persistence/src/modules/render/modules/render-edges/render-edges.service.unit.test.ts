@@ -2,11 +2,21 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RenderMermaidFlowchartService } from "../render-mermaid/modules/render-mermaid-flowchart/render-mermaid-flowchart.service";
+import { RenderMermaidSectionsService } from "../render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service";
+import { RenderMermaidService } from "../render-mermaid/render-mermaid.service";
+import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
+import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
+
+import { RenderEdgesCyclesService } from "./modules/render-edges-cycles/render-edges-cycles.service";
+import { RenderEdgesLinksService } from "./modules/render-edges-links/render-edges-links.service";
 import { RenderEdgesService } from "./render-edges.service";
-import { buildEdgeGraph } from "./render-edges.utilities";
 
 import type { GraphModel } from "../render-mermaid/render-mermaid.types";
 import type { GraphEdgesEdge } from "./render-edges.types";
+
+/** The links service, which builds an edge graph from rows. */
+const links = new RenderEdgesLinksService(new RenderEdgesCyclesService());
 
 /** An edge between two named nodes. */
 const edge = (source: string, target: string): GraphEdgesEdge => ({
@@ -18,7 +28,10 @@ const edge = (source: string, target: string): GraphEdgesEdge => ({
 const buildDirectedAcyclicGraph = (
   edges: readonly GraphEdgesEdge[],
 ): GraphModel =>
-  buildEdgeGraph(edges, { directed: true, kind: "directed-acyclic-graph" });
+  links.buildEdgeGraph(edges, {
+    directed: true,
+    kind: "directed-acyclic-graph",
+  });
 
 /** The ids of a model's nodes, in order. */
 const ids = (graph: { nodes: readonly { id: string }[] }): string[] =>
@@ -38,7 +51,17 @@ describe(RenderEdgesService, () => {
   let service: RenderEdgesService;
 
   beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(RenderEdgesService));
+    ({ instance: service } = await buildTestingModule(RenderEdgesService, {
+      providers: [
+        RenderEdgesLinksService,
+        RenderEdgesCyclesService,
+        RenderMermaidService,
+        RenderMermaidFlowchartService,
+        RenderMermaidSectionsService,
+        RenderOptionsSqlService,
+        RenderOptionsColumnsService,
+      ],
+    }));
   });
 
   it("resolves with its dependencies", () => {
@@ -236,7 +259,7 @@ describe(RenderEdgesService, () => {
 
     it("walks an undirected graph both ways from its start node", () => {
       const graph = service.limitEdgesGraph(
-        buildEdgeGraph([edge("A", "B"), edge("C", "B"), edge("C", "D")], {
+        links.buildEdgeGraph([edge("A", "B"), edge("C", "B"), edge("C", "D")], {
           directed: false,
           kind: "graph",
         }),
@@ -253,7 +276,7 @@ describe(RenderEdgesService, () => {
 
     it("spends an undirected node's breadth on its children, not on the node it was reached from", () => {
       const graph = service.limitEdgesGraph(
-        buildEdgeGraph([edge("A", "B"), edge("B", "C")], {
+        links.buildEdgeGraph([edge("A", "B"), edge("B", "C")], {
           directed: false,
           kind: "graph",
         }),
@@ -267,7 +290,7 @@ describe(RenderEdgesService, () => {
 
     it("pages an undirected graph by component, each started at its smallest node", () => {
       const graph = service.pageEdgesGraph(
-        buildEdgeGraph([edge("B", "A"), edge("D", "C")], {
+        links.buildEdgeGraph([edge("B", "A"), edge("D", "C")], {
           directed: false,
           kind: "graph",
         }),

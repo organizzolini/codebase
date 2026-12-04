@@ -4,6 +4,8 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { Widget } from "../../../../../testing/fixtures/widget.entity";
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
+import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
+import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 
 import { RenderEntitiesEdgeError } from "./render-entities.constants";
 import { RenderEntitiesService } from "./render-entities.service";
@@ -68,7 +70,9 @@ const ALL = [TaskLink, StepLink, GraphLink];
 
 describe(RenderEntitiesService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(RenderEntitiesService);
+    const { instance } = await buildTestingModule(RenderEntitiesService, {
+      providers: [RenderOptionsColumnsService, RenderOptionsSqlService],
+    });
 
     expect(instance).toBeInstanceOf(RenderEntitiesService);
   });
@@ -79,7 +83,9 @@ describe(RenderEntitiesService, () => {
       entities: readonly GraphEntity[],
       table?: string,
     ): Promise<GraphEntity> {
-      const { instance } = await buildTestingModule(RenderEntitiesService);
+      const { instance } = await buildTestingModule(RenderEntitiesService, {
+        providers: [RenderOptionsColumnsService, RenderOptionsSqlService],
+      });
 
       return instance.pickEdge({
         command: "render-directed-acyclic-graph-data",

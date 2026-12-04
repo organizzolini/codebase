@@ -4,11 +4,21 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../testing/command-line-runner";
+import { RenderMermaidSectionsService } from "../render/modules/render-mermaid/modules/render-mermaid-sections/render-mermaid-sections.service";
 
+import { PostgresqlErdRenderService } from "./modules/postgresql-erd-render/postgresql-erd-render.service";
+import { PostgresqlErdSectionsService } from "./modules/postgresql-erd-sections/postgresql-erd-sections.service";
 import { PostgresqlErdCommand } from "./postgresql-erd.command";
 import { PostgresqlErdService } from "./postgresql-erd.service";
 
-const options = { providers: [PostgresqlErdService] };
+const options = {
+  providers: [
+    PostgresqlErdRenderService,
+    PostgresqlErdSectionsService,
+    PostgresqlErdService,
+    RenderMermaidSectionsService,
+  ],
+};
 
 describe(PostgresqlErdCommand, () => {
   it("resolves with its dependencies", async () => {

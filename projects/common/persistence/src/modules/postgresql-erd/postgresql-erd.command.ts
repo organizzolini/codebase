@@ -5,13 +5,13 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
+import { PostgresqlErdRenderService } from "./modules/postgresql-erd-render/postgresql-erd-render.service";
 import {
   POSTGRESQL_ERD_OPTION_MESSAGES,
   PostgresqlErdCheckError,
   PostgresqlErdOptionsError,
 } from "./postgresql-erd.constants";
 import { PostgresqlErdService } from "./postgresql-erd.service";
-import { splicePostgresqlErdMarkdown } from "./postgresql-erd.utilities";
 
 import type {
   PostgresqlErdCommandOptions,
@@ -30,6 +30,7 @@ export class PostgresqlErdCommand extends CommandRunner {
 
   constructor(
     private readonly logger: LoggerService,
+    private readonly renderer: PostgresqlErdRenderService,
     private readonly service: PostgresqlErdService,
   ) {
     super();
@@ -158,7 +159,7 @@ export class PostgresqlErdCommand extends CommandRunner {
         ? fs.readFileSync(plan.outputMarkdown, "utf8")
         : undefined;
       files.push({
-        contents: splicePostgresqlErdMarkdown(current, model),
+        contents: this.renderer.splicePostgresqlErdMarkdown(current, model),
         path: plan.outputMarkdown,
       });
     }

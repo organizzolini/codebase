@@ -6,11 +6,9 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { DataSource } from "typeorm";
 
-import {
-  parsePostgresDumpContents,
-  selectPostgresDumpEntries,
-} from "./postgresql-dump.utilities";
-import { quotePostgresTable } from "./postgresql-truncate.utilities";
+import { PostgresqlCredentialsService } from "./modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlDumpService } from "./modules/postgresql-dump/postgresql-dump.service";
+import { PostgresqlTablesService } from "./modules/postgresql-tables/postgresql-tables.service";
 import {
   POSTGRES_CLIENT_MAJOR_VERSION,
   POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
@@ -20,18 +18,13 @@ import {
   POSTGRES_SCHEMA_TABLES_SCHEMA,
   POSTGRES_SCHEMA_TABLES_SQL,
   POSTGRES_SKIPPED_TABLES,
+  POSTGRES_VERSION_PATTERN,
   PostgresClientError,
   PostgresClientToolError,
   PostgresListTablesError,
   PostgresReferencedTablesError,
   PostgresTruncateError,
 } from "./postgresql-utilities.constants";
-import {
-  maskPostgresCredentials,
-  parsePostgresMajorVersion,
-  postgresContentFlags,
-  postgresProcessEnvironment,
-} from "./postgresql-utilities.utilities";
 
 import type {
   PostgresClientOutput,
@@ -55,7 +48,11 @@ import type {
 export class PostgresqlUtilitiesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly credentials: PostgresqlCredentialsService,
+    private readonly dumps: PostgresqlDumpService,
+    private readonly tableNames: PostgresqlTablesService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -105,7 +102,7 @@ export class PostgresqlUtilitiesService {
     args: readonly string[],
     connection?: PostgresUriConnection,
   ): Promise<PostgresClientOutput> {
-    const environment = postgresProcessEnvironment(connection);
+    const environment = this.credentials.postgresProcessEnvironment(connection);
     const { error, stderr, stdout } = await new Promise<{
       error: (Error & { code?: null | number | string }) | null;
       stderr: string;
@@ -128,7 +125,10 @@ export class PostgresqlUtilitiesService {
     const detail = stderr.trim() === "" ? error.message : stderr.trim();
     throw new PostgresClientError({
       code: error.code ?? undefined,
-      detail: maskPostgresCredentials(detail, connection?.password),
+      detail: this.credentials.maskPostgresCredentials(
+        detail,
+        connection?.password,
+      ),
       tool,
     });
   }
@@ -152,7 +152,7 @@ export class PostgresqlUtilitiesService {
         `--file=${file}`,
         "--no-password",
         "--strict-names",
-        ...postgresContentFlags(content),
+        ...this.dumps.postgresContentFlags(content),
         ...tables.map((table) => `--table=${table}`),
       ],
       connection,
@@ -188,7 +188,7 @@ export class PostgresqlUtilitiesService {
       );
     }
 
-    const major = parsePostgresMajorVersion(stdout);
+    const major = this.parsePostgresMajorVersion(stdout);
     if (major === undefined) {
       throw new PostgresClientToolError(
         tool,
@@ -213,7 +213,7 @@ export class PostgresqlUtilitiesService {
       "--verbose",
       file,
     ]);
-    return parsePostgresDumpContents(stdout);
+    return this.dumps.parsePostgresDumpContents(stdout);
   }
 
   /**
@@ -239,11 +239,20 @@ export class PostgresqlUtilitiesService {
     } catch (error) {
       const detail = error instanceof Error ? error.message : String(error);
       throw new PostgresListTablesError(
-        maskPostgresCredentials(detail, connection.password),
+        this.credentials.maskPostgresCredentials(detail, connection.password),
       );
     } finally {
       if (dataSource.isInitialized) await dataSource.destroy();
     }
+  }
+
+  /**
+   * The major version a client tool's `--version` output reports, such as 18
+   * for `18beta1`; `undefined` for unrecognized output.
+   */
+  parsePostgresMajorVersion(output: string): number | undefined {
+    const major = POSTGRES_VERSION_PATTERN.exec(output)?.[1];
+    return major === undefined ? undefined : Number(major);
   }
 
   /**
@@ -267,7 +276,8 @@ export class PostgresqlUtilitiesService {
     try {
       await fs.writeFile(
         list,
-        selectPostgresDumpEntries(contents, tables)
+        this.dumps
+          .selectPostgresDumpEntries(contents, tables)
           .map((id) => `${String(id)};\n`)
           .join(""),
       );
@@ -281,7 +291,7 @@ export class PostgresqlUtilitiesService {
           "--no-owner",
           "--no-privileges",
           ...(clean && content.ddl ? ["--clean", "--if-exists"] : []),
-          ...postgresContentFlags(content),
+          ...this.dumps.postgresContentFlags(content),
           `--use-list=${list}`,
           file,
         ],
@@ -315,7 +325,7 @@ export class PostgresqlUtilitiesService {
       if (error instanceof PostgresReferencedTablesError) throw error;
       const detail = error instanceof Error ? error.message : String(error);
       throw new PostgresTruncateError(
-        maskPostgresCredentials(detail, password),
+        this.credentials.maskPostgresCredentials(detail, password),
       );
     } finally {
       if (dataSource.isInitialized) await dataSource.destroy();
@@ -331,7 +341,9 @@ export class PostgresqlUtilitiesService {
     query: PostgresQuery,
     tables: readonly string[],
   ): Promise<void> {
-    const quoted = tables.map((table) => quotePostgresTable(table));
+    const quoted = tables.map((table) =>
+      this.tableNames.quotePostgresTable(table),
+    );
 
     try {
       await query(`TRUNCATE TABLE ${quoted.join(", ")}`);

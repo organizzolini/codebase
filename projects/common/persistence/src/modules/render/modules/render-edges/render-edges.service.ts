@@ -1,31 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
 import { RenderEntitiesEdgeError } from "../render-entities/render-entities.constants";
-import { truncationParts } from "../render-mermaid/render-mermaid.utilities";
-import {
-  filterClause,
-  resolveGraphView,
-  sortClause,
-} from "../render-options/render-options-columns.utilities";
+import { RenderMermaidService } from "../render-mermaid/render-mermaid.service";
+import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
+import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 import { RENDER_BATCH_SIZE } from "../render-options/render-options.constants";
-import {
-  escapeName,
-  graphColumns,
-  selectPages,
-} from "../render-options/render-options.utilities";
 
+import { RenderEdgesLinksService } from "./modules/render-edges-links/render-edges-links.service";
 import {
   RENDER_EDGES_ROW_SCHEMA,
   renderEdgesColumnMessage,
   renderEdgesIgnoredMessage,
   renderEdgesPageMessage,
 } from "./render-edges.constants";
-import {
-  buildEdgeGraph,
-  edgeKey,
-  graphLinks,
-  reachableFrom,
-} from "./render-edges.utilities";
 
 import type { GraphEdgeMetadata } from "../render-entities/render-entities.types";
 import type {
@@ -56,7 +43,12 @@ import type { z } from "zod";
 export class RenderEdgesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly columns: RenderOptionsColumnsService,
+    private readonly links: RenderEdgesLinksService,
+    private readonly renderMermaid: RenderMermaidService,
+    private readonly sql: RenderOptionsSqlService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -80,10 +72,10 @@ export class RenderEdgesService {
     table: GraphEdgesTable,
     view: GraphView,
   ): { readonly body: string; readonly parameters: string[] } {
-    const { parameters, sql } = filterClause(view.filters);
+    const { parameters, sql } = this.sql.filterClause(view.filters);
     const where = sql === "" ? "" : ` WHERE ${sql}`;
     const orders = [
-      ...(view.sorts.length > 0 ? [sortClause(view.sorts)] : []),
+      ...(view.sorts.length > 0 ? [this.sql.sortClause(view.sorts)] : []),
       ...[table.source, table.target, ...table.keys].map((name) => `t.${name}`),
     ];
     return {
@@ -115,23 +107,23 @@ export class RenderEdgesService {
           }),
         );
       }
-      return escapeName(dataSource, column.databaseName);
+      return this.sql.escapeName(dataSource, column.databaseName);
     };
 
     const schema =
       metadata.schema === undefined
         ? ""
-        : `${escapeName(dataSource, metadata.schema)}.`;
+        : `${this.sql.escapeName(dataSource, metadata.schema)}.`;
     const { labelColumn, weightColumn } = edge;
     return {
       keys: metadata.primaryColumns.map(({ databaseName }) =>
-        escapeName(dataSource, databaseName),
+        this.sql.escapeName(dataSource, databaseName),
       ),
       ...(labelColumn === undefined
         ? {}
         : { label: columnOf("GraphLabel", labelColumn) }),
       source: columnOf("GraphSource", edge.sourceColumn),
-      table: `${schema}${escapeName(dataSource, metadata.tableName)}`,
+      table: `${schema}${this.sql.escapeName(dataSource, metadata.tableName)}`,
       target: columnOf("GraphTarget", edge.targetColumn),
       ...(weightColumn === undefined
         ? {}
@@ -157,7 +149,8 @@ export class RenderEdgesService {
     if (removed.has(source) || removed.has(target)) return false;
     if (!reachable.has(source) || !reachable.has(target)) return true;
     return (
-      source === target || kept.has(edgeKey(links.directed, source, target))
+      source === target ||
+      kept.has(this.links.edgeKey(links.directed, source, target))
     );
   }
 
@@ -179,7 +172,7 @@ export class RenderEdgesService {
       this.edgeTable(dataSource, metadata, edge),
       view,
     );
-    const rows = await selectPages(dataSource, {
+    const rows = await this.sql.selectPages(dataSource, {
       batchSize,
       body,
       parameters,
@@ -187,7 +180,7 @@ export class RenderEdgesService {
     });
 
     const edges = rows.flatMap((row) => this.rowEdge(row));
-    const graph = buildEdgeGraph(edges, edge);
+    const graph = this.links.buildEdgeGraph(edges, edge);
     const ignored = rows.length - edges.length;
     if (ignored === 0) return graph;
     return {
@@ -284,13 +277,13 @@ export class RenderEdgesService {
     let hidden = all.length - drawn.length;
     for (const child of drawn) {
       if (walk.shown.has(child)) {
-        walk.kept.add(edgeKey(links.directed, parent, child));
+        walk.kept.add(this.links.edgeKey(links.directed, parent, child));
       } else if (cap.atDepthLimit) {
         hidden += 1;
       } else {
         walk.shown.add(child);
         walk.via.set(child, parent);
-        walk.kept.add(edgeKey(links.directed, parent, child));
+        walk.kept.add(this.links.edgeKey(links.directed, parent, child));
         fresh.push(child);
       }
     }
@@ -320,7 +313,7 @@ export class RenderEdgesService {
     },
   ): GraphModel {
     const removed = new Set([...reachable].filter((id) => !shown.has(id)));
-    const drawn = truncationParts(
+    const drawn = this.renderMermaid.truncationParts(
       truncations,
       new Set(graph.nodes.map(({ id }) => id)),
     );
@@ -355,11 +348,11 @@ export class RenderEdgesService {
       return graph;
     }
 
-    const links = graphLinks(graph);
+    const links = this.links.graphLinks(graph);
     const roots = this.rootIds(graph);
     return this.withoutHidden(graph, {
       links,
-      reachable: reachableFrom(roots, links),
+      reachable: this.links.reachableFrom(roots, links),
       walk: this.walkEdges(roots, links, limits),
     });
   }
@@ -370,8 +363,8 @@ export class RenderEdgesService {
     metadata: EntityMetadata,
     options: GraphEdgesOptions,
   ): Promise<GraphModel> {
-    const view = resolveGraphView(
-      graphColumns(dataSource, metadata),
+    const view = this.columns.resolveGraphView(
+      this.columns.graphColumns(dataSource, metadata),
       options.filters,
       options.sorts,
     );
@@ -407,9 +400,9 @@ export class RenderEdgesService {
       };
     }
 
-    const kept = reachableFrom(
+    const kept = this.links.reachableFrom(
       roots.slice(start, start + paging.limit),
-      graphLinks(graph),
+      this.links.graphLinks(graph),
     );
     return {
       directed: graph.directed,

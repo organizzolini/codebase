@@ -6,15 +6,11 @@ import { Command, CommandRunner, Option } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { missingDumpTables } from "../postgresql-utilities/postgresql-dump.utilities";
+import { PostgresqlCredentialsService } from "../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlDumpService } from "../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
+import { PostgresqlTablesService } from "../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresClientError } from "../postgresql-utilities/postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "../postgresql-utilities/postgresql-utilities.service";
-import {
-  describePostgresContent,
-  maskPostgresCredentials,
-  parsePostgresUri,
-  qualifyTableNames,
-} from "../postgresql-utilities/postgresql-utilities.utilities";
 
 import {
   dryRunMessages,
@@ -49,6 +45,9 @@ export class PostgresqlExportCommand extends CommandRunner {
   constructor(
     private readonly logger: LoggerService,
     private readonly postgresClient: PostgresqlUtilitiesService,
+    private readonly credentials: PostgresqlCredentialsService,
+    private readonly dumps: PostgresqlDumpService,
+    private readonly tableNames: PostgresqlTablesService,
   ) {
     super();
     this.logger.setContext(PostgresqlExportCommand.name);
@@ -66,7 +65,7 @@ export class PostgresqlExportCommand extends CommandRunner {
    */
   private explain(error: unknown, source: string): unknown {
     if (!(error instanceof PostgresClientError)) return error;
-    const missing = missingDumpTables(error.detail);
+    const missing = this.dumps.missingDumpTables(error.detail);
     return missing.length === 0
       ? error
       : new PostgresqlExportTableError(missingTablesMessage(missing, source));
@@ -77,7 +76,11 @@ export class PostgresqlExportCommand extends CommandRunner {
    * tables, what is exported of them, and what happens to the file.
    */
   private logDryRun(plan: PostgresqlExportPlan): void {
-    for (const line of dryRunMessages(plan, fs.existsSync(plan.file))) {
+    for (const line of dryRunMessages(
+      plan,
+      fs.existsSync(plan.file),
+      (content) => this.dumps.describePostgresContent(content),
+    )) {
       this.logger.log(line);
     }
   }
@@ -101,7 +104,10 @@ export class PostgresqlExportCommand extends CommandRunner {
       POSTGRESQL_EXPORT_OPTION_MESSAGES.file,
     );
 
-    const connection = parsePostgresUri(sourceUri, "--source-uri");
+    const connection = this.credentials.parsePostgresUri(
+      sourceUri,
+      "--source-uri",
+    );
 
     if (options.overwrite !== true && fs.existsSync(file)) {
       throw new PostgresqlExportOptionsError(existingFileMessage(file));
@@ -111,9 +117,14 @@ export class PostgresqlExportCommand extends CommandRunner {
       connection,
       content,
       file,
-      source: maskPostgresCredentials(sourceUri, connection.password),
+      source: this.credentials.maskPostgresCredentials(
+        sourceUri,
+        connection.password,
+      ),
       // One table named twice, once resolved in --schema, is dumped once.
-      tables: [...new Set(qualifyTableNames(tables, options.schema))],
+      tables: [
+        ...new Set(this.tableNames.qualifyTableNames(tables, options.schema)),
+      ],
     };
   }
 
@@ -239,7 +250,7 @@ export class PostgresqlExportCommand extends CommandRunner {
       this.logDryRun(plan);
       return;
     }
-    const content = describePostgresContent(plan.content);
+    const content = this.dumps.describePostgresContent(plan.content);
     this.logger.log(
       `📦 Exporting ${content} of ${plan.tables.join(", ")} from ${plan.source} to ${plan.file}`,
     );

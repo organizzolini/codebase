@@ -2,6 +2,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { RenderMermaidFlowchartService } from "./modules/render-mermaid-flowchart/render-mermaid-flowchart.service";
+import { RenderMermaidSectionsService } from "./modules/render-mermaid-sections/render-mermaid-sections.service";
 import { RenderMermaidService } from "./render-mermaid.service";
 
 import type {
@@ -28,13 +30,17 @@ function letters(...ids: string[]): GraphNode[] {
 
 describe(RenderMermaidService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(RenderMermaidService);
+    const { instance } = await buildTestingModule(RenderMermaidService, {
+      providers: [RenderMermaidFlowchartService, RenderMermaidSectionsService],
+    });
 
     expect(instance).toBeInstanceOf(RenderMermaidService);
   });
 
   it("renders a graph model as a left-to-right Mermaid flowchart", async () => {
-    const { instance } = await buildTestingModule(RenderMermaidService);
+    const { instance } = await buildTestingModule(RenderMermaidService, {
+      providers: [RenderMermaidFlowchartService, RenderMermaidSectionsService],
+    });
 
     const { diagram, warnings } = instance.render({
       directed: true,
@@ -49,7 +55,9 @@ describe(RenderMermaidService, () => {
   });
 
   it("renders a graph model as a file tree when asked", async () => {
-    const { instance } = await buildTestingModule(RenderMermaidService);
+    const { instance } = await buildTestingModule(RenderMermaidService, {
+      providers: [RenderMermaidFlowchartService, RenderMermaidSectionsService],
+    });
 
     const { diagram } = instance.render(
       {
@@ -71,7 +79,12 @@ describe(RenderMermaidService, () => {
     let instance: RenderMermaidService;
 
     beforeAll(async () => {
-      ({ instance } = await buildTestingModule(RenderMermaidService));
+      ({ instance } = await buildTestingModule(RenderMermaidService, {
+        providers: [
+          RenderMermaidFlowchartService,
+          RenderMermaidSectionsService,
+        ],
+      }));
     });
 
     /** Draws `model` as a file tree. */

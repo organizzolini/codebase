@@ -9,6 +9,9 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { runCliCommandLine } from "../../../testing/command-line-runner";
 import { mockProcesses } from "../../../testing/mocks";
+import { PostgresqlCredentialsService } from "../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+import { PostgresqlDumpService } from "../postgresql-utilities/modules/postgresql-dump/postgresql-dump.service";
+import { PostgresqlTablesService } from "../postgresql-utilities/modules/postgresql-tables/postgresql-tables.service";
 import { PostgresqlUtilitiesService } from "../postgresql-utilities/postgresql-utilities.service";
 
 import { PostgresqlExportCommand } from "./postgresql-export.command";
@@ -59,6 +62,11 @@ describe(PostgresqlExportCommand, () => {
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(PostgresqlExportCommand, {
       mocks: [PostgresqlUtilitiesService],
+      providers: [
+        PostgresqlCredentialsService,
+        PostgresqlDumpService,
+        PostgresqlTablesService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(PostgresqlExportCommand);
@@ -67,6 +75,11 @@ describe(PostgresqlExportCommand, () => {
   it("sets logger context", async () => {
     await expectLoggerContext(PostgresqlExportCommand, {
       mocks: [PostgresqlUtilitiesService],
+      providers: [
+        PostgresqlCredentialsService,
+        PostgresqlDumpService,
+        PostgresqlTablesService,
+      ],
     });
   });
 

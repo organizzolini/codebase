@@ -1,5 +1,3 @@
-import { describePostgresContent } from "../postgresql-utilities/postgresql-utilities.utilities";
-
 import type { PostgresContent } from "../postgresql-utilities/postgresql-utilities.types";
 import type { PostgresqlImportPlan } from "./postgresql-import.types";
 
@@ -114,11 +112,11 @@ export const dryRunMessages = (
     "clean" | "connection" | "content" | "file" | "tables"
   >,
   held: ReadonlyMap<string, PostgresContent>,
+  describe: (content: PostgresContent) => string,
 ): string[] => [
-  `🔍 Planning import of ${describePostgresContent(content)} from ${file} into database "${database}" on ${host}; nothing was connected to or changed`,
+  `🔍 Planning import of ${describe(content)} from ${file} into database "${database}" on ${host}; nothing was connected to or changed`,
   ...[...held].map(
-    ([table, holds]) =>
-      `🔍 Found ${describePostgresContent(holds)} of ${table} in the dump`,
+    ([table, holds]) => `🔍 Found ${describe(holds)} of ${table} in the dump`,
   ),
   ...(clean
     ? [

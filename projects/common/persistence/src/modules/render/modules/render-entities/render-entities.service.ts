@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { assertGraphColumnNames } from "../render-options/render-options-columns.utilities";
+import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
 
 import { generatedEdgeOf } from "./render-entities-generated.utilities";
 import {
@@ -51,7 +51,7 @@ import type { DataSource, NamingStrategyInterface } from "typeorm";
 export class RenderEntitiesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly columns: RenderOptionsColumnsService) {}
 
   // 🔐 Private Fields
 
@@ -165,7 +165,11 @@ export class RenderEntitiesService {
     filters: readonly GraphFilter[],
     sorts: readonly GraphSort[],
   ): void {
-    assertGraphColumnNames(entityColumnNames(entity), filters, sorts);
+    this.columns.assertGraphColumnNames(
+      entityColumnNames(entity),
+      filters,
+      sorts,
+    );
   }
 
   /** A data source over `entities` on `connection`, which it does not open. */

@@ -23,7 +23,7 @@ import {
   INTEGRATION_TEST_TIMEOUT_MILLISECONDS,
   startFixtureDatabase,
 } from "../../../testing/fixture-persistence";
-import { postgresProcessEnvironment } from "../postgresql-utilities/postgresql-utilities.utilities";
+import { PostgresqlCredentialsService } from "../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
 
 import type { FixtureDatabase } from "../../../testing/fixture-persistence";
 import type { PostgresUriConnection } from "../postgresql-utilities/postgresql-utilities.types";
@@ -70,7 +70,11 @@ describe("postgresql-export", () => {
       execFile(
         "pg_restore",
         args,
-        { env: postgresProcessEnvironment(uriConnection(target.connection)) },
+        {
+          env: new PostgresqlCredentialsService().postgresProcessEnvironment(
+            uriConnection(target.connection),
+          ),
+        },
         (error, stdout, stderr) => {
           if (error === null) resolve(stdout);
           else reject(new Error(`pg_restore failed: ${stderr}`));

@@ -1,27 +1,41 @@
 import os from "node:os";
 import path from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { PostgresqlCredentialsService } from "../../../postgresql-utilities/modules/postgresql-credentials/postgresql-credentials.service";
+
+import { RenderOptionsParserService } from "./modules/render-options-parser/render-options-parser.service";
 import { RenderOptionsError } from "./render-options.constants";
 import { RenderOptionsService } from "./render-options.service";
-import { maskedError } from "./render-options.utilities";
 
 const PASSWORD = "fixture-secret-password";
 const SOURCE_URI = `postgresql://fixture_user:${PASSWORD}@localhost:5433/fixture_db`;
 
 describe(RenderOptionsService, () => {
+  let service: RenderOptionsService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(RenderOptionsService, {
+      providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+    }));
+  });
+
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(RenderOptionsService);
+    const { instance } = await buildTestingModule(RenderOptionsService, {
+      providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+    });
 
     expect(instance).toBeInstanceOf(RenderOptionsService);
   });
 
   describe("plan", () => {
     it("names the connection, schema, entity globs, and table", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       const plan = instance.plan({
         entities: ["src/**/*.entity.ts"],
@@ -54,7 +68,9 @@ describe(RenderOptionsService, () => {
     });
 
     it("plans the diagram --diagram names, a flowchart when it is left out", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
       const base = {
         entities: ["a.ts"],
         schema: "fixture",
@@ -68,7 +84,9 @@ describe(RenderOptionsService, () => {
     });
 
     it("resolves the output flags into the plan's output files", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
       const json = path.join(os.tmpdir(), "render-options-plan.json");
 
       const plan = instance.plan({
@@ -88,7 +106,9 @@ describe(RenderOptionsService, () => {
     });
 
     it("parses each --filter and --sort in the order given, rejecting bad syntax", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       const plan = instance.plan({
         entities: ["a.ts"],
@@ -115,7 +135,9 @@ describe(RenderOptionsService, () => {
     });
 
     it("reads --truncate-depth and --truncate-breadth as positive integers", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       const plan = instance.plan({
         entities: ["a.ts"],
@@ -135,7 +157,9 @@ describe(RenderOptionsService, () => {
     ])(
       "rejects a %s that is not a positive integer, naming the value",
       async (flag, key) => {
-        const { instance } = await buildTestingModule(RenderOptionsService);
+        const { instance } = await buildTestingModule(RenderOptionsService, {
+          providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+        });
 
         for (const value of ["0", "-2", "1.5", "2x", "abc", ""]) {
           expect(() =>
@@ -153,7 +177,9 @@ describe(RenderOptionsService, () => {
     );
 
     it("reads --page and --limit as a paging of root nodes, every page when --page is left out", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       const paged = instance.plan({
         entities: ["a.ts"],
@@ -184,7 +210,9 @@ describe(RenderOptionsService, () => {
     });
 
     it("draws every root when neither --page nor --limit is given", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       const plan = instance.plan({
         entities: ["a.ts"],
@@ -196,7 +224,9 @@ describe(RenderOptionsService, () => {
     });
 
     it("rejects --page without --limit, naming both flags", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       expect(() =>
         instance.plan({
@@ -216,7 +246,9 @@ describe(RenderOptionsService, () => {
     ])(
       "rejects a %s that is not a positive integer, naming the value",
       async (flag, key) => {
-        const { instance } = await buildTestingModule(RenderOptionsService);
+        const { instance } = await buildTestingModule(RenderOptionsService, {
+          providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+        });
 
         for (const value of ["0", "-1", "2.5", "3x", "one", ""]) {
           expect(() =>
@@ -234,7 +266,9 @@ describe(RenderOptionsService, () => {
     );
 
     it("leaves the table undefined when --table is not given", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       const plan = instance.plan({
         entities: ["src/**/*.entity.ts"],
@@ -246,7 +280,9 @@ describe(RenderOptionsService, () => {
     });
 
     it("reduces a --table qualified with the --schema to its name", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       const plan = instance.plan({
         entities: ["src/**/*.entity.ts"],
@@ -259,7 +295,9 @@ describe(RenderOptionsService, () => {
     });
 
     it("rejects a --table qualified with another schema", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       expect(() =>
         instance.plan({
@@ -276,13 +314,17 @@ describe(RenderOptionsService, () => {
       ["--entities", { schema: "fixture", sourceUri: SOURCE_URI }],
       ["--schema", { entities: ["a.ts"], sourceUri: SOURCE_URI }],
     ])("names %s when it is not given", async (option, options) => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       expect(() => instance.plan(options)).toThrow(`${option} is required`);
     });
 
     it("never repeats the password of a malformed --source-uri", async () => {
-      const { instance } = await buildTestingModule(RenderOptionsService);
+      const { instance } = await buildTestingModule(RenderOptionsService, {
+        providers: [PostgresqlCredentialsService, RenderOptionsParserService],
+      });
 
       let message = "";
       try {
@@ -300,13 +342,13 @@ describe(RenderOptionsService, () => {
     });
   });
 
-  describe(maskedError, () => {
+  describe("maskedError", () => {
     it("keeps the error's name and masks the password in its message", () => {
       const failure = new TypeError(
         `could not connect as ${PASSWORD}; retry postgresql://fixture_user:${PASSWORD}@localhost/fixture_db`,
       );
 
-      const masked = maskedError(failure, PASSWORD);
+      const masked = service.maskedError(failure, PASSWORD);
 
       expect(masked).toBeInstanceOf(Error);
       expect(masked.name).toBe("TypeError");
@@ -317,7 +359,7 @@ describe(RenderOptionsService, () => {
     });
 
     it("masks a thrown value that is not an error", () => {
-      expect(maskedError(`refused ${PASSWORD}`, PASSWORD).message).toBe(
+      expect(service.maskedError(`refused ${PASSWORD}`, PASSWORD).message).toBe(
         "refused ****",
       );
     });

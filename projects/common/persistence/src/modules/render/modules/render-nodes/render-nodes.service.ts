@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 
 import { singleEdgeProperty } from "../render-entities/render-entities-records.utilities";
 import { RenderEntitiesEdgeError } from "../render-entities/render-entities.constants";
+import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 import { RENDER_BATCH_SIZE } from "../render-options/render-options.constants";
-import { escapeName } from "../render-options/render-options.utilities";
 
 import {
   RENDER_NODES_ROW_SCHEMA,
@@ -29,7 +29,7 @@ import type { DataSource, EntityMetadata } from "typeorm";
 export class RenderNodesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly sql: RenderOptionsSqlService) {}
 
   // 🔐 Private Fields
 
@@ -83,9 +83,9 @@ export class RenderNodesService {
     const schema =
       metadata.schema === undefined
         ? ""
-        : `${escapeName(dataSource, metadata.schema)}.`;
-    const id = `t.${escapeName(dataSource, key.databaseName)}`;
-    return `SELECT ${id}::text AS "id", t.${escapeName(dataSource, label.databaseName)}::text AS "label" FROM ${schema}${escapeName(dataSource, metadata.tableName)} t WHERE ${id}::text = ANY($1::text[])`;
+        : `${this.sql.escapeName(dataSource, metadata.schema)}.`;
+    const id = `t.${this.sql.escapeName(dataSource, key.databaseName)}`;
+    return `SELECT ${id}::text AS "id", t.${this.sql.escapeName(dataSource, label.databaseName)}::text AS "label" FROM ${schema}${this.sql.escapeName(dataSource, metadata.tableName)} t WHERE ${id}::text = ANY($1::text[])`;
   }
 
   /** The label of each of `ids` that `sql` reads, in batches; none for a missing row or NULL. */

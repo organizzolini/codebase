@@ -4,33 +4,16 @@ import {
   generatedEdgeOf,
   isGraphEntity,
 } from "../render-entities/render-entities-generated.utilities";
-import {
-  filterClause,
-  resolveGraphView,
-  sortClause,
-} from "../render-options/render-options-columns.utilities";
+import { RenderOptionsColumnsService } from "../render-options/modules/render-options-columns/render-options-columns.service";
+import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 import { RENDER_BATCH_SIZE } from "../render-options/render-options.constants";
-import {
-  escapeName,
-  graphColumns,
-  selectPages,
-} from "../render-options/render-options.utilities";
 
-import { loadTreeRows } from "./render-trees-batches.utilities";
+import { RenderTreesBatchesService } from "./modules/render-trees-batches/render-trees-batches.service";
+import { RenderTreesGraphService } from "./modules/render-trees-graph/render-trees-graph.service";
 import {
   RENDER_TREES_ID_ROW_SCHEMA,
   RENDER_TREES_PATH_PARENT_PATTERN,
 } from "./render-trees.constants";
-import {
-  buildTreeGraph,
-  keepRowsIn,
-  limitTreeGraph,
-  matchedAncestors,
-  matchedSubtrees,
-  orderRowsByRank,
-  pageTreeRows,
-  requireTreeMetadata,
-} from "./render-trees.utilities";
 
 import type { GraphModel } from "../render-mermaid/render-mermaid.types";
 import type {
@@ -61,7 +44,12 @@ import type { DataSource, EntityMetadata } from "typeorm";
 export class RenderTreesService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    private readonly batches: RenderTreesBatchesService,
+    private readonly columns: RenderOptionsColumnsService,
+    private readonly graph: RenderTreesGraphService,
+    private readonly sql: RenderOptionsSqlService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -92,9 +80,9 @@ export class RenderTreesService {
 
     const edgeMetadata = dataSource.getMetadata(generated.edge);
     const column = (relation: "source" | "target"): string =>
-      escapeName(
+      this.sql.escapeName(
         dataSource,
-        requireTreeMetadata(
+        this.graph.requireTreeMetadata(
           edgeMetadata.findRelationWithPropertyPath(relation)?.joinColumns[0],
           `${edgeMetadata.name} has no ${relation} relation`,
         ).databaseName,
@@ -102,10 +90,10 @@ export class RenderTreesService {
     const schema =
       edgeMetadata.schema === undefined
         ? ""
-        : `${escapeName(dataSource, edgeMetadata.schema)}.`;
+        : `${this.sql.escapeName(dataSource, edgeMetadata.schema)}.`;
 
     return {
-      from: `${schema}${escapeName(dataSource, edgeMetadata.tableName)}`,
+      from: `${schema}${this.sql.escapeName(dataSource, edgeMetadata.tableName)}`,
       source: column("source"),
       target: column("target"),
     };
@@ -125,8 +113,8 @@ export class RenderTreesService {
       readonly rows: readonly GraphTreeRow[];
     },
   ): Promise<GraphTreeRow[]> {
-    const { parameters, sql } = filterClause(filters);
-    const matches = await selectPages(dataSource, {
+    const { parameters, sql } = this.sql.filterClause(filters);
+    const matches = await this.sql.selectPages(dataSource, {
       batchSize,
       body: `SELECT t.${table.id}::text AS "id" FROM ${table.from} t WHERE ${sql} ORDER BY t.${table.id}`,
       parameters,
@@ -134,10 +122,10 @@ export class RenderTreesService {
     });
     const matched = new Set(matches.map(({ id }) => id));
     const kept = new Set([
-      ...matchedAncestors(rows, matched),
-      ...matchedSubtrees(rows, matched),
+      ...this.graph.matchedAncestors(rows, matched),
+      ...this.graph.matchedSubtrees(rows, matched),
     ]);
-    return keepRowsIn(rows, kept);
+    return this.graph.keepRowsIn(rows, kept);
   }
 
   /**
@@ -161,7 +149,10 @@ export class RenderTreesService {
   ): Promise<GraphModel> {
     const table = this.treeTable(dataSource, metadata, fields);
     const sql = this.treeSql(dataSource, table);
-    const rows = await loadTreeRows(dataSource, table, { batchSize, sql });
+    const rows = await this.batches.loadTreeRows(dataSource, table, {
+      batchSize,
+      sql,
+    });
     const filtered =
       view.filters.length > 0
         ? await this.keepMatchingRows(dataSource, table, {
@@ -181,9 +172,12 @@ export class RenderTreesService {
     const paged: {
       readonly rows: readonly GraphTreeRow[];
       readonly warning?: string;
-    } = paging === undefined ? { rows: shaped } : pageTreeRows(shaped, paging);
+    } =
+      paging === undefined
+        ? { rows: shaped }
+        : this.graph.pageTreeRows(shaped, paging);
 
-    const graph = buildTreeGraph(paged.rows);
+    const graph = this.graph.buildTreeGraph(paged.rows);
     if (paged.warning === undefined) return graph;
     return { ...graph, warnings: [...graph.warnings, paged.warning] };
   }
@@ -202,13 +196,13 @@ export class RenderTreesService {
       readonly sorts: readonly GraphOrder[];
     },
   ): Promise<GraphTreeRow[]> {
-    const ranked = await selectPages(dataSource, {
+    const ranked = await this.sql.selectPages(dataSource, {
       batchSize,
-      body: `SELECT t.${table.id}::text AS "id" FROM ${table.from} t ORDER BY ${sortClause(sorts)}, t.${table.id}`,
+      body: `SELECT t.${table.id}::text AS "id" FROM ${table.from} t ORDER BY ${this.sql.sortClause(sorts)}, t.${table.id}`,
       parameters: [],
       schema: RENDER_TREES_ID_ROW_SCHEMA,
     });
-    return orderRowsByRank(
+    return this.graph.orderRowsByRank(
       rows,
       ranked.map(({ id }) => id),
     );
@@ -224,16 +218,16 @@ export class RenderTreesService {
     const { edge, metadata } = table;
     if (edge !== undefined) return this.firstParentSql(table, edge);
     if (metadata.treeType === "nested-set") {
-      const left = escapeName(
+      const left = this.sql.escapeName(
         dataSource,
-        requireTreeMetadata(
+        this.graph.requireTreeMetadata(
           metadata.nestedSetLeftColumn,
           `${metadata.name} is a nested-set tree without a left column`,
         ).databaseName,
       );
-      const right = escapeName(
+      const right = this.sql.escapeName(
         dataSource,
-        requireTreeMetadata(
+        this.graph.requireTreeMetadata(
           metadata.nestedSetRightColumn,
           `${metadata.name} is a nested-set tree without a right column`,
         ).databaseName,
@@ -241,20 +235,20 @@ export class RenderTreesService {
       return `(SELECT p.${table.id}::text FROM ${table.from} p WHERE p.${left} < t.${left} AND p.${right} > t.${right} ORDER BY p.${left} DESC LIMIT 1)`;
     }
     if (metadata.treeType === "materialized-path") {
-      const path = escapeName(
+      const path = this.sql.escapeName(
         dataSource,
-        requireTreeMetadata(
+        this.graph.requireTreeMetadata(
           metadata.materializedPathColumn,
           `${metadata.name} is a materialized-path tree without a path column`,
         ).databaseName,
       );
       return `substring(t.${path}::text from '${RENDER_TREES_PATH_PARENT_PATTERN}')`;
     }
-    const parent = requireTreeMetadata(
+    const parent = this.graph.requireTreeMetadata(
       metadata.treeParentRelation?.joinColumns[0],
       `${metadata.name} is a tree without a @TreeParent relation, so its parents cannot be read`,
     ).databaseName;
-    return `t.${escapeName(dataSource, parent)}::text`;
+    return `t.${this.sql.escapeName(dataSource, parent)}::text`;
   }
 
   /**
@@ -315,12 +309,12 @@ export class RenderTreesService {
   ): GraphTreeTable {
     const edge = this.graphTreeEdge(dataSource, metadata);
     if (edge === undefined) {
-      requireTreeMetadata(
+      this.graph.requireTreeMetadata(
         metadata.treeType,
         `${metadata.name} is not a @Tree entity, nor a @Graph entity whose edges join its own rows`,
       );
     }
-    const primary = requireTreeMetadata(
+    const primary = this.graph.requireTreeMetadata(
       metadata.primaryColumns.length === 1
         ? metadata.primaryColumns[0]
         : undefined,
@@ -333,21 +327,24 @@ export class RenderTreesService {
     const schema =
       metadata.schema === undefined
         ? ""
-        : `${escapeName(dataSource, metadata.schema)}.`;
-    const id = escapeName(dataSource, primary.databaseName);
-    const label = escapeName(dataSource, (name ?? primary).databaseName);
+        : `${this.sql.escapeName(dataSource, metadata.schema)}.`;
+    const id = this.sql.escapeName(dataSource, primary.databaseName);
+    const label = this.sql.escapeName(
+      dataSource,
+      (name ?? primary).databaseName,
+    );
     const fieldColumn = (property: string | undefined): string | undefined => {
       const column = metadata.columns.find(
         (candidate) => candidate.propertyName === property,
       );
       return column === undefined
         ? undefined
-        : escapeName(dataSource, column.databaseName);
+        : this.sql.escapeName(dataSource, column.databaseName);
     };
 
     return {
       edge,
-      from: `${schema}${escapeName(dataSource, metadata.tableName)}`,
+      from: `${schema}${this.sql.escapeName(dataSource, metadata.tableName)}`,
       icon: fieldColumn(fields?.icon),
       id,
       label: `COALESCE(${label}::text, ${id}::text)`,
@@ -368,8 +365,8 @@ export class RenderTreesService {
     metadata: EntityMetadata,
     options: GraphTreeOptions,
   ): Promise<GraphModel> {
-    const columns = graphColumns(dataSource, metadata);
-    const view = resolveGraphView(
+    const columns = this.columns.graphColumns(dataSource, metadata);
+    const view = this.columns.resolveGraphView(
       columns,
       options.filters,
       this.sortsOf(columns, options),
@@ -380,6 +377,6 @@ export class RenderTreesService {
       paging: options.paging,
       view,
     });
-    return limitTreeGraph(graph, options);
+    return this.graph.limitTreeGraph(graph, options);
   }
 }

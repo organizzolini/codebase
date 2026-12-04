@@ -8,6 +8,7 @@ import { Station } from "../../../../../testing/fixtures/graphs/generated/statio
 import { PluralSnakeNamingStrategy } from "../../../postgresql/postgresql.constants";
 import { withGeneratedEdges } from "../render-entities/render-entities-generated.utilities";
 import { GraphLabel } from "../render-entities/render-entities.utilities";
+import { RenderOptionsSqlService } from "../render-options/modules/render-options-sql/render-options-sql.service";
 
 import { RenderNodesService } from "./render-nodes.service";
 
@@ -62,10 +63,12 @@ const GRAPH: GraphModel = {
 };
 
 describe(RenderNodesService, () => {
-  const service = new RenderNodesService();
+  const service = new RenderNodesService(new RenderOptionsSqlService());
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(RenderNodesService);
+    const { instance } = await buildTestingModule(RenderNodesService, {
+      providers: [RenderOptionsSqlService],
+    });
 
     expect(instance).toBeInstanceOf(RenderNodesService);
   });
@@ -77,11 +80,9 @@ describe(RenderNodesService, () => {
       { id: "2", label: null },
     ]);
 
-    const labels = await new RenderNodesService().labels(
-      dataSource,
-      dataSource.getMetadata(Station),
-      ["1", "2"],
-    );
+    const labels = await new RenderNodesService(
+      new RenderOptionsSqlService(),
+    ).labels(dataSource, dataSource.getMetadata(Station), ["1", "2"]);
 
     expect(query).toHaveBeenCalledExactlyOnceWith(
       'SELECT t."number"::text AS "id", t."title"::text AS "label" FROM "fixture"."stations" t WHERE t."number"::text = ANY($1::text[])',
@@ -97,11 +98,9 @@ describe(RenderNodesService, () => {
       ({ name }) => name === "NetworkLine",
     );
 
-    const labels = await new RenderNodesService().labels(
-      dataSource,
-      dataSource.getMetadata(edge ?? Network),
-      ["1"],
-    );
+    const labels = await new RenderNodesService(
+      new RenderOptionsSqlService(),
+    ).labels(dataSource, dataSource.getMetadata(edge ?? Network), ["1"]);
 
     expect(labels.size).toBe(0);
     expect(query).not.toHaveBeenCalled();
@@ -111,7 +110,7 @@ describe(RenderNodesService, () => {
     const dataSource = await metadataOf([Mislabelled]);
 
     await expect(
-      new RenderNodesService().labels(
+      new RenderNodesService(new RenderOptionsSqlService()).labels(
         dataSource,
         dataSource.getMetadata(Mislabelled),
         ["a"],
