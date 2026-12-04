@@ -183,8 +183,8 @@ describe("calendar events service integration", () => {
   }> => {
     bulkUpsert ??= (async () => {
       const databaseService = database.module.get(CaelundasDatabaseService);
-      const rebuild = databaseService.refreshMetrics.bind(databaseService);
-      const refresh = vi.spyOn(databaseService, "refreshMetrics");
+      const rebuild = databaseService.refreshViews.bind(databaseService);
+      const refresh = vi.spyOn(databaseService, "refreshViews");
       const stored: number[] = [];
       refresh.mockImplementationOnce(async (manager) => {
         stored.push(
@@ -257,7 +257,7 @@ describe("calendar events service integration", () => {
 
     vi.spyOn(
       database.module.get(CaelundasDatabaseService),
-      "refreshMetrics",
+      "refreshViews",
     ).mockRejectedValueOnce(new Error("refresh failed"));
 
     await expect(

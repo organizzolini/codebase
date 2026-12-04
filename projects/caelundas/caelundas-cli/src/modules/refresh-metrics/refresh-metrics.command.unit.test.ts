@@ -5,6 +5,8 @@ import { CaelundasDatabaseService } from "@codebase/caelundas-db";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { FactsService } from "../facts/facts.service";
+
 import { RefreshMetricsCommand } from "./refresh-metrics.command";
 
 import type { LoggerServiceContract } from "@codebase/observability";
@@ -13,11 +15,12 @@ import type { DeepMocked } from "@golevelup/ts-vitest";
 describe(RefreshMetricsCommand, () => {
   const manager = { name: "manager" };
   const testingModuleOptions = {
-    mocks: [CaelundasDatabaseService],
+    mocks: [CaelundasDatabaseService, FactsService],
     providers: [{ provide: getDataSourceToken(), useValue: { manager } }],
   };
   let command: RefreshMetricsCommand;
   let databaseService: DeepMocked<CaelundasDatabaseService>;
+  let factsService: DeepMocked<FactsService>;
   let logger: DeepMocked<LoggerServiceContract>;
 
   beforeAll(async () => {
@@ -28,6 +31,7 @@ describe(RefreshMetricsCommand, () => {
 
     command = built.instance;
     databaseService = built.mock(CaelundasDatabaseService);
+    factsService = built.mock(FactsService);
     logger = built.logger;
   });
 
@@ -51,9 +55,10 @@ describe(RefreshMetricsCommand, () => {
   it("refreshes the metrics facts through the data source's manager", async () => {
     await command.run();
 
-    expect(databaseService.refreshMetrics).toHaveBeenCalledExactlyOnceWith(
+    expect(databaseService.refreshViews).toHaveBeenCalledExactlyOnceWith(
       manager,
     );
+    expect(factsService.refresh).toHaveBeenCalledExactlyOnceWith(manager);
   });
 
   it("logs how long the refresh took", async () => {

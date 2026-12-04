@@ -165,7 +165,7 @@ export async function seedEvents(
 
   await database.module
     .get(CaelundasDatabaseService)
-    .refreshMetrics(database.dataSource.manager);
+    .refreshViews(database.dataSource.manager);
 
   return { aspect, conjunct, forming, mars, phase, planet, retrograde };
 }
@@ -264,7 +264,7 @@ export async function seedFilterTags(
 
   await database.module
     .get(CaelundasDatabaseService)
-    .refreshMetrics(database.dataSource.manager);
+    .refreshViews(database.dataSource.manager);
 
   return {
     aries,

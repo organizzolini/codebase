@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { InjectEntityManager } from "@nestjs/typeorm";
 
-import { MetricExpression, selectRows } from "@codebase/caelundas-db";
+import { MetricExpression } from "@codebase/caelundas-db";
 
 import {
   measureRowSchema,
@@ -67,7 +67,9 @@ export class MeasuresService {
     sql: string,
     schema: z.ZodType<Row>,
   ): Promise<Row[]> {
-    return selectRows(this.manager, { parameters: [], schema, sql });
+    const rows = await this.manager.query<unknown[]>(sql);
+
+    return rows.map((row) => schema.parse(row));
   }
 
   // 🌎 Public Methods

@@ -255,7 +255,7 @@ describe("event metrics rollups", { timeout: 60_000 }, () => {
   async function refresh(): Promise<void> {
     await application.database.module
       .get(CaelundasDatabaseService)
-      .refreshMetrics(application.database.dataSource.manager);
+      .refreshViews(application.database.dataSource.manager);
   }
 
   beforeAll(async () => {

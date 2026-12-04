@@ -2,8 +2,6 @@ import { Inject, Injectable } from "@nestjs/common";
 import { InjectEntityManager } from "@nestjs/typeorm";
 import { EntityManager } from "typeorm";
 
-import { selectRows } from "@codebase/caelundas-db";
-
 import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { SortingService } from "../sorting/sorting.service";
@@ -225,6 +223,8 @@ export class EventsService {
     parameters: readonly unknown[],
     schema: z.ZodType<Row>,
   ): Promise<Row[]> {
-    return selectRows(this.manager, { parameters, schema, sql });
+    const rows = await this.manager.query<unknown[]>(sql, [...parameters]);
+
+    return rows.map((row) => schema.parse(row));
   }
 }

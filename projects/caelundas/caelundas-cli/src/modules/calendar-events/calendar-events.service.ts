@@ -9,6 +9,7 @@ import {
 } from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
 
+import { FactsService } from "../facts/facts.service";
 import { TagsService } from "../tags/tags.service";
 import { classifyEvent, tagPathKey } from "../tags/tags.utilities";
 
@@ -46,6 +47,7 @@ export class CalendarEventsService {
     private readonly calendarEventRepository: Repository<CalendarEvent>,
     private readonly tagsService: TagsService,
     private readonly databaseService: CaelundasDatabaseService,
+    private readonly factsService: FactsService,
   ) {
     this.logger.setContext(CalendarEventsService.name);
   }
@@ -274,7 +276,8 @@ export class CalendarEventsService {
         );
       }
 
-      await this.databaseService.refreshMetrics(manager);
+      await this.databaseService.refreshViews(manager);
+      await this.factsService.refresh(manager);
     });
 
     this.logger.info("💾 Stored events", undefined, {

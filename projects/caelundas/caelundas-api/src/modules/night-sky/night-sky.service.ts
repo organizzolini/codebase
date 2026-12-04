@@ -2,7 +2,7 @@ import { Injectable } from "@nestjs/common";
 import { InjectEntityManager } from "@nestjs/typeorm";
 import { EntityManager } from "typeorm";
 
-import { SkyfieldConstellation, SkyfieldStar } from "@codebase/caelundas-db";
+import { Constellation, Star } from "@codebase/caelundas-db";
 
 import { NightSkySiderealTimeService } from "./modules/astronomy/night-sky-sidereal-time.service";
 import { NightSkySvgService } from "./modules/drawing/night-sky-svg.service";
@@ -110,8 +110,8 @@ export class NightSkyService implements OnModuleInit {
    */
   public async onModuleInit(): Promise<void> {
     const [stars, constellations] = await Promise.all([
-      this.manager.getRepository(SkyfieldStar).find(),
-      this.manager.getRepository(SkyfieldConstellation).find({
+      this.manager.getRepository(Star).find(),
+      this.manager.getRepository(Constellation).find({
         relations: { edges: { source: true, target: true } },
       }),
     ]);

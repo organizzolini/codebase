@@ -1,10 +1,7 @@
 import { getEntityManagerToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import {
-  type SkyfieldConstellation,
-  SkyfieldStar,
-} from "@codebase/caelundas-db";
+import { type Constellation, Star } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { NightSkyEclipticService } from "./modules/astronomy/night-sky-ecliptic.service";
@@ -23,7 +20,7 @@ import { NightSkyService } from "./night-sky.service";
 // 🌟 Fixtures
 
 /** Stars out of brightness order, as a database may hand them back. */
-const DUBHE: SkyfieldStar = {
+const DUBHE: Star = {
   colorIndex: 0.6,
   declinationDegrees: 61.7,
   hipparcosNumber: 54_061,
@@ -31,7 +28,7 @@ const DUBHE: SkyfieldStar = {
   rightAscensionHours: 11.06,
 };
 
-const ALIOTH: SkyfieldStar = {
+const ALIOTH: Star = {
   colorIndex: 0.3,
   declinationDegrees: 56.4,
   hipparcosNumber: 62_956,
@@ -39,7 +36,7 @@ const ALIOTH: SkyfieldStar = {
   rightAscensionHours: 12.9,
 };
 
-const STARS: SkyfieldStar[] = [
+const STARS: Star[] = [
   {
     colorIndex: 1.2,
     declinationDegrees: 19.2,
@@ -58,7 +55,7 @@ const STARS: SkyfieldStar[] = [
   ALIOTH,
 ];
 
-const URSA_MAJOR: SkyfieldConstellation = {
+const URSA_MAJOR: Constellation = {
   designation: "UMa",
   edges: [
     {
@@ -78,7 +75,7 @@ const manager = {
   getRepository: (target: unknown) => ({
     find: vi
       .fn<() => Promise<unknown[]>>()
-      .mockResolvedValue(target === SkyfieldStar ? STARS : [URSA_MAJOR]),
+      .mockResolvedValue(target === Star ? STARS : [URSA_MAJOR]),
   }),
 };
 

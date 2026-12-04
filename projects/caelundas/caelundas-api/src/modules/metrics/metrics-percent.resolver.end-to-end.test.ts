@@ -207,7 +207,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
     });
     await application.database.module
       .get(CaelundasDatabaseService)
-      .refreshMetrics(application.database.dataSource.manager);
+      .refreshViews(application.database.dataSource.manager);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

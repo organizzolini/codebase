@@ -415,7 +415,7 @@ statement. The entities, the one migration, and the read model come from the
 `nx run caelundas-db:migration:run` or let the first run apply it when it starts
 (`migration:generate` creates the next one). Every run ends by refreshing the read model
 (`calendar_event_tag_sets`, then the `filters` and `calendar_event_facts` the
-API queries) with `CaelundasDatabaseService.refreshMetrics`, in the
+API queries) with `CaelundasDatabaseService.refreshViews` and `FactsService.refresh`, in the
 same transaction that wrote the events, so a failed refresh stores nothing and
 there is no separate build step.
 
@@ -449,8 +449,7 @@ writes
 
 The `skyfield` command (still answering to `night-sky`) fills the tables the skyfield behind `caelundas-web`
 is drawn from, `stars`, `constellations` and `constellation_edges`, in the same
-database; triggers mirror them into the `skyfield_*` tables the API reads, until the contract migration
-makes those the written ones. `caelundas-api` reads them once at startup, so run the command before
+database, which the API reads. `caelundas-api` reads them once at startup, so run the command before
 starting the API, or restart the API after it. Without it the sky has no stars,
 replacing what an earlier run wrote, in one transaction. It reads three files downloaded beforehand, never
 committed:

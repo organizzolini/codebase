@@ -142,6 +142,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **merak**: Star in the Big Dipper, used as a sample catalog row in the night-sky service unit tests.
 - **mercurian**: Group label for Mercury's phase events in the caelundas constants and types, such as its elongations.
 - **mercury**: Planet body tracked for stations, conjunctions, and elongations, with a Mercury tag in the events seed data.
+- **misplace**:
 - **modality**: Each sign's modality, cardinal, fixed, or mutable, which an event in that sign also carries as a tag.
 - **moon**: Earth's natural satellite, the body whose phases, rise and set, and apsides this calendar detects.
 - **moonrise**: Daily-cycle event for the instant the Moon's upper limb appears above the horizon, detected for each day.
@@ -240,6 +241,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **trine**: Major aspect at exactly 120 degrees of separation, one of the five major aspects and the base of grand trine patterns.
 - **tropical**: Describes the zodiac measured from the March equinox, in twelve 30 degree signs starting at Aries.
 - **twilight**: The time when the Sun is below the horizon but still lights the sky, at dawn and at dusk, with civil, nautical, and astronomical boundaries computed by the twilights module.
+- **twin**:
 - **umbral**: Adjective for the darkest eclipse shadow, the umbra, used in magnitude and contact timing for eclipse classification.
 - **undecile**: Specialty aspect at about 32.73 degrees, one eleventh of a circle, detected by the specialty-aspects module.
 - **undecuple**: Compound pattern of eleven bodies in conjunction, labelled an undecuple stellium in the stellium constants.
@@ -259,6 +261,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **visibility**: Morning or evening star visibility span of Mercury or Venus, the time a planet is seen before sunrise or after sunset.
 - **visible**: Adjective for a solar eclipse seen from the observer's location, which keeps its local type while the Sun is above horizon.
 - **water**: Element that the tag dimensions assign to the cancer, scorpio, and pisces signs, tagging their events as water-sign events.
+- **weekday**:
 - **window**: A place and a short range of dates (a period) that a reference or end-to-end test sweeps through the whole detection pipeline.
 - **winter**: Season label for the winter solstice and the autumn-to-winter half of the annual solar cycle events.
 - **yod**: Three-body aspect pattern of a sextile base with two quincunxes meeting at an apex, detected by the triple-aspects service.

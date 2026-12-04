@@ -3,6 +3,8 @@ import { Module } from "@nestjs/common";
 import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
 import { LoggerModule } from "@codebase/observability";
 
+import { FactsModule } from "../facts/facts.module";
+
 import { RefreshMetricsCommand } from "./refresh-metrics.command";
 
 /**
@@ -12,7 +14,7 @@ import { RefreshMetricsCommand } from "./refresh-metrics.command";
 @Module({
   controllers: [],
   exports: [RefreshMetricsCommand],
-  imports: [LoggerModule, CaelundasDatabaseModule],
+  imports: [LoggerModule, CaelundasDatabaseModule, FactsModule],
   providers: [RefreshMetricsCommand],
 })
 export class RefreshMetricsModule {}

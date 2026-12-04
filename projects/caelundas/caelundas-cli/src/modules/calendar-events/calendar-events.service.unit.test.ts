@@ -8,6 +8,7 @@ import {
 } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { FactsService } from "../facts/facts.service";
 import { TagsService } from "../tags/tags.service";
 import { tagPathKey } from "../tags/tags.utilities";
 
@@ -21,6 +22,7 @@ describe(CalendarEventsService, () => {
   const testingModuleOptions = {
     providers: [
       TagsService,
+      FactsService,
       { provide: CaelundasDatabaseService, useValue: {} },
       { provide: getRepositoryToken(CalendarEvent), useValue: {} },
     ],
