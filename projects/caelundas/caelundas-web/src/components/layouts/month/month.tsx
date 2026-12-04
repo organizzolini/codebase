@@ -72,14 +72,13 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
   const todayWeekday = getDrawnWeekday(grid, today);
-  const title = new Date(`${grid.firstDay}T12:00:00.000Z`).toLocaleDateString(
-    "en-US",
-    {
-      month: "long",
-      timeZone: "UTC",
-      year: "numeric",
-    },
-  );
+  const firstDate = new Date(`${grid.firstDay}T12:00:00.000Z`);
+  const monthOptions = { month: "long", timeZone: "UTC" } as const;
+  const monthName = firstDate.toLocaleDateString("en-US", monthOptions);
+  const title = firstDate.toLocaleDateString("en-US", {
+    ...monthOptions,
+    year: "numeric",
+  });
 
   // 💪 Handlers
   const getBarMode = (barKey: string): AllDayMode =>
@@ -125,49 +124,53 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
         groupColors={groupColors}
         grouping={grouping}
         kind="month"
-        label={title.split(" ")[0] ?? title}
+        label={monthName}
         mode={getBarMode("month")}
         onModeChange={setBarMode("month")}
         timeZone={timeZone}
       />
-      {grid.weeks.map((week) => (
-        <div
-          key={week[0]}
-          className="flex shrink-0 grow flex-col border-b last:border-b-0"
-          data-slot="event-calendar-month-week"
-        >
-          <CalendarMonthBand
-            day={week[0] ?? grid.firstDay}
-            events={index.byWeek.get(week[0] ?? "") ?? []}
-            groupColors={groupColors}
-            grouping={grouping}
-            kind="week"
-            label={`Week ${String(getWeekNumber(week[0] ?? grid.firstDay))}`}
-            mode={getBarMode(week[0] ?? "")}
-            onModeChange={setBarMode(week[0] ?? "")}
-            timeZone={timeZone}
-          />
+      {grid.weeks.map((week) => {
+        const sunday = week[0] ?? grid.firstDay;
+
+        return (
           <div
-            className="grid min-h-32 flex-1 grid-cols-7"
-            data-slot="event-calendar-month-row"
-            role="row"
+            key={sunday}
+            className="flex shrink-0 grow flex-col border-b last:border-b-0"
+            data-slot="event-calendar-month-week"
           >
-            {week.map((day) => (
-              <CalendarMonthCell
-                key={day}
-                day={day}
-                events={index.byDay.get(day) ?? []}
-                groupColors={groupColors}
-                grouping={grouping}
-                isOutside={day < grid.firstDay || day > grid.lastDay}
-                isToday={day === today}
-                onOpenDay={onOpenDay}
-                timeZone={timeZone}
-              />
-            ))}
+            <CalendarMonthBand
+              day={sunday}
+              events={index.byWeek.get(sunday) ?? []}
+              groupColors={groupColors}
+              grouping={grouping}
+              kind="week"
+              label={`Week ${String(getWeekNumber(sunday))}`}
+              mode={getBarMode(sunday)}
+              onModeChange={setBarMode(sunday)}
+              timeZone={timeZone}
+            />
+            <div
+              className="grid min-h-32 flex-1 grid-cols-7"
+              data-slot="event-calendar-month-row"
+              role="row"
+            >
+              {week.map((day) => (
+                <CalendarMonthCell
+                  key={day}
+                  day={day}
+                  events={index.byDay.get(day) ?? []}
+                  groupColors={groupColors}
+                  grouping={grouping}
+                  isOutside={day < grid.firstDay || day > grid.lastDay}
+                  isToday={day === today}
+                  onOpenDay={onOpenDay}
+                  timeZone={timeZone}
+                />
+              ))}
+            </div>
           </div>
-        </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

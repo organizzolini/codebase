@@ -114,14 +114,7 @@ export function CalendarAllDay(
       >
         <CalendarAllDayControl
           className="w-full"
-          label={
-            columns.length === 0
-              ? undefined
-              : formatSpanLabel(
-                  columns[0]?.day ?? "",
-                  columns.at(-1)?.day ?? "",
-                )
-          }
+          label={formatSpanLabel(columns.map((column) => column.day))}
           mode={mode}
           onModeChange={onModeChange}
           stacked

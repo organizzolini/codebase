@@ -95,11 +95,14 @@ describe("the all-day row's utilities", () => {
 
   describe(formatSpanLabel, () => {
     it("names one day, a span in a month, and a span across months", () => {
-      expect(formatSpanLabel("2026-12-04", "2026-12-04")).toBe("Dec 4");
-      expect(formatSpanLabel("2026-12-06", "2026-12-12")).toBe("Dec 6 – 12");
-      expect(formatSpanLabel("2026-11-29", "2026-12-05")).toBe(
+      expect(formatSpanLabel(["2026-12-04"])).toBe("Dec 4");
+      expect(formatSpanLabel(["2026-12-06", "2026-12-07", "2026-12-12"])).toBe(
+        "Dec 6 – 12",
+      );
+      expect(formatSpanLabel(["2026-11-29", "2026-12-05"])).toBe(
         "Nov 29 – Dec 5",
       );
+      expect(formatSpanLabel([])).toBeUndefined();
     });
   });
 });

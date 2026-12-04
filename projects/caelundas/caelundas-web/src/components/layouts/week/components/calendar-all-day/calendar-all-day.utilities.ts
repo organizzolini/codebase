@@ -10,7 +10,14 @@ import type { EventCalendarSegment } from "@codebase/presentation";
 /**
  * Names a span of days, `Dec 4`, `Dec 6 – 12` or `Nov 29 – Dec 5`, the month said once.
  */
-export function formatSpanLabel(first: string, last: string): string {
+export function formatSpanLabel(days: readonly string[]): string | undefined {
+  const [first, ...rest] = days;
+
+  if (first === undefined) {
+    return undefined;
+  }
+
+  const last = rest.at(-1) ?? first;
   const [firstMonth, firstDay] = formatMonthAndDay(first);
   const [lastMonth, lastDay] = formatMonthAndDay(last);
 
