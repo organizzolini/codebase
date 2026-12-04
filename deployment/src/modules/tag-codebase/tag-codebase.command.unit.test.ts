@@ -37,7 +37,7 @@ describe(TagCodebaseCommand, () => {
 
   const release = vi.fn<SemanticReleaseService["release"]>();
 
-  /** Runs the command over the processes fake, answering from the script, and a fake release. */
+  /** Runs the command over the scripted processes fake. */
   const runCommand = async (
     script: Record<string, ScriptedCommand>,
     options?: { dryRun?: boolean },

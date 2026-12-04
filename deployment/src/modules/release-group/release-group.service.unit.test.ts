@@ -40,7 +40,7 @@ describe(ReleaseGroupService, () => {
   let reportLines: string[];
   let workspace: string;
 
-  /** Builds the service over the processes fake, which writes the graph Nx would. */
+  /** Builds the service over the scripted processes fake. */
   const createService = async (
     script: Record<string, ScriptedCommand>,
     graph = graphOf({ "codometer-cli": "projects/ic-suite/codometer/cli" }),

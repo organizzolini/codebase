@@ -34,7 +34,7 @@ describe(CollectCodometerBaselineService, () => {
 
   let fake: Awaited<ReturnType<typeof buildProcessesTestingModule>>["fake"];
 
-  /** Builds the service over the scripted processes fake, as it runs on `main`. */
+  /** Builds the service over the scripted processes fake. */
   const build = async (
     script: Record<string, Partial<ExecutionResult>> = {},
     repository: string | undefined = "owner/repository",

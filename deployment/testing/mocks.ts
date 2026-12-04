@@ -20,7 +20,7 @@ export interface CommandCall {
   options: ExecutionOptions;
 }
 
-/** Runs as a command is about to run, such as to write the file it reads. */
+/** Runs just before a command, such as to write its file. */
 export type CommandEffect = (command: Command) => void;
 
 /** A processes fake, as `buildProcessesTestingModule` returns it. */
@@ -61,11 +61,9 @@ const lookUp = <Value>(
 };
 
 /**
- * Answers the processes fake from a script keyed by command line, where a key
- * ending in ` *` matches every line starting with it. A line the script does
- * not name still succeeds, as the fake always does. An effect runs before its
- * command answers, so it can write the file the command was asked to make.
- * @returns Every command run from now on, in order, with its options.
+ * Answers the processes fake from a script keyed by command line, running an
+ * effect first.
+ * @returns Every command run from now on.
  */
 export function scriptCommands(
   fake: ProcessesFake,

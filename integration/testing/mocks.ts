@@ -112,8 +112,7 @@ export function readCachedHashes(file: string): string[] {
 }
 
 /**
- * Records the options each command line was run with, keyed by the line with
- * the last run winning. The fake still answers as it was scripted.
+ * Records the options each command line ran with, the last run winning.
  */
 export function recordOptions(
   fake: ReturnType<typeof createProcessesFake>,
@@ -132,8 +131,7 @@ export function recordOptions(
 }
 
 /**
- * Scripts the processes fake from whole command lines. The fake keys its
- * answers by line, so a line is passed as a command of one word.
+ * Scripts the processes fake from whole command lines, each passed as one word.
  */
 export function scriptLines(
   fake: ReturnType<typeof createProcessesFake>,

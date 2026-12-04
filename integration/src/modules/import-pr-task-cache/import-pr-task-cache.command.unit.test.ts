@@ -69,11 +69,7 @@ describe(ImportPrTaskCacheCommand, () => {
     await subject.run();
   };
 
-  /**
-   * Makes `unzip`, whose work directory is made fresh each run, lay out the
-   * pull request's cache, or answer as given. Returns the options each
-   * command line ran with, and leaves every other command to its script.
-   */
+  /** Makes `unzip` lay out the cache, or answer as given. */
   const unzipping = (
     fake: ProcessesFake,
     hashes?: string[],
@@ -112,7 +108,7 @@ describe(ImportPrTaskCacheCommand, () => {
     return options;
   };
 
-  /** A processes fake scripted with this repository's answers, and the given ones over them. */
+  /** A processes fake scripted with the given answers. */
   const scripted = (
     script: Record<string, Partial<ExecutionResult>> = sameRepository(),
   ): ProcessesFake => {

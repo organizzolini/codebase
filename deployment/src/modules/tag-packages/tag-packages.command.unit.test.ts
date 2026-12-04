@@ -91,7 +91,7 @@ describe(TagPackagesCommand, () => {
     return script;
   };
 
-  /** Runs the command over the real services and the processes fake, which answers from the script. */
+  /** Runs the command over the processes fake, scripted. */
   const runCommand = async (
     script: Record<string, ScriptedCommand>,
   ): Promise<CommandCall[]> => {

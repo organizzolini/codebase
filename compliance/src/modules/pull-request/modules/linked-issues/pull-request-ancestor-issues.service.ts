@@ -43,9 +43,8 @@ export class PullRequestAncestorIssuesService {
   // 🔏 Private Methods
 
   /**
-   * The parents above one issue, nearest first, stopping at a cycle.
-   * Reads each parent from GitHub's hierarchy or its body, in place, so the
-   * `gh` call sits one frame shallower.
+   * The parents above one issue, nearest first, stopping at a cycle. Reads each
+   * parent in place, so the `gh` call sits one frame shallower.
    */
   private climb(
     start: number,

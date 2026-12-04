@@ -5,7 +5,7 @@ import knipExecutor from "./executor";
 import type { KnipExecutorContext } from "./knip.types";
 import type { Command, ExecutionResult } from "@codebase/processes";
 
-/** What the tests have a process print: the rest of a result goes unread. */
+/** What a test has a process print. */
 type Printed = Pick<
   ExecutionResult,
   "failure" | "status" | "stderr" | "stdout"

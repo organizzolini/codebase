@@ -72,7 +72,7 @@ describe(PublishPackagesCommand, () => {
     });
   };
 
-  /** Runs the command over the real services and the processes fake, answering from the script. */
+  /** Runs the command over the processes fake, scripted by answers. */
   const runCommand = async (
     answers: Record<string, ScriptedCommand>,
     effects: Readonly<Record<string, CommandEffect>> = {},

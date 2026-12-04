@@ -15,7 +15,7 @@ import type { ExecutionResult } from "@codebase/processes";
 
 type ProcessesFake = ReturnType<typeof createProcessesFake>;
 
-/** The arguments of every pnpm call, one line each: what streams to the console. */
+/** The arguments of every pnpm call, one per line. */
 const streamedLines = (fake: ProcessesFake): string[] =>
   fake.commands
     .filter((line) => line.startsWith("pnpm "))

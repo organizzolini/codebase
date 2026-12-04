@@ -23,7 +23,7 @@ describe(EnvironmentFilesCommand, () => {
   let workspace: TemporaryWorkspace;
   let report: string[];
 
-  /** Builds the command over the real service and a Git stub. */
+  /** Builds the command over a Git stub. */
   const createCommand = async (
     listedFiles: string[],
   ): Promise<EnvironmentFilesCommand> => {

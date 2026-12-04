@@ -10,7 +10,7 @@ import type {
 import type { Command, ExecutionResult } from "@codebase/processes";
 import type { MockInstance } from "vitest";
 
-/** What the tests have a process print: the rest of a result goes unread. */
+/** What a test has a process print. */
 type Printed = Pick<
   ExecutionResult,
   "failure" | "status" | "stderr" | "stdout"

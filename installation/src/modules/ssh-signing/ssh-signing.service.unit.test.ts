@@ -220,6 +220,19 @@ describe(SshSigningService, () => {
     expect(fs.existsSync(allowedSignersPath())).toBe(false);
   });
 
+  it("warns and writes nothing when the signed commit cannot be read", async () => {
+    expect.hasAssertions();
+
+    const { subject } = await createService({
+      installed: ["ssh-keygen"],
+      responses: { "git cat-file commit abc123": { status: 1 } },
+    });
+
+    subject.configureSshSigning();
+
+    expect(fs.existsSync(allowedSignersPath())).toBe(false);
+  });
+
   it("warns and writes nothing when no committer email is set", async () => {
     expect.hasAssertions();
 
