@@ -10,9 +10,11 @@ import {
 
 import { KEY_ACTIONS } from "./use-tags.constants";
 import {
+  findPickedBranches,
   focusSibling,
+  toggleCovered,
   toggleListed,
-  toggleRelation,
+  toOpened,
   withoutFolders,
 } from "./use-tags.utilities";
 
@@ -44,7 +46,15 @@ export function useTags(
   // what it lists: the tree's shape is read from the whole.
   const tree = field.options ?? options.items;
   const selected: readonly unknown[] = Array.isArray(value) ? value : [];
-  const [expanded, setExpanded] = useState(() => findAncestors(tree, selected));
+  const states = cascade ? getTagStates(tree, selected) : undefined;
+  // A tag that is picked, or holds a pick, opens to show it.
+  const [expanded, setExpanded] = useState(
+    () =>
+      new Set([
+        ...findAncestors(tree, selected),
+        ...(states ? findPickedBranches(tree, states) : []),
+      ]),
+  );
 
   // 🏗 Setup
   const searching = options.query !== "";
@@ -53,7 +63,7 @@ export function useTags(
     expanded,
     selected,
     showAll: searching,
-    ...(cascade ? { states: getTagStates(tree, selected) } : {}),
+    ...(states ? { states } : {}),
   });
 
   // 💪 Handlers
@@ -67,20 +77,12 @@ export function useTags(
     );
   };
   const handleRelation = (id: string, relation: NodeRelation): void => {
-    handlePick(toggleRelation(selected, listTagRelation(tree, id, relation)));
+    const tags = listTagRelation(tree, id, relation);
+
+    handlePick(toggleCovered({ cascade, selected, tree }, tags));
   };
   const handleOpen = (id: string, open: boolean): void => {
-    setExpanded((previous) => {
-      const next = new Set(previous);
-
-      if (open) {
-        next.add(id);
-      } else {
-        next.delete(id);
-      }
-
-      return next;
-    });
+    setExpanded((previous) => toOpened(previous, id, open));
   };
   const handleSearchKeyDown = (
     event: KeyboardEvent<HTMLInputElement>,

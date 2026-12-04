@@ -62,8 +62,8 @@ describe("timeline clusters", () => {
     );
 
     it("widens from the day to the year", () => {
-      const spans = (["day", "week", "month", "quarter", "year"] as const).map(
-        (scale) => getClusterSpan(scale, 1),
+      const spans = (["day", "week", "month", "year"] as const).map((scale) =>
+        getClusterSpan(scale, 1),
       );
 
       expect(spans).toStrictEqual(

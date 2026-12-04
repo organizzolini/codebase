@@ -798,9 +798,6 @@ function readDerivedKey(event: FixtureEvent, field: string): string {
     case "month": {
       return day.slice(0, 7);
     }
-    case "quarter": {
-      return `${day.slice(0, 4)}-Q${String(Math.ceil(Number(day.slice(5, 7)) / 3))}`;
-    }
     case "week": {
       date.setUTCDate(date.getUTCDate() - date.getUTCDay());
 

@@ -16,7 +16,6 @@ export const DATE_PICKER_MODES: readonly {
   { id: "day", label: "Day" },
   { id: "week", label: "Week" },
   { id: "month", label: "Month" },
-  { id: "quarter", label: "Quarter" },
   { id: "half-year", label: "Half-year" },
   { id: "year", label: "Year" },
 ];
@@ -35,18 +34,16 @@ export const MODE_RANKS: Readonly<Record<DatePickerMode, number>> = {
   day: 0,
   "half-year": 4,
   month: 2,
-  quarter: 3,
   week: 1,
   year: 5,
 };
 
-/** How many months a month, quarter, half-year or year span holds. */
+/** How many months a month, half-year or year span holds. */
 export const MODE_MONTHS: Readonly<
-  Record<"half-year" | "month" | "quarter" | "year", number>
+  Record<"half-year" | "month" | "year", number>
 > = {
   "half-year": 6,
   month: 1,
-  quarter: 3,
   year: 12,
 };
 

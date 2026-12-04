@@ -154,7 +154,7 @@ describe(DatePickerPanel, () => {
         .getAttribute("aria-pressed"),
     ).toBe("true");
 
-    fireEvent.click(screen.getByRole("button", { name: "Quarter" }));
+    fireEvent.click(screen.getByRole("button", { name: "Half-year" }));
 
     expect(
       screen.getByText("The month view shows the month of the start."),

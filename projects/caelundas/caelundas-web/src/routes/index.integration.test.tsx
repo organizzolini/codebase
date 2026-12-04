@@ -607,11 +607,13 @@ describe("index", () => {
     await waitFor(() => {
       expect(router.state.location.search).toMatchObject({
         layout: "day",
-        "layout.ad": "c",
         "layout.date": "2026-03-12",
         "layout.symbols": "emojis",
       });
     });
+
+    // The all-day state belongs to the layout it was set in, so the day opens in Name.
+    expect(router.state.location.search).not.toHaveProperty("layout.ad");
 
     fireEvent.contextMenu(
       await screen.findByRole("button", { name: "Open 2026-03-12" }),

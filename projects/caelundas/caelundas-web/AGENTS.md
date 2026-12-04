@@ -240,7 +240,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   picked), the tag's icon and name with its note beneath, the count of its
   descendants picked over all of them ("3/12", hidden at 0), and, for a tag
   with tags beneath it, a ⋮ button (`NodeMenu`, in `controls/node-menu/`)
-  with Group, Sort or Filter "by children", "by descendants" and "by leaves"
+  with Group, Sort or Filter "by descendants", then "by children" and "by leaves" indented beneath it
   (the graph repository's `getChildren`, `getDescendants` and `getLeaves`),
   each with an icon (a network for descendants) and a box: checked when all of
   its tags are picked, dashed when some are, empty when none (`toNodeStates`,
@@ -385,7 +385,7 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   each tag ticked becomes a group of the events under it, so several tags are
   one pick; with none ticked it groups by the root's first level, and a link
   from before tags could be picked still names a `depth`. A level may instead
-  be a year, quarter, month, week, day, weekday, or hour
+  be a year, month, week, day, weekday, or hour
   read in each event's own zone, of its start or of its end (a perfective event's end is its start).
   The menu lists them as Start and End folders beside Perfective and Progressive beneath the Temporality root
   (`createGroupItems`; at the top when the data has no such root), the catalog being `DERIVED_GROUPS` in

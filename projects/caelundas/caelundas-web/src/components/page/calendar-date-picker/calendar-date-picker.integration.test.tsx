@@ -53,19 +53,19 @@ describe("date picker in the toolbar", () => {
     cleanup();
   });
 
-  it("opens from the title and applies a quarter to the table's window", async () => {
+  it("opens from the title and applies a half-year to the table's window", async () => {
     await renderCalendarRoute(
       "/?layout=table&layout.date=2026-03-01&layout.days=30",
     );
     await openFromTitle();
-    fireEvent.click(screen.getByRole("button", { name: "Quarter" }));
-    fireEvent.click(screen.getByRole("button", { name: "Q2" }));
+    fireEvent.click(screen.getByRole("button", { name: "Half-year" }));
+    fireEvent.click(screen.getByRole("button", { name: "H2" }));
 
     await waitFor(() => {
       expect(readSearch()).toMatchObject({
         layout: "table",
-        "layout.date": "2026-04-01",
-        "layout.days": 91,
+        "layout.date": "2026-07-01",
+        "layout.days": 184,
       });
     });
     await waitFor(() => {
@@ -146,7 +146,7 @@ describe("date picker in the toolbar", () => {
 
     expect(screen.queryByRole("button", { name: "Day" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Week" })).toBeNull();
-    expect(screen.getByRole("button", { name: "Quarter" })).toBeDefined();
+    expect(screen.getByRole("button", { name: "Half-year" })).toBeDefined();
     expect(screen.queryByTestId("date-picker-presets")).toBeNull();
     expect(screen.queryByTestId("date-picker-time-fields")).toBeNull();
   });

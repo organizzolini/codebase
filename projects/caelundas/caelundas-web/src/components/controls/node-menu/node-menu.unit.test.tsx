@@ -51,6 +51,30 @@ describe(NodeMenu, () => {
     expect(onSelect).toHaveBeenCalledExactlyOnceWith(relation);
   });
 
+  it("lists descendants first, with children and leaves indented beneath it", async () => {
+    render(
+      <NodeMenu
+        name="Planet"
+        onSelect={vi.fn<() => void>()}
+        verb="Group"
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Group by tags beneath Planet" }),
+    );
+
+    const items = await screen.findAllByRole("menuitemcheckbox");
+
+    expect(items.map((item) => item.textContent)).toStrictEqual([
+      "Group by descendants",
+      "Group by children",
+      "Group by leaves",
+    ]);
+    expect(items[0]?.className).not.toContain("ms-6");
+    expect(items[1]?.className).toContain("ms-6");
+    expect(items[2]?.className).toContain("ms-6");
+  });
+
   it("draws nothing when hidden", () => {
     render(
       <NodeMenu

@@ -1,4 +1,4 @@
-import { Check, EllipsisVertical, Minus } from "lucide-react";
+import { EllipsisVertical } from "lucide-react";
 import { useRef as useReference, useState } from "react";
 
 import {
@@ -9,11 +9,9 @@ import {
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
-import {
-  BOX_CLASS_NAME,
-  BOX_ON_CLASS_NAME,
-  NODE_RELATIONS,
-} from "./node-menu.constants";
+import { StateBox } from "../state-box/state-box";
+
+import { NODE_RELATIONS } from "./node-menu.constants";
 import {
   keepPress,
   toAriaChecked,
@@ -128,29 +126,20 @@ export function NodeMenu(properties: Readonly<NodeMenuProperties>): ReactNode {
           onPointerDown={keepPress}
           onPointerUp={keepPress}
         >
-          {NODE_RELATIONS.map(({ Icon, relation }) => {
+          {NODE_RELATIONS.map(({ Icon, indented, relation }) => {
             const state = states?.[relation] ?? "unchecked";
 
             return (
               <DropdownMenuItem
                 key={relation}
                 aria-checked={toAriaChecked(state)}
+                className={indented ? "ms-6" : ""}
                 onClick={() => {
                   onSelect(relation);
                 }}
                 role="menuitemcheckbox"
               >
-                <span
-                  aria-hidden="true"
-                  className={`${BOX_CLASS_NAME} ${state === "unchecked" ? "" : BOX_ON_CLASS_NAME}`}
-                  data-slot="node-menu-box"
-                  data-state={state}
-                >
-                  {state === "checked" ? <Check className="size-3" /> : null}
-                  {state === "indeterminate" ? (
-                    <Minus className="size-3" />
-                  ) : null}
-                </span>
+                <StateBox state={state} />
                 <Icon aria-hidden="true" />
                 {toNodeMenuLabel(verb, relation)}
               </DropdownMenuItem>

@@ -71,7 +71,6 @@ describe("event query menu utilities", () => {
   describe(formatPeriodValue, () => {
     it.each([
       ["year", "2026"],
-      ["quarter", "Q1 2026"],
       ["month", "March 2026"],
       ["week", "Week of Mar 1"],
       ["day", "Mar 4, 2026"],

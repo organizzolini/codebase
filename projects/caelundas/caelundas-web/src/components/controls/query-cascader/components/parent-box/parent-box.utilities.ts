@@ -1,7 +1,6 @@
 import {
-  BOX_CLASS_NAME,
+  BOX_BUTTON_CLASS_NAME,
   BOX_DISABLED_CLASS_NAME,
-  BOX_FILLS,
 } from "./parent-box.constants";
 
 import type { KeyboardEvent } from "react";
@@ -20,16 +19,14 @@ export function keepKey(event: KeyboardEvent): void {
 }
 
 /**
- * The box's classes: its shape, its fill: solid when ticked, none when empty, and its gray when it cannot be pressed.
+ * The button's classes: its focus ring, and its gray when it cannot be pressed.
  */
 export function toBoxClassName(
-  state: "checked" | "empty",
   context: Readonly<{ disabled: boolean; radio: boolean }>,
 ): string {
   return [
-    BOX_CLASS_NAME,
-    context.radio ? "rounded-full" : "rounded-[4px]",
-    BOX_FILLS[state],
+    BOX_BUTTON_CLASS_NAME,
+    context.radio ? "rounded-full" : "",
     context.disabled ? BOX_DISABLED_CLASS_NAME : "cursor-pointer",
   ].join(" ");
 }

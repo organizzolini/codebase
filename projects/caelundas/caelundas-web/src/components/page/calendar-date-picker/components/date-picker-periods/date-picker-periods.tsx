@@ -31,7 +31,7 @@ export interface DatePickerPeriodsProperties {
 // 🧩 Component
 
 /**
- * Renders a grid of months, quarters, half-years or years, with arrows between years; a cell picks its span.
+ * Renders a grid of months, half-years or years, with arrows between years; a cell picks its span.
  */
 export function DatePickerPeriods(
   properties: Readonly<DatePickerPeriodsProperties>,

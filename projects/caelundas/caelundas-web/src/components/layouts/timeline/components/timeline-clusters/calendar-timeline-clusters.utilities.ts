@@ -6,9 +6,10 @@ import {
   TIMELINE_UNIT_WIDTHS,
 } from "./calendar-timeline-clusters.constants";
 
+import type { TimelineScale } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TimelineBar } from "../../timeline.types";
-import type { GanttEvent, GanttScale } from "@codebase/presentation";
+import type { GanttEvent } from "@codebase/presentation";
 
 /**
  * Gathers markers that would overlap into bars counting them; a run starting within one marker's width of the first becomes a cluster.
@@ -41,7 +42,7 @@ export function clusterTimelineBars(
 /**
  * How much time one marker's width covers at a scale and zoom, in milliseconds; closer markers would overlap, so they cluster.
  */
-export function getClusterSpan(scale: GanttScale, zoom: number): number {
+export function getClusterSpan(scale: TimelineScale, zoom: number): number {
   return (
     ((MARKER_REM * COLUMN_MINUTES[scale]) /
       (TIMELINE_UNIT_WIDTHS[scale] * zoom)) *

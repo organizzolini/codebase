@@ -1,6 +1,7 @@
 import { readAlsoUnder } from "./event-filter-tag-tree.utilities";
 
-import type { TagTreeRow } from "./event-filter-tag-tree.types";
+import type { BoxState } from "../state-box/state-box.types";
+import type { TagCheckState, TagTreeRow } from "./event-filter-tag-tree.types";
 import type { FilterOption } from "@codebase/presentation";
 
 // 🔏 Private Functions
@@ -30,4 +31,15 @@ export function describeAlsoUnder(
  */
 export function describeHandle(row: TagTreeRow): string {
   return `${row.isExpanded ? "Collapse" : "Expand"} ${row.name}`;
+}
+
+/**
+ * The shared box's state for a row's check state: partly ticked is a dash.
+ */
+export function toBoxState(state: TagCheckState): BoxState {
+  if (state === "partial") {
+    return "indeterminate";
+  }
+
+  return state;
 }

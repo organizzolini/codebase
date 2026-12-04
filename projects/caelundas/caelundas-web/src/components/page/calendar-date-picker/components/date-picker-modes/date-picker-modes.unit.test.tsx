@@ -20,20 +20,20 @@ describe(DatePickerModes, () => {
     );
   });
 
-  it("lists the six modes and presses the one picked", () => {
+  it("lists the five modes and presses the one picked", () => {
     render(
       <DatePickerModes
-        mode="quarter"
+        mode="half-year"
         onModeChange={() => {}}
       />,
     );
 
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
-    ).toStrictEqual(["Day", "Week", "Month", "Quarter", "Half-year", "Year"]);
+    ).toStrictEqual(["Day", "Week", "Month", "Half-year", "Year"]);
     expect(
       screen
-        .getByRole("button", { name: "Quarter" })
+        .getByRole("button", { name: "Half-year" })
         .getAttribute("aria-pressed"),
     ).toBe("true");
   });
@@ -49,7 +49,7 @@ describe(DatePickerModes, () => {
 
     expect(
       screen.getAllByRole("button").map((button) => button.textContent),
-    ).toStrictEqual(["Month", "Quarter", "Half-year", "Year"]);
+    ).toStrictEqual(["Month", "Half-year", "Year"]);
   });
 
   it("hands over the mode pressed", () => {

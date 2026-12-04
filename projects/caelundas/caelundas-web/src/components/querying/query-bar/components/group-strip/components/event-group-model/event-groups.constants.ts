@@ -24,7 +24,6 @@ export const TEMPORALITY_ROOT = "Temporality";
  */
 export const DERIVED_PERIOD_ORDER: readonly DerivedPeriodId[] = [
   "year",
-  "quarter",
   "month",
   "week",
   "day",
@@ -39,7 +38,6 @@ export const DERIVED_PERIOD_ICONS: Readonly<Record<DerivedPeriodId, string>> = {
   day: "calendar-1",
   hour: "clock",
   month: "calendar-days",
-  quarter: "calendar-range",
   week: "calendar-clock",
   weekday: "calendar-check",
   year: "calendar",
@@ -53,7 +51,6 @@ export const DERIVED_PERIOD_LABELS: Readonly<Record<DerivedPeriodId, string>> =
     day: "Day",
     hour: "Hour",
     month: "Month",
-    quarter: "Quarter",
     week: "Week",
     weekday: "Weekday",
     year: "Year",
@@ -68,7 +65,6 @@ export const DERIVED_PERIOD_DESCRIPTIONS: Readonly<
   day: "The day an event {verb} on",
   hour: "The hour of the day an event {verb} in",
   month: "The month an event {verb} in",
-  quarter: "The quarter of the year an event {verb} in",
   week: "The week, Sunday to Saturday, an event {verb} in",
   weekday: "The day of the week an event {verb} on",
   year: "The year an event {verb} in",

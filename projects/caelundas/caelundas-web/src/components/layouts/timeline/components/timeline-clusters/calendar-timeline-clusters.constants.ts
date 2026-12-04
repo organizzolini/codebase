@@ -1,4 +1,4 @@
-import type { GanttScale } from "@codebase/presentation";
+import type { TimelineScale } from "../../../../../hooks/use-layout-params/layout-names.types";
 
 export const MINUTE_MILLISECONDS = 60_000;
 
@@ -12,10 +12,9 @@ export const MARKER_REM = 1.5;
 /**
  * Column width per scale at rest, in rem.
  */
-export const TIMELINE_UNIT_WIDTHS: Readonly<Record<GanttScale, number>> = {
+export const TIMELINE_UNIT_WIDTHS: Readonly<Record<TimelineScale, number>> = {
   day: 2.5,
   month: 4,
-  quarter: 8,
   week: 10,
   year: 10,
 };
@@ -28,10 +27,9 @@ export const TIMELINE_DAY_INTERVAL = 15;
 /**
  * Minutes per column of each scale.
  */
-export const COLUMN_MINUTES: Readonly<Record<GanttScale, number>> = {
+export const COLUMN_MINUTES: Readonly<Record<TimelineScale, number>> = {
   day: TIMELINE_DAY_INTERVAL,
   month: DAY_MINUTES,
-  quarter: 7 * DAY_MINUTES,
   week: DAY_MINUTES,
   year: 30.436_875 * DAY_MINUTES,
 };

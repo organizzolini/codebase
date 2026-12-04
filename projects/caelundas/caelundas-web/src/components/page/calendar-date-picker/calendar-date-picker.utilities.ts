@@ -187,7 +187,7 @@ export function listOfferedModes(layout: LayoutName): DatePickerMode[] {
 }
 
 /**
- * The cells of the month, quarter, half-year or year grid at a cursor: the year, or the first year of twelve.
+ * The cells of the month, half-year or year grid at a cursor: the year, or the first year of twelve.
  */
 export function listPeriodCells(mode: GridMode, cursor: number): PeriodCell[] {
   const cells: PeriodCell[] = [];
@@ -302,14 +302,14 @@ export function toWindowSearch(
 }
 
 /**
- * What a cell of the grid says: a month's name, a quarter or half-year's number, a year.
+ * What a cell of the grid says: a month's name, a half-year's number, a year.
  */
 function describeCell(mode: GridMode, month: number): string {
   if (mode === "month") {
     return MONTH_LABELS[month] ?? "";
   }
 
-  return `${mode === "quarter" ? "Q" : "H"}${month / MODE_MONTHS[mode] + 1}`;
+  return `H${month / MODE_MONTHS[mode] + 1}`;
 }
 
 /**

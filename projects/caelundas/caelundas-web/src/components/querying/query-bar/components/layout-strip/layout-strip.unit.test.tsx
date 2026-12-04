@@ -87,7 +87,7 @@ describe(LayoutStrip, () => {
     render(<LayoutStrip {...PROPERTIES} />);
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
 
-    for (const label of ["Charts", "Totals", "Table", "Quarter"]) {
+    for (const label of ["Charts", "Totals", "Table", "Year"]) {
       await expect(screen.findByText(label)).resolves.toBeDefined();
     }
 
@@ -110,9 +110,9 @@ describe(LayoutStrip, () => {
   it("sets a timeline scale from the choices nested beneath the Timeline layout", async () => {
     render(<LayoutStrip {...PROPERTIES} />);
     fireEvent.click(screen.getByRole("button", { name: "Layout" }));
-    fireEvent.click(await screen.findByText("Quarter"));
+    fireEvent.click(await screen.findByText("Year"));
 
-    expect(display.handlers.handleScaleChange).toHaveBeenCalledWith("quarter");
+    expect(display.handlers.handleScaleChange).toHaveBeenCalledWith("year");
   });
 
   it("indents the nested timeline scales beneath their parent row", () => {

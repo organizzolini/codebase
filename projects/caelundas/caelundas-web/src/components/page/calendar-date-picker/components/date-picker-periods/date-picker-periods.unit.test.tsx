@@ -42,7 +42,7 @@ describe(DatePickerPeriods, () => {
   it("moves to the next year with the arrow", () => {
     render(
       <DatePickerPeriods
-        mode="quarter"
+        mode="half-year"
         onSelect={() => {}}
         range={RANGE}
       />,

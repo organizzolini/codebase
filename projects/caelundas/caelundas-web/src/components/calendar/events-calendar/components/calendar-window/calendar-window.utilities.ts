@@ -145,8 +145,7 @@ function anchorDay(year: number, monthIndex: number, day: number): Date {
 }
 
 /**
- * The timeline's axis days at a scale, from Sunday for weeks and in whole
- * weeks for quarters.
+ * The timeline's axis days at a scale, from Sunday for weeks.
  */
 function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
   const year = anchor.getUTCFullYear();
@@ -167,16 +166,6 @@ function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
     return {
       end: new Date(Date.UTC(year, month + 1, 1)),
       start: new Date(Date.UTC(year, month, 1)),
-    };
-  }
-
-  if (scale === "quarter") {
-    const first = new Date(Date.UTC(year, month - (month % 3), 1));
-    const next = new Date(Date.UTC(year, month - (month % 3) + 3, 1));
-
-    return {
-      end: shiftDays(next, (WEEK_DAYS - next.getUTCDay()) % WEEK_DAYS),
-      start: shiftDays(first, -first.getUTCDay()),
     };
   }
 

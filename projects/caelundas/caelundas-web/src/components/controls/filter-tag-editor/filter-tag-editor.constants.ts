@@ -12,7 +12,3 @@ export const TAG_FOLDER = z.object({ folder: z.boolean() });
 export const TAG_ALSO_UNDER = z.object({ alsoUnder: z.array(z.string()) });
 
 export const INDENT_REM = 0.875;
-
-// A partly ticked tag is a box with a dash in place of the check.
-export const INDETERMINATE_CLASS_NAME =
-  "pointer-events-none before:hidden before:h-0.5 before:w-2 before:rounded-full before:bg-primary data-indeterminate:border-primary data-indeterminate:before:block data-indeterminate:[&_svg]:hidden";

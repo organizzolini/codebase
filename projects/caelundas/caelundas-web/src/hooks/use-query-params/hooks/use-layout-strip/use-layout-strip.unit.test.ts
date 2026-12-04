@@ -87,7 +87,6 @@ describe(useLayoutStrip, () => {
       "scale:day",
       "scale:week",
       "scale:month",
-      "scale:quarter",
       "scale:year",
     ]);
     expect(timeline?.children?.every((item) => item.radio)).toBe(true);
