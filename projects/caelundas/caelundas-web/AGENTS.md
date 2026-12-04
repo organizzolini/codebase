@@ -91,7 +91,9 @@ src/
     generated/                   # Generated typed documents and MSW handlers
   hooks/
     use-layout-params/          # The layout, its look and day in the link, and the layout names
-    use-query-params/           # The query strips (filter, group, sort, select, fold) in the link
+    use-query-params/           # The query strips in the link: one hook per operation in hooks/ (use-filtering,
+                                # use-grouping, use-sorting, use-selecting, use-paging, use-folding,
+                                # use-viewing), each reading and writing its own keys, composed here
     use-skyfield-params/        # The skyfield keys in the link
     use-skyfield/               # The skyfield's link overrides, settings, and request
 testing/

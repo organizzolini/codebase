@@ -58,4 +58,8 @@ export interface UseLayoutParamsResult {
   handleRangeChange: (layout: LayoutName, range: DateRangeValue) => void;
   handleScaleChange: (scale: TimelineScale) => void;
   handleSymbolsChange: (symbols: CalendarSymbols) => void;
+  /**
+   * The layout's link keys, read once for the whole page.
+   */
+  params: LayoutParameters;
 }

@@ -26,6 +26,9 @@ vi.mock(import("@tanstack/react-router"), () => ({
       location: { search: Readonly<Record<string, unknown>> };
     }) => unknown;
   }) => options.select({ location: { search: router.search } })) as never,
+  useSearch: ((options: {
+    select: (search: Readonly<Record<string, unknown>>) => unknown;
+  }) => options.select(router.search)) as never,
 }));
 
 describe(useCalendarDisplay, () => {

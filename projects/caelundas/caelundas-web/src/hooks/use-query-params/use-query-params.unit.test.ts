@@ -16,6 +16,8 @@ const navigate = vi.hoisted(() =>
 
 vi.mock(import("@tanstack/react-router"), () => ({
   useNavigate: () => navigate as never,
+  useSearch: ((options: { select: (search: QueryParameters) => unknown }) =>
+    options.select({})) as never,
 }));
 
 /**
@@ -39,6 +41,10 @@ describe(useQueryParams, () => {
     const { result } = renderHook(() => useQueryParams());
 
     expect(result.current).toStrictEqual({
+      columns: undefined,
+      filter: undefined,
+      fold: undefined,
+      grouping: [],
       handleColumnsChange: expect.any(Function),
       handleFilterChange: expect.any(Function),
       handleFoldChange: expect.any(Function),
@@ -48,6 +54,11 @@ describe(useQueryParams, () => {
       handlePageSizeChange: expect.any(Function),
       handleSortChange: expect.any(Function),
       handleViewSelect: expect.any(Function),
+      isDefaultGrouping: true,
+      metrics: undefined,
+      page: undefined,
+      size: undefined,
+      sort: undefined,
     });
   });
 

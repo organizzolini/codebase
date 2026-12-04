@@ -53,6 +53,15 @@ export function applyGroupRules(
 }
 
 /**
+ * A navigation's search updater: the link as it was, with a change written over it.
+ */
+export function mergeSearch(
+  change: Readonly<Partial<QueryParameters>>,
+): (previous: QueryParameters) => QueryParameters {
+  return (previous) => ({ ...previous, ...change });
+}
+
+/**
  * The grouping after a filter change: owned levels take their rule's tags, or the whole root; unchanged otherwise.
  */
 export function syncGroupingFromFilter(

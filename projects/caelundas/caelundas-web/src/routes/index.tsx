@@ -7,7 +7,6 @@ import { type ReactNode, useMemo, useSyncExternalStore } from "react";
 
 import {
   getCalendarReloadKey,
-  readCalendarSearch,
   validateCalendarSearch,
 } from "../components/calendar/events-calendar/calendar-search.utilities";
 import { CalendarEmpty } from "../components/calendar/events-calendar/components/calendar-empty/calendar-empty";
@@ -140,12 +139,14 @@ function IndexLoadingMore(
 function IndexPage(): ReactNode {
   // 🪝 Hooks
   const loaded = useCalendarPages(Route.useLoaderData());
-  // The calendar's own search only: structural sharing hands back the same
-  // object when a sky key alone changed, so the page is not rendered again.
-  const search = Route.useSearch({
-    select: readCalendarSearch,
-    structuralSharing: true,
+  const timeZone = readTimeZone(loaded.dataset);
+  const layoutHandlers = useLayoutParams(timeZone);
+  const queryHandlers = useQueryParams(loaded.facets, {
+    effectiveFilter: loaded.filter,
+    unoffered: loaded.unoffered,
   });
+  const handlers = { ...layoutHandlers, ...queryHandlers };
+  const search = handlers.params;
   const isWide = useSyncExternalStore(subscribeToViewport, isWideViewport);
   // While a reload runs, the notice of why the window was empty waits for the new answer.
   const isReloading = Route.useMatch({
@@ -162,26 +163,19 @@ function IndexPage(): ReactNode {
 
   // 🏗 Setup
   const layout = search.layout ?? getDefaultLayout(isWide);
-  const timeZone = readTimeZone(loaded.dataset);
   const menu = { className: "contents", layout, timeZone };
 
   // 💪 Handlers
-  const layoutHandlers = useLayoutParams(timeZone);
-  const queryHandlers = useQueryParams(loaded.facets, {
-    effectiveFilter: loaded.filter,
-    unoffered: loaded.unoffered,
-  });
-  const handlers = { ...layoutHandlers, ...queryHandlers };
   const agendaDays = search["layout.days"] ?? AGENDA_DAY_COUNT;
   const eventQuery = {
     fields,
     filter: loaded.filter ?? EMPTY_EVENT_FILTER,
-    grouping: search.group ?? [],
-    isDefaultGrouping: search.group === undefined,
+    grouping: handlers.grouping,
+    isDefaultGrouping: handlers.isDefaultGrouping,
     onFilterChange: handlers.handleFilterChange,
     onGroupingChange: handlers.handleGroupingChange,
     onSortChange: handlers.handleSortChange,
-    sort: search.sort,
+    sort: handlers.sort,
   };
 
   // ♻️ Lifecycle
@@ -212,7 +206,7 @@ function IndexPage(): ReactNode {
                   anchor={anchor}
                   className="min-h-0 flex-1"
                   colors={search["layout.colors"] !== false}
-                  columns={search["select.columns"]}
+                  columns={handlers.columns}
                   compact={!isWide}
                   compare={search["layout.compare"] === true}
                   eventFilter={loaded.filter}
@@ -225,7 +219,6 @@ function IndexPage(): ReactNode {
                       layout={layout}
                       menu={menu}
                       page={loaded.page}
-                      search={search}
                       views={loaded.views}
                     />
                   }
@@ -233,7 +226,7 @@ function IndexPage(): ReactNode {
                   grouping={loaded.grouping}
                   groupOrder={loaded.groupOrder}
                   layout={layout}
-                  metrics={search["select.metrics"]}
+                  metrics={handlers.metrics}
                   onAllDayModeChange={handlers.handleAllDayModeChange}
                   onColumnsChange={handlers.handleColumnsChange}
                   onDateChange={handlers.handleDateChange}
@@ -243,7 +236,7 @@ function IndexPage(): ReactNode {
                   }}
                   onSortChange={handlers.handleSortChange}
                   scale={search["layout.scale"]}
-                  sort={search.sort}
+                  sort={handlers.sort}
                   timeZone={timeZone}
                 />
               </EventQueryContext>
@@ -283,22 +276,21 @@ function IndexQueryControls(
     layout: LayoutName;
     menu: { className: string; layout: LayoutName; timeZone: string };
     page: null | PageData;
-    search: ReturnType<typeof readCalendarSearch>;
     views: readonly ResolvedView[];
   }>,
 ): ReactNode {
-  const { facets, handlers, layout, menu, page, search, views } = properties;
+  const { facets, handlers, layout, menu, page, views } = properties;
 
   return (
     <QueryBar
       className="contents"
-      columns={search["select.columns"]}
+      columns={handlers.columns}
       display={<CalendarDisplayMenu {...menu} />}
       facets={facets}
-      filter={search.filter}
-      fold={search.fold}
-      grouping={search.group ?? []}
-      isDefaultGrouping={search.group === undefined}
+      filter={handlers.filter}
+      fold={handlers.fold}
+      grouping={handlers.grouping}
+      isDefaultGrouping={handlers.isDefaultGrouping}
       layout={layout}
       layoutStrip={
         <LayoutStrip
@@ -307,7 +299,7 @@ function IndexQueryControls(
           timeZone={menu.timeZone}
         />
       }
-      metrics={search["select.metrics"]}
+      metrics={handlers.metrics}
       onColumnsChange={handlers.handleColumnsChange}
       onFilterChange={handlers.handleFilterChange}
       onFoldChange={handlers.handleFoldChange}
@@ -318,7 +310,7 @@ function IndexQueryControls(
       onSortChange={handlers.handleSortChange}
       onViewChange={handlers.handleViewSelect}
       page={page}
-      sort={search.sort}
+      sort={handlers.sort}
       views={views}
     />
   );

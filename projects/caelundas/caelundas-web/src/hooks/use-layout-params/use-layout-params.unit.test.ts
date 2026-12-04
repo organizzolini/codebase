@@ -16,6 +16,9 @@ const navigate = vi.hoisted(() =>
 
 vi.mock(import("@tanstack/react-router"), () => ({
   useNavigate: () => navigate as never,
+  useSearch: ((options: {
+    select: (search: Record<string, unknown>) => unknown;
+  }) => options.select({ layout: "week" })) as never,
 }));
 
 /**
@@ -48,6 +51,7 @@ describe(useLayoutParams, () => {
       handleRangeChange: expect.any(Function),
       handleScaleChange: expect.any(Function),
       handleSymbolsChange: expect.any(Function),
+      params: expect.objectContaining({ layout: "week" }),
     });
   });
 

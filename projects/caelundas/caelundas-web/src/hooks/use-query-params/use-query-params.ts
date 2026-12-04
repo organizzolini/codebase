@@ -1,14 +1,14 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useMemo } from "react";
+import { useEffect } from "react";
 
-import { EMPTY_EVENT_FILTER } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { createEventGroupFields } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
-import {
-  dropHiddenSorts,
-  getSelectedColumnIds,
-} from "../../components/querying/query-bar/components/select-strip/select-strip-scope.utilities";
-
-import { toFilterSearch, toGroupSearch } from "./use-query-params.utilities";
+import { useFiltering } from "./hooks/use-filtering/use-filtering";
+import { useFolding } from "./hooks/use-folding/use-folding";
+import { useGrouping } from "./hooks/use-grouping/use-grouping";
+import { usePaging } from "./hooks/use-paging/use-paging";
+import { useSelecting } from "./hooks/use-selecting/use-selecting";
+import { useSorting } from "./hooks/use-sorting/use-sorting";
+import { useViewing } from "./hooks/use-viewing/use-viewing";
+import { mergeSearch } from "./use-query-params.utilities";
 
 import type { EventFilterQuery } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
@@ -20,7 +20,7 @@ import type {
 // 🧩 Hook
 
 /**
- * Writes the query strips' link changes in one place; the filter replaces the history entry, so edits do not fill it.
+ * Composes the seven operation hooks and rewrites a link naming a tag a menu leaves out.
  */
 export function useQueryParams(
   facets: readonly FacetFieldsFragment[] = [],
@@ -29,99 +29,39 @@ export function useQueryParams(
     unoffered?: Partial<QueryParameters> | undefined;
   }> = {},
 ): UseQueryParamsResult {
-  const { effectiveFilter = EMPTY_EVENT_FILTER, unoffered } = options;
+  const { effectiveFilter, unoffered } = options;
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
+  const filtering = useFiltering(effectiveFilter);
+  const folding = useFolding();
+  const grouping = useGrouping(facets, { effectiveFilter });
+  const paging = usePaging();
+  const selecting = useSelecting(facets);
+  const sorting = useSorting();
+  const viewing = useViewing();
 
   // 🏗 Setup
 
   // 💪 Handlers
-  const updateSearch = (
-    change: Partial<QueryParameters>,
-    replace = false,
-  ): void => {
-    void navigate({
-      replace,
-      search: (previous) => ({ ...previous, ...change }),
-    });
-  };
 
   // ♻️ Lifecycle
   // A link naming a tag a menu leaves out is rewritten without it, in place.
   useEffect(() => {
     if (unoffered !== undefined) {
-      void navigate({
-        replace: true,
-        search: (previous) => ({ ...previous, ...unoffered }),
-      });
+      void navigate({ replace: true, search: mergeSearch(unoffered) });
     }
   }, [navigate, unoffered]);
 
   // 🎁 Result
   return {
-    handleColumnsChange: (columns) => {
-      // A column no longer shown keeps no sort, in the same history entry.
-      void navigate({
-        replace: false,
-        search: (previous) => ({
-          ...previous,
-          page: undefined,
-          "select.columns": columns,
-          sort: dropHiddenSorts(
-            previous.sort,
-            getSelectedColumnIds(columns),
-            fields,
-          ),
-        }),
-      });
-    },
-    handleFilterChange: (filter) => {
-      // A group-owned rule edited or removed here moves its Group level too.
-      void navigate({
-        replace: true,
-        search: (previous) => ({
-          ...toFilterSearch(previous, filter, effectiveFilter),
-          page: undefined,
-        }),
-      });
-    },
-    handleFoldChange: (fold) => {
-      updateSearch({ fold }, true);
-    },
-    handleGroupingChange: (group) => {
-      // The tags a level picks are mirrored as filter rules in the same entry.
-      void navigate({
-        replace: false,
-        search: (previous) => ({
-          ...toGroupSearch(previous, group, { effectiveFilter, fields }),
-          page: undefined,
-        }),
-      });
-    },
-    handleMetricsChange: (metrics) => {
-      // No metrics are the layout's defaults, so the link drops an empty list.
-      updateSearch({
-        "select.metrics": metrics?.length === 0 ? undefined : metrics,
-      });
-    },
-    handlePageChange: (page) => {
-      updateSearch({ page: page <= 1 ? undefined : page });
-    },
-    handlePageSizeChange: (size) => {
-      // A new size starts over at the first page.
-      updateSearch({ page: undefined, "page.size": size });
-    },
-    handleSortChange: (sort) => {
-      // No sort is the default, so the link drops an empty list; the sort decides which rows each page holds, so it starts over.
-      updateSearch({
-        page: undefined,
-        sort: sort?.length === 0 ? undefined : sort,
-      });
-    },
-    handleViewSelect: ({ filter, group, sort }) => {
-      // A view sets the filter, group and sort alone: the days, layout and display stay.
-      updateSearch({ filter, group, page: undefined, sort });
-    },
+    ...filtering,
+    ...folding,
+    ...paging,
+    ...selecting,
+    ...sorting,
+    ...viewing,
+    grouping: grouping.grouping,
+    handleGroupingChange: grouping.handleGroupingChange,
+    isDefaultGrouping: grouping.isDefault,
   };
 }

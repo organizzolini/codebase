@@ -1,8 +1,10 @@
-import { useNavigate } from "@tanstack/react-router";
+import { useNavigate, useSearch } from "@tanstack/react-router";
 
 import { formatCalendarDate } from "../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 import { toAllDaySearch } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 import { toWindowSearch } from "../../components/page/calendar-date-picker/calendar-date-picker.utilities";
+
+import { readLayoutParameters } from "./use-layout-params.utilities";
 
 import type { QueryParameters } from "../use-query-params/use-query-params.types";
 import type {
@@ -18,6 +20,12 @@ import type {
 export function useLayoutParams(timeZone: string): UseLayoutParamsResult {
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });
+  // Only the layout's keys, shared structurally, so a change to the sky alone does not render the page again.
+  const params = useSearch({
+    from: "/",
+    select: readLayoutParameters,
+    structuralSharing: true,
+  });
 
   // 🏗 Setup
 
@@ -79,5 +87,6 @@ export function useLayoutParams(timeZone: string): UseLayoutParamsResult {
         true,
       );
     },
+    params,
   };
 }

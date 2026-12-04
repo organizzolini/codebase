@@ -1,7 +1,13 @@
 import type { EventFilterQuery } from "../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGrouping } from "../../components/querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
-import type { ViewSelection } from "../../components/querying/query-bar/components/view-strip/view-strip.types";
+import type { UseFilteringResult } from "./hooks/use-filtering/use-filtering.types";
+import type { UseFoldingResult } from "./hooks/use-folding/use-folding.types";
+import type { UseGroupingResult } from "./hooks/use-grouping/use-grouping.types";
+import type { UsePagingResult } from "./hooks/use-paging/use-paging.types";
+import type { UseSelectingResult } from "./hooks/use-selecting/use-selecting.types";
+import type { UseSortingResult } from "./hooks/use-sorting/use-sorting.types";
+import type { UseViewingResult } from "./hooks/use-viewing/use-viewing.types";
 
 // 🏷️ Types
 
@@ -45,16 +51,15 @@ export interface QueryParameters {
 }
 
 /**
- * What the query strips write to the link.
+ * Each operation's state and handlers.
  */
-export interface UseQueryParamsResult {
-  handleColumnsChange: (columns: readonly string[] | undefined) => void;
-  handleFilterChange: (filter: EventFilterQuery) => void;
-  handleFoldChange: (fold: string | undefined) => void;
-  handleGroupingChange: (grouping: EventGrouping) => void;
-  handleMetricsChange: (metrics: readonly string[] | undefined) => void;
-  handlePageChange: (page: number) => void;
-  handlePageSizeChange: (size: number) => void;
-  handleSortChange: (sort: readonly GroupSort[] | undefined) => void;
-  handleViewSelect: (selection: ViewSelection) => void;
-}
+export type UseQueryParamsResult = Omit<UseGroupingResult, "isDefault"> &
+  UseFilteringResult &
+  UseFoldingResult &
+  UsePagingResult &
+  UseSelectingResult &
+  UseSortingResult &
+  UseViewingResult & {
+    /** Whether the link names no grouping. */
+    isDefaultGrouping: boolean;
+  };

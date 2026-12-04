@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   applyGroupRules,
+  mergeSearch,
   syncGroupingFromFilter,
   toFilterSearch,
   toGroupSearch,
@@ -61,6 +62,17 @@ function owned(value: string[]): EventFilterQuery {
 const OWNED = owned(["sun", "moon"]);
 
 describe("the Group facet's filter rules", () => {
+  describe(mergeSearch, () => {
+    it("writes a change over the link, leaving the rest", () => {
+      expect(
+        mergeSearch({ page: 2 })({ fold: "group", page: 1 }),
+      ).toStrictEqual({
+        fold: "group",
+        page: 2,
+      });
+    });
+  });
+
   describe(applyGroupRules, () => {
     it("adds no rule for the default grouping or for none", () => {
       expect(applyGroupRules(EMPTY, [], FIELDS)).toBe(EMPTY);
