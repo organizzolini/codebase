@@ -1,4 +1,4 @@
-import type { EventMetricUnit } from "../../../graphql/generated/operations";
+import type { MetricUnit } from "../../../graphql/generated/operations";
 
 // ♟️ Constants
 
@@ -46,7 +46,7 @@ export const METRIC_BRANCHES = [
 ] as const satisfies readonly {
   icon: string;
   label: string;
-  unit: EventMetricUnit;
+  unit: MetricUnit;
   value: string;
 }[];
 

@@ -1,5 +1,5 @@
-query EventMetricCatalog {
-  eventMetricCatalog {
+query MetricCatalog {
+  metricCatalog {
     measures {
       icon
       name

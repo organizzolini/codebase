@@ -15,7 +15,7 @@ import { DAY_MILLISECONDS } from "../calendar-window/calendar-window.constants";
 import {
   addCalendarDays,
   formatCalendarDate,
-  getZonedMidnight,
+  getLayoutWindows,
   parseCalendarDate,
 } from "../calendar-window/calendar-window.utilities";
 import {
@@ -23,7 +23,6 @@ import {
   findEventGroups,
   findEventPage,
   findFacets,
-  findLayoutWindows,
   findViews,
 } from "../events-api/events-api.utilities";
 
@@ -31,6 +30,7 @@ import {
   CACHED_READS,
   CALENDAR_PAGE_SIZE,
   CONSTANTS_CACHE,
+  DAY_LENGTH,
   FACETS_CACHE,
   FIRST_PAINT_PAGES,
   GROUPS_CACHE,
@@ -91,8 +91,8 @@ export async function describeEmptiness(
 
   // One unfiltered event in the shown days is all the notice asks of the API.
   const probe = await findEventPage({
+    days: toDays(visible),
     page: { flat: true, number: 1, size: 1 },
-    period: visible,
   });
 
   return hasShown(probe.events, visible)
@@ -107,7 +107,7 @@ export async function describeEmptiness(
 export async function loadCalendar(
   search: CalendarSearch,
 ): Promise<CalendarData> {
-  const { anchor, read, visible } = await resolveWindows(search);
+  const { anchor, read, visible } = resolveWindows(search);
   // The facets are read for the visible days, and the grouping is resolved
   // against them, so a later load waits on nothing here.
   const { dataset, defaultFilter, facets, views } = await readBasics(visible);
@@ -186,10 +186,8 @@ async function readBasics(visible: Period): Promise<{
   views: ResolvedView[];
 }> {
   const [facets, constants] = await Promise.all([
-    readCached(
-      FACETS_CACHE,
-      `${visible.start.toISOString()}|${visible.end.toISOString()}`,
-      async () => findFacets(visible),
+    readCached(FACETS_CACHE, JSON.stringify(toDays(visible)), async () =>
+      findFacets(toDays(visible)),
     ),
     readCached(CONSTANTS_CACHE, "constants", readConstants),
   ]);
@@ -277,11 +275,11 @@ async function readEvents(
   if (search.layout === "table") {
     const paged = {
       ...selected,
+      days: toTableDays(context),
       page: {
         number: search.page ?? 1,
         size: search["page.size"] ?? DEFAULT_PAGE_SIZE,
       },
-      period: toTablePeriod(context),
     };
 
     return { ...(await findEventPage(paged)), following: null };
@@ -363,25 +361,33 @@ function resolveGrouping(
 }
 
 /**
- * The day the search anchors on, today without one, and the period the view
+ * The day the search anchors on, today without one, and the days the view
  * shows around it, with the buffer read beyond it.
  */
-async function resolveWindows(search: CalendarSearch): Promise<{
+function resolveWindows(search: CalendarSearch): {
   anchor: Date;
   read: Period;
   visible: Period;
-}> {
+} {
   const anchor = parseCalendarDate(search["layout.date"], new Date());
 
   return {
     anchor,
-    ...(await findLayoutWindows({
+    ...getLayoutWindows(search.layout, anchor, {
       agendaDays: search["layout.days"],
-      anchor,
-      layout: search.layout,
       scale: search["layout.scale"],
-    })),
+    }),
   };
+}
+
+/**
+ * The first and last local day of a span of UTC midnights, which stand for calendar days.
+ */
+function toDays(span: Period): readonly [string, string] {
+  return [
+    span.start.toISOString().slice(0, DAY_LENGTH),
+    new Date(span.end.getTime() - 1).toISOString().slice(0, DAY_LENGTH),
+  ];
 }
 
 /**
@@ -454,9 +460,9 @@ function toQueries(
   }>,
 ): { query: EventsReadQuery; selected: EventsReadQuery } {
   const query = {
+    days: toDays(context.read),
     filter: context.filter,
     grouping: toQueriedGrouping(search, context.grouping),
-    period: context.read,
     sort: toQueriedSort(search),
   };
 
@@ -464,23 +470,20 @@ function toQueries(
 }
 
 /**
- * The table's days between the data's zone midnights, not UTC's, so the server counts what the table lists.
+ * The table's days in the data's zone: the day it opens on and the ones after it.
  */
-function toTablePeriod(
+function toTableDays(
   context: Readonly<{
     anchor: Date;
     timeZone: string;
     visible: Period;
   }>,
-): Period {
+): readonly [string, string] {
   const from = formatCalendarDate(context.anchor, context.timeZone);
-  const days = Math.round(
+  const count = Math.round(
     (context.visible.end.getTime() - context.visible.start.getTime()) /
       DAY_MILLISECONDS,
   );
 
-  return {
-    end: getZonedMidnight(addCalendarDays(from, days), context.timeZone),
-    start: getZonedMidnight(from, context.timeZone),
-  };
+  return [from, addCalendarDays(from, count - 1)];
 }

@@ -2,17 +2,17 @@
 
 import type { CalendarNavigation } from "../../components/calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
 import type {
-  EventMetricsData,
   MetricGroup,
   MetricNode,
+  MetricsData,
 } from "../../components/layouts/metrics/metrics.types";
 import type { GroupSort } from "../../components/query-bar/group-strip/components/event-group-tree/event-group-tree.types";
-import type { UseEventMetricsOptions } from "./hooks/use-event-metrics/use-event-metrics.types";
+import type { UseMetricsOptions } from "./hooks/use-metrics/use-metrics.types";
 
 /**
  * The metrics' options, the sorts, and what the toolbar and date move.
  */
-export interface UseMetricLayoutOptions extends UseEventMetricsOptions {
+export interface UseMetricLayoutOptions extends UseMetricsOptions {
   onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: CalendarNavigation) => void;
   /**
@@ -33,7 +33,7 @@ export interface UseMetricLayoutResult {
   /**
    * The metrics read, the last answer kept while the next loads; its groups are sorted.
    */
-  data: EventMetricsData | undefined;
+  data: MetricsData | undefined;
   error: Error | undefined;
   /**
    * The ids of the groups that are open, shared with the table.

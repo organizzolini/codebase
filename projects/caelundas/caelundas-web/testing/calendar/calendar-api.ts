@@ -1,24 +1,24 @@
 import { HttpResponse } from "msw";
 
-import { getLayoutWindows } from "../../src/components/calendar-page/events-calendar/components/calendar-window/calendar-window.utilities";
+import {
+  CONSTANTS_CACHE,
+  FACETS_CACHE,
+  GROUPS_CACHE,
+  PAGES_CACHE,
+} from "../../src/components/calendar-page/events-calendar/components/calendar-loader/calendar-loader.constants";
 import { createEventGroupFields } from "../../src/components/query-bar/group-strip/components/event-group-model/event-group-fields.utilities";
 import { buildEventGroups } from "../../src/components/query-bar/group-strip/components/event-group-tree/event-group-tree.utilities";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,
-  mockEventMetricCatalogQuery,
-  mockEventMetricsQuery,
   mockEventPageQuery,
   mockEventsQuery,
   mockFacetsQuery,
+  mockMetricCatalogQuery,
+  mockMetricsQuery,
   mockSkyfieldQuery,
   mockViewsQuery,
-  mockWindowsQuery,
 } from "../../src/graphql/generated/mocks";
-import {
-  layoutNameSchema,
-  timelineScaleSchema,
-} from "../../src/hooks/use-layout-params/layout-names.constants";
 import { serveGraphqlApi } from "../graphql-api";
 import { findMetrics } from "../metrics/calendar-metrics";
 import { METRIC_CATALOG_FIXTURE } from "../metrics/metric-catalog-fixture";
@@ -32,16 +32,15 @@ import type {
   EventGroupLevelInput,
   EventGroupsQuery,
   EventGroupsQueryVariables,
-  EventMetricsInput,
   EventPageQueryVariables,
   EventsQuery,
   EventsQueryVariables,
   FacetsQuery,
   FacetsQueryVariables,
+  MetricsInput,
   SkyfieldInput,
   SkyfieldQuery,
   ViewsQuery,
-  WindowsQueryVariables,
 } from "../../src/graphql/generated/operations";
 import type { FixtureEvent, FixtureTag } from "./calendar-fixture";
 
@@ -60,10 +59,9 @@ export interface CalendarApi {
     eventPages: EventPageQueryVariables[];
     events: EventsQueryVariables[];
     facets: FacetsQueryVariables[];
-    metrics: EventMetricsInput[];
+    metrics: MetricsInput[];
     skyfield: SkyfieldInput[];
     views: number;
-    windows: WindowsQueryVariables[];
   };
 }
 
@@ -170,6 +168,28 @@ interface GroupKey {
 }
 
 /**
+ * Forgets every read the loader keeps, so the next load asks the API again and
+ * the requests count the loads.
+ */
+export function forgetCachedReads(): void {
+  CONSTANTS_CACHE.clear();
+  FACETS_CACHE.clear();
+  GROUPS_CACHE.clear();
+  PAGES_CACHE.clear();
+}
+
+/**
+ * The first and last day a request asked for: the values of its filter's top-level date rule.
+ */
+export function readRequestedDays(
+  filter: EventFilterGroupInput | null | undefined,
+): string[] | undefined {
+  const rule = filter?.rules?.find(({ path }) => path.join(".") === "date");
+
+  return rule?.values ?? undefined;
+}
+
+/**
  * The API the test serves last, which a route test reads what was asked of
  * after it renders.
  */
@@ -208,7 +228,6 @@ export function serveCalendarApi(
       metrics: [],
       skyfield: [],
       views: 0,
-      windows: [],
     },
   };
   let failure: string | undefined;
@@ -258,7 +277,6 @@ export function serveCalendarApi(
           eventGroups: options.eventGroups,
           facets: findFacets(events, tree, roots, {
             filter: variables.filter,
-            period: variables.period,
           }),
           // A flat page counts events, and so reads no group tree.
           levels: flat === true ? [] : (variables.grouping?.levels ?? []),
@@ -283,7 +301,7 @@ export function serveCalendarApi(
 
       return answer(() => ({ eventGroups: options.eventGroups ?? [] }));
     }),
-    mockEventMetricCatalogQuery(async () => {
+    mockMetricCatalogQuery(async () => {
       api.requests.catalog += 1;
 
       if (options.catalogError !== undefined) {
@@ -292,9 +310,9 @@ export function serveCalendarApi(
         });
       }
 
-      return answer(() => ({ eventMetricCatalog: METRIC_CATALOG_FIXTURE }));
+      return answer(() => ({ metricCatalog: METRIC_CATALOG_FIXTURE }));
     }),
-    mockEventMetricsQuery(async ({ variables }) => {
+    mockMetricsQuery(async ({ variables }) => {
       api.requests.metrics.push(variables.input);
 
       if (options.metricsError !== undefined) {
@@ -304,7 +322,7 @@ export function serveCalendarApi(
       }
 
       return answer(() => ({
-        eventMetrics: findMetrics(variables.input, options.emptyGroups),
+        metrics: findMetrics(variables.input, options.emptyGroups),
       }));
     }),
     mockFacetsQuery(async ({ variables }) => {
@@ -322,11 +340,6 @@ export function serveCalendarApi(
           options.views?.find(({ id }) => id === options.defaultId) ?? null,
         views: [...(options.views ?? [])],
       }));
-    }),
-    mockWindowsQuery(async ({ variables }) => {
-      api.requests.windows.push(variables);
-
-      return answer(() => ({ windows: findWindows(variables) }));
     }),
     mockSkyfieldQuery(async ({ variables }) => {
       api.requests.skyfield.push(variables.input);
@@ -442,11 +455,7 @@ function findEvents(
     tree.appearances(id.replace("tag:", "")).map((one) => one.path),
   );
   const found = events
-    .filter(
-      (event) =>
-        overlaps(event, variables.period) &&
-        matches(event, tree, variables.filter),
-    )
+    .filter((event) => matches(event, tree, variables.filter))
     .toSorted(
       (left, right) =>
         left.start.localeCompare(right.start) ||
@@ -508,10 +517,8 @@ function findFacets(
   roots: readonly FixtureTag[],
   variables: FacetsQueryVariables,
 ): FacetsQuery["facets"] {
-  const counted = events.filter(
-    (event) =>
-      overlaps(event, variables.period) &&
-      matches(event, tree, variables.filter),
+  const counted = events.filter((event) =>
+    matches(event, tree, variables.filter),
   );
 
   return roots
@@ -685,47 +692,6 @@ function findPageGroups(
 }
 
 /**
- * The days a view shows and the period read for them, from the web's own
- * calendar arithmetic, which the real API reproduces.
- */
-function findWindows(variables: WindowsQueryVariables): {
-  columnMinutes: null | number;
-  read: { end: string; start: string };
-  visible: { end: string; start: string };
-} {
-  const { read, visible } = getLayoutWindows(
-    variables.layout === null || variables.layout === undefined
-      ? undefined
-      : // The API's agenda window is the table's.
-        layoutNameSchema.parse(
-          variables.layout === "AGENDA"
-            ? "table"
-            : variables.layout.toLowerCase().replace("_", "-"),
-        ),
-    new Date(variables.anchor),
-    {
-      agendaDays: variables.agendaDays ?? undefined,
-      scale:
-        variables.scale === null || variables.scale === undefined
-          ? undefined
-          : timelineScaleSchema.parse(variables.scale.toLowerCase()),
-    },
-  );
-
-  return {
-    columnMinutes: null,
-    read: {
-      end: read.end.toISOString(),
-      start: read.start.toISOString(),
-    },
-    visible: {
-      end: visible.end.toISOString(),
-      start: visible.start.toISOString(),
-    },
-  };
-}
-
-/**
  * Every tag an event carries, the ones it was given and all above them.
  */
 function listEventTags(event: FixtureEvent, tree: Tree): Set<string> {
@@ -812,21 +778,6 @@ function matchesRule(
   }
 
   return rule.negated === true ? !held : held;
-}
-
-/**
- * Whether an event overlaps a half-open period.
- */
-function overlaps(
-  event: FixtureEvent,
-  period: null | undefined | { end: string; start: string },
-): boolean {
-  return (
-    period === null ||
-    period === undefined ||
-    (new Date(event.start) < new Date(period.end) &&
-      new Date(event.end) >= new Date(period.start))
-  );
 }
 
 /**

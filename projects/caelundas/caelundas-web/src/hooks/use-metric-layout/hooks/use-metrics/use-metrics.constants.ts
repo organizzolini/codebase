@@ -1,12 +1,12 @@
-import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
-import type { SettledMetrics } from "./use-event-metrics.types";
+import type { MetricsData } from "../../../../components/layouts/metrics/metrics.types";
+import type { SettledMetrics } from "./use-metrics.types";
 
 // ♟️ Constants
 
 /**
  * Metric reads kept, by their input, so stepping back reads nothing twice.
  */
-export const METRICS_CACHE = new Map<string, Promise<EventMetricsData>>();
+export const METRICS_CACHE = new Map<string, Promise<MetricsData>>();
 
 /**
  * Enough recent reads to step through a few windows and back.
@@ -21,8 +21,3 @@ export const NOTHING_SETTLED: SettledMetrics = {
   key: "",
   status: "loading",
 };
-
-/**
- * Formats a zone's clock, by zone.
- */
-export const ZONE_FORMATS = new Map<string, Intl.DateTimeFormat>();

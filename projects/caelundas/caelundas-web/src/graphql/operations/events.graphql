@@ -1,23 +1,15 @@
 query Events(
-  $period: PeriodInput!
   $filter: EventFilterGroupInput
   $grouping: EventGroupingInput
   $sort: [EventSortLevelInput!]
   $select: EventSelectionInput
 ) {
-  events(
-    period: $period
-    filter: $filter
-    grouping: $grouping
-    sort: $sort
-    select: $select
-  ) {
+  events(filter: $filter, grouping: $grouping, sort: $sort, select: $select) {
     ...CalendarEventFields
   }
 }
 
 query EventPage(
-  $period: PeriodInput!
   $filter: EventFilterGroupInput
   $grouping: EventGroupingInput
   $sort: [EventSortLevelInput!]
@@ -25,7 +17,6 @@ query EventPage(
   $page: EventPageInput
 ) {
   eventPage(
-    period: $period
     filter: $filter
     grouping: $grouping
     sort: $sort

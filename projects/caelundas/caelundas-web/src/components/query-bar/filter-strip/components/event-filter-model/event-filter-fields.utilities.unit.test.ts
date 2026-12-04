@@ -212,10 +212,7 @@ describe(createEventFilterFields, () => {
   it("counts each tag's events in the window the facets were read for", async () => {
     serveCalendarApi();
 
-    const march = await findFacets({
-      end: new Date("2026-03-06T00:00:00.000Z"),
-      start: new Date("2026-03-03T00:00:00.000Z"),
-    });
+    const march = await findFacets(["2026-03-03", "2026-03-05"]);
     const counts = Object.fromEntries(
       march
         .flatMap((facet) => facet.values)

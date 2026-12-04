@@ -11,7 +11,10 @@ const PERIOD = {
 const FOLLOWING: FollowingPages = {
   count: 2,
   next: 2,
-  query: { page: { flat: true, number: 1, size: 3 }, period: PERIOD },
+  query: {
+    days: ["2026-03-12", "2026-03-12"],
+    page: { flat: true, number: 1, size: 3 },
+  },
   settle: { dataset: null, filtered: false, visible: PERIOD },
 };
 

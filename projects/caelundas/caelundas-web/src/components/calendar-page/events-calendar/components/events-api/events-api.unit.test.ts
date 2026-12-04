@@ -79,8 +79,8 @@ describe("graphql client", () => {
       answer({ errors: [{ message: "no page" }] });
 
       const query = {
+        days: ["2026-01-01", "2026-01-31"] as const,
         page: { number: 1, size: 10 },
-        period: { end: new Date(1000), start: new Date(0) },
       };
       const failing = findEventPage(query);
       const [key] = [...PAGES_CACHE.keys()];

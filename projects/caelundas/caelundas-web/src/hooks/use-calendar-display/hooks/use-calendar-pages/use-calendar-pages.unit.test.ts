@@ -20,7 +20,10 @@ function follow(first: number): FollowingPages {
   return {
     count: 4,
     next: first,
-    query: { page: { flat: true, number: 1, size: 3 }, period: PERIOD },
+    query: {
+      days: ["2026-03-12", "2026-03-12"],
+      page: { flat: true, number: 1, size: 3 },
+    },
     settle: {
       dataset: {
         count: 10,

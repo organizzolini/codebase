@@ -1,7 +1,10 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { readServedApi } from "../../../../testing/calendar/calendar-api";
+import {
+  readRequestedDays,
+  readServedApi,
+} from "../../../../testing/calendar/calendar-api";
 import {
   createBusyEvents,
   FIXTURE_EVENTS,
@@ -147,30 +150,29 @@ describe("calendar views", () => {
 
   it.each([
     {
-      end: "2026-04-16T00:00:00.000Z",
+      first: "2026-02-21",
+      last: "2026-04-15",
       link: "month&layout.date=2026-03-04",
-      start: "2026-02-21T00:00:00.000Z",
     },
     {
-      end: "2026-03-09T00:00:00.000Z",
+      first: "2026-02-28",
+      last: "2026-03-08",
       link: "week&layout.date=2026-03-04",
-      start: "2026-02-28T00:00:00.000Z",
     },
     {
-      end: "2026-03-06T00:00:00.000Z",
+      first: "2026-03-03",
+      last: "2026-03-05",
       link: "day&layout.date=2026-03-04",
-      start: "2026-03-03T00:00:00.000Z",
     },
     {
-      // The table's days are the data's own, New York's midnights.
-      end: "2026-04-03T04:00:00.000Z",
+      first: "2026-03-04",
+      last: "2026-04-02",
       link: "table&layout.date=2026-03-04",
-      start: "2026-03-04T05:00:00.000Z",
     },
     {
-      end: "2026-06-02T04:00:00.000Z",
+      first: "2026-03-04",
+      last: "2026-06-01",
       link: "table&layout.date=2026-03-04&layout.days=90",
-      start: "2026-03-04T05:00:00.000Z",
     },
   ])("reads only the days the $link view shows", async (expected) => {
     await renderCalendarRoute(`/?layout=${expected.link}`);
@@ -178,8 +180,8 @@ describe("calendar views", () => {
 
     const reads = [...api.requests.events, ...api.requests.eventPages];
 
-    expect(reads.map(({ period }) => period)).toStrictEqual([
-      { end: expected.end, start: expected.start },
+    expect(reads.map(({ filter }) => readRequestedDays(filter))).toStrictEqual([
+      [expected.first, expected.last],
     ]);
   });
 
@@ -189,8 +191,8 @@ describe("calendar views", () => {
     );
     const api = readServedApi();
 
-    expect(api.requests.eventPages[0]?.period.end).toBe(
-      "2026-04-03T04:00:00.000Z",
+    expect(readRequestedDays(api.requests.eventPages[0]?.filter)?.[1]).toBe(
+      "2026-04-02",
     );
   });
 

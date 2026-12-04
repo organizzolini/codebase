@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from "vitest";
 import { renderRoute } from "@codebase/testing/react";
 
 import {
+  forgetCachedReads,
   readServedApi,
   serveCalendarApi,
 } from "../../testing/calendar/calendar-api";
@@ -706,16 +707,17 @@ describe("index", () => {
 
       await screen.findByRole("grid", { name: "March 2026" });
 
-      // The loader caches its event reads, so it is the windows it asks the
-      // API for, on every load, that show the loader ran.
-      const loads = api.requests.windows.length;
+      // The loader caches its reads, so they are forgotten for the requests
+      // to show whether the loader ran again.
+      forgetCachedReads();
+      const loads = api.requests.eventPages.length;
 
       await router.navigate({
         search: (previous) => ({ ...previous, "skyfield.lat": 51.5 }),
         to: "/",
       });
 
-      expect(api.requests.windows).toHaveLength(loads);
+      expect(api.requests.eventPages).toHaveLength(loads);
       expect(router.state.location.search).toMatchObject({
         "skyfield.lat": 51.5,
       });
@@ -728,7 +730,8 @@ describe("index", () => {
 
       await screen.findByRole("grid", { name: "March 2026" });
 
-      const loads = api.requests.windows.length;
+      forgetCachedReads();
+      const loads = api.requests.eventPages.length;
 
       await router.navigate({
         search: (previous) => ({ ...previous, "layout.date": "2026-04-01" }),
@@ -736,7 +739,7 @@ describe("index", () => {
       });
 
       await waitFor(() => {
-        expect(api.requests.windows.length).toBeGreaterThan(loads);
+        expect(api.requests.eventPages.length).toBeGreaterThan(loads);
       });
     });
   });

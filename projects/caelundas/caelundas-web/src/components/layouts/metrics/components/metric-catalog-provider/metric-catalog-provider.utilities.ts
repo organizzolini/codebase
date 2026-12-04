@@ -6,7 +6,7 @@ import {
   CATALOG_KEY,
 } from "./metric-catalog-provider.constants";
 
-import type { EventMetricCatalogQuery } from "../../../../../graphql/generated/operations";
+import type { MetricCatalogQuery } from "../../../../../graphql/generated/operations";
 import type { UseMetricCatalogResult } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { MetricCatalog, MetricDescriptor } from "../../metrics.types";
 import type { SettledCatalog } from "./metric-catalog-provider.types";
@@ -17,7 +17,7 @@ import type { SettledCatalog } from "./metric-catalog-provider.types";
  * Asks the API for the catalog once and keeps the answer; a failed read is forgotten, so the next asks again.
  */
 export async function askMetricCatalog(): Promise<
-  EventMetricCatalogQuery["eventMetricCatalog"]
+  MetricCatalogQuery["metricCatalog"]
 > {
   const kept = CATALOG_CACHE.get(CATALOG_KEY);
 
@@ -39,7 +39,7 @@ export async function askMetricCatalog(): Promise<
  * Indexes the API's metrics by slug, in the order it gave them, with each layout's default metrics the catalog has.
  */
 export function buildMetricCatalog(
-  answer: Readonly<EventMetricCatalogQuery["eventMetricCatalog"]>,
+  answer: Readonly<MetricCatalogQuery["metricCatalog"]>,
 ): MetricCatalog {
   const bySlug = new Map<string, MetricDescriptor>();
 

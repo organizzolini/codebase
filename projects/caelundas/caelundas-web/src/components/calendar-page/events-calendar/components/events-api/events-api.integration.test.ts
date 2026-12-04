@@ -5,13 +5,12 @@ import { serveGraphqlApi } from "../../../../../../testing/graphql-api";
 import {
   mockDatasetQuery,
   mockEventGroupsQuery,
-  mockEventMetricsQuery,
   mockEventPageQuery,
   mockEventsQuery,
   mockFacetsQuery,
+  mockMetricsQuery,
   mockSkyfieldQuery,
   mockViewsQuery,
-  mockWindowsQuery,
 } from "../../../../../graphql/generated/mocks";
 import {
   DatasetDocument,
@@ -19,22 +18,25 @@ import {
   FacetsDocument,
   SkyfieldDocument,
   ViewsDocument,
-  WindowsDocument,
 } from "../../../../../graphql/generated/operations";
 
 import {
   describeDataset,
   findEventGroups,
-  findEventMetrics,
   findEventPage,
   findFacets,
-  findLayoutWindows,
+  findMetrics,
   findViews,
   queryApi,
 } from "./events-api.utilities";
 
 const PAGE = { flat: true, number: 1, size: 10 };
 const period = { end: "2026-02-01T00:00:00Z", start: "2026-01-01T00:00:00Z" };
+const DAYS = ["2026-01-01", "2026-01-31"] as const;
+const DATE_FILTER = {
+  combinator: "AND" as const,
+  rules: [{ operator: "between", path: ["date"], values: [...DAYS] }],
+};
 
 describe("events api", () => {
   it("reads the dataset", async () => {
@@ -55,7 +57,7 @@ describe("events api", () => {
     });
   });
 
-  it("reads the events of a period with a filter and a grouping", async () => {
+  it("reads the events with a filter and a grouping", async () => {
     expect.hasAssertions();
 
     let received: unknown;
@@ -71,7 +73,6 @@ describe("events api", () => {
         rules: [{ operator: "contains", path: ["text"], values: ["moon"] }],
       },
       grouping: { levels: [{ field: "month" }] },
-      period,
     };
 
     await expect(queryApi(EventsDocument, variables)).resolves.toStrictEqual({
@@ -80,7 +81,7 @@ describe("events api", () => {
     expect(received).toStrictEqual(variables);
   });
 
-  it("reads the metrics of a period, grouped, with the previous period's", async () => {
+  it("reads the metrics of the dates, grouped, with the previous days'", async () => {
     expect.hasAssertions();
 
     let received: unknown;
@@ -103,19 +104,19 @@ describe("events api", () => {
       total: values,
     };
     serveGraphqlApi(
-      mockEventMetricsQuery(({ variables }) => {
+      mockMetricsQuery(({ variables }) => {
         received = variables;
-        return HttpResponse.json({ data: { eventMetrics: answer } });
+        return HttpResponse.json({ data: { metrics: answer } });
       }),
     );
     const input = {
       compareToPrevious: true,
+      filter: DATE_FILTER,
       grouping: [{ field: "year" }],
       metrics: ["events" as const],
-      period,
     };
 
-    await expect(findEventMetrics(input)).resolves.toStrictEqual(answer);
+    await expect(findMetrics(input)).resolves.toStrictEqual(answer);
     expect(received).toStrictEqual({ input });
   });
 
@@ -126,7 +127,9 @@ describe("events api", () => {
       mockFacetsQuery(() => HttpResponse.json({ data: { facets: [] } })),
     );
 
-    await expect(queryApi(FacetsDocument, { period })).resolves.toStrictEqual({
+    await expect(
+      queryApi(FacetsDocument, { filter: DATE_FILTER }),
+    ).resolves.toStrictEqual({
       facets: [],
     });
   });
@@ -138,22 +141,6 @@ describe("events api", () => {
     serveGraphqlApi(mockViewsQuery(() => HttpResponse.json({ data })));
 
     await expect(queryApi(ViewsDocument, {})).resolves.toStrictEqual(data);
-  });
-
-  it("reads the windows", async () => {
-    expect.hasAssertions();
-
-    const windows = { columnMinutes: null, read: period, visible: period };
-    serveGraphqlApi(
-      mockWindowsQuery(() => HttpResponse.json({ data: { windows } })),
-    );
-
-    await expect(
-      queryApi(WindowsDocument, {
-        anchor: period.start,
-        layout: "MONTH",
-      }),
-    ).resolves.toStrictEqual({ windows });
   });
 
   it("reads the skyfield", async () => {
@@ -217,7 +204,7 @@ describe("events api", () => {
     await expect(describeDataset()).resolves.toBeNull();
   });
 
-  it("asks for a period's events with the filter and grouping, and reads their instants as dates", async () => {
+  it("asks for the events of the days with the filter and grouping, and reads their instants as dates", async () => {
     expect.hasAssertions();
 
     let received: unknown;
@@ -255,20 +242,16 @@ describe("events api", () => {
     const {
       events: [event],
     } = await findEventPage({
+      days: DAYS,
       filter: { combinator: "AND", rules: [] },
       grouping: { levels: [{ field: "month" }] },
       page: PAGE,
-      period: { end: new Date(period.end), start: new Date(period.start) },
     });
 
     expect(received).toStrictEqual({
-      filter: { combinator: "AND", rules: [] },
+      filter: DATE_FILTER,
       grouping: { levels: [{ field: "month" }] },
       page: PAGE,
-      period: {
-        end: "2026-02-01T00:00:00.000Z",
-        start: "2026-01-01T00:00:00.000Z",
-      },
       select: null,
       sort: null,
     });
@@ -316,8 +299,8 @@ describe("events api", () => {
     const {
       events: [event],
     } = await findEventPage({
+      days: DAYS,
       page: PAGE,
-      period: { end: new Date(period.end), start: new Date(period.start) },
       select: { columns: ["start"], tags: [] },
     });
 
@@ -363,20 +346,16 @@ describe("events api", () => {
       }),
     );
     const query = {
+      days: DAYS,
       grouping: { levels: [{ field: "month" }] },
-      period: { end: new Date(period.end), start: new Date(period.start) },
       sort: [{ direction: "desc" as const, key: "name" }],
     };
 
     await findEventPage({ ...query, page: PAGE });
     const order = await findEventGroups(query);
     const asked = {
-      filter: null,
+      filter: DATE_FILTER,
       grouping: { levels: [{ field: "month" }] },
-      period: {
-        end: "2026-02-01T00:00:00.000Z",
-        start: "2026-01-01T00:00:00.000Z",
-      },
       sort: [{ direction: "desc", key: "name" }],
     };
 
@@ -389,28 +368,22 @@ describe("events api", () => {
     ]);
   });
 
-  it("reads the facets over a period, or over every event without one", async () => {
+  it("reads the facets over the days, or over every event without them", async () => {
     expect.hasAssertions();
 
-    const periods: unknown[] = [];
+    const filters: unknown[] = [];
     serveGraphqlApi(
       mockFacetsQuery(({ variables }) => {
-        periods.push(variables.period);
+        filters.push(variables.filter);
 
         return HttpResponse.json({ data: { facets: [] } });
       }),
     );
 
-    await findFacets({
-      end: new Date(period.end),
-      start: new Date(period.start),
-    });
+    await findFacets(DAYS);
     await findFacets();
 
-    expect(periods).toStrictEqual([
-      { end: "2026-02-01T00:00:00.000Z", start: "2026-01-01T00:00:00.000Z" },
-      null,
-    ]);
+    expect(filters).toStrictEqual([DATE_FILTER, null]);
   });
 
   it("reads the views and the one the calendar opens on", async () => {
@@ -420,44 +393,5 @@ describe("events api", () => {
     serveGraphqlApi(mockViewsQuery(() => HttpResponse.json({ data })));
 
     await expect(findViews()).resolves.toStrictEqual(data);
-  });
-
-  it("reads the windows of a view as dates, naming the view and scale as the API does", async () => {
-    expect.hasAssertions();
-
-    let received: unknown;
-    serveGraphqlApi(
-      mockWindowsQuery(({ variables }) => {
-        received = variables;
-
-        return HttpResponse.json({
-          data: {
-            windows: {
-              columnMinutes: null,
-              read: period,
-              visible: period,
-            },
-          },
-        });
-      }),
-    );
-
-    await expect(
-      findLayoutWindows({
-        agendaDays: 7,
-        anchor: new Date(period.start),
-        layout: "day",
-        scale: "quarter",
-      }),
-    ).resolves.toStrictEqual({
-      read: { end: new Date(period.end), start: new Date(period.start) },
-      visible: { end: new Date(period.end), start: new Date(period.start) },
-    });
-    expect(received).toStrictEqual({
-      agendaDays: 7,
-      anchor: "2026-01-01T00:00:00.000Z",
-      layout: "DAY",
-      scale: "QUARTER",
-    });
   });
 });

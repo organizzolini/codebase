@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import { flattenMetricGroups } from "../../../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 
-import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../components/layouts/metrics/metrics.types";
 import type { UseMetricGroupRowsResult } from "./use-metric-group-rows.types";
 
 // 🧩 Hook
@@ -11,7 +11,7 @@ import type { UseMetricGroupRowsResult } from "./use-metric-group-rows.types";
  * The groups of the metrics tree the layout shows: an open group gives way to its subgroups.
  */
 export function useMetricGroupRows(
-  data: EventMetricsData | undefined,
+  data: MetricsData | undefined,
   expanded: ReadonlySet<string>,
 ): UseMetricGroupRowsResult {
   // 🪝 Hooks

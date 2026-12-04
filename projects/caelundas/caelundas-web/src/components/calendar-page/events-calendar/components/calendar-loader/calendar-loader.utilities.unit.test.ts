@@ -1,6 +1,9 @@
 import { describe, expect, it } from "vitest";
 
-import { serveCalendarApi } from "../../../../../../testing/calendar/calendar-api";
+import {
+  readRequestedDays,
+  serveCalendarApi,
+} from "../../../../../../testing/calendar/calendar-api";
 import { createBusyEvents } from "../../../../../../testing/calendar/calendar-fixture";
 import { EMPTY_EVENT_FILTER } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { getEventColor } from "../calendar-colors/calendar-colors.utilities";
@@ -10,6 +13,7 @@ import {
 } from "../calendar-window/calendar-window.utilities";
 import { findEventPage } from "../events-api/events-api.utilities";
 
+import { CONSTANTS_CACHE, FACETS_CACHE } from "./calendar-loader.constants";
 import { loadCalendar } from "./calendar-loader.utilities";
 
 import type { FixtureEvent } from "../../../../../../testing/calendar/calendar-fixture";
@@ -65,7 +69,10 @@ describe(loadCalendar, () => {
 
     expect(data.filtered).toBe(false);
     expect(data.events.length).toBeGreaterThan(1);
-    expect(api.requests.eventPages[0]?.filter).toBeNull();
+    expect(api.requests.eventPages[0]?.filter?.rules).toHaveLength(1);
+    expect(readRequestedDays(api.requests.eventPages[0]?.filter)).toHaveLength(
+      2,
+    );
   });
 
   it("reads the events with the filter the link holds, as the API's input", async () => {
@@ -92,6 +99,11 @@ describe(loadCalendar, () => {
     expect(api.requests.eventPages[0]?.filter).toStrictEqual({
       combinator: "AND",
       rules: [
+        {
+          operator: "between",
+          path: ["date"],
+          values: readRequestedDays(api.requests.eventPages[0]?.filter),
+        },
         {
           operator: "is_any_of",
           path: ["tag:tag-body"],
@@ -177,6 +189,12 @@ describe(loadCalendar, () => {
 
     await expect(loadCalendar(MARCH)).rejects.toThrow("The API answered 500");
 
+    // The reads still in flight forget themselves as they fail.
+    await Promise.allSettled([
+      ...CONSTANTS_CACHE.values(),
+      ...FACETS_CACHE.values(),
+    ]);
+
     api.recover();
 
     await expect(loadCalendar(MARCH)).resolves.toMatchObject({
@@ -244,12 +262,12 @@ describe(loadCalendar, () => {
     it("reads the table's page over the days it lists, not the days it reads", async () => {
       const api = serveCalendarApi();
       const data = await loadCalendar({ ...SORTED, layout: "table" });
-      const period = api.requests.eventPages[0]?.period;
+      const days = readRequestedDays(api.requests.eventPages[0]?.filter);
 
-      expect(period).not.toStrictEqual({
-        end: data.period.end.toISOString(),
-        start: data.period.start.toISOString(),
-      });
+      expect(days).not.toStrictEqual([
+        data.period.start.toISOString().slice(0, 10),
+        new Date(data.period.end.getTime() - 1).toISOString().slice(0, 10),
+      ]);
     });
 
     it.each(["month", "week", "day"] as const)(
@@ -452,10 +470,9 @@ describe(loadCalendar, () => {
         "layout.days": 1,
       });
 
-      expect(api.requests.eventPages[0]?.period).toStrictEqual({
-        end: "2026-03-05T05:00:00.000Z",
-        start: "2026-03-04T05:00:00.000Z",
-      });
+      expect(
+        readRequestedDays(api.requests.eventPages[0]?.filter),
+      ).toStrictEqual(["2026-03-04", "2026-03-04"]);
       expect(data.events.map((one) => one.id)).toStrictEqual(["evening"]);
       expect(data.page?.total).toBe(data.groupOrder?.length);
     });
@@ -509,7 +526,7 @@ describe(loadCalendar, () => {
       it("keeps reading while the pages so far show nothing in the days, so an empty answer is true", async () => {
         const api = serveCalendarApi({
           events: [
-            ...createBusyEvents("2026-03-11T01:00:00.000Z", 600),
+            ...createBusyEvents("2026-03-11T14:00:00.000Z", 600),
             ...createBusyEvents("2026-03-12T12:00:00.000Z", 1).map((one) => ({
               ...one,
               id: "visible",
@@ -629,11 +646,11 @@ describe(loadCalendar, () => {
       expect(data.emptiness).toStrictEqual({ kind: "filter" });
       expect(api.requests.events).toHaveLength(0);
       expect(probe?.page).toStrictEqual({ flat: true, number: 1, size: 1 });
-      expect(probe?.filter).toBeNull();
-      expect(probe?.period).toStrictEqual({
-        end: visible.end.toISOString(),
-        start: visible.start.toISOString(),
-      });
+      expect(probe?.filter?.rules).toHaveLength(1);
+      expect(readRequestedDays(probe?.filter)).toStrictEqual([
+        visible.start.toISOString().slice(0, 10),
+        new Date(visible.end.getTime() - 1).toISOString().slice(0, 10),
+      ]);
     });
 
     it("names no match when no event of any kind is in the shown days", async () => {
@@ -666,7 +683,7 @@ describe(loadCalendar, () => {
     });
   });
 
-  it("asks the API for the window the view shows around the day", async () => {
+  it("reads the days the view shows around the day, a day wider either side", async () => {
     const api = serveCalendarApi();
     const data = await loadCalendar({
       layout: "table",
@@ -675,25 +692,12 @@ describe(loadCalendar, () => {
       "layout.scale": "week",
     });
 
-    expect(api.requests.windows).toStrictEqual([
-      {
-        agendaDays: 10,
-        anchor: "2026-03-15T12:00:00.000Z",
-        layout: "AGENDA",
-        scale: "WEEK",
-      },
-    ]);
+    expect(readRequestedDays(api.requests.eventPages[0]?.filter)).toStrictEqual(
+      ["2026-03-15", "2026-03-24"],
+    );
     expect(data.period.start.getTime()).toBeLessThan(
       new Date("2026-03-15T00:00:00.000Z").getTime(),
     );
-  });
-
-  it("asks for the windows of both default views when the link names none", async () => {
-    const api = serveCalendarApi();
-
-    await loadCalendar({ "layout.date": "2026-03-15" });
-
-    expect(api.requests.windows[0]).toMatchObject({ layout: null });
   });
 
   it("keeps only the most recent windows, reading the oldest again", async () => {

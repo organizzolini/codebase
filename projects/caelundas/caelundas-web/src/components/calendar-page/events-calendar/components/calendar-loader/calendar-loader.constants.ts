@@ -38,3 +38,6 @@ export const CACHED_READS = 24;
 // change to the link that leaves it the same, such as one to the backdrop's
 // `skyfield.*` keys, has nothing for the loader to reload.
 export const loadedKeys = { current: "" };
+
+// The length of a `YYYY-MM-DD` day.
+export const DAY_LENGTH = "YYYY-MM-DD".length;

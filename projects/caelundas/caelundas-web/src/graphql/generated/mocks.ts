@@ -45,28 +45,6 @@ export type EventGroupingInput = {
   levels?: Array<EventGroupLevelInput> | null | undefined;
 };
 
-/** What a value is measured in: a COUNT of events, a DURATION in minutes, an INSTANT in epoch milliseconds, or NONE, a ratio such as a percent from 0 to 100. */
-export type EventMetricUnit =
-  | 'COUNT'
-  | 'DURATION'
-  | 'INSTANT'
-  | 'NONE';
-
-export type EventMetricsInput = {
-  /** Also computes every metric over the period of equal length right before this one, to set as each value's previous. */
-  compareToPrevious?: boolean | null | undefined;
-  /** Keeps only the events that meet this nested AND/OR filter. */
-  filter?: EventFilterGroupInput | null | undefined;
-  /** The levels to group by, outermost first, as the events query reads them; each group holds its subgroups, one per level. */
-  grouping?: Array<EventGroupLevelInput> | null | undefined;
-  /** The slugs of the metrics to compute for the whole set and each group, as the eventMetricCatalog query lists them, such as duration. */
-  metrics: Array<string>;
-  /** The events that overlap this period are measured. */
-  period: PeriodInput;
-  /** Restricts the unique-tags metric to the tags beneath this tag, which itself is not counted. */
-  tagRoot?: string | null | undefined;
-};
-
 export type EventPageInput = {
   /** Pages the events themselves even when grouped: each page holds consecutive events in the sort's order, answers no group tree, and each event keeps its group keys. */
   flat?: boolean | null | undefined;
@@ -94,20 +72,24 @@ export type EventSortLevelInput = {
   tag?: string | null | undefined;
 };
 
-/** A layout the calendar offers. */
-export type Layout =
-  | 'AGENDA'
-  | 'DAY'
-  | 'MONTH'
-  | 'THREE_DAY'
-  | 'TIMELINE'
-  | 'WEEK';
+/** What a value is measured in: a COUNT of events, a DURATION in minutes, an INSTANT in epoch milliseconds, or NONE, a ratio such as a percent from 0 to 100. */
+export type MetricUnit =
+  | 'COUNT'
+  | 'DURATION'
+  | 'INSTANT'
+  | 'NONE';
 
-export type PeriodInput = {
-  /** The moment the period stops at, which it does not include. */
-  end: string;
-  /** The first moment the period includes. */
-  start: string;
+export type MetricsInput = {
+  /** Also computes every metric over the days of equal length right before the date rule's, to set as each value's previous. */
+  compareToPrevious?: boolean | null | undefined;
+  /** Keeps only the events that meet this nested AND/OR filter, whose top-level date rule is the period measured. */
+  filter?: EventFilterGroupInput | null | undefined;
+  /** The levels to group by, outermost first, as the events query reads them; each group holds its subgroups, one per level. */
+  grouping?: Array<EventGroupLevelInput> | null | undefined;
+  /** The slugs of the metrics to compute for the whole set and each group, as the metricCatalog query lists them, such as duration. */
+  metrics: Array<string>;
+  /** Restricts the unique-tags metric to the tags beneath this tag, which itself is not counted. */
+  tagRoot?: string | null | undefined;
 };
 
 export type SkyfieldInput = {
@@ -157,21 +139,12 @@ export type SkyfieldInput = {
   width: number;
 };
 
-/** The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a quarter in weeks, a year in months. */
-export type TimelineScale =
-  | 'DAY'
-  | 'MONTH'
-  | 'QUARTER'
-  | 'WEEK'
-  | 'YEAR';
-
 export type DatasetQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type DatasetQuery = { dataset: { count: number, end: string, start: string, timezone: string } | null };
 
 export type EventGroupsQueryVariables = Exact<{
-  period: PeriodInput;
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
   sort?: Array<EventSortLevelInput> | EventSortLevelInput | null | undefined;
@@ -182,36 +155,7 @@ export type EventGroupsQuery = { eventGroups: Array<{ id: string, children: Arra
 
 export type GroupOrderNodeFragment = { id: string };
 
-export type EventMetricCatalogQueryVariables = Exact<{ [key: string]: never; }>;
-
-
-export type EventMetricCatalogQuery = { eventMetricCatalog: { measures: Array<{ icon: string, name: string, note: string, slug: string, unit: EventMetricUnit }>, metrics: Array<{ additive: boolean, icon: string, measures: Array<string>, name: string, note: string, slug: string, unit: EventMetricUnit }> } };
-
-export type EventMetricsQueryVariables = Exact<{
-  input: EventMetricsInput;
-}>;
-
-
-export type EventMetricsQuery = { eventMetrics: { timezone: string, total: Array<{ metric: string, previous: number | null, value: number | null }>, groups: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }> } };
-
-export type EventMetricValueFieldsFragment = { metric: string, previous: number | null, value: number | null };
-
-export type EventMetricGroupFieldsFragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> };
-
-export type EventMetricGroupLevel0Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
-
-export type EventMetricGroupLevel1Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
-
-export type EventMetricGroupLevel2Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
-
-export type EventMetricGroupLevel3Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
-
-export type EventMetricGroupLevel4Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
-
-export type EventMetricGroupLevel5Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> };
-
 export type EventsQueryVariables = Exact<{
-  period: PeriodInput;
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
   sort?: Array<EventSortLevelInput> | EventSortLevelInput | null | undefined;
@@ -222,7 +166,6 @@ export type EventsQueryVariables = Exact<{
 export type EventsQuery = { events: Array<{ note: string, durationMinutes: number | null, end: string, id: string, start: string, startLocalDay: string, startLocalHour: number, name: string | null, timezone: string, groups: Array<Array<{ key: string, label: string | null, rank: string | null, path: string | null }>>, tags: Array<{ depth: number, id: string, name: string, path: string }> }> };
 
 export type EventPageQueryVariables = Exact<{
-  period: PeriodInput;
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
   sort?: Array<EventSortLevelInput> | EventSortLevelInput | null | undefined;
@@ -238,12 +181,39 @@ export type CalendarEventFieldsFragment = { note: string, durationMinutes: numbe
 export type PageGroupNodeFragment = { id: string, count: number };
 
 export type FacetsQueryVariables = Exact<{
-  period?: PeriodInput | null | undefined;
   filter?: EventFilterGroupInput | null | undefined;
 }>;
 
 
 export type FacetsQuery = { facets: Array<{ icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, values: Array<{ alsoUnder: Array<string>, count: number, depth: number, icon: string | null, id: string, isDefaultGroup: boolean, isFilterable: boolean, isGroupable: boolean, isSelectable: boolean, isSortable: boolean, name: string, note: string | null, path: string }> }> };
+
+export type MetricCatalogQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type MetricCatalogQuery = { metricCatalog: { measures: Array<{ icon: string, name: string, note: string, slug: string, unit: MetricUnit }>, metrics: Array<{ additive: boolean, icon: string, measures: Array<string>, name: string, note: string, slug: string, unit: MetricUnit }> } };
+
+export type MetricsQueryVariables = Exact<{
+  input: MetricsInput;
+}>;
+
+
+export type MetricsQuery = { metrics: { timezone: string, total: Array<{ metric: string, previous: number | null, value: number | null }>, groups: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }> } };
+
+export type MetricValueFieldsFragment = { metric: string, previous: number | null, value: number | null };
+
+export type MetricGroupFieldsFragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> };
+
+export type MetricGroupLevel0Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
+
+export type MetricGroupLevel1Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
+
+export type MetricGroupLevel2Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
+
+export type MetricGroupLevel3Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
+
+export type MetricGroupLevel4Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, children: Array<{ id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> }>, values: Array<{ metric: string, previous: number | null, value: number | null }> };
+
+export type MetricGroupLevel5Fragment = { id: string, isPreview: boolean, key: string | null, label: string, level: number, rank: string | null, path: string | null, values: Array<{ metric: string, previous: number | null, value: number | null }> };
 
 export type SkyfieldQueryVariables = Exact<{
   input: SkyfieldInput;
@@ -260,16 +230,6 @@ export type ViewsQueryVariables = Exact<{ [key: string]: never; }>;
 
 
 export type ViewsQuery = { defaultView: { description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } } | null, views: Array<{ description: string, id: string, name: string, filter: { combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, groups: Array<{ combinator: EventFilterCombinator, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null }> | null, rules: Array<{ negated: boolean | null, operator: string, path: Array<string>, values: Array<string> | null }> | null } }> };
-
-export type WindowsQueryVariables = Exact<{
-  anchor: string;
-  layout?: Layout | null | undefined;
-  scale?: TimelineScale | null | undefined;
-  agendaDays?: number | null | undefined;
-}>;
-
-
-export type WindowsQuery = { windows: { columnMinutes: number | null, visible: { end: string, start: string }, read: { end: string, start: string } } };
 
 
 /**
@@ -300,7 +260,7 @@ export const mockDatasetQuery = (resolver: GraphQLResponseResolver<DatasetQuery,
  * @example
  * mockEventGroupsQuery(
  *   ({ query, variables }) => {
- *     const { period, filter, grouping, sort } = variables;
+ *     const { filter, grouping, sort } = variables;
  *     return HttpResponse.json({
  *       data: { eventGroups }
  *     })
@@ -320,52 +280,9 @@ export const mockEventGroupsQuery = (resolver: GraphQLResponseResolver<EventGrou
  * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
  * @see https://mswjs.io/docs/basics/response-resolver
  * @example
- * mockEventMetricCatalogQuery(
- *   ({ query, variables }) => {
- *     return HttpResponse.json({
- *       data: { eventMetricCatalog }
- *     })
- *   },
- *   requestOptions
- * )
- */
-export const mockEventMetricCatalogQuery = (resolver: GraphQLResponseResolver<EventMetricCatalogQuery, EventMetricCatalogQueryVariables>, options?: RequestHandlerOptions) =>
-  graphql.query<EventMetricCatalogQuery, EventMetricCatalogQueryVariables>(
-    'EventMetricCatalog',
-    resolver,
-    options
-  )
-
-/**
- * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
- * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
- * @see https://mswjs.io/docs/basics/response-resolver
- * @example
- * mockEventMetricsQuery(
- *   ({ query, variables }) => {
- *     const { input } = variables;
- *     return HttpResponse.json({
- *       data: { eventMetrics }
- *     })
- *   },
- *   requestOptions
- * )
- */
-export const mockEventMetricsQuery = (resolver: GraphQLResponseResolver<EventMetricsQuery, EventMetricsQueryVariables>, options?: RequestHandlerOptions) =>
-  graphql.query<EventMetricsQuery, EventMetricsQueryVariables>(
-    'EventMetrics',
-    resolver,
-    options
-  )
-
-/**
- * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
- * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
- * @see https://mswjs.io/docs/basics/response-resolver
- * @example
  * mockEventsQuery(
  *   ({ query, variables }) => {
- *     const { period, filter, grouping, sort, select } = variables;
+ *     const { filter, grouping, sort, select } = variables;
  *     return HttpResponse.json({
  *       data: { events }
  *     })
@@ -387,7 +304,7 @@ export const mockEventsQuery = (resolver: GraphQLResponseResolver<EventsQuery, E
  * @example
  * mockEventPageQuery(
  *   ({ query, variables }) => {
- *     const { period, filter, grouping, sort, select, page } = variables;
+ *     const { filter, grouping, sort, select, page } = variables;
  *     return HttpResponse.json({
  *       data: { eventPage }
  *     })
@@ -409,7 +326,7 @@ export const mockEventPageQuery = (resolver: GraphQLResponseResolver<EventPageQu
  * @example
  * mockFacetsQuery(
  *   ({ query, variables }) => {
- *     const { period, filter } = variables;
+ *     const { filter } = variables;
  *     return HttpResponse.json({
  *       data: { facets }
  *     })
@@ -420,6 +337,49 @@ export const mockEventPageQuery = (resolver: GraphQLResponseResolver<EventPageQu
 export const mockFacetsQuery = (resolver: GraphQLResponseResolver<FacetsQuery, FacetsQueryVariables>, options?: RequestHandlerOptions) =>
   graphql.query<FacetsQuery, FacetsQueryVariables>(
     'Facets',
+    resolver,
+    options
+  )
+
+/**
+ * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
+ * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
+ * @see https://mswjs.io/docs/basics/response-resolver
+ * @example
+ * mockMetricCatalogQuery(
+ *   ({ query, variables }) => {
+ *     return HttpResponse.json({
+ *       data: { metricCatalog }
+ *     })
+ *   },
+ *   requestOptions
+ * )
+ */
+export const mockMetricCatalogQuery = (resolver: GraphQLResponseResolver<MetricCatalogQuery, MetricCatalogQueryVariables>, options?: RequestHandlerOptions) =>
+  graphql.query<MetricCatalogQuery, MetricCatalogQueryVariables>(
+    'MetricCatalog',
+    resolver,
+    options
+  )
+
+/**
+ * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
+ * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
+ * @see https://mswjs.io/docs/basics/response-resolver
+ * @example
+ * mockMetricsQuery(
+ *   ({ query, variables }) => {
+ *     const { input } = variables;
+ *     return HttpResponse.json({
+ *       data: { metrics }
+ *     })
+ *   },
+ *   requestOptions
+ * )
+ */
+export const mockMetricsQuery = (resolver: GraphQLResponseResolver<MetricsQuery, MetricsQueryVariables>, options?: RequestHandlerOptions) =>
+  graphql.query<MetricsQuery, MetricsQueryVariables>(
+    'Metrics',
     resolver,
     options
   )
@@ -463,28 +423,6 @@ export const mockSkyfieldQuery = (resolver: GraphQLResponseResolver<SkyfieldQuer
 export const mockViewsQuery = (resolver: GraphQLResponseResolver<ViewsQuery, ViewsQueryVariables>, options?: RequestHandlerOptions) =>
   graphql.query<ViewsQuery, ViewsQueryVariables>(
     'Views',
-    resolver,
-    options
-  )
-
-/**
- * @param resolver A function that accepts [resolver arguments](https://mswjs.io/docs/api/graphql#resolver-argument) and must always return the instruction on what to do with the intercepted request. ([see more](https://mswjs.io/docs/concepts/response-resolver#resolver-instructions))
- * @param options Options object to customize the behavior of the mock. ([see more](https://mswjs.io/docs/api/graphql#handler-options))
- * @see https://mswjs.io/docs/basics/response-resolver
- * @example
- * mockWindowsQuery(
- *   ({ query, variables }) => {
- *     const { anchor, layout, scale, agendaDays } = variables;
- *     return HttpResponse.json({
- *       data: { windows }
- *     })
- *   },
- *   requestOptions
- * )
- */
-export const mockWindowsQuery = (resolver: GraphQLResponseResolver<WindowsQuery, WindowsQueryVariables>, options?: RequestHandlerOptions) =>
-  graphql.query<WindowsQuery, WindowsQueryVariables>(
-    'Windows',
     resolver,
     options
   )

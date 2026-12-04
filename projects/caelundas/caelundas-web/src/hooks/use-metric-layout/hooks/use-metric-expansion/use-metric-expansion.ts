@@ -10,7 +10,7 @@ import { NONE_OPEN } from "../../use-metric-layout.constants";
 
 import { toPickedGroup } from "./use-metric-expansion.utilities";
 
-import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../components/layouts/metrics/metrics.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
 
 // 🧩 Hook
@@ -19,7 +19,7 @@ import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
  * Which groups a metric layout has open, shared with the table, and how it opens or closes one, naming it for the Group strip.
  */
 export function useMetricExpansion(
-  data: EventMetricsData | undefined,
+  data: MetricsData | undefined,
   rootsUntilTouched: boolean,
 ): UseMetricExpansionResult {
   // 🪝 Hooks

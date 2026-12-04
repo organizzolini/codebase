@@ -1,4 +1,8 @@
 import { RANGE_OPERATORS } from "./event-filter-input.constants";
+import {
+  DERIVED_FIELD_IDS,
+  DERIVED_OPERATORS,
+} from "./event-filters.constants";
 
 import type {
   EventFilterGroupInput,
@@ -40,6 +44,29 @@ export function toEventFilterInput(
   }
 
   return joinInputs(node.combinator === "or" ? "OR" : "AND", groups, rules);
+}
+
+/**
+ * Puts the date rule, the first and last local day, first among a filter's top-level rules: the API reads the period from it, so every query carries one.
+ */
+export function withDateRule(
+  filter: EventFilterGroupInput | null,
+  days: readonly [string, string],
+): EventFilterGroupInput {
+  const date: EventFilterRuleInput = {
+    operator: DERIVED_OPERATORS.between,
+    path: [DERIVED_FIELD_IDS.date],
+    values: [...days],
+  };
+
+  if (filter === null) {
+    return { combinator: "AND", rules: [date] };
+  }
+
+  // An OR cannot hold the rule every event must meet, so it nests under an AND.
+  return filter.combinator === "AND"
+    ? { ...filter, rules: [date, ...(filter.rules ?? [])] }
+    : { combinator: "AND", groups: [filter], rules: [date] };
 }
 
 /**

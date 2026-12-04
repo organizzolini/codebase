@@ -3,9 +3,9 @@ import { describe, expect, it } from "vitest";
 
 import { useMetricExpansion } from "./use-metric-expansion";
 
-import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../components/layouts/metrics/metrics.types";
 
-const DATA: EventMetricsData = {
+const DATA: MetricsData = {
   groups: [
     {
       children: [

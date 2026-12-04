@@ -1,15 +1,9 @@
 query EventGroups(
-  $period: PeriodInput!
   $filter: EventFilterGroupInput
   $grouping: EventGroupingInput
   $sort: [EventSortLevelInput!]
 ) {
-  eventGroups(
-    period: $period
-    filter: $filter
-    grouping: $grouping
-    sort: $sort
-  ) {
+  eventGroups(filter: $filter, grouping: $grouping, sort: $sort) {
     ...GroupOrderNode
     children {
       ...GroupOrderNode

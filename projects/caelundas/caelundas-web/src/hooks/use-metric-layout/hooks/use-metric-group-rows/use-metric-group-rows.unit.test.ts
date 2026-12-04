@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import { useMetricGroupRows } from "./use-metric-group-rows";
 
 import type {
-  EventMetricsData,
   MetricGroup,
+  MetricsData,
 } from "../../../../components/layouts/metrics/metrics.types";
 
 function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
@@ -21,7 +21,7 @@ function group(id: string, children?: readonly MetricGroup[]): MetricGroup {
   };
 }
 
-const DATA: EventMetricsData = {
+const DATA: MetricsData = {
   groups: [
     group("/0:a", [group("/0:a/1:x"), group("/0:a/1:y")]),
     group("/0:b"),

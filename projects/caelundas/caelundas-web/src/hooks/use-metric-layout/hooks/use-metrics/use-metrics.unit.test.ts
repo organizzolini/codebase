@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 
 import { serveCalendarApi } from "../../../../../testing/calendar/calendar-api";
 
-import { useEventMetrics } from "./use-event-metrics";
+import { useMetrics } from "./use-metrics";
 
-import type { UseEventMetricsOptions } from "./use-event-metrics.types";
+import type { UseMetricsOptions } from "./use-metrics.types";
 
-const OPTIONS: UseEventMetricsOptions = {
+const OPTIONS: UseMetricsOptions = {
   anchor: new Date("2026-03-01T12:00:00.000Z"),
   compare: false,
   filter: undefined,
@@ -16,13 +16,15 @@ const OPTIONS: UseEventMetricsOptions = {
   timeZone: "America/New_York",
 };
 
-describe(useEventMetrics, () => {
+const DAYS = ["2026-03-01", "2026-03-30"];
+
+describe(useMetrics, () => {
   it("returns its result", async () => {
     expect.hasAssertions();
 
     serveCalendarApi();
 
-    const { result } = renderHook(() => useEventMetrics(OPTIONS));
+    const { result } = renderHook(() => useMetrics(OPTIONS));
 
     expect(result.current).toStrictEqual({
       data: undefined,
@@ -41,7 +43,7 @@ describe(useEventMetrics, () => {
 
     serveCalendarApi();
 
-    const { result } = renderHook(() => useEventMetrics(OPTIONS));
+    const { result } = renderHook(() => useMetrics(OPTIONS));
 
     expect(result.current.status).toBe("loading");
     expect(result.current.data).toBeUndefined();
@@ -64,7 +66,7 @@ describe(useEventMetrics, () => {
 
     const api = serveCalendarApi();
 
-    renderHook(() => useEventMetrics(OPTIONS));
+    renderHook(() => useMetrics(OPTIONS));
 
     await waitFor(() => {
       expect(api.requests.metrics).toHaveLength(1);
@@ -72,13 +74,12 @@ describe(useEventMetrics, () => {
 
     expect(api.requests.metrics[0]).toStrictEqual({
       compareToPrevious: false,
-      filter: null,
+      filter: {
+        combinator: "AND",
+        rules: [{ operator: "between", path: ["date"], values: DAYS }],
+      },
       grouping: [{ field: "tag:body" }, { field: "tag:zodiac" }],
       metrics: ["events"],
-      period: {
-        end: "2026-03-31T04:00:00.000Z",
-        start: "2026-03-01T05:00:00.000Z",
-      },
     });
   });
 
@@ -87,9 +88,7 @@ describe(useEventMetrics, () => {
 
     const api = serveCalendarApi();
 
-    renderHook(() =>
-      useEventMetrics({ ...OPTIONS, agendaDays: 7, compare: true }),
-    );
+    renderHook(() => useMetrics({ ...OPTIONS, agendaDays: 7, compare: true }));
 
     await waitFor(() => {
       expect(api.requests.metrics).toHaveLength(1);
@@ -97,7 +96,15 @@ describe(useEventMetrics, () => {
 
     expect(api.requests.metrics[0]).toMatchObject({
       compareToPrevious: true,
-      period: { end: "2026-03-08T05:00:00.000Z" },
+      filter: {
+        rules: [
+          {
+            operator: "between",
+            path: ["date"],
+            values: ["2026-03-01", "2026-03-07"],
+          },
+        ],
+      },
     });
   });
 
@@ -107,7 +114,7 @@ describe(useEventMetrics, () => {
     const api = serveCalendarApi();
 
     renderHook(() =>
-      useEventMetrics({
+      useMetrics({
         ...OPTIONS,
         filter: {
           combinator: "and",
@@ -135,6 +142,7 @@ describe(useEventMetrics, () => {
     expect(api.requests.metrics[0]?.filter).toStrictEqual({
       combinator: "AND",
       rules: [
+        { operator: "between", path: ["date"], values: DAYS },
         { operator: "is_any_of", path: ["tag:body"], values: ["tag-sun"] },
       ],
     });
@@ -146,7 +154,7 @@ describe(useEventMetrics, () => {
     serveCalendarApi();
 
     const { rerender, result } = renderHook(
-      (options: UseEventMetricsOptions) => useEventMetrics(options),
+      (options: UseMetricsOptions) => useMetrics(options),
       { initialProps: OPTIONS },
     );
 
@@ -173,7 +181,7 @@ describe(useEventMetrics, () => {
 
     const api = serveCalendarApi();
     const { rerender, result } = renderHook(
-      (options: UseEventMetricsOptions) => useEventMetrics(options),
+      (options: UseMetricsOptions) => useMetrics(options),
       { initialProps: OPTIONS },
     );
 
@@ -192,7 +200,7 @@ describe(useEventMetrics, () => {
 
     const api = serveCalendarApi();
     const { rerender, result } = renderHook(
-      (options: UseEventMetricsOptions) => useEventMetrics(options),
+      (options: UseMetricsOptions) => useMetrics(options),
       { initialProps: OPTIONS },
     );
 
@@ -229,7 +237,7 @@ describe(useEventMetrics, () => {
     expect.hasAssertions();
 
     const api = serveCalendarApi();
-    const { result, unmount } = renderHook(() => useEventMetrics(OPTIONS));
+    const { result, unmount } = renderHook(() => useMetrics(OPTIONS));
 
     unmount();
 

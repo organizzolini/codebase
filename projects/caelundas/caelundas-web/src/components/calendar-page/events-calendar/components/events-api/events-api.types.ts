@@ -7,7 +7,6 @@ import type {
 import type {
   CalendarEventRecord,
   GroupOrder,
-  Period,
 } from "../calendar-loader/calendar-records.types";
 
 // 🏷️ Types
@@ -22,12 +21,12 @@ export interface EventPageRead {
 }
 
 /**
- * Events read: a period, plus an optional filter, grouping, selection and sort.
+ * Events read: the first and last local day, plus an optional filter, grouping, selection and sort.
  */
 export interface EventsReadQuery {
+  days: readonly [string, string];
   filter?: EventFilterGroupInput | null | undefined;
   grouping?: EventGroupingInput | null | undefined;
-  period: Period;
   select?: EventSelectionInput | null | undefined;
   sort?: EventSortLevelInput[] | null | undefined;
 }

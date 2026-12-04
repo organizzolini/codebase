@@ -1,6 +1,6 @@
 import type {
-  EventMetricsInput,
-  EventMetricsQuery,
+  MetricsInput,
+  MetricsQuery,
 } from "../../src/graphql/generated/operations";
 
 // A small consistent tree for the mocked API: groups of 6 and 4 events, each split in two (4 and 2, 3 and 1); two levels answer the first two, and a grouping of exactly three levels also splits Alpha's first group (3 and 1).
@@ -8,7 +8,7 @@ import type {
 /**
  * What the metrics query answers.
  */
-type Answer = EventMetricsQuery["eventMetrics"];
+type Answer = MetricsQuery["metrics"];
 /**
  * A group of the tree and its share of ten events.
  */
@@ -86,7 +86,7 @@ const WITH_EMPTY_GROUPS: readonly Share[] = [
  * The metrics the mocked API answers for a request: the total and a group per level asked, with empty groups among them if asked.
  */
 export function findMetrics(
-  input: EventMetricsInput,
+  input: MetricsInput,
   withEmptyGroups = false,
 ): Answer {
   const asked = input.grouping?.length ?? 0;
@@ -107,7 +107,7 @@ export function findMetrics(
  */
 function toGroup(
   part: Share,
-  input: EventMetricsInput,
+  input: MetricsInput,
   levels: number,
 ): Answer["groups"][number] {
   const compare = input.compareToPrevious === true;
@@ -134,10 +134,7 @@ function toGroup(
 /**
  * A group's subgroup as the preview the API adds beneath it: no subgroups of its own.
  */
-function toPreview(
-  part: Share,
-  input: EventMetricsInput,
-): Answer["groups"][number] {
+function toPreview(part: Share, input: MetricsInput): Answer["groups"][number] {
   return {
     ...toGroup({ ...part, parts: [] }, input, 0),
     children: [],

@@ -1,6 +1,6 @@
 import { createContext } from "react";
 
-import type { EventMetricCatalogQuery } from "../../../../../graphql/generated/operations";
+import type { MetricCatalogQuery } from "../../../../../graphql/generated/operations";
 import type { UseMetricCatalogResult } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { MetricCatalog } from "../../metrics.types";
 
@@ -11,7 +11,7 @@ import type { MetricCatalog } from "../../metrics.types";
  */
 export const CATALOG_CACHE = new Map<
   string,
-  Promise<EventMetricCatalogQuery["eventMetricCatalog"]>
+  Promise<MetricCatalogQuery["metricCatalog"]>
 >();
 
 /**

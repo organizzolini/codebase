@@ -1,7 +1,10 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { readServedApi } from "../../../../testing/calendar/calendar-api";
+import {
+  readRequestedDays,
+  readServedApi,
+} from "../../../../testing/calendar/calendar-api";
 import {
   createBusyEvents,
   FIXTURE_EVENTS,
@@ -170,23 +173,20 @@ describe("calendar timeline", () => {
   });
 
   it.each([
-    { end: "2026-03-06", scale: "day", start: "2026-03-03" },
-    { end: "2026-03-09", scale: "week", start: "2026-02-28" },
-    { end: "2026-04-02", scale: "month", start: "2026-02-28" },
-    { end: "2026-04-06", scale: "quarter", start: "2025-12-27" },
-    { end: "2027-01-02", scale: "year", start: "2025-12-31" },
+    { first: "2026-03-03", last: "2026-03-05", scale: "day" },
+    { first: "2026-02-28", last: "2026-03-08", scale: "week" },
+    { first: "2026-02-28", last: "2026-04-01", scale: "month" },
+    { first: "2025-12-27", last: "2026-04-05", scale: "quarter" },
+    { first: "2025-12-31", last: "2027-01-01", scale: "year" },
   ])("reads only the days the $scale scale shows", async (expected) => {
     await renderCalendarRoute(
       `/?layout=timeline&layout.scale=${expected.scale}&layout.date=2026-03-04`,
     );
     const api = readServedApi();
 
-    expect(api.requests.eventPages.map(({ period }) => period)).toStrictEqual([
-      {
-        end: `${expected.end}T00:00:00.000Z`,
-        start: `${expected.start}T00:00:00.000Z`,
-      },
-    ]);
+    expect(
+      api.requests.eventPages.map(({ filter }) => readRequestedDays(filter)),
+    ).toStrictEqual([[expected.first, expected.last]]);
   });
 
   it.each([

@@ -1,5 +1,5 @@
-query Facets($period: PeriodInput, $filter: EventFilterGroupInput) {
-  facets(period: $period, filter: $filter) {
+query Facets($filter: EventFilterGroupInput) {
+  facets(filter: $filter) {
     icon
     id
     isDefaultGroup

@@ -1,6 +1,6 @@
 // 🏷️ Types
 
-import type { EventMetricsData } from "../../../../components/layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../components/layouts/metrics/metrics.types";
 import type { EventFilterQuery } from "../../../../components/query-bar/filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGroupLevel } from "../../../../components/query-bar/group-strip/components/event-group-model/event-groups.types";
 
@@ -16,7 +16,7 @@ export interface SettledMetrics {
 /**
  * What the metrics are of: days, filter, grouping, metrics, and comparison.
  */
-export interface UseEventMetricsOptions {
+export interface UseMetricsOptions {
   /**
    * How many days from the anchor's day; the table's default when absent.
    */
@@ -32,11 +32,11 @@ export interface UseEventMetricsOptions {
 /**
  * The metrics read, how the read stands, and a way to reread.
  */
-export interface UseEventMetricsResult {
+export interface UseMetricsResult {
   /**
    * The last answer, kept while the next is read; absent before the first.
    */
-  data: EventMetricsData | undefined;
+  data: MetricsData | undefined;
   /**
    * Why the last read failed, while `status` is `error`.
    */

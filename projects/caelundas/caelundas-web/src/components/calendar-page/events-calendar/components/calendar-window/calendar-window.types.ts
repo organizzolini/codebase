@@ -1,7 +1,4 @@
-import type {
-  LayoutName,
-  TimelineScale,
-} from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { TimelineScale } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { Period } from "../calendar-loader/calendar-records.types";
 
 /**
@@ -18,12 +15,4 @@ export interface LayoutWindowOptions {
 export interface LayoutWindows {
   read: Period;
   visible: Period;
-}
-
-/**
- * The API query for a layout's days: anchor, layout, and options.
- */
-export interface LayoutWindowSearch extends LayoutWindowOptions {
-  anchor: Date;
-  layout?: LayoutName | undefined;
 }

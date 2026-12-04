@@ -24,10 +24,7 @@ import type {
 
 // Flat, so a page holds the events and not their groups.
 const PAGE = { flat: true, number: 1, size: 1000 };
-const WINDOW = {
-  end: new Date("2027-01-01T00:00:00.000Z"),
-  start: new Date("2026-01-01T00:00:00.000Z"),
-};
+const DAYS = ["2026-01-01", "2026-12-31"] as const;
 let fields: ReturnType<typeof createEventGroupFields> = [];
 
 /**
@@ -37,6 +34,7 @@ async function group(grouping: EventGrouping): Promise<EventGroupNode[]> {
   serveCalendarApi();
 
   const { events } = await findEventPage({
+    days: DAYS,
     grouping: {
       levels: grouping.map((level) => ({
         ...level,
@@ -44,7 +42,6 @@ async function group(grouping: EventGrouping): Promise<EventGroupNode[]> {
       })),
     },
     page: PAGE,
-    period: WINDOW,
   });
 
   return buildEventGroups(events, grouping, fields);
@@ -229,7 +226,7 @@ describe("event group tree", () => {
     it("puts events read without keys in a field's last group", async () => {
       serveCalendarApi();
 
-      const { events } = await findEventPage({ page: PAGE, period: WINDOW });
+      const { events } = await findEventPage({ days: DAYS, page: PAGE });
 
       expect(
         summarize(
@@ -243,7 +240,7 @@ describe("event group tree", () => {
 
       const {
         events: [first],
-      } = await findEventPage({ page: PAGE, period: WINDOW });
+      } = await findEventPage({ days: DAYS, page: PAGE });
       const twice = { key: "tag-x", label: null, path: "Type / X" };
 
       expect(

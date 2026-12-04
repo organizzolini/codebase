@@ -4,45 +4,38 @@ import { z } from "zod";
 import {
   DatasetDocument,
   EventGroupsDocument,
-  EventMetricCatalogDocument,
-  EventMetricsDocument,
   EventPageDocument,
   FacetsDocument,
+  MetricCatalogDocument,
+  MetricsDocument,
   ViewsDocument,
-  WindowsDocument,
 } from "../../../../../graphql/generated/operations";
+import { withDateRule } from "../../../../query-bar/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import {
   CACHED_READS,
   PAGES_CACHE,
 } from "../calendar-loader/calendar-loader.constants";
 
 import {
-  API_LAYOUTS,
-  API_SCALES,
   DEFAULT_CAELUNDAS_API_URL,
   responseSchema,
 } from "./events-api.constants";
 
 import type {
   CalendarEventFieldsFragment,
-  EventMetricCatalogQuery,
-  EventMetricsInput,
   EventPageQuery,
   FacetsQuery,
+  MetricCatalogQuery,
+  MetricsInput,
   ViewsQuery,
 } from "../../../../../graphql/generated/operations";
-import type { EventMetricsData } from "../../../../layouts/metrics/metrics.types";
+import type { MetricsData } from "../../../../layouts/metrics/metrics.types";
 import type {
   CalendarEventRecord,
   EventFacet,
   EventsDataset,
   GroupOrder,
-  Period,
 } from "../calendar-loader/calendar-records.types";
-import type {
-  LayoutWindows,
-  LayoutWindowSearch,
-} from "../calendar-window/calendar-window.types";
 import type {
   EventPageRead,
   EventsReadQuery,
@@ -75,24 +68,12 @@ export async function findEventGroups(
   query: EventsReadQuery,
 ): Promise<GroupOrder[]> {
   const { eventGroups } = await queryApi(EventGroupsDocument, {
-    filter: query.filter ?? null,
+    filter: withDateRule(query.filter ?? null, query.days),
     grouping: query.grouping ?? null,
-    period: toPeriodInput(query.period),
     sort: query.sort ?? null,
   });
 
   return eventGroups;
-}
-
-/**
- * Reads a period's event metrics, for the whole set and each group, with the previous period's when asked.
- */
-export async function findEventMetrics(
-  input: EventMetricsInput,
-): Promise<EventMetricsData> {
-  const { eventMetrics } = await queryApi(EventMetricsDocument, { input });
-
-  return eventMetrics;
 }
 
 /**
@@ -106,10 +87,9 @@ export async function findEventPage(
   const read =
     getKeptPage(key) ??
     queryApi(EventPageDocument, {
-      filter: query.filter ?? null,
+      filter: withDateRule(query.filter ?? null, query.days),
       grouping: query.grouping ?? null,
       page: query.page,
-      period: toPeriodInput(query.period),
       select: query.select ?? null,
       sort: query.sort ?? null,
     });
@@ -134,51 +114,36 @@ export async function findEventPage(
 
 /**
  * Reads every tag root and the tags beneath it, each counting the events
- * that overlap the period, or every event without one.
+ * that meet the date rule, or every event without days.
  */
-export async function findFacets(period?: Period): Promise<EventFacet[]> {
+export async function findFacets(
+  days?: readonly [string, string],
+): Promise<EventFacet[]> {
   const { facets }: FacetsQuery = await queryApi(FacetsDocument, {
-    period: period === undefined ? null : toPeriodInput(period),
+    filter: days === undefined ? null : withDateRule(null, days),
   });
 
   return facets;
 }
 
 /**
- * Reads the days a view shows around a day, and the period of events to read
- * for them, a day wider either side.
- */
-export async function findLayoutWindows(
-  search: LayoutWindowSearch,
-): Promise<LayoutWindows> {
-  const { windows } = await queryApi(WindowsDocument, {
-    agendaDays: search.agendaDays ?? null,
-    anchor: search.anchor.toISOString(),
-    layout: search.layout === undefined ? null : API_LAYOUTS[search.layout],
-    scale: search.scale === undefined ? null : API_SCALES[search.scale],
-  });
-
-  return {
-    read: {
-      end: new Date(windows.read.end),
-      start: new Date(windows.read.start),
-    },
-    visible: {
-      end: new Date(windows.visible.end),
-      start: new Date(windows.visible.start),
-    },
-  };
-}
-
-/**
  * Reads the catalog of metrics the API measures: what each is called, shows, measures and how it adds up.
  */
 export async function findMetricCatalog(): Promise<
-  EventMetricCatalogQuery["eventMetricCatalog"]
+  MetricCatalogQuery["metricCatalog"]
 > {
-  const { eventMetricCatalog } = await queryApi(EventMetricCatalogDocument, {});
+  const { metricCatalog } = await queryApi(MetricCatalogDocument, {});
 
-  return eventMetricCatalog;
+  return metricCatalog;
+}
+
+/**
+ * Reads a period's event metrics, for the whole set and each group, with the previous period's when asked.
+ */
+export async function findMetrics(input: MetricsInput): Promise<MetricsData> {
+  const { metrics } = await queryApi(MetricsDocument, { input });
+
+  return metrics;
 }
 
 /**
@@ -280,15 +245,5 @@ function toEventRecord(
     start: new Date(event.start),
     tags: event.tags,
     timezone: event.timezone,
-  };
-}
-
-/**
- * Writes a period as the API's input.
- */
-function toPeriodInput(period: Period): { end: string; start: string } {
-  return {
-    end: period.end.toISOString(),
-    start: period.start.toISOString(),
   };
 }

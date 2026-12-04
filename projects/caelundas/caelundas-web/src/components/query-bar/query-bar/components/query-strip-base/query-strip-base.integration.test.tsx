@@ -7,7 +7,10 @@ import {
 } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { readServedApi } from "../../../../../../testing/calendar/calendar-api";
+import {
+  forgetCachedReads,
+  readServedApi,
+} from "../../../../../../testing/calendar/calendar-api";
 import { BUILDER_WAIT } from "../../../../../../testing/calendar/calendar-page";
 import {
   fieldRule,
@@ -148,13 +151,14 @@ describe("folding the query strips", () => {
 
     await within(sort).findByRole("button", { name: /Tags options/u });
 
-    const loads = api.requests.windows.length;
+    forgetCachedReads();
+    const loads = api.requests.eventPages.length;
 
     await foldFrom(sort, "Tags options");
     await within(sort).findByRole("button", { name: /1 Facet,/u });
 
     expect(readLink()["fold"]).toBe("sort");
-    expect(api.requests.windows).toHaveLength(loads);
+    expect(api.requests.eventPages).toHaveLength(loads);
 
     const filters = await findStrip("filter-strip");
     const chip = await within(filters).findByRole(
@@ -169,7 +173,7 @@ describe("folding the query strips", () => {
       expect(readLink()["fold"]).toBe("sort,filter");
     });
 
-    expect(api.requests.windows).toHaveLength(loads);
+    expect(api.requests.eventPages).toHaveLength(loads);
   });
 
   it("folds the metrics' Select strip in the Charts and the Totals", async () => {

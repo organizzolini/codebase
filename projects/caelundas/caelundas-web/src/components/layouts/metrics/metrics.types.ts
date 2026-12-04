@@ -1,16 +1,7 @@
-import type { EventMetricCatalogQuery } from "../../../graphql/generated/operations";
+import type { MetricCatalogQuery } from "../../../graphql/generated/operations";
 import type { MetricLayoutName } from "../../../hooks/use-layout-params/layout-names.types";
 
 // 🏷️ Types
-
-/**
- * The metrics of the whole set and of each group.
- */
-export interface EventMetricsData {
-  groups: readonly MetricGroup[];
-  timezone: string;
-  total: readonly MetricValue[];
-}
 
 /**
  * The loaded catalog: metrics by position and slug, and layout defaults.
@@ -51,7 +42,7 @@ export interface MetricChange {
  * A metric as the API catalog describes it.
  */
 export type MetricDescriptor =
-  EventMetricCatalogQuery["eventMetricCatalog"]["metrics"][number];
+  MetricCatalogQuery["metricCatalog"]["metrics"][number];
 
 /**
  * Which way a metric moved against the previous period.
@@ -83,7 +74,7 @@ export interface MetricGroup {
  * A measure the API stores, which metrics draw on.
  */
 export type MetricMeasure =
-  EventMetricCatalogQuery["eventMetricCatalog"]["measures"][number];
+  MetricCatalogQuery["metricCatalog"]["measures"][number];
 
 /**
  * A group the tree shows now: one no open group replaces.
@@ -98,6 +89,15 @@ export interface MetricNode {
    * Whether it has subgroups it could open into.
    */
   isExpandable: boolean;
+}
+
+/**
+ * The metrics of the whole set and of each group.
+ */
+export interface MetricsData {
+  groups: readonly MetricGroup[];
+  timezone: string;
+  total: readonly MetricValue[];
 }
 
 /**
