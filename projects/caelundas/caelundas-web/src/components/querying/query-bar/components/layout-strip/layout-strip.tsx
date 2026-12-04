@@ -9,25 +9,16 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useCalendarDisplay } from "../../../../../hooks/use-calendar-display/use-calendar-display";
 import { LAYOUT_LABELS } from "../../../../../hooks/use-layout-params/layout-names.constants";
+import { useLayoutStrip } from "../../../../../hooks/use-query-params/hooks/use-layout-strip/use-layout-strip";
 import { CHIP_CLASS_NAME } from "../../../../controls/chip/chip.constants";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
-import { findToggledLeaf } from "../../../../page/calendar-display-menu/calendar-display-menu.utilities";
 
 import {
   LAYOUT_ICONS,
   LAYOUT_MENU_TITLE,
   LAYOUT_TREE_CLASS_NAME,
 } from "./layout-strip.constants";
-import {
-  applyLayoutLeaf,
-  createLayoutItems,
-  isLayoutChoice,
-  toForcedBranches,
-  toLayoutValue,
-  toOpenBranches,
-} from "./layout-strip.utilities";
 
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
 import type { ReactNode } from "react";
@@ -51,26 +42,19 @@ export function LayoutStrip(
   const LayoutIcon = LAYOUT_ICONS[layout];
 
   // 🪝 Hooks
-  const { handlers, state } = useCalendarDisplay(timeZone);
+  const {
+    expanded,
+    handleExpandedChange,
+    handleValueChange,
+    items,
+    selectable,
+    value,
+  } = useLayoutStrip({ layout, timeZone });
   const [isOpen, setIsOpen] = useState(false);
-  const [opened, setOpened] = useState<string[]>([]);
 
   // 🏗 Setup
-  const value = toLayoutValue(layout, state.scale);
 
   // 💪 Handlers
-  const handleValueChange = (next: string[]): void => {
-    const leaf = findToggledLeaf(value, next);
-
-    if (leaf !== undefined) {
-      applyLayoutLeaf(leaf, { handlers, layout });
-    }
-  };
-  const handleExpandedChange = (next: string[]): void => {
-    const forced = toForcedBranches(layout);
-
-    setOpened(next.filter((branch) => !forced.includes(branch)));
-  };
 
   // ♻️ Lifecycle
 
@@ -106,13 +90,13 @@ export function LayoutStrip(
             <QueryCascader
               cascade={false}
               className={LAYOUT_TREE_CLASS_NAME}
-              expanded={toOpenBranches(opened, layout)}
-              items={createLayoutItems()}
+              expanded={expanded}
+              items={items}
               mode="tree"
               onExpandedChange={handleExpandedChange}
               onValueChange={handleValueChange}
               placeholder="Search layouts..."
-              selectable={isLayoutChoice}
+              selectable={selectable}
               value={value}
               multiple
             />

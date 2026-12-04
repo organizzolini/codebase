@@ -6,11 +6,11 @@ import {
   facetValue,
 } from "../../../../../../testing/calendar/calendar-builders";
 import { renderWithSearch } from "../../../../../../testing/render-with-search";
+import { resolveViews } from "../../../../../hooks/use-query-params/hooks/use-view-strip/use-view-strip.utilities";
 import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
 import { toLinkedEventFilter } from "../filter-strip/components/event-filter-model/event-filter-tree.utilities";
 
 import { ViewStrip } from "./view-strip";
-import { resolveViews } from "./view-strip.utilities";
 
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
 import type { EventGrouping } from "../group-strip/components/event-group-model/event-groups.types";

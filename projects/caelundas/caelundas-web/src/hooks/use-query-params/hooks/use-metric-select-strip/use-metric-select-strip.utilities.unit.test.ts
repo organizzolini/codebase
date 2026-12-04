@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { toMetricList } from "./metric-select-strip.utilities";
+import { toMetricList } from "./use-metric-select-strip.utilities";
 
 describe("metric-select-strip utilities", () => {
   describe(toMetricList, () => {

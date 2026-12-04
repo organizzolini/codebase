@@ -4,12 +4,15 @@ import { describe, expect, it } from "vitest";
 import {
   facet,
   facetValue,
-} from "../../../../../../testing/calendar/calendar-builders";
-import { filterGroup } from "../../../../../../testing/event-filters";
-import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
-import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
+} from "../../../../../testing/calendar/calendar-builders";
+import { filterGroup } from "../../../../../testing/event-filters";
+import { EMPTY_EVENT_FILTER } from "../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
+import {
+  CUSTOM_VIEW_ICON,
+  VIEWS,
+} from "../../../../components/querying/query-bar/components/view-strip/view-strip.constants";
+import { TagIcon } from "../../../../components/tags/tag-icon/tag-icon";
 
-import { CUSTOM_VIEW_ICON, VIEWS } from "./view-strip.constants";
 import {
   deriveViewStrip,
   findActiveViewId,
@@ -17,7 +20,7 @@ import {
   listViewChoices,
   resolveViews,
   toLinkedSelection,
-} from "./view-strip.utilities";
+} from "./use-view-strip.utilities";
 
 const FACETS = [
   facet({

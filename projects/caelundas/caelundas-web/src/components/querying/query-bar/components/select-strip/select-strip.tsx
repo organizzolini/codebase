@@ -1,20 +1,10 @@
-import { useMemo } from "react";
-
-import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
-import { moveListItem } from "../../../../controls/chip/components/chip-menu/chip-menu.utilities";
+import { useSelectStrip } from "../../../../../hooks/use-query-params/hooks/use-select-strip/use-select-strip";
 import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
-import {
-  DEFAULT_COLUMN_IDS,
-  NO_COLUMNS,
-} from "../../../../layouts/table/table.constants";
-import { resolveColumns } from "../../../../layouts/table/table.utilities";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
-import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
 import { ColumnPicker } from "./components/column-picker/column-picker";
 import { TITLE } from "./select-strip.constants";
-import { createColumnItems, toColumnIds } from "./select-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
@@ -41,14 +31,17 @@ export function SelectStrip(
   const { className, facets = [], fold, layout } = properties;
 
   // 🪝 Hooks
-  const { columns = NO_COLUMNS, handleColumnsChange } = useSelecting(facets);
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  const items = useMemo(() => createColumnItems(fields), [fields]);
+  const {
+    handleColumnsChange,
+    handleMove,
+    handleOnly,
+    handleRemove,
+    ids,
+    items,
+    shown,
+  } = useSelectStrip(facets);
 
   // 🏗 Setup
-  const ids = columns.length === 0 ? DEFAULT_COLUMN_IDS : columns;
-  const shown = resolveColumns(ids, fields);
-  const order = shown.map((entry) => entry.id);
 
   // 💪 Handlers
 
@@ -90,30 +83,25 @@ export function SelectStrip(
             index === 0
               ? undefined
               : () => {
-                  handleColumnsChange(moveListItem(order, index, -1));
+                  handleMove(index, -1);
                 }
           }
           onMoveRight={
             index === shown.length - 1
               ? undefined
               : () => {
-                  handleColumnsChange(moveListItem(order, index, 1));
+                  handleMove(index, 1);
                 }
           }
           onOnly={
             shown.length === 1
               ? undefined
               : () => {
-                  handleColumnsChange(toColumnIds([column.id], ids));
+                  handleOnly(column.id);
                 }
           }
           onRemove={() => {
-            handleColumnsChange(
-              toColumnIds(
-                order.filter((_entry, at) => at !== index),
-                ids,
-              ),
-            );
+            handleRemove(index);
           }}
           placeholder="Select columns"
           title={column.label}

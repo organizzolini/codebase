@@ -3,20 +3,20 @@ import { describe, expect, it } from "vitest";
 import {
   facet,
   facetValue,
-} from "../../../../../../testing/calendar/calendar-builders";
+} from "../../../../../testing/calendar/calendar-builders";
 import {
   getCellText,
   resolveColumns,
-} from "../../../../layouts/table/table.utilities";
-import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
+} from "../../../../components/layouts/table/table.utilities";
+import { createEventGroupFields } from "../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 
 import {
   createColumnItems,
   isColumnChoice,
   toColumnIds,
-} from "./select-strip.utilities";
+} from "./use-select-strip.utilities";
 
-import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../../components/calendar/events-calendar/components/calendar-loader/calendar-records.types";
 
 const TREE_FIELDS = createEventGroupFields([
   facet({

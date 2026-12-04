@@ -97,6 +97,8 @@ src/
                                 # use-viewing), each reading and writing its own keys; each strip calls its own,
                                 # the page composes them for what it still needs (use-strip-lines sits under
                                 # use-folding, use-table-rows under use-grouping)
+                                # and the strips' own hooks, each over its strip: use-layout-strip, use-view-strip,
+                                # use-select-strip, use-metric-select-strip
     use-tags/                   # The tag picker's open rows and selection, shared by the tag lists
     use-skyfield-params/        # The skyfield keys in the link
     use-skyfield/               # The skyfield's link overrides, settings, and request
@@ -478,7 +480,7 @@ shape the menus, and a link naming such a tag has it dropped, silently: the API 
 A search lists every match flat, folders left out. Each tag's count is of the events in the days the view
   shows (the facets are read for that window and cached per window), not of
   the whole dataset.
-- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `view-strip.utilities.ts`).
+- A tag field with several picks means the tags of one branch (a child of the field's root, such as Transit or Zodiac under Sign) are alternatives and every branch must hold, so Transit with Aries and Taurus is the transits of those signs; the API splits the rule, and the web only sends it. A view that wants any of several branches writes one rule a path under an `or` (`resolveRules` in `use-query-params/hooks/use-view-strip/use-view-strip.utilities.ts`).
 - The fields come from the data: one per tag root, offering every tag beneath
   it, so a new root needs no code change. A root whose tags all end in a
   number, such as Aspect Harmonic, offers comparisons (equals, greater and

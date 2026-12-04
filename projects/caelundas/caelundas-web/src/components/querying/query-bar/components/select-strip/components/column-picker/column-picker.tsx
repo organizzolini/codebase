@@ -5,10 +5,13 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import {
+  isColumnChoice,
+  toColumnIds,
+} from "../../../../../../../hooks/use-query-params/hooks/use-select-strip/use-select-strip.utilities";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { ALL_TAGS_FIELD } from "../../../group-strip/components/event-group-model/event-group-fields.constants";
 import { SelectIcon, TITLE } from "../../select-strip.constants";
-import { isColumnChoice, toColumnIds } from "../../select-strip.utilities";
 
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";

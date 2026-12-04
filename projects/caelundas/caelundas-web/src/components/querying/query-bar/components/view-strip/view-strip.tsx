@@ -1,5 +1,5 @@
 import { Eye } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 
 import {
   Button,
@@ -9,24 +9,12 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useFiltering } from "../../../../../hooks/use-query-params/hooks/use-filtering/use-filtering";
-import { useGrouping } from "../../../../../hooks/use-query-params/hooks/use-grouping/use-grouping";
-import { useSorting } from "../../../../../hooks/use-query-params/hooks/use-sorting/use-sorting";
-import { useViewing } from "../../../../../hooks/use-query-params/hooks/use-viewing/use-viewing";
+import { useViewStrip } from "../../../../../hooks/use-query-params/hooks/use-view-strip/use-view-strip";
 import { CHIP_CLASS_NAME } from "../../../../controls/chip/chip.constants";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
-import { EMPTY_EVENT_FILTER } from "../filter-strip/components/event-filter-model/event-filter-tree.constants";
-import { toLinkedEventFilter } from "../filter-strip/components/event-filter-model/event-filter-tree.utilities";
 
 import { TITLE } from "./view-strip.constants";
-import {
-  deriveViewStrip,
-  findActiveViewId,
-  getViewSelection,
-  resolveViews,
-  toLinkedSelection,
-} from "./view-strip.utilities";
 
 import type { FacetFieldsFragment } from "../../../../../graphql/generated/operations";
 import type { EventFilterQuery } from "../filter-strip/components/event-filter-model/event-filters.types";
@@ -50,33 +38,16 @@ export interface ViewStripProperties {
 export function ViewStrip(
   properties: Readonly<ViewStripProperties>,
 ): ReactNode {
-  const {
-    className,
-    effectiveFilter = EMPTY_EVENT_FILTER,
-    facets,
-  } = properties;
+  const { className, effectiveFilter, facets } = properties;
 
   // 🪝 Hooks
   const [isOpen, setIsOpen] = useState(false);
-
-  const views = useMemo(() => resolveViews(facets), [facets]);
-  const { filter } = useFiltering();
-  const { sort } = useSorting();
-  const { grouping, isDefault } = useGrouping(facets, { effectiveFilter });
-  const { handleViewSelect } = useViewing();
+  const { active, activeIcon, handleValueChange, items, value } = useViewStrip({
+    effectiveFilter,
+    facets,
+  });
 
   // 🏗 Setup
-  const activeId = findActiveViewId(
-    views,
-    toLinkedSelection({
-      effectiveFilter,
-      filter,
-      grouping,
-      isDefaultGrouping: isDefault,
-      sort,
-    }),
-  );
-  const { active, activeIcon, items, value } = deriveViewStrip(views, activeId);
 
   // 💪 Handlers
 
@@ -113,14 +84,8 @@ export function ViewStrip(
           >
             <QueryCascader
               items={items}
-              onValueChange={([picked]) => {
-                const selection = getViewSelection(views, picked);
-
-                if (selection !== undefined) {
-                  handleViewSelect({
-                    ...selection,
-                    filter: toLinkedEventFilter(selection.filter),
-                  });
+              onValueChange={(next) => {
+                if (handleValueChange(next)) {
                   setIsOpen(false);
                 }
               }}
