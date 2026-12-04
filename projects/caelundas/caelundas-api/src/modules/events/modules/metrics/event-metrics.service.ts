@@ -14,10 +14,9 @@ import {
   tagNameRowSchema,
 } from "./event-metrics.constants";
 import { EventMetricsCatalogService } from "./modules/catalog/event-metrics-catalog.service";
-import { resolveMetrics } from "./modules/catalog/event-metrics-catalog.utilities";
+import { EventMetricsFactsRowsService } from "./modules/facts/event-metrics-facts-rows.service";
 import { factsRowSchema } from "./modules/facts/event-metrics-facts.constants";
 import { EventMetricsFactsService } from "./modules/facts/event-metrics-facts.service";
-import { toMeasuredRows } from "./modules/facts/event-metrics-facts.utilities";
 import { EventMetricsQueryService } from "./modules/query-building/event-metrics-query.service";
 import { rollupZoneSchema } from "./modules/rollups/event-metrics-rollup.constants";
 import { EventMetricsRollupService } from "./modules/rollups/event-metrics-rollup.service";
@@ -55,6 +54,8 @@ export class EventMetricsService {
     private readonly catalogService: EventMetricsCatalogService,
     @Inject(EventMetricsFactsService)
     private readonly factsService: EventMetricsFactsService,
+    @Inject(EventMetricsFactsRowsService)
+    private readonly factsRowsService: EventMetricsFactsRowsService,
     @Inject(EventMetricsQueryService)
     private readonly queryService: EventMetricsQueryService,
     @Inject(EventMetricsRollupService)
@@ -121,7 +122,7 @@ export class EventMetricsService {
         factsRowSchema,
       );
 
-      return toMeasuredRows(rows, {
+      return this.factsRowsService.toMeasuredRows(rows, {
         children: facts.children,
         levels: facts.levels,
         metrics: request.metrics.length,
@@ -240,7 +241,7 @@ export class EventMetricsService {
   ): Promise<EventMetricsResultEntity> {
     const compare = input.compareToPrevious === true;
     const catalog = await this.catalogService.getCatalog();
-    const metrics = resolveMetrics(catalog, input.metrics);
+    const metrics = this.catalogService.resolveMetrics(catalog, input.metrics);
     const grouping = this.groupingService.parse({
       levels: input.grouping ?? [],
     });

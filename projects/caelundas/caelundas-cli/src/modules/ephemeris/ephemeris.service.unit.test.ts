@@ -11,6 +11,7 @@ import { EphemerisCoordinateService } from "./modules/coordinates/ephemeris-coor
 import { assertEphemerisFilesPresent } from "./modules/ephemeris-download/ephemeris-download.utilities";
 import { EphemerisHorizonService } from "./modules/horizon/ephemeris-horizon.service";
 import { EphemerisPhenomenaService } from "./modules/phenomena/ephemeris-phenomena.service";
+import { EphemerisResultService } from "./modules/results/ephemeris-result.service";
 import { EphemerisTimeService } from "./modules/time/ephemeris-time.service";
 
 import type * as EphemerisConstantsModule from "./ephemeris.constants";
@@ -56,6 +57,7 @@ describe(EphemerisService, () => {
 
   const testingModuleOptions = {
     providers: [
+      EphemerisResultService,
       {
         provide: EphemerisAggregationService,
         useValue: createMock<EphemerisAggregationService>({

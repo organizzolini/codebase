@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createRequest } from "../../../../../../../testing/metric-catalog";
+import { EventMetricsMeasuresService } from "../measures/event-metrics-measures.service";
 
 import { EventMetricsRollupService } from "./event-metrics-rollup.service";
 
@@ -36,6 +37,7 @@ describe(EventMetricsRollupService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       EventMetricsRollupService,
+      { providers: [EventMetricsMeasuresService] },
     ));
   });
 

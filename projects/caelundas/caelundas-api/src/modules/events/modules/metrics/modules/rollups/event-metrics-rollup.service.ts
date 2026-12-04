@@ -1,13 +1,8 @@
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { TAG_FIELD_PREFIX } from "../../../filtering/modules/query-building/event-filter-fields.constants";
 import { UUID_PATTERN } from "../../../filtering/modules/values/event-filter-values.constants";
-import { collectMeasures } from "../catalog/event-metrics-catalog.utilities";
-import {
-  compileMetricColumns,
-  compileRolledMeasure,
-  isRolledMeasure,
-} from "../measures/event-metrics-measures.utilities";
+import { EventMetricsMeasuresService } from "../measures/event-metrics-measures.service";
 
 import {
   ROLLUP_CALENDAR_COLUMNS_SQL,
@@ -38,7 +33,10 @@ import type {
 export class EventMetricsRollupService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @Inject(EventMetricsMeasuresService)
+    private readonly measuresService: EventMetricsMeasuresService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -88,7 +86,7 @@ export class EventMetricsRollupService {
     let sql = "";
 
     for (const measure of measures) {
-      const rolled = compileRolledMeasure(measure);
+      const rolled = this.measuresService.compileRolledMeasure(measure);
 
       if (rolled !== null) {
         sql += `,\n      ${rolled.sql} as "m_${measure.slug}"`;
@@ -201,7 +199,10 @@ export class EventMetricsRollupService {
     const periods = this.bindPeriods(request, parameters);
     const bound = this.bind(parameters, zone);
     const root = target.root === null ? "" : this.bind(parameters, target.root);
-    const measures = collectMeasures(request.metrics, request.catalog);
+    const measures = this.measuresService.collectMeasures(
+      request.metrics,
+      request.catalog,
+    );
     const group = target.group === null ? "" : `, w.${target.group}`;
 
     return {
@@ -218,7 +219,7 @@ export class EventMetricsRollupService {
         ["{columns}", target.columns],
         [
           "{metrics}",
-          compileMetricColumns(request.metrics, {
+          this.measuresService.compileMetricColumns(request.metrics, {
             catalog: request.catalog,
             resolve: (measure) => `(t."m_${measure.slug}")::float8`,
           }),
@@ -264,9 +265,9 @@ export class EventMetricsRollupService {
   public isRollupRequest(request: EventMetricsQueryRequest): boolean {
     return (
       request.filter === null &&
-      collectMeasures(request.metrics, request.catalog).every((measure) =>
-        isRolledMeasure(measure),
-      )
+      this.measuresService
+        .collectMeasures(request.metrics, request.catalog)
+        .every((measure) => this.measuresService.isRolledMeasure(measure))
     );
   }
 }

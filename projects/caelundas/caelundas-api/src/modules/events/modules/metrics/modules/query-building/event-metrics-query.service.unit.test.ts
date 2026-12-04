@@ -9,6 +9,7 @@ import { EventFilterParametersService } from "../../../filtering/modules/query-b
 import { EventFilterNumbersService } from "../../../filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../filtering/modules/values/event-filter-values.service";
 import { EventGroupingService } from "../../../grouping/event-grouping.service";
+import { EventMetricsMeasuresService } from "../measures/event-metrics-measures.service";
 
 import { EventMetricsQueryService } from "./event-metrics-query.service";
 
@@ -43,6 +44,7 @@ describe(EventMetricsQueryService, () => {
     EventFilterService,
     EventFilterValuesService,
     EventGroupingService,
+    EventMetricsMeasuresService,
   ];
 
   beforeAll(async () => {

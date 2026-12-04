@@ -1,18 +1,13 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { createSeedCatalog } from "../../../../../../../testing/metric-catalog";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
-  compileEventAggregate,
-  compileExpression,
-  compileMetricColumns,
-  compileRolledMeasure,
-  deriveAdditive,
-  deriveEmptyValue,
-  isRolledMeasure,
-  isSideMeasure,
-  listEventColumns,
-} from "./event-metrics-measures.utilities";
+  createSeedCatalog,
+  seedMetrics,
+} from "../../../../../../../testing/metric-catalog";
+
+import { EventMetricsMeasuresService } from "./event-metrics-measures.service";
 
 import type {
   CatalogMeasure,
@@ -32,15 +27,32 @@ function measureOf(slug: string): CatalogMeasure {
   return measure;
 }
 
+/** The value, failing the test when there is none. */
+function only<Value>(value: undefined | Value): Value {
+  if (value === undefined) {
+    throw new Error("The seeded rows lack a row the test needs");
+  }
+
+  return value;
+}
+
 /** Reads each measure as its slug in quotes. */
 const resolve = (measure: CatalogMeasure): string => `"${measure.slug}"`;
 
-describe("event metrics measures utilities", () => {
-  describe(compileEventAggregate, () => {
+describe(EventMetricsMeasuresService, () => {
+  let service: EventMetricsMeasuresService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      EventMetricsMeasuresService,
+    ));
+  });
+
+  describe("compileEventAggregate", () => {
     it("sums a column, none counting as zero", () => {
       expect.hasAssertions();
 
-      expect(compileEventAggregate(measureOf("duration"), "x")).toBe(
+      expect(service.compileEventAggregate(measureOf("duration"), "x")).toBe(
         `coalesce(sum(x."duration_minutes"), 0)`,
       );
     });
@@ -48,10 +60,10 @@ describe("event metrics measures utilities", () => {
     it("reads an instant in epoch milliseconds", () => {
       expect.hasAssertions();
 
-      expect(compileEventAggregate(measureOf("first-start"), "e")).toBe(
+      expect(service.compileEventAggregate(measureOf("first-start"), "e")).toBe(
         `extract(epoch from min(e."first_start")) * 1000`,
       );
-      expect(compileEventAggregate(measureOf("last-start"), "e")).toBe(
+      expect(service.compileEventAggregate(measureOf("last-start"), "e")).toBe(
         `extract(epoch from max(e."last_start")) * 1000`,
       );
     });
@@ -59,27 +71,36 @@ describe("event metrics measures utilities", () => {
     it("counts distinct days and names", () => {
       expect.hasAssertions();
 
-      expect(compileEventAggregate(measureOf("days-with-events"), "x")).toBe(
-        `count(distinct x."day")`,
-      );
-      expect(compileEventAggregate(measureOf("unique-names"), "x")).toBe(
-        'count(distinct x."name")',
-      );
+      expect(
+        service.compileEventAggregate(measureOf("days-with-events"), "x"),
+      ).toBe(`count(distinct x."day")`);
+      expect(
+        service.compileEventAggregate(measureOf("unique-names"), "x"),
+      ).toBe('count(distinct x."name")');
     });
 
     it("reads the spans' durations through the events that last", () => {
       expect.hasAssertions();
 
       expect(
-        compileEventAggregate(measureOf("median-progressive-duration"), "x"),
+        service.compileEventAggregate(
+          measureOf("median-progressive-duration"),
+          "x",
+        ),
       ).toBe(
         `percentile_cont(0.5) within group (order by x.duration_minutes) filter (where x."end" > x."start")`,
       );
       expect(
-        compileEventAggregate(measureOf("longest-progressive-duration"), "x"),
+        service.compileEventAggregate(
+          measureOf("longest-progressive-duration"),
+          "x",
+        ),
       ).toContain(`max(x.duration_minutes) filter (where x."end" > x."start")`);
       expect(
-        compileEventAggregate(measureOf("shortest-progressive-duration"), "x"),
+        service.compileEventAggregate(
+          measureOf("shortest-progressive-duration"),
+          "x",
+        ),
       ).toContain(`min(x.duration_minutes)`);
     });
 
@@ -87,17 +108,22 @@ describe("event metrics measures utilities", () => {
       expect.hasAssertions();
 
       expect(
-        compileEventAggregate(measureOf("covered-duration"), "x"),
+        service.compileEventAggregate(measureOf("covered-duration"), "x"),
       ).toContain(`unnest(range_agg(x."covered_range"))`);
       expect(
-        compileEventAggregate(measureOf("covered-clipped-duration"), "x"),
+        service.compileEventAggregate(
+          measureOf("covered-clipped-duration"),
+          "x",
+        ),
       ).toContain(
         `range_agg(tstzrange(greatest(x."start", x.period_start), least(x."end", x.period_end)))`,
       );
       expect(
-        compileEventAggregate(measureOf("clipped-duration"), "x"),
+        service.compileEventAggregate(measureOf("clipped-duration"), "x"),
       ).toContain(`least(x."end", x.period_end)`);
-      expect(compileEventAggregate(measureOf("period-length"), "x")).toBe(
+      expect(
+        service.compileEventAggregate(measureOf("period-length"), "x"),
+      ).toBe(
         "extract(epoch from (min(x.period_end) - min(x.period_start))) / 60",
       );
     });
@@ -105,11 +131,11 @@ describe("event metrics measures utilities", () => {
     it("narrows an aggregate to the rows where its condition column is true", () => {
       expect.hasAssertions();
 
-      const sql = compileEventAggregate(
+      const sql = service.compileEventAggregate(
         measureOf("progressive-covered-clipped-duration"),
         "x",
       );
-      const counted = compileEventAggregate(
+      const counted = service.compileEventAggregate(
         measureOf("progressive-clipped-duration"),
         "x",
       );
@@ -117,7 +143,7 @@ describe("event metrics measures utilities", () => {
       expect(sql).toContain(`filter (where x."is_progressive")`);
       expect(counted).toContain(`/ 60) filter (where x."is_progressive"), 0)`);
       expect(
-        compileEventAggregate(
+        service.compileEventAggregate(
           {
             ...measureOf("longest-progressive-duration"),
             conditionColumn: "is_progressive",
@@ -130,27 +156,27 @@ describe("event metrics measures utilities", () => {
     it("counts the tags of the events, beneath the root when given", () => {
       expect.hasAssertions();
 
-      const sql = compileEventAggregate(
+      const sql = service.compileEventAggregate(
         measureOf("unique-tags"),
         "e",
         " and t.tag_id <> $3::uuid",
       );
 
       expect(sql).toContain("any(array_agg(e.id)) and t.tag_id <> $3::uuid");
-      expect(compileEventAggregate(measureOf("unique-tags"), "e")).toContain(
-        "any(array_agg(e.id)))",
-      );
+      expect(
+        service.compileEventAggregate(measureOf("unique-tags"), "e"),
+      ).toContain("any(array_agg(e.id)))");
     });
   });
 
-  describe(compileExpression, () => {
+  describe("compileExpression", () => {
     const context = { catalog, resolve };
 
     it("reads a measure as the resolver says", () => {
       expect.hasAssertions();
 
       expect(
-        compileExpression({ kind: "measure", slug: "events" }, context),
+        service.compileExpression({ kind: "measure", slug: "events" }, context),
       ).toBe(`"events"`);
     });
 
@@ -158,7 +184,7 @@ describe("event metrics measures utilities", () => {
       expect.hasAssertions();
 
       expect(
-        compileExpression(
+        service.compileExpression(
           catalog.metrics.get("covered-percent")?.expression ?? {
             kind: "measure",
             slug: "events",
@@ -174,7 +200,7 @@ describe("event metrics measures utilities", () => {
       expect.hasAssertions();
 
       expect(
-        compileExpression(
+        service.compileExpression(
           catalog.metrics.get("average-duration")?.expression ?? {
             kind: "measure",
             slug: "events",
@@ -202,7 +228,10 @@ describe("event metrics measures utilities", () => {
           | "percent"
           | "subtract",
       ): string =>
-        compileExpression({ kind: "operator", operands, operator }, context);
+        service.compileExpression(
+          { kind: "operator", operands, operator },
+          context,
+        );
 
       expect(sql("add")).toBe(`("events" + "progressive-events")`);
       expect(sql("subtract")).toBe(`("events" - "progressive-events")`);
@@ -222,13 +251,16 @@ describe("event metrics measures utilities", () => {
       expect.hasAssertions();
 
       expect(
-        compileExpression({ kind: "measure", slug: "nothing" }, context),
+        service.compileExpression(
+          { kind: "measure", slug: "nothing" },
+          context,
+        ),
       ).toBe("null");
       expect(
-        compileExpression({ kind: "metric", slug: "nothing" }, context),
+        service.compileExpression({ kind: "metric", slug: "nothing" }, context),
       ).toBe("null");
       expect(
-        compileExpression(
+        service.compileExpression(
           { kind: "operator", operands: [], operator: "add" },
           context,
         ),
@@ -236,7 +268,7 @@ describe("event metrics measures utilities", () => {
     });
   });
 
-  describe(compileMetricColumns, () => {
+  describe("compileMetricColumns", () => {
     it("selects a float a metric, m0, m1, in the order given", () => {
       expect.hasAssertions();
 
@@ -244,28 +276,28 @@ describe("event metrics measures utilities", () => {
         (slug) => catalog.metrics.get(slug) ?? [],
       );
 
-      expect(compileMetricColumns(metrics, { catalog, resolve })).toBe(
+      expect(service.compileMetricColumns(metrics, { catalog, resolve })).toBe(
         `,\n    ("progressive-events")::float8 as m0,\n    ("events")::float8 as m1`,
       );
     });
   });
 
-  describe(compileRolledMeasure, () => {
+  describe("compileRolledMeasure", () => {
     it("computes the sums, the extremes and the days, the instants already in milliseconds", () => {
       expect.hasAssertions();
 
-      expect(compileRolledMeasure(measureOf("events"))).toStrictEqual({
+      expect(service.compileRolledMeasure(measureOf("events"))).toStrictEqual({
         sql: `sum(w."events")`,
       });
-      expect(compileRolledMeasure(measureOf("first-start"))?.sql).toBe(
+      expect(service.compileRolledMeasure(measureOf("first-start"))?.sql).toBe(
         `min(w."first_start")`,
       );
-      expect(compileRolledMeasure(measureOf("last-start"))?.sql).toBe(
+      expect(service.compileRolledMeasure(measureOf("last-start"))?.sql).toBe(
         `max(w."last_start")`,
       );
-      expect(compileRolledMeasure(measureOf("days-with-events"))?.sql).toBe(
-        `count(distinct w."day")`,
-      );
+      expect(
+        service.compileRolledMeasure(measureOf("days-with-events"))?.sql,
+      ).toBe(`count(distinct w."day")`);
     });
 
     it("answers none for what does not merge across days", () => {
@@ -279,17 +311,21 @@ describe("event metrics measures utilities", () => {
         "unique-names",
         "unique-tags",
       ]) {
-        expect(compileRolledMeasure(measureOf(slug))).toBeNull();
+        expect(service.compileRolledMeasure(measureOf(slug))).toBeNull();
       }
     });
 
     it("answers none for what the rollups cannot answer", () => {
       expect.hasAssertions();
 
-      expect(compileRolledMeasure(measureOf("clipped-duration"))).toBeNull();
-      expect(compileRolledMeasure(measureOf("period-length"))).toBeNull();
       expect(
-        compileRolledMeasure({
+        service.compileRolledMeasure(measureOf("clipped-duration")),
+      ).toBeNull();
+      expect(
+        service.compileRolledMeasure(measureOf("period-length")),
+      ).toBeNull();
+      expect(
+        service.compileRolledMeasure({
           ...measureOf("events"),
           conditionColumn: "is_progressive",
         }),
@@ -302,8 +338,10 @@ describe("event metrics measures utilities", () => {
       expect.hasAssertions();
 
       expect(
-        compileRolledMeasure({ ...measureOf("events"), factsColumn: null })
-          ?.sql,
+        service.compileRolledMeasure({
+          ...measureOf("events"),
+          factsColumn: null,
+        })?.sql,
       ).toBe("sum()");
     });
 
@@ -311,7 +349,7 @@ describe("event metrics measures utilities", () => {
       expect.hasAssertions();
 
       expect(
-        compileExpression(
+        service.compileExpression(
           {
             kind: "operator",
             operands: [],
@@ -323,40 +361,47 @@ describe("event metrics measures utilities", () => {
     });
   });
 
-  describe(isRolledMeasure, () => {
+  describe("isRolledMeasure", () => {
     it("needs the day grain, no condition, and an aggregate the rollups compute", () => {
       expect.hasAssertions();
 
-      expect(isRolledMeasure(measureOf("events"))).toBe(true);
-      expect(isRolledMeasure(measureOf("unique-names"))).toBe(false);
-      expect(isRolledMeasure(measureOf("covered-duration"))).toBe(false);
-      expect(isRolledMeasure(measureOf("clipped-duration"))).toBe(false);
+      expect(service.isRolledMeasure(measureOf("events"))).toBe(true);
+      expect(service.isRolledMeasure(measureOf("unique-names"))).toBe(false);
+      expect(service.isRolledMeasure(measureOf("covered-duration"))).toBe(
+        false,
+      );
+      expect(service.isRolledMeasure(measureOf("clipped-duration"))).toBe(
+        false,
+      );
       expect(
-        isRolledMeasure({ ...measureOf("events"), grains: ["event"] }),
+        service.isRolledMeasure({ ...measureOf("events"), grains: ["event"] }),
       ).toBe(false);
       expect(
-        isRolledMeasure({
+        service.isRolledMeasure({
           ...measureOf("events"),
           conditionColumn: "is_progressive",
         }),
       ).toBe(false);
       expect(
-        isRolledMeasure({ ...measureOf("events"), aggregate: "period" }),
+        service.isRolledMeasure({
+          ...measureOf("events"),
+          aggregate: "period",
+        }),
       ).toBe(false);
     });
   });
 
-  describe(isSideMeasure, () => {
+  describe("isSideMeasure", () => {
     it("tells the measure counted apart, the tags, from the rest", () => {
       expect.hasAssertions();
 
-      expect(isSideMeasure(measureOf("unique-tags"))).toBe(true);
-      expect(isSideMeasure(measureOf("unique-names"))).toBe(false);
-      expect(isSideMeasure(measureOf("events"))).toBe(false);
+      expect(service.isSideMeasure(measureOf("unique-tags"))).toBe(true);
+      expect(service.isSideMeasure(measureOf("unique-names"))).toBe(false);
+      expect(service.isSideMeasure(measureOf("events"))).toBe(false);
     });
   });
 
-  describe(listEventColumns, () => {
+  describe("listEventColumns", () => {
     it("lists the columns the measures read, past the ones every event row has", () => {
       expect.hasAssertions();
 
@@ -369,11 +414,11 @@ describe("event metrics measures utilities", () => {
         "unique-names",
       ].map((slug) => measureOf(slug));
 
-      expect(listEventColumns(measures)).toStrictEqual([
+      expect(service.listEventColumns(measures)).toStrictEqual([
         "events",
         "is_progressive",
       ]);
-      expect(listEventColumns(measures, new Set())).toStrictEqual([
+      expect(service.listEventColumns(measures, new Set())).toStrictEqual([
         "duration_minutes",
         "events",
         "is_progressive",
@@ -381,7 +426,7 @@ describe("event metrics measures utilities", () => {
     });
   });
 
-  describe(deriveAdditive, () => {
+  describe("deriveAdditive", () => {
     it("is true for one measure that sums, directly or through a metric it reads", () => {
       expect.hasAssertions();
 
@@ -391,10 +436,15 @@ describe("event metrics measures utilities", () => {
           slug: "nothing",
         };
 
-      expect(deriveAdditive(expression("events"), catalog)).toBe(true);
-      expect(deriveAdditive(expression("duration"), catalog)).toBe(true);
+      expect(service.deriveAdditive(expression("events"), catalog)).toBe(true);
+      expect(service.deriveAdditive(expression("duration"), catalog)).toBe(
+        true,
+      );
       expect(
-        deriveAdditive({ kind: "metric", slug: "progressive-events" }, catalog),
+        service.deriveAdditive(
+          { kind: "metric", slug: "progressive-events" },
+          catalog,
+        ),
       ).toBe(true);
     });
 
@@ -402,13 +452,19 @@ describe("event metrics measures utilities", () => {
       expect.hasAssertions();
 
       expect(
-        deriveAdditive({ kind: "measure", slug: "covered-duration" }, catalog),
+        service.deriveAdditive(
+          { kind: "measure", slug: "covered-duration" },
+          catalog,
+        ),
       ).toBe(false);
       expect(
-        deriveAdditive({ kind: "measure", slug: "unique-tags" }, catalog),
+        service.deriveAdditive(
+          { kind: "measure", slug: "unique-tags" },
+          catalog,
+        ),
       ).toBe(false);
       expect(
-        deriveAdditive(
+        service.deriveAdditive(
           catalog.metrics.get("average-duration")?.expression ?? {
             kind: "measure",
             slug: "events",
@@ -416,15 +472,17 @@ describe("event metrics measures utilities", () => {
           catalog,
         ),
       ).toBe(false);
-      expect(deriveAdditive({ kind: "metric", slug: "nothing" }, catalog)).toBe(
-        false,
-      );
+      expect(
+        service.deriveAdditive({ kind: "metric", slug: "nothing" }, catalog),
+      ).toBe(false);
     });
   });
 
-  describe(deriveEmptyValue, () => {
-    const read = (node: ExpressionNode): ReturnType<typeof deriveEmptyValue> =>
-      deriveEmptyValue(node, catalog);
+  describe("deriveEmptyValue", () => {
+    const read = (
+      node: ExpressionNode,
+    ): ReturnType<EventMetricsMeasuresService["deriveEmptyValue"]> =>
+      service.deriveEmptyValue(node, catalog);
     const measure = (slug: string): ExpressionNode => ({
       kind: "measure",
       slug,
@@ -496,6 +554,62 @@ describe("event metrics measures utilities", () => {
       expect(read({ kind: "metric", slug: "nothing" })).toBeNull();
       expect(read(measure("nothing"))).toBeNull();
       expect(read(operate("add", measure("events")))).toBeNull();
+    });
+  });
+
+  describe("collectMeasures", () => {
+    it("lists the measures a metric reads, through the metrics it reads, sorted", () => {
+      expect.hasAssertions();
+
+      const catalog = createSeedCatalog();
+      const slugs = (metrics: string[]): string[] =>
+        service
+          .collectMeasures(seedMetrics(catalog, ...metrics), catalog)
+          .map(({ slug }) => slug);
+
+      expect(slugs(["average-duration"])).toStrictEqual([
+        "duration",
+        "progressive-events",
+      ]);
+      expect(slugs(["covered-percent"])).toStrictEqual([
+        "covered-clipped-duration",
+        "period-length",
+      ]);
+      expect(slugs(["events", "average-duration", "duration"])).toStrictEqual([
+        "duration",
+        "events",
+        "progressive-events",
+      ]);
+    });
+  });
+
+  describe("collectMeasures over odd expressions", () => {
+    it("reads a metric it meets twice once, and skips one the catalog lacks", () => {
+      expect.hasAssertions();
+
+      const catalog = createSeedCatalog();
+      const events = only(catalog.metrics.get("events"));
+      const twice = {
+        ...events,
+        expression: {
+          kind: "operator",
+          operands: [
+            { kind: "metric", slug: "duration" },
+            { kind: "metric", slug: "duration" },
+          ],
+          operator: "add",
+        },
+      } as const;
+      const lacking = {
+        ...events,
+        expression: { kind: "metric", slug: "nothing" },
+      } as const;
+
+      expect(
+        service
+          .collectMeasures([twice, lacking], catalog)
+          .map(({ slug }) => slug),
+      ).toStrictEqual(["duration"]);
     });
   });
 });

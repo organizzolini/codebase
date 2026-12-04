@@ -10,8 +10,11 @@ import { EventFilterValuesService } from "./modules/filtering/modules/values/eve
 import { EventGroupingService } from "./modules/grouping/event-grouping.service";
 import { EventMetricsResolver } from "./modules/metrics/event-metrics.resolver";
 import { EventMetricsService } from "./modules/metrics/event-metrics.service";
+import { EventMetricsCatalogBuilderService } from "./modules/metrics/modules/catalog/event-metrics-catalog-builder.service";
 import { EventMetricsCatalogService } from "./modules/metrics/modules/catalog/event-metrics-catalog.service";
+import { EventMetricsFactsRowsService } from "./modules/metrics/modules/facts/event-metrics-facts-rows.service";
 import { EventMetricsFactsService } from "./modules/metrics/modules/facts/event-metrics-facts.service";
+import { EventMetricsMeasuresService } from "./modules/metrics/modules/measures/event-metrics-measures.service";
 import { EventMetricsQueryService } from "./modules/metrics/modules/query-building/event-metrics-query.service";
 import { EventMetricsRollupService } from "./modules/metrics/modules/rollups/event-metrics-rollup.service";
 import { EventMetricsTreeService } from "./modules/metrics/modules/tree/event-metrics-tree.service";
@@ -35,8 +38,11 @@ import { WindowsService } from "./modules/windows/windows.service";
     EventFilterService,
     EventFilterValuesService,
     EventGroupingService,
+    EventMetricsCatalogBuilderService,
     EventMetricsCatalogService,
+    EventMetricsFactsRowsService,
     EventMetricsFactsService,
+    EventMetricsMeasuresService,
     EventMetricsQueryService,
     EventMetricsResolver,
     EventMetricsRollupService,

@@ -13,7 +13,6 @@ import {
   TAG_ICON_BY_NAME,
   TAG_METADATA,
 } from "./modules/tag-metadata/tag-metadata.constants";
-import { tagPathKey, tagSlug } from "./tags.utilities";
 
 import type {
   TagMenuFlags,
@@ -66,7 +65,7 @@ export class TagsService {
     parentId: null | string,
     name: string,
   ): string {
-    const slug = tagSlug(name);
+    const slug = this.tagSlug(name);
     const key = this.tagNodeKey(parentId, slug);
     const sibling = slugs.get(key);
 
@@ -300,7 +299,7 @@ export class TagsService {
     const resolved = new Map<string, string>();
 
     for (const path of paths) {
-      const key = tagPathKey(path);
+      const key = this.tagPathKey(path);
       if (!resolved.has(key)) {
         resolved.set(key, await this.ensurePath(manager, path, known));
       }
@@ -352,6 +351,11 @@ export class TagsService {
     return `${parentId ?? ""}\u0000${name}`;
   }
 
+  /** The key a path is told apart by: its names, in order. */
+  public tagPathKey(path: TagPath): string {
+    return path.join("\u0000");
+  }
+
   /**
    * Where a node sits among its siblings: its place, from 1, in its parent's list in `TAG_CHILD_RANKS`, or 0 when it is not listed.
    */
@@ -360,5 +364,24 @@ export class TagsService {
     const index = siblings?.indexOf(path.at(-1) ?? "") ?? -1;
 
     return index + 1;
+  }
+
+  /**
+   * A tag name as its `tags.slug` column holds it: lowercase, runs of other
+   * characters as one `-`, trimmed. Throws when nothing is left.
+   */
+  public tagSlug(name: string): string {
+    const slug = name
+      .toLowerCase()
+      .replaceAll(/[^a-z\d]+/gu, "-")
+      .replaceAll(/^-|-$/gu, "");
+
+    if (slug === "") {
+      throw new Error(
+        `🚫 The tag name "${name}" has no letters or digits to slug.`,
+      );
+    }
+
+    return slug;
   }
 }

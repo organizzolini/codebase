@@ -299,4 +299,28 @@ describe(TagsService, () => {
       expect(service.tagRank([])).toBe(0);
     });
   });
+
+  describe("tagPathKey", () => {
+    it("tells apart paths whose names join alike", () => {
+      expect(service.tagPathKey(["Sign", "Sign"])).not.toBe(
+        service.tagPathKey(["Sign Sign"]),
+      );
+    });
+  });
+
+  describe("tagSlug", () => {
+    it.each([
+      ["Aspect", "aspect"],
+      ["Sign Stay", "sign-stay"],
+      ["Sign / Sign", "sign-sign"],
+      ["  --Mars's  Retrograde!! ", "mars-s-retrograde"],
+      ["Decan 2", "decan-2"],
+    ])("slugs %s as %s", (name, slug) => {
+      expect(service.tagSlug(name)).toBe(slug);
+    });
+
+    it("refuses a name with no letters or digits", () => {
+      expect(() => service.tagSlug(" / ")).toThrow("no letters or digits");
+    });
+  });
 });

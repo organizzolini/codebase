@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
-import { toMeasuredRows } from "./event-metrics-facts.utilities";
+import { buildTestingModule } from "@codebase/testing/nestjs";
+
+import { EventMetricsFactsRowsService } from "./event-metrics-facts-rows.service";
 
 import type { FactsRow } from "./event-metrics-facts.types";
 
@@ -12,13 +14,21 @@ function row(rest: Partial<FactsRow> & Pick<FactsRow, "level">): FactsRow {
   return { label: null, path: null, period: 0, rank: null, ...rest };
 }
 
-describe(toMeasuredRows, () => {
+describe("toMeasuredRows", () => {
+  let service: EventMetricsFactsRowsService;
+
+  beforeAll(async () => {
+    ({ instance: service } = await buildTestingModule(
+      EventMetricsFactsRowsService,
+    ));
+  });
+
   const request = { levels: 2, metrics: 2 };
 
   it("sorts the rows into the total and a list a level", () => {
     expect.hasAssertions();
 
-    const { levels, total } = toMeasuredRows(
+    const { levels, total } = service.toMeasuredRows(
       [
         row({ level: -1, m0: 5, m1: 3 }),
         row({ level: 0, m0: 4, m1: 2, t0: MARS }),
@@ -40,7 +50,7 @@ describe(toMeasuredRows, () => {
   it("names each group by the keys down to its level, and its parent by those above", () => {
     expect.hasAssertions();
 
-    const { levels, total } = toMeasuredRows(
+    const { levels, total } = service.toMeasuredRows(
       [
         row({ level: -1, m0: 5, m1: 3 }),
         row({ level: 0, m0: 4, m1: 2, t0: MARS }),
@@ -65,7 +75,7 @@ describe(toMeasuredRows, () => {
   it("carries a group's label, path, rank and period", () => {
     expect.hasAssertions();
 
-    const { levels } = toMeasuredRows(
+    const { levels } = service.toMeasuredRows(
       [
         row({
           label: "Mars",
@@ -92,10 +102,13 @@ describe(toMeasuredRows, () => {
   it("reads a metric that is none as none", () => {
     expect.hasAssertions();
 
-    const { total } = toMeasuredRows([row({ level: -1, m0: null, m1: 0 })], {
-      levels: 0,
-      metrics: 2,
-    });
+    const { total } = service.toMeasuredRows(
+      [row({ level: -1, m0: null, m1: 0 })],
+      {
+        levels: 0,
+        metrics: 2,
+      },
+    );
 
     expect(total[0]?.values).toStrictEqual([null, 0]);
   });
@@ -104,7 +117,7 @@ describe(toMeasuredRows, () => {
     expect.hasAssertions();
 
     expect(() =>
-      toMeasuredRows([row({ level: -1, m0: "many" })], {
+      service.toMeasuredRows([row({ level: -1, m0: "many" })], {
         levels: 0,
         metrics: 1,
       }),

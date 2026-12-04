@@ -1,6 +1,7 @@
 import { MetricExpression } from "@codebase/caelundas-db";
 
-import { buildCatalog } from "../src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog.utilities";
+import { EventMetricsCatalogBuilderService } from "../src/modules/events/modules/metrics/modules/catalog/event-metrics-catalog-builder.service";
+import { EventMetricsMeasuresService } from "../src/modules/events/modules/metrics/modules/measures/event-metrics-measures.service";
 
 import type { EventMetricsQueryRequest } from "../src/modules/events/modules/metrics/event-metrics.types";
 import type {
@@ -177,7 +178,9 @@ export function createRequest(
 
 /** The catalog the migration seeds, built the way the service builds it. */
 export function createSeedCatalog(): MetricCatalog {
-  return buildCatalog(createSeedRows());
+  return new EventMetricsCatalogBuilderService(
+    new EventMetricsMeasuresService(),
+  ).buildCatalog(createSeedRows());
 }
 
 /** The rows the migration seeds, as the service reads them. */

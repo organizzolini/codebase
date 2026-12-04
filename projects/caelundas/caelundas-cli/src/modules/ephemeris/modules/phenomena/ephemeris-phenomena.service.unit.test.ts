@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { EphemerisConstantsService } from "../constants-lookup/ephemeris-constants.service";
+import { EphemerisResultService } from "../results/ephemeris-result.service";
 import { EphemerisTimeService } from "../time/ephemeris-time.service";
 
 import { EphemerisPhenomenaService } from "./ephemeris-phenomena.service";
@@ -33,6 +34,7 @@ describe(EphemerisPhenomenaService, () => {
 
   const testingModuleOptions = {
     mocks: [EphemerisConstantsService, EphemerisTimeService],
+    providers: [EphemerisResultService],
   };
 
   beforeAll(async () => {

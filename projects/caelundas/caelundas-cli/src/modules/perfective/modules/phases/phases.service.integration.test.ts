@@ -7,6 +7,7 @@ import { LoggerService } from "@codebase/observability";
 import { MARGIN_MINUTES } from "../../../caelundas/caelundas.constants";
 import { EphemerisService } from "../../../ephemeris/ephemeris.service";
 import { MathService } from "../../../ephemeris/modules/math/math.service";
+import { EphemerisResultService } from "../../../ephemeris/modules/results/ephemeris-result.service";
 import { ProgressiveUtilitiesService } from "../../../progressive/progressive-utilities.service";
 
 import { PhaseCalculationService } from "./modules/calculation/phase-calculation.service";
@@ -24,6 +25,7 @@ const ephemerisService = new EphemerisService(
   createMock(),
   createMock(),
   createMock(),
+  new EphemerisResultService(),
 );
 const logger = new LoggerService();
 const progressiveUtilitiesService = new ProgressiveUtilitiesService(logger);

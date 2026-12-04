@@ -9,6 +9,7 @@ import { EventFilterParametersService } from "../../../filtering/modules/query-b
 import { EventFilterNumbersService } from "../../../filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "../../../filtering/modules/values/event-filter-values.service";
 import { EventGroupingService } from "../../../grouping/event-grouping.service";
+import { EventMetricsMeasuresService } from "../measures/event-metrics-measures.service";
 
 import { EventMetricsFactsService } from "./event-metrics-facts.service";
 
@@ -45,6 +46,7 @@ describe(EventMetricsFactsService, () => {
     EventFilterService,
     EventFilterValuesService,
     EventGroupingService,
+    EventMetricsMeasuresService,
   ];
 
   /** Compiles a request the facts answer, failing the test if they do not. */
