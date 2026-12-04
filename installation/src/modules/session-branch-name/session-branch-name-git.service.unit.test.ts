@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, GitService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -25,7 +25,7 @@ describe(SessionBranchNameGitService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(SessionBranchNameGitService, {
-      mocks: [ExecutionService],
+      mocks: [ExecutionService, GitService],
     });
 
     expect(instance).toBeInstanceOf(SessionBranchNameGitService);

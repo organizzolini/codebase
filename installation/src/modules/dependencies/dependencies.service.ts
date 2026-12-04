@@ -5,7 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, PnpmService } from "@codebase/processes";
 
 import {
   CLUSTER_ID_VARIABLE,
@@ -37,6 +37,7 @@ export class DependenciesService {
 
   constructor(
     private readonly execution: ExecutionService,
+    private readonly pnpm: PnpmService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(DependenciesService.name);
@@ -185,7 +186,7 @@ export class DependenciesService {
     const workspaceRoot = process.cwd();
 
     console.info("📦 Installing Node dependencies...");
-    this.execution.executeOrThrow(["pnpm", "install"], {
+    this.pnpm.runOrThrow(["install"], {
       output: "inherit",
     });
     console.info("✅ Node dependencies installed");

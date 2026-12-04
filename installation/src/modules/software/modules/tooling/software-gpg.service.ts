@@ -5,7 +5,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { ExecutionService, LocatorService } from "@codebase/processes";
+import {
+  ExecutionService,
+  GitService,
+  LocatorService,
+} from "@codebase/processes";
 
 import { NO_KEY_INSTRUCTIONS } from "../../software.constants";
 
@@ -22,6 +26,7 @@ export class SoftwareGpgService {
 
   constructor(
     private readonly execution: ExecutionService,
+    private readonly git: GitService,
     private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
@@ -68,12 +73,7 @@ export class SoftwareGpgService {
     console.info("👍 GPG signing key found");
     console.info(`   Key ID: ${keyId}`);
 
-    const configured = this.execution.execute([
-      "git",
-      "config",
-      "--global",
-      "user.signingkey",
-    ]);
+    const configured = this.git.run(["config", "--global", "user.signingkey"]);
 
     if (configured.status === 0) {
       console.info("👍 git signing already configured globally");
@@ -81,18 +81,15 @@ export class SoftwareGpgService {
       return;
     }
 
-    this.execution.executeOrThrow(
-      ["git", "config", "--global", "user.signingkey", keyId],
-      { output: "inherit" },
-    );
-    this.execution.executeOrThrow(
-      ["git", "config", "--global", "commit.gpgsign", "true"],
-      { output: "inherit" },
-    );
-    this.execution.executeOrThrow(
-      ["git", "config", "--global", "gpg.program", "gpg"],
-      { output: "inherit" },
-    );
+    this.git.runOrThrow(["config", "--global", "user.signingkey", keyId], {
+      output: "inherit",
+    });
+    this.git.runOrThrow(["config", "--global", "commit.gpgsign", "true"], {
+      output: "inherit",
+    });
+    this.git.runOrThrow(["config", "--global", "gpg.program", "gpg"], {
+      output: "inherit",
+    });
     console.info(`✅ git global signing configured with key ${keyId}`);
   }
 

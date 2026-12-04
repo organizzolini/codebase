@@ -4,7 +4,11 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService, LocatorService } from "@codebase/processes";
+import {
+  ExecutionService,
+  HelmService,
+  LocatorService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createFakeMachine } from "../../../../../testing/fake-machine";
@@ -74,7 +78,7 @@ describe(SoftwareHelmPluginsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SoftwareHelmPluginsService, {
-      mocks: [LocatorService, ExecutionService],
+      mocks: [LocatorService, ExecutionService, HelmService],
     });
 
     expect(instance).toBeInstanceOf(SoftwareHelmPluginsService);

@@ -5,7 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { GithubService, PnpmService, stderrOf } from "@codebase/processes";
 
 import {
   BASELINE_ARTIFACT,
@@ -41,7 +41,8 @@ export class ReportCodometerChangesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly execution: ExecutionService,
+    private readonly pnpm: PnpmService,
+    private readonly github: GithubService,
   ) {}
 
   // 🔐 Private Fields
@@ -55,8 +56,7 @@ export class ReportCodometerChangesService {
     const repository = this.configService.get("GITHUB_REPOSITORY", {
       infer: true,
     });
-    const listed = this.execution.execute([
-      "gh",
+    const listed = this.github.run([
       ...buildFindBaselineArguments(repository ?? ""),
     ]);
 
@@ -73,8 +73,7 @@ export class ReportCodometerChangesService {
       return { kind: "none", line: NO_BASELINE_MESSAGE };
     }
 
-    const downloaded = this.execution.execute([
-      "gh",
+    const downloaded = this.github.run([
       "run",
       "download",
       runId,
@@ -112,8 +111,7 @@ export class ReportCodometerChangesService {
       this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir(),
       BODY_FILE_NAME,
     );
-    const body = this.execution.execute([
-      "gh",
+    const body = this.github.run([
       "pr",
       "view",
       pullRequest,
@@ -133,9 +131,8 @@ export class ReportCodometerChangesService {
 
     fs.writeFileSync(bodyFile, body.stdout);
 
-    const { status } = this.execution.execute(
+    const { status } = this.pnpm.run(
       [
-        "pnpm",
         "exec",
         "nx",
         "run",
@@ -160,8 +157,7 @@ export class ReportCodometerChangesService {
       };
     }
 
-    const edited = this.execution.execute([
-      "gh",
+    const edited = this.github.run([
       "pr",
       "edit",
       pullRequest,

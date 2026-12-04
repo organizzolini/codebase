@@ -5,7 +5,7 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { parseDocument } from "yaml";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, PnpmService } from "@codebase/processes";
 
 import {
   ATTEST_IMAGES_OUTPUT_LINE,
@@ -39,6 +39,7 @@ export class PushImagesService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
+    private readonly pnpm: PnpmService,
   ) {}
 
   // 🔐 Private Fields
@@ -107,8 +108,8 @@ export class PushImagesService {
       return 0;
     }
 
-    const { status } = this.execution.execute(
-      ["pnpm", ...pushArguments(path.basename(repository))],
+    const { status } = this.pnpm.run(
+      [...pushArguments(path.basename(repository))],
       { output: "inherit" },
     );
 

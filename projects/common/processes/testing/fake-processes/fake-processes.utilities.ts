@@ -2,8 +2,12 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   ExecutionService,
+  GithubService,
+  GitService,
+  HelmService,
   LocatorService,
   NxService,
+  PnpmService,
   SupervisorService,
 } from "../../src/index";
 
@@ -67,6 +71,10 @@ export function createProcessesFake(): {
       { provide: ExecutionService, useValue: execution },
       { provide: LocatorService, useValue: locator },
       NxService,
+      GitService,
+      GithubService,
+      HelmService,
+      PnpmService,
       { provide: SupervisorService, useValue: supervisor },
     ],
     script: (command, result) => {

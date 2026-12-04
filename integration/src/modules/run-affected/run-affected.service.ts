@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { GitService, PnpmService, stderrOf } from "@codebase/processes";
 
 import {
   INCLUDE_TEMPLATES_VALUE,
@@ -33,7 +33,8 @@ export class RunAffectedService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly execution: ExecutionService,
+    private readonly git: GitService,
+    private readonly pnpm: PnpmService,
   ) {}
 
   // 🔐 Private Fields
@@ -47,10 +48,9 @@ export class RunAffectedService {
     base: string,
     head: string,
   ): RunAffectedFailure | string[] {
-    const mergeBase = this.execution.execute(["git", "merge-base", base, head]);
+    const mergeBase = this.git.run(["merge-base", base, head]);
     const from = mergeBase.status === 0 ? mergeBase.stdout.trim() : base;
-    const diff = this.execution.execute([
-      "git",
+    const diff = this.git.run([
       "diff",
       "--name-only",
       "--no-renames",
@@ -138,7 +138,7 @@ export class RunAffectedService {
    */
   public execute(plan: RunAffectedPlan): number {
     for (const run of plan.runs) {
-      const { status } = this.execution.execute(["pnpm", ...run], {
+      const { status } = this.pnpm.run([...run], {
         output: "inherit",
       });
 

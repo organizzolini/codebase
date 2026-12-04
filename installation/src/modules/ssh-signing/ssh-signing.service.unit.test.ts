@@ -3,7 +3,11 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService, LocatorService } from "@codebase/processes";
+import {
+  ExecutionService,
+  GitService,
+  LocatorService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
@@ -68,7 +72,7 @@ describe(SshSigningService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SshSigningService, {
-      mocks: [LocatorService, ExecutionService],
+      mocks: [LocatorService, ExecutionService, GitService],
     });
 
     expect(instance).toBeInstanceOf(SshSigningService);

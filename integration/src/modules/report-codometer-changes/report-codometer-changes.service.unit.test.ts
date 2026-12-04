@@ -4,7 +4,11 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import {
+  ExecutionService,
+  GithubService,
+  PnpmService,
+} from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -28,7 +32,9 @@ const MEASURE = "pnpm exec nx run codometer-cli:start -- changes";
 const VIEW = "gh pr view 7 --json=body --jq=.body";
 
 describe(ReportCodometerChangesService, () => {
-  const moduleOptions = { mocks: [ConfigService, ExecutionService] };
+  const moduleOptions = {
+    mocks: [ConfigService, ExecutionService, GithubService, PnpmService],
+  };
 
   afterEach(() => {
     vi.unstubAllEnvs();

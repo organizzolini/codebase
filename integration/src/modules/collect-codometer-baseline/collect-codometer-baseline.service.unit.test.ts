@@ -4,7 +4,7 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, GithubService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -24,7 +24,9 @@ const FIND =
   'gh api repos/owner/repository/actions/artifacts?name=codometer-reports-main&per_page=30 --jq=[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id';
 
 describe(CollectCodometerBaselineService, () => {
-  const moduleOptions = { mocks: [ConfigService, ExecutionService] };
+  const moduleOptions = {
+    mocks: [ConfigService, ExecutionService, GithubService],
+  };
 
   afterEach(() => {
     vi.unstubAllEnvs();

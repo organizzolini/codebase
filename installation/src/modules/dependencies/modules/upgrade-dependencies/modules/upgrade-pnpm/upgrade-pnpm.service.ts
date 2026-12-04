@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { ExecutionService, stderrOf } from "@codebase/processes";
+import { PnpmService, stderrOf } from "@codebase/processes";
 
 import { PackageManifestService } from "../package-manifest/package-manifest.service";
 
@@ -18,7 +18,7 @@ export class UpgradePnpmService {
 
   constructor(
     private readonly packageManifest: PackageManifestService,
-    private readonly execution: ExecutionService,
+    private readonly pnpm: PnpmService,
   ) {}
 
   // 🔐 Private Fields
@@ -34,7 +34,7 @@ export class UpgradePnpmService {
    * @throws When the newest release is not found, or pnpm cannot switch.
    */
   public upgrade(): string {
-    const view = this.execution.execute(["pnpm", "view", "pnpm", "version"]);
+    const view = this.pnpm.run(["view", "pnpm", "version"]);
     const version = view.stdout.trim();
 
     if (view.status !== 0 || !VERSION_PATTERN.test(version)) {
@@ -45,7 +45,7 @@ export class UpgradePnpmService {
 
     this.packageManifest.replace("packageManager", `pnpm@${version}`);
 
-    const check = this.execution.execute(["pnpm", "--version"]);
+    const check = this.pnpm.run(["--version"]);
 
     if (check.status !== 0) {
       throw new Error(`pnpm will not switch to ${version}: ${stderrOf(check)}`);

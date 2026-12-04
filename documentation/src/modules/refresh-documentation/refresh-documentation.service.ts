@@ -10,7 +10,7 @@ import { setTimeout } from "node:timers/promises";
 
 import { Injectable } from "@nestjs/common";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, GitService } from "@codebase/processes";
 
 import {
   OPENWIKI_ARGUMENTS,
@@ -50,7 +50,10 @@ import type {
 export class RefreshDocumentationService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly execution: ExecutionService) {}
+  constructor(
+    private readonly execution: ExecutionService,
+    private readonly git: GitService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -77,8 +80,7 @@ export class RefreshDocumentationService {
 
   /** Whether the run changed the wiki's pages, only its bookkeeping, or nothing. */
   private classifyWikiChanges(): WikiChange {
-    const status = this.execution.execute([
-      "git",
+    const status = this.git.run([
       "status",
       "--porcelain",
       "--untracked-files=all",

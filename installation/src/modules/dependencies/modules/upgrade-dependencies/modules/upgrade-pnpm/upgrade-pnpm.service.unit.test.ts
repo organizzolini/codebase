@@ -1,6 +1,6 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, PnpmService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { PackageManifestService } from "../package-manifest/package-manifest.service";
@@ -10,6 +10,7 @@ import { UpgradePnpmService } from "./upgrade-pnpm.service";
 describe(UpgradePnpmService, () => {
   const moduleOptions = {
     mocks: [PackageManifestService, ExecutionService],
+    providers: [PnpmService],
   };
   let service: UpgradePnpmService;
   let packageManifest: PackageManifestService;

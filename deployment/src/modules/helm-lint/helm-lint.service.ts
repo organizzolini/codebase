@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { ExecutionService } from "@codebase/processes";
+import { HelmService } from "@codebase/processes";
 
 import { WORKSPACE_ROOT } from "../helm-releases/helm-releases.constants";
 import { HelmReleasesService } from "../helm-releases/helm-releases.service";
@@ -14,7 +14,7 @@ export class HelmLintService {
 
   constructor(
     private readonly helmReleases: HelmReleasesService,
-    private readonly execution: ExecutionService,
+    private readonly helm: HelmService,
   ) {}
 
   // 🔐 Private Fields
@@ -28,12 +28,8 @@ export class HelmLintService {
   /** Lints each release, stopping at the first that fails, and returns its status. */
   public lint(root = WORKSPACE_ROOT): number {
     for (const release of this.helmReleases.discover(root)) {
-      const { status } = this.execution.execute(
-        [
-          "helm",
-          ...LINT_ARGUMENTS,
-          ...this.helmReleases.chartArguments(root, release),
-        ],
+      const { status } = this.helm.run(
+        [...LINT_ARGUMENTS, ...this.helmReleases.chartArguments(root, release)],
         { output: "inherit" },
       );
 

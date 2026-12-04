@@ -5,7 +5,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { ExecutionService, LocatorService } from "@codebase/processes";
+import {
+  ExecutionService,
+  GitService,
+  LocatorService,
+} from "@codebase/processes";
 
 import {
   ALLOWED_SIGNERS_FILE_NAME,
@@ -28,6 +32,7 @@ export class SshSigningService {
 
   constructor(
     private readonly execution: ExecutionService,
+    private readonly git: GitService,
     private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
@@ -83,15 +88,14 @@ export class SshSigningService {
 
   /** Reads one git setting, or an empty string when it is unset. */
   private readGitSetting(name: string): string {
-    const result = this.execution.execute(["git", "config", "--get", name]);
+    const result = this.git.run(["config", "--get", name]);
 
     return result.status === 0 ? result.stdout.trim() : "";
   }
 
   /** Signs a throwaway commit and reads the signer's public key out of it. */
   private readSignerKey(): string | undefined {
-    const probe = this.execution.execute([
-      "git",
+    const probe = this.git.run([
       "commit-tree",
       EMPTY_TREE_HASH,
       "-m",
@@ -103,12 +107,7 @@ export class SshSigningService {
       return undefined;
     }
 
-    const commit = this.execution.execute([
-      "git",
-      "cat-file",
-      "commit",
-      probe.stdout.trim(),
-    ]);
+    const commit = this.git.run(["cat-file", "commit", probe.stdout.trim()]);
 
     return commit.status === 0 ? readSshPublicKey(commit.stdout) : undefined;
   }
@@ -161,8 +160,8 @@ export class SshSigningService {
 
     const file = this.writeAllowedSigners(email, publicKey);
 
-    this.execution.executeOrThrow(
-      ["git", "config", "--global", "gpg.ssh.allowedSignersFile", file],
+    this.git.runOrThrow(
+      ["config", "--global", "gpg.ssh.allowedSignersFile", file],
       { output: "inherit" },
     );
     console.info(`🔏 SSH signatures are verified against ${file}.`);

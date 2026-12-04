@@ -6,6 +6,7 @@ import { ConfigService } from "@nestjs/config";
 
 import {
   ExecutionService,
+  GitService,
   requireSuccess,
   requireVariable,
 } from "@codebase/processes";
@@ -40,6 +41,7 @@ export class VersionPackagesService {
     private readonly imageBuildFilesService: ImageBuildFilesService,
     private readonly mainTipService: MainTipService,
     private readonly execution: ExecutionService,
+    private readonly git: GitService,
     private readonly tagPackagesService: TagPackagesService,
   ) {}
 
@@ -61,8 +63,7 @@ export class VersionPackagesService {
     );
 
     requireSuccess(
-      this.execution.execute([
-        "git",
+      this.git.run([
         "remote",
         "set-url",
         "origin",

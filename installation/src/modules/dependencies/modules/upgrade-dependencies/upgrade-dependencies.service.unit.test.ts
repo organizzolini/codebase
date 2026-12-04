@@ -12,7 +12,11 @@ import {
   vi,
 } from "vitest";
 
-import { ExecutionService, SupervisorService } from "@codebase/processes";
+import {
+  ExecutionService,
+  GitService,
+  SupervisorService,
+} from "@codebase/processes";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -57,6 +61,7 @@ describe(UpgradeDependenciesService, () => {
       UpgradeNodeService,
       UpgradePnpmService,
       UpgradePythonService,
+      GitService,
     ],
   };
   let service: UpgradeDependenciesService;
@@ -112,6 +117,7 @@ describe(UpgradeDependenciesService, () => {
       ],
       providers: [
         ExecutionService,
+        GitService,
         SupervisorService,
         { provide: ConfigService, useValue: new ConfigService() },
       ],

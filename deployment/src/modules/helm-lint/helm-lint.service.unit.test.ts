@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, HelmService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -70,7 +70,7 @@ describe(HelmLintService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(HelmLintService, {
-      mocks: [ExecutionService, HelmReleasesService],
+      mocks: [ExecutionService, HelmReleasesService, HelmService],
     });
 
     expect(instance).toBeInstanceOf(HelmLintService);

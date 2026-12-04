@@ -4,7 +4,7 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService } from "@codebase/processes";
+import { ExecutionService, PnpmService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -165,7 +165,7 @@ describe(PushImagesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(PushImagesService, {
-      mocks: [ConfigService, ExecutionService],
+      mocks: [ConfigService, ExecutionService, PnpmService],
     });
 
     expect(instance).toBeInstanceOf(PushImagesService);

@@ -7,6 +7,7 @@ import { ConfigService } from "@nestjs/config";
 
 import {
   ExecutionService,
+  PnpmService,
   requireVariable,
   stderrOf,
 } from "@codebase/processes";
@@ -49,6 +50,7 @@ export class PublishPackagesService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
+    private readonly pnpm: PnpmService,
     private readonly releaseGroupService: ReleaseGroupService,
   ) {}
 
@@ -150,9 +152,8 @@ export class PublishPackagesService {
     console.info(PUBLISHING_MESSAGE);
     fs.rmSync(summary, { force: true });
     fs.writeFileSync(published, "");
-    const { status } = this.execution.execute(
+    const { status } = this.pnpm.run(
       [
-        "pnpm",
         "-r",
         ...roots.flatMap((root) => ["--filter", `./${root}`]),
         "publish",
