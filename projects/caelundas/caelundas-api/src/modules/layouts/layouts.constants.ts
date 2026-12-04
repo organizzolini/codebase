@@ -14,7 +14,6 @@ const DAY_MINUTES = 1440;
 export const COLUMN_MINUTES: Readonly<Record<TimelineScale, number>> = {
   [TimelineScale.DAY]: 15,
   [TimelineScale.MONTH]: DAY_MINUTES,
-  [TimelineScale.QUARTER]: 7 * DAY_MINUTES,
   [TimelineScale.WEEK]: DAY_MINUTES,
   [TimelineScale.YEAR]: 30.436_875 * DAY_MINUTES,
 };

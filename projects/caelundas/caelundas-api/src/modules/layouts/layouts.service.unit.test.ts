@@ -62,10 +62,6 @@ describe(LayoutsService, () => {
       end: new Date("2026-11-01T00:00:00.000Z"),
       start: new Date("2026-10-01T00:00:00.000Z"),
     });
-    expect(visible(TimelineScale.QUARTER)).toStrictEqual({
-      end: new Date("2027-01-03T00:00:00.000Z"),
-      start: new Date("2026-09-27T00:00:00.000Z"),
-    });
   });
 
   it("works out the days of the other layouts, a month by its six weeks", () => {

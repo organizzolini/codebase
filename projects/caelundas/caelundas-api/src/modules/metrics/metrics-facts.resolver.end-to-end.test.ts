@@ -159,7 +159,7 @@ describe("metrics facts end-to-end suite", { timeout: 60_000 }, () => {
     ).toBeGreaterThanOrEqual(1);
   });
 
-  it.each(["day", "week", "month", "quarter", "year"])(
+  it.each(["day", "week", "month", "year"])(
     "groups by %s from the facts as from the events",
     async (field) => {
       expect.hasAssertions();

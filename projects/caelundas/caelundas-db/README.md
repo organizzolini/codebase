@@ -109,7 +109,7 @@ application's `ConfigModule` must be global, and spreads
 | `Metric`                    | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
 | `MetricExpression`          | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
 | `CalendarEventFact`         | `calendar_event_facts`                             | One measure at one filter a row: `filter_id`, `measure_id`, `measurement`                   |
-| `Dimension`                 | `dimensions`                                       | Seeded catalog: a way events are sliced (name, day, week, month, quarter, year, tag)        |
+| `Dimension`                 | `dimensions`                                       | Seeded catalog: a way events are sliced (name, day, week, month, year, tag)                 |
 | `DimensionEdge`             | `dimension_edges`                                  | Seeded `@Graph` edges: a time dimension and the coarser one it rolls up into                |
 | `Group`                     | `groups`                                           | Seeded catalog: a set of dimensions (day, tag, day and tag, ...)                            |
 | `GroupDimension`            | `group_dimensions`                                 | The dimensions of a group                                                                   |
@@ -195,7 +195,8 @@ defaults, declared here as
 Each migration has its `-up.sql` and `-down.sql` beside it, linted by `sqlfluff` and
 checked by `squawk`. `1795725171000` creates the whole schema; `1796200000000` adds a
 `rank` to dimensions, groups, measures and metrics, the source index of `dimension_edges`,
-and flips each dimension edge so the coarser dimension is the parent.
+and flips each dimension edge so the coarser dimension is the parent; `1796300000000` removes the
+quarter dimension and group, with the facts filtered by it, and links a year over its months.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

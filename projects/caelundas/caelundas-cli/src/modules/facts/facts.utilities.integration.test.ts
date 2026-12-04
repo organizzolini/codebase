@@ -318,15 +318,7 @@ describe("metrics facts", () => {
 
     await expect(
       names(`select slug as name from dimensions order by slug`),
-    ).resolves.toStrictEqual([
-      "day",
-      "month",
-      "name",
-      "quarter",
-      "tag",
-      "week",
-      "year",
-    ]);
+    ).resolves.toStrictEqual(["day", "month", "name", "tag", "week", "year"]);
     await expect(
       names(
         `select s.slug || '>' || t.slug as name
@@ -334,12 +326,7 @@ describe("metrics facts", () => {
         join dimensions s on s.id = e.source_node
         join dimensions t on t.id = e.target_node order by 1`,
       ),
-    ).resolves.toStrictEqual([
-      "month>day",
-      "quarter>month",
-      "week>day",
-      "year>quarter",
-    ]);
+    ).resolves.toStrictEqual(["month>day", "week>day", "year>month"]);
     await expect(
       names(
         `select g.slug || '=' || string_agg(d.slug, '+' order by d.slug) as name
@@ -352,7 +339,6 @@ describe("metrics facts", () => {
       "day=day",
       "month=month",
       "name=name",
-      "quarter=quarter",
       "tag=tag",
       "week=week",
       "year=year",

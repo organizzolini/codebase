@@ -145,7 +145,7 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
   });
 
   describe("derived fields", () => {
-    it("reads the year, quarter and month in each event's own zone", async () => {
+    it("reads the year and month in each event's own zone", async () => {
       expect.hasAssertions();
 
       await expect(derive("year")).resolves.toStrictEqual({
@@ -153,9 +153,6 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
         [MARS_RETROGRADE]: "2026",
         [MOON_CONJUNCT_MARS]: "2026",
         [SUN_ENTERS_ARIES]: "2026",
-      });
-      await expect(derive("quarter")).resolves.toMatchObject({
-        [MARS_RETROGRADE]: "2026-Q1",
       });
       await expect(derive("month")).resolves.toMatchObject({
         [MARS_RETROGRADE]: "2026-03",

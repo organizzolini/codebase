@@ -7,7 +7,6 @@ const service = new GroupingLabelsService();
 describe(GroupingLabelsService, () => {
   it.each([
     { expected: "2026", field: "year", key: "2026" },
-    { expected: "Q1 2026", field: "quarter", key: "2026-Q1" },
     { expected: "March 2026", field: "month", key: "2026-03" },
     { expected: "Week of March 1, 2026", field: "week", key: "2026-03-01" },
     {

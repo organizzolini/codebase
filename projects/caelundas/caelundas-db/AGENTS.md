@@ -118,8 +118,8 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   (`unique-names`, `unique-tags`, `covered-duration`, the longest, shortest and median progressive duration),
   which the API reads from the events. A perfective event lasts no minutes and every other event is
   progressive, so the old `progressive-duration` equalled `duration` and was merged into it. `dimensions` are
-  the ways events are sliced (`name`, `day`, `week`, `month`, `quarter`, `year`, `tag`); the time ones are a
-  graph in `dimension_edges` (a `@Graph` edge: day to week and month, month to quarter, quarter to year), and
+  the ways events are sliced (`name`, `day`, `week`, `month`, `year`, `tag`); the time ones are a
+  graph in `dimension_edges` (a `@Graph` edge: day to week and month, month to year), and
   `tag` is flat, its values the rows of `tags`. `groups` are sets of dimensions (`group_dimensions`), one
   dimension each for now, and stay a table for the dimensions that will not mirror a group. `filters`
   instantiate a group by pinning a `period`, a `tag_id` or an `event_name` (never a copied name): a day
@@ -143,7 +143,7 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   through `metric_id`), and a measure stored in the facts carries its `aggregate` (`sum`, `min` or `max`),
   `expression` and `predicate`, SQL over `calendar_events` as `e` that the CLI's refresh and the API's
   reads build their statements from. They are seeded by the migration, never written from user input.
-- **Two migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It is unreleased, so it holds only those changes; the `stars`, `constellations` and `constellation_edges` tables stay as they are. Never edit a migration that has run; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
+- **Three migrations.** `1795725171000` creates the whole schema, the functions, the triggers, the tag trees and tag sets views and the seed included, and sets the role's default `search_path`, which PgBouncer drops from the startup parameters. `1796200000000` gives dimensions, groups, measures and metrics the `rank` every facet has, adds the source index the `@Graph` edge of `dimension_edges` declares, and points each dimension edge from the coarser dimension to the finer, so a parent is the one a dimension rolls up from, as in `tag_edges`. It is unreleased, so it holds only those changes; the `stars`, `constellations` and `constellation_edges` tables stay as they are. `1796300000000` removes the quarter: its dimension, its group, the facts filtered by it, and the edges through it, so a year sits directly over its months. Never edit a migration that has run; add the next one with `nx run caelundas-db:migration:generate`, then apply the hand edits the README lists.
 
 - **`documentation/metric-expressions.md` is generated** between its markers by
   `nx run caelundas-db:metric-expressions` (the `caelundas-cli` `metric-expressions` command, kept

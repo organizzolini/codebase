@@ -19,7 +19,7 @@ export class EventGroupingEntity {
 
   @Field(() => [EventGroupLevelEntity], {
     description:
-      "Up to three levels, outermost first, by tag root or by year, quarter, month, week, day, weekday, hour or duration.",
+      "Up to three levels, outermost first, by tag root or by year, month, week, day, weekday, hour or duration.",
     nullable: true,
   })
   levels?: EventGroupLevelEntity[] | null;

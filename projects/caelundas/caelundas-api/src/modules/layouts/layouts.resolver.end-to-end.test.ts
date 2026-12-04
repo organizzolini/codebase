@@ -106,7 +106,7 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
     const anchor = "2026-10-22T12:00:00.000Z";
     const columns: Record<string, null | number> = {};
 
-    for (const scale of ["DAY", "WEEK", "MONTH", "QUARTER", "YEAR"]) {
+    for (const scale of ["DAY", "WEEK", "MONTH", "YEAR"]) {
       const { columnMinutes } = await windowsOf({
         anchor,
         layout: "TIMELINE",
@@ -119,7 +119,6 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
     expect(columns["DAY"]).toBe(15);
     expect(columns["WEEK"]).toBe(1440);
     expect(columns["MONTH"]).toBe(1440);
-    expect(columns["QUARTER"]).toBe(10_080);
     expect(columns["YEAR"]).toBeCloseTo(43_829.1, 1);
   });
 

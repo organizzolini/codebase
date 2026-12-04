@@ -67,7 +67,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **predicate**:
 - **progressive**:
 - **provenance**: The build attestation BuildKit attaches to a pushed image, which these images leave off so each tag stays one GHCR version.
-- **quarter**: The calendar quarter of the year, one of the levels events can be grouped by.
 - **radius**: Distance in pixels from the pole, as in the inner and outer radius of the rings stars are drawn on.
 - **reddest**: Test name for the stars at the red end of the color ramp.
 - **retrograde**: A planet's apparent backward motion, as a tag and sample event.

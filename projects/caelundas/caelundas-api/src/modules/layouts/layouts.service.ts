@@ -33,7 +33,7 @@ export class LayoutsService {
   // 🔏 Private Methods
 
   /**
-   * The timeline axis span at a scale, with quarters widened to whole weeks.
+   * The timeline axis span at a scale, for each scale.
    */
   private getTimelineDays(scale: TimelineScale, anchor: Date): Period {
     const year = anchor.getUTCFullYear();
@@ -52,16 +52,6 @@ export class LayoutsService {
       return {
         end: new Date(Date.UTC(year, month + 1, 1)),
         start: new Date(Date.UTC(year, month, 1)),
-      };
-    }
-
-    if (scale === TimelineScale.QUARTER) {
-      const first = new Date(Date.UTC(year, month - (month % 3), 1));
-      const next = new Date(Date.UTC(year, month - (month % 3) + 3, 1));
-
-      return {
-        end: this.shiftDays(next, (WEEK_DAYS - next.getUTCDay()) % WEEK_DAYS),
-        start: this.shiftDays(first, -first.getUTCDay()),
       };
     }
 

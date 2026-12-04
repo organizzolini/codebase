@@ -251,7 +251,7 @@ input EventGroupLevelInput {
   depth: Int
 
   """
-  What to group by: tag:<root tag id> for a tag root, or year, quarter, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in.
+  What to group by: tag:<root tag id> for a tag root, or year, month, week, day, weekday or hour from each event's start, the same with an end- prefix (end-month) from its end, or duration, in the zone it was observed in.
   """
   field: String!
 
@@ -294,7 +294,7 @@ input EventGroupingInput {
   colorBy: EventGroupLevelInput
 
   """
-  Up to three levels, outermost first, by tag root or by year, quarter, month, week, day, weekday, hour or duration.
+  Up to three levels, outermost first, by tag root or by year, month, week, day, weekday, hour or duration.
   """
   levels: [EventGroupLevelInput!]
 }
@@ -433,7 +433,7 @@ enum Layout {
 
 type LayoutGrid {
   """
-  How long one column of the timeline's axis lasts at its scale, in minutes: 15 for a day, a day for a week or a month, a week for a quarter, an average month for a year. Null for a layout other than the timeline.
+  How long one column of the timeline's axis lasts at its scale, in minutes: 15 for a day, a day for a week or a month, an average month for a year. Null for a layout other than the timeline.
   """
   columnMinutes: Float
 }
@@ -1005,12 +1005,11 @@ type SkyfieldMeasurements {
 }
 
 """
-The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a quarter in weeks, a year in months.
+The span the timeline shows at once: a day in fifteen-minute columns, a week or a month in days, a year in months.
 """
 enum TimelineScale {
   DAY
   MONTH
-  QUARTER
   WEEK
   YEAR
 }

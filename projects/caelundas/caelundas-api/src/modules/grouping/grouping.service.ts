@@ -71,8 +71,6 @@ export class GroupingService {
         )?.value ?? "",
       hour: () => String(hour).padStart(2, "0"),
       month: () => day.slice(0, 7),
-      quarter: () =>
-        `${day.slice(0, 4)}-Q${String(Math.floor((Number(day.slice(5, 7)) + 2) / 3))}`,
       week: () =>
         new Date(Date.parse(`${day}T00:00:00Z`) - weekday * 86_400_000)
           .toISOString()

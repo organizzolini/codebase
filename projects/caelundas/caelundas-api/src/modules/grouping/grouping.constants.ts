@@ -52,14 +52,12 @@ export const MAXIMUM_GROUP_FIELD_LENGTH = 64;
 /** Ids of start, end or duration fields; a bare period is the start's. */
 export const CALENDAR_GROUP_IDS = [
   "year",
-  "quarter",
   "month",
   "week",
   "day",
   "weekday",
   "hour",
   "end-year",
-  "end-quarter",
   "end-month",
   "end-week",
   "end-day",

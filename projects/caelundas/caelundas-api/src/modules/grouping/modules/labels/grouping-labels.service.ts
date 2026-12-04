@@ -52,12 +52,6 @@ export class GroupingLabelsService {
       return this.writeDay(`${key}-15`, { month: "long", year: "numeric" });
     }
 
-    if (period === "quarter") {
-      const [year = "", quarter = ""] = key.split("-");
-
-      return `${quarter} ${year}`;
-    }
-
     if (period === "week") {
       return `Week of ${this.writeDay(key, { day: "numeric", month: "long", year: "numeric" })}`;
     }
