@@ -1,9 +1,9 @@
 import { CalendarDays } from "lucide-react";
 import { useMemo } from "react";
 
-import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
-import { keepHiddenValues } from "../../../../../../controls/query-cascader/query-cascader.utilities";
-import { toTaggedIds } from "../../../group-strip/components/group-strip-items/group-strip-items.utilities";
+import { toTaggedIds } from "../../../../querying/query-bar/components/group-strip/components/group-strip-items/group-strip-items.utilities";
+import { QueryCascader } from "../../query-cascader";
+import { keepHiddenValues } from "../../query-cascader.utilities";
 
 import { TAG_PARENT_VALUE } from "./filter-cascader.constants";
 import {
@@ -16,7 +16,7 @@ import {
 import type {
   EventFilterField,
   EventFilterQuery,
-} from "../event-filter-model/event-filters.types";
+} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { ReactNode } from "react";
 
 // 🔖 Type

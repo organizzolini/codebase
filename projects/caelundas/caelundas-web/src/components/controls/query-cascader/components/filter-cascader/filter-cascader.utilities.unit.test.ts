@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { createEventFilterFields } from "../event-filter-model/event-filter-fields.utilities";
+import { createEventFilterFields } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
 
 import { TAG_PARENT_VALUE } from "./filter-cascader.constants";
 import {
@@ -10,7 +10,7 @@ import {
   toFilterValue,
 } from "./filter-cascader.utilities";
 
-import type { EventFilterQuery } from "../event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const FIELDS = createEventFilterFields([
   {

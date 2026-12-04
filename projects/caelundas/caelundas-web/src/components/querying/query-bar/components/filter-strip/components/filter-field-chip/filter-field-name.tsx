@@ -3,10 +3,10 @@ import { useMemo } from "react";
 import { Button, ButtonGroupText } from "@codebase/presentation";
 
 import { CHIP_CLASS_NAME } from "../../../../../../controls/chip/chip.constants";
+import { TAG_PARENT_VALUE } from "../../../../../../controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 import { QueryStripFacet } from "../../../query-strip-facet/query-strip-facet";
 import { createFacetMenu } from "../../../query-strip-facet/query-strip-facet.utilities";
 import { DERIVED_FIELD_IDS } from "../event-filter-model/event-filters.constants";
-import { TAG_PARENT_VALUE } from "../filter-cascader/filter-cascader.constants";
 
 import { createFieldItems, moveRuleField } from "./filter-field-chip.utilities";
 

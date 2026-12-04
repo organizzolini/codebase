@@ -1,6 +1,6 @@
+import { TAG_PARENT_VALUE } from "../../../../../../controls/query-cascader/components/filter-cascader/filter-cascader.constants";
 import { createTagParent } from "../../../group-strip/group-strip.utilities";
 import { TAG_FIELD_PREFIX } from "../event-filter-model/event-filters.constants";
-import { TAG_PARENT_VALUE } from "../filter-cascader/filter-cascader.constants";
 
 import type {
   EventFilterField,

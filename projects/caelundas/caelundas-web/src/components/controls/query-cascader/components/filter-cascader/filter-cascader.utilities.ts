@@ -1,18 +1,18 @@
 import { flattenFilterRules } from "@codebase/presentation";
 
-import {
-  TAG_ALSO_UNDER,
-  TAG_FOLDER,
-} from "../../../../../../controls/filter-tag-editor/filter-tag-editor.constants";
-import { SIGN_ROOT_NAME } from "../../../../../../events/event-query-menu/event-query-menu.constants";
+import { SIGN_ROOT_NAME } from "../../../../events/event-query-menu/event-query-menu.constants";
+import { describeTagOption } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
+import { TAG_FIELD_PREFIX } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import {
   isOfferedRow,
   nestZodiacNodes,
-} from "../../../group-strip/components/group-strip-items/group-strip-items.utilities";
-import { SHARED_SEPARATOR } from "../../../group-strip/group-strip.constants";
-import { createTagParent } from "../../../group-strip/group-strip.utilities";
-import { describeTagOption } from "../event-filter-model/event-filter-fields.utilities";
-import { TAG_FIELD_PREFIX } from "../event-filter-model/event-filters.constants";
+} from "../../../../querying/query-bar/components/group-strip/components/group-strip-items/group-strip-items.utilities";
+import { SHARED_SEPARATOR } from "../../../../querying/query-bar/components/group-strip/group-strip.constants";
+import { createTagParent } from "../../../../querying/query-bar/components/group-strip/group-strip.utilities";
+import {
+  TAG_ALSO_UNDER,
+  TAG_FOLDER,
+} from "../../../filter-tag-editor/filter-tag-editor.constants";
 
 import {
   COMBINATOR,
@@ -25,7 +25,7 @@ import type {
   EventFilterField,
   EventFilterQuery,
   EventFilterRule,
-} from "../event-filter-model/event-filters.types";
+} from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type { CascaderNode, FilterOption } from "@codebase/presentation";
 
 // 🔏 Private Functions

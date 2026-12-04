@@ -1,12 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { createEventFilterFields } from "../event-filter-model/event-filter-fields.utilities";
-import { EMPTY_EVENT_FILTER } from "../event-filter-model/event-filter-tree.constants";
+import { createEventFilterFields } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-fields.utilities";
+import { EMPTY_EVENT_FILTER } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-tree.constants";
 
 import { FilterCascader } from "./filter-cascader";
 
-import type { EventFilterQuery } from "../event-filter-model/event-filters.types";
+import type { EventFilterQuery } from "../../../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 
 const FIELDS = createEventFilterFields([
   {
