@@ -4,19 +4,24 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createQueryValue,
   QUERY_EVENT,
-} from "../../../../../../../../testing/calendar/calendar-event-query";
-import { useFilterSections } from "../../../../../../../hooks/query/use-filter-sections/use-filter-sections";
-import { createEventGroupFields } from "../../../../../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { buildGroupSections } from "../event-query-group/event-query-group.utilities";
-import { buildSortSections } from "../event-query-sort/event-query-sort.utilities";
+} from "../../../../../../testing/calendar/calendar-event-query";
+import { createEventGroupFields } from "../../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
+import { useFilterSections } from "../../../use-filter-sections/use-filter-sections";
+import { useGroupSections } from "../use-group-sections/use-group-sections";
+import { useSortSections } from "../use-sort-sections/use-sort-sections";
 
-import { buildTagItems } from "./event-query-tags.utilities";
+import { useTagItems } from "./use-tag-items";
 
 import type {
   CalendarEventRecord,
   EventFacet,
   EventFacetValue,
-} from "../../../../../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+} from "../../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+const { buildSortSections } = renderHook(() => useSortSections()).result
+  .current;
+
+const { buildGroupSections } = renderHook(() => useGroupSections()).result
+  .current;
 
 const { buildFilterSections } = renderHook(() => useFilterSections()).result
   .current;
@@ -61,7 +66,17 @@ const SIGN_EVENT: CalendarEventRecord = {
   })),
 };
 
-describe(buildTagItems, () => {
+const { buildTagItems } = renderHook(() => useTagItems()).result.current;
+
+describe(useTagItems, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useTagItems());
+
+    expect(result.current).toStrictEqual({
+      buildTagItems: expect.any(Function) as unknown,
+    });
+  });
+
   it("draws Element, Modality and Polarity inside Zodiac after its signs", () => {
     const items = buildTagItems(
       SIGN_EVENT,

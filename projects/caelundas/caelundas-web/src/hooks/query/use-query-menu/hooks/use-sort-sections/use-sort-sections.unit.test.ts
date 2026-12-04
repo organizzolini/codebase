@@ -1,13 +1,26 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
   createQueryValue,
   QUERY_EVENT,
-} from "../../../../../../../../testing/calendar/calendar-event-query";
+} from "../../../../../../testing/calendar/calendar-event-query";
 
-import { buildSortSections } from "./event-query-sort.utilities";
+import { useSortSections } from "./use-sort-sections";
 
-describe(buildSortSections, () => {
+const { buildSortSections } = renderHook(() => useSortSections()).result
+  .current;
+
+describe(useSortSections, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useSortSections());
+
+    expect(result.current).toStrictEqual({
+      buildSortSections: expect.any(Function) as unknown,
+      isTagSortable: expect.any(Function) as unknown,
+    });
+  });
+
   it("lists the whole tag tree, graying the tags a sort cannot rank by", () => {
     const { tags } = buildSortSections(QUERY_EVENT, createQueryValue());
 

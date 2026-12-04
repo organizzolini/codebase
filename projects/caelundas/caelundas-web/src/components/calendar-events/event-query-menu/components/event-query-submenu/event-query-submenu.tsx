@@ -8,6 +8,7 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
+import { useMenuClick } from "../../../../../hooks/query/use-query-menu/hooks/use-menu-click/use-menu-click";
 import { BranchSplitButton } from "../../../../calendar-query/branch-split-button/branch-split-button";
 import { COUNT_BADGE_CLASS_NAME } from "../../../../calendar-query/branch-split-button/branch-split-button.constants";
 import { toCountText } from "../../../../calendar-query/branch-split-button/branch-split-button.utilities";
@@ -17,7 +18,6 @@ import {
   DIRECTION_MARKS,
   SECTION_LABELS,
 } from "./event-query-submenu.constants";
-import { stopMenuClick } from "./event-query-submenu.utilities";
 
 import type {
   EventQueryItem,
@@ -46,6 +46,7 @@ export function EventQuerySubmenu(
   const { className, icon, items, label } = properties;
 
   // 🪝 Hooks
+  const { stopMenuClick } = useMenuClick();
 
   // 🏗 Setup
   const sections = [

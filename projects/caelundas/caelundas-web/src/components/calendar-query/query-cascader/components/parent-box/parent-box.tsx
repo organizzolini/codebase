@@ -1,9 +1,6 @@
 import { Check } from "lucide-react";
 
-import {
-  keepPress,
-  swallowPress,
-} from "../../../branch-split-button/branch-split-button.utilities";
+import { useSplitButton } from "../../../../../hooks/query/use-split-button/use-split-button";
 
 import {
   keepKey,
@@ -56,6 +53,7 @@ export function ParentBox(
   } = properties;
 
   // 🪝 Hooks
+  const { keepPress, swallowPress } = useSplitButton();
 
   // 🏗 Setup
   const off = disabled === true;

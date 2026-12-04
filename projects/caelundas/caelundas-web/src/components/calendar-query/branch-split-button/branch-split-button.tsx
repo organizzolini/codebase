@@ -1,15 +1,11 @@
 import { Network } from "lucide-react";
 
+import { useSplitButton } from "../../../hooks/query/use-split-button/use-split-button";
+
 import {
   BUTTON_CLASS_NAME,
   BUTTON_LEVEL_CLASS_NAMES,
 } from "./branch-split-button.constants";
-import {
-  keepPress,
-  swallowPress,
-  toSplitLabel,
-  toSplitPressed,
-} from "./branch-split-button.utilities";
 
 import type { SplitLevel } from "./branch-split-button.types";
 import type { MouseEvent, ReactNode } from "react";
@@ -53,6 +49,8 @@ export function BranchSplitButton(
   } = properties;
 
   // 🪝 Hooks
+  const { keepPress, swallowPress, toSplitLabel, toSplitPressed } =
+    useSplitButton();
 
   // 🏗 Setup
   const label = toSplitLabel(name, level, total);

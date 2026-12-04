@@ -1,8 +1,9 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { getTagColor } from "./calendar-tag-colors.utilities";
+import { useTagColor } from "./use-tag-color";
 
-import type { CalendarEventTag } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventTag } from "../../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 
 const tag = (path: string): CalendarEventTag => ({
   depth: 0,
@@ -11,7 +12,17 @@ const tag = (path: string): CalendarEventTag => ({
   path,
 });
 
-describe(getTagColor, () => {
+const { getTagColor } = renderHook(() => useTagColor()).result.current;
+
+describe(useTagColor, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useTagColor());
+
+    expect(result.current).toStrictEqual({
+      getTagColor: expect.any(Function) as unknown,
+    });
+  });
+
   it("gives every tag beneath a root that root's color", () => {
     expect(getTagColor(tag("Aspect / Simple / Major"))).toBe(
       getTagColor(tag("Aspect")),

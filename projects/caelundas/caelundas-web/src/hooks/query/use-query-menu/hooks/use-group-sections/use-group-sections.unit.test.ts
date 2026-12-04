@@ -1,13 +1,27 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
   createQueryValue,
   QUERY_EVENT,
-} from "../../../../../../../../testing/calendar/calendar-event-query";
+} from "../../../../../../testing/calendar/calendar-event-query";
 
-import { buildGroupSections } from "./event-query-group.utilities";
+import { useGroupSections } from "./use-group-sections";
 
-describe(buildGroupSections, () => {
+const { buildGroupSections } = renderHook(() => useGroupSections()).result
+  .current;
+
+describe(useGroupSections, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useGroupSections());
+
+    expect(result.current).toStrictEqual({
+      buildGroupSections: expect.any(Function) as unknown,
+      isTagGroupable: expect.any(Function) as unknown,
+      splitTag: expect.any(Function) as unknown,
+    });
+  });
+
   it("lists the event's tags and the periods of its start and end", () => {
     const { tags, timings } = buildGroupSections(
       QUERY_EVENT,

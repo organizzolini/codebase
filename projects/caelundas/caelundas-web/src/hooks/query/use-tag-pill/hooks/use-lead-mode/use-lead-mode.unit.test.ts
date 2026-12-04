@@ -1,8 +1,19 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { getLeadMode } from "./tag-lead.utilities";
+import { useLeadMode } from "./use-lead-mode";
 
-describe(getLeadMode, () => {
+const { getLeadMode } = renderHook(() => useLeadMode()).result.current;
+
+describe(useLeadMode, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useLeadMode());
+
+    expect(result.current).toStrictEqual({
+      getLeadMode: expect.any(Function) as unknown,
+    });
+  });
+
   it("draws an icon as an icon under either setting", () => {
     expect(getLeadMode({ kind: "icon", value: "tag" }, "glyphs")).toBe("icon");
     expect(getLeadMode({ kind: "icon", value: "tag" }, "emojis")).toBe("icon");

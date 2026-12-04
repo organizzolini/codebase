@@ -1,3 +1,4 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import {
@@ -5,14 +6,25 @@ import {
   QUERY_EVENT,
 } from "../../../../testing/calendar/calendar-event-query";
 
-import {
-  formatPeriodValue,
-  listEventTags,
-  readLocalHour,
-  readLocalWeekday,
-} from "./event-query-menu.utilities";
+import { useQueryMenu } from "./use-query-menu";
 
-describe("event query menu utilities", () => {
+const { formatPeriodValue, listEventTags, readLocalHour, readLocalWeekday } =
+  renderHook(() => useQueryMenu()).result.current;
+
+describe(useQueryMenu, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useQueryMenu());
+
+    expect(result.current).toStrictEqual({
+      formatPeriodValue: expect.any(Function) as unknown,
+      getTagDepth: expect.any(Function) as unknown,
+      listEventTags: expect.any(Function) as unknown,
+      nestZodiacDimensions: expect.any(Function) as unknown,
+      readLocalHour: expect.any(Function) as unknown,
+      readLocalWeekday: expect.any(Function) as unknown,
+    });
+  });
+
   describe(listEventTags, () => {
     it("lists each root first, then its tags and those above them in tree order", () => {
       const { fields } = createQueryValue();

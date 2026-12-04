@@ -1,12 +1,23 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  createTagIcons,
-  getTagGlyph,
-  getTagLead,
-} from "./tag-pill-label.utilities";
+import { useTagPill } from "./use-tag-pill";
 
-describe("tag-pill-label utilities", () => {
+const { createTagIcons, getTagGlyph, getTagLead } = renderHook(() =>
+  useTagPill(),
+).result.current;
+
+describe(useTagPill, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useTagPill());
+
+    expect(result.current).toStrictEqual({
+      createTagIcons: expect.any(Function) as unknown,
+      getTagGlyph: expect.any(Function) as unknown,
+      getTagLead: expect.any(Function) as unknown,
+    });
+  });
+
   describe(createTagIcons, () => {
     it("maps each root and each tag with an icon by its id, across the facets", () => {
       const icons = createTagIcons([
