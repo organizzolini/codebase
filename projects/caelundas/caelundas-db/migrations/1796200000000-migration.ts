@@ -1,8 +1,7 @@
 import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
- * Gives every facet one shape: a `rank` on dimensions, groups, measures and metrics, as on tags. Adds the source index a `@Graph` edge generates to
- * `dimension_edges`, points each edge from the coarser dimension to the finer, gives measures the SQL that computes them, and names the day a filter pins `date`, not `period`.
+ * Gives every facet a `rank`, as tags have, adds the source index a `@Graph` edge generates to `dimension_edges` and points each edge from the coarser dimension to the finer, gives measures their SQL, and names a filter's pinned day `date`, not `period`.
  */
 export class Migration1796200000000 implements MigrationInterface {
   name = "Migration1796200000000";

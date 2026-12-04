@@ -63,7 +63,6 @@ export class MetricsService {
     const field = this.factsService.readField(query.filter, query.grouping);
 
     if (
-      span.dates === null ||
       field === undefined ||
       !this.factsService.canMeasure({ catalog, metrics })
     ) {
