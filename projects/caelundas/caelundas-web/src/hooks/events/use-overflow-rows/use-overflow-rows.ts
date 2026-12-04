@@ -4,7 +4,7 @@ import {
   getDayListing,
   getDayRange,
 } from "../../../components/calendar-display/calendar-table/calendar-table.utilities";
-import { compareNatural } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
+import { useGroupNames } from "../../query/use-event-groups/hooks/use-group-names/use-group-names";
 import { useEventRowHeight } from "../use-event-row-height/use-event-row-height";
 
 import type { CalendarEventRecord } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
@@ -17,6 +17,7 @@ import type { UseOverflowRowsResult } from "./use-overflow-rows.types";
  */
 export function useOverflowRows(): UseOverflowRowsResult {
   // 🪝 Hooks
+  const { compareNatural } = useGroupNames();
 
   const { getEventRowHeight } = useEventRowHeight();
 
@@ -68,7 +69,7 @@ export function useOverflowRows(): UseOverflowRowsResult {
     };
 
     return { getEventRowKey, getRowHeight, listDayEvents };
-  }, [getEventRowHeight]);
+  }, [getEventRowHeight, compareNatural]);
 
   // ♻️ Lifecycle
 

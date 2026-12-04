@@ -2,8 +2,8 @@ import { useMemo } from "react";
 
 import { NO_RANK } from "../../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.constants";
 import { getSortMetric } from "../../../components/calendar-display/calendar-metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
-import { compareNatural } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
 import { SORT_SIGNS } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.constants";
+import { useGroupNames } from "../../query/use-event-groups/hooks/use-group-names/use-group-names";
 import { useMetricFormat } from "../use-metric-format/use-metric-format";
 
 import type { MetricGroup } from "../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
@@ -17,6 +17,8 @@ import type { UseMetricTreeResult } from "./use-metric-tree.types";
  */
 export function useMetricTree(): UseMetricTreeResult {
   // 🪝 Hooks
+  const { compareNatural } = useGroupNames();
+
   const { findMetricValue } = useMetricFormat();
 
   // 🏗 Setup
@@ -89,7 +91,7 @@ export function useMetricTree(): UseMetricTreeResult {
     };
 
     return { sortMetricGroups };
-  }, [findMetricValue]);
+  }, [findMetricValue, compareNatural]);
 
   // ♻️ Lifecycle
 

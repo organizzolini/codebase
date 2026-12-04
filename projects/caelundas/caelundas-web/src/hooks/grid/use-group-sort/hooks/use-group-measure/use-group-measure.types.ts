@@ -6,8 +6,16 @@ import type {
   GroupSort,
   TagRanks,
 } from "../../../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+import type { UseGroupNamesResult } from "../../../../query/use-event-groups/hooks/use-group-names/use-group-names.types";
 
 // 🏷️ Types
+
+/**
+ * What useGroupMeasure needs from the hooks beside it.
+ */
+export interface UseGroupMeasureProperties {
+  compareNatural: UseGroupNamesResult["compareNatural"];
+}
 
 /**
  * Measures groups under the sorts that apply.

@@ -1,22 +1,35 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildEventGroups } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useEventGroups } from "../../query/use-event-groups/use-event-groups";
 
 import { useTimelineRows } from "./use-timeline-rows";
 
 import type { CalendarEventRecord } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGroupNode } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+const { buildEventGroups } = renderHook(() => useEventGroups()).result.current;
 
 const { toTimelineRows } = renderHook(() => useTimelineRows()).result.current;
 
 // Events can only build groups that hold some, so a group with none is handed the timeline by the tree builder.
 vi.mock(
-  import("../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities"),
+  import("../../query/use-event-groups/use-event-groups"),
   async (importOriginal) => {
     const original = await importOriginal();
+    const buildEventGroups = vi.fn();
 
-    return { ...original, buildEventGroups: vi.fn(original.buildEventGroups) };
+    return {
+      ...original,
+      useEventGroups: () => {
+        const result = original.useEventGroups();
+
+        if (buildEventGroups.getMockImplementation() === undefined) {
+          buildEventGroups.mockImplementation(result.buildEventGroups);
+        }
+
+        return { ...result, buildEventGroups };
+      },
+    };
   },
 );
 

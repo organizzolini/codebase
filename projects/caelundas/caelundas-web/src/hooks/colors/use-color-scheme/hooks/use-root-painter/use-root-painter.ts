@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import { TAG_FIELD_PREFIX } from "../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
 import { readDepth } from "../../../../../components/calendar-query/filter-tag-editor/event-filter-tag-tree.utilities";
-import { useColorPalette } from "../use-color-palette/use-color-palette";
+import { useColorPick } from "../use-color-pick/use-color-pick";
 import { useNodePainter } from "../use-node-painter/use-node-painter";
 import { useTagTree } from "../use-tag-tree/use-tag-tree";
 
@@ -24,7 +24,7 @@ import type { UseRootPainterResult } from "./use-root-painter.types";
  */
 export function useRootPainter(): UseRootPainterResult {
   // 🪝 Hooks
-  const { pickColor } = useColorPalette();
+  const { pickColor } = useColorPick();
   const { buildTagTree, findRootColor } = useTagTree();
   const { paintNode } = useNodePainter();
 

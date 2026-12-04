@@ -2,6 +2,7 @@ import { useMemo } from "react";
 
 import { EVENT_SORT_KEYS } from "../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups-sort.constants";
 import { SORT_SIGNS } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.constants";
+import { useGroupNames } from "../../query/use-event-groups/hooks/use-group-names/use-group-names";
 
 import { useGroupMeasure } from "./hooks/use-group-measure/use-group-measure";
 
@@ -24,7 +25,11 @@ import type { UseGroupSortResult } from "./use-group-sort.types";
  */
 export function useGroupSort(): UseGroupSortResult {
   // 🪝 Hooks
-  const { listApplicableSorts, measureGroup, numberTexts } = useGroupMeasure();
+  const { compareNatural } = useGroupNames();
+
+  const { listApplicableSorts, measureGroup, numberTexts } = useGroupMeasure({
+    compareNatural,
+  });
 
   // 🏗 Setup
 

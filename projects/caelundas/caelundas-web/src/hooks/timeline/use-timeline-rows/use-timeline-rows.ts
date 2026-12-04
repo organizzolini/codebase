@@ -1,10 +1,7 @@
 import { useMemo } from "react";
 
 import { ALL_EVENTS_ROW } from "../../../components/calendar-display/calendar-timeline/calendar-timeline.constants";
-import {
-  buildEventGroups,
-  sortEventGroups,
-} from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useEventGroups } from "../../query/use-event-groups/use-event-groups";
 import { useGroupRow } from "../../table-groups/use-group-row/use-group-row";
 import { useRowLayout } from "../use-row-layout/use-row-layout";
 
@@ -32,6 +29,8 @@ import type { GanttEvent, GanttResource } from "@codebase/presentation";
  */
 export function useTimelineRows(): UseTimelineRowsResult {
   // 🪝 Hooks
+  const { buildEventGroups, sortEventGroups } = useEventGroups();
+
   const { createNodeColors } = useGroupRow();
   const { placeGroupRows, toGanttEvent, toLeafBars, toPending } =
     useRowLayout();
@@ -122,7 +121,14 @@ export function useTimelineRows(): UseTimelineRowsResult {
     };
 
     return { toTimelineRows };
-  }, [placeGroupRows, toGanttEvent, toLeafBars, toPending]);
+  }, [
+    placeGroupRows,
+    toGanttEvent,
+    toLeafBars,
+    toPending,
+    buildEventGroups,
+    sortEventGroups,
+  ]);
 
   // ♻️ Lifecycle
 

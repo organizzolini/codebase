@@ -7,7 +7,7 @@ import {
   TableGroupsContext,
   UNPROVIDED_TABLE_GROUPS,
 } from "../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import { buildEventGroups } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useEventGroups } from "../../query/use-event-groups/use-event-groups";
 import { useTableGroupData } from "../../table-groups/use-table-group-data/use-table-group-data";
 
 import { useTableRows } from "./use-table-rows";
@@ -20,14 +20,27 @@ import type {
   UseTableRowsResult,
 } from "./use-table-rows.types";
 import type { ReactNode } from "react";
+const { buildEventGroups } = renderHook(() => useEventGroups()).result.current;
 
 // Events can only build groups that hold some, so a group with none is handed the table by the tree builder.
 vi.mock(
-  import("../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities"),
+  import("../../query/use-event-groups/use-event-groups"),
   async (importOriginal) => {
     const original = await importOriginal();
+    const buildEventGroups = vi.fn();
 
-    return { ...original, buildEventGroups: vi.fn(original.buildEventGroups) };
+    return {
+      ...original,
+      useEventGroups: () => {
+        const result = original.useEventGroups();
+
+        if (buildEventGroups.getMockImplementation() === undefined) {
+          buildEventGroups.mockImplementation(result.buildEventGroups);
+        }
+
+        return { ...result, buildEventGroups };
+      },
+    };
   },
 );
 

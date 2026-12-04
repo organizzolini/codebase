@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { useColorDerive } from "../../../use-color-derive/use-color-derive";
-import { useColorPalette } from "../use-color-palette/use-color-palette";
+import { useColorPick } from "../use-color-pick/use-color-pick";
 
 import type {
   PaintContext,
@@ -16,7 +16,7 @@ import type { UseNodePainterResult } from "./use-node-painter.types";
  */
 export function useNodePainter(): UseNodePainterResult {
   // 🪝 Hooks
-  const { pickColor } = useColorPalette();
+  const { pickColor } = useColorPick();
 
   const { deriveChildColor, readOklch } = useColorDerive();
 

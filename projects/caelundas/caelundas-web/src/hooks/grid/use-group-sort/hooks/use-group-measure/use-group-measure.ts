@@ -1,7 +1,5 @@
 import { useMemo } from "react";
 
-import { compareNatural } from "../../../../../components/calendar-query/calendar-group-strip/components/event-group-model/components/event-group-order/event-group-order.utilities";
-
 import type {
   CalendarEventGroup,
   MeasuredGroup,
@@ -11,15 +9,21 @@ import type {
   GroupSortKey,
   TagRanks,
 } from "../../../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
-import type { UseGroupMeasureResult } from "./use-group-measure.types";
+import type {
+  UseGroupMeasureProperties,
+  UseGroupMeasureResult,
+} from "./use-group-measure.types";
 
 // 🧩 Hook
 
 /**
  * Measures groups under the sorts that apply.
  */
-export function useGroupMeasure(): UseGroupMeasureResult {
+export function useGroupMeasure(
+  properties: Readonly<UseGroupMeasureProperties>,
+): UseGroupMeasureResult {
   // 🪝 Hooks
+  const { compareNatural } = properties;
 
   // 🏗 Setup
 
@@ -102,7 +106,7 @@ export function useGroupMeasure(): UseGroupMeasureResult {
     };
 
     return { listApplicableSorts, measureGroup, numberTexts };
-  }, []);
+  }, [compareNatural]);
 
   // ♻️ Lifecycle
 

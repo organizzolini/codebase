@@ -1,13 +1,7 @@
 import { useMemo } from "react";
 
-import {
-  createTagRanks,
-  sortListedEvents,
-} from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
-import {
-  buildEventGroups,
-  sortEventGroups,
-} from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { useGroupSorting } from "../../query/use-event-groups/hooks/use-group-sorting/use-group-sorting";
+import { useEventGroups } from "../../query/use-event-groups/use-event-groups";
 import { useTableNavigation } from "../../table/use-table-navigation/use-table-navigation";
 import { ID_SEPARATOR } from "../../table/use-table-rows/use-table-rows.constants";
 import { useRowColumns } from "../../timeline/use-row-columns/use-row-columns";
@@ -28,6 +22,10 @@ export function useTableGroupData(
     options;
 
   // 🪝 Hooks
+  const { buildEventGroups, sortEventGroups } = useEventGroups();
+
+  const { createTagRanks, sortListedEvents } = useGroupSorting();
+
   const { listFirstPath, listGroupIds, listGroupLevels, toResetKey } =
     useGroupIds();
   const { listTableEvents } = useTableNavigation();
@@ -57,6 +55,10 @@ export function useTableGroupData(
     listTableEvents,
     sort,
     timeZone,
+    createTagRanks,
+    sortListedEvents,
+    buildEventGroups,
+    sortEventGroups,
   ]);
   const { idsKey, levelsKey, pathKey, resetKey, tiersKey } = useMemo(() => {
     const ids = listGroupIds(groups).join(ID_SEPARATOR);

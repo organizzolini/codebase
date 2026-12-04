@@ -7,7 +7,7 @@ import { useCalendarGridRenderers } from "../../../../../hooks/calendar/use-cale
 import { useCalendarViews } from "../../../../../hooks/calendar/use-calendar-views/use-calendar-views";
 import { useEventsCalendar } from "../../../../../hooks/calendar/use-events-calendar/use-events-calendar";
 import { useCalendarGroups } from "../../../../../hooks/grid/use-calendar-groups/use-calendar-groups";
-import { createTagRanks } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
+import { useGroupSorting } from "../../../../../hooks/query/use-event-groups/hooks/use-group-sorting/use-group-sorting";
 import { NO_NATIVE_TOOLTIP } from "../../events-calendar.constants";
 import { CalendarGroupSortContext } from "../calendar-groups/calendar-groups.constants";
 import { CalendarMonth } from "../calendar-month/calendar-month";
@@ -92,13 +92,15 @@ export function CalendarGrid(
   } = properties;
 
   // 🪝 Hooks
+  const { createTagRanks } = useGroupSorting();
+
   const { getViewLayout } = useEventsCalendar();
   const { getRootOrder } = useCalendarGroups();
   const { toEventCalendarView } = useCalendarViews();
   const roots = useMemo(() => getRootOrder(facets), [getRootOrder, facets]);
   const groupSort = useMemo(
     () => ({ ranks: createTagRanks(facets), roots, sorts: sort }),
-    [facets, roots, sort],
+    [createTagRanks, facets, roots, sort],
   );
   const clustered = useCalendarClusters({
     anchor,

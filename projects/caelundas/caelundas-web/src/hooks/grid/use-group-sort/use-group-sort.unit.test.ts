@@ -2,13 +2,14 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../testing/calendar/calendar-records";
-import { createTagRanks } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
+import { useGroupSorting } from "../../query/use-event-groups/hooks/use-group-sorting/use-group-sorting";
 import { useCalendarGroups } from "../use-calendar-groups/use-calendar-groups";
 
 import { useGroupSort } from "./use-group-sort";
 
 import type { CalendarEventRecord } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { GroupSort } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
+const { createTagRanks } = renderHook(() => useGroupSorting()).result.current;
 
 const { groupCalendarEvents } = renderHook(() => useCalendarGroups()).result
   .current;

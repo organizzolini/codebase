@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
 import { createEventGroupFields } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { createTagRanks } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
 import { DEFAULT_SORTS } from "../../../components/calendar-query/calendar-sort-strip/calendar-sort-strip.constants";
+import { useGroupSorting } from "../../query/use-event-groups/hooks/use-group-sorting/use-group-sorting";
 import { useRowColumns } from "../use-row-columns/use-row-columns";
 import { useTimelineLanes } from "../use-timeline-lanes/use-timeline-lanes";
 import { useTimelineRows } from "../use-timeline-rows/use-timeline-rows";
@@ -35,6 +35,8 @@ export function useTimelineLayout(
   const { facets, groupColors, grouping, scale, sort, zoom } = options;
 
   // 🪝 Hooks
+  const { createTagRanks } = useGroupSorting();
+
   const { createTimelineLayout } = useTimelineLanes();
   const { toCountColumns } = useRowColumns();
   const { toTimelineRows } = useTimelineRows();
