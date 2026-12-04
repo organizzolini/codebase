@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The pull request body, as a file `codometer changes` rewrites in place. */
 export const BODY_FILE_NAME = ".pull-request-body.md";

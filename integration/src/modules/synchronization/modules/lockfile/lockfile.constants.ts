@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The package manager whose answer this check is. */
 export const PACKAGE_MANAGER_BINARY = "pnpm";

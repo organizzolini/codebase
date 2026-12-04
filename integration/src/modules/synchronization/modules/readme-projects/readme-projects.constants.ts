@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The directories a workspace project may live in, nested by domain. */
 export const WORKSPACE_SCOPES = ["projects"];

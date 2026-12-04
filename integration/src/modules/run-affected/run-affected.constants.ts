@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Conformetry templates `.nxignore` hides, so editing one selects no instance. */
 export const TEMPLATE_PATTERN =

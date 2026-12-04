@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** A previous tip naming no commit: absent, or all zeros. */
 export const NO_PREVIOUS_TIP = /^0*$/v;

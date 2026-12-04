@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Exit code for a process not exiting on its own. */
 export const ABNORMAL_EXIT_STATUS = 1;

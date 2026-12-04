@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** cspell's path in the workspace `node_modules`, so no cspell dependency. */
 export const CSPELL_BINARY = "node_modules/.bin/cspell";

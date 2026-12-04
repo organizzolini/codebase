@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Fields copied verbatim from local into cloud. */
 export const DEVCONTAINER_SYNCED_KEYS = new Set([

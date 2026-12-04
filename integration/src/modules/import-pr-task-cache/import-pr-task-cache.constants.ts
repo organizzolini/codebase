@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** A merge group's ref, which names the pull request it tests. */
 export const MERGE_GROUP_REF =

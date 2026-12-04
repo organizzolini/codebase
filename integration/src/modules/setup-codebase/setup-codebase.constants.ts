@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The value of the on/off variables that switches a step on. */
 export const ENABLED_VALUE = "true";
