@@ -10,6 +10,9 @@ import {
 } from "@codebase/presentation";
 
 import { useCalendarDisplay } from "../../../hooks/calendar/use-calendar-display/use-calendar-display";
+import { useDisplayItems } from "../../../hooks/controls/use-display-items/use-display-items";
+import { useDisplayLeaf } from "../../../hooks/controls/use-display-leaf/use-display-leaf";
+import { useDisplayValue } from "../../../hooks/controls/use-display-value/use-display-value";
 import { QueryCascader } from "../../calendar-query/query-cascader/query-cascader";
 
 import {
@@ -19,13 +22,6 @@ import {
   SYMBOLS_BRANCH,
   TREE_CLASS_NAME,
 } from "./calendar-display-menu.constants";
-import {
-  applyDisplayLeaf,
-  createDisplayItems,
-  findToggledLeaf,
-  isDisplayChoice,
-  toDisplayValue,
-} from "./calendar-display-menu.utilities";
 
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { ReactNode } from "react";
@@ -52,6 +48,10 @@ export function CalendarDisplayMenu(
     useCalendarDisplay(timeZone);
   const [isOpen, setIsOpen] = useState(false);
   const [opened, setOpened] = useState<string[]>([SYMBOLS_BRANCH]);
+  const { createDisplayItems } = useDisplayItems();
+  const { applyDisplayLeaf } = useDisplayLeaf();
+  const { findToggledLeaf, isDisplayChoice, toDisplayValue } =
+    useDisplayValue();
 
   // 🏗 Setup
   const choices = { ...state, listing: constellations, sky, view };

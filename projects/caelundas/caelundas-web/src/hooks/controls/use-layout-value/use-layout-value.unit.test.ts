@@ -1,16 +1,10 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  applyLayoutLeaf,
-  createLayoutItems,
-  isLayoutChoice,
-  toForcedBranches,
-  toLayoutValue,
-  toOpenBranches,
-} from "./calendar-layout-menu.utilities";
+import { useLayoutValue } from "./use-layout-value";
 
-import type { UseCalendarDisplayResult } from "../../../hooks/calendar/use-calendar-display/use-calendar-display.types";
-import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { CalendarViewName } from "../../../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
+import type { UseCalendarDisplayResult } from "../../calendar/use-calendar-display/use-calendar-display.types";
 
 /**
  * Applies a leaf from a view, returning the handlers it called.
@@ -32,63 +26,18 @@ function apply(
   return handlers;
 }
 
-describe("calendar-layout-menu utilities", () => {
-  describe(createLayoutItems, () => {
-    it("lists the layouts as radios, Timeline after Day, Charts and Totals after Table", () => {
-      const items = createLayoutItems();
+const { applyLayoutLeaf, toForcedBranches, toLayoutValue, toOpenBranches } =
+  renderHook(() => useLayoutValue()).result.current;
 
-      expect(items.every((item) => item.radio)).toBe(true);
-      expect(items.map((item) => item.label)).toStrictEqual([
-        "Month",
-        "Week",
-        "Day",
-        "Timeline",
-        "Table",
-        "Charts",
-        "Totals",
-      ]);
-      expect(items.map((item) => item.value)).toStrictEqual([
-        "calendar:month",
-        "calendar:week",
-        "calendar:day",
-        "calendar:timeline",
-        "calendar:table",
-        "calendar:charts",
-        "calendar:totals",
-      ]);
-    });
+describe(useLayoutValue, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useLayoutValue());
 
-    it("describes and draws an icon on every row", () => {
-      const items = createLayoutItems();
-      const rows = [...items, ...items.flatMap((item) => item.children ?? [])];
-
-      for (const row of rows) {
-        expect(row.description).toBeDefined();
-        expect(row.icon).toBeDefined();
-      }
-    });
-
-    it("nests the scales as radios beneath the Timeline layout only", () => {
-      const items = createLayoutItems();
-      const timeline = items.find((item) => item.value === "calendar:timeline");
-
-      expect(timeline?.children?.map((item) => item.value)).toStrictEqual([
-        "scale:day",
-        "scale:week",
-        "scale:month",
-        "scale:quarter",
-        "scale:year",
-      ]);
-      expect(timeline?.children?.every((item) => item.radio)).toBe(true);
-      expect(items.filter((item) => item.children !== undefined)).toHaveLength(
-        1,
-      );
-    });
-  });
-
-  describe(isLayoutChoice, () => {
-    it("lets every row be picked, the timeline's branch too", () => {
-      expect(isLayoutChoice()).toBe(true);
+    expect(result.current).toStrictEqual({
+      applyLayoutLeaf: expect.any(Function) as unknown,
+      toForcedBranches: expect.any(Function) as unknown,
+      toLayoutValue: expect.any(Function) as unknown,
+      toOpenBranches: expect.any(Function) as unknown,
     });
   });
 
