@@ -84,7 +84,7 @@ export function CalendarMonthBand(
   return (
     <div
       aria-label={label}
-      className={`flex gap-2 border-b p-1 ${className ?? ""}`}
+      className={`flex shrink-0 gap-2 border-b p-1 ${className ?? ""}`}
       data-mode={mode}
       data-testid={`calendar-${label.toLowerCase().replace(" ", "-")}-bar`}
       role="row"

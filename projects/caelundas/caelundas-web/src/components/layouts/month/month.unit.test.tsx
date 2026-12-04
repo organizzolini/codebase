@@ -1,4 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import {
+  cleanup,
+  fireEvent,
+  render,
+  screen,
+  within,
+} from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
 import { createRecord } from "../../../../testing/calendar/calendar-records";
@@ -111,7 +117,7 @@ describe(Month, () => {
     ).toBe(true);
   });
 
-  it("puts the All month bar above the weekday header and a week's bar above its days", () => {
+  it("puts the weekday header first, then the All month bar, and a week's bar above its days", () => {
     renderMonth([
       createRecord("whole", "2026-02-01T00:00:00Z", "2026-05-01T00:00:00Z"),
       createRecord("week", "2026-03-08T00:00:00Z", "2026-03-15T00:00:00Z"),
@@ -124,11 +130,48 @@ describe(Month, () => {
       screen.getAllByTestId("calendar-month-cell").at(7) ?? document.body;
 
     expect(
-      month.compareDocumentPosition(header) & Node.DOCUMENT_POSITION_FOLLOWING,
+      header.compareDocumentPosition(month) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeGreaterThan(0);
     expect(
       week.compareDocumentPosition(cell) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeGreaterThan(0);
+  });
+
+  it("marks the weekday column of today, and none when today is not in the weeks", () => {
+    vi.useFakeTimers({
+      now: new Date("2026-03-10T12:00:00Z"),
+      toFake: ["Date"],
+    });
+    renderMonth();
+
+    const marked = screen
+      .getAllByTestId("calendar-month-weekday")
+      .filter((header) => header.dataset["today"] === "true");
+
+    expect(marked.map((header) => header.textContent)).toStrictEqual(["Tue"]);
+
+    cleanup();
+    vi.setSystemTime(new Date("2026-06-10T12:00:00Z"));
+    renderMonth();
+
+    expect(
+      screen
+        .getAllByTestId("calendar-month-weekday")
+        .some((header) => header.dataset["today"] !== undefined),
+    ).toBe(false);
+
+    vi.useRealTimers();
+  });
+
+  it("keeps a week's height to its bar and days so an open bar pushes the weeks down", () => {
+    renderMonth();
+
+    for (const week of document.querySelectorAll(
+      "[data-slot=event-calendar-month-week]",
+    )) {
+      expect(week.className).toContain("shrink-0");
+      expect(week.className).not.toContain("basis-0");
+    }
   });
 
   it("gives every bar the one state, and any bar's button sets it for all", () => {

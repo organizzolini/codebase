@@ -28,5 +28,4 @@ export const NOTHING = (): void => {};
 /**
  * The classes the month draws on, unless it is handed its own.
  */
-export const MONTH_CLASS_NAME =
-  "flex min-h-0 flex-1 flex-col overflow-auto border-t";
+export const MONTH_CLASS_NAME = "flex flex-1 flex-col border-t";

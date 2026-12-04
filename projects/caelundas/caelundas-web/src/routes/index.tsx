@@ -185,7 +185,7 @@ function IndexPage(): ReactNode {
   return (
     <section
       aria-busy={isReloading}
-      className="relative flex h-dvh flex-col"
+      className={`relative flex flex-col ${layout === "month" ? "min-h-dvh" : "h-dvh"}`}
     >
       <h1 className="sr-only">Caelundas</h1>
       <IndexLoadingMore isLoading={loaded.isLoadingMore} />

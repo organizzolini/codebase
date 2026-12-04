@@ -19,6 +19,19 @@ describe(CalendarMonthWeekday, () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
+  it("marks the column of today", () => {
+    render(
+      <CalendarMonthWeekday
+        firstDay="2026-10-01"
+        name="Tue"
+        weekday={2}
+        isToday
+      />,
+    );
+
+    expect(screen.getByRole("columnheader").dataset["today"]).toBe("true");
+  });
+
   it("opens the week of the month's first day on a click", () => {
     const onOpenDay = vi.fn<DayOpener>();
 

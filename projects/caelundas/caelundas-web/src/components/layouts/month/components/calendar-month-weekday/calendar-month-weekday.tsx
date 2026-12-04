@@ -13,6 +13,10 @@ export interface CalendarMonthWeekdayProperties {
    * The month's first day as `YYYY-MM-DD`.
    */
   firstDay: string;
+  /**
+   * Whether today falls in this weekday's column of the weeks drawn.
+   */
+  isToday?: boolean;
   name: string;
   /**
    * Opens a level of a day; the name is plain without it.
@@ -32,7 +36,14 @@ export interface CalendarMonthWeekdayProperties {
 export function CalendarMonthWeekday(
   properties: Readonly<CalendarMonthWeekdayProperties>,
 ): ReactNode {
-  const { className = "", firstDay, name, onOpenDay, weekday } = properties;
+  const {
+    className = "",
+    firstDay,
+    isToday = false,
+    name,
+    onOpenDay,
+    weekday,
+  } = properties;
 
   // 🪝 Hooks
 
@@ -42,9 +53,15 @@ export function CalendarMonthWeekday(
   ).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long" });
   const month = new Date(`${firstDay}T12:00:00.000Z`).toLocaleDateString(
     "en-US",
-    { month: "long", timeZone: "UTC" },
+    {
+      month: "long",
+      timeZone: "UTC",
+    },
   );
-  const cell = `text-muted-foreground flex truncate text-sm leading-5 font-medium ${className}`;
+  const tone = isToday
+    ? "text-foreground font-semibold"
+    : "text-muted-foreground";
+  const cell = `${tone} flex min-w-0 justify-center truncate text-sm leading-5 font-medium ${className}`;
 
   // 💪 Handlers
 
@@ -56,6 +73,7 @@ export function CalendarMonthWeekday(
       <div
         className={`${cell} px-2 py-1`}
         data-testid="calendar-month-weekday"
+        data-today={isToday || undefined}
         role="columnheader"
       >
         {name}
@@ -68,6 +86,7 @@ export function CalendarMonthWeekday(
     <div
       className={cell}
       data-testid="calendar-month-weekday"
+      data-today={isToday || undefined}
       role="columnheader"
     >
       <CalendarDayLink

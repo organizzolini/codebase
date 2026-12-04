@@ -6,7 +6,11 @@ import { CalendarMonthBand } from "./components/calendar-month-band/calendar-mon
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
 import { CalendarMonthWeekday } from "./components/calendar-month-weekday/calendar-month-weekday";
 import { MONTH_CLASS_NAME, NOTHING, WEEKDAY_NAMES } from "./month.constants";
-import { getMonthGrid, indexMonthEvents } from "./month.utilities";
+import {
+  getDrawnWeekday,
+  getMonthGrid,
+  indexMonthEvents,
+} from "./month.utilities";
 
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventGrouping } from "../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.types";
@@ -64,9 +68,14 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
 
   // 🏗 Setup
   const today = formatCalendarDate(new Date(), timeZone);
+  const todayWeekday = getDrawnWeekday(grid, today);
   const title = new Date(`${grid.firstDay}T12:00:00.000Z`).toLocaleDateString(
     "en-US",
-    { month: "long", timeZone: "UTC", year: "numeric" },
+    {
+      month: "long",
+      timeZone: "UTC",
+      year: "numeric",
+    },
   );
 
   // 💪 Handlers
@@ -84,37 +93,36 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
       data-testid="month"
       role="grid"
     >
-      <div className="bg-background/80 sticky top-0 z-20 backdrop-blur-sm">
-        <CalendarMonthBand
-          day={grid.firstDay}
-          events={index.allMonth}
-          groupColors={groupColors}
-          grouping={grouping}
-          label="All month"
-          mode={mode}
-          onModeChange={onModeChange}
-          timeZone={timeZone}
-        />
-        <div
-          className="grid grid-cols-7 border-b"
-          data-slot="event-calendar-month-header"
-          role="row"
-        >
-          {WEEKDAY_NAMES.map((name, weekday) => (
-            <CalendarMonthWeekday
-              key={name}
-              firstDay={grid.firstDay}
-              name={name}
-              onOpenDay={onOpenDay}
-              weekday={weekday}
-            />
-          ))}
-        </div>
+      <div
+        className="bg-background/80 sticky top-0 z-20 grid grid-cols-7 border-b backdrop-blur-sm"
+        data-slot="event-calendar-month-header"
+        role="row"
+      >
+        {WEEKDAY_NAMES.map((name, weekday) => (
+          <CalendarMonthWeekday
+            key={name}
+            firstDay={grid.firstDay}
+            isToday={weekday === todayWeekday}
+            name={name}
+            onOpenDay={onOpenDay}
+            weekday={weekday}
+          />
+        ))}
       </div>
+      <CalendarMonthBand
+        day={grid.firstDay}
+        events={index.allMonth}
+        groupColors={groupColors}
+        grouping={grouping}
+        label="All month"
+        mode={mode}
+        onModeChange={onModeChange}
+        timeZone={timeZone}
+      />
       {grid.weeks.map((week) => (
         <div
           key={week[0]}
-          className="flex min-h-32 flex-1 basis-0 flex-col border-b last:border-b-0"
+          className="flex shrink-0 grow flex-col border-b last:border-b-0"
           data-slot="event-calendar-month-week"
         >
           <CalendarMonthBand
@@ -128,7 +136,7 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
             timeZone={timeZone}
           />
           <div
-            className="grid min-h-0 flex-1 grid-cols-7"
+            className="grid min-h-32 flex-1 grid-cols-7"
             data-slot="event-calendar-month-row"
             role="row"
           >
