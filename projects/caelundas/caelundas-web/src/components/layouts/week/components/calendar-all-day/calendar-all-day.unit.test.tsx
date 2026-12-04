@@ -146,7 +146,7 @@ describe(CalendarAllDay, () => {
     renderAllDay("grouped", onModeChange);
 
     const control = screen.getByRole("button", {
-      name: "All day: Name. Click for Card. Right-click to choose.",
+      name: "Mar 3: Name. Click for Card. Right-click to choose.",
     });
 
     fireEvent.click(control);
@@ -159,11 +159,11 @@ describe(CalendarAllDay, () => {
 
     const control = screen.getByTestId("calendar-all-day-control");
 
-    expect(control.textContent).toBe("All day");
+    expect(control.textContent).toBe("Mar 3");
     expect(screen.queryByText("Name")).toBeNull();
     expect(
       screen.getByRole("button", {
-        name: "All day: Card. Click for Icon. Right-click to choose.",
+        name: "Mar 3: Card. Click for Icon. Right-click to choose.",
       }),
     ).toBeDefined();
   });
@@ -173,7 +173,7 @@ describe(CalendarAllDay, () => {
 
     renderAllDay("grouped", onModeChange);
     fireEvent.contextMenu(
-      screen.getByRole("button", { name: /^All day: Name/u }),
+      screen.getByRole("button", { name: /^Mar 3: Name/u }),
     );
 
     const items = screen.getAllByRole("menuitemradio");

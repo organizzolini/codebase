@@ -8,7 +8,10 @@ import { formatCalendarDate } from "../../../../calendar/events-calendar/compone
 import { CalendarAllDayControl } from "./calendar-all-day-control";
 import { CalendarAllDayIcons } from "./calendar-all-day-icons";
 import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
-import { getAllDayRecords } from "./calendar-all-day.utilities";
+import {
+  formatSpanLabel,
+  getAllDayRecords,
+} from "./calendar-all-day.utilities";
 
 import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
 import type { CalendarEventRecord } from "../../../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
@@ -111,6 +114,14 @@ export function CalendarAllDay(
       >
         <CalendarAllDayControl
           className="w-full"
+          label={
+            columns.length === 0
+              ? undefined
+              : formatSpanLabel(
+                  columns[0]?.day ?? "",
+                  columns.at(-1)?.day ?? "",
+                )
+          }
           mode={mode}
           onModeChange={onModeChange}
         />

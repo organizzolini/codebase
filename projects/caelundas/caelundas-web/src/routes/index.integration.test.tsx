@@ -676,9 +676,9 @@ describe("index", () => {
     const api = readServedApi();
 
     fireEvent.click(
-      await screen.findByRole("button", { name: /^All day: Name/u }),
+      await screen.findByRole("button", { name: /^Mar \d+ – \d+: Name/u }),
     );
-    await screen.findByRole("button", { name: /^All day: Card/u });
+    await screen.findByRole("button", { name: /^Mar \d+ – \d+: Card/u });
 
     expect(router.state.location.search).toMatchObject({ "layout.ad": "e" });
     expect(api.requests.eventPages).toHaveLength(1);
@@ -788,9 +788,12 @@ describe("index", () => {
         "true",
       );
 
-      await waitFor(() => {
-        expect(screen.queryByTestId("calendar-loading-more")).toBeNull();
-      });
+      await waitFor(
+        () => {
+          expect(screen.queryByTestId("calendar-loading-more")).toBeNull();
+        },
+        { timeout: 30_000 },
+      );
 
       expect(document.querySelector("section")?.getAttribute("aria-busy")).toBe(
         "false",

@@ -63,7 +63,7 @@ describe(Month, () => {
 
     const band = screen.getByTestId("calendar-all-month-bar");
 
-    expect(within(band).getByText("All month")).toBeDefined();
+    expect(within(band).getByText("March")).toBeDefined();
     expect(within(band).getByTestId("chip-count").textContent).toBe("1");
     expect(
       screen
@@ -104,7 +104,7 @@ describe(Month, () => {
 
     expect(bars).toHaveLength(1);
     expect(
-      within(bars.at(0) ?? document.body).getByText("All week"),
+      within(bars.at(0) ?? document.body).getByText("Week 11"),
     ).toBeDefined();
     expect(screen.queryByTestId("calendar-all-month-bar")).toBeNull();
     expect(
@@ -174,9 +174,7 @@ describe(Month, () => {
     }
   });
 
-  it("gives every bar the one state, and any bar's button sets it for all", () => {
-    const onModeChange = vi.fn<(mode: string) => void>();
-
+  it("starts every bar in the one state, and each bar's button sets only that bar", () => {
     render(
       <Month
         anchor={MARCH}
@@ -187,25 +185,20 @@ describe(Month, () => {
         groupColors={undefined}
         grouping={GROUPING}
         mode="contracted"
-        onModeChange={onModeChange}
         timeZone="UTC"
       />,
     );
 
-    expect(screen.getByTestId("calendar-all-month-bar").dataset["mode"]).toBe(
-      "contracted",
-    );
-    expect(screen.getByTestId("calendar-all-week-bar").dataset["mode"]).toBe(
-      "contracted",
-    );
+    const monthBar = screen.getByTestId("calendar-all-month-bar");
+    const weekBar = screen.getByTestId("calendar-all-week-bar");
 
-    fireEvent.click(
-      within(screen.getByTestId("calendar-all-week-bar")).getByRole("button", {
-        name: /^All week/,
-      }),
-    );
+    expect(monthBar.dataset["mode"]).toBe("contracted");
+    expect(weekBar.dataset["mode"]).toBe("contracted");
 
-    expect(onModeChange).toHaveBeenCalledExactlyOnceWith("grouped");
+    fireEvent.click(within(weekBar).getByRole("button", { name: /^Week 11/ }));
+
+    expect(weekBar.dataset["mode"]).toBe("grouped");
+    expect(monthBar.dataset["mode"]).toBe("contracted");
   });
 
   it("opens the week of the first day from a weekday name", () => {

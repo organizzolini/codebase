@@ -8,6 +8,22 @@ import type { EventCalendarSegment } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
+ * Names a span of days, `Dec 4`, `Dec 6 – 12` or `Nov 29 – Dec 5`, the month said once.
+ */
+export function formatSpanLabel(first: string, last: string): string {
+  const [firstMonth, firstDay] = formatMonthAndDay(first);
+  const [lastMonth, lastDay] = formatMonthAndDay(last);
+
+  if (first === last) {
+    return `${firstMonth} ${firstDay}`;
+  }
+
+  return firstMonth === lastMonth
+    ? `${firstMonth} ${firstDay} – ${lastDay}`
+    : `${firstMonth} ${firstDay} – ${lastMonth} ${lastDay}`;
+}
+
+/**
  * The events that run through each day of the section, by the day's start, each once and in order of start.
  */
 export function getAllDayRecords(
@@ -116,4 +132,16 @@ export function toAllDaySearch(mode: AllDayMode): "c" | "e" | undefined {
   }
 
   return mode === "expanded" ? "e" : undefined;
+}
+
+// 🔏 Private Functions
+
+/** A day's short month and its day of the month. */
+function formatMonthAndDay(day: string): [string, string] {
+  const date = new Date(`${day}T12:00:00.000Z`);
+
+  return [
+    date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
+    String(date.getUTCDate()),
+  ];
 }

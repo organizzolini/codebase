@@ -3,7 +3,7 @@ import {
   formatCalendarDate,
 } from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 
-import { DAYS_PER_WEEK } from "./month.constants";
+import { DAYS_PER_WEEK, MILLISECONDS_PER_DAY } from "./month.constants";
 
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
 import type { MonthGrid, MonthIndex } from "./month.types";
@@ -57,6 +57,19 @@ export function getMonthGrid(anchor: Date): MonthGrid {
   }
 
   return { firstDay, lastDay, weeks };
+}
+
+/**
+ * The ISO number of the week a Sunday begins, the one of its Thursday.
+ */
+export function getWeekNumber(sunday: string): number {
+  const thursday = new Date(`${addCalendarDays(sunday, 4)}T12:00:00.000Z`);
+  const yearStart = Date.UTC(thursday.getUTCFullYear(), 0, 1, 12);
+  const days = Math.round(
+    (thursday.getTime() - yearStart) / MILLISECONDS_PER_DAY,
+  );
+
+  return Math.floor(days / DAYS_PER_WEEK) + 1;
 }
 
 /**

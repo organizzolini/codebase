@@ -1,14 +1,15 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 import { formatCalendarDate } from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 
 import { CalendarMonthBand } from "./components/calendar-month-band/calendar-month-band";
 import { CalendarMonthCell } from "./components/calendar-month-cell/calendar-month-cell";
 import { CalendarMonthWeekday } from "./components/calendar-month-weekday/calendar-month-weekday";
-import { MONTH_CLASS_NAME, NOTHING, WEEKDAY_NAMES } from "./month.constants";
+import { MONTH_CLASS_NAME, WEEKDAY_NAMES } from "./month.constants";
 import {
   getDrawnWeekday,
   getMonthGrid,
+  getWeekNumber,
   indexMonthEvents,
 } from "./month.utilities";
 
@@ -33,10 +34,9 @@ export interface MonthProperties {
   groupColors: ReadonlyMap<string, string> | undefined;
   grouping: EventGrouping;
   /**
-   * The state every bar of the month shares with the all-day row; the groups when absent.
+   * The state a bar starts in, until its own button sets it; the groups when absent.
    */
   mode?: AllDayMode | undefined;
-  onModeChange?: ((mode: AllDayMode) => void) | undefined;
   onOpenDay?: DayOpener | undefined;
   timeZone: string;
 }
@@ -54,7 +54,6 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
     groupColors,
     grouping,
     mode = "grouped",
-    onModeChange = NOTHING,
     onOpenDay,
     timeZone,
   } = properties;
@@ -64,6 +63,10 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
   const index = useMemo(
     () => indexMonthEvents(events, grid, timeZone),
     [events, grid, timeZone],
+  );
+
+  const [barModes, setBarModes] = useState<ReadonlyMap<string, AllDayMode>>(
+    new Map(),
   );
 
   // 🏗 Setup
@@ -79,6 +82,13 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
   );
 
   // 💪 Handlers
+  const getBarMode = (barKey: string): AllDayMode =>
+    barModes.get(barKey) ?? mode;
+  const setBarMode =
+    (barKey: string) =>
+    (next: AllDayMode): void => {
+      setBarModes((previous) => new Map(previous).set(barKey, next));
+    };
 
   // ♻️ Lifecycle
 
@@ -114,9 +124,10 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
         events={index.allMonth}
         groupColors={groupColors}
         grouping={grouping}
-        label="All month"
-        mode={mode}
-        onModeChange={onModeChange}
+        kind="month"
+        label={title.split(" ")[0] ?? title}
+        mode={getBarMode("month")}
+        onModeChange={setBarMode("month")}
         timeZone={timeZone}
       />
       {grid.weeks.map((week) => (
@@ -130,9 +141,10 @@ export function Month(properties: Readonly<MonthProperties>): ReactNode {
             events={index.byWeek.get(week[0] ?? "") ?? []}
             groupColors={groupColors}
             grouping={grouping}
-            label="All week"
-            mode={mode}
-            onModeChange={onModeChange}
+            kind="week"
+            label={`Week ${String(getWeekNumber(week[0] ?? grid.firstDay))}`}
+            mode={getBarMode(week[0] ?? "")}
+            onModeChange={setBarMode(week[0] ?? "")}
             timeZone={timeZone}
           />
           <div

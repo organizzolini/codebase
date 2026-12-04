@@ -153,7 +153,6 @@ export function Week(properties: Readonly<WeekProperties>): ReactNode {
                 groupColors={groupColors}
                 grouping={grouping}
                 mode={allDayMode}
-                onModeChange={onAllDayModeChange}
                 onOpenDay={onOpenDay}
                 timeZone={timeZone}
               />

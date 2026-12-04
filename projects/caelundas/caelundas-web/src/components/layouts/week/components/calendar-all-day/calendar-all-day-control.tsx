@@ -28,7 +28,7 @@ export interface CalendarAllDayControlProperties {
   /**
    * What the button says and its label names; "All day" when absent.
    */
-  label?: string;
+  label?: string | undefined;
   mode: AllDayMode;
   onModeChange: (mode: AllDayMode) => void;
 }

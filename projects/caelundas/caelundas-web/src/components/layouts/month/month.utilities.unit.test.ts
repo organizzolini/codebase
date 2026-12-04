@@ -6,6 +6,7 @@ import {
   getDrawnWeekday,
   getFirstWeekdayDate,
   getMonthGrid,
+  getWeekNumber,
   indexMonthEvents,
 } from "./month.utilities";
 
@@ -169,6 +170,15 @@ describe("the month's utilities", () => {
       expect(getFirstWeekdayDate("2026-10-01", 2)).toBe("2026-10-06");
       expect(getFirstWeekdayDate("2026-10-01", 0)).toBe("2026-10-04");
       expect(getFirstWeekdayDate("2026-03-01", 6)).toBe("2026-03-07");
+    });
+  });
+
+  describe(getWeekNumber, () => {
+    it("numbers a Sunday-first week by the ISO week of its Thursday", () => {
+      expect(getWeekNumber("2026-03-08")).toBe(11);
+      expect(getWeekNumber("2026-11-29")).toBe(49);
+      expect(getWeekNumber("2026-12-27")).toBe(53);
+      expect(getWeekNumber("2027-01-03")).toBe(1);
     });
   });
 });

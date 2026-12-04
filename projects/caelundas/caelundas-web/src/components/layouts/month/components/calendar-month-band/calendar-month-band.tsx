@@ -24,7 +24,11 @@ export interface CalendarMonthBandProperties {
   groupColors: ReadonlyMap<string, string> | undefined;
   grouping: EventGrouping;
   /**
-   * What the bar's button says and the bar is named, "All month" or "All week".
+   * Whether the bar spans the month or a week.
+   */
+  kind: "month" | "week";
+  /**
+   * What the bar's button says and the bar is named: the month, or the week's number.
    */
   label: string;
   /**
@@ -49,6 +53,7 @@ export function CalendarMonthBand(
     events,
     groupColors,
     grouping,
+    kind,
     label,
     mode,
     onModeChange,
@@ -86,7 +91,7 @@ export function CalendarMonthBand(
       aria-label={label}
       className={`flex shrink-0 gap-2 border-b p-1 ${className ?? ""}`}
       data-mode={mode}
-      data-testid={`calendar-${label.toLowerCase().replace(" ", "-")}-bar`}
+      data-testid={`calendar-all-${kind}-bar`}
       role="row"
     >
       <CalendarAllDayControl

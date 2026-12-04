@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createRecord } from "../../../../../../testing/calendar/calendar-records";
 
 import {
+  formatSpanLabel,
   getAllDayRecords,
   getFittingCount,
   getNextAllDayMode,
@@ -89,6 +90,16 @@ describe("the all-day row's utilities", () => {
       expect(toAllDaySearch("contracted")).toBe("c");
       expect(toAllDaySearch("expanded")).toBe("e");
       expect(toAllDaySearch("grouped")).toBeUndefined();
+    });
+  });
+
+  describe(formatSpanLabel, () => {
+    it("names one day, a span in a month, and a span across months", () => {
+      expect(formatSpanLabel("2026-12-04", "2026-12-04")).toBe("Dec 4");
+      expect(formatSpanLabel("2026-12-06", "2026-12-12")).toBe("Dec 6 – 12");
+      expect(formatSpanLabel("2026-11-29", "2026-12-05")).toBe(
+        "Nov 29 – Dec 5",
+      );
     });
   });
 });

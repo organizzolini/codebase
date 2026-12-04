@@ -21,11 +21,9 @@ export const MONTH_GROUP_CAP = 10;
 export const DAYS_PER_WEEK = 7;
 
 /**
- * What a month without a handler for its bars' state does.
- */
-export const NOTHING = (): void => {};
-
-/**
  * The classes the month draws on, unless it is handed its own.
  */
 export const MONTH_CLASS_NAME = "flex flex-1 flex-col border-t";
+
+/** The milliseconds in a day, which dates drawn at noon UTC are whole multiples of. */
+export const MILLISECONDS_PER_DAY = 86_400_000;
