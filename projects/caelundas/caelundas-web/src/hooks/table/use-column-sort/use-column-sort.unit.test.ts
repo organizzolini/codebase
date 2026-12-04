@@ -1,15 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
+import { renderHook } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
-import {
-  clearColumnSort,
-  createHeaderActions,
-  getColumnSort,
-  getSortDirection,
-  setColumnSort,
-} from "./table-column-heads.utilities";
+import { useColumnSort } from "./use-column-sort";
 
-import type { GroupSort } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
-import type { TableColumn } from "../../calendar-table.types";
+import type { TableColumn } from "../../../components/calendar-display/calendar-table/calendar-table.types";
+import type { GroupSort } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
 
 const NAME: TableColumn = { id: "name", kind: "name", label: "Name" };
 const START: TableColumn = { id: "start", kind: "start", label: "Start" };
@@ -25,7 +20,21 @@ const SORTS: GroupSort[] = [
   { direction: "desc", key: "name" },
 ];
 
-describe("table column heads utilities", () => {
+const { clearColumnSort, getColumnSort, getSortDirection, setColumnSort } =
+  renderHook(() => useColumnSort()).result.current;
+
+describe(useColumnSort, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useColumnSort());
+
+    expect(result.current).toStrictEqual({
+      clearColumnSort: expect.any(Function) as unknown,
+      getColumnSort: expect.any(Function) as unknown,
+      getSortDirection: expect.any(Function) as unknown,
+      setColumnSort: expect.any(Function) as unknown,
+    });
+  });
+
   describe(getColumnSort, () => {
     it("maps columns to the sorts that order by them", () => {
       expect(getColumnSort(NAME)).toStrictEqual({ key: "name" });
@@ -99,91 +108,6 @@ describe("table column heads utilities", () => {
 
     it("keeps the sorts for a column that cannot sort", () => {
       expect(clearColumnSort(SORTS, NUMBER)).toStrictEqual(SORTS);
-    });
-  });
-
-  describe(createHeaderActions, () => {
-    const ids = ["name", "start", "venus"];
-
-    it("moves and deselects with explicit ids", () => {
-      const onColumnsChange = vi.fn();
-      const actions = createHeaderActions(START, {
-        ids,
-        onColumnsChange,
-        sort: [],
-      });
-
-      actions.onMoveLeft?.();
-      actions.onMoveRight?.();
-      actions.onRemove?.();
-
-      expect(onColumnsChange.mock.calls).toStrictEqual([
-        [["start", "name", "venus"]],
-        [["name", "venus", "start"]],
-        [["name", "venus"]],
-      ]);
-    });
-
-    it("disables moving past the ends and removing the last column", () => {
-      const first = createHeaderActions(NAME, {
-        ids,
-        onColumnsChange: vi.fn(),
-        sort: [],
-      });
-      const last = createHeaderActions(VENUS, {
-        ids,
-        onColumnsChange: vi.fn(),
-        sort: [],
-      });
-      const only = createHeaderActions(NAME, {
-        ids: ["name"],
-        onColumnsChange: vi.fn(),
-        sort: [],
-      });
-
-      expect(first.onMoveLeft).toBeUndefined();
-      expect(last.onMoveRight).toBeUndefined();
-      expect(only.onRemove).toBeUndefined();
-    });
-
-    it("sorts and clears through the handler", () => {
-      const onSortChange = vi.fn();
-      const actions = createHeaderActions(NAME, {
-        ids,
-        onSortChange,
-        sort: [{ direction: "asc", key: "name" }],
-      });
-
-      actions.onSort?.("desc");
-      actions.onClearSort?.();
-
-      expect(onSortChange.mock.calls).toStrictEqual([
-        [[{ direction: "desc", key: "name" }]],
-        [undefined],
-      ]);
-    });
-
-    it("offers no clear sort for a column that does not lead the sorts", () => {
-      const actions = createHeaderActions(NAME, {
-        ids,
-        onSortChange: vi.fn(),
-        sort: [],
-      });
-
-      expect(actions.onClearSort).toBeUndefined();
-      expect(actions.onSort).toBeDefined();
-    });
-
-    it("offers nothing without handlers or for a position column", () => {
-      expect(createHeaderActions(NAME, { ids, sort: [] })).toStrictEqual({});
-      expect(
-        createHeaderActions(NUMBER, {
-          ids,
-          onColumnsChange: vi.fn(),
-          onSortChange: vi.fn(),
-          sort: [],
-        }),
-      ).toStrictEqual({});
     });
   });
 });

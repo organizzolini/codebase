@@ -1,9 +1,6 @@
 import { useMemo } from "react";
 
-import {
-  measureTreePanel,
-  toTreePaneStyle,
-} from "../../../components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.utilities";
+import { useTreeWidth } from "../use-tree-width/use-tree-width";
 
 import type { TreePanelBase } from "../../../components/calendar-display/calendar-timeline/components/timeline-tree-width/timeline-tree-width.types";
 import type { UseTimelineTreeResult } from "./use-timeline-tree.types";
@@ -20,13 +17,17 @@ export function useTimelineTree(
   base: Readonly<TreePanelBase>,
 ): UseTimelineTreeResult {
   // 🪝 Hooks
+  const { measureTreePanel, toTreePaneStyle } = useTreeWidth();
   const panel = useMemo(
     () => measureTreePanel(resources, collapsed, base),
-    [base, collapsed, resources],
+    [base, collapsed, measureTreePanel, resources],
   );
 
   // 🏗 Setup
-  const style = useMemo(() => toTreePaneStyle(panel.width), [panel.width]);
+  const style = useMemo(
+    () => toTreePaneStyle(panel.width),
+    [panel.width, toTreePaneStyle],
+  );
 
   // 💪 Handlers
 

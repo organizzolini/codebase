@@ -1,7 +1,7 @@
+import { useTotals } from "../../../../../hooks/metrics/use-totals/use-totals";
 import { TagIcon } from "../../../../calendar-query/tag-icon/tag-icon";
 import { formatMetricValue } from "../../../calendar-metrics/calendar-metrics.utilities";
 import { FULL_PERCENT } from "../../calendar-totals.constants";
-import { getSharePercent } from "../../calendar-totals.utilities";
 import { TotalsChange } from "../totals-change/totals-change";
 import { TotalsGroupList } from "../totals-group-list/totals-group-list";
 
@@ -52,6 +52,7 @@ export function TotalsCard(
   const { previous, value } = total;
 
   // 🪝 Hooks
+  const { getSharePercent } = useTotals();
 
   // 🏗 Setup
   const meter =

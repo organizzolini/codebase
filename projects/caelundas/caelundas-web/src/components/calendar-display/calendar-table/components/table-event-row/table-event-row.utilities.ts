@@ -1,5 +1,3 @@
-import { INDENT_REM } from "../../calendar-table.constants";
-
 import type { EventRowComparison } from "./table-event-row.types";
 
 // 🌎 Public Functions
@@ -18,13 +16,6 @@ export function areEventRowsEqual(
     previous.row.position === next.row.position &&
     previous.row.record === next.row.record
   );
-}
-
-/**
- * How far in from the left an event's first cell is padded, as a CSS length: its group's indent and a half rem more.
- */
-export function getEventIndent(depth: number): string {
-  return `${String(depth * INDENT_REM + 0.5)}rem`;
 }
 
 // 🔏 Private Functions

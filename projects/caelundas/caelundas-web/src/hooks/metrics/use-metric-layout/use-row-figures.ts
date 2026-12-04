@@ -1,5 +1,5 @@
 import { findMetricValue } from "../../../components/calendar-display/calendar-metrics/calendar-metrics.utilities";
-import { getSharePercent } from "../../../components/calendar-display/calendar-totals/calendar-totals.utilities";
+import { useTotals } from "../use-totals/use-totals";
 
 import type {
   MetricDescriptor,
@@ -18,6 +18,7 @@ export function useRowFigures(
   whole: null | number,
 ): UseRowFiguresResult {
   // 🪝 Hooks
+  const { getSharePercent } = useTotals();
 
   // 🏗 Setup
   const measured = findMetricValue(group.values, metric.slug);

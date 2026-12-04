@@ -1,18 +1,14 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../../../testing/metrics/metric-catalog";
 
-import {
-  findGroupColor,
-  findGroupValue,
-  getSharePercent,
-  toTotalsCards,
-} from "./calendar-totals.utilities";
+import { useTotals } from "./use-totals";
 
 import type {
   MetricGroup,
   MetricNode,
-} from "../calendar-metrics/calendar-metrics.types";
+} from "../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 
 function createGroup(id: string, key: null | string = id): MetricGroup {
   return {
@@ -34,7 +30,21 @@ function createNode(
   return { ancestors, group: createGroup(id, key), isExpandable: false };
 }
 
-describe("calendar totals utilities", () => {
+const { findGroupColor, findGroupValue, getSharePercent, toTotalsCards } =
+  renderHook(() => useTotals()).result.current;
+
+describe(useTotals, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useTotals());
+
+    expect(result.current).toStrictEqual({
+      findGroupColor: expect.any(Function) as unknown,
+      findGroupValue: expect.any(Function) as unknown,
+      getSharePercent: expect.any(Function) as unknown,
+      toTotalsCards: expect.any(Function) as unknown,
+    });
+  });
+
   describe(findGroupColor, () => {
     const colors = new Map([["planet", "#ff0000"]]);
 

@@ -1,11 +1,7 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  getMaximumNameWidth,
-  measureTreePanel,
-  measureTreeWidths,
-  toTreePaneStyle,
-} from "./timeline-tree-width.utilities";
+import { useTreeWidth } from "./use-tree-width";
 
 import type { GanttResource } from "@codebase/presentation";
 
@@ -25,7 +21,25 @@ const NESTED: GanttResource[] = [
   },
 ];
 
-describe("timeline tree width", () => {
+const {
+  getMaximumNameWidth,
+  measureTreePanel,
+  measureTreeWidths,
+  toTreePaneStyle,
+} = renderHook(() => useTreeWidth()).result.current;
+
+describe(useTreeWidth, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useTreeWidth());
+
+    expect(result.current).toStrictEqual({
+      getMaximumNameWidth: expect.any(Function) as unknown,
+      measureTreePanel: expect.any(Function) as unknown,
+      measureTreeWidths: expect.any(Function) as unknown,
+      toTreePaneStyle: expect.any(Function) as unknown,
+    });
+  });
+
   it("keeps the minimum when the rows are narrow", () => {
     const widths = measureTreeWidths([{ id: "a", title: "A" }], [], LIMITS);
 

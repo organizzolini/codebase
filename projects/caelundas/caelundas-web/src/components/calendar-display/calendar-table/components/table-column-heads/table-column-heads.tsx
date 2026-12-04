@@ -1,12 +1,9 @@
 import { TableRow } from "@codebase/presentation";
 
+import { useColumnSort } from "../../../../../hooks/table/use-column-sort/use-column-sort";
+import { useHeaderActions } from "../../../../../hooks/table/use-header-actions/use-header-actions";
 import { isPositionColumn } from "../../calendar-table.utilities";
 import { TableHeaderCell } from "../table-header-cell/table-header-cell";
-
-import {
-  createHeaderActions,
-  getSortDirection,
-} from "./table-column-heads.utilities";
 
 import type { GroupSort } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.types";
 import type { TableColumn } from "../../calendar-table.types";
@@ -42,6 +39,8 @@ export function TableColumnHeads(
   } = properties;
 
   // 🪝 Hooks
+  const { getSortDirection } = useColumnSort();
+  const { createHeaderActions } = useHeaderActions();
 
   // 🏗 Setup
   const ids = columns

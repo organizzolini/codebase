@@ -1,7 +1,4 @@
-import {
-  findGroupColor,
-  findGroupValue,
-} from "../../calendar-totals.utilities";
+import { useTotals } from "../../../../../hooks/metrics/use-totals/use-totals";
 import { TotalsSubtotal } from "../totals-subtotal/totals-subtotal";
 
 import type {
@@ -57,6 +54,7 @@ export function TotalsGroupList(
   } = properties;
 
   // 🪝 Hooks
+  const { findGroupColor, findGroupValue } = useTotals();
 
   // 🏗 Setup
   const cards: ReactNode[] = [];

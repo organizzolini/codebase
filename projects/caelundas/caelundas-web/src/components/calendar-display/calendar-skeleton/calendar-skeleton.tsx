@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from "react";
 
+import { useServerViewport } from "../../../hooks/calendar/use-server-viewport/use-server-viewport";
 import { getDefaultCalendarView } from "../events-calendar/components/calendar-views/calendar-views.utilities";
 import {
   isWideViewport,
@@ -7,7 +8,6 @@ import {
 } from "../events-calendar/components/calendar-window/calendar-viewport.utilities";
 
 import { LAYOUTS, REDUCED_MOTION } from "./calendar-skeleton.constants";
-import { isWideOnServer } from "./calendar-skeleton.utilities";
 import { SkeletonToolbar } from "./components/skeleton-toolbar/skeleton-toolbar";
 import { SkeletonBody } from "./skeleton-body";
 
@@ -35,6 +35,7 @@ export function CalendarSkeleton(
   const { className, view } = properties;
 
   // 🪝 Hooks
+  const { isWideOnServer } = useServerViewport();
   // The skeleton is the pending component, so the build's shell page renders
   // it with no window to measure; it is drawn wide there, and settles on the
   // real width once it hydrates.

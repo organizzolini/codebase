@@ -4,9 +4,9 @@ import { Button } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricLayout } from "../../../hooks/metrics/use-metric-layout/use-metric-layout";
+import { useTotals } from "../../../hooks/metrics/use-totals/use-totals";
 import { SkeletonCards } from "../calendar-skeleton/skeleton-cards";
 
-import { toTotalsCards } from "./calendar-totals.utilities";
 import { TotalsCard } from "./components/totals-card/totals-card";
 
 import type { MetricLayoutProperties } from "../calendar-metrics/calendar-metrics-layout.types";
@@ -35,6 +35,7 @@ export function CalendarTotals(
   const { catalog } = useMetricCatalog();
   const layout = useMetricLayout({ ...properties, rootsUntilTouched: true });
   const labelId = useId();
+  const { toTotalsCards } = useTotals();
 
   // 🏗 Setup
   const { data, error, expanded, refetch, status, toggle } = layout;
