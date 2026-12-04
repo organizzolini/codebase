@@ -5,7 +5,7 @@ import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { parseDocument } from "yaml";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { ExecutionService } from "@codebase/processes";
 
 import {
   ATTEST_IMAGES_OUTPUT_LINE,
@@ -38,7 +38,7 @@ export class PushImagesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
   ) {}
 
   // 🔐 Private Fields
@@ -49,7 +49,8 @@ export class PushImagesService {
 
   /** The `sha256:` digest the registry holds for a pushed image. */
   private digestOf(reference: string): string {
-    const inspected = this.processRunner.capture("docker", [
+    const inspected = this.execution.execute([
+      "docker",
       "buildx",
       "imagetools",
       "inspect",
@@ -106,9 +107,9 @@ export class PushImagesService {
       return 0;
     }
 
-    const status = this.processRunner.stream(
-      "pnpm",
-      pushArguments(path.basename(repository)),
+    const { status } = this.execution.execute(
+      ["pnpm", ...pushArguments(path.basename(repository))],
+      { output: "inherit" },
     );
 
     if (status === 0) {
@@ -208,7 +209,8 @@ export class PushImagesService {
   /** Whether the registry already holds an image reference. */
   private registryHas(reference: string): boolean {
     return (
-      this.processRunner.capture("docker", [
+      this.execution.execute([
+        "docker",
         "buildx",
         "imagetools",
         "inspect",

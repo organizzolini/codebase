@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { ProcessesModule } from "@codebase/processes";
+
 import { PostgresqlUtilitiesService } from "./postgresql-utilities.service";
 
 /**
@@ -9,7 +11,7 @@ import { PostgresqlUtilitiesService } from "./postgresql-utilities.service";
 @Module({
   controllers: [],
   exports: [PostgresqlUtilitiesService],
-  imports: [],
+  imports: [ProcessesModule],
   providers: [PostgresqlUtilitiesService],
 })
 export class PostgresqlUtilitiesModule {}

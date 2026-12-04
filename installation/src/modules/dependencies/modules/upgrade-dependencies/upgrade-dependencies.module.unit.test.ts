@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 import {
   expectModuleImports,
   expectModuleProvides,
 } from "@codebase/testing/nestjs";
-
-import { ProcessRunnerModule } from "../../../process-runner/process-runner.module";
 
 import { UpgradeDependenciesCommand } from "./upgrade-dependencies.command";
 import { UpgradeDependenciesModule } from "./upgrade-dependencies.module";
@@ -18,7 +17,7 @@ describe(UpgradeDependenciesModule, () => {
     expectModuleImports(
       UpgradeDependenciesModule,
       LoggerModule,
-      ProcessRunnerModule,
+      ProcessesModule,
     );
     expectModuleProvides(UpgradeDependenciesModule, UpgradeDependenciesCommand);
   });

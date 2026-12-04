@@ -2,35 +2,36 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { DataSource } from "typeorm";
-import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
+import {
+  afterEach,
+  beforeAll,
+  describe,
+  expect,
+  it,
+  onTestFinished,
+  vi,
+} from "vitest";
 
+import { ExecutionService } from "@codebase/processes";
 import { processFailure, useTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { mockProcesses } from "../../../testing/mocks";
 
 import {
+  POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
   PostgresClientError,
   PostgresClientToolError,
   PostgresListTablesError,
 } from "./postgresql-utilities.constants";
 import { PostgresqlUtilitiesService } from "./postgresql-utilities.service";
 
-import type * as PostgresMocks from "../../../testing/mocks";
 import type {
   PostgresDumpEntry,
   PostgresDumpOptions,
   PostgresRestoreOptions,
   PostgresUriConnection,
 } from "./postgresql-utilities.types";
-
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockPostgresChildProcess } = await vi.importActual<
-    typeof PostgresMocks
-  >("../../../testing/mocks");
-
-  return mockPostgresChildProcess(await importOriginal());
-});
 
 const CONNECTION: PostgresUriConnection = {
   database: "fixture_development",
@@ -75,11 +76,14 @@ describe(PostgresqlUtilitiesService, () => {
   beforeAll(async () => {
     ({ instance: service } = await buildTestingModule(
       PostgresqlUtilitiesService,
+      { providers: [ExecutionService] },
     ));
   });
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+    const { instance } = await buildTestingModule(PostgresqlUtilitiesService, {
+      providers: [ExecutionService],
+    });
 
     expect(instance).toBeInstanceOf(PostgresqlUtilitiesService);
   });
@@ -126,6 +130,14 @@ describe(PostgresqlUtilitiesService, () => {
 
       await expect(service.ensureTool("pg_dump")).rejects.toThrow(
         /pg_dump could not report its version: boom\. Install .*database\.sh/u,
+      );
+    });
+
+    it("says so when a binary that exits non-zero printed nothing", async () => {
+      mockProcesses({ version: { error: processFailure(1) } });
+
+      await expect(service.ensureTool("pg_dump")).rejects.toThrow(
+        "pg_dump could not report its version: no error output. Install",
       );
     });
 
@@ -197,6 +209,26 @@ describe(PostgresqlUtilitiesService, () => {
         'pg_dump failed with exit code 1: pg_dump: error: connection failed: password "****" rejected',
       );
       await expect(failure).rejects.not.toThrow(CONNECTION.password);
+    });
+
+    it("runs pg_dump in exactly the connection's environment, with the shell's PG variables overridden", async () => {
+      vi.stubEnv("PGPORT", "1");
+      onTestFinished(() => {
+        vi.unstubAllEnvs();
+      });
+      const executeAsync = vi.spyOn(ExecutionService.prototype, "executeAsync");
+      mockProcesses();
+
+      await service.dump(dumpOptions());
+
+      const [, options] = executeAsync.mock.calls[0] ?? [];
+
+      expect(options).toMatchObject({
+        maxBuffer: POSTGRES_CLIENT_MAXIMUM_BUFFER_BYTES,
+        replaceEnvironment: true,
+      });
+      expect(options?.env?.["PGPORT"]).toBe("5432");
+      expect(options?.env?.["PATH"]).toBe(process.env["PATH"]);
     });
 
     it("explains a pg_dump that could not be started at all", async () => {
@@ -334,7 +366,12 @@ describe(PostgresqlUtilitiesService, () => {
       vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue(
         new Error(`login failed for ${CONNECTION.password}`),
       );
-      const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+      const { instance } = await buildTestingModule(
+        PostgresqlUtilitiesService,
+        {
+          providers: [ExecutionService],
+        },
+      );
 
       const failure = await instance
         .listTables({ connection: CONNECTION, schema: "fixture" })
@@ -348,7 +385,12 @@ describe(PostgresqlUtilitiesService, () => {
       expect.hasAssertions();
 
       vi.spyOn(DataSource.prototype, "initialize").mockRejectedValue("refused");
-      const { instance } = await buildTestingModule(PostgresqlUtilitiesService);
+      const { instance } = await buildTestingModule(
+        PostgresqlUtilitiesService,
+        {
+          providers: [ExecutionService],
+        },
+      );
 
       await expect(
         instance.listTables({ connection: CONNECTION, schema: "fixture" }),

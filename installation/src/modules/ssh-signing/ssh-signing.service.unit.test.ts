@@ -3,22 +3,25 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  ExecutionService,
+  GitService,
+  LocatorService,
+} from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createSignedCommit } from "../../../testing/ssh-signature";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { ReporterService } from "../reporter/reporter.service";
 
 import { SshSigningService } from "./ssh-signing.service";
 
 import type {
   FakeMachine,
-  FakeProcessRunner,
-} from "../../../testing/fake-process-runner";
+  FakeMachineRecord,
+} from "../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../testing/temporary-workspace";
 
 const PROBE =
@@ -33,8 +36,8 @@ describe(SshSigningService, () => {
   const createService = async (
     machine: FakeMachine = {},
     format = "ssh\n",
-  ): Promise<{ fake: FakeProcessRunner; subject: SshSigningService }> => {
-    const fake = createFakeProcessRunner({
+  ): Promise<{ fake: FakeMachineRecord; subject: SshSigningService }> => {
+    const fake = createFakeMachine({
       ...machine,
       responses: {
         "git cat-file commit abc123": { stdout: signed.commit },
@@ -45,10 +48,7 @@ describe(SshSigningService, () => {
       },
     });
     const { module } = await buildTestingModule(SshSigningService, {
-      providers: [
-        ReporterService,
-        { provide: ProcessRunnerService, useValue: fake.runner },
-      ],
+      providers: [...fake.providers],
     });
 
     return { fake, subject: await module.resolve(SshSigningService) };
@@ -72,7 +72,7 @@ describe(SshSigningService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SshSigningService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [LocatorService, ExecutionService, GitService],
     });
 
     expect(instance).toBeInstanceOf(SshSigningService);
@@ -213,6 +213,19 @@ describe(SshSigningService, () => {
     const { subject } = await createService({
       installed: ["ssh-keygen"],
       responses: { "git cat-file commit abc123": { stdout: "tree x\n" } },
+    });
+
+    subject.configureSshSigning();
+
+    expect(fs.existsSync(allowedSignersPath())).toBe(false);
+  });
+
+  it("warns and writes nothing when the signed commit cannot be read", async () => {
+    expect.hasAssertions();
+
+    const { subject } = await createService({
+      installed: ["ssh-keygen"],
+      responses: { "git cat-file commit abc123": { status: 1 } },
     });
 
     subject.configureSshSigning();

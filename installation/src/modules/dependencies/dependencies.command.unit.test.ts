@@ -4,16 +4,14 @@ import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { enterWorkspace } from "../../../testing/environment";
-import { createFakeProcessRunner } from "../../../testing/fake-process-runner";
+import { createFakeMachine } from "../../../testing/fake-machine";
 import { captureReport } from "../../../testing/report";
 import { createTemporaryWorkspace } from "../../../testing/temporary-workspace";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { ReporterService } from "../reporter/reporter.service";
 
 import { DependenciesCommand } from "./dependencies.command";
 import { DependenciesService } from "./dependencies.service";
 
-import type { FakeMachine } from "../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../testing/fake-machine";
 import type { TemporaryWorkspace } from "../../../testing/temporary-workspace";
 
 const INSTALL_STEPS = [
@@ -33,13 +31,9 @@ describe(DependenciesCommand, () => {
     command: DependenciesCommand;
     commands: string[];
   }> => {
-    const { commands, runner } = createFakeProcessRunner(machine);
+    const { commands, providers } = createFakeMachine(machine);
     const { module } = await buildTestingModule(DependenciesCommand, {
-      providers: [
-        DependenciesService,
-        ReporterService,
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+      providers: [DependenciesService, ...providers],
     });
 
     return {
@@ -113,7 +107,7 @@ describe(DependenciesCommand, () => {
       responses: { "nx reset": { status: 1 } },
     });
 
-    await expect(subject.run()).rejects.toThrow("`nx reset` failed");
+    await expect(subject.run()).rejects.toThrow("❌ nx reset exited 1");
 
     expect(commands).toStrictEqual(["pnpm install", "nx reset"]);
   });

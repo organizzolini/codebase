@@ -1,8 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
-
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { RunAffectedCommand } from "./run-affected.command";
 import { RunAffectedService } from "./run-affected.service";
@@ -11,7 +10,7 @@ import { RunAffectedService } from "./run-affected.service";
 @Module({
   controllers: [],
   exports: [RunAffectedCommand, RunAffectedService],
-  imports: [LoggerModule, ProcessRunnerModule],
+  imports: [LoggerModule, ProcessesModule],
   providers: [RunAffectedCommand, RunAffectedService],
 })
 export class RunAffectedModule {}

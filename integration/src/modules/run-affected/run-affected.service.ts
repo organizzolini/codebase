@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { ExecutionService, stderrOf } from "@codebase/processes";
 
 import {
   INCLUDE_TEMPLATES_VALUE,
@@ -33,7 +33,7 @@ export class RunAffectedService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
   ) {}
 
   // 🔐 Private Fields
@@ -47,13 +47,10 @@ export class RunAffectedService {
     base: string,
     head: string,
   ): RunAffectedFailure | string[] {
-    const mergeBase = this.processRunner.capture("git", [
-      "merge-base",
-      base,
-      head,
-    ]);
+    const mergeBase = this.execution.execute(["git", "merge-base", base, head]);
     const from = mergeBase.status === 0 ? mergeBase.stdout.trim() : base;
-    const diff = this.processRunner.capture("git", [
+    const diff = this.execution.execute([
+      "git",
       "diff",
       "--name-only",
       "--no-renames",
@@ -66,7 +63,7 @@ export class RunAffectedService {
       return {
         exitCode: diff.status,
         kind: "failure",
-        message: diff.stderr.trim(),
+        message: stderrOf(diff).trim(),
       };
     }
 
@@ -141,7 +138,9 @@ export class RunAffectedService {
    */
   public execute(plan: RunAffectedPlan): number {
     for (const run of plan.runs) {
-      const status = this.processRunner.stream("pnpm", run);
+      const { status } = this.execution.execute(["pnpm", ...run], {
+        output: "inherit",
+      });
 
       if (status !== 0) {
         return status;

@@ -9,15 +9,15 @@ copied into every project, hand-rolled temporary directories, output capture,
 and environment edits. This package holds that code once, laid out as
 subpath exports.
 
-| Entry                           | Holds                                                                                                        | Depends on                |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------- |
-| `@codebase/testing`             | Temporary directories, output and exit-code capture, environment overrides, the fixed clock, fixtures, mocks | nothing in the workspace  |
-| `@codebase/testing/setup`       | The shared Vitest setup file, which the base config lists                                                    | nothing in the workspace  |
-| `@codebase/testing/end-to-end`  | Tarball sandbox and Verdaccio plugin runners that test packed packages as a consumer installs them           | `execa`, Verdaccio        |
-| `@codebase/testing/file-system` | The `mockFileSystem` factory helper, kept free of `node:fs` imports                                          | nothing in the workspace  |
-| `@codebase/testing/nestjs`      | The testing-module builder, module-wiring assertions, and the Nx workspace tree                              | `@codebase/observability` |
-| `@codebase/testing/react`       | The route-render helper and the `createServerFn` and `matchMedia` stand-ins                                  | TanStack Router           |
-| `@codebase/testing/react/setup` | The shared jsdom setup                                                                                       | Testing Library           |
+| Entry                           | Holds                                                                                                        | Depends on                       |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------- |
+| `@codebase/testing`             | Temporary directories, output and exit-code capture, environment overrides, the fixed clock, fixtures, mocks | nothing in the workspace         |
+| `@codebase/testing/setup`       | The shared Vitest setup file, which the base config lists                                                    | nothing in the workspace         |
+| `@codebase/testing/end-to-end`  | Tarball sandbox and Verdaccio plugin runners that test packed packages as a consumer installs them           | `@codebase/processes`, Verdaccio |
+| `@codebase/testing/file-system` | The `mockFileSystem` factory helper, kept free of `node:fs` imports                                          | nothing in the workspace         |
+| `@codebase/testing/nestjs`      | The testing-module builder, module-wiring assertions, and the Nx workspace tree                              | `@codebase/observability`        |
+| `@codebase/testing/react`       | The route-render helper and the `createServerFn` and `matchMedia` stand-ins                                  | TanStack Router                  |
+| `@codebase/testing/react/setup` | The shared jsdom setup                                                                                       | Testing Library                  |
 
 ## Usage
 

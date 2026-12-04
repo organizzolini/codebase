@@ -1,9 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
-import { ReporterService } from "../reporter/reporter.service";
+import { ExecutionService } from "@codebase/processes";
 
 import { UV_WORKSPACE_PROJECT_PATH } from "./dependencies.constants";
 
@@ -19,8 +17,7 @@ export class DependenciesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly processRunner: ProcessRunnerService,
-    private readonly reporter: ReporterService,
+    private readonly execution: ExecutionService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(DependenciesService.name);
@@ -38,36 +35,35 @@ export class DependenciesService {
    */
   private resetNxCache(): void {
     if (process.env["NX_TASK_TARGET_PROJECT"] !== undefined) {
-      this.reporter.print(
+      console.info(
         "⚠️  Skipping Nx cache reset inside an Nx task. Run `nx reset` yourself.",
       );
 
       return;
     }
 
-    this.reporter.print("🔄 Resetting Nx cache...");
-    this.processRunner.runOrThrow("nx", ["reset"]);
-    this.reporter.print("✅ Nx cache reset");
+    console.info("🔄 Resetting Nx cache...");
+    this.execution.executeOrThrow(["nx", "reset"], { output: "inherit" });
+    console.info("✅ Nx cache reset");
   }
 
   // 🌎 Public Methods
 
   /** Installs every dependency. */
   public installDependencies(): void {
-    this.reporter.print("📦 Installing Node dependencies...");
-    this.processRunner.runOrThrow("pnpm", ["install"]);
-    this.reporter.print("✅ Node dependencies installed");
+    console.info("📦 Installing Node dependencies...");
+    this.execution.executeOrThrow(["pnpm", "install"], { output: "inherit" });
+    console.info("✅ Node dependencies installed");
 
     // Nx caches task outputs keyed by input hashes. Resetting on first setup
     // keeps stale cache hits from leaking across developer machines.
     this.resetNxCache();
 
-    this.reporter.print("🐍 Setting up Python virtual environment...");
-    this.processRunner.runOrThrow("uv", [
-      "sync",
-      "--project",
-      UV_WORKSPACE_PROJECT_PATH,
-    ]);
-    this.reporter.print("✅ Python dependencies installed (.venv)");
+    console.info("🐍 Setting up Python virtual environment...");
+    this.execution.executeOrThrow(
+      ["uv", "sync", "--project", UV_WORKSPACE_PROJECT_PATH],
+      { output: "inherit" },
+    );
+    console.info("✅ Python dependencies installed (.venv)");
   }
 }

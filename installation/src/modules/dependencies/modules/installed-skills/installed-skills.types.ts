@@ -47,5 +47,5 @@ export interface ProcessCommand {
 export interface ProcessResult {
   /** False when the executable could not be started at all. */
   readonly available: boolean;
-  readonly status: null | number;
+  readonly status: number;
 }

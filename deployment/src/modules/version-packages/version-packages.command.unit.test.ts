@@ -5,18 +5,21 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
   failed,
-  FakeProcessRunner,
   succeeded,
   writeFileTree,
 } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
+import {
+  scriptCommands,
+  streamedLines,
+  TEMPORARY_ROOT,
+} from "../../../testing/mocks";
 import { MainTipService } from "../main-tip/main-tip.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import { ReleaseGroupService } from "../release-group/release-group.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
@@ -24,8 +27,11 @@ import { ImageBuildFilesService } from "./modules/image-build-files/image-build-
 import { VersionPackagesCommand } from "./version-packages.command";
 import { VersionPackagesService } from "./version-packages.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
-import type { ScriptedAnswer } from "@codebase/testing";
+import type {
+  CommandCall,
+  CommandEffect,
+  ScriptedCommand,
+} from "../../../testing/mocks";
 
 const SET_URL =
   "git remote set-url origin https://x-access-token:secret@github.com/owner/codebase.git";
@@ -44,9 +50,7 @@ describe(VersionPackagesCommand, () => {
   let workspace: string;
 
   /** Answers the remote, the step-aside check, and one package's tagging. */
-  const script = (
-    tip: string,
-  ): Record<string, ScriptedAnswer<CapturedProcess>> => ({
+  const script = (tip: string): Record<string, ScriptedCommand> => ({
     "git diff --cached --quiet": succeeded(),
     "git fetch --quiet origin main": succeeded(),
     "git rev-parse --quiet --verify refs/tags/bumped@1.0.0": failed(),
@@ -61,31 +65,41 @@ describe(VersionPackagesCommand, () => {
     [SET_URL]: succeeded(),
   });
 
-  /** Runs the command over the real services and a scripted process runner. */
-  const runCommand = async (runner: FakeProcessRunner): Promise<void> => {
-    runner.effects["pnpm exec nx graph *"] = (args): void => {
-      fs.writeFileSync(
-        String(args.at(-1)).replace("--file=", ""),
-        JSON.stringify({
-          graph: { nodes: { bumped: { data: { root: ROOT } } } },
-        }),
-      );
-    };
-    const { module } = await buildTestingModule(VersionPackagesCommand, {
-      providers: [
-        ImageBuildFilesService,
-        MainTipService,
-        ReleaseGroupService,
-        TagPackagesService,
-        VersionPackagesService,
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+  /** Runs the command over the processes fake, scripted by answers. */
+  const runCommand = async (
+    answers: Record<string, ScriptedCommand>,
+    effects: Readonly<Record<string, CommandEffect>> = {},
+  ): Promise<CommandCall[]> => {
+    const { fake, module } = await buildProcessesTestingModule(
+      VersionPackagesCommand,
+      {
+        providers: [
+          ImageBuildFilesService,
+          MainTipService,
+          ReleaseGroupService,
+          TagPackagesService,
+          VersionPackagesService,
+          { provide: ConfigService, useValue: new ConfigService() },
+        ],
+      },
+    );
+    const calls = scriptCommands(fake, answers, {
+      "pnpm exec nx graph *": (command): void => {
+        fs.writeFileSync(
+          String(command.at(-1)).replace("--file=", ""),
+          JSON.stringify({
+            graph: { nodes: { bumped: { data: { root: ROOT } } } },
+          }),
+        );
+      },
+      ...effects,
     });
 
     const subject = await module.resolve(VersionPackagesCommand);
 
     await subject.run();
+
+    return calls;
   };
 
   beforeEach(() => {
@@ -144,18 +158,20 @@ describe(VersionPackagesCommand, () => {
   it("points the remote at the token, pushes missing tags, then versions", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(script("base"), 0, {
-      [NX_RELEASE]: 3,
+    const calls = await runCommand({
+      ...script("base"),
+      [NX_RELEASE]: { status: 3 },
     });
-    await runCommand(runner);
 
-    expect(runner.lines[0]).toBe(SET_URL);
+    expect(calls[0]?.line).toBe(SET_URL);
     expect(
-      runner.lines.filter(
-        (line) =>
-          line.startsWith("git push") ||
-          line.startsWith("env NX_DAEMON=false pnpm exec nx release"),
-      ),
+      calls
+        .map(({ line }) => line)
+        .filter(
+          (line) =>
+            line.startsWith("git push") ||
+            line.startsWith("env NX_DAEMON=false pnpm exec nx release"),
+        ),
     ).toStrictEqual(["git push origin refs/tags/bumped@1.0.0", NX_RELEASE]);
     expect(process.exitCode).toBe(3);
   });
@@ -163,17 +179,18 @@ describe(VersionPackagesCommand, () => {
   it("ignores the configuration project for the release, then restores .nxignore", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(script("base"), 0, {
-      [NX_RELEASE]: 2,
-    });
     let duringRelease = "";
-    runner.effects[NX_RELEASE] = (): void => {
-      duringRelease = fs.readFileSync(
-        path.join(workspace, ".nxignore"),
-        "utf8",
-      );
-    };
-    await runCommand(runner);
+    await runCommand(
+      { ...script("base"), [NX_RELEASE]: { status: 2 } },
+      {
+        [NX_RELEASE]: (): void => {
+          duringRelease = fs.readFileSync(
+            path.join(workspace, ".nxignore"),
+            "utf8",
+          );
+        },
+      },
+    );
 
     expect(duringRelease).toBe(
       `${NXIGNORE}\n# Added by the deployment version-packages command for the release only.\nconfiguration/\n`,
@@ -187,10 +204,9 @@ describe(VersionPackagesCommand, () => {
   it("steps aside before tagging or versioning when main has moved", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(script("newer"));
-    await runCommand(runner);
+    const calls = await runCommand(script("newer"));
 
-    expect(runner.streamed).toHaveLength(0);
+    expect(streamedLines(calls)).toHaveLength(0);
     expect(fs.readFileSync(environmentFile, "utf8")).toBe(
       "RELEASE_SUPERSEDED=true\n",
     );
@@ -200,12 +216,12 @@ describe(VersionPackagesCommand, () => {
   it("does not version when the missing tags cannot be pushed", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner(script("base"), 0, {
-      "git push origin refs/tags/bumped@1.0.0": 1,
+    const calls = await runCommand({
+      ...script("base"),
+      "git push origin refs/tags/bumped@1.0.0": { status: 1 },
     });
-    await runCommand(runner);
 
-    expect(runner.lines).not.toContain(NX_RELEASE);
+    expect(calls.map(({ line }) => line)).not.toContain(NX_RELEASE);
     expect(process.exitCode).toBe(1);
   });
 
@@ -213,11 +229,10 @@ describe(VersionPackagesCommand, () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_TOKEN", "");
-    const runner = new FakeProcessRunner({});
-    await runCommand(runner);
+    const calls = await runCommand({});
 
     expect(reportLines).toStrictEqual(["❌ GITHUB_TOKEN is unset"]);
-    expect(runner.lines).toHaveLength(0);
+    expect(calls).toHaveLength(0);
     expect(process.exitCode).toBe(1);
   });
 
@@ -225,7 +240,7 @@ describe(VersionPackagesCommand, () => {
     expect.hasAssertions();
 
     vi.stubEnv("GITHUB_REPOSITORY", undefined);
-    await runCommand(new FakeProcessRunner({}));
+    await runCommand({});
 
     expect(reportLines).toStrictEqual(["❌ GITHUB_REPOSITORY is unset"]);
     expect(process.exitCode).toBe(1);
@@ -234,9 +249,7 @@ describe(VersionPackagesCommand, () => {
   it("fails without printing the token when the remote cannot be set", async () => {
     expect.hasAssertions();
 
-    await runCommand(
-      new FakeProcessRunner({ [SET_URL]: failed("no such remote", 2) }),
-    );
+    await runCommand({ [SET_URL]: failed("no such remote", 2) });
 
     expect(reportLines).toStrictEqual([
       "❌ git remote set-url origin exited 2: no such remote",

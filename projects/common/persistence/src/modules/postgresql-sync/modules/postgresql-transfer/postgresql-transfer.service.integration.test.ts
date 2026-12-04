@@ -10,6 +10,7 @@ import {
 } from "vitest";
 
 import { LoggerService } from "@codebase/observability";
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -46,7 +47,11 @@ describe(PostgresqlTransferService, () => {
     ]);
     const built = await buildTestingModule(PostgresqlTransferService, {
       mocks: [PostgresqlPortForwardService],
-      providers: [PostgresqlMergeService, PostgresqlUtilitiesService],
+      providers: [
+        ExecutionService,
+        PostgresqlMergeService,
+        PostgresqlUtilitiesService,
+      ],
     });
     service = built.instance;
     portForward = built.mock(PostgresqlPortForwardService);

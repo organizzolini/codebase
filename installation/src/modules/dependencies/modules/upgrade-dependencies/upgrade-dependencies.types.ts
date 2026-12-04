@@ -1,8 +1,5 @@
 import type { environmentSchema } from "../../../../installation.constants";
-import type {
-  CapturedProcess,
-  Command,
-} from "../../../process-runner/process-runner.types";
+import type { Command } from "@codebase/processes";
 import type { z } from "zod";
 
 // 🏷️ Types
@@ -94,7 +91,11 @@ export interface UpgradeUnrestored {
 }
 
 /** What a step did, as a finished process would report it. */
-export interface UpgradeWork extends CapturedProcess {
+export interface UpgradeWork {
+  /** Exit code: 0 for success. */
+  status: number;
+  stderr: string;
+  stdout: string;
   /** The version the step landed on, when it is a task. */
   summary?: string;
 }

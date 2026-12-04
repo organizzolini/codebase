@@ -1,8 +1,8 @@
 import { Module } from "@nestjs/common";
 
 import { LoggerModule } from "@codebase/observability";
+import { ProcessesModule } from "@codebase/processes";
 
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
 import { ReleaseGroupModule } from "../release-group/release-group.module";
 
 import { PublishPackagesCommand } from "./publish-packages.command";
@@ -12,7 +12,7 @@ import { PublishPackagesService } from "./publish-packages.service";
 @Module({
   controllers: [],
   exports: [PublishPackagesCommand, PublishPackagesService],
-  imports: [LoggerModule, ProcessRunnerModule, ReleaseGroupModule],
+  imports: [LoggerModule, ProcessesModule, ReleaseGroupModule],
   providers: [PublishPackagesCommand, PublishPackagesService],
 })
 export class PublishPackagesModule {}

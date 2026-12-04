@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { createTemporaryDirectory, processFailure } from "@codebase/testing";
@@ -14,15 +14,6 @@ import { PostgresqlUtilitiesService } from "../postgresql-utilities/postgresql-u
 import { PostgresqlExportCommand } from "./postgresql-export.command";
 
 import type { SpawnedProcess } from "../../../testing/mocks";
-import type * as PostgresMocks from "../../../testing/mocks";
-
-vi.mock("node:child_process", async (importOriginal) => {
-  const { mockPostgresChildProcess } = await vi.importActual<
-    typeof PostgresMocks
-  >("../../../testing/mocks");
-
-  return mockPostgresChildProcess(await importOriginal());
-});
 
 /** Where successful exports write, so none lands in the working directory. */
 let dumpDirectory = "";

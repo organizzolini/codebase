@@ -4,12 +4,13 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { MainTipService } from "../main-tip/main-tip.service";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 import {
+  ExecutionService,
   requireSuccess,
   requireVariable,
-} from "../process-runner/process-runner.utilities";
+} from "@codebase/processes";
+
+import { MainTipService } from "../main-tip/main-tip.service";
 import { TagPackagesService } from "../tag-packages/tag-packages.service";
 
 import { ImageBuildFilesService } from "./modules/image-build-files/image-build-files.service";
@@ -38,7 +39,7 @@ export class VersionPackagesService {
     private readonly configService: ConfigService<Environment>,
     private readonly imageBuildFilesService: ImageBuildFilesService,
     private readonly mainTipService: MainTipService,
-    private readonly processRunner: ProcessRunnerService,
+    private readonly execution: ExecutionService,
     private readonly tagPackagesService: TagPackagesService,
   ) {}
 
@@ -60,7 +61,8 @@ export class VersionPackagesService {
     );
 
     requireSuccess(
-      this.processRunner.capture("git", [
+      this.execution.execute([
+        "git",
         "remote",
         "set-url",
         "origin",
@@ -81,7 +83,9 @@ export class VersionPackagesService {
     fs.writeFileSync(ignoreFile, `${original}${RELEASE_NXIGNORE_ADDITION}`);
 
     try {
-      return this.processRunner.stream("env", NX_RELEASE);
+      return this.execution.execute(["env", ...NX_RELEASE], {
+        output: "inherit",
+      }).status;
     } finally {
       fs.writeFileSync(ignoreFile, original);
     }

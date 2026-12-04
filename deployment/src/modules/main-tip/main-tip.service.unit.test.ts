@@ -4,21 +4,16 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import {
-  createTemporaryDirectory,
-  failed,
-  FakeProcessRunner,
-  succeeded,
-} from "@codebase/testing";
+import { ExecutionService } from "@codebase/processes";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import { scriptCommands, TEMPORARY_ROOT } from "../../../testing/mocks";
 
 import { MainTipService } from "./main-tip.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
-import type { ScriptedAnswer } from "@codebase/testing";
+import type { ProcessesFake, ScriptedCommand } from "../../../testing/mocks";
 
 const FETCH = "git fetch --quiet origin main";
 const TIP = "git rev-parse FETCH_HEAD";
@@ -26,19 +21,17 @@ const TIP = "git rev-parse FETCH_HEAD";
 describe(MainTipService, () => {
   let reportLines: string[];
 
-  /** Builds the service over a scripted process runner. */
+  /** Builds the service over the processes fake, answering from the script. */
   const createService = async (
-    script: Record<string, ScriptedAnswer<CapturedProcess>>,
-  ): Promise<{ runner: FakeProcessRunner; service: MainTipService }> => {
-    const runner = new FakeProcessRunner(script);
-    const { module } = await buildTestingModule(MainTipService, {
-      providers: [
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
+    script: Record<string, ScriptedCommand>,
+  ): Promise<{ fake: ProcessesFake; service: MainTipService }> => {
+    const { fake, module } = await buildProcessesTestingModule(MainTipService, {
+      providers: [{ provide: ConfigService, useValue: new ConfigService() }],
     });
 
-    return { runner, service: await module.resolve(MainTipService) };
+    scriptCommands(fake, script);
+
+    return { fake, service: await module.resolve(MainTipService) };
   };
 
   beforeEach(() => {
@@ -56,10 +49,8 @@ describe(MainTipService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(MainTipService, {
-      providers: [
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: new FakeProcessRunner({}) },
-      ],
+      mocks: [ExecutionService],
+      providers: [{ provide: ConfigService, useValue: new ConfigService() }],
     });
 
     expect(instance).toBeInstanceOf(MainTipService);
@@ -69,13 +60,13 @@ describe(MainTipService, () => {
     it("reports main unmoved while the fetched tip is the base", async () => {
       expect.hasAssertions();
 
-      const { runner, service: subject } = await createService({
+      const { fake, service: subject } = await createService({
         [FETCH]: succeeded(),
         [TIP]: succeeded("base\n"),
       });
 
       expect(subject.hasMovedFrom("base")).toBe(false);
-      expect(runner.lines).toStrictEqual([FETCH, TIP]);
+      expect(fake.commands).toStrictEqual([FETCH, TIP]);
     });
 
     it("reports main moved once the fetched tip differs", async () => {

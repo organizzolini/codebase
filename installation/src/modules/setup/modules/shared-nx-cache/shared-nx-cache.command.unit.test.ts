@@ -4,8 +4,6 @@ import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { expectLoggerContext } from "@codebase/observability/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { ReporterService } from "../../../reporter/reporter.service";
-
 import { SharedNxCacheServerService } from "./shared-nx-cache-server.service";
 import { SharedNxCacheCommand } from "./shared-nx-cache.command";
 import { DEFAULT_DIRECTORY, DEFAULT_PORT } from "./shared-nx-cache.constants";
@@ -13,7 +11,6 @@ import { DEFAULT_DIRECTORY, DEFAULT_PORT } from "./shared-nx-cache.constants";
 describe(SharedNxCacheCommand, () => {
   let command: SharedNxCacheCommand;
   let server: SharedNxCacheServerService;
-  let reporter: ReporterService;
   let close: ReturnType<typeof vi.fn<() => Promise<void>>>;
 
   /** Runs the command and delivers `signal` once the server is up. */
@@ -48,13 +45,9 @@ describe(SharedNxCacheCommand, () => {
         .fn<SharedNxCacheServerService["start"]>()
         .mockResolvedValue({ close, port: 4321 }),
     });
-    reporter = createMock<ReporterService>();
 
     const { module } = await buildTestingModule(SharedNxCacheCommand, {
-      providers: [
-        { provide: SharedNxCacheServerService, useValue: server },
-        { provide: ReporterService, useValue: reporter },
-      ],
+      providers: [{ provide: SharedNxCacheServerService, useValue: server }],
     });
 
     command = await module.resolve(SharedNxCacheCommand);
@@ -67,7 +60,7 @@ describe(SharedNxCacheCommand, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SharedNxCacheCommand, {
-      mocks: [SharedNxCacheServerService, ReporterService],
+      mocks: [SharedNxCacheServerService],
     });
 
     expect(instance).toBeInstanceOf(SharedNxCacheCommand);
@@ -75,7 +68,7 @@ describe(SharedNxCacheCommand, () => {
 
   it("sets logger context", async () => {
     await expectLoggerContext(SharedNxCacheCommand, {
-      mocks: [SharedNxCacheServerService, ReporterService],
+      mocks: [SharedNxCacheServerService],
     });
   });
 
@@ -98,13 +91,15 @@ describe(SharedNxCacheCommand, () => {
   it("serves the defaults until SIGTERM, then closes the server", async () => {
     expect.hasAssertions();
 
+    const info = vi.spyOn(console, "info").mockReturnValue(undefined);
+
     await runUntil("SIGTERM");
 
     expect(server.start).toHaveBeenLastCalledWith({
       directory: DEFAULT_DIRECTORY,
       port: DEFAULT_PORT,
     });
-    expect(reporter.print).toHaveBeenCalledWith(
+    expect(info).toHaveBeenCalledWith(
       "🗄️ Nx shared cache listening on http://127.0.0.1:4321",
     );
     expect(close).toHaveBeenCalledTimes(1);

@@ -4,15 +4,14 @@ import path from "node:path";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import { ExecutionService, LocatorService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createFakeProcessRunner } from "../../../../../testing/fake-process-runner";
-import { ProcessRunnerService } from "../../../process-runner/process-runner.service";
-import { ReporterService } from "../../../reporter/reporter.service";
+import { createFakeMachine } from "../../../../../testing/fake-machine";
 
 import { SoftwareGoToolsService } from "./software-go-tools.service";
 
-import type { FakeMachine } from "../../../../../testing/fake-process-runner";
+import type { FakeMachine } from "../../../../../testing/fake-machine";
 import type { GoTool } from "../../software.types";
 
 describe(SoftwareGoToolsService, () => {
@@ -25,7 +24,7 @@ describe(SoftwareGoToolsService, () => {
   const build = async (
     machine: FakeMachine = {},
   ): Promise<
-    ReturnType<typeof createFakeProcessRunner> & {
+    ReturnType<typeof createFakeMachine> & {
       home: string;
       subject: SoftwareGoToolsService;
     }
@@ -35,10 +34,9 @@ describe(SoftwareGoToolsService, () => {
     homes.push(home);
     vi.spyOn(os, "homedir").mockReturnValue(home);
 
-    const fake = createFakeProcessRunner({ platform: "linux", ...machine });
+    const fake = createFakeMachine({ platform: "linux", ...machine });
     const { module } = await buildTestingModule(SoftwareGoToolsService, {
-      mocks: [ReporterService],
-      providers: [{ provide: ProcessRunnerService, useValue: fake.runner }],
+      providers: [...fake.providers],
     });
 
     return {
@@ -57,7 +55,7 @@ describe(SoftwareGoToolsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(SoftwareGoToolsService, {
-      mocks: [ProcessRunnerService, ReporterService],
+      mocks: [LocatorService, ExecutionService],
     });
 
     expect(instance).toBeInstanceOf(SoftwareGoToolsService);
@@ -73,7 +71,7 @@ describe(SoftwareGoToolsService, () => {
     const line = `go install ${pluto.module}@v${pluto.version}`;
 
     expect(commands).toContain(line);
-    expect(options.get(line)?.environment).toStrictEqual({
+    expect(options.get(line)?.env).toStrictEqual({
       GOBIN: path.join(home, ".local", "bin"),
       GOTOOLCHAIN: "auto",
     });
@@ -112,6 +110,6 @@ describe(SoftwareGoToolsService, () => {
 
     expect(() => {
       subject.install(pluto);
-    }).toThrow("failed");
+    }).toThrow(`❌ go install ${pluto.module}@v${pluto.version} exited 1`);
   });
 });

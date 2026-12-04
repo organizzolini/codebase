@@ -5,21 +5,22 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { expectLoggerContext } from "@codebase/observability/testing";
-import {
-  createTemporaryDirectory,
-  failed,
-  FakeProcessRunner,
-  succeeded,
-} from "@codebase/testing";
+import { createProcessesFake } from "@codebase/processes/testing";
+import { createTemporaryDirectory } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
 
 import { BoundBaseToPushCommand } from "./bound-base-to-push.command";
 import { BoundBaseToPushService } from "./bound-base-to-push.service";
 
-const IS_ANCESTOR = "git merge-base --is-ancestor before1 head1";
+const IS_ANCESTOR = [
+  "git",
+  "merge-base",
+  "--is-ancestor",
+  "before1",
+  "head1",
+] as const;
 
 describe(BoundBaseToPushCommand, () => {
   const moduleOptions = { mocks: [BoundBaseToPushService] };
@@ -27,9 +28,9 @@ describe(BoundBaseToPushCommand, () => {
   let printed: string[];
   let githubEnvironment: string;
 
-  /** Runs the command over the real service and a scripted process runner. */
+  /** Runs the command over the real service and the scripted processes fake. */
   const runCommand = async (
-    runner: FakeProcessRunner,
+    fake: ReturnType<typeof createProcessesFake>,
     environment: Record<string, string | undefined>,
   ): Promise<void> => {
     for (const [name, value] of Object.entries({
@@ -46,7 +47,7 @@ describe(BoundBaseToPushCommand, () => {
       providers: [
         BoundBaseToPushService,
         { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
+        ...fake.providers,
       ],
     });
 
@@ -101,10 +102,11 @@ describe(BoundBaseToPushCommand, () => {
   it("moves NX_BASE to the previous tip when it is an ancestor of the head", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({ [IS_ANCESTOR]: succeeded() });
+    const fake = createProcessesFake();
 
-    await runCommand(runner, { BEFORE: "before1" });
+    await runCommand(fake, { BEFORE: "before1" });
 
+    expect(fake.commands).toStrictEqual([IS_ANCESTOR.join(" ")]);
     expect(written()).toBe("NX_BASE=before1\n");
     expect(printed).toStrictEqual([
       "🎯 Bounding NX_BASE to the push: base1 → before1",
@@ -116,9 +118,9 @@ describe(BoundBaseToPushCommand, () => {
     expect.hasAssertions();
 
     fs.writeFileSync(githubEnvironment, "NX_HEAD=head1\n");
-    const runner = new FakeProcessRunner({ [IS_ANCESTOR]: succeeded() });
+    const fake = createProcessesFake();
 
-    await runCommand(runner, { BEFORE: "before1" });
+    await runCommand(fake, { BEFORE: "before1" });
 
     expect(written()).toBe("NX_HEAD=head1\nNX_BASE=before1\n");
   });
@@ -126,9 +128,11 @@ describe(BoundBaseToPushCommand, () => {
   it("keeps NX_BASE when the previous tip is not an ancestor of the head", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({ [IS_ANCESTOR]: failed("", 1) });
+    const fake = createProcessesFake();
 
-    await runCommand(runner, { BEFORE: "before1" });
+    fake.script(IS_ANCESTOR, { status: 1 });
+
+    await runCommand(fake, { BEFORE: "before1" });
 
     expect(written()).toBe("");
     expect(printed).toStrictEqual([
@@ -145,11 +149,11 @@ describe(BoundBaseToPushCommand, () => {
     async (_case, before) => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner({});
+      const fake = createProcessesFake();
 
-      await runCommand(runner, { BEFORE: before });
+      await runCommand(fake, { BEFORE: before });
 
-      expect(runner.lines).toStrictEqual([]);
+      expect(fake.commands).toStrictEqual([]);
       expect(written()).toBe("");
       expect(printed).toStrictEqual([
         "🎯 No previous tip for this push; keeping NX_BASE=base1",
@@ -162,11 +166,11 @@ describe(BoundBaseToPushCommand, () => {
     async (name) => {
       expect.hasAssertions();
 
-      const runner = new FakeProcessRunner({});
+      const fake = createProcessesFake();
 
-      await runCommand(runner, { BEFORE: "before1", [name]: "" });
+      await runCommand(fake, { BEFORE: "before1", [name]: "" });
 
-      expect(runner.lines).toStrictEqual([]);
+      expect(fake.commands).toStrictEqual([]);
       expect(written()).toBe("");
       expect(printed).toStrictEqual([
         "❌ NX_BASE and NX_HEAD are unset; run nx-set-shas first",
@@ -178,9 +182,9 @@ describe(BoundBaseToPushCommand, () => {
   it("fails when there is no GITHUB_ENV to write the new base to", async () => {
     expect.hasAssertions();
 
-    const runner = new FakeProcessRunner({ [IS_ANCESTOR]: succeeded() });
+    const fake = createProcessesFake();
 
-    await runCommand(runner, { BEFORE: "before1", GITHUB_ENV: "" });
+    await runCommand(fake, { BEFORE: "before1", GITHUB_ENV: "" });
 
     expect(printed).toStrictEqual([
       "🎯 Bounding NX_BASE to the push: base1 → before1",

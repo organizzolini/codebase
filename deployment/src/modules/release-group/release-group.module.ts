@@ -1,6 +1,6 @@
 import { Module } from "@nestjs/common";
 
-import { ProcessRunnerModule } from "../process-runner/process-runner.module";
+import { ProcessesModule } from "@codebase/processes";
 
 import { ReleaseGroupService } from "./release-group.service";
 
@@ -8,7 +8,7 @@ import { ReleaseGroupService } from "./release-group.service";
 @Module({
   controllers: [],
   exports: [ReleaseGroupService],
-  imports: [ProcessRunnerModule],
+  imports: [ProcessesModule],
   providers: [ReleaseGroupService],
 })
 export class ReleaseGroupModule {}

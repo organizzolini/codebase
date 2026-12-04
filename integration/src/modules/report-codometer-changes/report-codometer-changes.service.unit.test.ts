@@ -5,29 +5,36 @@ import { ConfigService } from "@nestjs/config";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import {
-  createTemporaryDirectory,
-  failed,
-  FakeProcessRunner,
-  succeeded,
-} from "@codebase/testing";
+  ExecutionService,
+  GithubService,
+  NxService,
+} from "@codebase/processes";
+import { buildProcessesTestingModule } from "@codebase/processes/testing";
+import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { TEMPORARY_ROOT } from "../../../testing/mocks";
-import { ProcessRunnerService } from "../process-runner/process-runner.service";
+import {
+  recordOptions,
+  scriptLines,
+  TEMPORARY_ROOT,
+} from "../../../testing/mocks";
 
 import { ReportCodometerChangesService } from "./report-codometer-changes.service";
 
-import type { CapturedProcess } from "../process-runner/process-runner.types";
 import type { ReportCodometerChangesOutcome } from "./report-codometer-changes.types";
+import type { ExecutionOptions, ExecutionResult } from "@codebase/processes";
 
 const LIST =
   'gh api repos/owner/repository/actions/artifacts?name=codometer-reports-main&per_page=30 --jq=[.artifacts[] | select(.expired == false and .workflow_run.head_branch == "main")][0].workflow_run.id';
 const DOWNLOAD =
   "gh run download 4242 --name=codometer-reports-main --dir=codometer-baseline";
+const MEASURE = "pnpm exec nx run codometer-cli:start -- changes";
 const VIEW = "gh pr view 7 --json=body --jq=.body";
 
 describe(ReportCodometerChangesService, () => {
-  const moduleOptions = { mocks: [ConfigService, ProcessRunnerService] };
+  const moduleOptions = {
+    mocks: [ConfigService, ExecutionService, GithubService, NxService],
+  };
 
   afterEach(() => {
     vi.unstubAllEnvs();
@@ -44,17 +51,19 @@ describe(ReportCodometerChangesService, () => {
     expect(instance).toBeInstanceOf(ReportCodometerChangesService);
   });
 
-  /** Reports over a scripted runner, with a pull request's environment. */
+  /** Reports over the scripted fake, with a pull request's environment. */
   const report = async (
-    script: Record<string, CapturedProcess>,
-    streamStatus = 0,
+    script: Record<string, Partial<ExecutionResult>>,
+    measureStatus = 0,
     environment: Record<string, string | undefined> = {},
   ): Promise<{
     bodyFile: string;
+    fake: Awaited<ReturnType<typeof buildProcessesTestingModule>>["fake"];
+    options: Map<string, ExecutionOptions>;
     outcome: ReportCodometerChangesOutcome;
-    runner: FakeProcessRunner;
   }> => {
     const temporary = createTemporaryDirectory("workspace", TEMPORARY_ROOT);
+    const bodyFile = path.join(temporary, ".pull-request-body.md");
     const environmentWithDefaults: Record<string, string | undefined> = {
       GITHUB_REPOSITORY: "owner/repository",
       GITHUB_SERVER_URL: "https://github.test",
@@ -67,40 +76,46 @@ describe(ReportCodometerChangesService, () => {
       vi.stubEnv(name, value);
     }
 
-    const runner = new FakeProcessRunner(script, streamStatus);
-    const { module } = await buildTestingModule(ReportCodometerChangesService, {
-      providers: [
-        { provide: ConfigService, useValue: new ConfigService() },
-        { provide: ProcessRunnerService, useValue: runner },
-      ],
-    });
+    const { fake, module } = await buildProcessesTestingModule(
+      ReportCodometerChangesService,
+      {
+        providers: [{ provide: ConfigService, useValue: new ConfigService() }],
+      },
+    );
     const subject = await module.resolve(ReportCodometerChangesService);
 
-    return {
-      bodyFile: path.join(temporary, ".pull-request-body.md"),
-      outcome: subject.report(),
-      runner,
-    };
+    scriptLines(fake, {
+      [`${MEASURE} --markdown=${bodyFile}`]: { status: measureStatus },
+      ...Object.fromEntries(
+        Object.entries(script).map(([line, result]) => [
+          line.replace("<body>", bodyFile),
+          result,
+        ]),
+      ),
+    });
+
+    const options = recordOptions(fake);
+
+    return { bodyFile, fake, options, outcome: subject.report() };
   };
 
   it("fails when the pull request is not named", async () => {
     expect.hasAssertions();
 
-    const { outcome, runner } = await report({}, 0, { PULL_REQUEST: "" });
+    const { fake, outcome } = await report({}, 0, { PULL_REQUEST: "" });
 
     expect(outcome).toStrictEqual({
       exitCode: 1,
       lines: ["❌ PULL_REQUEST is unset; name the pull request to report on"],
     });
-    expect(runner.lines).toStrictEqual([]);
+    expect(fake.commands).toStrictEqual([]);
   });
 
   it("compares against the baseline and writes the body back", async () => {
     expect.hasAssertions();
 
-    const { bodyFile, outcome, runner } = await report({
+    const { bodyFile, fake, options, outcome } = await report({
       [DOWNLOAD]: succeeded(),
-      "gh pr edit *": succeeded(),
       [LIST]: succeeded("4242\n"),
       [VIEW]: succeeded("## Body\n"),
     });
@@ -111,26 +126,22 @@ describe(ReportCodometerChangesService, () => {
         "📥 Comparing against the codometer baseline of https://github.test/owner/repository/actions/runs/4242",
       ],
     });
-    expect(runner.streamed[0]?.args).toStrictEqual([
-      "exec",
-      "nx",
-      "run",
-      "codometer-cli:start",
-      "--",
-      "changes",
-      "--baseline=codometer-baseline",
-      "--baseline-url=https://github.test/owner/repository/actions/runs/4242",
-      `--markdown=${bodyFile}`,
-    ]);
+
+    const measure = `${MEASURE} --baseline=codometer-baseline --baseline-url=https://github.test/owner/repository/actions/runs/4242 --markdown=${bodyFile}`;
+
+    expect(
+      fake.commands.filter((line) => line.startsWith("pnpm ")),
+    ).toStrictEqual([measure]);
+    expect(options.get(measure)).toStrictEqual({ output: "inherit" });
+    expect(options.get(VIEW)).toStrictEqual({});
     expect(fs.readFileSync(bodyFile, "utf8")).toBe("## Body\n");
-    expect(runner.lines.at(-1)).toBe(`gh pr edit 7 --body-file=${bodyFile}`);
+    expect(fake.commands.at(-1)).toBe(`gh pr edit 7 --body-file=${bodyFile}`);
   });
 
   it("reports without a baseline when no run on main succeeded yet", async () => {
     expect.hasAssertions();
 
-    const { outcome, runner } = await report({
-      "gh pr edit *": succeeded(),
+    const { fake, outcome } = await report({
       [LIST]: succeeded("\n"),
       [VIEW]: succeeded("body"),
     });
@@ -139,7 +150,7 @@ describe(ReportCodometerChangesService, () => {
     expect(outcome.lines).toStrictEqual([
       "ℹ️ No codometer baseline from main to compare against yet.",
     ]);
-    expect(runner.streamed[0]?.args).not.toContain(
+    expect(fake.commands.join("\n")).not.toContain(
       "--baseline=codometer-baseline",
     );
   });
@@ -150,7 +161,6 @@ describe(ReportCodometerChangesService, () => {
     const noRepository = LIST.replace("repos/owner/repository", "repos/");
     const { outcome } = await report(
       {
-        "gh pr edit *": succeeded(),
         [noRepository]: succeeded(""),
         [VIEW]: succeeded("body"),
       },
@@ -170,9 +180,8 @@ describe(ReportCodometerChangesService, () => {
   ])("goes on without a baseline when %s", async (_name, script) => {
     expect.hasAssertions();
 
-    const { outcome, runner } = await report({
+    const { fake, outcome } = await report({
       ...script,
-      "gh pr edit *": succeeded(),
       [VIEW]: succeeded("body"),
     });
 
@@ -180,7 +189,9 @@ describe(ReportCodometerChangesService, () => {
     expect(outcome.lines[0]).toContain(
       "::warning::Reporting without a codometer baseline",
     );
-    expect(runner.streamed).toHaveLength(1);
+    expect(
+      fake.commands.filter((line) => line.startsWith("pnpm ")),
+    ).toHaveLength(1);
   });
 
   it("defaults the server to github.com", async () => {
@@ -189,7 +200,6 @@ describe(ReportCodometerChangesService, () => {
     const { outcome } = await report(
       {
         [DOWNLOAD]: succeeded(),
-        "gh pr edit *": succeeded(),
         [LIST]: succeeded("4242"),
         [VIEW]: succeeded("body"),
       },
@@ -218,7 +228,7 @@ describe(ReportCodometerChangesService, () => {
     [
       "editing the pull request",
       {
-        "gh pr edit *": failed("forbidden", 5),
+        "gh pr edit 7 --body-file=<body>": failed("forbidden", 5),
         [LIST]: succeeded(""),
         [VIEW]: succeeded("body"),
       },

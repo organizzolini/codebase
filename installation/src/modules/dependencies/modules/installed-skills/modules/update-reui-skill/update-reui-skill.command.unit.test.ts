@@ -10,7 +10,6 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { enterWorkspace } from "../../../../../../../testing/environment";
 import { captureReport } from "../../../../../../../testing/report";
 import { createTemporaryWorkspace } from "../../../../../../../testing/temporary-workspace";
-import { ReporterService } from "../../../../../reporter/reporter.service";
 
 import { UpdateReuiSkillCommand } from "./update-reui-skill.command";
 import { RETRY_HINT } from "./update-reui-skill.constants";
@@ -92,7 +91,7 @@ describe(UpdateReuiSkillCommand, () => {
   /** Builds the command over the real service. */
   const createCommand = async (): Promise<UpdateReuiSkillCommand> => {
     const { module } = await buildTestingModule(UpdateReuiSkillCommand, {
-      providers: [UpdateReuiSkillService, ReporterService],
+      providers: [UpdateReuiSkillService],
     });
 
     return module.resolve(UpdateReuiSkillCommand);

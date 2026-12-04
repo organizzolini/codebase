@@ -1,7 +1,8 @@
-import { spawnSync } from "node:child_process";
 import path from "node:path";
 
 import { beforeAll, describe, expect, it } from "vitest";
+
+import { ExecutionService } from "@codebase/processes";
 
 import { environmentSchema } from "./deployment.constants";
 
@@ -24,10 +25,10 @@ const COMMAND_NAMES = [
 ];
 
 /** Runs the real command's help, with no inputs or repository. */
-const runHelp = (): { output: string; status: null | number } => {
-  const result = spawnSync(
-    process.execPath,
+const runHelp = (): { output: string; status: number } => {
+  const result = new ExecutionService().execute(
     [
+      process.execPath,
       "--import",
       "@swc-node/register/esm-register",
       "deployment/src/deployment.main.ts",
@@ -35,9 +36,7 @@ const runHelp = (): { output: string; status: null | number } => {
     ],
     {
       cwd: WORKSPACE_ROOT,
-      encoding: "utf8",
       env: {
-        ...process.env,
         DRY_RUN: "",
         FORCE_COLOR: "0",
         GIT_DIR: path.join(WORKSPACE_ROOT, "deployment/tmp/no-repository"),
@@ -82,7 +81,7 @@ describe("main end-to-end suite", () => {
   // which neither the unit tests nor the lint gate catch. `--help` boots it
   // all in one spawn; each extra spawn would pay the cold transform again.
   describe("command boot e2e", () => {
-    let boot: { output: string; status: null | number };
+    let boot: { output: string; status: number };
 
     beforeAll(() => {
       boot = runHelp();
