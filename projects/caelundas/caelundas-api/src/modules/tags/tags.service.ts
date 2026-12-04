@@ -3,17 +3,9 @@ import { InjectRepository } from "@nestjs/typeorm";
 
 import { Tag } from "@codebase/caelundas-db";
 
-import {
-  rankRoots,
-  toFacetRoot,
-  toFacetTag,
-  toFacetValue,
-  toRankedLevels,
-} from "./modules/facets/facets.utilities";
-import {
-  compareRankedPaths,
-  compareText,
-} from "./modules/natural-order/natural-order.utilities";
+import { FacetsService } from "./modules/facets/facets.service";
+import { NaturalOrderService } from "./modules/natural-order/natural-order.service";
+import { compareText } from "./modules/natural-order/natural-order.utilities";
 import {
   FACET_FLAGS,
   PATH_SEPARATOR,
@@ -48,6 +40,8 @@ export class TagsService {
 
   constructor(
     @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>,
+    private readonly facets: FacetsService,
+    private readonly naturalOrder: NaturalOrderService,
   ) {}
 
   // 🔐 Private Fields
@@ -295,21 +289,25 @@ export class TagsService {
 
     const facets: Facet[] = [];
 
-    for (const root of rankRoots(roots)) {
+    for (const root of this.facets.rankRoots(roots)) {
       const children: Facet[] = [];
       const ranked = (steps.get(root.id) ?? []).toSorted((left, right) =>
-        compareRankedPaths(
-          toRankedLevels(left.tagRank),
-          toRankedLevels(right.tagRank),
+        this.naturalOrder.compareRankedPaths(
+          this.naturalOrder.toRankedLevels(left.tagRank),
+          this.naturalOrder.toRankedLevels(right.tagRank),
         ),
       );
 
       for (const step of ranked) {
-        children.push(this.pair(toFacetTag(step), operation));
+        children.push(this.pair(this.facets.toFacetTag(step), operation));
       }
 
       facets.push(
-        this.pair(toFacetTag(root), operation, this.nestDimensions(children)),
+        this.pair(
+          this.facets.toFacetTag(root),
+          operation,
+          this.nestDimensions(children),
+        ),
       );
     }
 
@@ -391,27 +389,27 @@ export class TagsService {
     const facets = new Map<string, EventFacetEntity>();
     const levelsByPath = new Map<string, RankedName[]>();
     const parentPaths = this.collectParents(rows);
-    const roots = rankRoots(rows.filter((row) => row.depth === 0));
+    const roots = this.facets.rankRoots(rows.filter((row) => row.depth === 0));
 
     for (const root of roots) {
-      facets.set(root.id, toFacetRoot(root));
+      facets.set(root.id, this.facets.toFacetRoot(root));
     }
 
     for (const row of rows) {
       if (row.depth !== 0) {
         levelsByPath.set(
           `${row.id}\u0000${row.pathBelowRoot}`,
-          toRankedLevels(row.tagRank),
+          this.naturalOrder.toRankedLevels(row.tagRank),
         );
         facets
           .get(row.rootId)
-          ?.values.push(toFacetValue(row, parentPaths.get(row.id)));
+          ?.values.push(this.facets.toFacetValue(row, parentPaths.get(row.id)));
       }
     }
 
     for (const facet of facets.values()) {
       facet.values.sort((left, right) =>
-        compareRankedPaths(
+        this.naturalOrder.compareRankedPaths(
           levelsByPath.get(`${left.id}\u0000${left.path}`) ?? [],
           levelsByPath.get(`${right.id}\u0000${right.path}`) ?? [],
         ),

@@ -53,13 +53,17 @@ const NAMES = new Map([
   ["planet", "Planet"],
 ]);
 
+import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
+
 import { GroupingTreeService } from "./grouping-tree.service";
 
 describe(GroupingTreeService, () => {
-  const service = new GroupingTreeService();
+  const service = new GroupingTreeService(new NaturalOrderService());
 
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(GroupingTreeService);
+    const { instance } = await buildTestingModule(GroupingTreeService, {
+      providers: [NaturalOrderService],
+    });
 
     expect(instance).toBeInstanceOf(GroupingTreeService);
   });

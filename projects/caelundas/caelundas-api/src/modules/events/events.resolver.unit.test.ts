@@ -18,6 +18,7 @@ import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.serv
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsResolver } from "./events.resolver";
@@ -76,6 +77,7 @@ describe(EventsResolver, () => {
         EventFilterValuesService,
         GroupingLabelsService,
         GroupingTreeService,
+        NaturalOrderService,
         GroupingService,
         PagingService,
         { provide: SortingService, useValue: { sanitize: sanitizeSort } },

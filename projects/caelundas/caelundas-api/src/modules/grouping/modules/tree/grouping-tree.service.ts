@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { compareNaturalPaths } from "../../../tags/modules/natural-order/natural-order.utilities";
+import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
@@ -25,7 +25,7 @@ import type {
 export class GroupingTreeService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly naturalOrder: NaturalOrderService) {}
 
   // 🔏 Private Methods
 
@@ -133,7 +133,9 @@ export class GroupingTreeService {
 
     const ordered = buckets
       .map((bucket) => this.toNode(parent, bucket, context))
-      .toSorted((left, right) => compareNaturalPaths(left.rank, right.rank));
+      .toSorted((left, right) =>
+        this.naturalOrder.compareNaturalPaths(left.rank, right.rank),
+      );
 
     parent.children.push(...ordered);
 

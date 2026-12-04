@@ -3,6 +3,8 @@ import { TypeOrmModule } from "@nestjs/typeorm";
 
 import { CalendarEvent, CalendarEventFact } from "@codebase/caelundas-db";
 
+import { MeasuresModule } from "../measures/measures.module";
+
 import { FactsService } from "./facts.service";
 
 /**
@@ -12,7 +14,10 @@ import { FactsService } from "./facts.service";
 @Module({
   controllers: [],
   exports: [FactsService],
-  imports: [TypeOrmModule.forFeature([CalendarEvent, CalendarEventFact])],
+  imports: [
+    MeasuresModule,
+    TypeOrmModule.forFeature([CalendarEvent, CalendarEventFact]),
+  ],
   providers: [FactsService],
 })
 export class FactsModule {}

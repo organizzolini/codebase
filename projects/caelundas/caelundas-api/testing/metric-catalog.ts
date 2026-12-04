@@ -1,12 +1,17 @@
+import { createMock } from "@golevelup/ts-vitest";
+
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
-import { buildCatalog } from "../src/modules/measures/measures.utilities";
+import { MeasuresService } from "../src/modules/measures/measures.service";
+import { CatalogBuilderService } from "../src/modules/measures/modules/catalog/catalog-builder.service";
+import { MeasureRegistryService } from "../src/modules/measures/modules/registry/measure-registry.service";
 
 import type {
   CatalogMetric,
   MetricCatalog,
   MetricCatalogRows,
 } from "../src/modules/measures/measures.types";
+import type { Repository, TreeRepository } from "typeorm";
 
 /** An expression tree as the fixture writes it. */
 type Tree = { m: string } | { o: string; operands: Tree[] } | { t: string };
@@ -134,9 +139,21 @@ const METRICS: {
 /** The seeded metrics' slugs, in the picker's order. */
 export const SEEDED_METRIC_SLUGS: string[] = METRICS.map(({ slug }) => slug);
 
+/** A measures service over no database, for the catalog methods that read none. */
+export function createMeasuresService(): MeasuresService {
+  return new MeasuresService(
+    createMock<Repository<Measure>>(),
+    createMock<Repository<Metric>>(),
+    createMock<TreeRepository<MetricExpression>>(),
+    new CatalogBuilderService(new MeasureRegistryService()),
+  );
+}
+
 /** The catalog the migration seeds, built the way the service builds it. */
 export function createSeedCatalog(): MetricCatalog {
-  return buildCatalog(createSeedRows());
+  return new CatalogBuilderService(new MeasureRegistryService()).buildCatalog(
+    createSeedRows(),
+  );
 }
 
 /** The rows the migration seeds, as the service reads them. */

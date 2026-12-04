@@ -4,6 +4,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
 import { createTagIndex } from "../../../testing/tag-index";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
@@ -15,7 +16,7 @@ import type { EventGroupLevel } from "./grouping.types";
 
 const service = new GroupingService(
   new GroupingLabelsService(),
-  new GroupingTreeService(),
+  new GroupingTreeService(new NaturalOrderService()),
 );
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
@@ -80,7 +81,11 @@ describe(GroupingService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(GroupingService, {
-      providers: [GroupingLabelsService, GroupingTreeService],
+      providers: [
+        GroupingLabelsService,
+        GroupingTreeService,
+        NaturalOrderService,
+      ],
     });
 
     expect(instance).toBeInstanceOf(GroupingService);

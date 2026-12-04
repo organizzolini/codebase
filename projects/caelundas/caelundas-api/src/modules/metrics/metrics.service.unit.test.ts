@@ -3,7 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { createEventRecord } from "../../../testing/event-record";
-import { createSeedCatalog } from "../../../testing/metric-catalog";
+import {
+  createMeasuresService,
+  createSeedCatalog,
+} from "../../../testing/metric-catalog";
 import { createTags } from "../../../testing/tag-index";
 import { EventsService } from "../events/events.service";
 import { FactsService } from "../facts/facts.service";
@@ -15,6 +18,8 @@ import { GroupingService } from "../grouping/grouping.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { MeasuresService } from "../measures/measures.service";
+import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsService } from "./metrics.service";
@@ -23,7 +28,6 @@ import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { EventFilterGroup } from "../filtering/filtering.types";
-import type { MetricCatalog } from "../measures/measures.types";
 import type { MetricsQuery } from "./metrics.types";
 
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
@@ -55,6 +59,10 @@ async function build(
   const { index, service: tags } = await createTags([
     { children: [{ id: MARS, name: "Mars" }], id: PLANET, name: "Planet" },
   ]);
+  const measures = createMeasuresService();
+
+  vi.spyOn(measures, "getCatalog").mockResolvedValue(createSeedCatalog());
+
   const findEvents = vi
     .fn<(...parameters: unknown[]) => Promise<EventRecord[]>>()
     .mockResolvedValue([...found]);
@@ -66,6 +74,7 @@ async function build(
       FilteringService,
       GroupingLabelsService,
       GroupingTreeService,
+      NaturalOrderService,
       GroupingService,
       MetricsRowsService,
       MetricsTreeService,
@@ -93,12 +102,9 @@ async function build(
       },
       {
         provide: MeasuresService,
-        useValue: {
-          getCatalog: vi
-            .fn<() => Promise<MetricCatalog>>()
-            .mockResolvedValue(createSeedCatalog()),
-        },
+        useValue: measures,
       },
+      MeasureRegistryService,
     ],
   });
 
@@ -143,6 +149,7 @@ describe(MetricsService, () => {
         { provide: FilteringService, useValue: {} },
         { provide: GroupingService, useValue: {} },
         { provide: MeasuresService, useValue: {} },
+        MeasureRegistryService,
         { provide: TagsService, useValue: {} },
         { provide: MetricsRowsService, useValue: {} },
         { provide: MetricsTreeService, useValue: {} },

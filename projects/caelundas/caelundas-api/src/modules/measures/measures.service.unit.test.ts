@@ -1,3 +1,4 @@
+import { BadRequestException } from "@nestjs/common";
 import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -5,11 +6,17 @@ import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
+  createSeedCatalog,
   createSeedRows,
   createSeedTrees,
+  SEEDED_METRIC_SLUGS,
 } from "../../../testing/metric-catalog";
 
 import { MeasuresService } from "./measures.service";
+import { CatalogBuilderService } from "./modules/catalog/catalog-builder.service";
+import { MetricUnit } from "./modules/catalog/metric-unit.entities";
+import { METRIC_ORDER } from "./modules/registry/measure-registry.constants";
+import { MeasureRegistryService } from "./modules/registry/measure-registry.service";
 
 const findMeasures = vi.fn<(options: unknown) => Promise<unknown[]>>();
 const findMetrics = vi.fn<(options: unknown) => Promise<unknown[]>>();
@@ -24,6 +31,15 @@ function answerSeed(): void {
   findTrees.mockResolvedValue(createSeedTrees());
 }
 
+/** The value, failing the test when there is none. */
+function only<Value>(value: undefined | Value): Value {
+  if (value === undefined) {
+    throw new Error("The seeded rows lack a row the test needs");
+  }
+
+  return value;
+}
+
 describe(MeasuresService, () => {
   let service: MeasuresService;
 
@@ -34,6 +50,8 @@ describe(MeasuresService, () => {
     answerSeed();
     ({ instance: service } = await buildTestingModule(MeasuresService, {
       providers: [
+        CatalogBuilderService,
+        MeasureRegistryService,
         {
           provide: getRepositoryToken(Measure),
           useValue: { find: findMeasures },
@@ -55,6 +73,8 @@ describe(MeasuresService, () => {
 
     const { instance } = await buildTestingModule(MeasuresService, {
       providers: [
+        CatalogBuilderService,
+        MeasureRegistryService,
         { provide: getRepositoryToken(Measure), useValue: {} },
         { provide: getRepositoryToken(Metric), useValue: {} },
         { provide: getRepositoryToken(MetricExpression), useValue: {} },
@@ -105,5 +125,199 @@ describe(MeasuresService, () => {
 
     expect(described.metrics).toHaveLength(18);
     expect(described.measures).toHaveLength(18);
+  });
+
+  describe("collectMeasures", () => {
+    it("lists the measures a metric reads, through the metrics it reads, sorted", () => {
+      expect.hasAssertions();
+
+      const catalog = createSeedCatalog();
+      const slugs = (metrics: string[]): string[] =>
+        service
+          .collectMeasures(service.resolveMetrics(catalog, metrics), catalog)
+          .map(({ slug }) => slug);
+
+      expect(slugs(["average-duration"])).toStrictEqual([
+        "duration",
+        "progressive-events",
+      ]);
+      expect(slugs(["covered-percent"])).toStrictEqual([
+        "covered-clipped-duration",
+        "period-length",
+      ]);
+      expect(slugs(["events", "average-duration", "duration"])).toStrictEqual([
+        "duration",
+        "events",
+        "progressive-events",
+      ]);
+    });
+  });
+
+  describe("collectMeasures over odd expressions", () => {
+    it("reads a metric it meets twice once, and skips one the catalog lacks", () => {
+      expect.hasAssertions();
+
+      const catalog = createSeedCatalog();
+      const events = only(catalog.metrics.get("events"));
+      const twice = {
+        ...events,
+        expression: {
+          kind: "operator",
+          operands: [
+            { kind: "metric", slug: "duration" },
+            { kind: "metric", slug: "duration" },
+          ],
+          operator: "add",
+        },
+      } as const;
+      const lacking = {
+        ...events,
+        expression: { kind: "metric", slug: "nothing" },
+      } as const;
+
+      const unread = {
+        ...events,
+        expression: { kind: "measure", slug: "nothing" },
+      } as const;
+
+      expect(
+        service
+          .collectMeasures([twice, lacking], catalog)
+          .map(({ slug }) => slug),
+      ).toStrictEqual(["duration"]);
+      expect(service.collectMeasures([unread], catalog)).toStrictEqual([]);
+    });
+  });
+
+  describe("resolveMetrics", () => {
+    it("answers each metric once, in the order given", () => {
+      expect.hasAssertions();
+
+      const catalog = createSeedCatalog();
+
+      expect(
+        service
+          .resolveMetrics(catalog, [
+            "progressive-events",
+            "events",
+            "progressive-events",
+          ])
+          .map(({ slug }) => slug),
+      ).toStrictEqual(["progressive-events", "events"]);
+    });
+
+    it("resolves a renamed slug, and the merged one, to today's metric, once", () => {
+      expect.hasAssertions();
+
+      const catalog = createSeedCatalog();
+
+      expect(
+        service
+          .resolveMetrics(catalog, [
+            "instants",
+            "spans",
+            "total-duration",
+            "progressive-duration",
+            "duration",
+          ])
+          .map(({ slug }) => slug),
+      ).toStrictEqual(["perfective-events", "progressive-events", "duration"]);
+    });
+
+    it("refuses an unknown slug, naming the ones there are", () => {
+      expect.hasAssertions();
+
+      const catalog = createSeedCatalog();
+
+      expect(() =>
+        service.resolveMetrics(catalog, ["events", "TOTAL_DURATION_MINUTES"]),
+      ).toThrow(BadRequestException);
+      expect(() => service.resolveMetrics(catalog, ["nothing"])).toThrow(
+        /Unknown metric "nothing"; the metrics are events, unique-names/u,
+      );
+    });
+  });
+
+  describe("describeCatalog", () => {
+    it("lists the measures and each metric with the measures it reads, in the picker's order", () => {
+      expect.hasAssertions();
+
+      const described = service.describeCatalog(createSeedCatalog());
+
+      expect(described.measures).toHaveLength(18);
+      expect(
+        described.measures.find(
+          ({ slug }) => slug === "median-progressive-duration",
+        ),
+      ).toStrictEqual({
+        icon: "hash",
+        name: "median-progressive-duration",
+        note: "median-progressive-duration",
+        slug: "median-progressive-duration",
+        unit: MetricUnit.DURATION,
+      });
+      expect(described.metrics.map(({ slug }) => slug)).toStrictEqual(
+        SEEDED_METRIC_SLUGS,
+      );
+      expect(
+        described.metrics.find(({ slug }) => slug === "average-duration"),
+      ).toStrictEqual({
+        additive: false,
+        icon: "hash",
+        measures: ["duration", "progressive-events"],
+        name: "average-duration",
+        note: "average-duration",
+        slug: "average-duration",
+        unit: MetricUnit.DURATION,
+      });
+      expect(
+        described.metrics
+          .filter(({ unit }) => unit === MetricUnit.NONE)
+          .map(({ slug }) => slug),
+      ).toHaveLength(4);
+      expect(
+        described.metrics.find(({ slug }) => slug === "first-start")?.unit,
+      ).toBe(MetricUnit.INSTANT);
+      expect(
+        described.metrics.find(({ slug }) => slug === "events")?.unit,
+      ).toBe(MetricUnit.COUNT);
+    });
+  });
+
+  describe("orderMetrics", () => {
+    it("lists the metrics the order names as it does, then any other by slug", () => {
+      expect.hasAssertions();
+
+      const seeded = createSeedCatalog();
+      const extra = only(seeded.metrics.get("events"));
+      const metrics = new Map([
+        ...seeded.metrics,
+        ["aa-extra", { ...extra, slug: "aa-extra" }],
+        ["zz-extra", { ...extra, slug: "zz-extra" }],
+      ]);
+
+      expect(
+        service
+          .orderMetrics({ measures: seeded.measures, metrics })
+          .map(({ slug }) => slug),
+      ).toStrictEqual([...METRIC_ORDER, "aa-extra", "zz-extra"]);
+    });
+  });
+
+  describe("a catalog missing a metric of the order", () => {
+    it("lists the others", () => {
+      expect.hasAssertions();
+
+      const seeded = createSeedCatalog();
+      const metrics = new Map(
+        [...seeded.metrics].filter(([slug]) => slug !== "events"),
+      );
+
+      expect(
+        service
+          .orderMetrics({ measures: seeded.measures, metrics })
+          .map(({ slug }) => slug),
+      ).toStrictEqual(METRIC_ORDER.filter((slug) => slug !== "events"));
+    });
   });
 });

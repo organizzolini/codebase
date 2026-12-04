@@ -13,6 +13,7 @@ import { GroupableService } from "../grouping/modules/groupable/groupable.servic
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { MeasuresService } from "../measures/measures.service";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsResolver } from "./metrics.resolver";
@@ -55,6 +56,7 @@ describe(MetricsResolver, () => {
         FilteringService,
         GroupingLabelsService,
         GroupingTreeService,
+        NaturalOrderService,
         GroupingService,
         { provide: MetricsService, useValue: { findMetrics } },
         { provide: MeasuresService, useValue: { describe: describeCatalog } },

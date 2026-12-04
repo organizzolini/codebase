@@ -1,37 +1,28 @@
-import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
 import { MetricExpression } from "@codebase/caelundas-db";
+import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
   createSeedCatalog,
   createSeedRows,
   createSeedTrees,
   SEEDED_METRIC_SLUGS,
-} from "../../../testing/metric-catalog";
+} from "../../../../../testing/metric-catalog";
+import { MeasureRegistryService } from "../registry/measure-registry.service";
 
-import {
-  buildCatalog,
-  collectMeasures,
-  describeCatalog,
-  flattenExpressionTrees,
-  orderMetrics,
-  resolveMetrics,
-} from "./measures.utilities";
-import { MetricUnit } from "./modules/catalog/metric-unit.entities";
-import {
-  MEASURE_REGISTRY,
-  METRIC_ORDER,
-} from "./modules/registry/measure-registry.constants";
+import { CatalogBuilderService } from "./catalog-builder.service";
 
-import type { MetricCatalogRows } from "./measures.types";
+import type { MetricCatalogRows } from "../../measures.types";
+
+const builder = new CatalogBuilderService(new MeasureRegistryService());
 
 /** The seeded rows, changed by `change`, built into a catalog. */
 function build(change: (rows: MetricCatalogRows) => void): void {
   const rows = createSeedRows();
 
   change(rows);
-  buildCatalog(rows);
+  builder.buildCatalog(rows);
 }
 
 /** The value, failing the test when there is none. */
@@ -43,8 +34,18 @@ function only<Value>(value: undefined | Value): Value {
   return value;
 }
 
-describe("event metrics catalog utilities", () => {
-  describe(buildCatalog, () => {
+describe(CatalogBuilderService, () => {
+  it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(CatalogBuilderService, {
+      providers: [MeasureRegistryService],
+    });
+
+    expect(instance).toBeInstanceOf(CatalogBuilderService);
+  });
+
+  describe("buildCatalog", () => {
     it("builds every seeded metric and measure by slug, each tree resolved", () => {
       expect.hasAssertions();
 
@@ -88,7 +89,7 @@ describe("event metrics catalog utilities", () => {
       }
 
       expect(
-        buildCatalog(rows).metrics.get("average-duration")?.expression,
+        builder.buildCatalog(rows).metrics.get("average-duration")?.expression,
       ).toMatchObject({
         operands: [{ slug: "progressive-events" }, { slug: "duration" }],
       });
@@ -282,11 +283,11 @@ describe("event metrics catalog utilities", () => {
     });
   });
 
-  describe(flattenExpressionTrees, () => {
+  describe("flattenExpressionTrees", () => {
     it("lists every node of the trees with its parent's id", () => {
       expect.hasAssertions();
 
-      const flat = flattenExpressionTrees(createSeedTrees());
+      const flat = builder.flattenExpressionTrees(createSeedTrees());
       const seeded = createSeedRows().expressions;
 
       expect(flat.map(({ id }) => id).toSorted()).toStrictEqual(
@@ -303,217 +304,7 @@ describe("event metrics catalog utilities", () => {
         position: 0,
       });
 
-      expect(flattenExpressionTrees([node])).toStrictEqual([node]);
-    });
-  });
-
-  describe(collectMeasures, () => {
-    it("lists the measures a metric reads, through the metrics it reads, sorted", () => {
-      expect.hasAssertions();
-
-      const catalog = createSeedCatalog();
-      const slugs = (metrics: string[]): string[] =>
-        collectMeasures(resolveMetrics(catalog, metrics), catalog).map(
-          ({ slug }) => slug,
-        );
-
-      expect(slugs(["average-duration"])).toStrictEqual([
-        "duration",
-        "progressive-events",
-      ]);
-      expect(slugs(["covered-percent"])).toStrictEqual([
-        "covered-clipped-duration",
-        "period-length",
-      ]);
-      expect(slugs(["events", "average-duration", "duration"])).toStrictEqual([
-        "duration",
-        "events",
-        "progressive-events",
-      ]);
-    });
-  });
-
-  describe("collectMeasures over odd expressions", () => {
-    it("reads a metric it meets twice once, and skips one the catalog lacks", () => {
-      expect.hasAssertions();
-
-      const catalog = createSeedCatalog();
-      const events = only(catalog.metrics.get("events"));
-      const twice = {
-        ...events,
-        expression: {
-          kind: "operator",
-          operands: [
-            { kind: "metric", slug: "duration" },
-            { kind: "metric", slug: "duration" },
-          ],
-          operator: "add",
-        },
-      } as const;
-      const lacking = {
-        ...events,
-        expression: { kind: "metric", slug: "nothing" },
-      } as const;
-
-      const unread = {
-        ...events,
-        expression: { kind: "measure", slug: "nothing" },
-      } as const;
-
-      expect(
-        collectMeasures([twice, lacking], catalog).map(({ slug }) => slug),
-      ).toStrictEqual(["duration"]);
-      expect(collectMeasures([unread], catalog)).toStrictEqual([]);
-    });
-  });
-
-  describe(resolveMetrics, () => {
-    it("answers each metric once, in the order given", () => {
-      expect.hasAssertions();
-
-      const catalog = createSeedCatalog();
-
-      expect(
-        resolveMetrics(catalog, [
-          "progressive-events",
-          "events",
-          "progressive-events",
-        ]).map(({ slug }) => slug),
-      ).toStrictEqual(["progressive-events", "events"]);
-    });
-
-    it("resolves a renamed slug, and the merged one, to today's metric, once", () => {
-      expect.hasAssertions();
-
-      const catalog = createSeedCatalog();
-
-      expect(
-        resolveMetrics(catalog, [
-          "instants",
-          "spans",
-          "total-duration",
-          "progressive-duration",
-          "duration",
-        ]).map(({ slug }) => slug),
-      ).toStrictEqual(["perfective-events", "progressive-events", "duration"]);
-    });
-
-    it("refuses an unknown slug, naming the ones there are", () => {
-      expect.hasAssertions();
-
-      const catalog = createSeedCatalog();
-
-      expect(() =>
-        resolveMetrics(catalog, ["events", "TOTAL_DURATION_MINUTES"]),
-      ).toThrow(BadRequestException);
-      expect(() => resolveMetrics(catalog, ["nothing"])).toThrow(
-        /Unknown metric "nothing"; the metrics are events, unique-names/u,
-      );
-    });
-  });
-
-  describe(describeCatalog, () => {
-    it("lists the measures and each metric with the measures it reads, in the picker's order", () => {
-      expect.hasAssertions();
-
-      const described = describeCatalog(createSeedCatalog());
-
-      expect(described.measures).toHaveLength(18);
-      expect(
-        described.measures.find(
-          ({ slug }) => slug === "median-progressive-duration",
-        ),
-      ).toStrictEqual({
-        icon: "hash",
-        name: "median-progressive-duration",
-        note: "median-progressive-duration",
-        slug: "median-progressive-duration",
-        unit: MetricUnit.DURATION,
-      });
-      expect(described.metrics.map(({ slug }) => slug)).toStrictEqual(
-        SEEDED_METRIC_SLUGS,
-      );
-      expect(
-        described.metrics.find(({ slug }) => slug === "average-duration"),
-      ).toStrictEqual({
-        additive: false,
-        icon: "hash",
-        measures: ["duration", "progressive-events"],
-        name: "average-duration",
-        note: "average-duration",
-        slug: "average-duration",
-        unit: MetricUnit.DURATION,
-      });
-      expect(
-        described.metrics
-          .filter(({ unit }) => unit === MetricUnit.NONE)
-          .map(({ slug }) => slug),
-      ).toHaveLength(4);
-      expect(
-        described.metrics.find(({ slug }) => slug === "first-start")?.unit,
-      ).toBe(MetricUnit.INSTANT);
-      expect(
-        described.metrics.find(({ slug }) => slug === "events")?.unit,
-      ).toBe(MetricUnit.COUNT);
-    });
-  });
-
-  describe(orderMetrics, () => {
-    it("lists the metrics the order names as it does, then any other by slug", () => {
-      expect.hasAssertions();
-
-      const seeded = createSeedCatalog();
-      const extra = only(seeded.metrics.get("events"));
-      const metrics = new Map([
-        ...seeded.metrics,
-        ["aa-extra", { ...extra, slug: "aa-extra" }],
-        ["zz-extra", { ...extra, slug: "zz-extra" }],
-      ]);
-
-      expect(
-        orderMetrics({ measures: seeded.measures, metrics }).map(
-          ({ slug }) => slug,
-        ),
-      ).toStrictEqual([...METRIC_ORDER, "aa-extra", "zz-extra"]);
-    });
-  });
-
-  describe("a catalog missing a metric of the order", () => {
-    it("lists the others", () => {
-      expect.hasAssertions();
-
-      const seeded = createSeedCatalog();
-      const metrics = new Map(
-        [...seeded.metrics].filter(([slug]) => slug !== "events"),
-      );
-
-      expect(
-        orderMetrics({ measures: seeded.measures, metrics }).map(
-          ({ slug }) => slug,
-        ),
-      ).toStrictEqual(METRIC_ORDER.filter((slug) => slug !== "events"));
-    });
-  });
-
-  describe("the measure registry", () => {
-    it("holds an entry for each of the 18 measures, each valid", () => {
-      expect.hasAssertions();
-
-      const entries = Object.entries(MEASURE_REGISTRY);
-
-      expect(entries).toHaveLength(18);
-
-      expect(
-        entries
-          .filter(([, spec]) => spec.aggregate === "progressive-percentile")
-          .map(([, spec]) => spec.argument),
-      ).toStrictEqual([0.5]);
-    });
-
-    it("lists each metric of the order once, and no other", () => {
-      expect.hasAssertions();
-
-      expect(METRIC_ORDER).toStrictEqual(SEEDED_METRIC_SLUGS);
+      expect(builder.flattenExpressionTrees([node])).toStrictEqual([node]);
     });
   });
 });

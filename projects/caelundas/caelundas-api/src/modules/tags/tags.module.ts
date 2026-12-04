@@ -3,6 +3,8 @@ import { Module } from "@nestjs/common";
 import { Tag } from "@codebase/caelundas-db";
 import { GraphRepositoryModule } from "@codebase/persistence";
 
+import { FacetsService } from "./modules/facets/facets.service";
+import { NaturalOrderService } from "./modules/natural-order/natural-order.service";
 import { TagsService } from "./tags.service";
 
 /**
@@ -11,8 +13,8 @@ import { TagsService } from "./tags.service";
  */
 @Module({
   controllers: [],
-  exports: [TagsService],
+  exports: [NaturalOrderService, TagsService],
   imports: [GraphRepositoryModule.forFeature([Tag])],
-  providers: [TagsService],
+  providers: [FacetsService, NaturalOrderService, TagsService],
 })
 export class TagsModule {}

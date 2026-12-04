@@ -1,8 +1,6 @@
 import { TAG_OPERATORS } from "../filtering/modules/predicates/event-filter-fields.constants";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 
-import { anyOf } from "./views.utilities";
-
 import type { View, ViewGroup, ViewRule } from "./views.types";
 
 // ♟️ Constants
@@ -21,16 +19,21 @@ const WITHOUT_THE_MOON: ViewRule = {
 const LONG_CYCLES: ViewGroup = {
   combinator: EventFilterCombinator.OR,
   rules: [
-    ...anyOf("Planetary", ["Direction", "Synodic"]),
-    ...anyOf("Eclipse", ["Solar", "Lunar"]),
-    ...anyOf("Lunar", ["Phase", "Apsides"]),
-    ...anyOf("Yearly", [
-      "Quarters",
-      "Eighths",
-      "Hexadecan",
-      "Interval",
-      "Helios",
-    ]),
+    {
+      operator: TAG_OPERATORS.isAnyOf,
+      paths: ["Direction"],
+      root: "Planetary",
+    },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Synodic"], root: "Planetary" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Solar"], root: "Eclipse" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Lunar"], root: "Eclipse" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Phase"], root: "Lunar" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Apsides"], root: "Lunar" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Quarters"], root: "Yearly" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Eighths"], root: "Yearly" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Hexadecan"], root: "Yearly" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Interval"], root: "Yearly" },
+    { operator: TAG_OPERATORS.isAnyOf, paths: ["Helios"], root: "Yearly" },
   ],
 };
 
@@ -88,7 +91,18 @@ export const VIEWS: readonly View[] = [
       rules: [
         {
           combinator: EventFilterCombinator.OR,
-          rules: anyOf("Aspect", ["Simple", "Compound"]),
+          rules: [
+            {
+              operator: TAG_OPERATORS.isAnyOf,
+              paths: ["Simple"],
+              root: "Aspect",
+            },
+            {
+              operator: TAG_OPERATORS.isAnyOf,
+              paths: ["Compound"],
+              root: "Aspect",
+            },
+          ],
         },
         WITHOUT_THE_MOON,
       ],
@@ -141,7 +155,11 @@ export const VIEWS: readonly View[] = [
       "The Sun's and Moon's days: sunrise, transit and set, moonrise, and the twilights around them.",
     filter: {
       combinator: EventFilterCombinator.OR,
-      rules: anyOf("Daily", ["Solar", "Lunar", "Twilight"]),
+      rules: [
+        { operator: TAG_OPERATORS.isAnyOf, paths: ["Solar"], root: "Daily" },
+        { operator: TAG_OPERATORS.isAnyOf, paths: ["Lunar"], root: "Daily" },
+        { operator: TAG_OPERATORS.isAnyOf, paths: ["Twilight"], root: "Daily" },
+      ],
     },
     id: "daily-cycles",
     name: "Daily cycles",

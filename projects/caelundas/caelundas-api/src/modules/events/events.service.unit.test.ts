@@ -21,6 +21,7 @@ import { GroupingLabelsService } from "../grouping/modules/labels/grouping-label
 import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { SortingOrderService } from "../sorting/modules/order/sorting-order.service";
 import { SortingService } from "../sorting/sorting.service";
+import { NaturalOrderService } from "../tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../tags/tags.service";
 
 import { EventsService } from "./events.service";
@@ -67,6 +68,7 @@ async function build(
       FilteringService,
       GroupingLabelsService,
       GroupingTreeService,
+      NaturalOrderService,
       GroupingService,
       SortingOrderService,
       SortingService,

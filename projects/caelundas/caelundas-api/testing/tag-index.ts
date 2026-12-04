@@ -3,6 +3,8 @@ import { getRepositoryToken } from "@nestjs/typeorm";
 import { Tag } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { FacetsService } from "../src/modules/tags/modules/facets/facets.service";
+import { NaturalOrderService } from "../src/modules/tags/modules/natural-order/natural-order.service";
 import { TagsService } from "../src/modules/tags/tags.service";
 
 import type { TagIndex } from "../src/modules/tags/tags.types";
@@ -21,6 +23,8 @@ type TagFlags = Partial<
 
 /** The tag service and the repository it reads, for a test of a service that injects it. */
 export const TAGS_PROVIDERS = [
+  FacetsService,
+  NaturalOrderService,
   TagsService,
   { provide: getRepositoryToken(Tag), useValue: {} },
 ];
@@ -70,6 +74,8 @@ export async function createTags(
   const trees = new Map(roots.map((root) => [root.id, toTree(root)]));
   const { instance } = await buildTestingModule(TagsService, {
     providers: [
+      FacetsService,
+      NaturalOrderService,
       {
         provide: getRepositoryToken(Tag),
         useValue: {

@@ -4,8 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import { CalendarEvent, CalendarEventFact } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { createSeedCatalog } from "../../../testing/metric-catalog";
-import { resolveMetrics } from "../measures/measures.utilities";
+import {
+  createMeasuresService,
+  createSeedCatalog,
+} from "../../../testing/metric-catalog";
+import { MeasuresService } from "../measures/measures.service";
 
 import { FactsService } from "./facts.service";
 
@@ -62,6 +65,8 @@ function storedCatalog(): MetricCatalog {
   return catalog;
 }
 
+const measuresService = createMeasuresService();
+
 /** The only date rule of an and filter. */
 const DATE_RULE: EventFilterGroup = {
   combinator: "and",
@@ -83,6 +88,7 @@ async function build(rows: unknown[]): Promise<FactsService> {
 /** The repositories, whose query builders answer with the rows. */
 function repositories(rows: unknown[]): Provider[] {
   return [
+    { provide: MeasuresService, useValue: measuresService },
     {
       provide: getRepositoryToken(CalendarEvent),
       useValue: {
@@ -117,7 +123,10 @@ describe(FactsService, () => {
 
     const service = await build([]);
     const catalog = storedCatalog();
-    const metrics = resolveMetrics(catalog, ["events", "duration"]);
+    const metrics = measuresService.resolveMetrics(catalog, [
+      "events",
+      "duration",
+    ]);
 
     expect(service.canMeasure({ catalog, metrics })).toBe(true);
   });
@@ -127,7 +136,7 @@ describe(FactsService, () => {
 
     const service = await build([]);
     const catalog = storedCatalog();
-    const metrics = resolveMetrics(catalog, ["unique-names"]);
+    const metrics = measuresService.resolveMetrics(catalog, ["unique-names"]);
 
     expect(service.canMeasure({ catalog, metrics })).toBe(false);
   });
@@ -137,7 +146,7 @@ describe(FactsService, () => {
 
     const service = await build([]);
     const catalog = createSeedCatalog();
-    const metrics = resolveMetrics(catalog, ["events"]);
+    const metrics = measuresService.resolveMetrics(catalog, ["events"]);
 
     expect(service.canMeasure({ catalog, metrics })).toBe(false);
   });
@@ -173,11 +182,32 @@ describe(FactsService, () => {
 
     const service = await build([{ v0: "3", v1: null }]);
     const catalog = storedCatalog();
-    const metrics = resolveMetrics(catalog, ["events", "first-start"]);
+    const metrics = measuresService.resolveMetrics(catalog, [
+      "events",
+      "first-start",
+    ]);
 
     await expect(
       service.measure({ catalog, dates: ["a", "b"], field: null, metrics }),
     ).resolves.toStrictEqual({ groups: [], total: [3, null] });
+  });
+
+  it("measures a field when the catalog lacks the events measure", async () => {
+    expect.hasAssertions();
+
+    const service = await build([{ key: "2026-03", v0: 2 }]);
+    const stored = storedCatalog();
+    const catalog = {
+      measures: new Map(
+        [...stored.measures].filter(([slug]) => slug !== "events"),
+      ),
+      metrics: stored.metrics,
+    };
+    const metrics = measuresService.resolveMetrics(stored, ["duration"]);
+
+    await expect(
+      service.measure({ catalog, dates: ["a", "b"], field: "month", metrics }),
+    ).resolves.toMatchObject({ groups: [{ key: "2026-03" }] });
   });
 
   it("measures each group of a field and the whole set", async () => {
@@ -185,7 +215,10 @@ describe(FactsService, () => {
 
     const service = await build([{ key: "2026-03", v0: 2, v1: 60 }]);
     const catalog = storedCatalog();
-    const metrics = resolveMetrics(catalog, ["events", "duration"]);
+    const metrics = measuresService.resolveMetrics(catalog, [
+      "events",
+      "duration",
+    ]);
     const measured = await service.measure({
       catalog,
       dates: ["a", "b"],
@@ -204,7 +237,7 @@ describe(FactsService, () => {
 
     const service = await build([{ v0: 1 }]);
     const catalog = storedCatalog();
-    const events = resolveMetrics(catalog, ["events"]);
+    const events = measuresService.resolveMetrics(catalog, ["events"]);
     const tree: ExpressionNode = {
       kind: "operator",
       operands: [
@@ -230,7 +263,7 @@ describe(FactsService, () => {
 
     const service = await build([{ v0: 1 }]);
     const catalog = storedCatalog();
-    const metrics = resolveMetrics(catalog, ["unique-names"]);
+    const metrics = measuresService.resolveMetrics(catalog, ["unique-names"]);
 
     await expect(
       service.measure({ catalog, dates: ["a", "b"], field: null, metrics }),
@@ -242,7 +275,7 @@ describe(FactsService, () => {
 
     const service = await build([{ key: "2026", v0: 1 }]);
     const catalog = createSeedCatalog();
-    const metrics = resolveMetrics(catalog, ["duration"]);
+    const metrics = measuresService.resolveMetrics(catalog, ["duration"]);
 
     await expect(
       service.measure({ catalog, dates: ["a", "b"], field: "year", metrics }),

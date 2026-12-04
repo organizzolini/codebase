@@ -45,7 +45,7 @@ function tag(id: string, path: string): EventRecord["tags"][number] {
   return { depth: 1, id, name: id, path, slug: id };
 }
 
-const service = new SortingOrderService();
+const service = new SortingOrderService(new NaturalOrderService());
 
 const FACETS = [
   {
@@ -69,11 +69,15 @@ const desc = (key: SortLevel["key"], tagId?: string): SortLevel => ({
   tag: tagId,
 });
 
+import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
+
 import { SortingOrderService } from "./sorting-order.service";
 
 describe(SortingOrderService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(SortingOrderService);
+    const { instance } = await buildTestingModule(SortingOrderService, {
+      providers: [NaturalOrderService],
+    });
 
     expect(instance).toBeInstanceOf(SortingOrderService);
   });
@@ -409,7 +413,9 @@ describe(SortingOrderService, () => {
             id: key,
           }),
         ];
-        const tree = new GroupingTreeService().buildGroupTree(
+        const tree = new GroupingTreeService(
+          new NaturalOrderService(),
+        ).buildGroupTree(
           [...derived("2026-03"), ...derived("2026-04"), ...derived("2026-01")],
           [{ field: "month", tags: [] }],
           {

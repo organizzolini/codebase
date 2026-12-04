@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { compareNaturalPaths } from "../../../tags/modules/natural-order/natural-order.utilities";
+import { NaturalOrderService } from "../../../tags/modules/natural-order/natural-order.service";
 import { NATURAL_COLLATOR } from "../../../tags/tags.constants";
 import { EVENT_SORT_KEYS, NO_PLACE, SORT_SIGNS } from "../../sorting.constants";
 
@@ -16,7 +16,7 @@ import type { SortLevel, TagRanks } from "../../sorting.types";
 export class SortingOrderService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(private readonly naturalOrder: NaturalOrderService) {}
 
   // 🔏 Private Methods
 
@@ -60,11 +60,15 @@ export class SortingOrderService {
     const sign = SORT_SIGNS[level.direction];
 
     if (level.key === "name") {
-      return sign * compareNaturalPaths(left.label, right.label);
+      return (
+        sign * this.naturalOrder.compareNaturalPaths(left.label, right.label)
+      );
     }
 
     if (level.key === "order") {
-      return sign * compareNaturalPaths(left.rank, right.rank);
+      return (
+        sign * this.naturalOrder.compareNaturalPaths(left.rank, right.rank)
+      );
     }
 
     if (level.key === "tag") {

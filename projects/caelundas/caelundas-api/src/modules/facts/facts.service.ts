@@ -9,7 +9,7 @@ import {
   Group,
 } from "@codebase/caelundas-db";
 
-import { collectMeasures } from "../measures/measures.utilities";
+import { MeasuresService } from "../measures/measures.service";
 
 import {
   FACTS_DAY_GROUP,
@@ -48,6 +48,7 @@ export class FactsService {
     private readonly events: Repository<CalendarEvent>,
     @InjectRepository(CalendarEventFact)
     private readonly facts: Repository<CalendarEventFact>,
+    private readonly measuresService: MeasuresService,
   ) {}
 
   // 🔐 Private Fields
@@ -181,7 +182,9 @@ export class FactsService {
 
     return (
       (catalog.measures.get(FACTS_PRESENCE_MEASURE)?.stored ?? null) !== null &&
-      collectMeasures(metrics, catalog).every(({ stored }) => stored !== null)
+      this.measuresService
+        .collectMeasures(metrics, catalog)
+        .every(({ stored }) => stored !== null)
     );
   }
 
@@ -193,7 +196,7 @@ export class FactsService {
     const { catalog, dates, field, metrics } = query;
     const measures = [
       ...new Set([
-        ...collectMeasures(metrics, catalog),
+        ...this.measuresService.collectMeasures(metrics, catalog),
         ...[catalog.measures.get(FACTS_PRESENCE_MEASURE)].flatMap(
           (found) => found ?? [],
         ),

@@ -5,11 +5,7 @@ import { FactsService } from "../facts/facts.service";
 import { FilteringService } from "../filtering/filtering.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { MeasuresService } from "../measures/measures.service";
-import { resolveMetrics } from "../measures/measures.utilities";
-import {
-  aggregate,
-  evaluate,
-} from "../measures/modules/registry/measure-registry.utilities";
+import { MeasureRegistryService } from "../measures/modules/registry/measure-registry.service";
 import { TagsService } from "../tags/tags.service";
 
 import { DEFAULT_TIMEZONE } from "./metrics.constants";
@@ -39,6 +35,7 @@ export class MetricsService {
     private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
+    private readonly registry: MeasureRegistryService,
     private readonly tagsService: TagsService,
     private readonly rowsService: MetricsRowsService,
     private readonly treeService: MetricsTreeService,
@@ -131,8 +128,8 @@ export class MetricsService {
     );
     const measure: MetricsMeasurer = (group) =>
       metrics.map((metric) =>
-        evaluate(metric.expression, catalog, (each) =>
-          aggregate(each, group, {
+        this.registry.evaluate(metric.expression, catalog, (each) =>
+          this.registry.aggregate(each, group, {
             index: query.index,
             period: { end: span.end, start: span.start },
             tagRoot: query.tagRoot,
@@ -161,7 +158,7 @@ export class MetricsService {
    */
   public async findMetrics(query: MetricsQuery): Promise<MetricsResultEntity> {
     const catalog = await this.measuresService.getCatalog();
-    const metrics = resolveMetrics(catalog, query.metrics);
+    const metrics = this.measuresService.resolveMetrics(catalog, query.metrics);
     const dataset = await this.eventsService.describeDataset();
     const timezone = dataset?.timezone ?? DEFAULT_TIMEZONE;
     const spans = this.rowsService.toSpans(
