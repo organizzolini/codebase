@@ -32,3 +32,15 @@ update measures as m set "aggregate" = v."aggregate", "expression" = v."expressi
     ('last-start', 'max', 'extract(epoch from e."start") * 1000', null)
 ) as v (slug, "aggregate", "expression", predicate)
 where m.slug = v.slug;
+
+alter table filters add "date" date;
+
+update filters set "date" = period;
+
+drop index filters_key;
+
+alter table filters drop column period;
+
+create unique index filters_key on filters (
+    group_id, "date", tag_id, event_name, slug
+) nulls not distinct;

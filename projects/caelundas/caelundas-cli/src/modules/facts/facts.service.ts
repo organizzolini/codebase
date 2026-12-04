@@ -51,12 +51,12 @@ export class FactsService {
     await this.filters
       .createQueryBuilder()
       .insert()
-      .into(Filter, ["groupId", "period"])
+      .into(Filter, ["groupId", "date"])
       .valuesFromSelect(
         this.events
           .createQueryBuilder("e")
           .select("cast(:dayGroup as uuid)", "group_id")
-          .addSelect("e.start_local_day", "period")
+          .addSelect("e.start_local_day", "date")
           .groupBy("e.startLocalDay")
           .setParameter("dayGroup", groups.day),
       )
@@ -69,20 +69,20 @@ export class FactsService {
     const insert = this.filters
       .createQueryBuilder()
       .insert()
-      .into(Filter, ["groupId", "parentId", "period", "tagId"])
+      .into(Filter, ["groupId", "parentId", "date", "tagId"])
       .valuesFromSelect(
         this.events
           .createQueryBuilder("e")
           .select("cast(:tagGroup as uuid)", "group_id")
           .addSelect("cast(d.id as uuid)", "parent_id")
-          .addSelect("e.start_local_day", "period")
+          .addSelect("e.start_local_day", "date")
           .addSelect("t.ancestor_id", "tag_id")
           .innerJoin(CalendarEventTag, "et", "et.calendarEventId = e.id")
           .innerJoin(TagTree, "t", "t.descendantId = et.tagId")
           .innerJoin(
             Filter,
             "d",
-            "d.groupId = :dayGroup and d.period = e.startLocalDay",
+            "d.groupId = :dayGroup and d.date = e.startLocalDay",
           )
           .distinct(true)
           .setParameters({ dayGroup: groups.day, tagGroup: groups.tag }),
@@ -132,7 +132,7 @@ export class FactsService {
       this.events
         .createQueryBuilder("e")
         .select("1")
-        .where('e.startLocalDay = "filters"."period"')
+        .where('e.startLocalDay = "filters"."date"')
         .setParameter("group", group);
     const days = wanted(groups.day);
     const tags = wanted(groups.tag)
@@ -195,7 +195,7 @@ export class FactsService {
         .innerJoin(
           Filter,
           "f",
-          "f.groupId = :dayGroup and f.period = e.startLocalDay",
+          "f.groupId = :dayGroup and f.date = e.startLocalDay",
           { dayGroup: groups.day },
         ),
     );
@@ -224,7 +224,7 @@ export class FactsService {
         .innerJoin(
           Filter,
           "f",
-          "f.groupId = :tagGroup and f.period = e.startLocalDay and f.tagId = c.tag_id",
+          "f.groupId = :tagGroup and f.date = e.startLocalDay and f.tagId = c.tag_id",
           { tagGroup: groups.tag },
         ),
     );

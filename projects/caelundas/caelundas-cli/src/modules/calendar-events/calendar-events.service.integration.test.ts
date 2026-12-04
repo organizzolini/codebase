@@ -172,7 +172,7 @@ describe(
         from calendar_event_facts r
         inner join filters f on f.id = r.filter_id
         inner join tags t on t.id = f.tag_id
-        inner join calendar_events e on e.start_local_day = f.period
+        inner join calendar_events e on e.start_local_day = f.date
         where e.name = 'Read model'`,
       );
 
@@ -272,11 +272,11 @@ describe(
       from calendar_event_facts r
       inner join measures m on m.id = r.measure_id
       inner join filters f on f.id = r.filter_id
-      where f.period = '2032-02-03' and f.tag_id is null and m.slug in ('events', 'duration')
+      where f.date = '2032-02-03' and f.tag_id is null and m.slug in ('events', 'duration')
       order by m.slug`,
       );
       const [tagRollups] = await repository.manager.query<{ count: string }[]>(
-        `select count(*) from filters where period = '2032-02-03' and tag_id is not null`,
+        `select count(*) from filters where date = '2032-02-03' and tag_id is not null`,
       );
 
       expect(day).toStrictEqual([

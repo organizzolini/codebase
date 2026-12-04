@@ -2,7 +2,7 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
  * Gives every facet one shape: a `rank` on dimensions, groups, measures and metrics, as on tags. Adds the source index a `@Graph` edge generates to
- * `dimension_edges`, and points each edge from the coarser dimension to the finer. Gives measures the SQL that computes them.
+ * `dimension_edges`, points each edge from the coarser dimension to the finer, gives measures the SQL that computes them, and names the day a filter pins `date`, not `period`.
  */
 export class Migration1796200000000 implements MigrationInterface {
   name = "Migration1796200000000";
@@ -44,11 +44,25 @@ export class Migration1796200000000 implements MigrationInterface {
 ('last-start', 'max', 'extract(epoch from e."start") * 1000', NULL)
 ) AS v (slug, aggregate, expression, predicate) WHERE m.slug = v.slug`,
     );
+    await queryRunner.query(`ALTER TABLE "filters" ADD "date" date`);
+    await queryRunner.query(`UPDATE "filters" SET "date" = "period"`);
+    await queryRunner.query(`DROP INDEX "filters_key"`);
+    await queryRunner.query(`ALTER TABLE "filters" DROP COLUMN "period"`);
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "filters_key" ON "filters"  ("group_id", "date", "tag_id", "event_name", "slug") NULLS NOT DISTINCT `,
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(`SET LOCAL lock_timeout = '10s'`);
     await queryRunner.query(`SET LOCAL statement_timeout = '5min'`);
+    await queryRunner.query(`ALTER TABLE "filters" ADD "period" date`);
+    await queryRunner.query(`UPDATE "filters" SET "period" = "date"`);
+    await queryRunner.query(`DROP INDEX "filters_key"`);
+    await queryRunner.query(`ALTER TABLE "filters" DROP COLUMN "date"`);
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "filters_key" ON "filters"  ("group_id", "period", "tag_id", "event_name", "slug") NULLS NOT DISTINCT `,
+    );
     await queryRunner.query(
       `ALTER TABLE "measures" DROP CONSTRAINT "measures_aggregate"`,
     );

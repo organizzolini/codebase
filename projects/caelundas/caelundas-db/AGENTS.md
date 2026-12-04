@@ -89,7 +89,7 @@ longitude)`; never insert an event without it. Its columns are `name`, `note`, `
   name, by the two guard triggers (the same name may repeat elsewhere in the tree).
 - **`tags.is_filterable`, `is_groupable`, `is_sortable` and `is_selectable` say what the web's menus offer,**
   `boolean not null default true` each, one set per tag whatever number of parents it has. They never say what
-  is valid: a saved link or preset that filters, groups, sorts or selects a tag whose flag is false still works.
+  is valid: a saved link or view that filters, groups, sorts or selects a tag whose flag is false still works.
   `caelundas-cli` declares them (`TAG_MENU_EXCLUSIONS`) and `TagsService` writes them on create and updates them
   on a rerun. `tags.is_default_group` (same type and default) says the tag is one of the defaults events group
   by when no level is picked; the attribute roots Body and Temporality are false.
@@ -122,9 +122,9 @@ timezone` (Postgres 18 treats `timezone(text, timestamptz)` as immutable), decla
   graph in `dimension_edges` (a `@Graph` edge: day to week and month, month to quarter, quarter to year), and
   `tag` is flat, its values the rows of `tags`. `groups` are sets of dimensions (`group_dimensions`), one
   dimension each for now, and stay a table for the dimensions that will not mirror a group. `filters`
-  instantiate a group by pinning a `period`, a `tag_id` or an `event_name` (never a copied name): a day
-  filter has no parent, and a tag filter sits beneath its day's filter and carries the day's `period` so a
-  window is an index range; tag filters are not nested, since a tag may have several parents.
+  instantiate a group by pinning a `date`, a `tag_id` or an `event_name` (never a copied name): a day
+  filter has no parent, and a tag filter sits beneath its day's filter and carries the day's `date` so a
+  range of days is an index range; tag filters are not nested, since a tag may have several parents.
 - **`calendar_event_tag_sets` is the materialized view the event path reads,** an event's `tag_ids` and
   `ancestor_tag_ids` as sorted GIN-indexed arrays, refreshed concurrently first. Filtering by a tag matches
   `tag_ids || ancestor_tag_ids`. Everything else an event row needs comes from `calendar_events`. The groups,

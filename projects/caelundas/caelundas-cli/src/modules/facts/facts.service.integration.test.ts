@@ -110,28 +110,28 @@ describe(FactsService, () => {
       from calendar_event_facts r
       join measures m on m.id = r.measure_id
       join filters f on f.id = r.filter_id
-      where m.slug = $1 and f.period = '2026-03-04' and f.tag_id is not distinct from $2::uuid`,
+      where m.slug = $1 and f.date = '2026-03-04' and f.tag_id is not distinct from $2::uuid`,
       [measure, tagId],
     );
 
     return rows[0]?.measurement ?? null;
   }
 
-  it("gives each day a filter, pinned by its period", async () => {
+  it("gives each day a filter, pinned by its date", async () => {
     expect.hasAssertions();
 
     await refresh();
 
     const rows = await database.dataSource.query<
-      { group: string; parent_id: null | string; period: string }[]
+      { date: string; group: string; parent_id: null | string }[]
     >(
-      `select g.slug as "group", f.parent_id, f.period::text
+      `select g.slug as "group", f.parent_id, f.date::text
       from filters f join "groups" g on g.id = f.group_id
       where g.slug = 'day'`,
     );
 
     expect(rows).toStrictEqual([
-      { group: "day", parent_id: null, period: "2026-03-04" },
+      { date: "2026-03-04", group: "day", parent_id: null },
     ]);
   });
 

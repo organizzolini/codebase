@@ -81,7 +81,7 @@ describe(TagMetadataService, () => {
       });
     });
 
-    it("keeps a header out of Filter, and its values in, unless a preset names it", () => {
+    it("keeps a header out of Filter, and its values in, unless a view names it", () => {
       for (const path of [
         ["Sign", "Transit", "Half"],
         ["Yearly", "Season"],
@@ -140,7 +140,7 @@ describe(TagMetadataService, () => {
       });
     });
 
-    it("keeps every tag a preset or view filters by in the Filter menu", () => {
+    it("keeps every tag a view filters by in the Filter menu", () => {
       const named = [
         ["Aspect", "Simple"],
         ["Aspect", "Simple", "Major"],
