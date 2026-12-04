@@ -252,11 +252,13 @@ export async function refreshMaterializedViews(
 ): Promise<void> {
   for (const view of views) {
     const { tablePath } = manager.dataSource.getMetadata(view);
-    const name = tablePath
-      .split(".")
-      .map((part) => manager.dataSource.driver.escape(part))
-      .join(".");
-    await manager.query(`refresh materialized view concurrently ${name}`);
+    const parts: string[] = [];
+    for (const part of tablePath.split(".")) {
+      parts.push(manager.dataSource.driver.escape(part));
+    }
+    await manager.query(
+      `refresh materialized view concurrently ${parts.join(".")}`,
+    );
   }
 }
 
