@@ -9,7 +9,7 @@ import { CalendarAllDayControl } from "./calendar-all-day-control";
 import { CalendarAllDayIcons } from "./calendar-all-day-icons";
 import { ALL_DAY_MAX_HEIGHT } from "./calendar-all-day.constants";
 import {
-  formatSpanLabel,
+  formatAllDayLabel,
   getAllDayRecords,
 } from "./calendar-all-day.utilities";
 
@@ -114,7 +114,7 @@ export function CalendarAllDay(
       >
         <CalendarAllDayControl
           className="w-full"
-          label={formatSpanLabel(columns.map((column) => column.day))}
+          label={formatAllDayLabel(columns.map((column) => column.day))}
           mode={mode}
           onModeChange={onModeChange}
           stacked

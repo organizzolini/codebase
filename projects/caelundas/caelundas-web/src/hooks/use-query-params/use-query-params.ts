@@ -14,7 +14,7 @@ import type { EventFilterQuery } from "../../components/querying/query-bar/compo
 import type { FacetFieldsFragment } from "../../graphql/generated/operations";
 import type {
   QueryParameters,
-  UseQueryParamsResult,
+  UseQueryParamsResult as UseQueryParametersResult,
 } from "./use-query-params.types";
 
 // 🧩 Hook
@@ -28,7 +28,7 @@ export function useQueryParams(
     effectiveFilter?: EventFilterQuery | undefined;
     unoffered?: Partial<QueryParameters> | undefined;
   }> = {},
-): UseQueryParamsResult {
+): UseQueryParametersResult {
   const { effectiveFilter, unoffered } = options;
   // 🪝 Hooks
   const navigate = useNavigate({ from: "/" });

@@ -1,3 +1,5 @@
+import { getWeekNumber } from "../../../month/month.utilities";
+
 import { NEXT_ALL_DAY_MODE } from "./calendar-all-day.constants";
 
 import type { CalendarEventGroup } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.types";
@@ -8,26 +10,26 @@ import type { EventCalendarSegment } from "@codebase/presentation";
 // 🌎 Public Functions
 
 /**
- * Names a span of days, `Dec 4`, `Dec 6 – 12` or `Nov 29 – Dec 5`, the month said once.
+ * Names the row's days: `Dec 4` for one day, `Week 49` for several.
  */
-export function formatSpanLabel(days: readonly string[]): string | undefined {
-  const [first, ...rest] = days;
+export function formatAllDayLabel(days: readonly string[]): string | undefined {
+  const [first] = days;
 
   if (first === undefined) {
     return undefined;
   }
 
-  const last = rest.at(-1) ?? first;
-  const [firstMonth, firstDay] = formatMonthAndDay(first);
-  const [lastMonth, lastDay] = formatMonthAndDay(last);
-
-  if (first === last) {
-    return `${firstMonth} ${firstDay}`;
+  if (days.length > 1) {
+    return `Week ${String(getWeekNumber(first))}`;
   }
 
-  return firstMonth === lastMonth
-    ? `${firstMonth} ${firstDay} – ${lastDay}`
-    : `${firstMonth} ${firstDay} – ${lastMonth} ${lastDay}`;
+  const date = new Date(`${first}T12:00:00.000Z`);
+  const month = date.toLocaleDateString("en-US", {
+    month: "short",
+    timeZone: "UTC",
+  });
+
+  return `${month} ${String(date.getUTCDate())}`;
 }
 
 /**
@@ -139,16 +141,4 @@ export function toAllDaySearch(mode: AllDayMode): "c" | "e" | undefined {
   }
 
   return mode === "expanded" ? "e" : undefined;
-}
-
-// 🔏 Private Functions
-
-/** A day's short month and its day of the month. */
-function formatMonthAndDay(day: string): [string, string] {
-  const date = new Date(`${day}T12:00:00.000Z`);
-
-  return [
-    date.toLocaleDateString("en-US", { month: "short", timeZone: "UTC" }),
-    String(date.getUTCDate()),
-  ];
 }

@@ -1,6 +1,6 @@
 import type { CalendarSymbols } from "../../components/events/event-glyphs/calendar-symbols.types";
 import type { TimelineScale } from "../use-layout-params/layout-names.types";
-import type { UseLayoutParamsResult } from "../use-layout-params/use-layout-params.types";
+import type { UseLayoutParamsResult as UseLayoutParametersResult } from "../use-layout-params/use-layout-params.types";
 import type { SkyfieldParameters } from "../use-skyfield-params/use-skyfield-params.types";
 import type { UseSkyfieldSettingsResult } from "../use-skyfield/hooks/use-skyfield-settings/use-skyfield-settings.types";
 
@@ -25,7 +25,7 @@ export interface UseCalendarDisplayResult {
    */
   constellations: UseSkyfieldSettingsResult["constellations"];
   handlers: Pick<
-    UseLayoutParamsResult,
+    UseLayoutParametersResult,
     | "handleColorsChange"
     | "handleCompareChange"
     | "handleLayoutChange"

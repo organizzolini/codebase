@@ -109,9 +109,7 @@ describe(Week, () => {
       screen.getByTestId("calendar-all-day").matches("[data-mode=grouped]"),
     ).toBe(true);
 
-    fireEvent.click(
-      screen.getByRole("button", { name: /^Mar \d+ – \d+: Name/u }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: /^Week \d+: Name/u }));
 
     expect(onAllDayModeChange).toHaveBeenCalledWith("expanded");
   });
