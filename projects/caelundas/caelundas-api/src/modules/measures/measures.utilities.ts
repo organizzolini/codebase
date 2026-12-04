@@ -5,16 +5,15 @@ import {
   METRIC_ALIASES,
   SLUG_PATTERN,
 } from "./measures.constants";
-import { EventMetricUnit } from "./modules/catalog/event-metric-unit.entities";
+import { MetricUnit } from "./modules/catalog/metric-unit.entities";
 import {
-  DERIVED_EVENT_COLUMNS,
   MEASURE_REGISTRY,
   METRIC_ORDER,
-} from "./modules/registry/event-metrics-measures.constants";
+} from "./modules/registry/measure-registry.constants";
 import {
   deriveAdditive,
   deriveEmptyValue,
-} from "./modules/registry/event-metrics-measures.utilities";
+} from "./modules/registry/measure-registry.utilities";
 
 import type {
   CatalogMeasure,
@@ -22,27 +21,22 @@ import type {
   ExpressionContext,
   ExpressionNode,
   ExpressionOperator,
-  ExpressionRow,
-  MeasureRow,
   MetricCatalog,
   MetricCatalogRows,
 } from "./measures.types";
-import type { EventMeasureEntity } from "./modules/catalog/event-measure.entities";
-import type { EventMetricEntity } from "./modules/catalog/event-metric.entities";
-import type { EventMetricCatalogEntity } from "./modules/catalog/event-metrics-catalog.entities";
-import type { MetricExpression } from "@codebase/caelundas-db";
+import type { MeasureEntity } from "./modules/catalog/measure.entities";
+import type { MetricCatalogEntity } from "./modules/catalog/metric-catalog.entities";
+import type { MetricEntity } from "./modules/catalog/metric.entities";
+import type { Measure, MetricExpression } from "@codebase/caelundas-db";
 
 // 🌎 Public Functions
 
-// Throws on anything that could make wrong or unsafe SQL: a measure with no
-// registry entry or another unit, a registry column the view lacks, a
-// malformed tree, or a metric that reads itself.
+// Throws on anything that could make a wrong value: a measure with no
+// registry entry or another unit, a malformed tree, or a metric that reads itself.
 /**
  * Builds the catalog from the table rows and the code registry.
  */
 export function buildCatalog(rows: MetricCatalogRows): MetricCatalog {
-  checkRegistry(rows.eventColumns);
-
   const measures = new Map(
     rows.measures.map((row) => [row.slug, buildMeasure(row)]),
   );
@@ -95,10 +89,8 @@ export function collectMeasures(
  * The catalog as the GraphQL query answers it: every measure by slug, every
  * metric in the picker's order with the measures it reads.
  */
-export function describeCatalog(
-  catalog: MetricCatalog,
-): EventMetricCatalogEntity {
-  const metrics: EventMetricEntity[] = [];
+export function describeCatalog(catalog: MetricCatalog): MetricCatalogEntity {
+  const metrics: MetricEntity[] = [];
 
   for (const metric of orderMetrics(catalog)) {
     metrics.push({
@@ -108,7 +100,7 @@ export function describeCatalog(
       name: metric.name,
       note: metric.note,
       slug: metric.slug,
-      unit: toUnit(metric.unit),
+      unit: metric.unit,
     });
   }
 
@@ -126,20 +118,12 @@ export function describeCatalog(
  */
 export function flattenExpressionTrees(
   trees: readonly MetricExpression[],
-): ExpressionRow[] {
-  const rows: ExpressionRow[] = [];
+): MetricExpression[] {
+  const rows: MetricExpression[] = [];
   const pending = [...trees];
 
   for (let node = pending.pop(); node !== undefined; node = pending.pop()) {
-    rows.push({
-      id: node.id,
-      kind: node.kind,
-      measure_id: node.measureId ?? null,
-      metric_id: node.metricId ?? null,
-      operator: node.operator ?? null,
-      parent_id: node.parentId ?? null,
-      position: node.position,
-    });
+    rows.push(node);
     pending.push(...(node.children ?? []));
   }
 
@@ -195,8 +179,10 @@ export function resolveMetrics(
  * One measure of the catalog: its row and the registry's entry for its slug,
  * which must give the unit the row does.
  */
-function buildMeasure(row: MeasureRow): CatalogMeasure {
+function buildMeasure(row: Measure): CatalogMeasure {
   checkSlug("measure", row.slug);
+
+  const unit = toUnit(row.unit);
 
   const spec = Object.hasOwn(MEASURE_REGISTRY, row.slug)
     ? MEASURE_REGISTRY[row.slug]
@@ -206,24 +192,23 @@ function buildMeasure(row: MeasureRow): CatalogMeasure {
     throw new Error(`The measure ${row.slug} has no registry entry`);
   }
 
-  if (spec.unit !== row.unit) {
+  if (spec.unit !== unit) {
     throw new Error(
-      `The measure ${row.slug} is ${row.unit}, but the registry says ${spec.unit}`,
+      `The measure ${row.slug} is ${unit}, but the registry says ${spec.unit}`,
     );
   }
 
   return {
     aggregate: spec.aggregate,
     argument: spec.argument ?? null,
-    conditionColumn: spec.condition ?? null,
-    factsColumn: spec.column,
-    grains: spec.grains,
     icon: row.icon,
     id: row.id,
     name: row.name,
     note: row.note,
+    progressiveOnly: spec.progressiveOnly ?? false,
+    read: spec.read ?? null,
     slug: row.slug,
-    unit: row.unit,
+    unit,
   };
 }
 
@@ -241,7 +226,7 @@ function buildMetrics(
   for (const row of rows.metrics) {
     checkSlug("metric", row.slug);
 
-    const root = nodes.get(row.expression_id ?? "");
+    const root = nodes.get(row.expressionId ?? "");
 
     if (root === undefined) {
       throw new Error(`The metric ${row.slug} has no expression`);
@@ -255,7 +240,7 @@ function buildMetrics(
       name: row.name,
       note: row.note,
       slug: row.slug,
-      unit: row.unit,
+      unit: toUnit(row.unit),
       zeroIfEmpty: false,
     });
   }
@@ -267,15 +252,15 @@ function buildMetrics(
  * One node of a tree and everything beneath it.
  */
 function buildNode(
-  row: ExpressionRow,
+  row: MetricExpression,
   context: ExpressionContext,
 ): ExpressionNode {
   if (row.kind === "measure") {
-    return { kind: "measure", slug: lookup(context.measures, row.measure_id) };
+    return { kind: "measure", slug: lookup(context.measures, row.measureId) };
   }
 
   if (row.kind === "metric") {
-    return { kind: "metric", slug: lookup(context.metrics, row.metric_id) };
+    return { kind: "metric", slug: lookup(context.metrics, row.metricId) };
   }
 
   if (row.kind === "operator") {
@@ -289,7 +274,7 @@ function buildNode(
  * An operator node and its operands, checked to be as many as it takes.
  */
 function buildOperator(
-  row: ExpressionRow,
+  row: MetricExpression,
   context: ExpressionContext,
 ): ExpressionNode {
   if (!isOperator(row.operator)) {
@@ -320,26 +305,6 @@ function checkReferences(catalog: MetricCatalog): void {
 }
 
 /**
- * Throws when a registry entry names a column an event row lacks, so drift fails at load.
- */
-function checkRegistry(eventColumns: ReadonlySet<string>): void {
-  for (const [slug, spec] of Object.entries(MEASURE_REGISTRY)) {
-    for (const column of [spec.column, spec.condition]) {
-      if (
-        column !== undefined &&
-        column !== null &&
-        !eventColumns.has(column) &&
-        !DERIVED_EVENT_COLUMNS.has(column)
-      ) {
-        throw new Error(
-          `The measure ${slug} names ${column}, which is no column of an event row`,
-        );
-      }
-    }
-  }
-}
-
-/**
  * Throws for a slug that is not lowercase words joined by hyphens.
  */
 function checkSlug(kind: string, slug: string): void {
@@ -364,16 +329,13 @@ function deriveMetrics(catalog: MetricCatalog): void {
  * Each node's children in operand order.
  */
 function groupChildren(
-  expressions: readonly ExpressionRow[],
-): ReadonlyMap<string, readonly ExpressionRow[]> {
-  const children = new Map<string, ExpressionRow[]>();
+  expressions: readonly MetricExpression[],
+): ReadonlyMap<string, readonly MetricExpression[]> {
+  const children = new Map<string, MetricExpression[]>();
 
   for (const row of expressions) {
-    if (row.parent_id !== null) {
-      children.set(row.parent_id, [
-        ...(children.get(row.parent_id) ?? []),
-        row,
-      ]);
+    if (row.parentId !== null && row.parentId !== undefined) {
+      children.set(row.parentId, [...(children.get(row.parentId) ?? []), row]);
     }
   }
 
@@ -387,15 +349,24 @@ function groupChildren(
 /**
  * Whether the text is one of the operators.
  */
-function isOperator(operator: null | string): operator is ExpressionOperator {
-  return operator !== null && operator in EXPRESSION_OPERATORS;
+function isOperator(
+  operator: null | string | undefined,
+): operator is ExpressionOperator {
+  return (
+    operator !== null &&
+    operator !== undefined &&
+    operator in EXPRESSION_OPERATORS
+  );
 }
 
 /**
  * The slug an id stands for, or a throw when no row has the id.
  */
-function lookup(slugs: ReadonlyMap<string, string>, id: null | string): string {
-  const slug = id === null ? undefined : slugs.get(id);
+function lookup(
+  slugs: ReadonlyMap<string, string>,
+  id: null | string | undefined,
+): string {
+  const slug = id === null || id === undefined ? undefined : slugs.get(id);
 
   if (slug === undefined) {
     throw new Error(`An expression node reads the missing row ${String(id)}`);
@@ -407,26 +378,27 @@ function lookup(slugs: ReadonlyMap<string, string>, id: null | string): string {
 /**
  * A measure as the GraphQL query answers it.
  */
-function toMeasureEntity(measure: CatalogMeasure): EventMeasureEntity {
+function toMeasureEntity(measure: CatalogMeasure): MeasureEntity {
   return {
     icon: measure.icon,
     name: measure.name,
     note: measure.note,
     slug: measure.slug,
-    unit: toUnit(measure.unit),
+    unit: measure.unit,
   };
 }
 
 /**
- * The GraphQL unit a unit is called.
+ * The unit a table row names, or a throw for any other text.
  */
-function toUnit(unit: CatalogMeasure["unit"]): EventMetricUnit {
-  return {
-    count: EventMetricUnit.COUNT,
-    duration: EventMetricUnit.DURATION,
-    instant: EventMetricUnit.INSTANT,
-    none: EventMetricUnit.NONE,
-  }[unit];
+function toUnit(text: string): MetricUnit {
+  const unit = Object.values(MetricUnit).find((known) => known === text);
+
+  if (unit === undefined) {
+    throw new Error(`The unit ${text} is not one of the metric units`);
+  }
+
+  return unit;
 }
 
 /**

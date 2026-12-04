@@ -1,18 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
-import { TAG_FIELD_PREFIX } from "../filtering/modules/query-building/event-filter-fields.constants";
+import { TAG_FIELD_PREFIX } from "../filtering/modules/predicates/event-filter-fields.constants";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 
-import { PRESETS } from "./views.constants";
+import { VIEWS } from "./views.constants";
 
 import type { EventFilterRuleEntity } from "../filtering/modules/rules/event-filter-rule.entities";
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type {
-  PresetGroup,
-  PresetRule,
   ResolveContext,
-  ResolvedPreset,
+  ResolvedView,
+  ViewGroup,
+  ViewRule,
 } from "./views.types";
 
 /**
@@ -34,7 +34,7 @@ export class ViewsService {
    * Resolves a group's rules and nested groups, dropping any with no matching tag.
    */
   private resolveGroup(
-    group: PresetGroup,
+    group: ViewGroup,
     context: ResolveContext,
   ): EventFilterGroupEntity | null {
     const groups: EventFilterGroupEntity[] = [];
@@ -72,13 +72,13 @@ export class ViewsService {
    * Resolves a rule to the data's tags for its paths, or `null` when none match.
    */
   private resolveRule(
-    rule: PresetRule,
+    rule: ViewRule,
     facets: readonly EventFacetEntity[],
   ): EventFilterRuleEntity | null {
     let facet: EventFacetEntity | undefined;
 
     // Loops rather than callbacks, which would add a frame beneath every
-    // preset's call stack.
+    // view's call stack.
     for (const candidate of facets) {
       if (candidate.name === rule.root) {
         facet = candidate;
@@ -113,21 +113,21 @@ export class ViewsService {
   // 🌎 Public Methods
 
   /**
-   * Resolves presets in menu order, dropping any whose tags the data lacks.
+   * Resolves views in menu order, dropping any whose tags the data lacks.
    */
-  public resolve(facets: readonly EventFacetEntity[]): ResolvedPreset[] {
-    const resolved: ResolvedPreset[] = [];
+  public resolve(facets: readonly EventFacetEntity[]): ResolvedView[] {
+    const resolved: ResolvedView[] = [];
 
     // A loop rather than a mapping callback keeps the call stacks shallow.
-    for (const preset of PRESETS) {
-      const filter = this.resolveGroup(preset.filter, { facets });
+    for (const view of VIEWS) {
+      const filter = this.resolveGroup(view.filter, { facets });
 
       if (filter !== null) {
         resolved.push({
-          description: preset.description,
+          description: view.description,
           filter,
-          id: preset.id,
-          name: preset.name,
+          id: view.id,
+          name: view.name,
         });
       }
     }

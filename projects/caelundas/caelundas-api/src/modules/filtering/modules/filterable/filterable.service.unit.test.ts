@@ -1,76 +1,66 @@
-import { getEntityManagerToken } from "@nestjs/typeorm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { TagsService } from "../../../tags/tags.service";
+import { createTags } from "../../../../../testing/tag-index";
 
 import { FilterableService } from "./filterable.service";
 
-import type { FacetRow } from "../../../tags/tags.types";
+import type { TagSpec } from "../../../../../testing/tag-index";
+import type { TagsService } from "../../../tags/tags.service";
+import type { TagIndex } from "../../../tags/tags.types";
+import type { EventFilterGroupEntity } from "../rules/event-filter.entities";
 
-const query = vi.fn<(sql: string) => Promise<unknown[]>>();
+/** The service over a graph of the given roots. */
+async function build(roots: readonly TagSpec[]): Promise<{
+  index: TagIndex;
+  service: FilterableService;
+  tags: TagsService;
+}> {
+  const { index, service: tags } = await createTags(roots);
 
-/** A facets row, the fields a test does not set left at their defaults. */
-function row(
-  fields: Partial<FacetRow> & Pick<FacetRow, "id" | "name">,
-): FacetRow {
-  return {
-    count: 0,
-    depth: 0,
-    icon: null,
-    is_default_group: true,
-    is_filterable: true,
-    is_groupable: true,
-    is_selectable: true,
-    is_sortable: true,
-    note: null,
-    parent_id: null,
-    parent_path: null,
-    path_below_root: "",
-    rank: 0,
-    root_id: fields.id,
-    slug: fields.name.toLowerCase(),
-    tag_rank: "",
-    ...fields,
-  };
+  return { index, service: new FilterableService(tags), tags };
 }
 
 describe(FilterableService, () => {
-  let service: FilterableService;
-
-  beforeEach(async () => {
-    query.mockReset();
-    ({ instance: service } = await buildTestingModule(FilterableService, {
-      providers: [
-        TagsService,
-        { provide: getEntityManagerToken(), useValue: { query } },
-      ],
-    }));
-  });
-
   it("reads no flag when there is no filter to clean", async () => {
-    await expect(service.sanitize(null)).resolves.toBeNull();
-    await expect(service.sanitize(undefined)).resolves.toBeUndefined();
-    expect(query).not.toHaveBeenCalled();
+    expect.hasAssertions();
+
+    const { index, service } = await build([]);
+
+    expect(service.sanitize(null, index)).toBeNull();
+    expect(service.sanitize(undefined, index)).toBeUndefined();
   });
 
   it("splits an any-of rule by branch after reading the tag graph", async () => {
-    query.mockResolvedValueOnce([]).mockResolvedValueOnce([
-      { branch_id: "transit", root_id: "root", tag_id: "transit" },
-      { branch_id: "zodiac", root_id: "root", tag_id: "aries" },
-    ]);
+    expect.hasAssertions();
 
-    const filter = await service.sanitize({
-      combinator: "and",
-      rules: [
-        {
-          operator: "is_any_of",
-          path: ["tag:root"],
-          values: ["transit", "aries"],
-        },
-      ],
-    } as never);
+    const { index, service } = await build([
+      {
+        children: [
+          { id: "transit", name: "Transit", rank: 1 },
+          {
+            children: [{ id: "aries", name: "Aries" }],
+            id: "zodiac",
+            name: "Zodiac",
+            rank: 2,
+          },
+        ],
+        id: "root",
+        name: "Root",
+      },
+    ]);
+    const filter = service.sanitize(
+      {
+        combinator: "and",
+        rules: [
+          {
+            operator: "is_any_of",
+            path: ["tag:root"],
+            values: ["transit", "aries"],
+          },
+        ],
+      },
+      index,
+    );
 
     expect(filter?.groups?.[0]?.rules).toStrictEqual([
       { operator: "is_any_of", path: ["tag:root"], values: ["transit"] },
@@ -79,38 +69,147 @@ describe(FilterableService, () => {
   });
 
   it("drops silently what the flag keeps out of the filter", async () => {
-    query.mockResolvedValue([{ id: "no-filter" }]);
+    expect.hasAssertions();
 
-    await expect(
-      service.sanitize({
-        combinator: "and",
-        rules: [
-          {
-            operator: "is_any_of",
-            path: ["tag:root"],
-            values: ["no-filter", "kept"],
-          },
-        ],
-      } as never),
-    ).resolves.toStrictEqual({
+    const { index, service } = await build([
+      { flags: { isFilterable: false }, id: "no-filter", name: "Hidden" },
+      { id: "kept", name: "Kept" },
+    ]);
+
+    expect(
+      service.sanitize(
+        {
+          combinator: "and",
+          rules: [
+            {
+              operator: "is_any_of",
+              path: ["tag:root"],
+              values: ["no-filter", "kept"],
+            },
+          ],
+        },
+        index,
+      ),
+    ).toStrictEqual({
       combinator: "and",
       groups: [],
       rules: [{ operator: "is_any_of", path: ["tag:root"], values: ["kept"] }],
     });
   });
 
-  it("offers the filter facets of the roots the flag allows", () => {
-    const facets = service.facets([
-      row({ id: "body", name: "Body" }),
-      row({ id: "hidden", is_filterable: false, name: "Hidden" }),
-      row({
-        depth: 1,
-        id: "mars",
-        name: "Mars",
-        parent_id: "body",
-        root_id: "body",
-      }),
+  it("keeps the negation of a rule, splits rules in nested groups, and joins unknown tags to the first branch", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      {
+        children: [
+          { id: "transit", name: "Transit", rank: 1 },
+          {
+            children: [{ id: "aries", name: "Aries" }],
+            id: "zodiac",
+            name: "Zodiac",
+            rank: 2,
+          },
+          {
+            children: [{ id: "aries", name: "Aries" }],
+            id: "other",
+            name: "Other",
+            rank: 3,
+          },
+        ],
+        id: "root",
+        name: "Root",
+      },
     ]);
+    const filter = service.sanitize(
+      {
+        combinator: "or",
+        groups: [
+          {
+            combinator: "and",
+            rules: [
+              {
+                negated: false,
+                operator: "is_any_of",
+                path: ["tag:root"],
+                values: ["transit", "aries", "stranger"],
+              },
+              {
+                operator: "is_any_of",
+                path: ["tag:root"],
+                values: ["gone", "stranger"],
+              },
+              {
+                negated: true,
+                operator: "is_any_of",
+                path: ["tag:root"],
+                values: ["transit", "aries"],
+              },
+              {
+                operator: "is_any_of",
+                path: ["tag:other"],
+                values: ["x", "y"],
+              },
+              { operator: "between", path: ["date"], values: ["a", "b"] },
+              { operator: "is_any_of", path: ["tag:root"] },
+            ],
+          },
+        ],
+      },
+      index,
+    );
+    const [group] = filter?.groups ?? [];
+
+    expect(filter?.rules).toStrictEqual([]);
+    expect(group?.groups?.[0]?.rules).toStrictEqual([
+      {
+        negated: false,
+        operator: "is_any_of",
+        path: ["tag:root"],
+        values: ["transit", "stranger"],
+      },
+      {
+        negated: false,
+        operator: "is_any_of",
+        path: ["tag:root"],
+        values: ["aries"],
+      },
+    ]);
+    expect(group?.rules).toHaveLength(5);
+  });
+
+  it("reads a filter that names no rules or no groups", async () => {
+    expect.hasAssertions();
+
+    const { index, service } = await build([
+      { children: [{ id: "a", name: "A" }], id: "root", name: "Root" },
+    ]);
+    const nested = {
+      combinator: "and",
+      rules: [{ operator: "between", path: ["date"], values: ["a", "b"] }],
+    };
+    const filter = service.sanitize(
+      { combinator: "or", groups: [nested] } as EventFilterGroupEntity,
+      index,
+    );
+
+    expect(filter?.rules).toStrictEqual([]);
+    expect(filter?.groups?.[0]?.groups).toStrictEqual([]);
+    expect(service.sanitize({ combinator: "or" }, index)).toStrictEqual({
+      combinator: "or",
+      groups: [],
+      rules: [],
+    });
+  });
+
+  it("offers the filter facets of the roots the flag allows", async () => {
+    expect.hasAssertions();
+
+    const { index, service, tags } = await build([
+      { children: [{ id: "mars", name: "Mars" }], id: "body", name: "Body" },
+      { flags: { isFilterable: false }, id: "hidden", name: "Hidden" },
+    ]);
+    const facets = service.facets(tags.toFacetRows(index));
 
     expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Body"]);
     expect(facets[0]?.operation).toBe("filter");

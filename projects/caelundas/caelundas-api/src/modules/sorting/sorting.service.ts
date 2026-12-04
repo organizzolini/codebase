@@ -1,21 +1,15 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
-import { InjectEntityManager } from "@nestjs/typeorm";
-import { EntityManager } from "typeorm";
+import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { TAG_ROOT_PREFIX } from "../tags/tags.constants";
 import { TagsService } from "../tags/tags.service";
 
-import {
-  SORT_KEYS,
-  sortLevelSchema,
-  UNSORTABLE_TAGS_SQL,
-} from "./sorting.constants";
+import { SORT_KEYS, sortLevelSchema } from "./sorting.constants";
 import { createTagRanks, orderEvents, orderGroups } from "./sorting.utilities";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
-import type { Facet, FacetRow } from "../tags/tags.types";
+import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSortLevelEntity } from "./event-sort-level.entities";
 import type { SortLevel, TagRanks } from "./sorting.types";
 
@@ -28,10 +22,7 @@ import type { SortLevel, TagRanks } from "./sorting.types";
 export class SortingService {
   // 🏗 Dependency Injection
 
-  constructor(
-    @InjectEntityManager() private readonly manager: EntityManager,
-    @Inject(TagsService) private readonly tagsService: TagsService,
-  ) {}
+  constructor(private readonly tagsService: TagsService) {}
 
   // 🔐 Private Fields
 
@@ -45,17 +36,17 @@ export class SortingService {
    * The sort facets: the tag roots the flag offers, with the tags beneath them.
    */
   public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "sort", (row) => row.is_sortable);
+    return this.tagsService.offer(rows, "sort");
   }
 
   /**
    * The events ordered by the levels, ties kept in the order they came in.
    */
-  public orderEvents(
-    events: readonly CalendarEventEntity[],
+  public orderEvents<Event extends CalendarEventEntity>(
+    events: readonly Event[],
     levels: readonly SortLevel[],
     ranks: TagRanks,
-  ): CalendarEventEntity[] {
+  ): Event[] {
     return orderEvents(events, levels, ranks);
   }
 
@@ -82,9 +73,10 @@ export class SortingService {
    * isSortable flag keeps out is a bad request. Reads the flags only when a
    * level names a tag.
    */
-  public async sanitize(
+  public sanitize(
     levels: null | readonly EventSortLevelEntity[] | undefined,
-  ): Promise<SortLevel[]> {
+    index: TagIndex,
+  ): SortLevel[] {
     const parsed = (levels ?? []).map((level) => {
       const result = sortLevelSchema.safeParse(level);
 
@@ -112,9 +104,7 @@ export class SortingService {
       return parsed;
     }
 
-    const rows =
-      await this.manager.query<{ id: string }[]>(UNSORTABLE_TAGS_SQL);
-    const blocked = new Set(rows.map((row) => row.id));
+    const blocked = this.tagsService.findBlocked(index, "sort");
 
     for (const { tag } of parsed) {
       if (tag !== undefined && blocked.has(tag.replace(TAG_ROOT_PREFIX, ""))) {

@@ -1,41 +1,30 @@
-import { MetricExpression } from "@codebase/caelundas-db";
+import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { buildCatalog } from "../src/modules/measures/measures.utilities";
 
 import type {
   CatalogMetric,
-  ExpressionRow,
-  MeasureRow,
   MetricCatalog,
   MetricCatalogRows,
-  MetricRow,
 } from "../src/modules/measures/measures.types";
-import type { EventMetricsQueryRequest } from "../src/modules/metrics/metrics.types";
 
 /** An expression tree as the fixture writes it. */
 type Tree = { m: string } | { o: string; operands: Tree[] } | { t: string };
 
-/** Every column of an event row the registry's measures read. */
-export const FIXTURE_VIEW_COLUMNS: ReadonlySet<string> = new Set([
-  "ancestor_tag_ids",
-  "covered_range",
-  "day",
-  "duration_minutes",
-  "events",
-  "first_start",
-  "last_start",
-  "perfective_events",
-  "progressive_events",
-  "tag_ids",
-]);
-
 /** A measure row: the catalog's part of a measure, the rest being code. */
-function measure(slug: string, unit: MeasureRow["unit"]): MeasureRow {
-  return { icon: "hash", id: `m-${slug}`, name: slug, note: slug, slug, unit };
+function measure(slug: string, unit: string): Measure {
+  return Object.assign(new Measure(), {
+    icon: "hash",
+    id: `m-${slug}`,
+    name: slug,
+    note: slug,
+    slug,
+    unit,
+  });
 }
 
 /** The measures the seeded metrics read. */
-const MEASURES: MeasureRow[] = [
+const MEASURES: Measure[] = [
   measure("events", "count"),
   measure("perfective-events", "count"),
   measure("progressive-events", "count"),
@@ -65,7 +54,7 @@ function percent(slug: string): Tree {
 const METRICS: {
   slug: string;
   tree: Tree;
-  unit: MetricRow["unit"];
+  unit: string;
 }[] = [
   { slug: "events", tree: { m: "events" }, unit: "count" },
   { slug: "unique-names", tree: { m: "unique-names" }, unit: "count" },
@@ -145,36 +134,6 @@ const METRICS: {
 /** The seeded metrics' slugs, in the picker's order. */
 export const SEEDED_METRIC_SLUGS: string[] = METRICS.map(({ slug }) => slug);
 
-/** A request's parts, its metrics given as slugs. */
-export type RequestParts = Omit<
-  Partial<EventMetricsQueryRequest>,
-  "metrics"
-> & {
-  metrics?: string[];
-};
-
-/** A request for March over the seeded catalog, with the parts given changed. */
-export function createRequest(
-  rest: RequestParts = {},
-): EventMetricsQueryRequest {
-  const catalog = createSeedCatalog();
-  const { metrics = ["events"], ...parts } = rest;
-
-  return {
-    catalog,
-    filter: null,
-    grouping: [],
-    metrics: seedMetrics(catalog, ...metrics),
-    period: {
-      end: "2026-04-01T00:00:00.000Z",
-      start: "2026-03-01T00:00:00.000Z",
-    },
-    previous: null,
-    tagRoot: null,
-    ...parts,
-  };
-}
-
 /** The catalog the migration seeds, built the way the service builds it. */
 export function createSeedCatalog(): MetricCatalog {
   return buildCatalog(createSeedRows());
@@ -185,33 +144,19 @@ export function createSeedRows(): MetricCatalogRows {
   const { roots, rows } = toExpressionRows();
 
   return {
-    eventColumns: FIXTURE_VIEW_COLUMNS,
     expressions: rows,
-    measures: structuredClone(MEASURES),
+    measures: MEASURES.map((row) => Object.assign(new Measure(), row)),
     metrics: toMetricRows(roots),
   };
 }
 
 /** The expression rows as the tree repository returns them: roots, nested. */
 export function createSeedTrees(): MetricExpression[] {
-  const nodes = new Map<string, MetricExpression>();
+  const rows = toExpressionRows().rows.map((row) =>
+    Object.assign(row, { children: [] }),
+  );
+  const nodes = new Map(rows.map((row) => [row.id, row]));
   const roots: MetricExpression[] = [];
-
-  for (const row of toExpressionRows().rows) {
-    nodes.set(
-      row.id,
-      Object.assign(new MetricExpression(), {
-        children: [],
-        id: row.id,
-        kind: row.kind,
-        measureId: row.measure_id,
-        metricId: row.metric_id,
-        operator: row.operator,
-        parentId: row.parent_id,
-        position: row.position,
-      }),
-    );
-  }
 
   for (const node of nodes.values()) {
     const parent = nodes.get(node.parentId ?? "");
@@ -241,30 +186,32 @@ export function seedMetrics(
 /** The rows of the expression table: every tree flattened to its nodes. */
 function toExpressionRows(): {
   roots: Map<string, string>;
-  rows: ExpressionRow[];
+  rows: MetricExpression[];
 } {
-  const rows: ExpressionRow[] = [];
+  const rows: MetricExpression[] = [];
   const roots = new Map<string, string>();
 
   /** Adds a node and, beneath it, its operands. */
   function add(tree: Tree, parent: null | string, position: number): string {
     const id = `e${String(rows.length)}`;
-    const row: ExpressionRow = {
+    const row = new MetricExpression();
+
+    Object.assign(row, {
       id,
       kind: "measure",
-      measure_id: null,
-      metric_id: null,
+      measureId: null,
+      metricId: null,
       operator: null,
-      parent_id: parent,
+      parentId: parent,
       position,
-    };
+    });
 
     rows.push(row);
 
     if ("m" in tree) {
-      row.measure_id = `m-${tree.m}`;
+      row.measureId = `m-${tree.m}`;
     } else if ("t" in tree) {
-      Object.assign(row, { kind: "metric", metric_id: `t-${tree.t}` });
+      Object.assign(row, { kind: "metric", metricId: `t-${tree.t}` });
     } else {
       Object.assign(row, { kind: "operator", operator: tree.o });
 
@@ -284,14 +231,16 @@ function toExpressionRows(): {
 }
 
 /** The rows of the metrics table, each naming its tree's root node. */
-function toMetricRows(roots: ReadonlyMap<string, string>): MetricRow[] {
-  return METRICS.map(({ slug, unit }) => ({
-    expression_id: roots.get(slug) ?? null,
-    icon: "hash",
-    id: `t-${slug}`,
-    name: slug,
-    note: slug,
-    slug,
-    unit,
-  }));
+function toMetricRows(roots: ReadonlyMap<string, string>): Metric[] {
+  return METRICS.map(({ slug, unit }) =>
+    Object.assign(new Metric(), {
+      expressionId: roots.get(slug) ?? null,
+      icon: "hash",
+      id: `t-${slug}`,
+      name: slug,
+      note: slug,
+      slug,
+      unit,
+    }),
+  );
 }

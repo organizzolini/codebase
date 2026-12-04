@@ -1,81 +1,77 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 import {
   CALENDAR_FIELD_IDS,
   COMPARISONS,
   NUMBER_OPERATORS,
-} from "../query-building/event-filter-fields.constants";
-import { EventFilterParametersService } from "../query-building/event-filter-parameters.service";
-import {
-  CALENDAR_FIELD_SQL,
-  EVENT_TAG_NUMBERS_SQL,
-  TAG_NUMBER_SQL,
-} from "../query-building/event-filter-sql.constants";
+} from "../predicates/event-filter-fields.constants";
 
 import { EventFilterValuesService } from "./event-filter-values.service";
 
+import type { EventRecord } from "../../../events/events.types";
+import type { TagIndex } from "../../../tags/tags.types";
 import type {
-  EventFilterParameters,
   EventFilterRule,
+  EventPredicate,
   NumberCondition,
 } from "../../filtering.types";
 
-// A rule's compiler reads its operands and builds its condition as two
-// siblings rather than one calling the other, which would add a frame to
-// every filter's call stack.
-
 /**
- * Compiles the numeric rules of a filter: a comparison or a range over the
- * hour, the duration in minutes, or the number a tag is named for.
+ * Compares the numbers a rule names with an event's: its hour, its duration
+ * and the number a tag's name ends in.
  */
 @Injectable()
 export class EventFilterNumbersService {
   // 🏗 Dependency Injection
 
-  constructor(
-    @Inject(EventFilterParametersService)
-    private readonly parametersService: EventFilterParametersService,
-    @Inject(EventFilterValuesService)
-    private readonly valuesService: EventFilterValuesService,
-  ) {}
+  constructor(private readonly valuesService: EventFilterValuesService) {}
+
+  // 🔐 Private Fields
+
+  // 🔑 Public Fields
+
+  // 🔏 Private Methods
 
   /**
-   * Compiles a numeric rule on the hour or the duration in minutes.
+   * The number a tag's name ends in, such as 6 for Harmonic 6, or none.
+   */
+  private readTagNumber(name: string | undefined): null | number {
+    const digits = /\d+$/u.exec(String(name))?.[0];
+
+    return digits === undefined ? null : Number(digits);
+  }
+
+  // 🌎 Public Methods
+
+  /**
+   * A rule on the hour or the duration in minutes, as a test of an event.
    */
   public compileCalendarNumberRule(
     rule: EventFilterRule,
     fieldId: string,
-    parameters: EventFilterParameters,
-  ): null | string {
-    const expression =
-      fieldId === CALENDAR_FIELD_IDS.hour
-        ? CALENDAR_FIELD_SQL.hour
-        : CALENDAR_FIELD_SQL.durationMinutes;
-    const condition = this.compileNumberCondition(expression, rule, parameters);
+  ): EventPredicate | null {
+    const condition = this.compileNumberCondition(rule);
 
     if (condition === null) {
       return null;
     }
 
-    return condition.negated ? `(not ${condition.sql})` : condition.sql;
+    const read = (event: EventRecord): number =>
+      fieldId === CALENDAR_FIELD_IDS.hour
+        ? event.startLocalHour
+        : event.durationMinutes;
+
+    return (event) => condition.test(read(event)) !== condition.negated;
   }
 
   /**
-   * Compiles a numeric comparison over a SQL expression. Answers `null` for
-   * unusable operands.
+   * Reads a rule's operands and operator as a test of one number.
    */
-  public compileNumberCondition(
-    expression: string,
-    rule: EventFilterRule,
-    parameters: EventFilterParameters,
-  ): null | NumberCondition {
+  public compileNumberCondition(rule: EventFilterRule): null | NumberCondition {
     const { operator } = rule;
     const operands = this.isRangeOperator(operator)
       ? this.valuesService.readNumberRange(rule.values)
       : this.valuesService.readSingleNumber(rule.values);
-    const comparison = Object.hasOwn(COMPARISONS, operator)
-      ? COMPARISONS[operator]
-      : undefined;
     const negated =
       operator === NUMBER_OPERATORS.neq ||
       operator === NUMBER_OPERATORS.notBetween;
@@ -84,57 +80,60 @@ export class EventFilterNumbersService {
       return null;
     }
 
-    if (operands.length === 2) {
-      const from = this.parametersService.bind(parameters, String(operands[0]));
-      const to = this.parametersService.bind(parameters, String(operands[1]));
+    const [first, second] = operands;
 
+    if (second !== undefined) {
       return {
         negated,
-        sql: `(${expression} between ${from}::numeric and ${to}::numeric)`,
+        test: (value) => value >= first && value <= second,
       };
     }
 
-    if (comparison === undefined) {
-      return null;
-    }
+    const compare = Object.hasOwn(COMPARISONS, operator)
+      ? COMPARISONS[operator]
+      : undefined;
 
-    const operand = this.parametersService.bind(
-      parameters,
-      String(operands[0]),
-    );
-
-    return {
-      negated,
-      sql: `(${expression} ${comparison} ${operand}::numeric)`,
-    };
+    return compare === undefined
+      ? null
+      : { negated, test: (value) => compare(value, first) };
   }
 
   /**
-   * Compiles a numeric rule on a number-named tag root: events with a tag beneath it meeting the comparison; `neq` and not-between invert it.
+   * A rule on a tag field's numbers: some tag the event carries beneath the root meets it.
    */
   public compileTagNumberRule(
     rootId: string,
     rule: EventFilterRule,
-    parameters: EventFilterParameters,
-  ): null | string {
-    const condition = this.compileNumberCondition(
-      TAG_NUMBER_SQL,
-      rule,
-      parameters,
-    );
+    index: TagIndex,
+  ): EventPredicate | null {
+    const condition = this.compileNumberCondition(rule);
 
     if (condition === null) {
       return null;
     }
 
-    const root = this.parametersService.bind(parameters, rootId);
-    const exists = `exists (${EVENT_TAG_NUMBERS_SQL.replace("{root}", () => root).replace("{condition}", () => condition.sql)})`;
+    return (event) => {
+      let found = false;
 
-    return condition.negated ? `(not ${exists})` : `(${exists})`;
+      for (const id of event.allTagIds) {
+        const number = this.readTagNumber(index.nodes.get(id)?.name);
+
+        if (
+          index.primary.get(id)?.rootId === rootId &&
+          number !== null &&
+          condition.test(number)
+        ) {
+          found = true;
+          break;
+        }
+      }
+
+      return found !== condition.negated;
+    };
   }
 
   /**
-   * Whether a rule on a derived field compares a number: any numeric operator on duration, a comparison but not a range on the hour.
+   * Whether the rule compares the hour or the duration in minutes with a number.
    */
   public isCalendarNumberRule(fieldId: string, operator: string): boolean {
     if (fieldId === CALENDAR_FIELD_IDS.durationMinutes) {
@@ -148,7 +147,7 @@ export class EventFilterNumbersService {
   }
 
   /**
-   * Whether an operator compares a number rather than picking from a list.
+   * Whether the operator compares numbers: a comparison or a range.
    */
   public isNumberOperator(operator: string): boolean {
     return (
@@ -157,7 +156,7 @@ export class EventFilterNumbersService {
   }
 
   /**
-   * Whether an operator compares a number with a range of two.
+   * Whether the operator takes the two ends of a range.
    */
   public isRangeOperator(operator: string): boolean {
     return (

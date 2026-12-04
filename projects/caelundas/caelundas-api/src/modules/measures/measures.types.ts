@@ -1,11 +1,10 @@
+import type { EventRecord } from "../events/events.types";
 import type {
   AGGREGATE_KINDS,
   EXPRESSION_OPERATORS,
-  measureRowSchema,
-  METRIC_UNITS,
-  metricRowDataSchema,
 } from "./measures.constants";
-import type { z } from "zod";
+import type { MetricUnit } from "./modules/catalog/metric-unit.entities";
+import type { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 // 🏷️ Types
 
@@ -16,13 +15,14 @@ export type AggregateKind = (typeof AGGREGATE_KINDS)[number];
 export interface CatalogMeasure {
   aggregate: AggregateKind;
   argument: null | number;
-  conditionColumn: null | string;
-  factsColumn: null | string;
-  grains: readonly string[];
   icon: string;
   id: string;
   name: string;
   note: string;
+  /** Narrows it to the events that last. */
+  progressiveOnly: boolean;
+  /** What it reads of an event; none for the kinds that read the event whole. */
+  read: EventReader | null;
   slug: string;
   unit: MetricUnit;
 }
@@ -42,9 +42,12 @@ export interface CatalogMetric {
   zeroIfEmpty: boolean;
 }
 
+/** Reads the one value of an event a measure aggregates. */
+export type EventReader = (event: EventRecord) => number | string;
+
 /** What a node is built against: children and slugs. */
 export interface ExpressionContext {
-  children: ReadonlyMap<string, readonly ExpressionRow[]>;
+  children: ReadonlyMap<string, readonly MetricExpression[]>;
   measures: ReadonlyMap<string, string>;
   metrics: ReadonlyMap<string, string>;
 }
@@ -62,21 +65,6 @@ export type ExpressionNode =
 /** An operator an expression node may name. */
 export type ExpressionOperator = keyof typeof EXPRESSION_OPERATORS;
 
-/** One node of the `metric_expressions` table, as its tree holds it. */
-export interface ExpressionRow {
-  id: string;
-  kind: string;
-  measure_id: null | string;
-  /** The metric a metric node reads. */
-  metric_id: null | string;
-  operator: null | string;
-  parent_id: null | string;
-  position: number;
-}
-
-/** One row of the `measures` table. */
-export type MeasureRow = z.infer<typeof measureRowSchema>;
-
 /** The measures and the metrics, each by its slug. */
 export interface MetricCatalog {
   measures: ReadonlyMap<string, CatalogMeasure>;
@@ -85,14 +73,7 @@ export interface MetricCatalog {
 
 /** The rows a catalog is built from. */
 export interface MetricCatalogRows {
-  eventColumns: ReadonlySet<string>;
-  expressions: ExpressionRow[];
-  measures: MeasureRow[];
-  metrics: MetricRow[];
+  expressions: MetricExpression[];
+  measures: Measure[];
+  metrics: Metric[];
 }
-
-/** One row of the `metrics` table. */
-export type MetricRow = z.infer<typeof metricRowDataSchema>;
-
-/** The unit a value is measured in. */
-export type MetricUnit = (typeof METRIC_UNITS)[number];

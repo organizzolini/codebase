@@ -1,40 +1,51 @@
-import { Inject } from "@nestjs/common";
 import { Query, Resolver } from "@nestjs/graphql";
 
 import { EventsService } from "../events/events.service";
+import { TagsService } from "../tags/tags.service";
 
-import { PresetEntity } from "./preset.entities";
 import { ViewEntity } from "./view.entities";
-import { DEFAULT_PRESET_ID } from "./views.constants";
+import { DEFAULT_VIEW_ID } from "./views.constants";
 import { ViewsService } from "./views.service";
 
 /**
- * Serves the views queries, and their preset names beside them.
+ * Serves the views queries, and their older preset names beside them.
  */
 @Resolver()
 export class ViewsResolver {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(EventsService) private readonly eventsService: EventsService,
-    @Inject(ViewsService) private readonly viewsService: ViewsService,
+    private readonly eventsService: EventsService,
+    private readonly tagsService: TagsService,
+    private readonly viewsService: ViewsService,
   ) {}
+
+  // 🔏 Private Methods
+
+  /**
+   * The views the data can serve, in menu order.
+   */
+  private async resolveViews(): Promise<ViewEntity[]> {
+    const index = await this.tagsService.index();
+
+    return this.viewsService.resolve(
+      await this.eventsService.findFacets({}, null, index),
+    );
+  }
 
   // 🔎 Queries
 
   /**
-   * The preset the calendar opens on.
+   * Deprecated: the default view under its older name.
    */
-  @Query(() => PresetEntity, {
-    description:
-      "The preset the calendar opens on, or null when the data has none of the tags it names.",
+  @Query(() => ViewEntity, {
+    deprecationReason: "Use defaultView.",
+    description: "The view the calendar opens on.",
     name: "defaultPreset",
     nullable: true,
   })
-  public async defaultPreset(): Promise<null | PresetEntity> {
-    const presets = await this.presets();
-
-    return presets.find(({ id }) => id === DEFAULT_PRESET_ID) ?? null;
+  public async defaultPreset(): Promise<null | ViewEntity> {
+    return this.defaultView();
   }
 
   /**
@@ -47,19 +58,21 @@ export class ViewsResolver {
     nullable: true,
   })
   public async defaultView(): Promise<null | ViewEntity> {
-    return this.defaultPreset();
+    const views = await this.resolveViews();
+
+    return views.find(({ id }) => id === DEFAULT_VIEW_ID) ?? null;
   }
 
   /**
-   * The named presets.
+   * Deprecated: the views under their older name.
    */
-  @Query(() => [PresetEntity], {
-    description:
-      "The named filters the calendar offers, resolved against the tags the data has: a preset naming tags the data lacks applies to the ones it has, and one none of whose tags exist is left out.",
+  @Query(() => [ViewEntity], {
+    deprecationReason: "Use views.",
+    description: "The named queries the calendar offers.",
     name: "presets",
   })
-  public async presets(): Promise<PresetEntity[]> {
-    return this.viewsService.resolve(await this.eventsService.findFacets());
+  public async presets(): Promise<ViewEntity[]> {
+    return this.resolveViews();
   }
 
   /**
@@ -71,8 +84,10 @@ export class ViewsResolver {
     name: "views",
   })
   public async views(): Promise<ViewEntity[]> {
-    return this.presets();
+    return this.resolveViews();
   }
+
   // 🖋️ Mutations
+
   // 🔗 Relations
 }

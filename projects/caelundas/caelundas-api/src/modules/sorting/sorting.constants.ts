@@ -33,13 +33,6 @@ export const EVENT_SORT_KEYS: ReadonlySet<string> = new Set([
 /** Where an event or group with no tag beneath the sort's tag falls: last. */
 export const NO_PLACE = Number.MAX_SAFE_INTEGER;
 
-/** The tags a false isSortable flag keeps out of sorts. */
-export const UNSORTABLE_TAGS_SQL = `
-  select id
-  from tags
-  where not is_sortable
-`;
-
 /** One sort level as a query gives it. */
 export const sortLevelSchema = z.object({
   direction: z.enum(SORT_DIRECTIONS).nullish(),

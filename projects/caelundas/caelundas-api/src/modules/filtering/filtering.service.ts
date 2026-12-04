@@ -1,40 +1,37 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
 import { eventFilterGroupSchema } from "./filtering.constants";
-import { EventFilterCalendarFieldsService } from "./modules/query-building/event-filter-calendar-fields.service";
+import { EventFilterCalendarFieldsService } from "./modules/predicates/event-filter-calendar-fields.service";
 import {
+  CALENDAR_FIELD_IDS,
+  CALENDAR_OPERATORS,
   TAG_FIELD_PREFIX,
   TAG_OPERATOR_NAMES,
   TAG_OPERATORS,
-} from "./modules/query-building/event-filter-fields.constants";
-import { EventFilterParametersService } from "./modules/query-building/event-filter-parameters.service";
-import { EVENT_TAGS_MATCHING_SQL } from "./modules/query-building/event-filter-sql.constants";
+} from "./modules/predicates/event-filter-fields.constants";
 import { EventFilterNumbersService } from "./modules/values/event-filter-numbers.service";
 import { UUID_PATTERN } from "./modules/values/event-filter-values.constants";
 import { EventFilterValuesService } from "./modules/values/event-filter-values.service";
 
+import type { TagIndex } from "../tags/tags.types";
 import type {
-  CompiledEventFilter,
+  DateRange,
   EventFilterGroup,
-  EventFilterParameters,
   EventFilterRule,
+  EventPredicate,
 } from "./filtering.types";
 
 /**
- * Validates the filter a query was given and compiles it to SQL.
+ * Validates the filter a query was given and turns it into a test of an
+ * event; the date facet is one rule of it, read apart to bound what is loaded.
  */
 @Injectable()
 export class FilteringService {
   // 🏗 Dependency Injection
 
   constructor(
-    @Inject(EventFilterCalendarFieldsService)
     private readonly calendarFieldsService: EventFilterCalendarFieldsService,
-    @Inject(EventFilterNumbersService)
     private readonly numbersService: EventFilterNumbersService,
-    @Inject(EventFilterParametersService)
-    private readonly parametersService: EventFilterParametersService,
-    @Inject(EventFilterValuesService)
     private readonly valuesService: EventFilterValuesService,
   ) {}
 
@@ -45,18 +42,18 @@ export class FilteringService {
   // 🔏 Private Methods
 
   /**
-   * Joins a group's compiled parts under its combinator; `null` when empty.
+   * Joins a group's tests under its combinator; none when it holds none.
    */
   private compileGroup(
     group: EventFilterGroup,
-    parameters: EventFilterParameters,
-  ): null | string {
-    const parts: string[] = [];
+    index: TagIndex,
+  ): EventPredicate | null {
+    const parts: EventPredicate[] = [];
 
     // Loops rather than mapping callbacks, which would count as one more
     // frame on every nested group's call stack.
     for (const rule of group.rules) {
-      const part = this.compileRule(rule, parameters);
+      const part = this.compileRule(rule, index);
 
       if (part !== null) {
         parts.push(part);
@@ -64,16 +61,20 @@ export class FilteringService {
     }
 
     for (const child of group.groups) {
-      const part = this.compileGroup(child, parameters);
+      const part = this.compileGroup(child, index);
 
       if (part !== null) {
         parts.push(part);
       }
     }
 
-    return parts.length === 0
-      ? null
-      : `(${parts.join(` ${group.combinator} `)})`;
+    if (parts.length === 0) {
+      return null;
+    }
+
+    return group.combinator === "and"
+      ? (event) => parts.every((part) => part(event))
+      : (event) => parts.some((part) => part(event));
   }
 
   /**
@@ -81,39 +82,40 @@ export class FilteringService {
    */
   private compileRule(
     rule: EventFilterRule,
-    parameters: EventFilterParameters,
-  ): null | string {
+    index: TagIndex,
+  ): EventPredicate | null {
     const fieldId = rule.path.join(".");
-    let compiled: null | string;
+    let compiled: EventPredicate | null;
 
     // A rule that compares a number reads it straight away; any other picks
-    // from a list, so each kind compiles through its own function.
+    // from a list, so each kind compiles through its own method.
     if (fieldId.startsWith(TAG_FIELD_PREFIX)) {
       compiled = this.numbersService.isNumberOperator(rule.operator)
         ? this.numbersService.compileTagNumberRule(
             fieldId.slice(TAG_FIELD_PREFIX.length),
             rule,
-            parameters,
+            index,
           )
         : this.compileTagRule(
             rule.operator,
             this.valuesService.readTexts(rule.values),
-            parameters,
           );
     } else {
       compiled = this.numbersService.isCalendarNumberRule(
         fieldId,
         rule.operator,
       )
-        ? this.numbersService.compileCalendarNumberRule(
-            rule,
-            fieldId,
-            parameters,
-          )
-        : this.calendarFieldsService.compileCalendarRule(rule, parameters);
+        ? this.numbersService.compileCalendarNumberRule(rule, fieldId)
+        : this.calendarFieldsService.compileCalendarRule(rule);
     }
 
-    return compiled === null || !rule.negated ? compiled : `(not ${compiled})`;
+    if (compiled === null || !rule.negated) {
+      return compiled;
+    }
+
+    const test = compiled;
+
+    return (event) => !test(event);
   }
 
   /**
@@ -123,58 +125,64 @@ export class FilteringService {
   private compileTagRule(
     operator: string,
     tagIds: readonly string[],
-    parameters: EventFilterParameters,
-  ): null | string {
+  ): EventPredicate | null {
     if (tagIds.length === 0 || !TAG_OPERATOR_NAMES.includes(operator)) {
       return null;
     }
 
-    const known: string[] = [];
-
-    for (const tagId of tagIds) {
-      if (UUID_PATTERN.test(tagId)) {
-        known.push(tagId);
-      }
-    }
-
-    const matching = (
-      parameters.tagsMatching ?? EVENT_TAGS_MATCHING_SQL
-    ).replace("{tags}", () => this.parametersService.bind(parameters, known));
+    const known = tagIds.filter((tagId) => UUID_PATTERN.test(tagId));
+    const matched = (event: Parameters<EventPredicate>[0]): number =>
+      new Set(known.filter((tagId) => event.allTagIds.has(tagId))).size;
 
     if (operator === TAG_OPERATORS.hasAllOf) {
-      const count = this.parametersService.bind(parameters, tagIds.length);
-
-      return `((select count(distinct m.tag_id) from (${matching}) m) = ${count}::integer)`;
+      return (event) => matched(event) === tagIds.length;
     }
 
     return operator === TAG_OPERATORS.isAnyOf
-      ? `(exists (${matching}))`
-      : `(not exists (${matching}))`;
+      ? (event) => matched(event) > 0
+      : (event) => matched(event) === 0;
   }
 
   // 🌎 Public Methods
 
   /**
-   * Compiles the filter tree to boolean SQL after `offset`, reading tags from
-   * `tagsMatching` if given. Unfinished rules drop; an empty tree is `null`.
+   * The filter as a test of an event. Unfinished rules drop; an empty tree is `null`.
    */
   public compile(
     filter: EventFilterGroup | null | undefined,
-    offset: number,
-    tagsMatching?: string,
-  ): CompiledEventFilter | null {
-    if (filter === null || filter === undefined) {
-      return null;
+    index: TagIndex,
+  ): EventPredicate | null {
+    return filter === null || filter === undefined
+      ? null
+      : this.compileGroup(filter, index);
+  }
+
+  /**
+   * The filter with its date facet moved to other days; unchanged when it has none.
+   */
+  public moveDateRange(
+    filter: EventFilterGroup | null,
+    range: DateRange,
+  ): EventFilterGroup | null {
+    if (filter === null || this.readDateRange(filter) === null) {
+      return filter;
     }
 
-    const parameters: EventFilterParameters = {
-      offset,
-      tagsMatching,
-      values: [],
-    };
-    const sql = this.compileGroup(filter, parameters);
+    let moved = false;
+    const rules = filter.rules.map((rule) => {
+      const isDate =
+        !moved &&
+        !rule.negated &&
+        rule.operator === CALENDAR_OPERATORS.between &&
+        rule.path.join(".") === CALENDAR_FIELD_IDS.date &&
+        this.valuesService.readDateRange(rule.values) !== null;
 
-    return sql === null ? null : { parameters: parameters.values, sql };
+      moved ||= isDate;
+
+      return isDate ? { ...rule, values: [...range] } : rule;
+    });
+
+    return { ...filter, rules };
   }
 
   /**
@@ -185,5 +193,30 @@ export class FilteringService {
     return filter === null || filter === undefined
       ? null
       : eventFilterGroupSchema.parse(filter);
+  }
+
+  /**
+   * The days of the filter's date facet: the first finished `between` rule of its top level, which every event must meet; none when it has none.
+   */
+  public readDateRange(filter: EventFilterGroup | null): DateRange | null {
+    if (filter?.combinator !== "and") {
+      return null;
+    }
+
+    for (const rule of filter.rules) {
+      if (
+        !rule.negated &&
+        rule.operator === CALENDAR_OPERATORS.between &&
+        rule.path.join(".") === CALENDAR_FIELD_IDS.date
+      ) {
+        const range = this.valuesService.readDateRange(rule.values);
+
+        if (range !== null) {
+          return range;
+        }
+      }
+    }
+
+    return null;
   }
 }

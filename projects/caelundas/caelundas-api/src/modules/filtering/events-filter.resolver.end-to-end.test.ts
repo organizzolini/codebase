@@ -2,9 +2,11 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  refreshTagViews,
   seedEvents,
   seedFilterTags,
   startEventsApplication,
+  tagCalendarEvent,
 } from "../../../testing/events-application";
 import { tagRepository } from "../../../testing/tag-repository";
 
@@ -728,15 +730,9 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       [MOON_CONJUNCT_MARS, hours],
       [MARS_RETROGRADE, days],
     ] as const) {
-      await application.database.dataSource.query(
-        `insert into calendar_event_tags (calendar_event_id, tag_id)
-         select id, $2 from calendar_events where "name" = $1`,
-        [name, unit.id],
-      );
+      await tagCalendarEvent(application.database, name, [unit]);
     }
-    await application.database.dataSource.query(
-      "refresh materialized view tag_trees",
-    );
+    await refreshTagViews(application.database);
 
     await expect(
       keepWhere(tagRule(duration, "is_any_of", [hours.id])),

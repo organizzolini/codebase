@@ -1,15 +1,12 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
-  CaelundasDatabaseService,
-  CalendarEventTag,
-} from "@codebase/caelundas-db";
-
-import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  refreshTagViews,
   seedEvents,
   seedFilterTags,
   startEventsApplication,
+  tagCalendarEvent,
 } from "../../../testing/events-application";
 
 import type {
@@ -124,16 +121,10 @@ describe("events grouping end-to-end suite", { timeout: 60_000 }, () => {
     tags = await seedFilterTags(application.database);
 
     // Give Moon Conjunct Mars a second planet, so it falls under both.
-    const [event] = await application.database.dataSource.query<
-      [{ id: string }]
-    >(`select id from calendar_events where "name" = $1`, [MOON_CONJUNCT_MARS]);
-
-    await application.database
-      .repository(CalendarEventTag)
-      .insert({ calendarEventId: event.id, tagId: idOf("mars") });
-    await application.database.module
-      .get(CaelundasDatabaseService)
-      .refreshViews(application.database.dataSource.manager);
+    await tagCalendarEvent(application.database, MOON_CONJUNCT_MARS, [
+      tagOf("mars"),
+    ]);
+    await refreshTagViews(application.database);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

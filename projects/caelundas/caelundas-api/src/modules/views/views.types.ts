@@ -1,32 +1,9 @@
-import type { TAG_OPERATORS } from "../filtering/modules/query-building/event-filter-fields.constants";
+import type { TAG_OPERATORS } from "../filtering/modules/predicates/event-filter-fields.constants";
 import type { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 
 // 🏷️ Types
-
-/** A named filter set, written by tag names, not ids. */
-export interface Preset {
-  description: string;
-  filter: PresetGroup;
-  id: string;
-  name: string;
-}
-
-/**
- * Conditions joined under one combinator, nested groups included.
- */
-export interface PresetGroup {
-  combinator: EventFilterCombinator;
-  rules: readonly (PresetGroup | PresetRule)[];
-}
-
-/** Events tagged with a listed tag path; is_none_of negates. */
-export interface PresetRule {
-  operator: typeof TAG_OPERATORS.isAnyOf | typeof TAG_OPERATORS.isNoneOf;
-  paths: readonly string[];
-  root: string;
-}
 
 /**
  * What a group is resolved against.
@@ -36,11 +13,34 @@ export interface ResolveContext {
 }
 
 /**
- * A preset with its names resolved to the tags of one database.
+ * A view with its names resolved to the tags of one database.
  */
-export interface ResolvedPreset {
+export interface ResolvedView {
   description: string;
   filter: EventFilterGroupEntity;
   id: string;
   name: string;
+}
+
+/** A named query, written by tag names, not ids. */
+export interface View {
+  description: string;
+  filter: ViewGroup;
+  id: string;
+  name: string;
+}
+
+/**
+ * Conditions joined under one combinator, nested groups included.
+ */
+export interface ViewGroup {
+  combinator: EventFilterCombinator;
+  rules: readonly (ViewGroup | ViewRule)[];
+}
+
+/** Events tagged with a listed tag path; is_none_of negates. */
+export interface ViewRule {
+  operator: typeof TAG_OPERATORS.isAnyOf | typeof TAG_OPERATORS.isNoneOf;
+  paths: readonly string[];
+  root: string;
 }

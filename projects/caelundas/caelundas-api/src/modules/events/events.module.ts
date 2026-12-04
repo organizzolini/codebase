@@ -1,4 +1,7 @@
 import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+
+import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
 import { FilteringModule } from "../filtering/filtering.module";
 import { GroupingModule } from "../grouping/grouping.module";
@@ -19,6 +22,7 @@ import { EventsService } from "./events.service";
   controllers: [],
   exports: [EventsService],
   imports: [
+    TypeOrmModule.forFeature([CalendarEvent, CalendarEventTag]),
     FilteringModule,
     GroupingModule,
     PagingModule,

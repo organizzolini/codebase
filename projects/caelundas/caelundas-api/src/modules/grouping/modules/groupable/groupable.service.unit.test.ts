@@ -1,113 +1,107 @@
-import { getEntityManagerToken } from "@nestjs/typeorm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
-import { buildTestingModule } from "@codebase/testing/nestjs";
-
-import { TagsService } from "../../../tags/tags.service";
+import { createTags } from "../../../../../testing/tag-index";
 
 import { GroupableService } from "./groupable.service";
 
-import type { FacetRow } from "../../../tags/tags.types";
+import type { TagSpec } from "../../../../../testing/tag-index";
+import type { TagsService } from "../../../tags/tags.service";
+import type { TagIndex } from "../../../tags/tags.types";
 
-const query = vi.fn<(sql: string) => Promise<unknown[]>>();
+const NO_GROUP: TagSpec = {
+  flags: { isGroupable: false },
+  id: "no-group",
+  name: "Hidden",
+};
 
-/** A facets row, the fields a test does not set left at their defaults. */
-function row(
-  fields: Partial<FacetRow> & Pick<FacetRow, "id" | "name">,
-): FacetRow {
-  return {
-    count: 0,
-    depth: 0,
-    icon: null,
-    is_default_group: true,
-    is_filterable: true,
-    is_groupable: true,
-    is_selectable: true,
-    is_sortable: true,
-    note: null,
-    parent_id: null,
-    parent_path: null,
-    path_below_root: "",
-    rank: 0,
-    root_id: fields.id,
-    slug: fields.name.toLowerCase(),
-    tag_rank: "",
-    ...fields,
-  };
+/** The service over a graph of the given roots. */
+async function build(
+  roots: readonly TagSpec[],
+): Promise<{ index: TagIndex; service: GroupableService; tags: TagsService }> {
+  const { index, service: tags } = await createTags(roots);
+
+  return { index, service: new GroupableService(tags), tags };
 }
 
 describe(GroupableService, () => {
-  let service: GroupableService;
-
-  beforeEach(async () => {
-    query.mockReset();
-    ({ instance: service } = await buildTestingModule(GroupableService, {
-      providers: [
-        TagsService,
-        { provide: getEntityManagerToken(), useValue: { query } },
-      ],
-    }));
-  });
-
   it("reads no flag when there is nothing to clean", async () => {
-    await expect(service.sanitize(undefined)).resolves.toStrictEqual({
+    expect.hasAssertions();
+
+    const { index, service } = await build([]);
+
+    expect(service.sanitize(index, undefined)).toStrictEqual({
       colorBy: null,
       levels: undefined,
     });
-    await expect(service.sanitize(null, null)).resolves.toStrictEqual({
+    expect(service.sanitize(index, null, null)).toStrictEqual({
       colorBy: null,
       levels: null,
     });
-    expect(query).not.toHaveBeenCalled();
   });
 
   it("drops silently what the flag keeps out of the levels and the color", async () => {
-    query.mockResolvedValue([{ id: "no-group" }]);
+    expect.hasAssertions();
 
-    await expect(
+    const { index, service } = await build([
+      NO_GROUP,
+      { id: "kept", name: "Kept" },
+    ]);
+
+    expect(
       service.sanitize(
+        index,
         [
           { field: "tag:root", parent: "no-group" },
           { field: "tag:root", parent: "kept" },
         ],
         { field: "tag:root", parent: "no-group" },
       ),
-    ).resolves.toStrictEqual({
+    ).toStrictEqual({
       colorBy: null,
       levels: [{ field: "tag:root", parent: "kept" }],
     });
   });
 
-  it("offers the group facets of the roots the flag allows, Element, Modality and Polarity inside Zodiac", () => {
-    const facets = service.facets([
-      row({ id: "sign", name: "Sign" }),
-      row({ id: "hidden", is_groupable: false, name: "Hidden" }),
-      ...["Element", "Zodiac", "Polarity"].map((name, index) =>
-        row({
-          depth: 1,
-          id: name.toLowerCase(),
-          name,
-          parent_id: "sign",
-          root_id: "sign",
-          tag_rank: `0000${String(index)}:${name}`,
-        }),
-      ),
-    ]);
+  it("offers the group facets of the roots the flag allows, Element, Modality and Polarity inside Zodiac", async () => {
+    expect.hasAssertions();
 
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Sign"]);
-    expect(facets[0]?.children.map((child) => child.tag.name)).toStrictEqual([
+    const { index, service, tags } = await build([
+      { id: "sign", name: "Sign" },
+      NO_GROUP,
+      {
+        children: [
+          { id: "element", name: "Element", rank: 1 },
+          { id: "zodiac", name: "Zodiac", rank: 2 },
+          { id: "polarity", name: "Polarity", rank: 3 },
+        ],
+        id: "astro",
+        name: "Astro",
+        rank: 1,
+      },
+    ]);
+    const facets = service.facets(tags.toFacetRows(index));
+    const astro = facets.find((facet) => facet.tag.name === "Astro");
+
+    expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
+      "Astro",
+      "Sign",
+    ]);
+    expect(astro?.children.map((child) => child.tag.name)).toStrictEqual([
       "Zodiac",
     ]);
     expect(
-      facets[0]?.children[0]?.children.map((child) => child.tag.name),
+      astro?.children[0]?.children.map((child) => child.tag.name),
     ).toStrictEqual(["Element", "Polarity"]);
   });
 
-  it("offers as default only the roots a default grouping uses", () => {
-    const facets = service.defaultFacets([
-      row({ id: "planet", name: "Planet" }),
-      row({ id: "body", is_default_group: false, name: "Body" }),
+  it("offers as default only the roots a default grouping uses", async () => {
+    expect.hasAssertions();
+
+    const { index, service, tags } = await build([
+      { id: "planet", name: "Planet" },
+      { flags: { isDefaultGroup: false }, id: "body", name: "Body" },
     ]);
+    const facets = service.defaultFacets(tags.toFacetRows(index));
 
     expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Planet"]);
   });

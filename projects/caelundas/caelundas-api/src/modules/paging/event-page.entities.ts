@@ -1,6 +1,6 @@
 import { Field, Int, ObjectType } from "@nestjs/graphql";
 
-import { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import { CalendarEventEntity } from "../events/events.entities";
 import { EventGroupNodeEntity } from "../grouping/event-group-node.entities";
 
 import { EventPageInfoEntity } from "./event-page-info.entities";

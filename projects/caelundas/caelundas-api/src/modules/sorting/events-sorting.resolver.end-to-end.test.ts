@@ -1,5 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { Tag } from "@codebase/caelundas-db";
+
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
   seedEvents,
@@ -7,7 +9,6 @@ import {
 } from "../../../testing/events-application";
 
 import type { EventsApplication } from "../../../testing/events-application";
-import type { Tag } from "@codebase/caelundas-db";
 
 /** One group of the tree the eventGroups query returns. */
 interface GroupNode {
@@ -280,10 +281,9 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
     it("rejects a sort by it, in both queries", async () => {
       expect.hasAssertions();
 
-      await application.database.dataSource.query(
-        `update tags set is_sortable = false where id = $1`,
-        [base["mars"]?.id],
-      );
+      await application.database
+        .repository(Tag)
+        .update({ id: base["mars"]?.id ?? "" }, { isSortable: false });
 
       const body = await application.query(
         `query Events($period: PeriodInput!, $sort: [EventSortLevelInput!]) {

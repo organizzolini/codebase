@@ -19,9 +19,6 @@ function shape(catalog: MetricCatalog): unknown {
       .map((measure) => ({
         aggregate: measure.aggregate,
         argument: measure.argument,
-        conditionColumn: measure.conditionColumn,
-        factsColumn: measure.factsColumn,
-        grains: measure.grains,
         slug: measure.slug,
         unit: measure.unit,
       })),

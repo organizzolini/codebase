@@ -2,75 +2,148 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createTags, TAGS_PROVIDERS } from "../../../testing/tag-index";
+
 import { TagsService } from "./tags.service";
 
-import type { FacetRow } from "./tags.types";
+import type { TagSpec } from "../../../testing/tag-index";
 
-/** A facets row, the fields a test does not set left at their defaults. */
-function row(
-  fields: Partial<FacetRow> & Pick<FacetRow, "id" | "name">,
-): FacetRow {
-  return {
-    count: 0,
-    depth: 0,
-    icon: null,
-    is_default_group: true,
-    is_filterable: true,
-    is_groupable: true,
-    is_selectable: true,
-    is_sortable: true,
-    note: null,
-    parent_id: null,
-    parent_path: null,
-    path_below_root: "",
-    rank: 0,
-    root_id: fields.id,
-    slug: fields.name.toLowerCase(),
-    tag_rank: "",
-    ...fields,
-  };
-}
+const ARIES: TagSpec = { id: "aries", name: "Aries", rank: 1 };
+const TAURUS: TagSpec = { id: "taurus", name: "Taurus", rank: 2 };
+const SIGN: TagSpec = {
+  children: [TAURUS, ARIES],
+  id: "sign",
+  name: "Sign",
+  rank: 1,
+};
+const SECRET: TagSpec = {
+  flags: { isSortable: false },
+  id: "secret",
+  name: "Secret",
+  rank: 3,
+};
+const ELEMENT: TagSpec = { id: "element", name: "Element", rank: 2 };
+const ZODIAC: TagSpec = {
+  children: [ARIES, TAURUS],
+  id: "zodiac",
+  name: "Zodiac",
+  rank: 2,
+};
+const DEEP: TagSpec = {
+  children: [
+    { children: [{ id: "deep", name: "Deep" }], id: "mid", name: "Mid" },
+  ],
+  id: "root",
+  name: "Root",
+  rank: 4,
+};
 
 describe(TagsService, () => {
   it("resolves with its dependencies", async () => {
-    const { instance } = await buildTestingModule(TagsService);
+    expect.hasAssertions();
+
+    const { instance } = await buildTestingModule(TagsService, {
+      providers: TAGS_PROVIDERS,
+    });
 
     expect(instance).toBeInstanceOf(TagsService);
   });
 
-  it("assembles each root with the tags beneath it, in rank order", async () => {
-    const { instance } = await buildTestingModule(TagsService);
-    const facets = instance.toFacets([
-      row({ id: "sign", name: "Sign" }),
-      row({
-        depth: 1,
-        id: "taurus",
-        name: "Taurus",
-        parent_id: "sign",
-        path_below_root: "Taurus",
-        root_id: "sign",
-        tag_rank: "00000:Sign / 00002:Taurus",
-      }),
-      row({
-        depth: 1,
-        id: "aries",
-        name: "Aries",
-        parent_id: "sign",
-        path_below_root: "Aries",
-        root_id: "sign",
-        tag_rank: "00000:Sign / 00001:Aries",
-      }),
-    ]);
+  it("reads each path, ancestor, child and root of the graph", async () => {
+    expect.hasAssertions();
 
-    expect(facets.map((facet) => facet.name)).toStrictEqual(["Sign"]);
+    const { index } = await createTags([SIGN, ZODIAC, DEEP]);
+
+    expect(index.roots).toStrictEqual(["sign", "zodiac", "root"]);
+    expect(index.ancestors.get("deep")).toStrictEqual(new Set(["mid", "root"]));
+    expect(index.children.get("sign")).toStrictEqual(["taurus", "aries"]);
+    expect(index.paths.get("aries")?.map(({ path }) => path)).toStrictEqual([
+      "Sign / Aries",
+      "Zodiac / Aries",
+    ]);
+    expect(index.primary.get("deep")).toMatchObject({
+      branchId: "mid",
+      depth: 2,
+      path: "Root / Mid / Deep",
+      rankPath: "00004:Root / 00000:Mid / 00000:Deep",
+    });
+    expect(index.nodes.get("sign")?.slug).toBe("sign");
+  });
+
+  it("closes a set of tags over their ancestors", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([DEEP]);
+
+    expect(instance.closeIds(index, ["deep"])).toStrictEqual(
+      new Set(["deep", "mid", "root"]),
+    );
+  });
+
+  it("closes a tag the graph lacks over nothing", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([DEEP]);
+
+    expect(instance.closeIds(index, ["nowhere"])).toStrictEqual(
+      new Set(["nowhere"]),
+    );
+  });
+
+  it("counts the events that carry each tag", async () => {
+    expect.hasAssertions();
+
+    const { service: instance } = await createTags([]);
+
+    expect(
+      instance.countEvents([
+        { allTagIds: new Set(["a", "b"]) },
+        { allTagIds: new Set(["a"]) },
+      ]),
+    ).toStrictEqual(
+      new Map([
+        ["a", 2],
+        ["b", 1],
+      ]),
+    );
+  });
+
+  it("names the tags and finds those an operation's flag keeps out", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([SIGN, SECRET]);
+
+    expect(instance.nameTags(index).get("secret")).toBe("Secret");
+    expect(instance.findBlocked(index, "sort")).toStrictEqual(
+      new Set(["secret"]),
+    );
+    expect(instance.findBlocked(index, "filter")).toStrictEqual(new Set());
+  });
+
+  it("assembles each root with its tags in rank order, counting events", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([SIGN, ZODIAC]);
+    const facets = instance.toFacets(
+      instance.toFacetRows(index, new Map([["aries", 3]])),
+    );
+
+    expect(facets.map((facet) => facet.name)).toStrictEqual(["Sign", "Zodiac"]);
     expect(facets[0]?.values.map((value) => value.path)).toStrictEqual([
       "Aries",
       "Taurus",
     ]);
+    expect(facets[0]?.values[0]).toMatchObject({
+      alsoUnder: ["Zodiac"],
+      count: 3,
+      depth: 1,
+    });
   });
 
   it("pairs a tag with an operation and the facets nested beneath it", async () => {
-    const { instance } = await buildTestingModule(TagsService);
+    expect.hasAssertions();
+
+    const { service: instance } = await createTags([]);
     const element = instance.pair(
       { icon: null, id: "e", name: "Element", slug: "element" },
       "group",
@@ -86,33 +159,55 @@ describe(TagsService, () => {
     expect(zodiac.operation).toBe("group");
   });
 
-  it("offers the roots a predicate keeps, ranked, and leaves a root without Zodiac as listed", async () => {
-    const { instance } = await buildTestingModule(TagsService);
-    const facets = instance.offer(
-      [
-        row({ id: "b", name: "Beta", rank: 2 }),
-        row({ id: "a", name: "Alpha", rank: 1 }),
-        row({ id: "c", is_sortable: false, name: "Gamma" }),
-        row({
-          depth: 1,
-          id: "element",
-          name: "Element",
-          parent_id: "a",
-          root_id: "a",
-        }),
-        row({ depth: 2, id: "deep", name: "Deep", root_id: "a" }),
-      ],
-      "sort",
-      (candidate) => candidate.is_sortable,
-    );
+  it("offers the roots an operation keeps, ranked, with the tags one step beneath", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([SECRET, SIGN, DEEP]);
+    const facets = instance.offer(instance.toFacetRows(index), "sort");
 
     expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
-      "Alpha",
-      "Beta",
+      "Sign",
+      "Root",
     ]);
     expect(facets[0]?.children.map((child) => child.tag.name)).toStrictEqual([
-      "Element",
+      "Aries",
+      "Taurus",
+    ]);
+    expect(facets[1]?.children.map((child) => child.tag.name)).toStrictEqual([
+      "Mid",
     ]);
     expect(facets[0]?.operation).toBe("sort");
+  });
+
+  it("nests Element inside Zodiac when both sit beside each other", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([
+      {
+        children: [{ id: "zodiac", name: "Zodiac", rank: 1 }, ELEMENT],
+        id: "astro",
+        name: "Astro",
+        rank: 1,
+      },
+    ]);
+    const [astro] = instance.offer(instance.toFacetRows(index), "group");
+
+    expect(astro?.children.map((child) => child.tag.name)).toStrictEqual([
+      "Zodiac",
+    ]);
+    expect(
+      astro?.children[0]?.children.map((child) => child.tag.name),
+    ).toStrictEqual(["Element"]);
+  });
+
+  it("lists a root without Zodiac as it is", async () => {
+    expect.hasAssertions();
+
+    const { index, service: instance } = await createTags([
+      { children: [ARIES], id: "element", name: "Element", rank: 1 },
+    ]);
+    const facets = instance.offer(instance.toFacetRows(index), "group");
+
+    expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Element"]);
   });
 });

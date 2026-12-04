@@ -1,40 +1,40 @@
-import type { EventFilterGroup } from "../filtering/filtering.types";
+import type { PeriodInput } from "../events/events.inputs";
+import type { EventRecord } from "../events/events.types";
+import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
-import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
-import type { EventMetricGroupEntity } from "./modules/results/event-metric-group.entities";
+import type { CatalogMetric } from "../measures/measures.types";
+import type { TagIndex } from "../tags/tags.types";
+import type { MetricGroupEntity } from "./modules/results/metric-group.entities";
 
 // 🏷️ Types
 
-/** A metrics statement and the values its placeholders bind. */
-export interface CompiledEventMetricsQuery {
-  parameters: unknown[];
-  sql: string;
-}
-
 /** A group in the making: both periods' values. */
-export interface EventMetricsDraft {
+export interface MetricsDraft {
   current: (null | number)[] | undefined;
-  entity: EventMetricGroupEntity;
+  entity: MetricGroupEntity;
   parentId: string;
   previous: (null | number)[] | undefined;
 }
 
-/** What one metrics statement measures; no level means the whole set. */
-export interface EventMetricsQueryRequest {
-  catalog: MetricCatalog;
-  /** Measures the children of the groups the last level ends in instead. */
-  children?: boolean;
+/** Measures a group's events, one value a metric. */
+export type MetricsMeasurer = (
+  events: readonly EventRecord[],
+) => (null | number)[];
+
+/** What a metrics query measures, its filter and grouping already cleaned. */
+export interface MetricsQuery {
+  compareToPrevious: boolean;
   filter: EventFilterGroup | null;
   grouping: readonly EventGroupLevel[];
-  level?: number;
-  metrics: readonly CatalogMetric[];
-  period: MetricsPeriod;
-  previous: MetricsPeriod | null;
+  index: TagIndex;
+  metrics: readonly string[];
+  /** The deprecated instant period; the filter's date rule wins over it. */
+  period?: null | PeriodInput | undefined;
   tagRoot: null | string;
 }
 
-/** One group's metrics in one period, as a statement returns them. */
-export interface EventMetricsRow {
+/** One group's metrics in one period. */
+export interface MetricsRow {
   id: string;
   key: null | string;
   label: null | string;
@@ -45,26 +45,35 @@ export interface EventMetricsRow {
   values: (null | number)[];
 }
 
-/** What the tree is built from. */
-export interface EventMetricsTreeSource {
+/** What the rows of every level and the previews are collected into. */
+export interface MetricsRows {
   /** The child groups, each in its host group by `parentId`. */
-  children: readonly EventMetricsRow[];
+  children: MetricsRow[];
+  levels: MetricsRow[][];
+}
+
+/** A stretch of time measured: the days, if the filter names them, and its instants. */
+export interface MetricsSpan {
+  dates: DateRange | null;
+  /** The instant it stops at, which it does not include. */
+  end: number;
+  /** The first instant it includes. */
+  start: number;
+}
+
+/** The span measured and the one of equal length right before it. */
+export interface MetricsSpans {
+  current: MetricsSpan;
+  previous: MetricsSpan | null;
+}
+
+/** What the tree is built from. */
+export interface MetricsTreeSource {
+  /** The child groups, each in its host group by `parentId`. */
+  children: readonly MetricsRow[];
   compare: boolean;
   levels: readonly EventGroupLevel[];
   metrics: readonly CatalogMetric[];
   names: ReadonlyMap<string, string>;
-  rows: readonly (readonly EventMetricsRow[])[];
-}
-
-/** A level's lateral join: its grouping, place and key source. */
-export interface LevelJoin {
-  grouping: readonly EventGroupLevel[];
-  index: number;
-  source: string;
-}
-
-/** A half-open span as the ISO 8601 text Postgres reads. */
-export interface MetricsPeriod {
-  end: string;
-  start: string;
+  rows: readonly (readonly MetricsRow[])[];
 }

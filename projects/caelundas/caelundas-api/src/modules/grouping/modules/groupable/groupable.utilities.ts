@@ -1,4 +1,4 @@
-import { TAG_FIELD_PREFIX } from "../../../filtering/modules/query-building/event-filter-fields.constants";
+import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 
 import type { EventGroupLevelEntity } from "../../event-group-level.entities";
 

@@ -1,16 +1,13 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
-  CaelundasDatabaseService,
-  CalendarEventTag,
-  type Tag,
-} from "@codebase/caelundas-db";
-
-import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  insertCalendarEvent,
+  refreshTagViews,
   seedEvents,
   seedFilterTags,
   startEventsApplication,
+  tagCalendarEvent,
 } from "../../../testing/events-application";
 import { SEEDED_METRIC_SLUGS } from "../../../testing/metric-catalog";
 import { tagRepository } from "../../../testing/tag-repository";
@@ -18,7 +15,9 @@ import { tagRepository } from "../../../testing/tag-repository";
 import type {
   EventsApplication,
   FilterTags,
+  InsertedEvent,
 } from "../../../testing/events-application";
+import type { Tag } from "@codebase/caelundas-db";
 
 /** One group of a response, with its subgroups. */
 interface GroupResponse {
@@ -74,7 +73,7 @@ function minutesPercent(minutes: number): unknown {
 
 /** The query every test sends: the tree three levels deep. */
 const QUERY = `
-  fragment Values on EventMetricValue { metric value previous }
+  fragment Values on MetricValue { metric value previous }
   query Metrics($input: EventMetricsInput!) {
     eventMetrics(input: $input) {
       timezone
@@ -109,41 +108,14 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
   let temporality: Tag;
   let venus: Tag;
 
-  /** Inserts an event, tagged, and returns nothing. */
-  async function insertEvent(seed: {
-    end: string;
-    name: string;
-    start: string;
-    tags: Tag[];
-  }): Promise<void> {
-    const [event] = await application.database.dataSource.query<
-      [{ id: string }]
-    >(
-      `insert into calendar_events
-         (name, note, "start", "end", latitude, longitude, timezone)
-       values ($1, $1, $2, $3, 40.7128, -74.006, 'America/New_York')
-       returning id`,
-      [seed.name, seed.start, seed.end],
-    );
-
-    for (const tag of seed.tags) {
-      await application.database
-        .repository(CalendarEventTag)
-        .insert({ calendarEventId: event.id, tagId: tag.id });
-    }
+  /** Inserts an event, tagged. */
+  async function insertEvent(seed: InsertedEvent): Promise<void> {
+    await insertCalendarEvent(application.database, seed);
   }
 
   /** Links tags to an event the fixture seeded, by its name. */
   async function tagEvent(name: string, tags: Tag[]): Promise<void> {
-    const [event] = await application.database.dataSource.query<
-      [{ id: string }]
-    >(`select id from calendar_events where "name" = $1`, [name]);
-
-    for (const tag of tags) {
-      await application.database
-        .repository(CalendarEventTag)
-        .insert({ calendarEventId: event.id, tagId: tag.id });
-    }
+    await tagCalendarEvent(application.database, name, tags);
   }
 
   /** Reads the metrics, failing on any error. */
@@ -252,9 +224,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
       start: "2026-02-15T00:00:00.000Z",
       tags: [venus],
     });
-    await application.database.module
-      .get(CaelundasDatabaseService)
-      .refreshViews(application.database.dataSource.manager);
+    await refreshTagViews(application.database);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

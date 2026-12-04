@@ -1,4 +1,7 @@
 import { Module } from "@nestjs/common";
+import { TypeOrmModule } from "@nestjs/typeorm";
+
+import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 
 import { MeasuresService } from "./measures.service";
 
@@ -9,7 +12,7 @@ import { MeasuresService } from "./measures.service";
 @Module({
   controllers: [],
   exports: [MeasuresService],
-  imports: [],
+  imports: [TypeOrmModule.forFeature([Measure, Metric, MetricExpression])],
   providers: [MeasuresService],
 })
 export class MeasuresModule {}

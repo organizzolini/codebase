@@ -28,8 +28,8 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
     variables: Record<string, unknown>,
   ): Promise<Windows> {
     const body = await application.query(
-      `query Windows($anchor: DateTime!, $window: CalendarWindow, $scale: TimelineScale, $agendaDays: Int) {
-        windows(anchor: $anchor, window: $window, scale: $scale, agendaDays: $agendaDays) {
+      `query Windows($anchor: DateTime!, $layout: Layout, $scale: TimelineScale, $agendaDays: Int) {
+        windows(anchor: $anchor, layout: $layout, scale: $scale, agendaDays: $agendaDays) {
           columnMinutes
           visible { start end }
           read { start end }
@@ -48,7 +48,7 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
     anchor: string,
     scale: string,
   ): Promise<string[]> {
-    const { read } = await windowsOf({ anchor, scale, window: "TIMELINE" });
+    const { read } = await windowsOf({ anchor, layout: "TIMELINE", scale });
     const body = await application.query(
       `query Events($period: PeriodInput!) {
         events(period: $period) { name }
@@ -76,33 +76,28 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     await expect(
-      windowsOf({ anchor: "2026-10-22T12:00:00.000Z", window: "THREE_DAY" }),
+      windowsOf({ anchor: "2026-10-22T12:00:00.000Z", layout: "DAY" }),
     ).resolves.toStrictEqual({
       columnMinutes: null,
       read: {
-        end: "2026-10-26T00:00:00.000Z",
+        end: "2026-10-24T00:00:00.000Z",
         start: "2026-10-21T00:00:00.000Z",
       },
       visible: {
-        end: "2026-10-25T00:00:00.000Z",
+        end: "2026-10-23T00:00:00.000Z",
         start: "2026-10-22T00:00:00.000Z",
       },
     });
   });
 
-  it("lists the agenda's days up to 366 and no more", async () => {
+  it("ignores the deprecated agenda days", async () => {
     expect.hasAssertions();
 
     const anchor = "2026-10-22T12:00:00.000Z";
-    const month = await windowsOf({ anchor, window: "AGENDA" });
-    const year = await windowsOf({
-      agendaDays: 9999,
-      anchor,
-      window: "AGENDA",
-    });
 
-    expect(month.visible.end).toBe("2026-11-21T00:00:00.000Z");
-    expect(year.visible.end).toBe("2027-10-23T00:00:00.000Z");
+    await expect(
+      windowsOf({ agendaDays: 9999, anchor, layout: "WEEK" }),
+    ).resolves.toStrictEqual(await windowsOf({ anchor, layout: "WEEK" }));
   });
 
   it("answers a timeline's column length at each scale", async () => {
@@ -114,8 +109,8 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
     for (const scale of ["DAY", "WEEK", "MONTH", "QUARTER", "YEAR"]) {
       const { columnMinutes } = await windowsOf({
         anchor,
+        layout: "TIMELINE",
         scale,
-        window: "TIMELINE",
       });
 
       columns[scale] = columnMinutes;
@@ -133,7 +128,7 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
 
     const { visible } = await windowsOf({
       anchor: "2026-10-22T12:00:00.000Z",
-      window: "TIMELINE",
+      layout: "TIMELINE",
     });
 
     expect(visible).toStrictEqual({
@@ -142,7 +137,7 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
     });
   });
 
-  it("holds the month and the agenda for no view", async () => {
+  it("holds the month for no layout", async () => {
     expect.hasAssertions();
 
     const { columnMinutes, visible } = await windowsOf({
@@ -151,19 +146,33 @@ describe("layouts windows end-to-end suite", { timeout: 60_000 }, () => {
 
     expect(columnMinutes).toBeNull();
     expect(visible).toStrictEqual({
-      end: "2026-11-21T00:00:00.000Z",
+      end: "2026-11-15T00:00:00.000Z",
       start: "2026-09-24T00:00:00.000Z",
     });
   });
 
-  it("refuses a view or scale the calendar does not offer", async () => {
+  it("refuses a layout the calendar does not offer", async () => {
     expect.hasAssertions();
 
     const body = await application.query(
-      `query { windows(anchor: "2026-10-22T12:00:00.000Z", window: FORTNIGHT) { columnMinutes } }`,
+      `query { windows(anchor: "2026-10-22T12:00:00.000Z", layout: FORTNIGHT) { columnMinutes } }`,
     );
 
     expect(body.errors?.at(0)?.message).toContain("FORTNIGHT");
+  });
+
+  it("answers the length of a timeline's column from the layout query, and none for another layout", async () => {
+    expect.hasAssertions();
+
+    const timeline = await application.query(
+      `query { layout(layout: TIMELINE, scale: DAY) { columnMinutes } }`,
+    );
+    const week = await application.query(
+      `query { layout(layout: WEEK) { columnMinutes } }`,
+    );
+
+    expect(timeline.data).toStrictEqual({ layout: { columnMinutes: 15 } });
+    expect(week.data).toStrictEqual({ layout: { columnMinutes: null } });
   });
 
   describe("reading only the span a scale shows", () => {

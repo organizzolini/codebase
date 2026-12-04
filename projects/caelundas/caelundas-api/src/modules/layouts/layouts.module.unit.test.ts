@@ -8,16 +8,10 @@ import {
 import { LayoutsModule } from "./layouts.module";
 import { LayoutsResolver } from "./layouts.resolver";
 import { LayoutsService } from "./layouts.service";
-import { WindowsService } from "./modules/windows/windows.service";
 
 describe(LayoutsModule, () => {
-  it("provides its resolver and services", () => {
-    expectModuleProvides(
-      LayoutsModule,
-      LayoutsResolver,
-      LayoutsService,
-      WindowsService,
-    );
+  it("provides its resolver and service", () => {
+    expectModuleProvides(LayoutsModule, LayoutsResolver, LayoutsService);
   });
 
   it("exports its service", () => {

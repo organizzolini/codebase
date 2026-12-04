@@ -1,42 +1,32 @@
-import { Inject, Injectable } from "@nestjs/common";
+import { Injectable } from "@nestjs/common";
 
-import { TAG_FIELD_PREFIX } from "../filtering/modules/query-building/event-filter-fields.constants";
-import { EventFilterParametersService } from "../filtering/modules/query-building/event-filter-parameters.service";
+import { DURATION_BUCKETS } from "../filtering/modules/predicates/event-filter-fields.constants";
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
+import { compareText } from "../tags/modules/natural-order/natural-order.utilities";
 
 import { buildGroupTree } from "./grouping-tree.utilities";
 import {
   CALENDAR_GROUP_IDS,
-  CALENDAR_GROUP_KEY_SQL,
-  CALENDAR_GROUP_SQL,
+  END_FIELD_PREFIX,
   eventGroupingSchema,
-  GROUP_COLUMN_SQL,
-  NO_GROUP_SQL,
-  PARENT_TAG_GROUP_SQL,
-  PICKED_TAG_GROUP_SQL,
-  TAG_GROUP_SQL,
+  TAG_PREFIX,
 } from "./grouping.constants";
+import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
-import type { EventFilterParameters } from "../filtering/filtering.types";
-import type {
-  CompiledEventGrouping,
-  EventGroupingSources,
-  EventGroupLevel,
-  GroupNode,
-} from "./grouping.types";
+import type { EventRecord } from "../events/events.types";
+import type { TagIndex, TagPath } from "../tags/tags.types";
+import type { EventGroupKeyEntity } from "./event-group-key.entities";
+import type { EventGroupLevel, GroupNode } from "./grouping.types";
 
 /**
- * Validates the grouping a query was given and compiles it to SQL.
+ * Validates the grouping a query was given and reads each event's group keys
+ * at each level, in the zone the event was observed in.
  */
 @Injectable()
 export class GroupingService {
   // 🏗 Dependency Injection
 
-  constructor(
-    @Inject(EventFilterParametersService)
-    private readonly parametersService: EventFilterParametersService,
-  ) {}
+  constructor(private readonly labelsService: GroupingLabelsService) {}
 
   // 🔐 Private Fields
 
@@ -45,90 +35,190 @@ export class GroupingService {
   // 🔏 Private Methods
 
   /**
-   * Compiles one level of a grouping to its source of keys.
+   * Every path to a tag, the first by rank first.
    */
-  private compileGroupLevel(
-    level: EventGroupLevel,
-    parameters: EventFilterParameters,
-  ): string {
-    if (
-      level.field.startsWith(TAG_FIELD_PREFIX) &&
-      level.parent !== undefined
-    ) {
-      return PARENT_TAG_GROUP_SQL.replace("{parent}", () =>
-        this.parametersService.bind(parameters, level.parent),
-      );
-    }
-
-    if (level.field.startsWith(TAG_FIELD_PREFIX) && level.tags.length > 0) {
-      // A pick that is no tag id matches nothing, as a tag the data lacks
-      // would, rather than failing the cast.
-      const known = level.tags.filter((tag) => UUID_PATTERN.test(tag));
-
-      return PICKED_TAG_GROUP_SQL.replace("{tags}", () =>
-        this.parametersService.bind(parameters, known),
-      );
-    }
-
-    if (level.field.startsWith(TAG_FIELD_PREFIX)) {
-      const root = this.parametersService.bind(
-        parameters,
-        level.field.slice(TAG_FIELD_PREFIX.length),
-      );
-      const depth = this.parametersService.bind(parameters, level.depth ?? 1);
-
-      return TAG_GROUP_SQL.replaceAll("{depth}", depth).replace("{root}", root);
-    }
-
-    const id = CALENDAR_GROUP_IDS.find(
-      (candidate) => candidate === level.field,
+  private byRank(index: TagIndex, id: string): TagPath[] {
+    return (index.paths.get(id) ?? []).toSorted((left, right) =>
+      compareText(left.rankPath, right.rankPath),
     );
+  }
 
-    return id === undefined
-      ? NO_GROUP_SQL
-      : CALENDAR_GROUP_SQL.replace("{key}", () => CALENDAR_GROUP_KEY_SQL[id]);
+  /**
+   * The keys of a derived field: one value as text, or none for an unknown field.
+   */
+  private deriveKeys(field: string, event: EventRecord): EventGroupKeyEntity[] {
+    const id = CALENDAR_GROUP_IDS.find((candidate) => candidate === field);
+
+    if (id === undefined) {
+      return [];
+    }
+
+    const ended = id.startsWith(END_FIELD_PREFIX);
+    const day = ended ? event.endLocalDay : event.startLocalDay;
+    const hour = ended ? event.endLocalHour : event.startLocalHour;
+    const weekday = new Date(`${day}T00:00:00Z`).getUTCDay();
+    const period = ended ? id.slice(END_FIELD_PREFIX.length) : id;
+    const keys: Readonly<Record<string, () => string>> = {
+      day: () => day,
+      duration: () =>
+        DURATION_BUCKETS.find(
+          (bucket) =>
+            event.durationMinutes >= bucket.minimum &&
+            event.durationMinutes <= bucket.maximum,
+        )?.value ?? "",
+      hour: () => String(hour).padStart(2, "0"),
+      month: () => day.slice(0, 7),
+      quarter: () =>
+        `${day.slice(0, 4)}-Q${String(Math.floor((Number(day.slice(5, 7)) + 2) / 3))}`,
+      week: () =>
+        new Date(Date.parse(`${day}T00:00:00Z`) - weekday * 86_400_000)
+          .toISOString()
+          .slice(0, 10),
+      weekday: () => String(weekday),
+      year: () => day.slice(0, 4),
+    };
+
+    return [
+      { key: keys[period]?.() ?? "", label: null, path: null, rank: null },
+    ];
+  }
+
+  /**
+   * Whether none of the tags put directly on the event lies beneath a tag.
+   */
+  private isLeaf(id: string, event: EventRecord, index: TagIndex): boolean {
+    return !event.directTagIds.some(
+      (direct) => direct !== id && index.ancestors.get(direct)?.has(id),
+    );
+  }
+
+  /**
+   * The paths of the event's tags that sit directly beneath a parent tag.
+   */
+  private pickBeneath(
+    parent: string,
+    event: EventRecord,
+    index: TagIndex,
+  ): TagPath[] {
+    const picked: TagPath[] = [];
+
+    for (const id of event.allTagIds) {
+      const path = this.byRank(index, id).find(
+        (candidate) => candidate.parentId === parent,
+      );
+
+      if (path !== undefined) {
+        picked.push(path);
+      }
+    }
+
+    return picked;
+  }
+
+  /**
+   * The paths of the event's tags at the level's depth beneath its root, a shallower leaf standing in for a missing deeper tag.
+   */
+  private pickByDepth(
+    level: EventGroupLevel,
+    event: EventRecord,
+    index: TagIndex,
+  ): TagPath[] {
+    const picked: TagPath[] = [];
+    const root = level.field.slice(TAG_PREFIX.length);
+    const depth = level.depth ?? 1;
+
+    for (const id of event.allTagIds) {
+      const placed = this.byRank(index, id).filter(
+        (path) =>
+          path.rootId === root &&
+          path.depth > 0 &&
+          (path.depth === depth ||
+            (path.depth < depth && this.isLeaf(id, event, index))),
+      );
+      const path =
+        placed.find((candidate) => candidate.depth === depth) ?? placed[0];
+
+      if (path !== undefined) {
+        picked.push(path);
+      }
+    }
+
+    return picked;
+  }
+
+  /**
+   * The paths of the picked tags the event carries, dropping what is no tag id.
+   */
+  private pickNamed(
+    tags: readonly string[],
+    event: EventRecord,
+    index: TagIndex,
+  ): TagPath[] {
+    const picked: TagPath[] = [];
+
+    for (const id of tags) {
+      const path = UUID_PATTERN.test(id) ? index.primary.get(id) : undefined;
+
+      if (path !== undefined && event.allTagIds.has(id)) {
+        picked.push(path);
+      }
+    }
+
+    return picked;
+  }
+
+  /**
+   * The keys of a tag level: the tags the event carries, with ancestors, that the level groups by.
+   */
+  private tagKeys(
+    level: EventGroupLevel,
+    event: EventRecord,
+    index: TagIndex,
+  ): EventGroupKeyEntity[] {
+    let picked: TagPath[];
+
+    if (level.parent !== undefined) {
+      picked = this.pickBeneath(level.parent, event, index);
+    } else if (level.tags.length > 0) {
+      picked = this.pickNamed(level.tags, event, index);
+    } else {
+      picked = this.pickByDepth(level, event, index);
+    }
+
+    return picked
+      .toSorted((left, right) => compareText(left.path, right.path))
+      .map((path) => this.toKey(path));
+  }
+
+  /**
+   * One tag at one place, as a group key.
+   */
+  private toKey(path: TagPath): EventGroupKeyEntity {
+    return {
+      key: path.tagId,
+      label: path.name,
+      path: path.path,
+      rank: path.rankPath,
+    };
   }
 
   // 🌎 Public Methods
 
   /**
-   * Compiles a grouping to one select-list column per level, numbering
-   * placeholders after offset.
+   * Reads each event's keys at every level, one list a level, onto the event.
    */
-  public compile(
+  public annotate(
+    events: readonly EventRecord[],
     grouping: readonly EventGroupLevel[],
-    offset: number,
-  ): CompiledEventGrouping {
-    const { parameters, sources } = this.compileSources(grouping, offset);
-    let sql = "";
-
-    for (const [index, source] of sources.entries()) {
-      sql += GROUP_COLUMN_SQL.replace("{source}", () => source).replace(
-        "{column}",
-        `group_${String(index)}`,
+    index: TagIndex,
+  ): void {
+    for (const event of events) {
+      event.groups = grouping.map((level) =>
+        level.field.startsWith(TAG_PREFIX)
+          ? this.tagKeys(level, event, index)
+          : this.deriveKeys(level.field, event),
       );
     }
-
-    return { parameters, sql };
-  }
-
-  /**
-   * Compiles each level to its source of keys, numbering placeholders after
-   * offset.
-   */
-  public compileSources(
-    grouping: readonly EventGroupLevel[],
-    offset: number,
-  ): EventGroupingSources {
-    const parameters: EventFilterParameters = { offset, values: [] };
-    const sources: string[] = [];
-
-    // A loop rather than a mapping callback keeps the call stacks shallow.
-    for (const level of grouping) {
-      sources.push(this.compileGroupLevel(level, parameters));
-    }
-
-    return { parameters: parameters.values, sources };
   }
 
   /**
@@ -145,10 +235,13 @@ export class GroupingService {
    * The events grouped into a tree, a level each, in default order.
    */
   public tree(
-    events: readonly CalendarEventEntity[],
+    events: readonly EventRecord[],
     grouping: readonly EventGroupLevel[],
     names: ReadonlyMap<string, string>,
   ): GroupNode[] {
-    return buildGroupTree(events, grouping, names);
+    return buildGroupTree(events, grouping, {
+      format: (field, key) => this.labelsService.formatDerivedKey(field, key),
+      names,
+    });
   }
 }

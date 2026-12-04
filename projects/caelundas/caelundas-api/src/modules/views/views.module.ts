@@ -1,6 +1,7 @@
 import { Module } from "@nestjs/common";
 
 import { EventsModule } from "../events/events.module";
+import { TagsModule } from "../tags/tags.module";
 
 import { ViewsResolver } from "./views.resolver";
 import { ViewsService } from "./views.service";
@@ -12,7 +13,7 @@ import { ViewsService } from "./views.service";
 @Module({
   controllers: [],
   exports: [ViewsService],
-  imports: [EventsModule],
+  imports: [EventsModule, TagsModule],
   providers: [ViewsResolver, ViewsService],
 })
 export class ViewsModule {}

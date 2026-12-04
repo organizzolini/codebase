@@ -1,6 +1,5 @@
 import { compareNaturalPaths } from "../tags/modules/natural-order/natural-order.utilities";
 
-import { formatDerivedKey } from "./grouping-labels.utilities";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
@@ -8,11 +7,12 @@ import {
   TAG_PREFIX,
 } from "./grouping.constants";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { EventRecord } from "../events/events.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
 import type {
   EventGroupLevel,
   GroupBucket,
+  GroupLabels,
   GroupLevelContext,
   GroupNode,
 } from "./grouping.types";
@@ -21,13 +21,13 @@ import type {
 
 /**
  * Groups events into a tree, a level each; an event falls in every group it
- * has a key for, and the groups of a level are in their default order. `names`
- * maps a tag's id to its name, for the label of a "No ..." group.
+ * has a key for, and the groups of a level are in their default order. The
+ * `labels` name a derived key and a "No ..." group.
  */
 export function buildGroupTree(
-  events: readonly CalendarEventEntity[],
+  events: readonly EventRecord[],
   levels: readonly EventGroupLevel[],
-  names: ReadonlyMap<string, string>,
+  labels: GroupLabels,
 ): GroupNode[] {
   const roots: GroupNode[] = [];
   // A level at a time rather than by recursion, so the stack stays flat.
@@ -50,7 +50,7 @@ export function buildGroupTree(
 
     for (const parent of parents) {
       if (only === undefined || parent.key === only) {
-        next.push(...splitParent(parent, { index, level, names }));
+        next.push(...splitParent(parent, { ...labels, index, level }));
       } else {
         next.push(parent);
       }
@@ -66,12 +66,12 @@ export function buildGroupTree(
 
 /** Gathers one level's events into a bucket a key, each event once. */
 function collect(
-  events: readonly CalendarEventEntity[],
+  events: readonly EventRecord[],
   level: number,
   within: string | undefined,
 ): GroupBucket[] {
   const buckets = new Map<string, GroupBucket>();
-  const lacking: CalendarEventEntity[] = [];
+  const lacking: EventRecord[] = [];
 
   for (const event of events) {
     const keys = listKeys(event, level, within);
@@ -107,13 +107,13 @@ function labelGroup(
   }
 
   return groupKey.path === null
-    ? formatDerivedKey(context.level.field, groupKey.key)
+    ? context.format(context.level.field, groupKey.key)
     : (groupKey.label ?? groupKey.key);
 }
 
 /** The keys an event has at a level, kept to those beneath a tag path when given one. */
 function listKeys(
-  event: CalendarEventEntity,
+  event: EventRecord,
   level: number,
   within: string | undefined,
 ): EventGroupKeyEntity[] {

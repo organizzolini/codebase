@@ -1,22 +1,7 @@
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { EventRecord } from "../events/events.types";
 import type { EventGroupKeyEntity } from "./event-group-key.entities";
 
 // 🏷️ Types
-
-/** Select-list columns for a grouping, and its $n placeholder values. */
-export interface CompiledEventGrouping {
-  parameters: unknown[];
-  /**
-   * Starts with a comma, to follow a select list, or is empty for no levels.
-   */
-  sql: string;
-}
-
-/** Each level's source of keys, and the $n placeholder values they bind. */
-export interface EventGroupingSources {
-  parameters: unknown[];
-  sources: string[];
-}
 
 /** A grouping level: its field, and tags or a depth. */
 export interface EventGroupLevel {
@@ -29,16 +14,22 @@ export interface EventGroupLevel {
 
 /** Events of one group, under the first key that named it. */
 export interface GroupBucket {
-  events: CalendarEventEntity[];
+  events: EventRecord[];
   groupKey: EventGroupKeyEntity | null;
 }
 
-/** What splitting a parent into one level's groups reads of the level. */
-export interface GroupLevelContext {
-  index: number;
-  level: EventGroupLevel;
+/** How a group is named. */
+export interface GroupLabels {
+  /** Writes a derived key as its heading. */
+  format: (field: string, key: string) => string;
   /** Tag ids and their names, for a "No ..." group's label. */
   names: ReadonlyMap<string, string>;
+}
+
+/** What splitting a parent into one level's groups reads of the level. */
+export interface GroupLevelContext extends GroupLabels {
+  index: number;
+  level: EventGroupLevel;
 }
 
 /** A group of the tree a grouping makes, with the events it holds. */
@@ -46,7 +37,7 @@ export interface GroupNode {
   children: GroupNode[];
   /** How many distinct events the group holds. */
   count: number;
-  events: CalendarEventEntity[];
+  events: EventRecord[];
   /** Unique in the tree: the keys of its ancestors and its own. */
   id: string;
   /** The group's own key, or null for the events with no value at its level. */
@@ -56,15 +47,4 @@ export interface GroupNode {
   rank: string;
   /** The group's tag path; null for a "No ..." group, undefined at the top. */
   tagPath?: null | string;
-}
-
-/** The SQL key of each period of one event time. */
-export interface PeriodKeysSql {
-  day: string;
-  hour: string;
-  month: string;
-  quarter: string;
-  week: string;
-  weekday: string;
-  year: string;
 }

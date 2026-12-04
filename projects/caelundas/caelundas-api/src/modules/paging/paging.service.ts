@@ -6,7 +6,7 @@ import {
   pageSchema,
 } from "./paging.constants";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventPageInputEntity } from "./event-page-input.entities";
 import type { Page, PagedRows } from "./paging.types";

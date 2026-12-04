@@ -2,28 +2,18 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createEventRecord } from "../../../testing/event-record";
+
 import { PagingService } from "./paging.service";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { EventRecord } from "../events/events.types";
 import type { GroupNode } from "../grouping/grouping.types";
 
-function toEvent(id: string): CalendarEventEntity {
-  return {
-    durationMinutes: 0,
-    end: new Date("2026-03-01T00:00:00Z"),
-    groups: [],
-    id,
-    name: id,
-    note: "",
-    start: new Date("2026-03-01T00:00:00Z"),
-    startLocalDay: "2026-03-01",
-    startLocalHour: 0,
-    tags: [],
-    timezone: "UTC",
-  };
+function toEvent(id: string): EventRecord {
+  return createEventRecord({ id });
 }
 
-function toGroup(id: string, events: CalendarEventEntity[]): GroupNode {
+function toGroup(id: string, events: EventRecord[]): GroupNode {
   return {
     children: [],
     count: events.length,

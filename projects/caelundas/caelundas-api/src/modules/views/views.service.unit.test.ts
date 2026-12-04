@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { DEFAULT_PRESET_ID, PRESETS } from "./views.constants";
+import { DEFAULT_VIEW_ID, VIEWS } from "./views.constants";
 import { ViewsService } from "./views.service";
 
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
@@ -104,11 +104,11 @@ describe(ViewsService, () => {
           },
         ],
       },
-      id: DEFAULT_PRESET_ID,
+      id: DEFAULT_VIEW_ID,
     });
   });
 
-  it("lists the presets the data can serve, in menu order", () => {
+  it("lists the views the data can serve, in menu order", () => {
     expect.hasAssertions();
 
     expect(service.resolve(FACETS).map(({ id }) => id)).toStrictEqual([
@@ -132,7 +132,7 @@ describe(ViewsService, () => {
 
     const [highlights] = service.resolve(FACETS.slice(2, 3));
 
-    expect(highlights?.id).toBe(DEFAULT_PRESET_ID);
+    expect(highlights?.id).toBe(DEFAULT_VIEW_ID);
     expect(highlights?.filter.groups).toHaveLength(1);
     expect(highlights?.filter.rules).toStrictEqual([]);
   });
@@ -143,17 +143,17 @@ describe(ViewsService, () => {
     expect(service.resolve([])).toStrictEqual([]);
   });
 
-  it("offers each preset once, with a name and a description", () => {
+  it("offers each view once, with a name and a description", () => {
     expect.hasAssertions();
 
-    const ids = PRESETS.map(({ id }) => id);
+    const ids = VIEWS.map(({ id }) => id);
 
     expect(new Set(ids).size).toBe(ids.length);
-    expect(ids).toContain(DEFAULT_PRESET_ID);
+    expect(ids).toContain(DEFAULT_VIEW_ID);
 
-    for (const preset of PRESETS) {
-      expect(preset.name).not.toBe("");
-      expect(preset.description).not.toBe("");
+    for (const view of VIEWS) {
+      expect(view.name).not.toBe("");
+      expect(view.description).not.toBe("");
     }
   });
 });

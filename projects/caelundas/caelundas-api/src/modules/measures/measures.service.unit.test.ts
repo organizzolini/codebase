@@ -1,6 +1,7 @@
-import { getEntityManagerToken } from "@nestjs/typeorm";
+import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import {
@@ -10,37 +11,54 @@ import {
 
 import { MeasuresService } from "./measures.service";
 
-const select = vi.fn<(sql: string) => Promise<unknown[]>>();
+const findMeasures = vi.fn<(options: unknown) => Promise<unknown[]>>();
+const findMetrics = vi.fn<(options: unknown) => Promise<unknown[]>>();
 const findTrees = vi.fn<() => Promise<unknown[]>>();
-const manager = { getTreeRepository: () => ({ findTrees }), query: select };
 
-/** Answers each of the two statements with the seeded rows. */
+/** Answers each of the three reads with the seeded rows. */
 function answerSeed(): void {
   const rows = createSeedRows();
 
+  findMeasures.mockResolvedValue(rows.measures);
+  findMetrics.mockResolvedValue(rows.metrics);
   findTrees.mockResolvedValue(createSeedTrees());
-  select.mockImplementation(async (sql): Promise<unknown[]> => {
-    await Promise.resolve();
-
-    return sql.includes("from measures") ? rows.measures : rows.metrics;
-  });
 }
 
 describe(MeasuresService, () => {
   let service: MeasuresService;
 
   beforeEach(async () => {
-    select.mockReset();
+    findMeasures.mockReset();
+    findMetrics.mockReset();
     findTrees.mockReset();
     answerSeed();
     ({ instance: service } = await buildTestingModule(MeasuresService, {
-      providers: [{ provide: getEntityManagerToken(), useValue: manager }],
+      providers: [
+        {
+          provide: getRepositoryToken(Measure),
+          useValue: { find: findMeasures },
+        },
+        {
+          provide: getRepositoryToken(Metric),
+          useValue: { find: findMetrics },
+        },
+        {
+          provide: getRepositoryToken(MetricExpression),
+          useValue: { findTrees },
+        },
+      ],
     }));
   });
 
   it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
     const { instance } = await buildTestingModule(MeasuresService, {
-      providers: [{ provide: getEntityManagerToken(), useValue: manager }],
+      providers: [
+        { provide: getRepositoryToken(Measure), useValue: {} },
+        { provide: getRepositoryToken(Metric), useValue: {} },
+        { provide: getRepositoryToken(MetricExpression), useValue: {} },
+      ],
     });
 
     expect(instance).toBeInstanceOf(MeasuresService);
@@ -54,7 +72,8 @@ describe(MeasuresService, () => {
 
     expect(second).toBe(first);
     expect(first.metrics.size).toBe(18);
-    expect(select).toHaveBeenCalledTimes(2);
+    expect(findMeasures).toHaveBeenCalledTimes(1);
+    expect(findMeasures).toHaveBeenCalledWith({ order: { slug: "ASC" } });
   });
 
   it("reads the tables again after a reload", async () => {
@@ -64,13 +83,13 @@ describe(MeasuresService, () => {
     service.reload();
     await service.getCatalog();
 
-    expect(select).toHaveBeenCalledTimes(4);
+    expect(findTrees).toHaveBeenCalledTimes(2);
   });
 
   it("tries again after a load that failed", async () => {
     expect.hasAssertions();
 
-    select.mockRejectedValueOnce(new Error("no connection"));
+    findMeasures.mockRejectedValueOnce(new Error("no connection"));
 
     await expect(service.getCatalog()).rejects.toThrow("no connection");
 

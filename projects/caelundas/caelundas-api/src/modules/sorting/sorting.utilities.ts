@@ -3,7 +3,7 @@ import { NATURAL_COLLATOR } from "../tags/tags.constants";
 
 import { EVENT_SORT_KEYS, NO_PLACE, SORT_SIGNS } from "./sorting.constants";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { SortLevel, TagRanks } from "./sorting.types";
@@ -36,11 +36,11 @@ export function createTagRanks(facets: readonly EventFacetEntity[]): TagRanks {
  * The events ordered by the levels that order events, later levels breaking
  * ties; as given when none does, so ties keep the order they came in.
  */
-export function orderEvents(
-  events: readonly CalendarEventEntity[],
+export function orderEvents<Event extends CalendarEventEntity>(
+  events: readonly Event[],
   levels: readonly SortLevel[],
   ranks: TagRanks,
-): CalendarEventEntity[] {
+): Event[] {
   const applicable = levels.filter((level) => EVENT_SORT_KEYS.has(level.key));
 
   if (applicable.length === 0) {
@@ -172,7 +172,7 @@ function measureGroup(key: SortLevel["key"], node: GroupNode): number {
   const measures: Partial<Record<SortLevel["key"], () => number>> = {
     count: () => node.count,
     duration: () =>
-      node.events.reduce((sum, event) => sum + (event.durationMinutes ?? 0), 0),
+      node.events.reduce((sum, event) => sum + event.durationMinutes, 0),
     end: () =>
       node.events.reduce(
         (least, event) => Math.min(least, new Date(event.end).getTime()),

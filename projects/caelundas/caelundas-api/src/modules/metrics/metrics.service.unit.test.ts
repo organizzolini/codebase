@@ -1,429 +1,278 @@
-import { getEntityManagerToken } from "@nestjs/typeorm";
-import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
+import { describe, expect, it, vi } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createEventRecord } from "../../../testing/event-record";
 import { createSeedCatalog } from "../../../testing/metric-catalog";
+import { createTags } from "../../../testing/tag-index";
+import { EventsService } from "../events/events.service";
 import { FilteringService } from "../filtering/filtering.service";
-import { EventFilterCalendarFieldsService } from "../filtering/modules/query-building/event-filter-calendar-fields.service";
-import { EventFilterParametersService } from "../filtering/modules/query-building/event-filter-parameters.service";
+import { EventFilterCalendarFieldsService } from "../filtering/modules/predicates/event-filter-calendar-fields.service";
 import { EventFilterNumbersService } from "../filtering/modules/values/event-filter-numbers.service";
 import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
+import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 import { MeasuresService } from "../measures/measures.service";
+import { TagsService } from "../tags/tags.service";
 
 import { MetricsService } from "./metrics.service";
-import { EventMetricsFactsService } from "./modules/facts/event-metrics-facts.service";
-import { EventMetricsQueryService } from "./modules/query-building/event-metrics-query.service";
 
+import type { EventRecord } from "../events/events.types";
+import type { EventFilterGroup } from "../filtering/filtering.types";
 import type { MetricCatalog } from "../measures/measures.types";
-import type { EventMetricsInputEntity } from "./modules/inputs/event-metrics-input.entities";
+import type { MetricsQuery } from "./metrics.types";
 
-const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
+const PLANET = "0199b1a0-0000-7000-8000-000000000002";
 
-const select = vi.fn<(...parameters: unknown[]) => Promise<unknown[]>>();
-const compileFacts = vi.fn<EventMetricsFactsService["compile"]>();
-const findTimezone = vi.fn<() => Promise<null | string>>();
-
-/** An input for March, with the parts given changed. */
-function input(
-  rest: Partial<EventMetricsInputEntity> = {},
-): EventMetricsInputEntity {
-  return {
-    metrics: ["events", "covered-percent"],
-    period: {
-      end: "2026-04-01T00:00:00.000Z",
-      start: "2026-03-01T00:00:00.000Z",
+/** The days March shows, as the date rule of a filter. */
+const MARCH: EventFilterGroup = {
+  combinator: "and",
+  groups: [],
+  rules: [
+    {
+      negated: false,
+      operator: "between",
+      path: ["date"],
+      values: ["2026-03-01", "2026-03-31"],
     },
-    ...rest,
+  ],
+};
+
+/** The service over events the fake events service answers, and the real services beside it. */
+async function build(
+  found: readonly EventRecord[],
+  timezone: null | string = "Europe/London",
+): Promise<{
+  findEvents: ReturnType<typeof vi.fn>;
+  query: (rest?: Partial<MetricsQuery>) => MetricsQuery;
+  service: MetricsService;
+}> {
+  const { index, service: tags } = await createTags([
+    { children: [{ id: MARS, name: "Mars" }], id: PLANET, name: "Planet" },
+  ]);
+  const findEvents = vi
+    .fn<(...parameters: unknown[]) => Promise<EventRecord[]>>()
+    .mockResolvedValue([...found]);
+  const { instance } = await buildTestingModule(MetricsService, {
+    providers: [
+      EventFilterCalendarFieldsService,
+      EventFilterNumbersService,
+      EventFilterValuesService,
+      FilteringService,
+      GroupingLabelsService,
+      GroupingService,
+      { provide: TagsService, useValue: tags },
+      {
+        provide: EventsService,
+        useValue: {
+          describeDataset: vi
+            .fn<() => Promise<unknown>>()
+            .mockResolvedValue(
+              timezone === null
+                ? null
+                : { count: 1, end: new Date(), start: new Date(), timezone },
+            ),
+          findEvents,
+        },
+      },
+      {
+        provide: MeasuresService,
+        useValue: {
+          getCatalog: vi
+            .fn<() => Promise<MetricCatalog>>()
+            .mockResolvedValue(createSeedCatalog()),
+        },
+      },
+    ],
+  });
+
+  return {
+    findEvents,
+    query: (rest = {}) => ({
+      compareToPrevious: false,
+      filter: MARCH,
+      grouping: [],
+      index,
+      metrics: ["events"],
+      tagRoot: null,
+      ...rest,
+    }),
+    service: instance,
   };
 }
 
+/** An event of one hour on a March day, carrying the tags. */
+function event(id: string, day: string, ...tagIds: string[]): EventRecord {
+  return createEventRecord({
+    allTagIds: new Set(tagIds),
+    directTagIds: tagIds,
+    durationMinutes: 60,
+    end: new Date(`2026-03-${day}T01:00:00Z`),
+    endLocalDay: `2026-03-${day}`,
+    id,
+    start: new Date(`2026-03-${day}T00:00:00Z`),
+    startLocalDay: `2026-03-${day}`,
+    temporality: "Duration",
+  });
+}
+
 describe(MetricsService, () => {
-  let service: MetricsService;
-
-  const providers = [
-    EventFilterCalendarFieldsService,
-    EventFilterNumbersService,
-    EventFilterParametersService,
-    FilteringService,
-    EventFilterValuesService,
-    GroupingService,
-    EventMetricsQueryService,
-    {
-      provide: MeasuresService,
-      useValue: {
-        getCatalog: vi
-          .fn<() => Promise<MetricCatalog>>()
-          .mockResolvedValue(createSeedCatalog()),
-      },
-    },
-    { provide: EventMetricsFactsService, useValue: { compile: compileFacts } },
-    {
-      provide: getEntityManagerToken(),
-      useValue: { query: vi.fn<() => Promise<unknown[]>>() },
-    },
-  ];
-
-  beforeAll(async () => {
-    ({ instance: service } = await buildTestingModule(MetricsService, {
-      providers,
-    }));
-    vi.spyOn(service, "select").mockImplementation(select);
-    vi.spyOn(service, "findTimezone").mockImplementation(findTimezone);
-  });
-
-  beforeEach(() => {
-    select.mockReset();
-    compileFacts.mockReset();
-    // The facts answer nothing unless a test says so, leaving the events.
-    compileFacts.mockReturnValue(null);
-    findTimezone.mockReset();
-    findTimezone.mockResolvedValue("Europe/London");
-  });
-
   it("resolves with its dependencies", async () => {
+    expect.hasAssertions();
+
     const { instance } = await buildTestingModule(MetricsService, {
-      providers,
+      providers: [
+        { provide: EventsService, useValue: {} },
+        { provide: FilteringService, useValue: {} },
+        { provide: GroupingService, useValue: {} },
+        { provide: MeasuresService, useValue: {} },
+        { provide: TagsService, useValue: {} },
+      ],
     });
 
     expect(instance).toBeInstanceOf(MetricsService);
   });
 
-  it("measures the whole set in one statement when nothing is grouped", async () => {
+  it("measures the whole set with no grouping", async () => {
     expect.hasAssertions();
 
-    select.mockResolvedValue([{ m0: 7, m1: null, period: 0 }]);
+    const { query, service } = await build([
+      event("a", "02"),
+      event("b", "03"),
+    ]);
 
-    const result = await service.findMetrics(input());
-
-    expect(select).toHaveBeenCalledTimes(1);
-    expect(result).toStrictEqual({
+    await expect(
+      service.findMetrics(query({ metrics: ["events", "duration"] })),
+    ).resolves.toStrictEqual({
       groups: [],
       timezone: "Europe/London",
       total: [
-        { metric: "events", previous: null, value: 7 },
-        { metric: "covered-percent", previous: null, value: null },
+        { metric: "events", previous: null, value: 2 },
+        { metric: "duration", previous: null, value: 120 },
       ],
     });
   });
 
-  it("reads a zone of UTC and zero counts from an empty dataset", async () => {
+  it("reads zero counts and a zone of UTC from an empty dataset", async () => {
     expect.hasAssertions();
 
-    select.mockResolvedValue([]);
-    findTimezone.mockResolvedValue(null);
-
-    const result = await service.findMetrics(input());
+    const { query, service } = await build([], null);
+    const result = await service.findMetrics(query());
 
     expect(result.timezone).toBe("UTC");
-    expect(result.total[0]?.value).toBe(0);
+    expect(result.total).toStrictEqual([
+      { metric: "events", previous: null, value: 0 },
+    ]);
   });
 
-  it("asks the previous period of equal length when comparing", async () => {
+  it("measures each group of the grouping, an event in every group it has a key for", async () => {
     expect.hasAssertions();
 
-    select.mockResolvedValue([
-      { m0: 7, m1: 1, period: 0 },
-      { m0: 5, m1: 2, period: 1 },
+    const first = event("a", "02");
+    const second = event("b", "03");
+    const { findEvents, query, service } = await build([first, second]);
+    const grouping = [{ field: "day", tags: [] }];
+
+    // The service reads the keys through the events service, which annotates them.
+    first.groups = [
+      [{ key: "2026-03-02", label: null, path: null, rank: null }],
+    ];
+    second.groups = [
+      [{ key: "2026-03-03", label: null, path: null, rank: null }],
+    ];
+    findEvents.mockResolvedValue([first, second]);
+
+    const { groups } = await service.findMetrics(query({ grouping }));
+
+    expect(
+      groups.map(({ key, values }) => [key, values[0]?.value]),
+    ).toStrictEqual([
+      ["2026-03-02", 1],
+      ["2026-03-03", 1],
     ]);
+  });
+
+  it("measures the days of equal length before when comparing, moving the date rule", async () => {
+    expect.hasAssertions();
+
+    const { findEvents, query, service } = await build([event("a", "02")]);
+
+    findEvents
+      .mockResolvedValueOnce([event("a", "02"), event("b", "03")])
+      .mockResolvedValueOnce([event("c", "02")]);
 
     const result = await service.findMetrics(
-      input({ compareToPrevious: true }),
+      query({ compareToPrevious: true }),
     );
 
-    expect(select.mock.calls[0]?.[1]).toStrictEqual([
-      "2026-03-01T00:00:00.000Z",
-      "2026-04-01T00:00:00.000Z",
-      "2026-01-29T00:00:00.000Z",
-      "2026-03-01T00:00:00.000Z",
+    expect(result.total).toStrictEqual([
+      { metric: "events", previous: 1, value: 2 },
     ]);
-    expect(result.total[0]).toStrictEqual({
-      metric: "events",
-      previous: 5,
-      value: 7,
-    });
-  });
-
-  it("runs a statement a level, one for the tag names, and builds the tree", async () => {
-    expect.hasAssertions();
-
-    // The statements start in order: the whole set, the level, the children, the names.
-    select
-      .mockResolvedValueOnce([{ m0: 2, m1: null, period: 0 }])
-      .mockResolvedValueOnce([
-        {
-          id: "/0:",
-          key: null,
-          label: null,
-          m0: 2,
-          m1: null,
-          parent_id: "",
-          path: null,
-          period: 0,
-          rank: null,
-        },
-      ])
-      .mockResolvedValueOnce([
-        {
-          id: "/0:/1:kid",
-          key: "kid",
-          label: "Kid",
-          m0: 1,
-          m1: null,
-          parent_id: "/0:",
-          path: "Planet / Kid",
-          period: 0,
-          rank: "k",
-        },
-      ])
-      .mockResolvedValueOnce([{ id: ROOT, name: "Planet" }]);
-
-    const result = await service.findMetrics(
-      input({
-        grouping: [{ field: `tag:${ROOT}` }],
-        metrics: ["events", "covered-percent"],
-        tagRoot: MARS,
-      }),
-    );
-
-    expect(select).toHaveBeenCalledTimes(4);
-    expect(select).toHaveBeenCalledWith(
-      expect.stringContaining("from tags t"),
-      [[ROOT]],
+    expect(findEvents).toHaveBeenNthCalledWith(
+      1,
+      { dates: ["2026-03-01", "2026-03-31"] },
+      MARCH,
       expect.anything(),
     );
-    expect(result.groups).toHaveLength(1);
-    expect(result.groups[0]).toMatchObject({ key: null, label: "No Planet" });
-    expect(result.groups[0]?.children).toMatchObject([
-      { id: "/0:/1:kid", isPreview: true, label: "Kid", level: 1 },
-    ]);
+    expect(findEvents.mock.calls[1]?.[0]).toStrictEqual({
+      dates: ["2026-01-29", "2026-02-28"],
+    });
+    expect(findEvents.mock.calls[1]?.[1]).toMatchObject({
+      rules: [{ values: ["2026-01-29", "2026-02-28"] }],
+    });
   });
 
-  it("asks for no children for a grouping of calendar fields", async () => {
+  it("reads the deprecated period as instants, the filter left as it is", async () => {
     expect.hasAssertions();
 
-    select.mockResolvedValue([]);
-
-    await service.findMetrics(input({ grouping: [{ field: "year" }] }));
-
-    // The whole set and the one level.
-    expect(select).toHaveBeenCalledTimes(2);
-  });
-
-  it("asks for no tag names for a grouping of derived fields or tags that are no ids", async () => {
-    expect.hasAssertions();
-
-    select.mockResolvedValue([]);
+    const { findEvents, query, service } = await build([event("a", "02")]);
+    const period = {
+      end: "2026-04-01T00:00:00.000Z",
+      start: "2026-03-01T00:00:00.000Z",
+    };
+    const other: EventFilterGroup = {
+      combinator: "and",
+      groups: [],
+      rules: [],
+    };
 
     await service.findMetrics(
-      input({
-        grouping: [{ field: "year" }, { field: "tag:not-a-tag" }],
-      }),
+      query({ compareToPrevious: true, filter: other, period }),
     );
 
-    // The whole set, the two levels and the children, with no statement for names.
-    expect(select).toHaveBeenCalledTimes(4);
+    expect(findEvents.mock.calls[0]?.[0]).toStrictEqual({
+      period: {
+        end: new Date(period.end),
+        start: new Date(period.start),
+      },
+    });
+    expect(findEvents.mock.calls[0]?.[1]).toBe(other);
+    expect(findEvents.mock.calls[1]?.[0]).toStrictEqual({
+      period: {
+        end: new Date(period.start),
+        start: new Date("2026-01-29T00:00:00.000Z"),
+      },
+    });
   });
 
-  it("names a tag a level refines by its parent, once", async () => {
+  it("asks for a date rule or a period", async () => {
     expect.hasAssertions();
 
-    select.mockResolvedValue([]);
+    const { query, service } = await build([]);
 
-    await service.findMetrics(
-      input({
-        grouping: [
-          { field: `tag:${ROOT}` },
-          { field: `tag:${ROOT}`, parent: MARS },
-        ],
-      }),
-    );
-
-    expect(select).toHaveBeenCalledWith(
-      expect.stringContaining("from tags t"),
-      [[ROOT, MARS]],
-      expect.anything(),
+    await expect(service.findMetrics(query({ filter: null }))).rejects.toThrow(
+      /date filter/u,
     );
   });
 
-  describe("over the rollups", () => {
-    /** Answers the guard with the zone rows given. */
-    function answer(zone: unknown[]): void {
-      select.mockImplementation(async (sql: unknown) => {
-        const text = await Promise.resolve(String(sql));
-
-        return text.includes("from zone z") ? zone : [];
-      });
-    }
-
-    /** An input of events grouped by the levels given. */
-    function grouped(
-      grouping: NonNullable<EventMetricsInputEntity["grouping"]>,
-    ): EventMetricsInputEntity {
-      return input({ grouping, metrics: ["events"] });
-    }
-
-    /** The statements run, as text. */
-    function statements(): string {
-      return select.mock.calls.map(([sql]) => String(sql)).join("\n");
-    }
-
-    it("reads the whole set from the rollups in the zone the guard names", async () => {
-      expect.hasAssertions();
-
-      answer([{ timezone: "UTC" }]);
-
-      await service.findMetrics(grouped([]));
-
-      expect(statements()).toContain("join calendar_event_facts r on");
-      expect(statements()).not.toContain("events_in_periods");
-    });
-
-    it("reads the events when the guard names no zone", async () => {
-      expect.hasAssertions();
-
-      answer([]);
-
-      await service.findMetrics(grouped([]));
-
-      expect(statements()).toContain("events_in_periods");
-      expect(statements()).not.toContain("join calendar_event_facts r on");
-    });
-
-    it("asks no guard of a request the rollups cannot answer", async () => {
-      expect.hasAssertions();
-
-      answer([{ timezone: "UTC" }]);
-
-      await service.findMetrics(input());
-
-      expect(select).toHaveBeenCalledTimes(1);
-      expect(statements()).toContain("events_in_periods");
-    });
-
-    it("reads the first level from the rollups, and the rest from the events", async () => {
-      expect.hasAssertions();
-
-      answer([{ timezone: "UTC" }]);
-
-      await service.findMetrics(
-        grouped([{ field: `tag:${ROOT}` }, { field: "month" }]),
-      );
-
-      expect(statements()).toContain("join filters tf on");
-      expect(statements()).toContain("events_in_periods");
-    });
-  });
-
-  describe("over the facts", () => {
-    it("reads the whole set and every level from one statement", async () => {
-      expect.hasAssertions();
-
-      compileFacts.mockReturnValue({
-        children: false,
-        levels: 1,
-        parameters: [7],
-        sql: "select facts",
-      });
-      select.mockResolvedValue([
-        { level: -1, m0: 3, m1: null, period: 0 },
-        { level: 0, m0: 2, m1: null, period: 0, t0: "2026" },
-      ]);
-
-      const result = await service.findMetrics(
-        input({ grouping: [{ field: "year" }], metrics: ["unique-names"] }),
-      );
-
-      // A measure that does not merge never asks the rollups' guard, so only the facts run.
-      expect(select).toHaveBeenCalledTimes(1);
-      expect(select).toHaveBeenLastCalledWith(
-        "select facts",
-        [7],
-        expect.anything(),
-      );
-      expect(result.total[0]?.value).toBe(3);
-      expect(result.groups).toMatchObject([
-        { id: "/0:2026", key: "2026", level: 0 },
-      ]);
-    });
-
-    it("asks the facts for what the rollups cannot answer", async () => {
-      expect.hasAssertions();
-
-      select.mockResolvedValue([]);
-
-      await service.findMetrics(input());
-
-      expect(compileFacts).toHaveBeenCalledWith(
-        expect.objectContaining({ filter: null, grouping: [] }),
-      );
-    });
-
-    it("leaves what the rollups wholly cover to the rollups", async () => {
-      expect.hasAssertions();
-
-      select.mockImplementation(async (sql: unknown) => {
-        const text = await Promise.resolve(String(sql));
-
-        return text.includes("from zone z") ? [{ timezone: "UTC" }] : [];
-      });
-
-      await service.findMetrics(input({ grouping: [], metrics: ["events"] }));
-
-      expect(compileFacts).not.toHaveBeenCalled();
-    });
-  });
-
-  it("rejects a grouping of more levels than the events query allows", async () => {
+  it("refuses a metric the catalog lacks", async () => {
     expect.hasAssertions();
+
+    const { query, service } = await build([]);
 
     await expect(
-      service.findMetrics(
-        input({
-          grouping: Array.from({ length: 17 }, () => ({ field: "year" })),
-        }),
-      ),
-    ).rejects.toThrow(/too_big/);
-  });
-
-  describe("reading the database", () => {
-    const query =
-      vi.fn<(sql: string, parameters: unknown[]) => Promise<unknown[]>>();
-    let reader: MetricsService;
-
-    beforeAll(async () => {
-      ({ instance: reader } = await buildTestingModule(MetricsService, {
-        providers: [
-          ...providers.slice(0, -1),
-          { provide: getEntityManagerToken(), useValue: { query } },
-        ],
-      }));
-    });
-
-    it("runs a statement with its parameters and parses each row", async () => {
-      expect.hasAssertions();
-
-      query.mockResolvedValueOnce([{ count: "3" }]);
-
-      await expect(
-        reader.select("select 1", [7], z.object({ count: z.coerce.number() })),
-      ).resolves.toStrictEqual([{ count: 3 }]);
-      expect(query).toHaveBeenCalledWith("select 1", [7]);
-    });
-
-    it("reads the zone most events were computed in, or none", async () => {
-      expect.hasAssertions();
-
-      query.mockResolvedValueOnce([{ timezone: "Europe/London" }]);
-
-      await expect(reader.findTimezone()).resolves.toBe("Europe/London");
-
-      query.mockResolvedValueOnce([]);
-
-      await expect(reader.findTimezone()).resolves.toBeNull();
-    });
+      service.findMetrics(query({ metrics: ["nothing"] })),
+    ).rejects.toThrow(/Unknown metric "nothing"/u);
   });
 });

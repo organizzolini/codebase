@@ -1,18 +1,18 @@
-import { getEntityManagerToken } from "@nestjs/typeorm";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
+import { createTags } from "../../../testing/tag-index";
 import { TagsService } from "../tags/tags.service";
 
 import { SelectingService } from "./selecting.service";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
-import type { FacetRow } from "../tags/tags.types";
+import type { TagSpec } from "../../../testing/tag-index";
+import type { CalendarEventEntity } from "../events/events.entities";
+import type { TagIndex } from "../tags/tags.types";
 
-const query =
-  vi.fn<(sql: string, parameters: unknown[]) => Promise<unknown[]>>();
 const TAG = "7f1e2d3c-4b5a-4c6d-8e9f-0a1b2c3d4e5f";
+const HIDDEN = "9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d";
 const EVENT: CalendarEventEntity = {
   durationMinutes: 60,
   end: "2026-03-01T01:00:00.000Z",
@@ -31,152 +31,142 @@ const EVENT: CalendarEventEntity = {
   timezone: "UTC",
 };
 
-/** A facets row, the fields a test does not set left at their defaults. */
-function row(
-  fields: Partial<FacetRow> & Pick<FacetRow, "id" | "name">,
-): FacetRow {
-  return {
-    count: 0,
-    depth: 0,
-    icon: null,
-    is_default_group: true,
-    is_filterable: true,
-    is_groupable: true,
-    is_selectable: true,
-    is_sortable: true,
-    note: null,
-    parent_id: null,
-    parent_path: null,
-    path_below_root: "",
-    rank: 0,
-    root_id: fields.id,
-    slug: fields.name.toLowerCase(),
-    tag_rank: "",
-    ...fields,
-  };
+/** The service over a graph of the given roots. */
+async function build(
+  roots: readonly TagSpec[],
+): Promise<{ index: TagIndex; service: SelectingService; tags: TagsService }> {
+  const { index, service: tags } = await createTags(roots);
+
+  return { index, service: new SelectingService(tags), tags };
 }
 
 describe(SelectingService, () => {
   let service: SelectingService;
+  let index: TagIndex;
 
   beforeEach(async () => {
-    query.mockReset();
-    ({ instance: service } = await buildTestingModule(SelectingService, {
-      providers: [
-        TagsService,
-        { provide: getEntityManagerToken(), useValue: { query } },
-      ],
-    }));
+    ({ index, service } = await build([
+      {
+        children: [{ id: TAG, name: "Aries" }],
+        id: "75c2f6c2-1111-4c6d-8e9f-0a1b2c3d4e5f",
+        name: "Sign",
+      },
+      {
+        flags: { isSelectable: false },
+        id: HIDDEN,
+        name: "Hidden",
+      },
+    ]));
   });
 
   it("resolves with its dependencies", async () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(SelectingService, {
-      providers: [
-        TagsService,
-        { provide: getEntityManagerToken(), useValue: { query } },
-      ],
+      providers: [{ provide: TagsService, useValue: {} }],
     });
 
     expect(instance).toBeInstanceOf(SelectingService);
   });
 
-  it("offers the select facets of the tags the isSelectable flag allows, Element, Modality and Polarity inside Zodiac", () => {
-    const facets = service.facets([
-      row({ id: "sign", name: "Sign" }),
-      row({ id: "hidden", is_selectable: false, name: "Hidden" }),
-      ...["Element", "Zodiac", "Polarity"].map((name, index) =>
-        row({
-          depth: 1,
-          id: name.toLowerCase(),
-          name,
-          parent_id: "sign",
-          root_id: "sign",
-          tag_rank: `0000${String(index)}:${name}`,
-        }),
-      ),
-    ]);
+  it("offers the select facets of the tags the isSelectable flag allows, Element, Modality and Polarity inside Zodiac", async () => {
+    expect.hasAssertions();
 
-    expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Sign"]);
-    expect(facets[0]?.operation).toBe("select");
+    const built = await build([
+      { id: "sign", name: "Sign" },
+      { flags: { isSelectable: false }, id: "hidden", name: "Hidden" },
+      {
+        children: [
+          { id: "element", name: "Element", rank: 1 },
+          { id: "zodiac", name: "Zodiac", rank: 2 },
+          { id: "polarity", name: "Polarity", rank: 3 },
+        ],
+        id: "astro",
+        name: "Astro",
+        rank: 1,
+      },
+    ]);
+    const facets = built.service.facets(built.tags.toFacetRows(built.index));
+    const astro = facets.find((facet) => facet.tag.name === "Astro");
+
+    expect(facets.map((facet) => facet.tag.name)).toStrictEqual([
+      "Astro",
+      "Sign",
+    ]);
+    expect(astro?.operation).toBe("select");
     expect(
-      facets[0]?.children[0]?.children.map((child) => child.tag.name),
+      astro?.children[0]?.children.map((child) => child.tag.name),
     ).toStrictEqual(["Element", "Polarity"]);
   });
 
   describe("sanitize", () => {
-    it("selects everything for no selection, reading nothing", async () => {
+    it("selects everything for no selection", () => {
       expect.hasAssertions();
 
-      await expect(service.sanitize(undefined)).resolves.toStrictEqual({
-        columns: null,
-        tagPaths: null,
-      });
-      await expect(service.sanitize(null)).resolves.toStrictEqual({
-        columns: null,
-        tagPaths: null,
-      });
-      await expect(service.sanitize({})).resolves.toStrictEqual({
-        columns: null,
-        tagPaths: null,
-      });
-      expect(query).not.toHaveBeenCalled();
+      const everything = { columns: null, tagPaths: null };
+
+      expect(service.sanitize(undefined, index)).toStrictEqual(everything);
+      expect(service.sanitize(null, index)).toStrictEqual(everything);
+      expect(service.sanitize({}, index)).toStrictEqual(everything);
     });
 
-    it("keeps the columns named, once each", async () => {
+    it("keeps the columns named, once each", () => {
       expect.hasAssertions();
 
-      await expect(
-        service.sanitize({ columns: ["name", "start", "name"] }),
-      ).resolves.toStrictEqual({ columns: ["name", "start"], tagPaths: null });
+      expect(
+        service.sanitize({ columns: ["name", "start", "name"] }, index),
+      ).toStrictEqual({ columns: ["name", "start"], tagPaths: null });
     });
 
-    it("rejects a column an event lacks", async () => {
+    it("rejects a column an event lacks", () => {
       expect.hasAssertions();
 
-      await expect(
-        service.sanitize({ columns: ["name", "mood"] }),
-      ).rejects.toThrow(/name, start, end, duration/);
+      expect(() =>
+        service.sanitize({ columns: ["name", "mood"] }, index),
+      ).toThrow(/name, start, end, duration/);
     });
 
-    it("selects no tag for an empty list, reading nothing", async () => {
+    it("selects no tag for an empty list", () => {
       expect.hasAssertions();
 
-      await expect(service.sanitize({ tags: [] })).resolves.toStrictEqual({
+      expect(service.sanitize({ tags: [] }, index)).toStrictEqual({
         columns: null,
         tagPaths: [],
       });
-      expect(query).not.toHaveBeenCalled();
     });
 
-    it("reads the paths of the selectable tags named, a root by its field id too", async () => {
+    it("reads the paths of the selectable tags named, a root by its field id too", () => {
       expect.hasAssertions();
 
-      query.mockResolvedValueOnce([
-        { path: "Planet" },
-        { path: "Sign / Aries" },
-      ]);
-
-      await expect(
-        service.sanitize({ tags: [`tag:${TAG}`, TAG, "not-an-id"] }),
-      ).resolves.toStrictEqual({
+      expect(
+        service.sanitize(
+          { tags: [`tag:${TAG}`, TAG, "not-an-id", HIDDEN] },
+          index,
+        ),
+      ).toStrictEqual({
         columns: null,
-        tagPaths: ["Planet", "Sign / Aries"],
+        tagPaths: ["Sign / Aries"],
       });
-      expect(query).toHaveBeenCalledWith(
-        expect.stringContaining("is_selectable"),
-        [[TAG]],
-      );
     });
 
-    it("selects no tag when none named is an id", async () => {
+    it("selects no path for a tag id the graph lacks", () => {
       expect.hasAssertions();
 
-      await expect(
-        service.sanitize({ tags: ["not-an-id"] }),
-      ).resolves.toStrictEqual({ columns: null, tagPaths: [] });
-      expect(query).not.toHaveBeenCalled();
+      expect(
+        service.sanitize(
+          { tags: ["0199b1a0-0000-7000-8000-0000000000ff"] },
+          index,
+        ),
+      ).toStrictEqual({ columns: null, tagPaths: [] });
+    });
+
+    it("selects no tag when none named is an id", () => {
+      expect.hasAssertions();
+
+      expect(service.sanitize({ tags: ["not-an-id"] }, index)).toStrictEqual({
+        columns: null,
+        tagPaths: [],
+      });
     });
   });
 

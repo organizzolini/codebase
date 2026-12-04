@@ -1,31 +1,28 @@
 import { describe, expect, it } from "vitest";
 
+import { createEventRecord } from "../../../testing/event-record";
 import { buildGroupTree } from "../grouping/grouping-tree.utilities";
+import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
 
 import { createTagRanks, orderEvents, orderGroups } from "./sorting.utilities";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
+import type { CalendarEventEntity } from "../events/events.entities";
+import type { EventRecord } from "../events/events.types";
 import type { GroupNode } from "../grouping/grouping.types";
 import type { EventFacetEntity } from "../tags/modules/facets/event-facet.entities";
 import type { SortLevel } from "./sorting.types";
 
+/** The fields a test sets of an event, instants written as text. */
+type EventFields = Partial<Omit<EventRecord, "end" | "start">> &
+  Pick<EventRecord, "id"> & { end?: string; start?: string };
+
 /** An event with the fields a test does not set left at their defaults. */
-function event(
-  fields: Partial<CalendarEventEntity> & Pick<CalendarEventEntity, "id">,
-): CalendarEventEntity {
-  return {
-    durationMinutes: 0,
-    end: "2026-03-01T00:00:00.000Z",
-    groups: [],
-    name: fields.id,
-    note: "",
-    start: "2026-03-01T00:00:00.000Z",
-    startLocalDay: "2026-03-01",
-    startLocalHour: 0,
-    tags: [],
-    timezone: "UTC",
+function event({ end, start, ...fields }: EventFields): EventRecord {
+  return createEventRecord({
     ...fields,
-  };
+    ...(end === undefined ? {} : { end: new Date(end) }),
+    ...(start === undefined ? {} : { start: new Date(start) }),
+  });
 }
 
 /** A group with the fields a test does not set left at their defaults. */
@@ -44,7 +41,7 @@ function node(fields: Partial<GroupNode> & Pick<GroupNode, "id">): GroupNode {
 }
 
 /** A tag an event carries, by id and path. */
-function tag(id: string, path: string): CalendarEventEntity["tags"][number] {
+function tag(id: string, path: string): EventRecord["tags"][number] {
   return { depth: 1, id, name: id, path, slug: id };
 }
 
@@ -100,7 +97,7 @@ describe("sorting utilities", () => {
       tags: [tag("mars", "Planet / Mars / Retrograde")],
     });
     const tied = event({ durationMinutes: 30, id: "c", name: "Event 3" });
-    const names = (events: readonly CalendarEventEntity[]): string[] =>
+    const names = (events: readonly EventRecord[]): string[] =>
       events.map(({ id }) => id);
 
     it("keeps the order given when no level orders events", () => {
@@ -124,6 +121,25 @@ describe("sorting utilities", () => {
       expect(
         names(orderEvents([early, late], [desc("name")], RANKS)),
       ).toStrictEqual(["a", "b"]);
+    });
+
+    it("reads a name or a duration a selection left out as empty", () => {
+      expect.hasAssertions();
+
+      const bare = { id: "bare", tags: [] } as unknown as EventRecord;
+
+      expect(
+        names(orderEvents([early, bare], [asc("name")], RANKS)),
+      ).toStrictEqual(["bare", "a"]);
+      expect(
+        names(orderEvents([bare, early], [asc("name")], RANKS)),
+      ).toStrictEqual(["bare", "a"]);
+      expect(
+        names(orderEvents([early, bare], [asc("duration")], RANKS)),
+      ).toStrictEqual(["bare", "a"]);
+      expect(
+        names(orderEvents([bare, early], [asc("duration")], RANKS)),
+      ).toStrictEqual(["bare", "a"]);
     });
 
     it("orders by start, end and duration", () => {
@@ -204,7 +220,11 @@ describe("sorting utilities", () => {
     });
 
     it("reads a name or duration the selection left out as empty or none", () => {
-      const unnamed = event({ durationMinutes: null, id: "a", name: null });
+      const unnamed: CalendarEventEntity = {
+        ...event({ id: "a" }),
+        durationMinutes: null,
+        name: null,
+      };
       const named = event({ durationMinutes: 5, id: "b", name: "b" });
 
       expect(
@@ -297,19 +317,6 @@ describe("sorting utilities", () => {
       ).toStrictEqual(["beta", "alpha"]);
     });
 
-    it("counts an event whose duration the selection left out as none", () => {
-      expect.hasAssertions();
-
-      const blank = node({
-        events: [event({ durationMinutes: null, id: "n" })],
-        id: "blank",
-      });
-
-      expect(
-        keys(orderGroups([alpha, blank], [asc("duration")], RANKS)),
-      ).toStrictEqual(["blank", "alpha"]);
-    });
-
     it("orders by the lowest place of a tag its events carry beneath the sort's tag", () => {
       expect.hasAssertions();
 
@@ -320,6 +327,9 @@ describe("sorting utilities", () => {
       ).toStrictEqual(["beta", "alpha", "gamma"]);
       expect(
         keys(orderGroups([alpha, beta], [asc("tag", "unknown")], RANKS)),
+      ).toStrictEqual(["alpha", "beta"]);
+      expect(
+        keys(orderGroups([alpha, beta], [asc("tag")], RANKS)),
       ).toStrictEqual(["alpha", "beta"]);
     });
 
@@ -345,7 +355,11 @@ describe("sorting utilities", () => {
       const tree = buildGroupTree(
         [...derived("2026-03"), ...derived("2026-04"), ...derived("2026-01")],
         [{ field: "month", tags: [] }],
-        new Map(),
+        {
+          format: (field, key) =>
+            new GroupingLabelsService().formatDerivedKey(field, key),
+          names: new Map(),
+        },
       );
 
       expect(tree.map(({ label }) => label)).toStrictEqual([

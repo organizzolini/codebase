@@ -1,74 +1,46 @@
-import { Inject, Injectable } from "@nestjs/common";
-import { InjectEntityManager } from "@nestjs/typeorm";
+import { BadRequestException, Injectable } from "@nestjs/common";
 
+import { EventsService } from "../events/events.service";
 import { FilteringService } from "../filtering/filtering.service";
-import { TAG_FIELD_PREFIX } from "../filtering/modules/query-building/event-filter-fields.constants";
-import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
 import { GroupingService } from "../grouping/grouping.service";
-import { METRIC_COLUMN_PREFIX } from "../measures/measures.constants";
 import { MeasuresService } from "../measures/measures.service";
 import { resolveMetrics } from "../measures/measures.utilities";
+import {
+  aggregate,
+  evaluate,
+} from "../measures/modules/registry/measure-registry.utilities";
+import { TagsService } from "../tags/tags.service";
 
-import {
-  metricRowSchema,
-  metricValueSchema,
-  TAG_NAMES_SQL,
-  tagNameRowSchema,
-  TIMEZONE_SQL,
-  timezoneRowSchema,
-} from "./metrics.constants";
-import { factsRowSchema } from "./modules/facts/event-metrics-facts.constants";
-import { EventMetricsFactsService } from "./modules/facts/event-metrics-facts.service";
-import { toMeasuredRows } from "./modules/facts/event-metrics-facts.utilities";
-import { EventMetricsQueryService } from "./modules/query-building/event-metrics-query.service";
-import { rollupZoneSchema } from "./modules/rollups/event-metrics-rollup.constants";
-import {
-  compileRollupGuard,
-  compileRollupRead,
-  findRollupTarget,
-  isRollupRequest,
-} from "./modules/rollups/event-metrics-rollup.utilities";
+import { DEFAULT_TIMEZONE } from "./metrics.constants";
+import { collectRows, toSpans } from "./metrics.utilities";
 import {
   buildMetricTree,
   toMetricValues,
-} from "./modules/tree/event-metrics-tree.utilities";
+} from "./modules/tree/metrics-tree.utilities";
 
-import type { EventGroupLevel } from "../grouping/grouping.types";
-import type { PeriodInput } from "../layouts/modules/periods/period-input.entities";
+import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type {
-  EventMetricsQueryRequest,
-  EventMetricsRow,
-  MetricsPeriod,
+  MetricsMeasurer,
+  MetricsQuery,
+  MetricsRows,
+  MetricsSpan,
 } from "./metrics.types";
-import type {
-  CompiledFactsQuery,
-  MeasuredRows,
-} from "./modules/facts/event-metrics-facts.types";
-import type { EventMetricsInputEntity } from "./modules/inputs/event-metrics-input.entities";
-import type { EventMetricsResultEntity } from "./modules/results/event-metrics-result.entities";
-import type { EntityManager } from "typeorm";
-import type { z } from "zod";
+import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
 /**
- * Measures the events in a period and filter, over the whole set and over the
- * tree of groups a grouping makes of them, a SQL statement a level.
+ * Measures the events that meet a filter, whose date rule is the period, over
+ * the whole set and over the tree of groups a grouping makes of them.
  */
 @Injectable()
 export class MetricsService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectEntityManager() private readonly manager: EntityManager,
-    @Inject(FilteringService)
-    private readonly filterService: FilteringService,
-    @Inject(GroupingService)
+    private readonly eventsService: EventsService,
+    private readonly filteringService: FilteringService,
     private readonly groupingService: GroupingService,
-    @Inject(MeasuresService)
-    private readonly catalogService: MeasuresService,
-    @Inject(EventMetricsFactsService)
-    private readonly factsService: EventMetricsFactsService,
-    @Inject(EventMetricsQueryService)
-    private readonly queryService: EventMetricsQueryService,
+    private readonly measuresService: MeasuresService,
+    private readonly tagsService: TagsService,
   ) {}
 
   // 🔐 Private Fields
@@ -78,151 +50,50 @@ export class MetricsService {
   // 🔏 Private Methods
 
   /**
-   * The facts statement for a request the rollups do not wholly cover, or none
-   * when the facts cannot answer it either.
+   * Reads the events of one span and measures the whole set and every group.
    */
-  private compileFacts(
-    request: EventMetricsQueryRequest,
-    zone: null | string,
-  ): CompiledFactsQuery | null {
-    const covered =
-      zone !== null &&
-      request.grouping.every(
-        (_, level) => findRollupTarget({ ...request, level }) !== null,
-      );
-
-    return covered ? null : this.factsService.compile(request);
-  }
-
-  /**
-   * The zone the rollups answer in, when they hold the periods exactly as the
-   * events do.
-   */
-  private async findZone(
-    request: EventMetricsQueryRequest,
-  ): Promise<null | string> {
-    if (!isRollupRequest(request)) {
-      return null;
-    }
-
-    const { parameters, sql } = compileRollupGuard(request);
-    const [row] = await this.select(sql, parameters, rollupZoneSchema);
-
-    return row?.timezone ?? null;
-  }
-
-  /**
-   * Measures the whole set and every level: with the facts in one statement,
-   * else with a statement each over the rollups or the events.
-   */
-  private async measure(
-    request: EventMetricsQueryRequest,
-    zone: null | string,
-  ): Promise<MeasuredRows> {
-    const facts = this.compileFacts(request, zone);
-
-    if (facts !== null) {
-      const rows = await this.select(
-        facts.sql,
-        facts.parameters,
-        factsRowSchema,
-      );
-
-      return toMeasuredRows(rows, {
-        children: facts.children,
-        levels: facts.levels,
-        metrics: request.metrics.length,
-      });
-    }
-
-    // The children are the tags beneath a tag group, so none in a grouping of calendar fields.
-    const hosts = request.grouping.some((level) =>
-      level.field.startsWith(TAG_FIELD_PREFIX),
+  private async measureSpan(
+    query: MetricsQuery,
+    options: Readonly<{
+      catalog: MetricCatalog;
+      metrics: readonly CatalogMetric[];
+      names: ReadonlyMap<string, string>;
+      period: number;
+      span: MetricsSpan;
+    }>,
+  ): Promise<{ rows: MetricsRows; total: (null | number)[] }> {
+    const { catalog, metrics, names, period, span } = options;
+    const events = await this.eventsService.findEvents(
+      span.dates === null
+        ? { period: { end: new Date(span.end), start: new Date(span.start) } }
+        : { dates: span.dates },
+      span.dates === null
+        ? query.filter
+        : this.filteringService.moveDateRange(query.filter, span.dates),
+      { grouping: query.grouping, index: query.index },
     );
-    const [total, levels, children] = await Promise.all([
-      this.readRows(request, zone),
-      Promise.all(
-        request.grouping.map(async (_, level) =>
-          this.readRows({ ...request, level }, zone),
+    const measure: MetricsMeasurer = (group) =>
+      metrics.map((metric) =>
+        evaluate(metric.expression, catalog, (each) =>
+          aggregate(each, group, {
+            index: query.index,
+            period: { end: span.end, start: span.start },
+            tagRoot: query.tagRoot,
+          }),
         ),
-      ),
-      hosts ? this.readRows({ ...request, children: true }, zone) : [],
-    ]);
-
-    return { children, levels, total };
-  }
-
-  /**
-   * Names the tags a "No …" group is called after, one statement for all.
-   */
-  private async readNames(
-    grouping: readonly EventGroupLevel[],
-  ): Promise<Map<string, string>> {
-    const ids = new Set<string>();
-
-    for (const level of grouping) {
-      const id =
-        level.parent ??
-        (level.field.startsWith(TAG_FIELD_PREFIX)
-          ? level.field.slice(TAG_FIELD_PREFIX.length)
-          : "");
-
-      if (UUID_PATTERN.test(id)) {
-        ids.add(id);
-      }
-    }
-
-    if (ids.size === 0) {
-      return new Map();
-    }
-
-    const rows = await this.select(TAG_NAMES_SQL, [[...ids]], tagNameRowSchema);
-
-    return new Map(rows.map(({ id, name }) => [id, name]));
-  }
-
-  /**
-   * Runs one metrics statement, over the rollups where they answer it and over
-   * the events where not, and reads each row's metric columns.
-   */
-  private async readRows(
-    request: EventMetricsQueryRequest,
-    zone: null | string,
-  ): Promise<EventMetricsRow[]> {
-    const rollup = zone === null ? null : compileRollupRead(request, zone);
-    const { parameters, sql } = rollup ?? this.queryService.compile(request);
-    const rows = await this.select(sql, parameters, metricRowSchema);
-
-    return rows.map((row) => ({
-      id: row.id,
-      key: row.key,
-      label: row.label,
-      parentId: row.parent_id,
-      path: row.path,
-      period: row.period,
-      rank: row.rank,
-      values: request.metrics.map((_, index) =>
-        metricValueSchema.parse(row[`${METRIC_COLUMN_PREFIX}${String(index)}`]),
-      ),
-    }));
-  }
-
-  /**
-   * The period as ISO text, and the one of equal length right before it.
-   */
-  private toPeriods(
-    period: PeriodInput,
-    compare: boolean,
-  ): { current: MetricsPeriod; previous: MetricsPeriod | null } {
-    const start = new Date(period.start);
-    const end = new Date(period.end);
-    const before = new Date(start.getTime() * 2 - end.getTime());
+      );
 
     return {
-      current: { end: end.toISOString(), start: start.toISOString() },
-      previous: compare
-        ? { end: start.toISOString(), start: before.toISOString() }
-        : null,
+      rows: collectRows(
+        this.groupingService.tree(events, query.grouping, names),
+        {
+          index: query.index,
+          levels: query.grouping.length,
+          measure,
+          period,
+        },
+      ),
+      total: measure(events),
     };
   }
 
@@ -231,71 +102,63 @@ export class MetricsService {
   /**
    * The metrics over every matching event and over each group of the tree.
    */
-  public async findMetrics(
-    input: EventMetricsInputEntity,
-  ): Promise<EventMetricsResultEntity> {
-    const compare = input.compareToPrevious === true;
-    const catalog = await this.catalogService.getCatalog();
-    const metrics = resolveMetrics(catalog, input.metrics);
-    const grouping = this.groupingService.parse({
-      levels: input.grouping ?? [],
+  public async findMetrics(query: MetricsQuery): Promise<MetricsResultEntity> {
+    const catalog = await this.measuresService.getCatalog();
+    const metrics = resolveMetrics(catalog, query.metrics);
+    const dataset = await this.eventsService.describeDataset();
+    const timezone = dataset?.timezone ?? DEFAULT_TIMEZONE;
+    const spans = toSpans(
+      {
+        dates: this.filteringService.readDateRange(query.filter),
+        period: query.period,
+      },
+      timezone,
+      query.compareToPrevious,
+    );
+
+    if (spans === null) {
+      throw new BadRequestException(
+        "A date filter is required: add the date rule, with the first and last day, to the filter.",
+      );
+    }
+
+    const names = this.tagsService.nameTags(query.index);
+    const options = { catalog, metrics, names };
+    const current = await this.measureSpan(query, {
+      ...options,
+      period: 0,
+      span: spans.current,
     });
-    const { current, previous } = this.toPeriods(input.period, compare);
-    const base: EventMetricsQueryRequest = {
-      catalog,
-      filter: this.filterService.parse(input.filter),
-      grouping,
-      metrics,
-      period: current,
-      previous,
-      tagRoot: input.tagRoot ?? null,
-    };
-    const zone = await this.findZone(base);
-    const [{ children, levels: rows, total }, names, timezone] =
-      await Promise.all([
-        this.measure(base, zone),
-        this.readNames(grouping),
-        this.findTimezone(),
-      ]);
+    const previous =
+      spans.previous === null
+        ? null
+        : await this.measureSpan(query, {
+            ...options,
+            period: 1,
+            span: spans.previous,
+          });
 
     return {
       groups: buildMetricTree({
-        children,
-        compare,
-        levels: grouping,
+        children: [
+          ...current.rows.children,
+          ...(previous?.rows.children ?? []),
+        ],
+        compare: previous !== null,
+        levels: query.grouping,
         metrics,
         names,
-        rows,
+        rows: current.rows.levels.map((rows, level) => [
+          ...rows,
+          ...(previous?.rows.levels[level] ?? []),
+        ]),
       }),
-      timezone: timezone ?? "UTC",
+      timezone,
       total: toMetricValues(metrics, {
-        compare,
-        current: total.find(({ period }) => period === 0)?.values,
-        previous: total.find(({ period }) => period === 1)?.values,
+        compare: previous !== null,
+        current: current.total,
+        previous: previous?.total,
       }),
     };
-  }
-
-  /**
-   * The zone most events were computed in, or null when there is no event.
-   */
-  public async findTimezone(): Promise<null | string> {
-    const [row] = await this.select(TIMEZONE_SQL, [], timezoneRowSchema);
-
-    return row?.timezone ?? null;
-  }
-
-  /**
-   * Runs one statement and parses each row with `schema`, failing on
-   * unexpected shapes.
-   */
-  public async select<Row>(
-    sql: string,
-    parameters: readonly unknown[],
-    schema: z.ZodType<Row>,
-  ): Promise<Row[]> {
-    const rows = await this.manager.query<unknown[]>(sql, [...parameters]);
-
-    return rows.map((row) => schema.parse(row));
   }
 }

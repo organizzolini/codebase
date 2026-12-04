@@ -8,6 +8,7 @@ import {
   CAELUNDAS_PROJECT,
   CaelundasDatabaseModule,
   CaelundasDatabaseService,
+  CalendarEvent,
   CalendarEventTag,
   type Tag,
 } from "@codebase/caelundas-db";
@@ -21,6 +22,7 @@ import { LayoutsModule } from "../src/modules/layouts/layouts.module";
 import { MetricsModule } from "../src/modules/metrics/metrics.module";
 import { ViewsModule } from "../src/modules/views/views.module";
 
+import { toMoment } from "./calendar-event-rows";
 import { tagRepository } from "./tag-repository";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
@@ -72,13 +74,51 @@ export interface FilterTags {
 /** The body of a GraphQL response: data, errors, or both. */
 export type GraphqlResponse = z.infer<typeof graphqlResponseSchema>;
 
-/** One event of the fixture, as the entities take it. */
-interface SeedEvent {
+/** One event to insert, its instants written as text. */
+export interface InsertedEvent {
   readonly end: string;
   readonly name: string;
   readonly start: string;
   readonly tags: readonly Tag[];
-  readonly timezone: string;
+  readonly timezone?: string;
+}
+
+/** One event of the fixture, as the entities take it. */
+type SeedEvent = Required<InsertedEvent>;
+
+/**
+ * Inserts an event with its tag links through the repositories. Call
+ * {@link refreshTagViews} after the last one.
+ */
+export async function insertCalendarEvent(
+  database: DatabaseTestingModule,
+  seed: InsertedEvent,
+): Promise<CalendarEvent> {
+  const rows = database.repository(CalendarEvent);
+  const event = await rows.save(
+    rows.create({
+      end: toMoment(seed.end),
+      latitude: "40.7128",
+      longitude: "-74.0060",
+      name: seed.name,
+      note: `${seed.name} description`,
+      start: toMoment(seed.start),
+      timezone: seed.timezone ?? "America/New_York",
+    }),
+  );
+
+  await tagCalendarEvent(database, event, seed.tags);
+
+  return event;
+}
+
+/** Refreshes the tag trees and tag sets the reads depend on. */
+export async function refreshTagViews(
+  database: DatabaseTestingModule,
+): Promise<void> {
+  await database.module
+    .get(CaelundasDatabaseService)
+    .refreshViews(database.dataSource.manager);
 }
 
 /**
@@ -142,30 +182,10 @@ export async function seedEvents(
   ];
 
   for (const seed of events) {
-    const [event] = await database.dataSource.query<[{ id: string }]>(
-      `insert into calendar_events
-         (name, note, "start", "end", latitude, longitude, timezone)
-       values ($1, $2, $3, $4, 40.7128, -74.006, $5)
-       returning id`,
-      [
-        seed.name,
-        `${seed.name} description`,
-        seed.start,
-        seed.end,
-        seed.timezone,
-      ],
-    );
-
-    for (const tag of seed.tags) {
-      await database
-        .repository(CalendarEventTag)
-        .insert({ calendarEventId: event.id, tagId: tag.id });
-    }
+    await insertCalendarEvent(database, seed);
   }
 
-  await database.module
-    .get(CaelundasDatabaseService)
-    .refreshViews(database.dataSource.manager);
+  await refreshTagViews(database);
 
   return { aspect, conjunct, forming, mars, phase, planet, retrograde };
 }
@@ -250,21 +270,10 @@ export async function seedFilterTags(
   ];
 
   for (const [name, eventTags] of given) {
-    const [event] = await database.dataSource.query<[{ id: string }]>(
-      `select id from calendar_events where "name" = $1`,
-      [name],
-    );
-
-    for (const tag of eventTags) {
-      await database
-        .repository(CalendarEventTag)
-        .insert({ calendarEventId: event.id, tagId: tag.id });
-    }
+    await tagCalendarEvent(database, name, eventTags);
   }
 
-  await database.module
-    .get(CaelundasDatabaseService)
-    .refreshViews(database.dataSource.manager);
+  await refreshTagViews(database);
 
   return {
     aries,
@@ -341,5 +350,25 @@ export async function startEventsApplication(): Promise<EventsApplication> {
   } catch (error) {
     await database.close();
     throw error;
+  }
+}
+
+/** Links tags to an event, the event given or found by its name. */
+export async function tagCalendarEvent(
+  database: DatabaseTestingModule,
+  event: CalendarEvent | string,
+  tags: readonly Tag[],
+): Promise<void> {
+  const found =
+    typeof event === "string"
+      ? await database
+          .repository(CalendarEvent)
+          .findOneByOrFail({ name: event })
+      : event;
+
+  for (const tag of tags) {
+    await database
+      .repository(CalendarEventTag)
+      .insert({ calendarEventId: found.id, tagId: tag.id });
   }
 }

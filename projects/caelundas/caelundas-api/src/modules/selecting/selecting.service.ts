@@ -1,6 +1,4 @@
-import { BadRequestException, Inject, Injectable } from "@nestjs/common";
-import { InjectEntityManager } from "@nestjs/typeorm";
-import { EntityManager } from "typeorm";
+import { BadRequestException, Injectable } from "@nestjs/common";
 
 import { TAG_ROOT_PREFIX } from "../tags/tags.constants";
 import { TagsService } from "../tags/tags.service";
@@ -8,13 +6,11 @@ import { TagsService } from "../tags/tags.service";
 import {
   columnsSchema,
   EVENT_COLUMNS,
-  pathRowSchema,
-  SELECTABLE_TAG_PATHS_SQL,
   tagIdSchema,
 } from "./selecting.constants";
 
-import type { CalendarEventEntity } from "../events/modules/calendar-event/calendar-event.entities";
-import type { Facet, FacetRow } from "../tags/tags.types";
+import type { CalendarEventEntity } from "../events/events.entities";
+import type { Facet, FacetRow, TagIndex } from "../tags/tags.types";
 import type { EventSelectionEntity } from "./event-selection.entities";
 import type { EventSelection } from "./selecting.types";
 
@@ -27,10 +23,7 @@ import type { EventSelection } from "./selecting.types";
 export class SelectingService {
   // 🏗 Dependency Injection
 
-  constructor(
-    @InjectEntityManager() private readonly manager: EntityManager,
-    @Inject(TagsService) private readonly tagsService: TagsService,
-  ) {}
+  constructor(private readonly tagsService: TagsService) {}
 
   // 🔐 Private Fields
 
@@ -101,7 +94,7 @@ export class SelectingService {
    * The select facets: the tag roots the flag offers, with the tags beneath them.
    */
   public facets(rows: readonly FacetRow[]): Facet[] {
-    return this.tagsService.offer(rows, "select", (row) => row.is_selectable);
+    return this.tagsService.offer(rows, "select");
   }
 
   /**
@@ -109,9 +102,10 @@ export class SelectingService {
    * isSelectable flag keeps out, or that is no id, is dropped. Reads the flags
    * only when tags are named.
    */
-  public async sanitize(
+  public sanitize(
     selection: EventSelectionEntity | null | undefined,
-  ): Promise<EventSelection> {
+    index: TagIndex,
+  ): EventSelection {
     const columns = this.parseColumns(selection?.columns);
 
     if (selection?.tags === null || selection?.tags === undefined) {
@@ -130,13 +124,15 @@ export class SelectingService {
       return { columns, tagPaths: [] };
     }
 
-    const rows = await this.manager.query<unknown[]>(SELECTABLE_TAG_PATHS_SQL, [
-      ids,
-    ]);
+    const blocked = this.tagsService.findBlocked(index, "select");
+    const tagPaths: string[] = [];
 
-    return {
-      columns,
-      tagPaths: rows.map((row) => pathRowSchema.parse(row).path),
-    };
+    for (const id of ids) {
+      if (!blocked.has(id)) {
+        tagPaths.push(...(index.paths.get(id) ?? []).map(({ path }) => path));
+      }
+    }
+
+    return { columns, tagPaths };
   }
 }

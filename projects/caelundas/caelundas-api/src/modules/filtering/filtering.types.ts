@@ -1,10 +1,9 @@
+import type { EventRecord } from "../events/events.types";
+
 // 🏷️ Types
 
-/** A boolean SQL expression over the events view, aliased `e`. */
-export interface CompiledEventFilter {
-  parameters: unknown[];
-  sql: string;
-}
+/** The local days a date filter spans, first and last, as YYYY-MM-DD. */
+export type DateRange = readonly [string, string];
 
 /**
  * Conditions and nested groups joined under one combinator, validated.
@@ -13,14 +12,6 @@ export interface EventFilterGroup {
   combinator: "and" | "or";
   groups: EventFilterGroup[];
   rules: EventFilterRule[];
-}
-
-/** Values a compiled expression binds, numbered after the existing offset. */
-export interface EventFilterParameters {
-  readonly offset: number;
-  /** Selects an event's tags, in place of its tag table. */
-  readonly tagsMatching?: string | undefined;
-  readonly values: unknown[];
 }
 
 /**
@@ -33,8 +24,11 @@ export interface EventFilterRule {
   values: string[];
 }
 
-/** A SQL comparison; neq and not-between are negated, flipping it. */
+/** Whether an event meets a filter. */
+export type EventPredicate = (event: EventRecord) => boolean;
+
+/** A number comparison; neq and not-between are negated, flipping it. */
 export interface NumberCondition {
   negated: boolean;
-  sql: string;
+  test: (value: number) => boolean;
 }

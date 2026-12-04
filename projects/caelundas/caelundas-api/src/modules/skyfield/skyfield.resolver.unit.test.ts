@@ -1,60 +1,52 @@
-import { getEntityManagerToken } from "@nestjs/typeorm";
+import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { Constellation, Star } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
-import { NightSkyEclipticService } from "../night-sky/modules/astronomy/night-sky-ecliptic.service";
-import { NightSkyProjectionService } from "../night-sky/modules/astronomy/night-sky-projection.service";
-import { NightSkySiderealTimeService } from "../night-sky/modules/astronomy/night-sky-sidereal-time.service";
-import { NightSkyColorsService } from "../night-sky/modules/drawing/night-sky-colors.service";
-import { NightSkyLinesService } from "../night-sky/modules/drawing/night-sky-lines.service";
-import { NightSkyStarsService } from "../night-sky/modules/drawing/night-sky-stars.service";
-import { NightSkySvgService } from "../night-sky/modules/drawing/night-sky-svg.service";
-import { NightSkyViewService } from "../night-sky/modules/drawing/night-sky-view.service";
-import { NightSkyInputService } from "../night-sky/modules/options/night-sky-input.service";
-import { NightSkyOptionsService } from "../night-sky/modules/options/night-sky-options.service";
-import { NightSkyService } from "../night-sky/night-sky.service";
-
+import { SkyfieldEclipticService } from "./modules/astronomy/skyfield-ecliptic.service";
+import { SkyfieldProjectionService } from "./modules/astronomy/skyfield-projection.service";
+import { SkyfieldSiderealTimeService } from "./modules/astronomy/skyfield-sidereal-time.service";
+import { SkyfieldColorsService } from "./modules/drawing/skyfield-colors.service";
+import { SkyfieldLinesService } from "./modules/drawing/skyfield-lines.service";
+import { SkyfieldStarsService } from "./modules/drawing/skyfield-stars.service";
+import { SkyfieldSvgService } from "./modules/drawing/skyfield-svg.service";
+import { SkyfieldViewService } from "./modules/drawing/skyfield-view.service";
+import { SkyfieldInputService } from "./modules/options/skyfield-input.service";
+import { SkyfieldOptionsService } from "./modules/options/skyfield-options.service";
 import { SkyfieldResolver } from "./skyfield.resolver";
 import { SkyfieldService } from "./skyfield.service";
 
 /** No stars in the database; only the ecliptic is drawn. */
-const EMPTY_DATABASE = {
-  provide: getEntityManagerToken(),
-  useValue: {
-    getRepository: () => ({
-      find: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]),
-    }),
-  },
-};
+const EMPTY_DATABASE = [Star, Constellation].map((entity) => ({
+  provide: getRepositoryToken(entity),
+  useValue: { find: vi.fn<() => Promise<unknown[]>>().mockResolvedValue([]) },
+}));
 
 const PROVIDERS = [
-  NightSkyColorsService,
-  NightSkyEclipticService,
-  NightSkyInputService,
-  NightSkyLinesService,
-  NightSkyOptionsService,
-  NightSkyProjectionService,
-  NightSkySiderealTimeService,
-  NightSkyStarsService,
-  NightSkySvgService,
-  NightSkyViewService,
-  NightSkyService,
+  SkyfieldColorsService,
+  SkyfieldEclipticService,
+  SkyfieldInputService,
+  SkyfieldLinesService,
+  SkyfieldOptionsService,
+  SkyfieldProjectionService,
+  SkyfieldSiderealTimeService,
+  SkyfieldStarsService,
+  SkyfieldSvgService,
+  SkyfieldViewService,
   SkyfieldService,
-  EMPTY_DATABASE,
+  ...EMPTY_DATABASE,
 ];
 
 describe(SkyfieldResolver, () => {
   let resolver: SkyfieldResolver;
-  let nightSky: NightSkyService;
 
   beforeAll(async () => {
     const { instance, module } = await buildTestingModule(SkyfieldResolver, {
       providers: PROVIDERS,
     });
 
-    nightSky = module.get(NightSkyService);
-    await nightSky.onModuleInit();
+    await module.get(SkyfieldService).onModuleInit();
     resolver = instance;
   });
 
@@ -66,13 +58,19 @@ describe(SkyfieldResolver, () => {
     expect(instance).toBeInstanceOf(SkyfieldResolver);
   });
 
-  it("answers the query with the same sky nightSky answers", () => {
+  it("answers the query with the service's sky", () => {
+    expect.hasAssertions();
+
+    expect(resolver.skyfield({ height: 600, width: 800 }).svg).toContain(
+      "<svg",
+    );
+  });
+
+  it("answers the deprecated alias with the same sky", () => {
     expect.hasAssertions();
 
     const input = { height: 600, width: 800 };
-    const sky = resolver.skyfield(input);
 
-    expect(sky.svg).toContain("<svg");
-    expect(sky).toStrictEqual(nightSky.build(input));
+    expect(resolver.legacy(input)).toStrictEqual(resolver.skyfield(input));
   });
 });

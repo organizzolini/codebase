@@ -1,11 +1,12 @@
 import { BadRequestException } from "@nestjs/common";
 import { describe, expect, it } from "vitest";
 
+import { MetricExpression } from "@codebase/caelundas-db";
+
 import {
   createSeedCatalog,
   createSeedRows,
   createSeedTrees,
-  FIXTURE_VIEW_COLUMNS,
   SEEDED_METRIC_SLUGS,
 } from "../../../testing/metric-catalog";
 
@@ -17,11 +18,11 @@ import {
   orderMetrics,
   resolveMetrics,
 } from "./measures.utilities";
-import { EventMetricUnit } from "./modules/catalog/event-metric-unit.entities";
+import { MetricUnit } from "./modules/catalog/metric-unit.entities";
 import {
   MEASURE_REGISTRY,
   METRIC_ORDER,
-} from "./modules/registry/event-metrics-measures.constants";
+} from "./modules/registry/measure-registry.constants";
 
 import type { MetricCatalogRows } from "./measures.types";
 
@@ -79,7 +80,7 @@ describe("event metrics catalog utilities", () => {
         ({ operator }) => operator === "divide",
       );
       const operands = rows.expressions.filter(
-        ({ parent_id: parent }) => parent === divide?.id,
+        ({ parentId: parent }) => parent === divide?.id,
       );
 
       for (const operand of operands) {
@@ -136,20 +137,6 @@ describe("event metrics catalog utilities", () => {
       }).toThrow(/is duration, but the registry says count/u);
     });
 
-    it("refuses a registry column an event row lacks", () => {
-      expect.hasAssertions();
-
-      for (const column of ["events", "duration_minutes", "covered_range"]) {
-        expect(() => {
-          build((rows) => {
-            rows.eventColumns = new Set(
-              [...FIXTURE_VIEW_COLUMNS].filter((name) => name !== column),
-            );
-          });
-        }).toThrow(/names \w+, which is no column of an event row/u);
-      }
-    });
-
     it("derives whether a metric is additive and whether it reads 0 over no events", () => {
       expect.hasAssertions();
 
@@ -182,27 +169,27 @@ describe("event metrics catalog utilities", () => {
 
       expect(() => {
         build((rows) => {
-          only(rows.metrics[0]).expression_id = null;
+          only(rows.metrics[0]).expressionId = null;
         });
       }).toThrow(/metric events has no expression/u);
       expect(() => {
         build(({ expressions }) => {
           const node = expressions.find(({ kind }) => kind === "measure");
 
-          only(node).measure_id = "m-nothing";
+          only(node).measureId = "m-nothing";
         });
       }).toThrow(/missing row m-nothing/u);
       expect(() => {
         build(({ expressions }) => {
           const node = expressions.find(({ kind }) => kind === "measure");
 
-          only(node).measure_id = null;
+          only(node).measureId = null;
         });
       }).toThrow(/missing row null/u);
       expect(() => {
         build(({ expressions, metrics }) => {
           const root = expressions.find(
-            ({ id }) => id === metrics[0]?.expression_id,
+            ({ id }) => id === metrics[0]?.expressionId,
           );
 
           expressions.splice(expressions.indexOf(only(root)), 1);
@@ -224,12 +211,29 @@ describe("event metrics catalog utilities", () => {
           only(node).operator = "multiply";
           expressions.splice(
             expressions.findIndex(
-              ({ parent_id: parent }) => parent === node?.id,
+              ({ parentId: parent }) => parent === node?.id,
             ),
             1,
           );
         });
       }).toThrow(/takes 2 operands, not 1/u);
+    });
+
+    it("refuses a unit that is none of the metric units, or a node of no known kind", () => {
+      expect.hasAssertions();
+
+      expect(() => {
+        build(({ measures }) => {
+          only(measures[0]).unit = "furlongs";
+        });
+      }).toThrow(/unit furlongs is not one of the metric units/u);
+      expect(() => {
+        build(({ expressions }) => {
+          const node = expressions.find(({ kind }) => kind === "measure");
+
+          (only(node) as { kind: string }).kind = "mystery";
+        });
+      }).toThrow(/is not well formed/u);
     });
 
     it("refuses an operator with no operands", () => {
@@ -242,7 +246,7 @@ describe("event metrics catalog utilities", () => {
           );
 
           for (const row of expressions.filter(
-            ({ parent_id: parent }) => parent === divide.id,
+            ({ parentId: parent }) => parent === divide.id,
           )) {
             expressions.splice(expressions.indexOf(row), 1);
           }
@@ -257,7 +261,7 @@ describe("event metrics catalog utilities", () => {
         build(({ expressions }) => {
           const node = expressions.find(({ kind }) => kind === "metric");
 
-          only(node).metric_id = "t-average-duration";
+          only(node).metricId = "t-average-duration";
         });
       }).toThrow(/metric average-duration reads itself/u);
       expect(() => {
@@ -265,13 +269,13 @@ describe("event metrics catalog utilities", () => {
           const total = expressions.find(
             ({ id }) =>
               id ===
-              metrics.find(({ slug }) => slug === "duration")?.expression_id,
+              metrics.find(({ slug }) => slug === "duration")?.expressionId,
           );
 
           Object.assign(only(total), {
             kind: "metric",
-            measure_id: null,
-            metric_id: "t-average-duration",
+            measureId: null,
+            metricId: "t-average-duration",
           });
         });
       }).toThrow(/reads itself/u);
@@ -284,30 +288,22 @@ describe("event metrics catalog utilities", () => {
 
       const flat = flattenExpressionTrees(createSeedTrees());
       const seeded = createSeedRows().expressions;
-      const byId = (rows: typeof flat): typeof flat =>
-        rows.toSorted((left, right) => left.id.localeCompare(right.id));
 
-      expect(byId(flat)).toStrictEqual(byId(seeded));
+      expect(flat.map(({ id }) => id).toSorted()).toStrictEqual(
+        seeded.map(({ id }) => id).toSorted(),
+      );
     });
 
-    it("reads a node with no children and no optional parts", () => {
+    it("reads a node with no children", () => {
       expect.hasAssertions();
 
-      expect(
-        flattenExpressionTrees([
-          { id: "a", kind: "measure", position: 0 } as never,
-        ]),
-      ).toStrictEqual([
-        {
-          id: "a",
-          kind: "measure",
-          measure_id: null,
-          metric_id: null,
-          operator: null,
-          parent_id: null,
-          position: 0,
-        },
-      ]);
+      const node = Object.assign(new MetricExpression(), {
+        id: "a",
+        kind: "measure",
+        position: 0,
+      });
+
+      expect(flattenExpressionTrees([node])).toStrictEqual([node]);
     });
   });
 
@@ -359,9 +355,15 @@ describe("event metrics catalog utilities", () => {
         expression: { kind: "metric", slug: "nothing" },
       } as const;
 
+      const unread = {
+        ...events,
+        expression: { kind: "measure", slug: "nothing" },
+      } as const;
+
       expect(
         collectMeasures([twice, lacking], catalog).map(({ slug }) => slug),
       ).toStrictEqual(["duration"]);
+      expect(collectMeasures([unread], catalog)).toStrictEqual([]);
     });
   });
 
@@ -426,7 +428,7 @@ describe("event metrics catalog utilities", () => {
         name: "median-progressive-duration",
         note: "median-progressive-duration",
         slug: "median-progressive-duration",
-        unit: EventMetricUnit.DURATION,
+        unit: MetricUnit.DURATION,
       });
       expect(described.metrics.map(({ slug }) => slug)).toStrictEqual(
         SEEDED_METRIC_SLUGS,
@@ -440,19 +442,19 @@ describe("event metrics catalog utilities", () => {
         name: "average-duration",
         note: "average-duration",
         slug: "average-duration",
-        unit: EventMetricUnit.DURATION,
+        unit: MetricUnit.DURATION,
       });
       expect(
         described.metrics
-          .filter(({ unit }) => unit === EventMetricUnit.NONE)
+          .filter(({ unit }) => unit === MetricUnit.NONE)
           .map(({ slug }) => slug),
       ).toHaveLength(4);
       expect(
         described.metrics.find(({ slug }) => slug === "first-start")?.unit,
-      ).toBe(EventMetricUnit.INSTANT);
+      ).toBe(MetricUnit.INSTANT);
       expect(
         described.metrics.find(({ slug }) => slug === "events")?.unit,
-      ).toBe(EventMetricUnit.COUNT);
+      ).toBe(MetricUnit.COUNT);
     });
   });
 
@@ -500,11 +502,6 @@ describe("event metrics catalog utilities", () => {
       const entries = Object.entries(MEASURE_REGISTRY);
 
       expect(entries).toHaveLength(18);
-
-      for (const [, spec] of entries) {
-        expect(spec.grains.length).toBeGreaterThan(0);
-        expect(spec.grains).toContain("event");
-      }
 
       expect(
         entries

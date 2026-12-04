@@ -17,7 +17,6 @@ import { HealthModule } from "./modules/health/health.module";
 import { LayoutsModule } from "./modules/layouts/layouts.module";
 import { MeasuresModule } from "./modules/measures/measures.module";
 import { MetricsModule } from "./modules/metrics/metrics.module";
-import { NightSkyModule } from "./modules/night-sky/night-sky.module";
 import { PagingModule } from "./modules/paging/paging.module";
 import { SelectingModule } from "./modules/selecting/selecting.module";
 import { SkyfieldModule } from "./modules/skyfield/skyfield.module";
@@ -55,7 +54,6 @@ import type { MiddlewareConsumer, NestModule } from "@nestjs/common";
     LayoutsModule,
     MeasuresModule,
     MetricsModule,
-    NightSkyModule,
     PagingModule,
     SelectingModule,
     SkyfieldModule,

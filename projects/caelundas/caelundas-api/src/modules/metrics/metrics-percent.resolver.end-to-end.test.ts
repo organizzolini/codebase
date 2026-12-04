@@ -1,18 +1,18 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
-  CaelundasDatabaseService,
-  CalendarEventTag,
-  type Tag,
-} from "@codebase/caelundas-db";
-
-import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  insertCalendarEvent,
+  refreshTagViews,
   startEventsApplication,
 } from "../../../testing/events-application";
 import { tagRepository } from "../../../testing/tag-repository";
 
-import type { EventsApplication } from "../../../testing/events-application";
+import type {
+  EventsApplication,
+  InsertedEvent,
+} from "../../../testing/events-application";
+import type { Tag } from "@codebase/caelundas-db";
 
 /** One group of a response. */
 interface GroupResponse {
@@ -47,7 +47,7 @@ const PERIOD = {
 };
 
 const QUERY = `
-  fragment Values on EventMetricValue { metric value previous }
+  fragment Values on MetricValue { metric value previous }
   query Metrics($input: EventMetricsInput!) {
     eventMetrics(input: $input) {
       total { ...Values }
@@ -69,27 +69,11 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
   let progressive: Tag;
 
   /** Inserts an event with its tags. */
-  async function insertEvent(seed: {
-    end: string;
-    name: string;
-    start: string;
-    tags: Tag[];
-  }): Promise<void> {
-    const [event] = await application.database.dataSource.query<
-      [{ id: string }]
-    >(
-      `insert into calendar_events
-         (name, note, "start", "end", latitude, longitude, timezone)
-       values ($1, $1, $2, $3, 40.7128, -74.006, 'UTC')
-       returning id`,
-      [seed.name, seed.start, seed.end],
-    );
-
-    for (const tag of seed.tags) {
-      await application.database
-        .repository(CalendarEventTag)
-        .insert({ calendarEventId: event.id, tagId: tag.id });
-    }
+  async function insertEvent(seed: InsertedEvent): Promise<void> {
+    await insertCalendarEvent(application.database, {
+      ...seed,
+      timezone: "UTC",
+    });
   }
 
   /** Reads the percents, failing on any error. */
@@ -205,9 +189,7 @@ describe("events metrics percent end-to-end suite", { timeout: 60_000 }, () => {
       start: "2026-04-25T00:00:00.000Z",
       tags: [gamma, progressive],
     });
-    await application.database.module
-      .get(CaelundasDatabaseService)
-      .refreshViews(application.database.dataSource.manager);
+    await refreshTagViews(application.database);
   }, DATABASE_TIMEOUT_MILLISECONDS);
 
   afterAll(async () => {

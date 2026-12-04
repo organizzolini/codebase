@@ -1,24 +1,24 @@
-import { TAG_OPERATORS } from "../filtering/modules/query-building/event-filter-fields.constants";
+import { TAG_OPERATORS } from "../filtering/modules/predicates/event-filter-fields.constants";
 import { EventFilterCombinator } from "../filtering/modules/rules/event-filter-combinator.entities";
 
 import { anyOf } from "./views.utilities";
 
-import type { Preset, PresetGroup, PresetRule } from "./views.types";
+import type { View, ViewGroup, ViewRule } from "./views.types";
 
 // ♟️ Constants
 
-/** Preset the calendar opens on when its link names none. */
-export const DEFAULT_PRESET_ID = "highlights";
+/** View the calendar opens on when its link names none. */
+export const DEFAULT_VIEW_ID = "highlights";
 
-/** Tags a Moon-free preset drops, since lunar aspects change often. */
-const WITHOUT_THE_MOON: PresetRule = {
+/** Tags a Moon-free view drops, since lunar aspects change often. */
+const WITHOUT_THE_MOON: ViewRule = {
   operator: TAG_OPERATORS.isNoneOf,
   paths: ["Luminary / Moon"],
   root: "Body",
 };
 
 /** Long cycles, few enough to read without a filter, across four roots. */
-const LONG_CYCLES: PresetGroup = {
+const LONG_CYCLES: ViewGroup = {
   combinator: EventFilterCombinator.OR,
   rules: [
     ...anyOf("Planetary", ["Direction", "Synodic"]),
@@ -35,21 +35,21 @@ const LONG_CYCLES: PresetGroup = {
 };
 
 /** Major aspects, as a rule. */
-const MAJOR_ASPECTS: PresetRule = {
+const MAJOR_ASPECTS: ViewRule = {
   operator: TAG_OPERATORS.isAnyOf,
   paths: ["Simple / Major"],
   root: "Aspect",
 };
 
 /** A planet's whole stay in a sign, which Full holds apart from its decan and half stays. */
-const SIGN_STAYS: PresetRule = {
+const SIGN_STAYS: ViewRule = {
   operator: TAG_OPERATORS.isAnyOf,
   paths: ["Transit / Full"],
   root: "Sign",
 };
 
-/** Presets in menu order; missing tags are skipped, not fatal. */
-export const PRESETS: readonly Preset[] = [
+/** Views in menu order; missing tags are skipped, not fatal. */
+export const VIEWS: readonly View[] = [
   {
     description:
       "Major aspects between the planets, planets in signs, eclipses and the long cycles, without the Moon's fast changes. About ten events a day.",
@@ -67,7 +67,7 @@ export const PRESETS: readonly Preset[] = [
         LONG_CYCLES,
       ],
     },
-    id: DEFAULT_PRESET_ID,
+    id: DEFAULT_VIEW_ID,
     name: "Highlights",
   },
   {
