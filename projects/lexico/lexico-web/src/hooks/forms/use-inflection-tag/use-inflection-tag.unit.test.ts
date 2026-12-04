@@ -1,8 +1,19 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { describeTag } from "./inflection-tag.utilities";
+import { useInflectionTag } from "./use-inflection-tag";
 
-describe(describeTag, () => {
+const { describeTag } = renderHook(() => useInflectionTag()).result.current;
+
+describe(useInflectionTag, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useInflectionTag());
+
+    expect(result.current).toStrictEqual({
+      describeTag: expect.any(Function) as unknown,
+    });
+  });
+
   it("colors values of one category alike and of another differently", () => {
     expect(describeTag("indicative").variant).toBe(
       describeTag("subjunctive").variant,
