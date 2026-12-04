@@ -575,9 +575,6 @@
       ],
       "name": "^(?!(dir|err|req|res|utils|ctx|app)$)[a-z0-9-]+$"
     },
-    "entity-file": {
-      "name": "^[a-z0-9-]+.entity(.(unit|integration|end-to-end).test)?.(ts|mts|cts)$"
-    },
     "hook-folder": {
       "children": [
         {
@@ -688,9 +685,6 @@
             }
           ],
           "name": "modules"
-        },
-        {
-          "ruleId": "entity-file"
         },
         {
           "ruleId": "module-file"

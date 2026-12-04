@@ -37,8 +37,8 @@ function table(
 describe("postgresql ERD utilities", () => {
   it("reads exported entities, their columns, and many-to-one relations", async () => {
     const model = await readPostgresqlErdModel([
-      "testing/fixtures/postgresql-erd/department.entity.ts",
-      "testing/fixtures/postgresql-erd/employee.entity.ts",
+      "testing/fixtures/postgresql-erd/department.entities.ts",
+      "testing/fixtures/postgresql-erd/employee.entities.ts",
     ]);
 
     expect(model).toStrictEqual({
@@ -99,7 +99,7 @@ describe("postgresql ERD utilities", () => {
 
   it("uses reflected property types when view columns omit explicit types", async () => {
     const model = await readPostgresqlErdModel([
-      "testing/fixtures/postgresql-erd/reflected-view.entity.ts",
+      "testing/fixtures/postgresql-erd/reflected-view.entities.ts",
     ]);
 
     expect(model).toStrictEqual({
@@ -386,7 +386,7 @@ describe("postgresql ERD utilities", () => {
 
   it("adds a name-only relation target without following its relations", async () => {
     const model = await readPostgresqlErdModel([
-      "testing/fixtures/postgresql-erd/external-owner.entity.ts",
+      "testing/fixtures/postgresql-erd/external-owner.entities.ts",
     ]);
 
     expect(model.entities).toStrictEqual([
@@ -420,7 +420,7 @@ describe("postgresql ERD utilities", () => {
 
   it("includes the edge, node, and graph entities a graph generates, though no file exports them", async () => {
     const model = await readPostgresqlErdModel([
-      "testing/fixtures/graphs/generated/network.entity.ts",
+      "testing/fixtures/graphs/generated/network.entities.ts",
     ]);
 
     expect(model.entities.map(({ name }) => name).toSorted()).toStrictEqual([
@@ -432,8 +432,8 @@ describe("postgresql ERD utilities", () => {
 
   it("includes the closure table of a tree and the join table of a many-to-many, as TypeORM creates them", async () => {
     const model = await readPostgresqlErdModel([
-      "testing/fixtures/postgresql-erd/article.entity.ts",
-      "testing/fixtures/postgresql-erd/category.entity.ts",
+      "testing/fixtures/postgresql-erd/article.entities.ts",
+      "testing/fixtures/postgresql-erd/category.entities.ts",
     ]);
     const derived = model.entities.filter(
       (entity) => "kind" in entity && entity.kind !== undefined,
@@ -508,7 +508,7 @@ describe("postgresql ERD utilities", () => {
   it("draws a derived table with its foreign keys to the entity's name", async () => {
     const rendered = renderPostgresqlErdModel(
       await readPostgresqlErdModel([
-        "testing/fixtures/postgresql-erd/category.entity.ts",
+        "testing/fixtures/postgresql-erd/category.entities.ts",
       ]),
     );
 
@@ -522,7 +522,7 @@ describe("postgresql ERD utilities", () => {
 
   it("marks a view as one, in the model and in its drawn title", async () => {
     const model = await readPostgresqlErdModel([
-      "testing/fixtures/postgresql-erd/reflected-view.entity.ts",
+      "testing/fixtures/postgresql-erd/reflected-view.entities.ts",
     ]);
 
     expect(model.entities).toMatchObject([
@@ -535,7 +535,7 @@ describe("postgresql ERD utilities", () => {
 
   it("includes columns inherited from the Postgresql identifiable entity", async () => {
     const model = await readPostgresqlErdModel([
-      "testing/fixtures/postgresql-erd/employee.entity.ts",
+      "testing/fixtures/postgresql-erd/employee.entities.ts",
     ]);
     const employee = model.entities.find(({ name }) => name === "ErdEmployee");
 
@@ -561,10 +561,10 @@ describe("postgresql ERD utilities", () => {
   it("fails when an entity glob matches no file", async () => {
     await expect(
       readPostgresqlErdModel([
-        "testing/fixtures/postgresql-erd/missing-*.entity.ts",
+        "testing/fixtures/postgresql-erd/missing-*.entities.ts",
       ]),
     ).rejects.toThrow(
-      'No files matched entity glob "testing/fixtures/postgresql-erd/missing-*.entity.ts".',
+      'No files matched entity glob "testing/fixtures/postgresql-erd/missing-*.entities.ts".',
     );
   });
 

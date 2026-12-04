@@ -10,7 +10,7 @@
 
 ### Entities and migrations
 
-Keep entity classes under `src/` with one `*.entity.ts` file per entity. Add
+Keep entity classes under `src/` in `<module>.entities.ts` files, several per file. Add
 each entity to `DATABASE_ENTITIES` in
 `src/modules/database/data-source.constants.ts`; the shared
 `createDataSource` helper reads this list for TypeORM's migration commands.

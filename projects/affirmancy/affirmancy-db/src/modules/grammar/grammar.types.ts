@@ -1,7 +1,7 @@
 // 🏷️ Types
 
-import type { GrammaticalAxis } from "./modules/grammatical-axis/grammatical-axis.entity";
-import type { GrammaticalExample } from "./modules/grammatical-axis/grammatical-example.entity";
+import type { GrammaticalAxis } from "./modules/grammatical-axis/grammatical-axis.entities";
+import type { GrammaticalExample } from "./modules/grammatical-axis/grammatical-example.entities";
 
 /** A grammar as seeded: a value name per axis, or null. */
 export type GrammarSeed = Readonly<

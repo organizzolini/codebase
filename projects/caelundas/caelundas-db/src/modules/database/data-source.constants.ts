@@ -5,22 +5,29 @@ import path from "node:path";
 import { createDataSource } from "@codebase/persistence";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import { CalendarEventTag } from "./modules/calendar-events/calendar-event-tag.entity";
-import { CalendarEvent } from "./modules/calendar-events/calendar-event.entity";
-import { Dimension } from "./modules/facets/dimension.entity";
-import { Filter } from "./modules/facets/filter.entity";
-import { GroupDimension } from "./modules/facets/group-dimension.entity";
-import { Group } from "./modules/facets/group.entity";
-import { TagTree } from "./modules/facets/tag-tree.entity";
-import { Tag } from "./modules/facets/tag.entity";
-import { CalendarEventFact } from "./modules/facts/calendar-event-fact.entity";
-import { CalendarEventTagSet } from "./modules/facts/calendar-event-tag-set.entity";
-import { Measure } from "./modules/measures/measure.entity";
-import { MetricExpression } from "./modules/metrics/metric-expression.entity";
-import { Metric } from "./modules/metrics/metric.entity";
-import { ConstellationEdge } from "./modules/skyfield/constellation-edge.entity";
-import { Constellation } from "./modules/skyfield/constellation.entity";
-import { Star } from "./modules/skyfield/star.entity";
+import {
+  CalendarEvent,
+  CalendarEventTag,
+} from "./modules/calendar-events/calendar-events.entities";
+import {
+  Dimension,
+  Filter,
+  Group,
+  GroupDimension,
+  Tag,
+  TagTree,
+} from "./modules/facets/facets.entities";
+import {
+  CalendarEventFact,
+  CalendarEventTagSet,
+} from "./modules/facts/facts.entities";
+import { Measure } from "./modules/measures/measures.entities";
+import { Metric, MetricExpression } from "./modules/metrics/metrics.entities";
+import {
+  Constellation,
+  ConstellationEdge,
+  Star,
+} from "./modules/skyfield/skyfield.entities";
 
 /** Tables and views shared by every caelundas-schema app. */
 export const DATABASE_ENTITIES = [

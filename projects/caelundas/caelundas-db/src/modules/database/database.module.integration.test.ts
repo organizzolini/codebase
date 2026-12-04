@@ -10,8 +10,8 @@ import {
 } from "./data-source.constants";
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
-import { CalendarEvent } from "./modules/calendar-events/calendar-event.entity";
-import { Dimension } from "./modules/facets/dimension.entity";
+import { CalendarEvent } from "./modules/calendar-events/calendar-events.entities";
+import { Dimension } from "./modules/facets/facets.entities";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";

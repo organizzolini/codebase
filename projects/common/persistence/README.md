@@ -349,7 +349,7 @@ Mermaid ER diagram Markdown, or both. Each `--entities` glob is repeatable.
 Relative globs and output paths resolve from the persistence project directory:
 
 ```bash
-pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entity.ts' --output-json erd.json --output-markdown README.md"
+pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entities.ts' --output-json erd.json --output-markdown README.md"
 ```
 
 `--output-json` and `--output-markdown` are optional individually, but at least
@@ -358,7 +358,7 @@ appends one after the document's prose. `--check` writes nothing and exits
 non-zero, naming every stale or missing output:
 
 ```bash
-pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entity.ts' --output-markdown README.md --check"
+pnpm exec nx run persistence:start:postgresql-erd --args="--entities 'src/**/*.entities.ts' --output-markdown README.md --check"
 ```
 
 The diagram draws every table TypeORM creates for the entities, not only the
@@ -559,9 +559,9 @@ options. Each reads one kind of entity, marked by a decorator:
 | `render-graph-data`                  | a `@Graph` entity's edge rows                | arrows when directed, plain links when undirected | `LR`      |
 
 ```bash
-pnpm exec nx run persistence:start --args="render-tree-data --source-uri postgresql://user:password@localhost:5432/source --schema tags --entities '../<project>/src/**/tag.entity.ts'"
-pnpm exec nx run persistence:start --args="render-directed-acyclic-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema tasks --entities '../<project>/src/**/task-link.entity.ts'"
-pnpm exec nx run persistence:start --args="render-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema routes --entities '../<project>/src/**/route-link.entity.ts'"
+pnpm exec nx run persistence:start --args="render-tree-data --source-uri postgresql://user:password@localhost:5432/source --schema tags --entities '../<project>/src/**/tag.entities.ts'"
+pnpm exec nx run persistence:start --args="render-directed-acyclic-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema tasks --entities '../<project>/src/**/task-link.entities.ts'"
+pnpm exec nx run persistence:start --args="render-graph-data --source-uri postgresql://user:password@localhost:5432/source --schema routes --entities '../<project>/src/**/route-link.entities.ts'"
 ```
 
 For a real `@Graph`, `nx run caelundas-db:render-constellation-graph` draws the
@@ -932,7 +932,7 @@ the whole drawing in one piece.
 ### Example: the Caelundas tag tree
 
 The `render-tag-tree` target in `caelundas-db` runs `render-tree-data` over the
-`tags` table of `tag.entity.ts`, a closure-table tree, with the connection built
+`tags` table of `tag.entities.ts`, a closure-table tree, with the connection built
 from `CAELUNDAS_POSTGRES_*` in the shell:
 
 ```bash

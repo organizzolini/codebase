@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { DATABASE_ENTITIES } from "../database/data-source.constants";
 
-import { Subject } from "./modules/subject/subject.entity";
+import { Subject } from "./modules/subject/subject.entities";
 import { SUBJECT_ENTITIES, SUBJECT_TYPES } from "./subject.constants";
 
 const KEBAB_CASE_PATTERN = /^[a-z]+(?:-[a-z]+)*$/u;

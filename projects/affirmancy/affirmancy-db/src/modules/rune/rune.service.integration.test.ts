@@ -6,8 +6,8 @@ import {
   startAffirmancyDatabase,
 } from "../../../testing/affirmancy-database.fixture";
 
-import { RuneAett } from "./modules/rune-aett/rune-aett.entity";
-import { Rune } from "./modules/rune/rune.entity";
+import { RuneAett } from "./modules/rune-aett/rune-aett.entities";
+import { Rune } from "./modules/rune/rune.entities";
 import { RuneService } from "./rune.service";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";

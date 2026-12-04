@@ -5,14 +5,14 @@ import { createDataSource } from "@codebase/persistence";
 import { Migration1795470728582 } from "../../../migrations/1795470728582-migration";
 
 import { DATABASE_PROJECT } from "./database.constants";
-import { AggregateMarker } from "./modules/aggregate/aggregate-marker.entity";
-import { CharacteristicPairCount } from "./modules/aggregate/characteristic-pair-count.entity";
-import { CharacteristicShapeCount } from "./modules/aggregate/characteristic-shape-count.entity";
-import { CharacteristicValueCount } from "./modules/aggregate/characteristic-value-count.entity";
-import { ShapeCount } from "./modules/aggregate/shape-count.entity";
-import { Characteristic } from "./modules/characteristic/characteristic.entity";
-import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entity";
-import { Meander } from "./modules/meander/meander.entity";
+import { AggregateMarker } from "./modules/aggregate/aggregate-marker.entities";
+import { CharacteristicPairCount } from "./modules/aggregate/characteristic-pair-count.entities";
+import { CharacteristicShapeCount } from "./modules/aggregate/characteristic-shape-count.entities";
+import { CharacteristicValueCount } from "./modules/aggregate/characteristic-value-count.entities";
+import { ShapeCount } from "./modules/aggregate/shape-count.entities";
+import { Characteristic } from "./modules/characteristic/characteristic.entities";
+import { MeanderCharacteristic } from "./modules/characteristic/meander-characteristic.entities";
+import { Meander } from "./modules/meander/meander.entities";
 
 /** Tables shared by every meanderaw-schema app. */
 export const DATABASE_ENTITIES = [

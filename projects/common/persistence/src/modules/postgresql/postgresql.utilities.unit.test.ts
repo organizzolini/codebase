@@ -3,8 +3,8 @@ import { DataSource, MigrationExecutor } from "typeorm";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 
-import { Network } from "../../../testing/fixtures/graphs/generated/network.entity";
-import { Station } from "../../../testing/fixtures/graphs/generated/station.entity";
+import { Network } from "../../../testing/fixtures/graphs/generated/network.entities";
+import { Station } from "../../../testing/fixtures/graphs/generated/station.entities";
 
 import {
   MigrationFailedError,
@@ -164,11 +164,11 @@ describe("database utilities", () => {
     it("passes the entities and migrations through", () => {
       expect(
         postgresDataSourceOptions(connection, {
-          entities: ["src/**/*.entity.ts"],
+          entities: ["src/**/*.entities.ts"],
           migrations: ["src/modules/fixture-persistence/migrations/*.ts"],
         }),
       ).toMatchObject({
-        entities: ["src/**/*.entity.ts"],
+        entities: ["src/**/*.entities.ts"],
         migrations: ["src/modules/fixture-persistence/migrations/*.ts"],
       });
     });

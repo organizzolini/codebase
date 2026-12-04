@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { SubjectService } from "../../../subject/subject.service";
 
 import { KABBALAH_WORLD_SEEDS } from "./kabbalah-world.constants";
-import { KabbalahWorld } from "./kabbalah-world.entity";
+import { KabbalahWorld } from "./kabbalah-world.entities";
 
 import type { SeedingService } from "../../../database/database.types";
 import type { EntityManager } from "typeorm";

@@ -2,7 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { PostgresqlModule } from "../../src/modules/postgresql/postgresql.module";
 
-import { Widget } from "./widget.entity";
+import { Widget } from "./widget.entities";
 
 /**
  * A project's own database module, of the kind every feature module imports:

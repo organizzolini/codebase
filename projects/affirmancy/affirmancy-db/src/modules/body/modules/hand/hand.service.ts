@@ -1,18 +1,18 @@
 import { Injectable } from "@nestjs/common";
 
-import { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entity";
-import { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entity";
+import { AstrologyPlanet } from "../../../astrology/modules/celestial-body/modules/astrology-planet/astrology-planet.entities";
+import { AstrologySign } from "../../../astrology/modules/zodiac/modules/astrology-sign/astrology-sign.entities";
 import { SubjectService } from "../../../subject/subject.service";
 import { linkedRow, requireRow } from "../../../subject/subject.utilities";
 
 import { HAND_FINGER_SEEDS } from "./hand.constants";
-import { HandFinger } from "./modules/hand-finger/hand-finger.entity";
+import { HandFinger } from "./modules/hand-finger/hand-finger.entities";
 import { HAND_PHALANX_SEEDS } from "./modules/hand-phalanx/hand-phalanx.constants";
-import { HandPhalanx } from "./modules/hand-phalanx/hand-phalanx.entity";
+import { HandPhalanx } from "./modules/hand-phalanx/hand-phalanx.entities";
 import { HAND_REGION_SEEDS } from "./modules/hand-region/hand-region.constants";
-import { HandRegion } from "./modules/hand-region/hand-region.entity";
+import { HandRegion } from "./modules/hand-region/hand-region.entities";
 import { PALM_LINE_SEEDS } from "./modules/palm-line/palm-line.constants";
-import { PalmLine } from "./modules/palm-line/palm-line.entity";
+import { PalmLine } from "./modules/palm-line/palm-line.entities";
 
 import type { SeedingService } from "../../../database/database.types";
 import type { EntityManager } from "typeorm";

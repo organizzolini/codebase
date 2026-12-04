@@ -30,8 +30,8 @@ const GENERATED = path.join(
   "../../../../../testing/fixtures/graphs/generated",
 );
 const GLOBS = [
-  path.join(GENERATED, "network.entity.ts"),
-  path.join(GENERATED, "station.entity.ts"),
+  path.join(GENERATED, "network.entities.ts"),
+  path.join(GENERATED, "station.entities.ts"),
 ];
 
 /** More ids than one batch holds, so a read takes several queries. */

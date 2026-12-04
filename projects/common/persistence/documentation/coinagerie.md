@@ -12,11 +12,11 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **db**: A stray fragment for database; this package's code and docs use the full word, so the headword carries no local role.
 - **degree**:
 - **deletable**: The entity base layer that adds soft-delete support, last in the identifiable, creatable, updatable, deletable chain.
-- **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entity.ts`.
+- **department**: A fixture entity with a customized table name and nullable text column, defined by `ErdDepartment` in `department.entities.ts`.
 - **describable**:
 - **district**:
 - **emotable**:
-- **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entity.ts`.
+- **employee**: A fixture entity with an inherited identifier and a many-to-one department relation, defined by `ErdEmployee` in `employee.entities.ts`.
 - **errand**: A root in the render tests' sample tree, the fixture label `--page` tests draw alone.
 - **filetree**:
 - **forest**: The rows of a tree table taken together, whose roots `--limit` and `--page` count and page.

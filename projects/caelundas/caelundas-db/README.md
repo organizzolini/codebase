@@ -10,7 +10,7 @@
 
 ### Entities and migrations
 
-Keep entity classes under `src/` with one `*.entity.ts` file per entity. Add
+Keep entity classes under `src/` in `<module>.entities.ts` files, several per file. Add
 each entity to `DATABASE_ENTITIES` in
 `src/modules/database/data-source.constants.ts`; the shared
 `createDataSource` helper reads this list for TypeORM's migration commands.
@@ -211,7 +211,7 @@ nx run caelundas-db:render-tag-tree --args="--truncate-depth 2 --output-markdown
 ```
 
 The `render-tag-tree` target runs the `persistence` `render-tree-data` command
-over `tag.entity.ts`, a `@Graph` entity whose generated `tag_edges` join its own
+over `Tag` in `facets.entities.ts`, a `@Graph` entity whose generated `tag_edges` join its own
 rows, so a tag with two parents is drawn under each (one node and two edges in the
 flowchart, a listing under each parent in the file tree). `render-tag-graph` runs
 `render-graph-data` over the same entity and draws the edges alone, arrow from parent

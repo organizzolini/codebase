@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { KabbalahWorld } from "../kabbalah/modules/kabbalah-world/kabbalah-world.entity";
+import { KabbalahWorld } from "../kabbalah/modules/kabbalah-world/kabbalah-world.entities";
 import { SubjectService } from "../subject/subject.service";
 import {
   differsFrom,
@@ -9,25 +9,25 @@ import {
 } from "../subject/subject.utilities";
 
 import { ELEMENT_COMPOSITION_SEEDS, ELEMENT_SEEDS } from "./element.constants";
-import { Direction } from "./modules/cycle/modules/direction/direction.entity";
-import { Season } from "./modules/cycle/modules/season/season.entity";
-import { TimeOfDay } from "./modules/cycle/modules/time-of-day/time-of-day.entity";
-import { ElementComposition } from "./modules/elemental/modules/element-composition/element-composition.entity";
-import { ElementOperator } from "./modules/elemental/modules/element-operator/element-operator.entity";
+import { Direction } from "./modules/cycle/modules/direction/direction.entities";
+import { Season } from "./modules/cycle/modules/season/season.entities";
+import { TimeOfDay } from "./modules/cycle/modules/time-of-day/time-of-day.entities";
+import { ElementComposition } from "./modules/elemental/modules/element-composition/element-composition.entities";
+import { ElementOperator } from "./modules/elemental/modules/element-operator/element-operator.entities";
 import {
   DIRECTION_SEEDS,
   ELEMENT_OPERATOR_SEEDS,
   SEASON_SEEDS,
   TIME_OF_DAY_SEEDS,
 } from "./modules/elemental/modules/element/element-lookup.constants";
-import { Element } from "./modules/elemental/modules/element/element.entity";
+import { Element } from "./modules/elemental/modules/element/element.entities";
 import { COLOR_SEEDS } from "./modules/material/modules/color/color.constants";
-import { Color } from "./modules/material/modules/color/color.entity";
+import { Color } from "./modules/material/modules/color/color.entities";
 import { GEMSTONE_SEEDS } from "./modules/material/modules/gemstone/gemstone.constants";
-import { Gemstone } from "./modules/material/modules/gemstone/gemstone.entity";
+import { Gemstone } from "./modules/material/modules/gemstone/gemstone.entities";
 import { METAL_SEEDS } from "./modules/material/modules/metal/metal.constants";
-import { Metal } from "./modules/material/modules/metal/metal.entity";
-import { NumberSubject } from "./modules/number-subject/number-subject.entity";
+import { Metal } from "./modules/material/modules/metal/metal.entities";
+import { NumberSubject } from "./modules/number-subject/number-subject.entities";
 import { NUMBER_SEEDS } from "./modules/number-subject/number.constants";
 
 import type { SeedingService } from "../database/database.types";

@@ -6,7 +6,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { GenerationService } from "./generation.service";
 
-import type { Affirmation } from "./modules/affirmation/affirmation.entity";
+import type { Affirmation } from "./modules/affirmation/affirmation.entities";
 import type { DeepPartial, Repository } from "typeorm";
 
 const moduleOptions = { mocks: [DataSource] };

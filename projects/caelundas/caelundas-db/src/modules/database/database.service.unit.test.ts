@@ -6,12 +6,15 @@ import { refreshMaterializedViews } from "@codebase/persistence";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { DatabaseService } from "./database.service";
-import { TagTree } from "./modules/facets/tag-tree.entity";
-import { CalendarEventTagSet } from "./modules/facts/calendar-event-tag-set.entity";
+import { TagTree } from "./modules/facets/facets.entities";
+import { CalendarEventTagSet } from "./modules/facts/facts.entities";
 
 import type { EntityManager } from "typeorm";
 
-vi.mock("@codebase/persistence", () => ({ refreshMaterializedViews: vi.fn() }));
+vi.mock("@codebase/persistence", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  refreshMaterializedViews: vi.fn(),
+}));
 
 describe(DatabaseService, () => {
   const dataSource = { isInitialized: true };

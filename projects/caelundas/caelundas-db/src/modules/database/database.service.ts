@@ -4,8 +4,8 @@ import { DataSource } from "typeorm";
 
 import { refreshMaterializedViews } from "@codebase/persistence";
 
-import { TagTree } from "./modules/facets/tag-tree.entity";
-import { CalendarEventTagSet } from "./modules/facts/calendar-event-tag-set.entity";
+import { TagTree } from "./modules/facets/facets.entities";
+import { CalendarEventTagSet } from "./modules/facts/facts.entities";
 
 import type { EntityManager } from "typeorm";
 

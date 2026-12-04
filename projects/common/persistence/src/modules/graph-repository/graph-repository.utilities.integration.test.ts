@@ -5,9 +5,9 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import { startPostgresContainer } from "@codebase/persistence/testing";
 
-import { Network } from "../../../testing/fixtures/graphs/generated/network.entity";
-import { ShelfTag } from "../../../testing/fixtures/trees/graphed/shelf-tag.entity";
-import { Widget } from "../../../testing/fixtures/widget.entity";
+import { Network } from "../../../testing/fixtures/graphs/generated/network.entities";
+import { ShelfTag } from "../../../testing/fixtures/trees/graphed/shelf-tag.entities";
+import { Widget } from "../../../testing/fixtures/widget.entities";
 import { postgresDataSourceOptions } from "../postgresql/postgresql.utilities";
 import { withGeneratedEdges } from "../render/modules/render-entities/render-entities-generated.utilities";
 
