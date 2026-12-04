@@ -1,4 +1,5 @@
 import { Injectable } from "@nestjs/common";
+import { InjectRepository } from "@nestjs/typeorm";
 
 import { Tag } from "@codebase/caelundas-db";
 
@@ -6,6 +7,7 @@ import {
   tagMenuFlags,
   tagMetadata,
 } from "./modules/tag-metadata/tag-metadata.utilities";
+import { TAG_EDGE_ENTITY } from "./tags.constants";
 import {
   tagEdgeKey,
   tagExtraParents,
@@ -16,6 +18,10 @@ import {
 } from "./tags.utilities";
 
 import type { KnownTags, TagEdgeRow, TagPath } from "./tags.types";
+import type {
+  GraphDescendantsTree,
+  GraphRepository,
+} from "@codebase/persistence";
 import type { EntityManager } from "typeorm";
 
 /**
@@ -27,7 +33,9 @@ import type { EntityManager } from "typeorm";
 export class TagsService {
   // 🏗 Dependency Injection
 
-  constructor() {}
+  constructor(
+    @InjectRepository(Tag) private readonly tags: GraphRepository<Tag>,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -90,7 +98,7 @@ export class TagsService {
       if (!known.edges.has(tagEdgeKey(parentId, node.id))) {
         this.claimSibling(known, parentId, node);
         await manager
-          .getRepository<TagEdgeRow>("TagEdge")
+          .getRepository<TagEdgeRow>(TAG_EDGE_ENTITY)
           .insert({ sourceNode: parentId, targetNode: node.id });
         known.edges.add(tagEdgeKey(parentId, node.id));
       }
@@ -132,6 +140,33 @@ export class TagsService {
   }
 
   /**
+   * Records a stored node and the tags beneath it, under each parent they were found under.
+   */
+  private readTree(
+    known: KnownTags,
+    node: GraphDescendantsTree<Tag>,
+    parentId: null | string,
+  ): void {
+    known.ids.set(tagNodeKey(parentId, node.name), node.id);
+    known.slugs.set(tagNodeKey(parentId, node.slug), node.name);
+    known.flags.set(node.id, {
+      isDefaultGroup: node.isDefaultGroup,
+      isFilterable: node.isFilterable,
+      isGroupable: node.isGroupable,
+      isSelectable: node.isSelectable,
+      isSortable: node.isSortable,
+    });
+
+    if (parentId !== null) {
+      known.edges.add(tagEdgeKey(parentId, node.id));
+    }
+
+    for (const child of node.children) {
+      this.readTree(known, child, node.id);
+    }
+  }
+
+  /**
    * Saves the node a path ends in, under its parent, and returns its id.
    */
   private async saveNode(
@@ -155,7 +190,7 @@ export class TagsService {
 
     if (parentId !== null) {
       await manager
-        .getRepository<TagEdgeRow>("TagEdge")
+        .getRepository<TagEdgeRow>(TAG_EDGE_ENTITY)
         .insert({ sourceNode: parentId, targetNode: saved.id });
       known.edges.add(tagEdgeKey(parentId, saved.id));
     }
@@ -197,65 +232,16 @@ export class TagsService {
     manager: EntityManager,
     paths: readonly TagPath[],
   ): Promise<Map<string, string>> {
-    const stored = await manager.getRepository(Tag).find({
-      select: {
-        id: true,
-        isDefaultGroup: true,
-        isFilterable: true,
-        isGroupable: true,
-        isSelectable: true,
-        isSortable: true,
-        name: true,
-        slug: true,
-      },
-    });
-    const edges = await manager.getRepository<TagEdgeRow>("TagEdge").find();
-    const parentsOf = new Map<string, string[]>();
-
-    for (const { sourceNode, targetNode } of edges) {
-      parentsOf.set(targetNode, [
-        ...(parentsOf.get(targetNode) ?? []),
-        sourceNode,
-      ]);
-    }
-
     const known: KnownTags = {
-      edges: new Set(
-        edges.map(({ sourceNode, targetNode }) =>
-          tagEdgeKey(sourceNode, targetNode),
-        ),
-      ),
-      flags: new Map(
-        stored.map(
-          ({
-            id,
-            isDefaultGroup,
-            isFilterable,
-            isGroupable,
-            isSelectable,
-            isSortable,
-          }) => [
-            id,
-            {
-              isDefaultGroup,
-              isFilterable,
-              isGroupable,
-              isSelectable,
-              isSortable,
-            },
-          ],
-        ),
-      ),
+      edges: new Set(),
+      flags: new Map(),
       ids: new Map(),
       slugs: new Map(),
     };
 
     // A node is found under each of its parents, or as a root when it has none.
-    for (const tag of stored) {
-      for (const parentId of parentsOf.get(tag.id) ?? [null]) {
-        known.ids.set(tagNodeKey(parentId, tag.name), tag.id);
-        known.slugs.set(tagNodeKey(parentId, tag.slug), tag.name);
-      }
+    for (const root of await this.tags.getRoots()) {
+      this.readTree(known, await this.tags.findDescendantsTree(root), null);
     }
 
     const resolved = new Map<string, string>();

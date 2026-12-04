@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
+
 import { TagsService } from "./tags.service";
 
 /**
@@ -9,7 +11,7 @@ import { TagsService } from "./tags.service";
 @Module({
   controllers: [],
   exports: [TagsService],
-  imports: [],
+  imports: [CaelundasDatabaseModule],
   providers: [TagsService],
 })
 export class TagsModule {}

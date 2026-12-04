@@ -18,3 +18,6 @@ export const FACTS_MEASURE_SLUGS = [
   "first-start",
   "last-start",
 ] as const;
+
+/** Milliseconds in one minute. */
+export const MILLISECONDS_PER_MINUTE = 60_000;

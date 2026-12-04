@@ -1,12 +1,9 @@
 import { Injectable } from "@nestjs/common";
-import { InjectDataSource } from "@nestjs/typeorm";
 import { Command, CommandRunner } from "nest-commander";
-import { DataSource } from "typeorm";
 
-import { CaelundasDatabaseService } from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
 
-import { FactsService } from "../facts/facts.service";
+import { CalendarEventsService } from "../calendar-events/calendar-events.service";
 
 /**
  * Refreshes the metrics tag sets and facts by hand, with no ingest. An
@@ -23,10 +20,7 @@ export class RefreshMetricsCommand extends CommandRunner {
 
   constructor(
     private readonly logger: LoggerService,
-    private readonly databaseService: CaelundasDatabaseService,
-    private readonly factsService: FactsService,
-    @InjectDataSource()
-    private readonly dataSource: DataSource,
+    private readonly calendarEventsService: CalendarEventsService,
   ) {
     super();
     this.logger.setContext(RefreshMetricsCommand.name);
@@ -44,8 +38,7 @@ export class RefreshMetricsCommand extends CommandRunner {
   async run(): Promise<void> {
     const started = Date.now();
 
-    await this.databaseService.refreshViews(this.dataSource.manager);
-    await this.factsService.refresh(this.dataSource.manager);
+    await this.calendarEventsService.refreshMetrics();
 
     this.logger.info("🔄 Refreshed the metrics facts", undefined, {
       milliseconds: Date.now() - started,

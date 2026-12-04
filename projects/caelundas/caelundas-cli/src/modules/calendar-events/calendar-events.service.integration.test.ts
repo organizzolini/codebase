@@ -270,7 +270,7 @@ describe("calendar events service integration", () => {
     expect(Number(tagRollups?.count)).toBeGreaterThan(0);
   });
 
-  it("stores no event when the metrics refresh fails", async () => {
+  it("keeps the committed events and their tags when the metrics refresh fails", async () => {
     expect.hasAssertions();
 
     vi.spyOn(
@@ -284,8 +284,8 @@ describe("calendar events service integration", () => {
         philadelphia,
       ),
     ).rejects.toThrow("refresh failed");
-    await expect(repository.countBy({ name: "Rolled back" })).resolves.toBe(0);
-    await expect(tags.countBy({ name: "rolled back tag" })).resolves.toBe(0);
+    await expect(repository.countBy({ name: "Rolled back" })).resolves.toBe(1);
+    await expect(tags.countBy({ name: "rolled back tag" })).resolves.toBe(1);
   });
 
   it("stores an instant as a timestamptz and reads it back as a UTC moment", async () => {

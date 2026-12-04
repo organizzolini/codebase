@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 
 import {
   CaelundasDatabaseService,
@@ -68,12 +68,9 @@ export class CalendarEventsService {
     eventIds: readonly string[],
     links: readonly CalendarEventTagLink[],
   ): Promise<void> {
-    await manager
-      .createQueryBuilder()
-      .delete()
-      .from(CalendarEventTag)
-      .where("calendarEventId IN (:...eventIds)", { eventIds })
-      .execute();
+    await manager.getRepository(CalendarEventTag).delete({
+      calendarEventId: In([...eventIds]),
+    });
 
     for (
       let offset = 0;
@@ -182,12 +179,12 @@ export class CalendarEventsService {
     return ids;
   }
 
-  /** Rebuilds the read model from the stored events, in one transaction. */
+  /** Rebuilds the read model from the stored events: the views, then the facts. */
   async refreshMetrics(): Promise<void> {
-    await this.calendarEventRepository.manager.transaction(async (manager) => {
-      await this.databaseService.refreshViews(manager);
-      await this.factsService.refresh(manager);
-    });
+    await this.databaseService.refreshViews(
+      this.calendarEventRepository.manager,
+    );
+    await this.factsService.refresh();
   }
 
   /**
@@ -235,7 +232,7 @@ export class CalendarEventsService {
 
   /**
    * Writes one observer's events in a single transaction, then rebuilds the read
-   * model unless `options.refreshMetrics` is false, for a caller that writes in
+   * model, once it commits, unless `options.refreshMetrics` is false, for a caller that writes in
    * several calls and refreshes once at the end. A repeated key keeps its last
    * occurrence.
    */
@@ -288,12 +285,11 @@ export class CalendarEventsService {
           this.toTagLinks(batch, ids, tagIds),
         );
       }
-
-      if (refreshMetrics) {
-        await this.databaseService.refreshViews(manager);
-        await this.factsService.refresh(manager);
-      }
     });
+
+    if (refreshMetrics) {
+      await this.refreshMetrics();
+    }
 
     this.logger.info("💾 Stored events", undefined, {
       count: keyed.length,

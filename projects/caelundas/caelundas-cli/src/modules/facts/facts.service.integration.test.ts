@@ -13,6 +13,7 @@ import {
 } from "../../../testing/support/database";
 import { tagRepository } from "../../../testing/support/tag-repository";
 
+import { FactsModule } from "./facts.module";
 import { FactsService } from "./facts.service";
 
 import type { TagRepository } from "../../../testing/support/tag-repository";
@@ -38,8 +39,8 @@ describe(FactsService, () => {
   let event: CalendarEvent;
 
   beforeAll(async () => {
-    database = await startCaelundasDatabase();
-    service = new FactsService();
+    database = await startCaelundasDatabase([FactsModule]);
+    service = database.module.get(FactsService);
     views = database.module.get(CaelundasDatabaseService);
     tags = tagRepository(database.dataSource);
   }, DATABASE_TIMEOUT_MILLISECONDS);
@@ -78,7 +79,7 @@ describe(FactsService, () => {
   /** Refreshes the read model. */
   async function refresh(): Promise<void> {
     await views.refreshViews(database.dataSource.manager);
-    await service.refresh(database.dataSource.manager);
+    await service.refresh();
   }
 
   /** The tags that have a day-and-tag filter, sorted. */
@@ -288,26 +289,6 @@ describe(FactsService, () => {
     );
 
     expect(counts).toStrictEqual({ facts: "0", filters: "0" });
-  });
-
-  it("runs inside the caller's transaction, so a rollback keeps the earlier facts", async () => {
-    expect.hasAssertions();
-
-    await refresh();
-    await database
-      .repository(CalendarEventTag)
-      .delete({ calendarEventId: event.id });
-
-    await database.dataSource.manager
-      .transaction(async (manager) => {
-        await views.refreshViews(manager);
-        await service.refresh(manager);
-
-        throw new Error("roll back");
-      })
-      .catch(() => {});
-
-    await expect(countTagDays()).resolves.toBe(3);
   });
 
   it("keeps the filters, and their ids, when a refresh finds nothing changed", async () => {

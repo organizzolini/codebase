@@ -12,18 +12,6 @@ export interface FactsCell {
   readonly tagId: null | string;
 }
 
-/** One grouped row as Postgres returns it, every number as text or float. */
-export interface FactsCellRow {
-  readonly day: string;
-  readonly events: string;
-  readonly firstStart: number;
-  readonly lastStart: number;
-  readonly minutes: null | string;
-  readonly perfective: string;
-  readonly progressive: string;
-  readonly tagId?: null | string;
-}
-
 /** The ids of the groups facts are measured over. */
 export interface FactsGroups {
   /** The group of one local day's filters. */

@@ -2,7 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { getDataSourceToken } from "@nestjs/typeorm";
+import { getRepositoryToken } from "@nestjs/typeorm";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
@@ -53,11 +53,13 @@ describe(SkyfieldService, () => {
   const testingModuleOptions = {
     providers: [
       {
-        provide: getDataSourceToken(),
+        provide: getRepositoryToken(Star),
         useValue: {
-          transaction: async (
-            work: (transaction: EntityManager) => Promise<unknown>,
-          ): Promise<unknown> => work(manager),
+          manager: {
+            transaction: async (
+              work: (transaction: EntityManager) => Promise<unknown>,
+            ): Promise<unknown> => work(manager),
+          },
         },
       },
     ],

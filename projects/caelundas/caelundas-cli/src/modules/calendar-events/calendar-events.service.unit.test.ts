@@ -21,8 +21,8 @@ describe(CalendarEventsService, () => {
 
   const testingModuleOptions = {
     providers: [
-      TagsService,
-      FactsService,
+      { provide: TagsService, useValue: {} },
+      { provide: FactsService, useValue: {} },
       { provide: CaelundasDatabaseService, useValue: {} },
       { provide: getRepositoryToken(CalendarEvent), useValue: {} },
     ],

@@ -14,6 +14,7 @@ import {
 } from "../../../testing/support/database";
 import { tagRepository } from "../../../testing/support/tag-repository";
 
+import { FactsModule } from "./facts.module";
 import { FactsService } from "./facts.service";
 
 import type { TagRepository } from "../../../testing/support/tag-repository";
@@ -169,7 +170,7 @@ describe("metrics facts", () => {
   /** Refreshes the read model. */
   async function refresh(): Promise<void> {
     await views.refreshViews(database.dataSource.manager);
-    await service.refresh(database.dataSource.manager);
+    await service.refresh();
   }
 
   /** The raw and fact rows for a window, whole set first. */
@@ -186,8 +187,8 @@ describe("metrics facts", () => {
   }
 
   beforeAll(async () => {
-    database = await startCaelundasDatabase();
-    service = new FactsService();
+    database = await startCaelundasDatabase([FactsModule]);
+    service = database.module.get(FactsService);
     views = database.module.get(CaelundasDatabaseService);
     tags = tagRepository(database.dataSource);
   }, DATABASE_TIMEOUT_MILLISECONDS);

@@ -1,8 +1,8 @@
 import { readFile } from "node:fs/promises";
 
 import { Injectable } from "@nestjs/common";
-import { InjectDataSource } from "@nestjs/typeorm";
-import { DataSource } from "typeorm";
+import { InjectRepository } from "@nestjs/typeorm";
+import { Repository } from "typeorm";
 
 import { Constellation, Star } from "@codebase/caelundas-db";
 import { LoggerService } from "@codebase/observability";
@@ -27,8 +27,8 @@ export class SkyfieldService {
   // 🏗 Dependency Injection
 
   constructor(
-    @InjectDataSource()
-    private readonly dataSource: DataSource,
+    @InjectRepository(Star)
+    private readonly stars: Repository<Star>,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(SkyfieldService.name);
@@ -94,7 +94,7 @@ export class SkyfieldService {
     ]);
     const rows = buildSkyfieldRows({ constellations, lines, stars });
 
-    await this.dataSource.transaction(async (manager) =>
+    await this.stars.manager.transaction(async (manager) =>
       this.replace(manager, rows),
     );
     this.logger.info("🌌 Ingested the skyfield", undefined, {

@@ -1,5 +1,7 @@
 import { Module } from "@nestjs/common";
 
+import { CaelundasDatabaseModule } from "@codebase/caelundas-db";
+
 import { FactsService } from "./facts.service";
 
 /**
@@ -8,7 +10,7 @@ import { FactsService } from "./facts.service";
 @Module({
   controllers: [],
   exports: [FactsService],
-  imports: [],
+  imports: [CaelundasDatabaseModule],
   providers: [FactsService],
 })
 export class FactsModule {}

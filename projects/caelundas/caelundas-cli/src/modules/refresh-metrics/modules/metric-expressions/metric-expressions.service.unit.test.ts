@@ -3,7 +3,7 @@ import os from "node:os";
 import path from "node:path";
 
 import { createMock } from "@golevelup/ts-vitest";
-import { getDataSourceToken } from "@nestjs/typeorm";
+import { getRepositoryToken } from "@nestjs/typeorm";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { Measure, Metric, MetricExpression } from "@codebase/caelundas-db";
@@ -12,7 +12,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { MetricExpressionsCheckError } from "./metric-expressions.constants";
 import { MetricExpressionsService } from "./metric-expressions.service";
 
-import type { DataSource } from "typeorm";
+import type { Repository } from "typeorm";
 
 /** One metric, `events`, whose expression is the measure of the same slug. */
 const METRICS = [
@@ -33,16 +33,17 @@ const EXPRESSIONS = [
   }),
 ];
 
-/** A data source whose repositories answer the two reads with the rows above. */
-function dataSource(): DataSource {
-  return createMock<DataSource>({
-    getRepository: (target: unknown) => ({
-      find: vi
-        .fn()
-        .mockResolvedValue(target === Metric ? METRICS : EXPRESSIONS),
-    }),
-  });
-}
+/** The repositories, answering the two reads with the rows above. */
+const repositories = (): [Repository<Metric>, Repository<MetricExpression>] => [
+  createMock<Repository<Metric>>({
+    find: vi.fn<Repository<Metric>["find"]>().mockResolvedValue(METRICS),
+  }),
+  createMock<Repository<MetricExpression>>({
+    find: vi
+      .fn<Repository<MetricExpression>["find"]>()
+      .mockResolvedValue(EXPRESSIONS),
+  }),
+];
 
 describe(MetricExpressionsService, () => {
   let directory: string;
@@ -59,14 +60,17 @@ describe(MetricExpressionsService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(MetricExpressionsService, {
-      providers: [{ provide: getDataSourceToken(), useValue: dataSource() }],
+      providers: [
+        { provide: getRepositoryToken(Metric), useValue: {} },
+        { provide: getRepositoryToken(MetricExpression), useValue: {} },
+      ],
     });
 
     expect(instance).toBeInstanceOf(MetricExpressionsService);
   });
 
   it("reads a tree for each metric", async () => {
-    const trees = await new MetricExpressionsService(dataSource()).read();
+    const trees = await new MetricExpressionsService(...repositories()).read();
 
     expect(trees).toStrictEqual([
       {
@@ -79,7 +83,7 @@ describe(MetricExpressionsService, () => {
   });
 
   it("writes the block into the file, and a check of it then passes", async () => {
-    const service = new MetricExpressionsService(dataSource());
+    const service = new MetricExpressionsService(...repositories());
 
     await service.sync({ check: false, outputMarkdown: file });
 
@@ -93,7 +97,7 @@ describe(MetricExpressionsService, () => {
     fs.writeFileSync(file, "# Stale\n");
 
     await expect(
-      new MetricExpressionsService(dataSource()).sync({
+      new MetricExpressionsService(...repositories()).sync({
         check: true,
         outputMarkdown: file,
       }),
