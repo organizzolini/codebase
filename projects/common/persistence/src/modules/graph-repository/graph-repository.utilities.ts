@@ -243,6 +243,17 @@ async function nodesOf<Node extends ObjectLiteral>(
     .getMany();
 }
 
+/** `found` without the nodes the walk started from. */
+function otherThan<Node extends ObjectLiteral>(
+  context: GraphContext<Node>,
+  nodes: GraphNodes<Node>,
+  found: readonly Node[],
+): Node[] {
+  const own = keysOf(context, nodes);
+
+  return found.filter((node) => !own.includes(keyOf(context, node)));
+}
+
 /** The counts and query builders of the walks. */
 function queriesOf<Node extends ObjectLiteral>(
   context: GraphContext<Node>,
@@ -290,24 +301,47 @@ function relativesOf<Node extends ObjectLiteral>(
   context: GraphContext<Node>,
 ): Pick<
   GraphNavigation<Node>,
-  "getChildren" | "getParents" | "getSiblings" | "isAncestor"
+  | "getAncestors"
+  | "getChildren"
+  | "getDescendants"
+  | "getLeaves"
+  | "getParents"
+  | "getRoots"
+  | "getSiblings"
+  | "isAncestor"
 > {
   const up = [context.targetColumn, context.sourceColumn] as const;
   const down = [context.sourceColumn, context.targetColumn] as const;
 
   return {
+    getAncestors: async (nodes, options) =>
+      otherThan(
+        context,
+        nodes,
+        await find(context, nodes, { options, step: up }),
+      ),
     getChildren: async (nodes, options) =>
       nodesOf(
         context,
         await adjacent(context, keysOf(context, nodes), down),
         options,
       ),
+    getDescendants: async (nodes, options) =>
+      otherThan(
+        context,
+        nodes,
+        await find(context, nodes, { options, step: down }),
+      ),
+    getLeaves: async (options) =>
+      withoutEdge(context, context.sourceColumn, options),
     getParents: async (nodes, options) =>
       nodesOf(
         context,
         await adjacent(context, keysOf(context, nodes), up),
         options,
       ),
+    getRoots: async (options) =>
+      withoutEdge(context, context.targetColumn, options),
     getSiblings: async (nodes, options) => {
       const own = keysOf(context, nodes);
       const parents = await adjacent(context, own, up);

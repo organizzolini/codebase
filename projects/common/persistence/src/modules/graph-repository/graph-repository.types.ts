@@ -120,17 +120,35 @@ export interface GraphNavigation<Node extends ObjectLiteral> {
   /** The nodes with no parents. */
   findRoots: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
 
+  /** Every node above `nodes`, never `nodes` themselves. */
+  getAncestors: (
+    nodes: GraphNodes<Node>,
+    options?: GraphFindOptions<Node>,
+  ) => Promise<Node[]>;
+
   /** The nodes the given ones refine into, one edge down. */
   getChildren: (
     nodes: GraphNodes<Node>,
     options?: GraphFindOptions<Node>,
   ) => Promise<Node[]>;
 
+  /** Every node beneath `nodes`, never `nodes` themselves. */
+  getDescendants: (
+    nodes: GraphNodes<Node>,
+    options?: GraphFindOptions<Node>,
+  ) => Promise<Node[]>;
+
+  /** The nodes with no children; `findLeaves` by the other name. */
+  getLeaves: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
+
   /** The nodes the given ones refine, one edge up. */
   getParents: (
     nodes: GraphNodes<Node>,
     options?: GraphFindOptions<Node>,
   ) => Promise<Node[]>;
+
+  /** The nodes with no parents; `findRoots` by the other name. */
+  getRoots: (options?: GraphFindOptions<Node>) => Promise<Node[]>;
 
   /** The other children of the given nodes' parents, never the given nodes. */
   getSiblings: (

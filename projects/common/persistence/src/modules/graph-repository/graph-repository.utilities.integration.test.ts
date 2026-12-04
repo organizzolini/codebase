@@ -101,6 +101,19 @@ describe(createGraphRepository, () => {
     await expect(shelves.findDescendants([])).resolves.toStrictEqual([]);
   });
 
+  it("gets the ancestors and descendants, never the start, and the roots and leaves by those names", async () => {
+    expect.hasAssertions();
+
+    await expect(names(shelves.getAncestors(5))).resolves.toStrictEqual([
+      1, 2, 3, 4,
+    ]);
+    await expect(names(shelves.getDescendants([2, 3]))).resolves.toStrictEqual([
+      4, 5,
+    ]);
+    await expect(names(shelves.getRoots())).resolves.toStrictEqual([1, 6]);
+    await expect(names(shelves.getLeaves())).resolves.toStrictEqual([5, 6]);
+  });
+
   it("accepts a node row as well as its key", async () => {
     expect.hasAssertions();
 
