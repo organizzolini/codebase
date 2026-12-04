@@ -8,11 +8,15 @@ import { createTagIndex } from "../../../testing/tag-index";
 import { MAXIMUM_GROUP_LEVELS } from "./grouping.constants";
 import { GroupingService } from "./grouping.service";
 import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { EventGroupLevel } from "./grouping.types";
 
-const service = new GroupingService(new GroupingLabelsService());
+const service = new GroupingService(
+  new GroupingLabelsService(),
+  new GroupingTreeService(),
+);
 
 const ROOT = "0199b1a0-0000-7000-8000-000000000002";
 const PLANET = "0199b1a0-0000-7000-8000-000000000003";
@@ -76,7 +80,7 @@ describe(GroupingService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(GroupingService, {
-      providers: [GroupingLabelsService],
+      providers: [GroupingLabelsService, GroupingTreeService],
     });
 
     expect(instance).toBeInstanceOf(GroupingService);

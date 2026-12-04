@@ -12,11 +12,8 @@ import {
 import { TagsService } from "../tags/tags.service";
 
 import { DEFAULT_TIMEZONE } from "./metrics.constants";
-import { collectRows, toSpans } from "./metrics.utilities";
-import {
-  buildMetricTree,
-  toMetricValues,
-} from "./modules/tree/metrics-tree.utilities";
+import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
+import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
 import type { CatalogMetric, MetricCatalog } from "../measures/measures.types";
 import type {
@@ -41,6 +38,8 @@ export class MetricsService {
     private readonly groupingService: GroupingService,
     private readonly measuresService: MeasuresService,
     private readonly tagsService: TagsService,
+    private readonly rowsService: MetricsRowsService,
+    private readonly treeService: MetricsTreeService,
   ) {}
 
   // 🔐 Private Fields
@@ -84,7 +83,7 @@ export class MetricsService {
       );
 
     return {
-      rows: collectRows(
+      rows: this.rowsService.collectRows(
         this.groupingService.tree(events, query.grouping, names),
         {
           index: query.index,
@@ -107,7 +106,7 @@ export class MetricsService {
     const metrics = resolveMetrics(catalog, query.metrics);
     const dataset = await this.eventsService.describeDataset();
     const timezone = dataset?.timezone ?? DEFAULT_TIMEZONE;
-    const spans = toSpans(
+    const spans = this.rowsService.toSpans(
       {
         dates: this.filteringService.readDateRange(query.filter),
         period: query.period,
@@ -139,7 +138,7 @@ export class MetricsService {
           });
 
     return {
-      groups: buildMetricTree({
+      groups: this.treeService.buildMetricTree({
         children: [
           ...current.rows.children,
           ...(previous?.rows.children ?? []),
@@ -154,7 +153,7 @@ export class MetricsService {
         ]),
       }),
       timezone,
-      total: toMetricValues(metrics, {
+      total: this.treeService.toMetricValues(metrics, {
         compare: previous !== null,
         current: current.total,
         previous: previous?.total,

@@ -11,6 +11,7 @@ import { EventFilterValuesService } from "../filtering/modules/values/event-filt
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { MeasuresService } from "../measures/measures.service";
 import { TagsService } from "../tags/tags.service";
 
@@ -53,6 +54,7 @@ describe(MetricsResolver, () => {
         EventFilterValuesService,
         FilteringService,
         GroupingLabelsService,
+        GroupingTreeService,
         GroupingService,
         { provide: MetricsService, useValue: { findMetrics } },
         { provide: MeasuresService, useValue: { describe: describeCatalog } },

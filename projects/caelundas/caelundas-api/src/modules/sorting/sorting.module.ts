@@ -2,6 +2,7 @@ import { Module } from "@nestjs/common";
 
 import { TagsModule } from "../tags/tags.module";
 
+import { SortingOrderService } from "./modules/order/sorting-order.service";
 import { SortingService } from "./sorting.service";
 
 /**
@@ -12,6 +13,6 @@ import { SortingService } from "./sorting.service";
   controllers: [],
   exports: [SortingService],
   imports: [TagsModule],
-  providers: [SortingService],
+  providers: [SortingOrderService, SortingService],
 })
 export class SortingModule {}

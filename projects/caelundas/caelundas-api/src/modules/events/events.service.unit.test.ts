@@ -18,6 +18,8 @@ import { EventFilterNumbersService } from "../filtering/modules/values/event-fil
 import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
+import { SortingOrderService } from "../sorting/modules/order/sorting-order.service";
 import { SortingService } from "../sorting/sorting.service";
 import { TagsService } from "../tags/tags.service";
 
@@ -64,7 +66,9 @@ async function build(
       EventFilterValuesService,
       FilteringService,
       GroupingLabelsService,
+      GroupingTreeService,
       GroupingService,
+      SortingOrderService,
       SortingService,
       { provide: TagsService, useValue: tags },
       {

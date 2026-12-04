@@ -12,10 +12,13 @@ import { EventFilterNumbersService } from "../filtering/modules/values/event-fil
 import { EventFilterValuesService } from "../filtering/modules/values/event-filter-values.service";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { MeasuresService } from "../measures/measures.service";
 import { TagsService } from "../tags/tags.service";
 
 import { MetricsService } from "./metrics.service";
+import { MetricsRowsService } from "./modules/rows/metrics-rows.service";
+import { MetricsTreeService } from "./modules/tree/metrics-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { EventFilterGroup } from "../filtering/filtering.types";
@@ -61,7 +64,10 @@ async function build(
       EventFilterValuesService,
       FilteringService,
       GroupingLabelsService,
+      GroupingTreeService,
       GroupingService,
+      MetricsRowsService,
+      MetricsTreeService,
       { provide: TagsService, useValue: tags },
       {
         provide: EventsService,
@@ -128,6 +134,8 @@ describe(MetricsService, () => {
         { provide: GroupingService, useValue: {} },
         { provide: MeasuresService, useValue: {} },
         { provide: TagsService, useValue: {} },
+        { provide: MetricsRowsService, useValue: {} },
+        { provide: MetricsTreeService, useValue: {} },
       ],
     });
 

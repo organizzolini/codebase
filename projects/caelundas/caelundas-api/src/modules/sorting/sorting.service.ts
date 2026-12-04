@@ -3,8 +3,8 @@ import { BadRequestException, Injectable } from "@nestjs/common";
 import { TAG_ROOT_PREFIX } from "../tags/tags.constants";
 import { TagsService } from "../tags/tags.service";
 
+import { SortingOrderService } from "./modules/order/sorting-order.service";
 import { SORT_KEYS, sortLevelSchema } from "./sorting.constants";
-import { createTagRanks, orderEvents, orderGroups } from "./sorting.utilities";
 
 import type { CalendarEventEntity } from "../events/events.entities";
 import type { GroupNode } from "../grouping/grouping.types";
@@ -22,7 +22,10 @@ import type { SortLevel, TagRanks } from "./sorting.types";
 export class SortingService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly tagsService: TagsService) {}
+  constructor(
+    private readonly tagsService: TagsService,
+    private readonly orderService: SortingOrderService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -47,7 +50,7 @@ export class SortingService {
     levels: readonly SortLevel[],
     ranks: TagRanks,
   ): Event[] {
-    return orderEvents(events, levels, ranks);
+    return this.orderService.orderEvents(events, levels, ranks);
   }
 
   /**
@@ -58,14 +61,14 @@ export class SortingService {
     levels: readonly SortLevel[],
     ranks: TagRanks,
   ): GroupNode[] {
-    return orderGroups(nodes, levels, ranks);
+    return this.orderService.orderGroups(nodes, levels, ranks);
   }
 
   /**
    * How tags rank when sorting by a tag, read from the facets.
    */
   public rank(facets: readonly EventFacetEntity[]): TagRanks {
-    return createTagRanks(facets);
+    return this.orderService.createTagRanks(facets);
   }
 
   /**

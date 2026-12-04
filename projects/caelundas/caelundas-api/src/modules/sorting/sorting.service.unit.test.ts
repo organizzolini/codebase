@@ -5,6 +5,7 @@ import { buildTestingModule } from "@codebase/testing/nestjs";
 import { createTagIndex, TAGS_PROVIDERS } from "../../../testing/tag-index";
 import { TagsService } from "../tags/tags.service";
 
+import { SortingOrderService } from "./modules/order/sorting-order.service";
 import { SortingService } from "./sorting.service";
 
 import type { TagSpec } from "../../../testing/tag-index";
@@ -32,7 +33,7 @@ async function create(): Promise<{
   tags: TagsService;
 }> {
   const { instance, module } = await buildTestingModule(SortingService, {
-    providers: TAGS_PROVIDERS,
+    providers: [...TAGS_PROVIDERS, SortingOrderService],
   });
 
   return { service: instance, tags: module.get(TagsService) };
@@ -43,7 +44,7 @@ describe(SortingService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(SortingService, {
-      providers: TAGS_PROVIDERS,
+      providers: [...TAGS_PROVIDERS, SortingOrderService],
     });
 
     expect(instance).toBeInstanceOf(SortingService);

@@ -1,3 +1,4 @@
+import { createMock } from "@golevelup/ts-vitest";
 import { describe, expect, it } from "vitest";
 
 import { createTags } from "../../../../../testing/tag-index";
@@ -8,6 +9,7 @@ import type { TagSpec } from "../../../../../testing/tag-index";
 import type { TagsService } from "../../../tags/tags.service";
 import type { TagIndex } from "../../../tags/tags.types";
 
+const BLOCKED = new Set(["header"]);
 const NO_GROUP: TagSpec = {
   flags: { isGroupable: false },
   id: "no-group",
@@ -104,5 +106,81 @@ describe(GroupableService, () => {
     const facets = service.defaultFacets(tags.toFacetRows(index));
 
     expect(facets.map((facet) => facet.tag.name)).toStrictEqual(["Planet"]);
+  });
+
+  describe("level filtering", () => {
+    const service = new GroupableService(createMock<TagsService>());
+
+    describe("keepLevel", () => {
+      it("drops a level whose parent or root is blocked", () => {
+        expect(
+          service.keepLevel({ field: "tag:root", parent: "header" }, BLOCKED),
+        ).toBeUndefined();
+        expect(
+          service.keepLevel({ field: "tag:header" }, BLOCKED),
+        ).toBeUndefined();
+        expect(service.keepLevel(null, BLOCKED)).toBeUndefined();
+      });
+
+      it("drops a blocked tag from a level's picks, and the level when none is left", () => {
+        expect(
+          service.keepLevel(
+            { field: "tag:root", tags: ["header", "leaf"] },
+            BLOCKED,
+          ),
+        ).toStrictEqual({ field: "tag:root", tags: ["leaf"] });
+        expect(
+          service.keepLevel({ field: "tag:root", tags: ["header"] }, BLOCKED),
+        ).toBeUndefined();
+      });
+
+      it("keeps a level that names no blocked tag, and a calendar field", () => {
+        const level = { field: "tag:root", parent: "leaf" };
+
+        expect(service.keepLevel(level, BLOCKED)).toBe(level);
+        expect(service.keepLevel({ field: "day" }, BLOCKED)).toStrictEqual({
+          field: "day",
+        });
+      });
+    });
+
+    describe("sanitizeLevels", () => {
+      it("drops the levels that name a blocked tag and keeps the others in order", () => {
+        expect(
+          service.sanitizeLevels(
+            [
+              { field: "day" },
+              { field: "tag:root", parent: "header" },
+              { field: "tag:root" },
+            ],
+            BLOCKED,
+          ),
+        ).toStrictEqual([{ field: "day" }, { field: "tag:root" }]);
+      });
+
+      it("passes none, or nothing blocked, through", () => {
+        expect(service.sanitizeLevels(null, BLOCKED)).toBeNull();
+        expect(service.sanitizeLevels(undefined, BLOCKED)).toBeUndefined();
+        expect(
+          service.sanitizeLevels([{ field: "day" }], new Set()),
+        ).toStrictEqual([{ field: "day" }]);
+      });
+    });
+
+    describe("optional parts", () => {
+      it("keeps a level's depth and parent when they are set", () => {
+        expect(
+          service.keepLevel(
+            { depth: 2, field: "tag:root", parent: "leaf", tags: ["leaf"] },
+            BLOCKED,
+          ),
+        ).toStrictEqual({
+          depth: 2,
+          field: "tag:root",
+          parent: "leaf",
+          tags: ["leaf"],
+        });
+      });
+    });
   });
 });

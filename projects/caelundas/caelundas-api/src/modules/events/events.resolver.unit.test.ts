@@ -14,6 +14,7 @@ import { MAXIMUM_GROUP_LEVELS } from "../grouping/grouping.constants";
 import { GroupingService } from "../grouping/grouping.service";
 import { GroupableService } from "../grouping/modules/groupable/groupable.service";
 import { GroupingLabelsService } from "../grouping/modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "../grouping/modules/tree/grouping-tree.service";
 import { PagingService } from "../paging/paging.service";
 import { SelectingService } from "../selecting/selecting.service";
 import { SortingService } from "../sorting/sorting.service";
@@ -74,6 +75,7 @@ describe(EventsResolver, () => {
         FilteringService,
         EventFilterValuesService,
         GroupingLabelsService,
+        GroupingTreeService,
         GroupingService,
         PagingService,
         { provide: SortingService, useValue: { sanitize: sanitizeSort } },

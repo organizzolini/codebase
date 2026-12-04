@@ -4,7 +4,6 @@ import { DURATION_BUCKETS } from "../filtering/modules/predicates/event-filter-f
 import { UUID_PATTERN } from "../filtering/modules/values/event-filter-values.constants";
 import { compareText } from "../tags/modules/natural-order/natural-order.utilities";
 
-import { buildGroupTree } from "./grouping-tree.utilities";
 import {
   CALENDAR_GROUP_IDS,
   END_FIELD_PREFIX,
@@ -12,6 +11,7 @@ import {
   TAG_PREFIX,
 } from "./grouping.constants";
 import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 import type { EventRecord } from "../events/events.types";
 import type { TagIndex, TagPath } from "../tags/tags.types";
@@ -26,7 +26,10 @@ import type { EventGroupLevel, GroupNode } from "./grouping.types";
 export class GroupingService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly labelsService: GroupingLabelsService) {}
+  constructor(
+    private readonly labelsService: GroupingLabelsService,
+    private readonly treeService: GroupingTreeService,
+  ) {}
 
   // 🔐 Private Fields
 
@@ -239,7 +242,7 @@ export class GroupingService {
     grouping: readonly EventGroupLevel[],
     names: ReadonlyMap<string, string>,
   ): GroupNode[] {
-    return buildGroupTree(events, grouping, {
+    return this.treeService.buildGroupTree(events, grouping, {
       format: (field, key) => this.labelsService.formatDerivedKey(field, key),
       names,
     });

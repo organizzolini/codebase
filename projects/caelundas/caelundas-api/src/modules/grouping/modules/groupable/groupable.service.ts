@@ -1,8 +1,7 @@
 import { Injectable } from "@nestjs/common";
 
+import { TAG_FIELD_PREFIX } from "../../../filtering/modules/predicates/event-filter-fields.constants";
 import { TagsService } from "../../../tags/tags.service";
-
-import { keepLevel, sanitizeLevels } from "./groupable.utilities";
 
 import type { Facet, FacetRow, TagIndex } from "../../../tags/tags.types";
 import type { EventGroupLevelEntity } from "../../event-group-level.entities";
@@ -15,6 +14,17 @@ export class GroupableService {
   // 🏗 Dependency Injection
 
   constructor(private readonly tagsService: TagsService) {}
+
+  // 🔏 Private Methods
+
+  /**
+   * The tag a level names that is a root: the one its field holds, or none for a calendar field.
+   */
+  private readRoot(level: EventGroupLevelEntity): string {
+    return level.field.startsWith(TAG_FIELD_PREFIX)
+      ? level.field.slice(TAG_FIELD_PREFIX.length)
+      : "";
+  }
 
   // 🌎 Public Methods
 
@@ -33,6 +43,44 @@ export class GroupableService {
    */
   public facets(rows: readonly FacetRow[]): Facet[] {
     return this.tagsService.offer(rows, "group");
+  }
+
+  /**
+   * One level without the tags a menu leaves out, or nothing when it names only such tags.
+   */
+  public keepLevel(
+    level: EventGroupLevelEntity | null | undefined,
+    blocked: ReadonlySet<string>,
+  ): EventGroupLevelEntity | undefined {
+    if (
+      level === null ||
+      level === undefined ||
+      blocked.has(this.readRoot(level)) ||
+      blocked.has(level.parent ?? "")
+    ) {
+      return undefined;
+    }
+
+    if (level.tags === null || level.tags === undefined) {
+      return level;
+    }
+
+    const tags: string[] = [];
+
+    for (const tag of level.tags) {
+      if (!blocked.has(tag)) {
+        tags.push(tag);
+      }
+    }
+
+    return tags.length === 0
+      ? undefined
+      : {
+          ...(level.depth === undefined ? {} : { depth: level.depth }),
+          field: level.field,
+          ...(level.parent === undefined ? {} : { parent: level.parent }),
+          tags,
+        };
   }
 
   /**
@@ -56,8 +104,32 @@ export class GroupableService {
     const blocked = this.tagsService.findBlocked(index, "group");
 
     return {
-      colorBy: keepLevel(colorBy, blocked) ?? null,
-      levels: sanitizeLevels(levels, blocked),
+      colorBy: this.keepLevel(colorBy, blocked) ?? null,
+      levels: this.sanitizeLevels(levels, blocked),
     };
+  }
+
+  /**
+   * The levels without those that name a tag a menu leaves out: a level left with none of its tags is dropped.
+   */
+  public sanitizeLevels(
+    levels: null | readonly EventGroupLevelEntity[] | undefined,
+    blocked: ReadonlySet<string>,
+  ): EventGroupLevelEntity[] | null | undefined {
+    if (levels === null || levels === undefined) {
+      return levels;
+    }
+
+    const kept: EventGroupLevelEntity[] = [];
+
+    for (const level of levels) {
+      const next = this.keepLevel(level, blocked);
+
+      if (next !== undefined) {
+        kept.push(next);
+      }
+    }
+
+    return kept;
   }
 }

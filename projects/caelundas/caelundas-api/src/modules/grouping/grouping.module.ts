@@ -5,6 +5,7 @@ import { TagsModule } from "../tags/tags.module";
 import { GroupingService } from "./grouping.service";
 import { GroupableService } from "./modules/groupable/groupable.service";
 import { GroupingLabelsService } from "./modules/labels/grouping-labels.service";
+import { GroupingTreeService } from "./modules/tree/grouping-tree.service";
 
 /**
  * Grouping module: validates the grouping a query was given, reads each
@@ -15,6 +16,11 @@ import { GroupingLabelsService } from "./modules/labels/grouping-labels.service"
   controllers: [],
   exports: [GroupableService, GroupingService],
   imports: [TagsModule],
-  providers: [GroupableService, GroupingLabelsService, GroupingService],
+  providers: [
+    GroupableService,
+    GroupingLabelsService,
+    GroupingService,
+    GroupingTreeService,
+  ],
 })
 export class GroupingModule {}
