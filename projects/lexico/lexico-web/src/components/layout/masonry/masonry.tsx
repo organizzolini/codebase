@@ -2,7 +2,7 @@ import { Children, useEffect, useState } from "react";
 
 import { useBreakpoint } from "@codebase/presentation";
 
-import { keyOf } from "./masonry.utilities";
+import { useMasonryKey } from "../../../hooks/layout/use-masonry-key/use-masonry-key";
 
 import type { ReactNode } from "react";
 
@@ -26,6 +26,8 @@ export function Masonry(properties: Readonly<MasonryProperties>): ReactNode {
   const { children, className } = properties;
 
   // 🪝 Hooks
+  const { keyOf } = useMasonryKey();
+
   const { is2xl, isLg, isMd } = useBreakpoint();
   const [isMeasured, setIsMeasured] = useState(false);
 
