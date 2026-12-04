@@ -43,16 +43,8 @@ import type {
 // 🌎 Utilities
 
 /**
- * The repository of a `@Graph({ edge, nodes })` node entity, with the walks of
- * TypeORM's `TreeRepository` (`findRoots`, `findDescendants`,
- * `findDescendantsTree`, `countDescendants`, `createDescendantsQueryBuilder`
- * and the ancestor forms) plus `findLeaves`, `getParents`, `getChildren`,
- * `getSiblings` and `isAncestor`.
- *
- * Ancestors and descendants are one recursive query over the generated edge
- * entity, built with the query builder's common table expression; a `union`
- * ends any cycle. Everything else is an ordinary find.
- * @throws GraphRepositoryError when `entity` declares no generated edge, or an undirected one, or has no single key.
+ * A `@Graph` node entity's repository with `TreeRepository`'s walks, plus `getParents`, `getChildren`, `getSiblings` and `isAncestor`.
+ * @throws GraphRepositoryError when `entity` has no directed edge.
  */
 export function createGraphRepository<Node extends ObjectLiteral>(
   dataSource: DataSource,

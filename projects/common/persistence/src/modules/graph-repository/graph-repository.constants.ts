@@ -17,6 +17,6 @@ export const graphRepositoryNoKeyMessage = (entity: string): string =>
 export const graphRepositoryNotFoundMessage = (entity: string): string =>
   `No ${entity} row to start the walk from.`;
 
-/** The graph's edges have no direction, so there is no above or below. */
+/** An undirected graph has no direction, so no above or below. */
 export const graphRepositoryUndirectedMessage = (entity: string): string =>
   `${entity} is an undirected @Graph, which has no parents or children; set directed: true.`;

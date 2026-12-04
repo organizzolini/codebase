@@ -23,10 +23,7 @@ import type { StartedPostgresContainer } from "@codebase/persistence/testing";
 /** Starting Postgres takes longer than a test. */
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
-/**
- * A diamond under a root, with a second root and a stray leaf:
- * 1 → 2, 1 → 3, 2 → 4, 3 → 4, 4 → 5, and 6 alone.
- */
+// A diamond under a root, then a tail; node 6 stands alone.
 const EDGES = [
   [1, 2],
   [1, 3],

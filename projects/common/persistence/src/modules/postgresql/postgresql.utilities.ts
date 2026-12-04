@@ -244,9 +244,7 @@ export function postgresSettingsSchema(
 }
 
 /**
- * Refreshes the materialized `ViewEntity` of each of `views`, in order, without locking readers out, in the manager's transaction when it has one.
- *
- * TypeORM has no call for it, so this is the one statement written out, its name read from the entity's metadata.
+ * Refreshes each materialized `ViewEntity` in `views` in order, without locking readers; the one statement TypeORM cannot write.
  */
 export async function refreshMaterializedViews(
   manager: EntityManager,

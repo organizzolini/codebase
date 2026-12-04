@@ -8,12 +8,12 @@ import type {
   SelectQueryBuilder,
 } from "typeorm";
 
-/** A node with the nodes above it nested under `parents`; a node with several parents lists each. */
+/** A node with its ancestors nested under `parents`, one entry per parent. */
 export type GraphAncestorsTree<Node extends ObjectLiteral> = Node & {
   parents: GraphAncestorsTree<Node>[];
 };
 
-/** What a walk over one graph entity needs: its repositories, key and quoted names. */
+/** What a walk over one graph entity needs: repositories, key and names. */
 export interface GraphContext<Node extends ObjectLiteral> {
   /** The generated edge entity. */
   readonly edge: GraphEntity;
@@ -49,7 +49,7 @@ export interface GraphContext<Node extends ObjectLiteral> {
   readonly targetColumn: string;
 }
 
-/** A node with the nodes beneath it nested under `children`; a node under several parents appears under each. */
+/** A node with its descendants nested under `children`, one entry per parent. */
 export type GraphDescendantsTree<Node extends ObjectLiteral> = Node & {
   children: GraphDescendantsTree<Node>[];
 };
@@ -63,12 +63,7 @@ export type GraphFindOptions<Node extends ObjectLiteral> = Pick<
 /** The primary key of a graph node. */
 export type GraphKey = number | string;
 
-/**
- * What a `@Graph` node repository adds to `Repository`, shaped as TypeORM's
- * `TreeRepository` is: a walk includes the node it starts from, and a tree
- * nests `children` (or `parents`, since a node may have several). Every walk
- * ends on a cycle.
- */
+/** What a `@Graph` node repository adds: TreeRepository-style walks. */
 export interface GraphNavigation<Node extends ObjectLiteral> {
   /** The number of nodes above `nodes`, themselves included. */
   countAncestors: (nodes: GraphNodes<Node>) => Promise<number>;
@@ -163,7 +158,7 @@ export interface GraphNavigation<Node extends ObjectLiteral> {
   ) => Promise<boolean>;
 }
 
-/** A node row, its key, or several of either: the nodes a walk starts from. */
+/** A node, its key, or a list of either to start from. */
 export type GraphNodes<Node extends ObjectLiteral> =
   | GraphKey
   | Node
@@ -173,7 +168,7 @@ export type GraphNodes<Node extends ObjectLiteral> =
 export type GraphRepository<Node extends ObjectLiteral> =
   GraphNavigation<Node> & Repository<Node>;
 
-/** What a find walks: the edge properties it follows, and the options its query forwards. */
+/** What a find walks: edge properties to follow, and query options. */
 export interface GraphSearch<Node extends ObjectLiteral> {
   /** The find options for the node query. */
   readonly options?: GraphFindOptions<Node> | undefined;
