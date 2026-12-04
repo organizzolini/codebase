@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.26.0](https://github.com/organizzolini/codebase/compare/v6.25.2...v6.26.0) (2026-12-04)
+
+### ✨ Features
+
+* **processes,installation,integration:** ✨ share process execution through a processes package ([#2827](https://github.com/organizzolini/codebase/issues/2827)) ([48cf9cf](https://github.com/organizzolini/codebase/commit/48cf9cfc349b31c63d1a1f4bf2541672e1681d04)), closes [#2661](https://github.com/organizzolini/codebase/issues/2661) [#2660](https://github.com/organizzolini/codebase/issues/2660)
+
 ## [6.25.2](https://github.com/organizzolini/codebase/compare/v6.25.1...v6.25.2) (2026-12-04)
 
 ### 🐛 Bug Fixes

@@ -1,3 +1,12 @@
+## 0.0.52 (2026-12-04)
+
+### 🧱 Updated Dependencies
+
+- Updated coinagerie-configuration to 0.0.52
+- Updated coinagerie-vocabulary to 0.0.52
+- Updated coinagerie-output to 0.0.52
+- Updated coinagerie-core to 0.0.52
+
 ## 0.0.51 (2026-12-04)
 
 ### 🧱 Updated Dependencies
