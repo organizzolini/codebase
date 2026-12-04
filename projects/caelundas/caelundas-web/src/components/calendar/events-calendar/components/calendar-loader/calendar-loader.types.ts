@@ -9,9 +9,9 @@ import type {
 } from "../events-api/events-api.types";
 import type {
   CalendarEventRecord,
+  DateSpan,
   EventsDataset,
   GroupOrder,
-  Period,
 } from "./calendar-records.types";
 
 /**
@@ -55,7 +55,6 @@ export interface CalendarData {
    * Where the table's page sits among its pages; null on every other layout, which are not paged.
    */
   page: null | PageData;
-  period: Period;
   /**
    * The named filters the calendar offers, resolved against the data's tags
    * by the API.
@@ -86,7 +85,7 @@ export type CalendarEmptiness =
 export interface EmptinessContext {
   dataset: EventsDataset | null;
   filtered: boolean;
-  visible: Period;
+  visible: DateSpan;
 }
 
 /**

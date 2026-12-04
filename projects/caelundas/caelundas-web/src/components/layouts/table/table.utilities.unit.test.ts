@@ -404,7 +404,9 @@ describe("calendar-table utilities", () => {
       const rows = toTableRows(
         [group("a", { children: [group("a1", { events: many })] })],
         many,
-        { expanded: new Set(["a", "a1"]) },
+        {
+          expanded: new Set(["a", "a1"]),
+        },
       );
 
       expect(

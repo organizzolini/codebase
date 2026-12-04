@@ -25,7 +25,9 @@ describe(MetricSelectStrip, () => {
   it("applies its class name", async () => {
     await renderWithSearch(
       <MetricSelectStrip className="metric-select-strip" />,
-      { "select.metrics": ["events"] },
+      {
+        "select.metrics": ["events"],
+      },
     );
 
     expect(screen.getByTestId("metric-select-strip").className).toBe(
@@ -56,9 +58,8 @@ describe(MetricSelectStrip, () => {
     await renderStrip(["progressive-events", "events"]);
 
     const names = screen
-      .getAllByRole("button")
-      .map((button) => button.textContent)
-      .filter((name) => name === "Progressive events" || name === "Events");
+      .getAllByTestId("strip-chip")
+      .map((chip) => chip.textContent);
 
     expect(names).toStrictEqual(["Progressive events", "Events"]);
   });
@@ -141,12 +142,10 @@ describe(MetricSelectStrip, () => {
   it("shows a chip only for a metric the catalog names, with its icon", async () => {
     await renderStrip(["events", "unknown-slug"]);
 
-    expect(screen.getByRole("button", { name: "Events" })).toBeDefined();
+    expect(screen.getByText("Events")).toBeDefined();
     expect(screen.queryByText("unknown-slug")).toBeNull();
     expect(
-      within(screen.getByRole("button", { name: "Events" })).getByTestId(
-        "tag-icon",
-      ),
+      within(screen.getByTestId("strip-chip")).getByTestId("tag-icon"),
     ).toBeDefined();
   });
 
@@ -321,7 +320,7 @@ describe(MetricSelectStrip, () => {
 
     it("shows the Select button and a count of its chips, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true);
-      const strip = screen.getByRole("group", { name: "Select" });
+      const strip = screen.getByTestId("metric-select-strip");
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
 

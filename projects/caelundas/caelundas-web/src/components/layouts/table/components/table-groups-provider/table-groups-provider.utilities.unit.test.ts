@@ -33,7 +33,10 @@ describe("table-groups-provider utilities", () => {
     it("offers only opening when no group is open", () => {
       expect(
         getCollapseActions({ ...groups, expanded: new Set() }, both),
-      ).toStrictEqual({ canCollapse: false, canExpand: true });
+      ).toStrictEqual({
+        canCollapse: false,
+        canExpand: true,
+      });
     });
 
     it("offers only closing when every group is open", () => {
@@ -48,7 +51,10 @@ describe("table-groups-provider utilities", () => {
     it("offers both when the groups are mixed", () => {
       expect(
         getCollapseActions({ ...groups, expanded: new Set(["b"]) }, both),
-      ).toStrictEqual({ canCollapse: true, canExpand: true });
+      ).toStrictEqual({
+        canCollapse: true,
+        canExpand: true,
+      });
     });
 
     it("offers neither when there are no groups", () => {
@@ -63,7 +69,10 @@ describe("table-groups-provider utilities", () => {
     it("ignores an open id that is no group", () => {
       expect(
         getCollapseActions({ ...groups, expanded: new Set(["gone"]) }, both),
-      ).toStrictEqual({ canCollapse: false, canExpand: true });
+      ).toStrictEqual({
+        canCollapse: false,
+        canExpand: true,
+      });
     });
 
     it("judges only the groups at the levels given", () => {
@@ -286,7 +295,11 @@ describe("table-groups-provider utilities", () => {
       const reset = reduceTableGroups(
         reduceTableGroups(
           reduceTableGroups(state, { levels: [0, 1], type: "expand-all" }),
-          { listId: "a", shown: 100, type: "more" },
+          {
+            listId: "a",
+            shown: 100,
+            type: "more",
+          },
         ),
         {
           firstPath: ["a"],

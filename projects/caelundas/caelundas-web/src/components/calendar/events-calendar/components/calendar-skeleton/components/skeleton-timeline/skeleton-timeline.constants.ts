@@ -26,7 +26,10 @@ const ROW_KEYS = listKeys("row", 24);
  * Group rows of varied depth, each with a bar in time.
  */
 export const TIMELINE_ROWS: readonly SkeletonTimelineRow[] = ROW_KEYS.map(
-  (id, index) => ({ ...(SHAPES[index % SHAPES.length] ?? SHAPES[0]), id }),
+  (id, index) => ({
+    ...(SHAPES[index % SHAPES.length] ?? SHAPES[0]),
+    id,
+  }),
 );
 
 export const SCALE_KEYS = listKeys("day", 14);

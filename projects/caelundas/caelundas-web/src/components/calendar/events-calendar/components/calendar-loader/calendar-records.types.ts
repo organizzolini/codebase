@@ -30,6 +30,14 @@ export interface CalendarEventRecord {
 }
 
 /**
+ * A half-open span of time: `start` is included and `end` is not.
+ */
+export interface DateSpan {
+  end: Date;
+  start: Date;
+}
+
+/**
  * The span the data covers, and its zone.
  */
 export interface EventsDataset {
@@ -55,14 +63,6 @@ export interface GroupOrder {
 export interface OfferedValue {
   folder: boolean;
   value: FacetValueFieldsFragment;
-}
-
-/**
- * A half-open span of time: `start` is included and `end` is not.
- */
-export interface Period {
-  end: Date;
-  start: Date;
 }
 
 /**

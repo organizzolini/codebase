@@ -1,5 +1,6 @@
 import { TAG_ALSO_UNDER, TAG_FOLDER } from "./filter-tag-editor.constants";
 
+import type { NodeRelation } from "../node-menu/node-menu.types";
 import type {
   TagCheckState,
   TagOptionData,
@@ -76,6 +77,35 @@ export function getTagStates(
   }
 
   return states;
+}
+
+/**
+ * The ids a tag's children, descendants or leaves offer to pick, each once and never a folder.
+ */
+export function listTagRelation(
+  items: readonly FilterOption[],
+  id: string,
+  relation: NodeRelation,
+): string[] {
+  const shape = measureTags(items);
+  const start = items.findIndex((item) => item.value === id);
+  const depths = items.map((item) => readDepth(item));
+  const takes = {
+    children: (index: number) => depths[index] === Number(depths[start]) + 1,
+    descendants: () => true,
+    leaves: (index: number) => shape.leaf[index] === true,
+  }[relation];
+  const found = new Set<string>();
+
+  for (let index = start + 1; index < numberAt(shape.end, start); index += 1) {
+    const item = items.at(index);
+
+    if (item !== undefined && takes(index) && !readFolder(item)) {
+      found.add(item.value);
+    }
+  }
+
+  return [...found];
 }
 
 /**

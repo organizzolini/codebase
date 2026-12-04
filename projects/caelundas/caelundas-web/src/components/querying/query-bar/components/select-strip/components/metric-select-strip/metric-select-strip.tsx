@@ -9,8 +9,8 @@ import {
 
 import { useMetricCatalog } from "../../../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useSelecting } from "../../../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
-import { ChipMenu } from "../../../../../../controls/chip/components/chip-menu/chip-menu";
 import { moveListItem } from "../../../../../../controls/chip/components/chip-menu/chip-menu.utilities";
+import { StripChip } from "../../../../../../controls/chip/components/strip-chip/strip-chip";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { METRIC_BRANCHES } from "../../../../../../layouts/metrics/metrics.constants";
 import {
@@ -18,8 +18,8 @@ import {
   resolveMetrics,
 } from "../../../../../../layouts/metrics/metrics.utilities";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
+import { QueryStripBase } from "../../../query-strip-base/query-strip-base";
 import { SelectIcon, TITLE } from "../../select-strip.constants";
-import { SelectStripFlow } from "../select-strip-flow/select-strip-flow";
 
 import { toMetricList, toMetricValue } from "./metric-select-strip.utilities";
 
@@ -66,104 +66,92 @@ export function MetricSelectStrip(
 
   // 🎨 Markup
   return (
-    <div
+    <QueryStripBase
       className={className}
-      data-testid="metric-select-strip"
-    >
-      <SelectStripFlow
-        chips={metrics.flatMap((metric, index) => {
-          const descriptor = catalog.bySlug.get(metric);
+      fold={fold}
+      names={metrics.flatMap((metric) => {
+        const name = catalog.bySlug.get(metric)?.name;
 
-          // Until the catalog is read, no metric has a name to show.
-          return descriptor === undefined
-            ? []
-            : [
-                {
-                  content: (
-                    <>
-                      <Button
-                        className="bg-background dark:bg-input/30"
-                        size="sm"
-                        variant="outline"
-                      >
-                        <TagIcon name={descriptor.icon} />
-                        {descriptor.name}
-                      </Button>
-                      <ChipMenu
-                        label={descriptor.name}
-                        onMoveLeft={
-                          index === 0
-                            ? undefined
-                            : () => {
-                                change(moveListItem(metrics, index, -1));
-                              }
-                        }
-                        onMoveRight={
-                          index === metrics.length - 1
-                            ? undefined
-                            : () => {
-                                change(moveListItem(metrics, index, 1));
-                              }
-                        }
-                        onOnly={
-                          metrics.length === 1
-                            ? undefined
-                            : () => {
-                                change([metric]);
-                              }
-                        }
-                        onRemove={
-                          metrics.length === 1
-                            ? undefined
-                            : () => {
-                                change(
-                                  metrics.filter((_entry, at) => at !== index),
-                                );
-                              }
-                        }
-                      />
-                    </>
-                  ),
-                  id: metric,
-                  name: descriptor.name,
-                },
-              ];
-        })}
-        fold={fold}
-        label={TITLE}
-        trigger={
-          <Popover>
-            <PopoverTrigger
-              render={
-                <Button
-                  size="sm"
-                  variant="outline"
-                >
-                  <SelectIcon aria-hidden="true" />
-                  {TITLE}
-                </Button>
-              }
+        return name === undefined ? [] : [name];
+      })}
+      testId="metric-select-strip"
+      title={TITLE}
+      trigger={
+        <Popover>
+          <PopoverTrigger
+            render={
+              <Button
+                size="sm"
+                variant="outline"
+              >
+                <SelectIcon aria-hidden="true" />
+                {TITLE}
+              </Button>
+            }
+          />
+          <PopoverContent
+            align="start"
+            aria-label="Select metrics"
+            className="w-80 max-w-[90vw] p-0"
+          >
+            <QueryCascader
+              defaultExpanded={expanded}
+              items={items}
+              mode="tree"
+              onValueChange={(next) => {
+                change(toMetricList(next, metrics));
+              }}
+              placeholder="Select metrics"
+              value={toMetricValue(metrics, items)}
+              multiple
             />
-            <PopoverContent
-              align="start"
-              aria-label="Select metrics"
-              className="w-80 max-w-[90vw] p-0"
-            >
-              <QueryCascader
-                defaultExpanded={expanded}
-                items={items}
-                mode="tree"
-                onValueChange={(next) => {
-                  change(toMetricList(next, metrics));
-                }}
+          </PopoverContent>
+        </Popover>
+      }
+    >
+      {metrics.flatMap((metric, index) => {
+        const descriptor = catalog.bySlug.get(metric);
+
+        // Until the catalog is read, no metric has a name to show.
+        return descriptor === undefined
+          ? []
+          : [
+              <StripChip
+                key={metric}
+                icon={<TagIcon name={descriptor.icon} />}
+                label={descriptor.name}
+                onMoveLeft={
+                  index === 0
+                    ? undefined
+                    : () => {
+                        change(moveListItem(metrics, index, -1));
+                      }
+                }
+                onMoveRight={
+                  index === metrics.length - 1
+                    ? undefined
+                    : () => {
+                        change(moveListItem(metrics, index, 1));
+                      }
+                }
+                onOnly={
+                  metrics.length === 1
+                    ? undefined
+                    : () => {
+                        change([metric]);
+                      }
+                }
+                onRemove={
+                  metrics.length === 1
+                    ? undefined
+                    : () => {
+                        change(metrics.filter((_entry, at) => at !== index));
+                      }
+                }
                 placeholder="Select metrics"
-                value={toMetricValue(metrics, items)}
-                multiple
-              />
-            </PopoverContent>
-          </Popover>
-        }
-      />
-    </div>
+              />,
+            ];
+      })}
+    </QueryStripBase>
   );
 }

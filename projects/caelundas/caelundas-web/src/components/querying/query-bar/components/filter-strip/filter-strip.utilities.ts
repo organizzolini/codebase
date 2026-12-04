@@ -3,14 +3,12 @@ import { createElement } from "react";
 
 import { Button, flattenFilterRules } from "@codebase/presentation";
 
-import { StripFoldButton } from "../query-strip-base/components/strip-fold-button/strip-fold-button";
 import { toFoldedStrip } from "../query-strip-base/query-strip-base.utilities";
 
 import { countActiveEventFilterRules } from "./components/event-filter-model/event-filter-tree.utilities";
 import { DERIVED_FIELD_IDS } from "./components/event-filter-model/event-filters.constants";
 import {
   FILTERS_BUTTON_CLASS_NAME,
-  FOLD_BUTTON_CLASS_NAME,
   JOINED_BUTTON_CLASS_NAME,
   TITLE,
 } from "./filter-strip.constants";
@@ -140,24 +138,4 @@ export function renderFiltersButton(
     createElement(Funnel, { "aria-hidden": "true" }),
     TITLE,
   );
-}
-
-/**
- * The folded strip's count button, joined to the date facet and squared when chips follow; none unfolded.
- */
-export function renderFoldButton(
-  folded: StripFold | undefined,
-  names: readonly string[],
-  hasChipsAfter: boolean,
-): null | ReactElement {
-  return folded === undefined
-    ? null
-    : createElement(StripFoldButton, {
-        className: hasChipsAfter
-          ? `${FOLD_BUTTON_CLASS_NAME} rounded-r-none!`
-          : FOLD_BUTTON_CLASS_NAME,
-        names,
-        onUnfold: folded.onUnfold,
-        title: TITLE,
-      });
 }

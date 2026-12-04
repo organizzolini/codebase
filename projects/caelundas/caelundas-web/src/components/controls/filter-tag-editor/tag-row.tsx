@@ -2,6 +2,8 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 
 import { Checkbox } from "@codebase/presentation";
 
+import { NodeMenu } from "../node-menu/node-menu";
+
 import {
   INDENT_REM,
   INDETERMINATE_CLASS_NAME,
@@ -10,6 +12,7 @@ import {
 import { describeHandle, showsPickCount } from "./filter-tag-editor.utilities";
 import { TagRowDetail } from "./tag-row-detail";
 
+import type { NodeRelation } from "../node-menu/node-menu.types";
 import type { TagTreeRow } from "./event-filter-tag-tree.types";
 import type { KeyboardEvent, ReactNode } from "react";
 
@@ -22,6 +25,7 @@ export interface TagRowProperties {
   className?: string;
   onKeyDown: (event: KeyboardEvent<HTMLElement>, row: TagTreeRow) => void;
   onOpenChange: (id: string, open: boolean) => void;
+  onRelation: (id: string, relation: NodeRelation) => void;
   onToggle: (id: string) => void;
   row: TagTreeRow;
 }
@@ -32,7 +36,8 @@ export interface TagRowProperties {
  * Draws one tag's row: a checkbox, its indented name, a handle for tags beneath, and the picks inside when closed.
  */
 export function TagRow(properties: Readonly<TagRowProperties>): ReactNode {
-  const { className, onKeyDown, onOpenChange, onToggle, row } = properties;
+  const { className, onKeyDown, onOpenChange, onRelation, onToggle, row } =
+    properties;
 
   // 🪝 Hooks
 
@@ -132,6 +137,14 @@ export function TagRow(properties: Readonly<TagRowProperties>): ReactNode {
             {item.description}
           </span>
         )}
+        <NodeMenu
+          hidden={!row.hasChildren}
+          name={row.name}
+          onSelect={(relation) => {
+            onRelation(item.value, relation);
+          }}
+          verb="Filter"
+        />
       </div>
     </div>
   );

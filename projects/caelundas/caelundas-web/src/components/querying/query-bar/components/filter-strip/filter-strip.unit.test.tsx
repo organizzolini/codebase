@@ -13,7 +13,6 @@ import { renderWithSearch } from "../../../../../../testing/render-with-search";
 import { CalendarNavigationSlot } from "../../../../page/calendar-navigation-group/calendar-navigation-slot.constants";
 
 import { FilterStrip } from "./filter-strip";
-import { STRIP_CLASS_NAME } from "./filter-strip.constants";
 
 import type { StripFold } from "../query-strip-base/query-strip-base.types";
 
@@ -55,25 +54,12 @@ describe(FilterStrip, () => {
       />,
     );
 
-    const head = screen
-      .getByRole("group", { name: "Filter" })
-      .closest<HTMLElement>("[data-strip-item]");
+    const head = document
+      .querySelector("[data-strip-trigger]")
+      ?.closest<HTMLElement>("[data-strip-item]");
 
     expect(head).not.toBeNull();
     expect(head?.dataset["lineEnd"]).toBe("");
-  });
-
-  it("squares every joint, so no corner rounds at a line break", () => {
-    expect(STRIP_CLASS_NAME).not.toContain("data-line-end");
-    expect(STRIP_CLASS_NAME).not.toContain(
-      "[data-line-start]>:first-child]:rounded",
-    );
-    expect(STRIP_CLASS_NAME).toContain(
-      "[&_[data-slot=filter-chip][data-line-start]>:first-child]:border-l!",
-    );
-    expect(STRIP_CLASS_NAME).toContain(
-      "[&_[data-slot=filter-chip]:not(:last-child)>[data-slot]:last-child]:rounded-r-none!",
-    );
   });
 
   describe("views", () => {
@@ -193,9 +179,9 @@ describe(FilterStrip, () => {
 
     it("shows the Filter button, a count of the chips it hides, and the date range that stays", async () => {
       const fold = await renderFolded(true);
-      const group = screen.getByRole("group", { name: "Filter" });
+      const group = document.querySelector("[data-strip-trigger]");
 
-      expect(group.querySelectorAll("button")).toHaveLength(1);
+      expect(group?.querySelectorAll("button")).toHaveLength(1);
 
       const count = screen.getByRole("button", { name: /2 Facets/u });
 

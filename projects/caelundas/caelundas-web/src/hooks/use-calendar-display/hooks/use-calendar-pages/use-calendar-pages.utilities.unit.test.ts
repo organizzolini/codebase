@@ -27,7 +27,9 @@ describe("the pages' helpers", () => {
 
     expect(
       pickEmptiness(settled, { emptiness: null, following: FOLLOWING }),
-    ).toStrictEqual({ kind: "match" });
+    ).toStrictEqual({
+      kind: "match",
+    });
     expect(
       pickEmptiness(null, {
         emptiness: { kind: "filter" },

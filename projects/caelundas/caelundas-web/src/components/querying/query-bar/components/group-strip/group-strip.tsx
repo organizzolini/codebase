@@ -3,14 +3,11 @@ import { use, useMemo } from "react";
 
 import {
   Button,
-  ButtonGroup,
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useStripLines } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.constants";
 import { useGrouping } from "../../../../../hooks/use-query-params/hooks/use-grouping/use-grouping";
 import { GroupRunChips } from "../../../../controls/chip/components/strip-chip/components/group-run-chips/group-run-chips";
 import { PickedGroupChips } from "../../../../controls/chip/components/strip-chip/components/picked-group-chips/picked-group-chips";
@@ -66,7 +63,6 @@ export function GroupStrip(
   const { className, effectiveFilter, facets, fold, layout } = properties;
 
   // 🪝 Hooks
-  const { reference } = useStripLines();
   const { state } = use(TableGroupsContext);
   const {
     grouping: levels,
@@ -121,17 +117,13 @@ export function GroupStrip(
   const hint = getGroupHint(layout);
 
   return (
-    <div
+    <QueryStripBase
       className={className}
-      data-testid="group-strip"
-    >
-      <ButtonGroup
-        ref={reference}
-        aria-label={TITLE}
-        className={BUTTON_STRIP_CLASS_NAME}
-        data-strip-buttons=""
-        title={hint}
-      >
+      fold={fold}
+      names={names}
+      testId="group-strip"
+      title={TITLE}
+      trigger={
         <Popover>
           <PopoverTrigger
             render={
@@ -159,6 +151,7 @@ export function GroupStrip(
               placeholder="Group by..."
               selectable={isPickedRow}
               value={rowValues}
+              verb="Group"
               branchBoxes
               branchSplit
               multiple
@@ -166,24 +159,19 @@ export function GroupStrip(
             />
           </PopoverContent>
         </Popover>
-        <QueryStripBase
-          fold={fold}
-          names={names}
-          title={TITLE}
-        >
-          <GroupRunChips
-            defaultLevels={defaultLevels}
-            fields={fields}
-            isDefaultGrouping={isDefaultGrouping}
-            items={items}
-            layout={layout}
-            onGroupingChange={onGroupingChange}
-            runLevels={runLevels}
-            runs={runs}
-          />
-          <PickedGroupChips layout={layout} />
-        </QueryStripBase>
-      </ButtonGroup>
-    </div>
+      }
+    >
+      <GroupRunChips
+        defaultLevels={defaultLevels}
+        fields={fields}
+        isDefaultGrouping={isDefaultGrouping}
+        items={items}
+        layout={layout}
+        onGroupingChange={onGroupingChange}
+        runLevels={runLevels}
+        runs={runs}
+      />
+      <PickedGroupChips layout={layout} />
+    </QueryStripBase>
   );
 }

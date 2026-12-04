@@ -46,7 +46,11 @@ async function renderStrip(
       effectiveFilter={query}
       facets={FACETS}
     />,
-    { filter: query, group: selection?.group, sort: selection?.sort },
+    {
+      filter: query,
+      group: selection?.group,
+      sort: selection?.sort,
+    },
   );
 }
 

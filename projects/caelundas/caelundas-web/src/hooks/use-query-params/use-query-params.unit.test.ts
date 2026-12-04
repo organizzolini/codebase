@@ -204,7 +204,10 @@ describe(useQueryParams, () => {
 
     expect(
       readWritten({ sort: [{ direction: "asc", key: "name" }] }),
-    ).toStrictEqual({ replace: true, search: { sort: undefined } });
+    ).toStrictEqual({
+      replace: true,
+      search: { sort: undefined },
+    });
   });
 
   describe("columns", () => {

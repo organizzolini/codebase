@@ -1,6 +1,7 @@
 import { FOLDABLE_STRIPS } from "./query-strip-base.constants";
 
 import type { FoldableStrip, StripFold } from "./query-strip-base.types";
+import type { ReactNode } from "react";
 
 // 🔏 Private Functions
 
@@ -55,6 +56,21 @@ export function createStripFolds(
  */
 export function formatFoldCount(count: number): string {
   return `${String(count)} ${count === 1 ? "Facet" : "Facets"}`;
+}
+
+/**
+ * Whether anything follows the strip's button that its edge must join: extras, a fold button or chips.
+ */
+export function isStripAttached(
+  extras: ReactNode,
+  folded: StripFold | undefined,
+  chipsFollow: boolean,
+): boolean {
+  return (
+    (extras !== undefined && extras !== null) ||
+    folded !== undefined ||
+    chipsFollow
+  );
 }
 
 /**

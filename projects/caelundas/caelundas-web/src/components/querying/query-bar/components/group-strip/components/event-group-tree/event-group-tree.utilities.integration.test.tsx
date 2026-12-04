@@ -33,9 +33,7 @@ async function openGroupBy(): Promise<HTMLElement> {
  * The Group strip's text: its button, then one chip per level of the grouping.
  */
 async function readGrouping(): Promise<string> {
-  const strip = await within(await findToolbar()).findByRole("group", {
-    name: "Group",
-  });
+  const strip = await within(await findToolbar()).findByTestId("group-strip");
 
   return strip.textContent;
 }

@@ -74,7 +74,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **few**:
 - **filterable**:
 - **fire**: A value of the Element filter that marks a sign as belonging to the fire element.
-- **flow**:
 - **forget**:
 - **fov**: The vertical angle in degrees the night sky shows, set by the skyfield.vFov link key read from the page link.
 - **funnel**:

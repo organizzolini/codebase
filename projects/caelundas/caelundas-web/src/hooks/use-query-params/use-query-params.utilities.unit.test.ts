@@ -259,13 +259,19 @@ describe("the Group facet's filter rules", () => {
     it("keeps the grouping when no owned rule changed", () => {
       expect(
         toFilterSearch({ filter: OWNED, group }, OWNED, EMPTY),
-      ).toStrictEqual({ filter: OWNED, group });
+      ).toStrictEqual({
+        filter: OWNED,
+        group,
+      });
     });
 
     it("moves the grouping with a removed owned rule", () => {
       expect(
         toFilterSearch({ filter: OWNED, group }, EMPTY, EMPTY),
-      ).toStrictEqual({ filter: EMPTY, group: [{ field: "tag:body" }] });
+      ).toStrictEqual({
+        filter: EMPTY,
+        group: [{ field: "tag:body" }],
+      });
     });
   });
 

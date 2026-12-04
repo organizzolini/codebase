@@ -71,9 +71,11 @@ describe("metric layouts", () => {
 
     await screen.findByTestId("charts");
 
-    expect(screen.getByRole("button", { name: "Events" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Unique names" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Duration" })).toBeDefined();
+    const strip = within(screen.getByRole("group", { name: "Select" }));
+
+    expect(strip.getByText("Events")).toBeDefined();
+    expect(strip.getByText("Unique names")).toBeDefined();
+    expect(strip.getByText("Duration")).toBeDefined();
     expect(screen.queryByRole("group", { name: "Page" })).toBeNull();
     expect(screen.getByRole("group", { name: "Group" })).toBeDefined();
     expect(screen.getByRole("group", { name: "Sort" })).toBeDefined();
@@ -104,7 +106,11 @@ describe("metric layouts", () => {
     expect(readServedApi().requests.metrics[0]?.metrics).toStrictEqual([
       "duration",
     ]);
-    expect(screen.getByRole("button", { name: "Duration" })).toBeDefined();
+    expect(
+      within(screen.getByRole("group", { name: "Select" })).getByText(
+        "Duration",
+      ),
+    ).toBeDefined();
   });
 
   it("reads the catalog once, and lists every metric with its note", async () => {
@@ -168,7 +174,11 @@ describe("metric layouts", () => {
       ]);
     }, BUILDER_WAIT);
     await waitFor(() => {
-      expect(screen.queryByRole("button", { name: "Events" })).toBeNull();
+      expect(
+        within(screen.getByRole("group", { name: "Select" })).queryByText(
+          "Events",
+        ),
+      ).toBeNull();
     }, BUILDER_WAIT);
   });
 

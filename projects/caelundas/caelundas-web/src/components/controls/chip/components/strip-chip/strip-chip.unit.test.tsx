@@ -21,7 +21,7 @@ describe(StripChip, () => {
       />,
     );
 
-    expect(screen.getByTestId("strip-chip").className).toBe("strip-chip");
+    expect(screen.getByTestId("strip-chip").className).toContain("strip-chip");
   });
 
   it("shows its name as plain text without a menu", () => {

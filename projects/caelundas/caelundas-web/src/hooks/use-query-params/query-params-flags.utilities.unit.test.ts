@@ -159,7 +159,9 @@ describe("link tags the menus leave out", () => {
     it("reads the root's own flag, and names nothing when no tag was left out", () => {
       expect(
         dropUnofferedTags({ "select.columns": ["tag:root", "name"] }, FIELDS),
-      ).toStrictEqual({ "select.columns": ["name"] });
+      ).toStrictEqual({
+        "select.columns": ["name"],
+      });
       expect(
         dropUnofferedTags(
           { group: [{ field: "day" }], "select.columns": ["name"] },

@@ -42,10 +42,29 @@ describe(useTags, () => {
     expect(result.current).toStrictEqual({
       handleOpen: expect.any(Function),
       handleOptionKeyDown: expect.any(Function),
+      handleRelation: expect.any(Function),
       handleSearchKeyDown: expect.any(Function),
       handleToggle: expect.any(Function),
       rows: expect.any(Array),
     });
+  });
+
+  it("adds the tags beneath a tag to the picks", () => {
+    const properties = createProperties(["other"]);
+    const { result } = renderHook(() => useTags(properties));
+
+    act(() => {
+      result.current.handleRelation("aspect", "leaves");
+    });
+
+    expect(properties.onValueChange).toHaveBeenCalledExactlyOnceWith([
+      "other",
+      "trine",
+    ]);
+    expect(properties.commit).toHaveBeenCalledExactlyOnceWith(
+      ["other", "trine"],
+      { close: false },
+    );
   });
 
   it("opens a tag to list the tags beneath it", () => {

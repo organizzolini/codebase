@@ -55,9 +55,9 @@ import type {
 } from "./calendar-loader.types";
 import type {
   CalendarEventRecord,
+  DateSpan,
   EventsDataset,
   GroupOrder,
-  Period,
 } from "./calendar-records.types";
 
 /**
@@ -137,7 +137,6 @@ export async function loadCalendar(
     grouping,
     groupOrder,
     page,
-    period: read,
     views,
   };
 }
@@ -163,7 +162,7 @@ async function describeLoadedEmptiness(
  */
 function hasShown(
   events: readonly CalendarEventRecord[],
-  visible: Period,
+  visible: DateSpan,
 ): boolean {
   // A loop rather than a callback keeps the call stacks shallow.
   for (const event of events) {
@@ -179,7 +178,7 @@ function hasShown(
  * Reads the view's facets, plus the dataset and views, which hold for any
  * period.
  */
-async function readBasics(visible: Period): Promise<{
+async function readBasics(visible: DateSpan): Promise<{
   dataset: EventsDataset | null;
   defaultFilter: EventFilterQuery | undefined;
   facets: FacetFieldsFragment[];
@@ -263,7 +262,7 @@ async function readConstants(): Promise<{
 async function readEvents(
   search: CalendarSearch,
   queries: Readonly<{ query: EventsReadQuery; selected: EventsReadQuery }>,
-  context: Readonly<{ anchor: Date; timeZone: string; visible: Period }>,
+  context: Readonly<{ anchor: Date; timeZone: string; visible: DateSpan }>,
 ): Promise<{
   events: CalendarEventRecord[];
   following: null | Omit<FollowingPages, "settle">;
@@ -324,7 +323,7 @@ async function readEvents(
 async function readUntilShown(
   query: EventsReadQuery & { page: PageQuery },
   first: EventPageRead,
-  visible: Period,
+  visible: DateSpan,
 ): Promise<{ events: CalendarEventRecord[]; next: number }> {
   const events = [...first.events];
   let next = 2;
@@ -366,8 +365,8 @@ function resolveGrouping(
  */
 function resolveWindows(search: CalendarSearch): {
   anchor: Date;
-  read: Period;
-  visible: Period;
+  read: DateSpan;
+  visible: DateSpan;
 } {
   const anchor = parseCalendarDate(search["layout.date"], new Date());
 
@@ -383,7 +382,7 @@ function resolveWindows(search: CalendarSearch): {
 /**
  * The first and last local day of a span of UTC midnights, which stand for calendar days.
  */
-function toDays(span: Period): readonly [string, string] {
+function toDays(span: DateSpan): readonly [string, string] {
   return [
     span.start.toISOString().slice(0, DAY_LENGTH),
     new Date(span.end.getTime() - 1).toISOString().slice(0, DAY_LENGTH),
@@ -456,7 +455,7 @@ function toQueries(
   context: Readonly<{
     filter: EventsReadQuery["filter"];
     grouping: readonly EventGroupLevel[];
-    read: Period;
+    read: DateSpan;
   }>,
 ): { query: EventsReadQuery; selected: EventsReadQuery } {
   const query = {
@@ -476,7 +475,7 @@ function toTableDays(
   context: Readonly<{
     anchor: Date;
     timeZone: string;
-    visible: Period;
+    visible: DateSpan;
   }>,
 ): readonly [string, string] {
   const from = formatCalendarDate(context.anchor, context.timeZone);

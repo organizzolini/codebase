@@ -3,15 +3,12 @@ import { useMemo } from "react";
 
 import {
   Button,
-  ButtonGroup,
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useStripLines } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-query-params/hooks/use-folding/hooks/use-strip-lines/use-strip-lines.constants";
 import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
 import { useSorting } from "../../../../../hooks/use-query-params/hooks/use-sorting/use-sorting";
 import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
@@ -69,7 +66,6 @@ export function SortStrip(
   const { catalog } = useMetricCatalog();
   const { handleSortChange, sort } = useSorting();
   const { columns, metrics } = useSelecting(facets);
-  const { reference } = useStripLines(true);
   const { fields, items } = useMemo(() => {
     const all = createEventGroupFields(facets);
 
@@ -94,16 +90,16 @@ export function SortStrip(
 
   // 🎨 Markup
   return (
-    <div
+    <QueryStripBase
       className={className}
-      data-testid="sort-strip"
-    >
-      <ButtonGroup
-        ref={reference}
-        aria-label={TITLE}
-        className={BUTTON_STRIP_CLASS_NAME}
-        data-strip-buttons=""
-      >
+      fold={fold}
+      names={listSortNames(sorts, isDefault, {
+        bySlug: catalog.bySlug,
+        fields,
+      })}
+      testId="sort-strip"
+      title={TITLE}
+      trigger={
         <Popover>
           <PopoverTrigger
             render={
@@ -137,47 +133,40 @@ export function SortStrip(
               placeholder="Sort by..."
               selectable={isSortChoice}
               value={toSortValue(sorts)}
+              verb="Sort"
               multiple
               parentBoxes
             />
           </PopoverContent>
         </Popover>
-        <QueryStripBase
-          fold={fold}
-          names={listSortNames(sorts, isDefault, {
-            bySlug: catalog.bySlug,
-            fields,
+      }
+    >
+      {sorts.map((current, index) => (
+        <StripChip
+          key={`${current.key}|${current.tag ?? ""}`}
+          direction={current.direction}
+          icon={getSortChipIcon(current, fields, catalog.bySlug)}
+          label={
+            isDefault
+              ? DEFAULT_SORT_LABEL
+              : labelSortChip(current, fields, catalog.bySlug)
+          }
+          menu={createFacetMenu(items, {
+            defaultExpanded: SORT_EXPANDED,
+            onPick: (picked) => {
+              handleSortChange(replaceSortAt(sorts, index, picked));
+            },
+            selectable: isSortChoice,
+            value: toSortValue([current]),
           })}
-          title={TITLE}
-        >
-          {sorts.map((current, index) => (
-            <StripChip
-              key={`${current.key}|${current.tag ?? ""}`}
-              direction={current.direction}
-              icon={getSortChipIcon(current, fields, catalog.bySlug)}
-              label={
-                isDefault
-                  ? DEFAULT_SORT_LABEL
-                  : labelSortChip(current, fields, catalog.bySlug)
-              }
-              menu={createFacetMenu(items, {
-                defaultExpanded: SORT_EXPANDED,
-                onPick: (picked) => {
-                  handleSortChange(replaceSortAt(sorts, index, picked));
-                },
-                selectable: isSortChoice,
-                value: toSortValue([current]),
-              })}
-              {...createSortChipActions(sorts, index, {
-                isDefault,
-                onSortChange: handleSortChange,
-              })}
-              placeholder="Sort by..."
-              title={pathSort(current, fields)}
-            />
-          ))}
-        </QueryStripBase>
-      </ButtonGroup>
-    </div>
+          {...createSortChipActions(sorts, index, {
+            isDefault,
+            onSortChange: handleSortChange,
+          })}
+          placeholder="Sort by..."
+          title={pathSort(current, fields)}
+        />
+      ))}
+    </QueryStripBase>
   );
 }

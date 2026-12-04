@@ -155,7 +155,9 @@ describe(useMetrics, () => {
 
     const { rerender, result } = renderHook(
       (options: UseMetricsOptions) => useMetrics(options),
-      { initialProps: OPTIONS },
+      {
+        initialProps: OPTIONS,
+      },
     );
 
     await waitFor(() => {
@@ -182,7 +184,9 @@ describe(useMetrics, () => {
     const api = serveCalendarApi();
     const { rerender, result } = renderHook(
       (options: UseMetricsOptions) => useMetrics(options),
-      { initialProps: OPTIONS },
+      {
+        initialProps: OPTIONS,
+      },
     );
 
     await waitFor(() => {
@@ -201,7 +205,9 @@ describe(useMetrics, () => {
     const api = serveCalendarApi();
     const { rerender, result } = renderHook(
       (options: UseMetricsOptions) => useMetrics(options),
-      { initialProps: OPTIONS },
+      {
+        initialProps: OPTIONS,
+      },
     );
 
     await waitFor(() => {

@@ -1,4 +1,5 @@
 import type { TagTreeRow } from "../../components/controls/filter-tag-editor/event-filter-tag-tree.types";
+import type { NodeRelation } from "../../components/controls/node-menu/node-menu.types";
 import type { FilterEditorProps } from "@codebase/presentation";
 import type { KeyboardEvent } from "react";
 
@@ -26,6 +27,7 @@ export interface UseTagsResult {
     event: KeyboardEvent<HTMLElement>,
     row: TagTreeRow,
   ) => void;
+  handleRelation: (id: string, relation: NodeRelation) => void;
   handleSearchKeyDown: (event: KeyboardEvent<HTMLInputElement>) => void;
   handleToggle: (id: string) => void;
   /**

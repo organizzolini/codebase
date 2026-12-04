@@ -35,6 +35,7 @@ export function FilterTagEditor(
   const {
     handleOpen,
     handleOptionKeyDown,
+    handleRelation,
     handleSearchKeyDown,
     handleToggle,
     rows,
@@ -79,6 +80,7 @@ export function FilterTagEditor(
               key={`${row.item.value}:${String(index)}`}
               onKeyDown={handleOptionKeyDown}
               onOpenChange={handleOpen}
+              onRelation={handleRelation}
               onToggle={handleToggle}
               row={row}
             />

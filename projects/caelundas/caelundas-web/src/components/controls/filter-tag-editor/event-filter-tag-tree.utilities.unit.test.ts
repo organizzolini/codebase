@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   findAncestors,
   getTagStates,
+  listTagRelation,
   readFolder,
   toggleTag,
   toTagTreeRows,
@@ -343,6 +344,37 @@ describe("tag tree", () => {
       });
 
       expect(opened.map((row) => row.isFolder)).toStrictEqual([true, false]);
+    });
+  });
+
+  describe(listTagRelation, () => {
+    it.each([
+      ["children", ["major", "minor"]],
+      ["descendants", ["major", "square", "trine", "minor"]],
+      ["leaves", ["square", "trine", "minor"]],
+    ] as const)("lists the %s beneath a tag", (relation, expected) => {
+      expect(listTagRelation(ITEMS, "aspect", relation)).toStrictEqual(
+        expected,
+      );
+    });
+
+    it("lists nothing for a tag the list lacks", () => {
+      expect(listTagRelation(ITEMS, "missing", "leaves")).toStrictEqual([]);
+    });
+
+    it("leaves a folder out", () => {
+      const items = [
+        option("aspect", 0),
+        {
+          ...option("major", 1),
+          data: { depth: 1, folder: true, name: "major" },
+        },
+        option("square", 2),
+      ];
+
+      expect(listTagRelation(items, "aspect", "descendants")).toStrictEqual([
+        "square",
+      ]);
     });
   });
 });

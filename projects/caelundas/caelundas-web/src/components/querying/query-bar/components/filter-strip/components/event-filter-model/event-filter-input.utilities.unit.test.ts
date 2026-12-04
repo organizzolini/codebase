@@ -46,7 +46,10 @@ describe(toEventFilterInput, () => {
         filterGroup(
           "and",
           filterGroup("or", tagRule("body", "is_any_of", ["sun"])),
-          { ...tagRule("aspect", "is_any_of", ["simple"]), negated: true },
+          {
+            ...tagRule("aspect", "is_any_of", ["simple"]),
+            negated: true,
+          },
         ),
       ),
     ).toStrictEqual({

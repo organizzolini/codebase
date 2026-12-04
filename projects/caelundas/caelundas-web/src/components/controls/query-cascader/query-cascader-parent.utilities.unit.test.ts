@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  listBranchRelations,
   toBoxState,
   toCountBadge,
   toggleParentBox,
+  toNodeMenuItems,
   toParentItems,
 } from "./query-cascader-parent.utilities";
 
@@ -40,6 +42,25 @@ function contextOf(value: string[]): ParentContext {
     value,
   };
 }
+
+const ASPECTS: CascaderNode[] = [
+  {
+    children: [
+      {
+        children: [
+          { label: "Square", value: "square" },
+          { label: "Trine", value: "trine@@a" },
+        ],
+        label: "Major",
+        value: "major",
+      },
+      { label: "Minor", value: "minor" },
+      { label: "Trine", value: "trine@@b" },
+    ],
+    label: "Aspect",
+    value: "aspect",
+  },
+];
 
 describe("a parent's box", () => {
   describe(toBoxState, () => {
@@ -98,6 +119,69 @@ describe("a parent's box", () => {
         label: "Apogee",
         value: "apogee",
       });
+    });
+  });
+
+  describe(toNodeMenuItems, () => {
+    const RELATION = new Map([
+      ["x", { children: [], descendants: [], leaves: [] }],
+    ]);
+    const context = {
+      onValueChange: () => undefined,
+      relations: RELATION,
+      value: [],
+      verb: "Group",
+    };
+
+    it("gives a branch a node menu beside its count", () => {
+      const [row] = toNodeMenuItems([{ label: "X", value: "x" }], context);
+
+      expect(row?.trailing).toBeDefined();
+      expect(row?.children).toStrictEqual([]);
+    });
+
+    it("keeps a row's own trailing node ahead of the menu", () => {
+      const [row] = toNodeMenuItems(
+        [{ label: "X", trailing: "own", value: "x" }],
+        context,
+      );
+
+      expect(row?.trailing).toBeDefined();
+    });
+
+    it("leaves a row with no relation as it is", () => {
+      const node = { label: "Y", value: "y" };
+
+      expect(toNodeMenuItems([node], context)).toStrictEqual([node]);
+    });
+  });
+
+  describe(listBranchRelations, () => {
+    it("lists each branch's children, descendants and leaves, a tag once", () => {
+      const relations = listBranchRelations(ASPECTS, () => true);
+
+      expect(relations.get("aspect")).toStrictEqual({
+        children: ["major", "minor", "trine@@b"],
+        descendants: ["major", "square", "trine@@a", "minor"],
+        leaves: ["square", "trine@@a", "minor"],
+      });
+      expect(relations.get("major")?.leaves).toStrictEqual([
+        "square",
+        "trine@@a",
+      ]);
+      expect(relations.has("minor")).toBe(false);
+    });
+
+    it("leaves out rows that cannot be picked", () => {
+      const relations = listBranchRelations(
+        ASPECTS,
+        (node) => node.value !== "major",
+      );
+
+      expect(relations.get("aspect")?.children).toStrictEqual([
+        "minor",
+        "trine@@b",
+      ]);
     });
   });
 });

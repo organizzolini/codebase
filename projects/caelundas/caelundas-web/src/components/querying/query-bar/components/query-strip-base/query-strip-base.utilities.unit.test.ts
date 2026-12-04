@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createStripFolds,
   formatFoldCount,
+  isStripAttached,
   parseFoldedStrips,
   toFoldedStrip,
   toFoldSearch,
@@ -77,6 +78,25 @@ describe("strip fold", () => {
       expect(folds.sort?.isFolded).toBe(false);
       expect(onChange).toHaveBeenNthCalledWith(1, "select,group");
       expect(onChange).toHaveBeenNthCalledWith(2, undefined);
+    });
+  });
+
+  describe(isStripAttached, () => {
+    const FOLD: StripFold = {
+      isFolded: true,
+      onFold: vi.fn<() => void>(),
+      onUnfold: vi.fn<() => void>(),
+    };
+
+    it("is attached to extras, a fold button or chips", () => {
+      expect(isStripAttached("extra", undefined, false)).toBe(true);
+      expect(isStripAttached(undefined, FOLD, false)).toBe(true);
+      expect(isStripAttached(null, undefined, true)).toBe(true);
+    });
+
+    it("is plain with none of them", () => {
+      expect(isStripAttached(null, undefined, false)).toBe(false);
+      expect(isStripAttached(undefined, undefined, false)).toBe(false);
     });
   });
 });

@@ -49,5 +49,8 @@ const ROW_KEYS = listKeys("row", BLOCK.length * 2);
  * Groups holding groups and events, enough to fill a tall screen.
  */
 export const TABLE_ROWS: readonly SkeletonTableRow[] = [...BLOCK, ...BLOCK].map(
-  (row, index) => ({ ...row, id: ROW_KEYS[index] ?? String(index) }),
+  (row, index) => ({
+    ...row,
+    id: ROW_KEYS[index] ?? String(index),
+  }),
 );

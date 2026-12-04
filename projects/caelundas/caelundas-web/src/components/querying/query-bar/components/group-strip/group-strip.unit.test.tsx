@@ -76,14 +76,16 @@ describe(GroupStrip, () => {
     globalThis.HTMLElement.prototype.scrollIntoView = vi.fn<() => void>();
   });
 
-  it("flags each of its buttons as an item of one wrapping strip", async () => {
+  it("draws its button and chips as one strip, as the filter strip does", async () => {
     await renderStrip();
 
-    const strip = screen.getByRole("group", { name: "Group" });
+    const strip = screen.getByTestId("group-strip");
 
-    expect(Object.hasOwn(strip.dataset, "stripButtons")).toBe(true);
-    expect(strip.className).toContain("flex-wrap");
-    expect(strip.className).toContain("[&>[data-line-start]]:border-l!");
+    expect(strip.querySelector("[data-attached]")).not.toBeNull();
+    expect(strip.querySelector("[data-strip-item]")).not.toBeNull();
+    expect(
+      strip.querySelectorAll("[data-slot=filter-chip]").length,
+    ).toBeGreaterThan(0);
   });
 
   it("applies its class name", async () => {
@@ -102,9 +104,7 @@ describe(GroupStrip, () => {
   it("draws one Tags chip while the link names no grouping", async () => {
     await renderStrip([], true);
 
-    expect(screen.getByRole("group", { name: "Group" }).textContent).toBe(
-      "GroupTags",
-    );
+    expect(screen.getByTestId("group-strip").textContent).toBe("GroupTags");
   });
 
   it.each(["month", "week", "day", "table", "timeline"] as const)(
@@ -112,9 +112,7 @@ describe(GroupStrip, () => {
     async (layout) => {
       await renderStrip([], true, layout);
 
-      expect(screen.getByRole("group", { name: "Group" }).textContent).toBe(
-        "GroupTags",
-      );
+      expect(screen.getByTestId("group-strip").textContent).toBe("GroupTags");
     },
   );
 
@@ -135,7 +133,7 @@ describe(GroupStrip, () => {
   it("draws one chip per level, in order, joined to the Group button", async () => {
     await renderStrip([TYPE]);
 
-    const group = screen.getByRole("group", { name: "Group" });
+    const group = screen.getByTestId("group-strip");
 
     expect(group.textContent).toBe("GroupType");
   });
@@ -143,9 +141,7 @@ describe(GroupStrip, () => {
   it("labels a level that groups by a tag's children with the tag's own name", async () => {
     await renderStrip([{ field: "tag:type", parent: "aspect" }]);
 
-    expect(screen.getByRole("group", { name: "Group" }).textContent).toBe(
-      "GroupAspect",
-    );
+    expect(screen.getByTestId("group-strip").textContent).toBe("GroupAspect");
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 
@@ -411,7 +407,7 @@ describe(GroupStrip, () => {
 
     it("shows the Group button and a count of its chips, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true);
-      const strip = screen.getByRole("group", { name: "Group" });
+      const strip = screen.getByTestId("group-strip");
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
       expect(screen.queryByRole("button", { name: "Type options" })).toBeNull();

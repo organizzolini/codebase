@@ -43,7 +43,10 @@ async function renderStrip(
       facets={FACETS}
       layout={options.layout ?? "timeline"}
     />,
-    { "select.metrics": options.metrics, sort },
+    {
+      "select.metrics": options.metrics,
+      sort,
+    },
   );
 }
 
@@ -64,14 +67,16 @@ describe(SortStrip, () => {
     expect(screen.getByTestId("sort-strip").className).toBe("sort-strip");
   });
 
-  it("flags each of its buttons as an item of one wrapping strip", async () => {
+  it("draws its button and chips as one strip, as the filter strip does", async () => {
     await renderStrip(NO_SORT);
 
-    const strip = screen.getByRole("group", { name: "Sort" });
+    const strip = screen.getByTestId("sort-strip");
 
-    expect(Object.hasOwn(strip.dataset, "stripButtons")).toBe(true);
-    expect(strip.className).toContain("flex-wrap");
-    expect(strip.className).toContain("[&>[data-line-start]]:border-l!");
+    expect(strip.querySelector("[data-attached]")).not.toBeNull();
+    expect(strip.querySelector("[data-strip-item]")).not.toBeNull();
+    expect(
+      strip.querySelectorAll("[data-slot=filter-chip]").length,
+    ).toBeGreaterThan(0);
   });
 
   it.each(["month", "week", "day"] as const)(
@@ -388,7 +393,7 @@ describe(SortStrip, () => {
 
     it("shows the Sort button and a count of its chips, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true, TWO);
-      const strip = screen.getByRole("group", { name: "Sort" });
+      const strip = screen.getByTestId("sort-strip");
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
       expect(screen.queryByRole("button", { name: "Name options" })).toBeNull();

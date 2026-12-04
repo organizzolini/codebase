@@ -43,7 +43,9 @@ async function renderStrip(
       facets={FACETS}
       layout={layout}
     />,
-    { "select.columns": columns },
+    {
+      "select.columns": columns,
+    },
   );
 }
 
@@ -82,16 +84,16 @@ describe(SelectStrip, () => {
   it("shows a chip for each default column while none are picked", async () => {
     await renderStrip([]);
 
-    expect(screen.getByRole("button", { name: "Name" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Start" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "End" })).toBeDefined();
+    expect(screen.getByText("Name")).toBeDefined();
+    expect(screen.getByText("Start")).toBeDefined();
+    expect(screen.getByText("End")).toBeDefined();
   });
 
   it("shows the picked columns in their order, tags included", async () => {
     await renderStrip(["tag:type", "name"]);
 
-    expect(screen.getByRole("button", { name: "Type" })).toBeDefined();
-    expect(screen.getByRole("button", { name: "Name" })).toBeDefined();
+    expect(screen.getByText("Type")).toBeDefined();
+    expect(screen.getByText("Name")).toBeDefined();
     expect(screen.queryByRole("button", { name: "Start" })).toBeNull();
   });
 
@@ -151,7 +153,7 @@ describe(SelectStrip, () => {
   it("names a deep tag column by its own name, its path as the tooltip", async () => {
     await renderStrip(["aspect"]);
 
-    expect(screen.getByRole("button", { name: "Aspect" })).toBeDefined();
+    expect(screen.getByText("Aspect")).toBeDefined();
     expect(screen.getByTitle("Type › Aspect")).toBeDefined();
   });
 
@@ -177,7 +179,9 @@ describe(SelectStrip, () => {
           fold={fold}
           layout="table"
         />,
-        { "select.columns": ["name", "start"] },
+        {
+          "select.columns": ["name", "start"],
+        },
       );
 
       return fold;
@@ -185,7 +189,7 @@ describe(SelectStrip, () => {
 
     it("shows the Select button and a count of its chips, and unfolds when it is pressed", async () => {
       const fold = await renderFolded(true);
-      const strip = screen.getByRole("group", { name: "Select" });
+      const strip = screen.getByTestId("select-strip");
 
       expect(strip.querySelectorAll("button")).toHaveLength(2);
       expect(

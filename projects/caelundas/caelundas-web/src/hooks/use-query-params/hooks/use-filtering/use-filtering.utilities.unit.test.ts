@@ -11,7 +11,10 @@ describe("use-filtering utilities", () => {
     it("writes the filter and starts over at the first page", () => {
       expect(
         toFilteringSearch({ page: 4 }, EMPTY_EVENT_FILTER, EMPTY_EVENT_FILTER),
-      ).toStrictEqual({ filter: EMPTY_EVENT_FILTER, page: undefined });
+      ).toStrictEqual({
+        filter: EMPTY_EVENT_FILTER,
+        page: undefined,
+      });
     });
   });
 

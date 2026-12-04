@@ -1,6 +1,9 @@
 import { createElement } from "react";
 
-import { toParentItems } from "./query-cascader-parent.utilities";
+import {
+  toParentItems,
+  withNodeMenus,
+} from "./query-cascader-parent.utilities";
 import {
   createTagPickModel,
   listBranchLeaves,
@@ -120,32 +123,32 @@ export function toRowItems(
     parentBoxes?: boolean | undefined;
     radio?: boolean | undefined;
     value: readonly string[];
+    verb?: string | undefined;
   }>,
 ): CascaderNode[] {
   const rows = toRows(items, context.radio);
   const split = context.branchSplit === true;
   const leaves = listBranchLeaves(items, model.isOffered);
+  // A branch box with no split button is no pick of its own.
+  const derived = context.branchBoxes === true && !split;
+  const picked =
+    context.parentBoxes === true
+      ? toParentItems(rows, {
+          canPick: derived ? () => false : model.isOffered,
+          leaves,
+          onValueChange: context.onValueChange,
+          split,
+          value: context.value,
+        })
+      : split
+        ? toSplitItems(rows, {
+            leaves,
+            onValueChange: context.onValueChange,
+            value: context.value,
+          })
+        : rows;
 
-  if (context.parentBoxes === true) {
-    // A branch box with no split button is no pick of its own.
-    const derived = context.branchBoxes === true && !split;
-
-    return toParentItems(rows, {
-      canPick: derived ? () => false : model.isOffered,
-      leaves,
-      onValueChange: context.onValueChange,
-      split,
-      value: context.value,
-    });
-  }
-
-  return split
-    ? toSplitItems(rows, {
-        leaves,
-        onValueChange: context.onValueChange,
-        value: context.value,
-      })
-    : rows;
+  return withNodeMenus(picked, items, { ...context, model });
 }
 
 /**

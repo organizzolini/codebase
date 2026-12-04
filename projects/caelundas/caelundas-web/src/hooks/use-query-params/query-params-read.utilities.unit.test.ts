@@ -25,7 +25,10 @@ describe(readQueryParameters, () => {
     for (const bad of [0, -1, 1.5, "x", null, [2]]) {
       expect(
         readQueryParameters({ page: bad, "page.size": bad }),
-      ).toMatchObject({ page: undefined, "page.size": undefined });
+      ).toMatchObject({
+        page: undefined,
+        "page.size": undefined,
+      });
     }
   });
 

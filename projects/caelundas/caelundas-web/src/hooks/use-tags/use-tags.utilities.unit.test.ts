@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { focusSibling } from "./use-tags.utilities";
+import { focusSibling, toggleListed } from "./use-tags.utilities";
 
 function createRow(list: HTMLElement, name: string): HTMLElement {
   const row = document.createElement("div");
@@ -33,42 +33,51 @@ function renderRows(): {
   };
 }
 
-describe(focusSibling, () => {
-  it("moves focus a number of rows along the list", () => {
-    const { first, second } = renderRows();
+describe("tag picker helpers", () => {
+  describe(focusSibling, () => {
+    it("moves focus a number of rows along the list", () => {
+      const { first, second } = renderRows();
 
-    focusSibling(first, 1);
+      focusSibling(first, 1);
 
-    expect(document.activeElement).toBe(second);
+      expect(document.activeElement).toBe(second);
+    });
+
+    it("looks among the siblings when the list is not the tag editor", () => {
+      const parent = document.createElement("div");
+      const first = createRow(parent, "aspect");
+      const second = createRow(parent, "trine");
+
+      document.body.replaceChildren(parent);
+      focusSibling(first, 1);
+
+      expect(document.activeElement).toBe(second);
+    });
+
+    it("does nothing for an element with no list", () => {
+      const orphan = document.createElement("div");
+
+      document.body.replaceChildren();
+      focusSibling(orphan, 1);
+
+      expect(document.activeElement).toBe(document.body);
+    });
+
+    it("moves focus from outside the rows to the first row", () => {
+      const { first, list } = renderRows();
+      const search = document.createElement("input");
+
+      list.append(search);
+      focusSibling(search, 0);
+
+      expect(document.activeElement).toBe(first);
+    });
   });
 
-  it("looks among the siblings when the list is not the tag editor", () => {
-    const parent = document.createElement("div");
-    const first = createRow(parent, "aspect");
-    const second = createRow(parent, "trine");
-
-    document.body.replaceChildren(parent);
-    focusSibling(first, 1);
-
-    expect(document.activeElement).toBe(second);
-  });
-
-  it("does nothing for an element with no list", () => {
-    const orphan = document.createElement("div");
-
-    document.body.replaceChildren();
-    focusSibling(orphan, 1);
-
-    expect(document.activeElement).toBe(document.body);
-  });
-
-  it("moves focus from outside the rows to the first row", () => {
-    const { first, list } = renderRows();
-    const search = document.createElement("input");
-
-    list.append(search);
-    focusSibling(search, 0);
-
-    expect(document.activeElement).toBe(first);
+  describe(toggleListed, () => {
+    it("adds a tag that is not picked and removes one that is", () => {
+      expect(toggleListed(["a"], "b")).toStrictEqual(["a", "b"]);
+      expect(toggleListed(["a", "b"], "a")).toStrictEqual(["b"]);
+    });
   });
 });

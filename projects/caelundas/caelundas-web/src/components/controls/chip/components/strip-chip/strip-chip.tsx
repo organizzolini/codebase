@@ -1,10 +1,6 @@
 import { Fragment } from "react";
 
-import {
-  Button,
-  ButtonGroupText,
-  buttonGroupVariants,
-} from "@codebase/presentation";
+import { Button, ButtonGroup, ButtonGroupText } from "@codebase/presentation";
 
 import { QueryStripFacet } from "../../../../querying/query-bar/components/query-strip-facet/query-strip-facet";
 import { CHIP_CLASS_NAME } from "../../chip.constants";
@@ -87,44 +83,42 @@ export function StripChip(
 
   // 🎨 Markup
   return (
-    <div
+    <ButtonGroup
       className={className}
-      data-slot="button-group"
+      data-slot="filter-chip"
       data-testid="strip-chip"
     >
-      <div className={buttonGroupVariants()}>
-        {menu === undefined ? (
-          <ButtonGroupText
-            className={CHIP_CLASS_NAME}
-            title={title}
-          >
-            {face}
-            {sorted && <span className="sr-only">{sorted.name}</span>}
-          </ButtonGroupText>
-        ) : (
-          <QueryStripFacet
-            label={name}
-            menu={menu}
-            placeholder={placeholder}
-            trigger={
-              <Button
-                aria-label={sorted?.ariaLabel}
-                className={CHIP_CLASS_NAME}
-                size="sm"
-                title={title}
-                variant="outline"
-              >
-                {face}
-              </Button>
-            }
-          />
-        )}
-        <ChipMenu
-          {...actions}
+      {menu === undefined ? (
+        <ButtonGroupText
+          className={CHIP_CLASS_NAME}
+          title={title}
+        >
+          {face}
+          {sorted && <span className="sr-only">{sorted.name}</span>}
+        </ButtonGroupText>
+      ) : (
+        <QueryStripFacet
           label={name}
-          reverseTo={sorted?.reverseTo}
+          menu={menu}
+          placeholder={placeholder}
+          trigger={
+            <Button
+              aria-label={sorted?.ariaLabel}
+              className={CHIP_CLASS_NAME}
+              size="sm"
+              title={title}
+              variant="outline"
+            >
+              {face}
+            </Button>
+          }
         />
-      </div>
-    </div>
+      )}
+      <ChipMenu
+        {...actions}
+        label={name}
+        reverseTo={sorted?.reverseTo}
+      />
+    </ButtonGroup>
   );
 }

@@ -1,10 +1,8 @@
 import { useMemo } from "react";
 
-import { Button } from "@codebase/presentation";
-
 import { useSelecting } from "../../../../../hooks/use-query-params/hooks/use-selecting/use-selecting";
-import { ChipMenu } from "../../../../controls/chip/components/chip-menu/chip-menu";
 import { moveListItem } from "../../../../controls/chip/components/chip-menu/chip-menu.utilities";
+import { StripChip } from "../../../../controls/chip/components/strip-chip/strip-chip";
 import {
   DEFAULT_COLUMN_IDS,
   NO_COLUMNS,
@@ -12,9 +10,9 @@ import {
 import { resolveColumns } from "../../../../layouts/table/table.utilities";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
 import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
+import { QueryStripBase } from "../query-strip-base/query-strip-base";
 
 import { ColumnPicker } from "./components/column-picker/column-picker";
-import { SelectStripFlow } from "./components/select-strip-flow/select-strip-flow";
 import { TITLE } from "./select-strip.constants";
 import { createColumnItems, toColumnIds } from "./select-strip.utilities";
 
@@ -63,74 +61,64 @@ export function SelectStrip(
 
   // 🎨 Markup
   return (
-    <div
+    <QueryStripBase
       className={className}
-      data-testid="select-strip"
+      fold={fold}
+      names={shown.map((column) => column.name ?? column.label)}
+      testId="select-strip"
+      title={TITLE}
+      trigger={
+        <ColumnPicker
+          ids={ids}
+          items={items}
+          onColumnsChange={handleColumnsChange}
+        />
+      }
     >
-      <SelectStripFlow
-        chips={shown.map((column, index) => ({
-          content: (
-            <>
-              <Button
-                className="bg-background dark:bg-input/30"
-                size="sm"
-                title={column.label}
-                variant="outline"
-              >
-                <TagLead
-                  icon={column.icon}
-                  id={column.id}
-                  label={column.label}
-                />
-                {column.name ?? column.label}
-              </Button>
-              <ChipMenu
-                label={column.label}
-                onMoveLeft={
-                  index === 0
-                    ? undefined
-                    : () => {
-                        handleColumnsChange(moveListItem(order, index, -1));
-                      }
+      {shown.map((column, index) => (
+        <StripChip
+          key={column.id}
+          icon={
+            <TagLead
+              icon={column.icon}
+              id={column.id}
+              label={column.label}
+            />
+          }
+          label={column.name ?? column.label}
+          onMoveLeft={
+            index === 0
+              ? undefined
+              : () => {
+                  handleColumnsChange(moveListItem(order, index, -1));
                 }
-                onMoveRight={
-                  index === shown.length - 1
-                    ? undefined
-                    : () => {
-                        handleColumnsChange(moveListItem(order, index, 1));
-                      }
+          }
+          onMoveRight={
+            index === shown.length - 1
+              ? undefined
+              : () => {
+                  handleColumnsChange(moveListItem(order, index, 1));
                 }
-                onOnly={
-                  shown.length === 1
-                    ? undefined
-                    : () => {
-                        handleColumnsChange(toColumnIds([column.id], ids));
-                      }
+          }
+          onOnly={
+            shown.length === 1
+              ? undefined
+              : () => {
+                  handleColumnsChange(toColumnIds([column.id], ids));
                 }
-                onRemove={() => {
-                  handleColumnsChange(
-                    toColumnIds(
-                      order.filter((_entry, at) => at !== index),
-                      ids,
-                    ),
-                  );
-                }}
-              />
-            </>
-          ),
-          id: column.id,
-          name: column.name ?? column.label,
-        }))}
-        fold={fold}
-        label={TITLE}
-        trigger={
-          <ColumnPicker
-            ids={ids}
-            items={items}
-            onColumnsChange={handleColumnsChange}
-          />
-        }
-      />
-    </div>
+          }
+          onRemove={() => {
+            handleColumnsChange(
+              toColumnIds(
+                order.filter((_entry, at) => at !== index),
+                ids,
+              ),
+            );
+          }}
+          placeholder="Select columns"
+          title={column.label}
+        />
+      ))}
+    </QueryStripBase>
   );
 }

@@ -20,6 +20,7 @@ function renderRow(
   overrides: Partial<{
     onOpenChange: (id: string, open: boolean) => void;
     onToggle: (id: string) => void;
+    row: TagTreeRow;
   }> = {},
 ): void {
   render(
@@ -27,19 +28,60 @@ function renderRow(
       className="tag-row"
       onKeyDown={vi.fn<() => void>()}
       onOpenChange={overrides.onOpenChange ?? vi.fn<() => void>()}
+      onRelation={vi.fn<() => void>()}
       onToggle={overrides.onToggle ?? vi.fn<() => void>()}
-      row={ROW}
+      row={overrides.row ?? ROW}
     />,
   );
 }
 
 describe(TagRow, () => {
+  it("offers a menu to filter by the tags beneath it", async () => {
+    const onRelation = vi.fn<(id: string, relation: string) => void>();
+
+    render(
+      <TagRow
+        onKeyDown={vi.fn<() => void>()}
+        onOpenChange={vi.fn<() => void>()}
+        onRelation={onRelation}
+        onToggle={vi.fn<() => void>()}
+        row={ROW}
+      />,
+    );
+    fireEvent.click(
+      screen.getByRole("button", { name: "Filter by tags beneath Aspect" }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Filter by leaves" }),
+    );
+
+    expect(onRelation).toHaveBeenCalledExactlyOnceWith("aspect", "leaves");
+  });
+
+  it("draws the tag's icon before its name", () => {
+    renderRow({
+      row: {
+        ...ROW,
+        item: { ...ROW.item, icon: <svg data-testid="row-icon" /> },
+      },
+    });
+
+    expect(screen.getByTestId("row-icon")).toBeInstanceOf(SVGElement);
+  });
+
+  it("has no menu for a tag with nothing beneath it", () => {
+    renderRow({ row: { ...ROW, hasChildren: false } });
+
+    expect(screen.queryByTestId("node-menu")).toBeNull();
+  });
+
   it("applies its class name", () => {
     render(
       <TagRow
         className="tag-row"
         onKeyDown={vi.fn<() => void>()}
         onOpenChange={vi.fn<() => void>()}
+        onRelation={vi.fn<() => void>()}
         onToggle={vi.fn<() => void>()}
         row={ROW}
       />,
@@ -68,6 +110,7 @@ describe(TagRow, () => {
       <TagRow
         onKeyDown={vi.fn<() => void>()}
         onOpenChange={onOpenChange}
+        onRelation={vi.fn<() => void>()}
         onToggle={onToggle}
         row={{ ...ROW, isFolder: true }}
       />,
@@ -83,6 +126,7 @@ describe(TagRow, () => {
       <TagRow
         onKeyDown={vi.fn<() => void>()}
         onOpenChange={vi.fn<() => void>()}
+        onRelation={vi.fn<() => void>()}
         onToggle={vi.fn<() => void>()}
         row={{ ...ROW, isFolder: true }}
       />,
@@ -104,6 +148,7 @@ describe(TagRow, () => {
       <TagRow
         onKeyDown={vi.fn<() => void>()}
         onOpenChange={vi.fn<() => void>()}
+        onRelation={vi.fn<() => void>()}
         onToggle={vi.fn<() => void>()}
         row={{
           ...ROW,

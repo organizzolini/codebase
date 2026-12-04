@@ -36,10 +36,10 @@ const FACETS = [
   }),
 ];
 
-function listGroups(): (null | string)[] {
+function listGroups(): string[] {
   return screen
     .getAllByRole("group")
-    .map((group) => group.getAttribute("aria-label"));
+    .flatMap((group) => group.getAttribute("aria-label") ?? []);
 }
 
 async function renderBar(
@@ -74,7 +74,9 @@ describe(QueryBar, () => {
         layout="timeline"
         views={[]}
       />,
-      { wrapper },
+      {
+        wrapper,
+      },
     );
 
     expect(screen.getByTestId("query-bar").className).toBe("query-bar");
@@ -100,7 +102,7 @@ describe(QueryBar, () => {
   it("draws Select, for the table's columns, in the table only", async () => {
     await renderBar({ layout: "table" });
 
-    expect(screen.getByRole("group", { name: "Select" })).toBeDefined();
+    expect(screen.getByTestId("select-strip")).toBeDefined();
   });
 
   it.each(["charts", "totals"] as const)(
@@ -118,9 +120,7 @@ describe(QueryBar, () => {
         "Sort",
         "Filter",
       ]);
-      expect(
-        screen.getByRole("button", { name: "Progressive events" }),
-      ).toBeDefined();
+      expect(screen.getByText("Progressive events")).toBeDefined();
     },
   );
 
@@ -186,18 +186,15 @@ describe(QueryBar, () => {
       await renderFolded("select,sort");
 
       expect(
-        within(screen.getByRole("group", { name: "Select" })).getAllByRole(
-          "button",
-        ),
+        within(screen.getByTestId("select-strip")).getAllByRole("button"),
       ).toHaveLength(2);
       expect(
-        within(screen.getByRole("group", { name: "Sort" })).getByRole(
-          "button",
-          { name: /1 Facet,/u },
-        ),
+        within(screen.getByTestId("sort-strip")).getByRole("button", {
+          name: /1 Facet,/u,
+        }),
       ).toBeDefined();
       expect(
-        within(screen.getByRole("group", { name: "Group" })).queryByTestId(
+        within(screen.getByTestId("group-strip")).queryByTestId(
           "strip-fold-button",
         ),
       ).toBeNull();
@@ -207,12 +204,9 @@ describe(QueryBar, () => {
       const { getSearch } = await renderFolded("select");
 
       fireEvent.click(
-        within(screen.getByRole("group", { name: "Sort" })).getByRole(
-          "button",
-          {
-            name: "Tags options",
-          },
-        ),
+        within(screen.getByTestId("sort-strip")).getByRole("button", {
+          name: "Tags options",
+        }),
       );
       fireEvent.click(await screen.findByRole("menuitem", { name: "Fold" }));
 

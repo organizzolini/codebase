@@ -79,6 +79,10 @@ export interface QueryCascaderProperties {
   /** Which rows can be picked; others open their branch when pressed. */
   selectable?: ((node: CascaderNode) => boolean) | undefined;
   value: readonly string[];
+  /**
+   * What each branch's ellipsis menu does with the tags it takes, such as Group; no menu when absent.
+   */
+  verb?: string;
 }
 
 // 🧩 Component

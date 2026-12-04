@@ -3,14 +3,20 @@ import { useState } from "react";
 import {
   findAncestors,
   getTagStates,
+  listTagRelation,
   toggleTag,
   toTagTreeRows,
 } from "../../components/controls/filter-tag-editor/event-filter-tag-tree.utilities";
 
 import { KEY_ACTIONS } from "./use-tags.constants";
-import { focusSibling, withoutFolders } from "./use-tags.utilities";
+import {
+  focusSibling,
+  toggleListed,
+  withoutFolders,
+} from "./use-tags.utilities";
 
 import type { TagTreeRow } from "../../components/controls/filter-tag-editor/event-filter-tag-tree.types";
+import type { NodeRelation } from "../../components/controls/node-menu/node-menu.types";
 import type { UseTagsProperties, UseTagsResult } from "./use-tags.types";
 import type { KeyboardEvent } from "react";
 
@@ -50,15 +56,19 @@ export function useTags(
   });
 
   // 💪 Handlers
-  const handleToggle = (id: string): void => {
-    const next = cascade
-      ? toggleTag(tree, selected, id)
-      : selected.includes(id)
-        ? selected.filter((picked) => picked !== id)
-        : [...selected, id];
-
+  const handlePick = (next: readonly unknown[]): void => {
     onValueChange(next);
     commit(next, { close: false });
+  };
+  const handleToggle = (id: string): void => {
+    handlePick(
+      cascade ? toggleTag(tree, selected, id) : toggleListed(selected, id),
+    );
+  };
+  const handleRelation = (id: string, relation: NodeRelation): void => {
+    handlePick([
+      ...new Set([...selected, ...listTagRelation(tree, id, relation)]),
+    ]);
   };
   const handleOpen = (id: string, open: boolean): void => {
     setExpanded((previous) => {
@@ -134,6 +144,7 @@ export function useTags(
   return {
     handleOpen,
     handleOptionKeyDown,
+    handleRelation,
     handleSearchKeyDown,
     handleToggle,
     rows,

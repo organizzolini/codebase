@@ -90,7 +90,10 @@ export function createPickModel(
       settleBranchPress(
         settleFullBranches(next, full, { isOffered, items }),
         next,
-        { branches, previous: shown },
+        {
+          branches,
+          previous: shown,
+        },
       ),
     shown,
   };

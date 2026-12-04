@@ -147,7 +147,10 @@ describe("calendar date picker utilities", () => {
       });
       expect(
         getPickerRange("timeline", ANCHOR, { scale: "week" }),
-      ).toStrictEqual({ from: "2026-11-22", to: "2026-11-28" });
+      ).toStrictEqual({
+        from: "2026-11-22",
+        to: "2026-11-28",
+      });
     });
   });
 

@@ -22,6 +22,18 @@ export function focusSibling(element: HTMLElement, step: number): void {
 }
 
 /**
+ * The picks with one tag added, or removed when it is picked, ignoring the tags around it.
+ */
+export function toggleListed(
+  selected: readonly unknown[],
+  id: string,
+): unknown[] {
+  return selected.includes(id)
+    ? selected.filter((picked) => picked !== id)
+    : [...selected, id];
+}
+
+/**
  * The options that are tags to pick, leaving out the folders that only open.
  */
 export function withoutFolders(items: readonly FilterOption[]): FilterOption[] {

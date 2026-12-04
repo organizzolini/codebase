@@ -224,6 +224,21 @@ Layout strip lists the layouts). The menus' triggers carry an icon and no arrow.
   not-negated "is any of" on one tag root, at the top level of an AND (an OR is
   wrapped in an AND first); edit it into anything else and it is an ordinary rule.
   The View strip's views set filter and group together and bypass this.
+- **One strip, one chip.** Select, Group, Sort and Filter are all drawn by
+  `QueryStripBase` (its trigger, extras, fold button and chips, joined by
+  `STRIP_CLASS_NAME` and wrapped as one by `useStripLines`) with `StripChip`
+  as the chip: connected segments of icon, label, operator or value, the sort
+  direction toggle and the ⋮ menu. A strip's chips flow beside its button and
+  wrap like text rather than taking a line each.
+- **Node menus.** In the Group, Sort and Filter pickers every tag that has
+  tags beneath it shows a ⋮ button at the right of its row (`NodeMenu`, in
+  `controls/node-menu/`) with Group, Sort or Filter "by children", "by
+  descendants" and "by leaves" (the graph repository's `getChildren`,
+  `getDescendants` and `getLeaves`), each with an icon. A relation adds those
+  tags to the picks and never removes any; rows come from
+  `listBranchRelations` in the cascader and `listTagRelation` in the Filter's
+  tag editor, skipping folders and taking a shared tag once. The chips' facet
+  menus have none.
 - The Select, Group, Sort and Filter strips fold: the Fold item in any chip's
   menu leaves the strip's title button and a `<N> Facets` button that unfolds
   it. `fold=select,group` in the link lists the folded strips (unknown names

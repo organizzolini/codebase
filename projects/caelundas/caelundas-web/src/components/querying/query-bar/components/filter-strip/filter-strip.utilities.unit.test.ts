@@ -1,10 +1,8 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 
 import {
   isRequiredFilterRule,
   listFoldedFilterNames,
-  renderFoldButton,
 } from "./filter-strip.utilities";
 
 import type { FilterRule } from "@codebase/presentation";
@@ -41,38 +39,6 @@ describe("filter-strip utilities", () => {
       expect(
         listFoldedFilterNames([{ ...WEEKDAY, path: ["hour"] }], FIELDS),
       ).toStrictEqual(["hour"]);
-    });
-  });
-
-  describe(renderFoldButton, () => {
-    const fold = {
-      isFolded: true,
-      onFold: vi.fn<() => void>(),
-      onUnfold: vi.fn<() => void>(),
-    };
-
-    it("is none while unfolded", () => {
-      expect(renderFoldButton(undefined, ["Weekday"], true)).toBeNull();
-    });
-
-    it("counts the chips hidden, and unfolds when pressed", () => {
-      const button = renderFoldButton(fold, ["Weekday", "Hour"], false);
-
-      render(button);
-      fireEvent.click(screen.getByRole("button", { name: /2 Facets/u }));
-
-      expect(fold.onUnfold).toHaveBeenCalledTimes(1);
-      expect(screen.getByTestId("strip-fold-button").className).not.toContain(
-        "rounded-r-none",
-      );
-    });
-
-    it("squares its right edge when more joins it", () => {
-      render(renderFoldButton(fold, ["Weekday"], true));
-
-      expect(screen.getByTestId("strip-fold-button").className).toContain(
-        "rounded-r-none",
-      );
     });
   });
 });

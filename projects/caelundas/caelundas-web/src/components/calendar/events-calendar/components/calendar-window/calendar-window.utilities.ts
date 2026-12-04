@@ -17,7 +17,7 @@ import type {
   LayoutName,
   TimelineScale,
 } from "../../../../../hooks/use-layout-params/layout-names.types";
-import type { Period } from "../calendar-loader/calendar-records.types";
+import type { DateSpan } from "../calendar-loader/calendar-records.types";
 import type {
   LayoutWindowOptions,
   LayoutWindows,
@@ -65,8 +65,8 @@ export function getLayoutWindows(
     const table = getLayoutWindows("table", anchor, options);
 
     return {
-      read: joinPeriods(month.read, table.read),
-      visible: joinPeriods(month.visible, table.visible),
+      read: joinSpans(month.read, table.read),
+      visible: joinSpans(month.visible, table.visible),
     };
   }
 
@@ -148,7 +148,7 @@ function anchorDay(year: number, monthIndex: number, day: number): Date {
  * The timeline's axis days at a scale, from Sunday for weeks and in whole
  * weeks for quarters.
  */
-function getTimelineDays(scale: TimelineScale, anchor: Date): Period {
+function getTimelineDays(scale: TimelineScale, anchor: Date): DateSpan {
   const year = anchor.getUTCFullYear();
   const month = anchor.getUTCMonth();
   const day = new Date(Date.UTC(year, month, anchor.getUTCDate()));
@@ -193,7 +193,7 @@ function getVisibleDays(
   layout: Exclude<LayoutName, "timeline">,
   anchor: Date,
   agendaDays: number,
-): Period {
+): DateSpan {
   const day = new Date(
     Date.UTC(
       anchor.getUTCFullYear(),
@@ -257,7 +257,7 @@ function getZoneOffset(at: number, timeZone: string): number {
 /**
  * The smallest period holding two.
  */
-function joinPeriods(left: Period, right: Period): Period {
+function joinSpans(left: DateSpan, right: DateSpan): DateSpan {
   return {
     end: new Date(Math.max(left.end.getTime(), right.end.getTime())),
     start: new Date(Math.min(left.start.getTime(), right.start.getTime())),

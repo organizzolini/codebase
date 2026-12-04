@@ -55,6 +55,8 @@ describe(useSkyfieldParams, () => {
 
     expect(
       options?.search({ sky: "off", "sky.lat": 10 } as SkyfieldParameters),
-    ).toStrictEqual({ "skyfield.lat": 60 });
+    ).toStrictEqual({
+      "skyfield.lat": 60,
+    });
   });
 });

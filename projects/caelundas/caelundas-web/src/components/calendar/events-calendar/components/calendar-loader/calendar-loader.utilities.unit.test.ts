@@ -259,15 +259,14 @@ describe(loadCalendar, () => {
       ]);
     });
 
-    it("reads the table's page over the days it lists, not the days it reads", async () => {
+    it("reads the table's page over exactly the days it lists", async () => {
       const api = serveCalendarApi();
-      const data = await loadCalendar({ ...SORTED, layout: "table" });
-      const days = readRequestedDays(api.requests.eventPages[0]?.filter);
 
-      expect(days).not.toStrictEqual([
-        data.period.start.toISOString().slice(0, 10),
-        new Date(data.period.end.getTime() - 1).toISOString().slice(0, 10),
-      ]);
+      await loadCalendar({ ...SORTED, layout: "table" });
+
+      expect(
+        readRequestedDays(api.requests.eventPages[0]?.filter),
+      ).toStrictEqual(["2026-03-15", "2026-04-13"]);
     });
 
     it.each(["month", "week", "day"] as const)(
@@ -598,7 +597,10 @@ describe(loadCalendar, () => {
           events: [
             ...createBusyEvents("2026-03-11T00:00:00.000Z", 1000),
             ...createBusyEvents("2026-03-11T00:00:00.000Z", 1000).map(
-              (one) => ({ ...one, id: `${one.id}-again` }),
+              (one) => ({
+                ...one,
+                id: `${one.id}-again`,
+              }),
             ),
           ],
         });
@@ -685,7 +687,7 @@ describe(loadCalendar, () => {
 
   it("reads the days the view shows around the day, a day wider either side", async () => {
     const api = serveCalendarApi();
-    const data = await loadCalendar({
+    await loadCalendar({
       layout: "table",
       "layout.date": "2026-03-15",
       "layout.days": 10,
@@ -694,9 +696,6 @@ describe(loadCalendar, () => {
 
     expect(readRequestedDays(api.requests.eventPages[0]?.filter)).toStrictEqual(
       ["2026-03-15", "2026-03-24"],
-    );
-    expect(data.period.start.getTime()).toBeLessThan(
-      new Date("2026-03-15T00:00:00.000Z").getTime(),
     );
   });
 
