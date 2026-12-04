@@ -20,7 +20,7 @@ export class Measure extends CatalogEntity {
   @Column("text", { nullable: true })
   expression?: null | string;
 
-  /** SQL over `e` that an event must meet to count; none counts all. */
+  /** SQL over `e` an event must meet to count; none counts all. */
   @Column("text", { nullable: true })
   predicate?: null | string;
 
