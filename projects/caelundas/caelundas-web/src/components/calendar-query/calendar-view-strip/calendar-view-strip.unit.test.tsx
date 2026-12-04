@@ -1,13 +1,14 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, renderHook, screen } from "@testing-library/react";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
+import { useViewStrip } from "../../../hooks/strips/use-view-strip/use-view-strip";
 import { EMPTY_EVENT_FILTER } from "../calendar-filters/components/event-filter-model/event-filter-tree.constants";
 
 import { CalendarViewStrip } from "./calendar-view-strip";
-import { resolveViews } from "./calendar-view-strip.utilities";
 
 import type { EventFilterQuery } from "../calendar-filters/components/event-filter-model/event-filters.types";
 import type { ViewSelection } from "./calendar-view-strip.types";
+const { resolveViews } = renderHook(() => useViewStrip()).result.current;
 
 const FACETS = [
   {

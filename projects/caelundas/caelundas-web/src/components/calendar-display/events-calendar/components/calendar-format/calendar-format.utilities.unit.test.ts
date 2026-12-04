@@ -1,10 +1,11 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  formatCalendarDay,
-  formatDuration,
-  formatEventStamp,
-} from "./calendar-format.utilities";
+import { useEventStamp } from "../../../../../hooks/events/use-event-stamp/use-event-stamp";
+
+import { formatCalendarDay } from "./calendar-format.utilities";
+const { formatDuration, formatEventStamp } = renderHook(() => useEventStamp())
+  .result.current;
 
 describe("calendar-format utilities", () => {
   describe(formatCalendarDay, () => {

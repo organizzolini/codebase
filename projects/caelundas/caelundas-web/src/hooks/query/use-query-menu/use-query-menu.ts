@@ -25,7 +25,6 @@ import type { UseQueryMenuResult } from "./use-query-menu.types";
  */
 export function useQueryMenu(): UseQueryMenuResult {
   // 🪝 Hooks
-
   const { collectFieldTagIds, toQueryTag } = useTagCollect();
 
   const { nestZodiacDimensions } = useTagNest();
@@ -127,7 +126,12 @@ export function useQueryMenu(): UseQueryMenuResult {
       readLocalHour,
       readLocalWeekday,
     };
-  }, [nestZodiacDimensions, collectFieldTagIds, toQueryTag]);
+  }, [
+    nestZodiacDimensions,
+    collectFieldTagIds,
+    toQueryTag,
+    formatCalendarDate,
+  ]);
 
   // ♻️ Lifecycle
 

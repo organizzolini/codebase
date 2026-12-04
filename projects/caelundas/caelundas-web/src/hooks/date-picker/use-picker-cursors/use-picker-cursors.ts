@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
 import { MONTH_LABELS } from "../../../components/calendar-controls/calendar-date-picker/calendar-date-picker.constants";
-import { getPeriod } from "../../../components/calendar-controls/calendar-date-picker/calendar-date-picker.utilities";
+import { usePickerPeriod } from "../use-picker-period/use-picker-period";
 
 import type {
   DateRangeValue,
@@ -16,6 +16,7 @@ import type { UsePickerCursorsResult } from "./use-picker-cursors.types";
  */
 export function usePickerCursors(): UsePickerCursorsResult {
   // 🪝 Hooks
+  const { getPeriod } = usePickerPeriod();
 
   // 🏗 Setup
 
@@ -74,7 +75,7 @@ export function usePickerCursors(): UsePickerCursorsResult {
       shiftGridCursor,
       shiftMonthCursor,
     };
-  }, []);
+  }, [getPeriod]);
 
   // ♻️ Lifecycle
 

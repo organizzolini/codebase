@@ -2,7 +2,7 @@ import { useContext } from "react";
 
 import { useEventFormat } from "../../../hooks/events/use-event-format/use-event-format";
 import { useEventLabel } from "../../../hooks/events/use-event-label/use-event-label";
-import { formatDuration } from "../../calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+import { useEventStamp } from "../../../hooks/events/use-event-stamp/use-event-stamp";
 import { CalendarSymbolsContext } from "../event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../event-glyphs/event-glyphs";
 import { EventQueryMenu } from "../event-query-menu/event-query-menu";
@@ -38,6 +38,8 @@ export function CalendarEventRow(
   const { className, ongoing = false, record, timeZone } = properties;
 
   // 🪝 Hooks
+  const { formatDuration } = useEventStamp();
+
   const { formatEventSpan, formatEventTime } = useEventFormat();
   const { getEventLabel } = useEventLabel();
   const symbols = useContext(CalendarSymbolsContext);

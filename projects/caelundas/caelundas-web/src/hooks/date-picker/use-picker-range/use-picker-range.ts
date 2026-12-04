@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 
-import { toUtc } from "../../../components/calendar-controls/calendar-date-picker/calendar-date-picker.utilities";
 import {
   MAXIMUM_AGENDA_DAYS,
   TIMELINE_SCALES,
@@ -11,6 +10,7 @@ import {
   getViewWindows,
   parseCalendarDate,
 } from "../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { usePickerPeriod } from "../use-picker-period/use-picker-period";
 
 import type {
   DateRangeValue,
@@ -29,6 +29,7 @@ import type { UsePickerRangeResult } from "./use-picker-range.types";
  */
 export function usePickerRange(): UsePickerRangeResult {
   // 🪝 Hooks
+  const { toUtc } = usePickerPeriod();
 
   // 🏗 Setup
 
@@ -111,7 +112,7 @@ export function usePickerRange(): UsePickerRangeResult {
       toLocalDay,
       toWindowSearch,
     };
-  }, []);
+  }, [toUtc]);
 
   // ♻️ Lifecycle
 

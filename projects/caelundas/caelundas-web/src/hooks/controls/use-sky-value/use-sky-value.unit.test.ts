@@ -1,9 +1,11 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { readNightSkyOverrides } from "../../calendar/use-night-sky/use-night-sky.utilities";
+import { useNightSkyInput } from "../../calendar/use-night-sky/hooks/use-night-sky-input/use-night-sky-input";
 
 import { useSkyValue } from "./use-sky-value";
+const { readNightSkyOverrides } = renderHook(() => useNightSkyInput()).result
+  .current;
 
 const { toSkyValue } = renderHook(() => useSkyValue()).result.current;
 

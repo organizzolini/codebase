@@ -1,11 +1,10 @@
 import { useContext } from "react";
 
+import { useNameTint } from "../../../../../hooks/colors/use-name-tint/use-name-tint";
 import { useEventLabel } from "../../../../../hooks/events/use-event-label/use-event-label";
 import { CalendarSymbolsContext } from "../../../../calendar-events/event-glyphs/calendar-symbols.constants";
 import { EventGlyphs } from "../../../../calendar-events/event-glyphs/event-glyphs";
 import { PILL_CLASS_NAME } from "../../calendar-table.constants";
-
-import { getNameTint } from "./table-name-cell.utilities";
 
 import type { CalendarEventRecord } from "../../../events-calendar/components/calendar-loader/calendar-records.types";
 import type { ReactNode } from "react";
@@ -29,6 +28,8 @@ export function TableNameCell(
   const { className, record } = properties;
 
   // 🪝 Hooks
+  const { getNameTint } = useNameTint();
+
   const { getEventLabel } = useEventLabel();
   const symbols = useContext(CalendarSymbolsContext);
 

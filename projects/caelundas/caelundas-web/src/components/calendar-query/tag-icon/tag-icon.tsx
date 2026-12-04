@@ -1,6 +1,6 @@
 import { DynamicIcon } from "lucide-react/dynamic";
 
-import { isIconName } from "./tag-icon.utilities";
+import { useIconName } from "../../../hooks/tags/use-icon-name/use-icon-name";
 
 import type { ReactNode } from "react";
 
@@ -23,6 +23,7 @@ export function TagIcon(properties: Readonly<TagIconProperties>): ReactNode {
   const { className = "size-4 shrink-0", name } = properties;
 
   // 🪝 Hooks
+  const { isIconName } = useIconName();
 
   // 🏗 Setup
 

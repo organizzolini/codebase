@@ -1,10 +1,10 @@
 import { use } from "react";
 
+import { useNameTint } from "../../../../../../../hooks/colors/use-name-tint/use-name-tint";
 import { useEventOutline } from "../../../../../../../hooks/grid/use-event-outline/use-event-outline";
 import { useGroupSpans } from "../../../../../../../hooks/grid/use-group-spans/use-group-spans";
 import { useOpenGroups } from "../../../../../../../hooks/grid/use-open-groups/use-open-groups";
 import { NAME_TINT_PERCENT } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.constants";
-import { getNameTint } from "../../../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 import { CalendarGroupChip } from "../../../calendar-group-chip/calendar-group-chip";
 import { CalendarGroupSortContext } from "../../../calendar-groups/calendar-groups.constants";
 
@@ -46,6 +46,8 @@ export function CalendarBlockSpans(
     properties;
 
   // 🪝 Hooks
+  const { getNameTint } = useNameTint();
+
   const { getEventOutline } = useEventOutline();
   const { getSubGroups } = useOpenGroups();
   const { getSpansOf, getSpanStyle, placeSpans } = useGroupSpans();

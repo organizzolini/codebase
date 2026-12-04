@@ -1,6 +1,6 @@
 import { useRouterState } from "@tanstack/react-router";
 
-import { readNightSkyOverrides } from "../../use-night-sky.utilities";
+import { useNightSkyInput } from "../use-night-sky-input/use-night-sky-input";
 
 import type { UseNightSkyOpacityResult } from "./use-night-sky-opacity.types";
 
@@ -9,6 +9,8 @@ import type { UseNightSkyOpacityResult } from "./use-night-sky-opacity.types";
 /** The link's skyfield opacity, defaulted when absent; reads only that key, so other sky changes skip a render. */
 export function useNightSkyOpacity(): UseNightSkyOpacityResult {
   // 🪝 Hooks
+  const { readNightSkyOverrides } = useNightSkyInput();
+
   const skyOpacity = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };

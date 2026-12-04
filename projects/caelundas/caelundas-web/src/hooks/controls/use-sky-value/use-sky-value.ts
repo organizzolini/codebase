@@ -5,7 +5,8 @@ import {
   SKY_COLORS,
   SKY_SLIDERS,
 } from "../../calendar/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.constants";
-import { listShownFigures } from "../../calendar/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.utilities";
+import { useNightSkyControls } from "../../calendar/use-night-sky/hooks/use-night-sky-controls/use-night-sky-controls";
+import { useNightSkyInput } from "../../calendar/use-night-sky/hooks/use-night-sky-input/use-night-sky-input";
 import { useSkySteps } from "../use-sky-steps/use-sky-steps";
 
 import type { ConstellationListing } from "../../calendar/use-night-sky/night-sky.types";
@@ -19,6 +20,12 @@ import type { UseSkyValueResult } from "./use-sky-value.types";
  */
 export function useSkyValue(): UseSkyValueResult {
   // 🪝 Hooks
+  const { normalizeConstellationName } = useNightSkyInput();
+
+  const { listShownFigures } = useNightSkyControls({
+    normalizeConstellationName,
+  });
+
   const { findNearestStep } = useSkySteps();
 
   // 🏗 Setup
@@ -61,7 +68,7 @@ export function useSkyValue(): UseSkyValueResult {
     };
 
     return { toSkyValue };
-  }, [findNearestStep]);
+  }, [findNearestStep, listShownFigures]);
 
   // ♻️ Lifecycle
 

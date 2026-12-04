@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { ZODIAC_DIMENSIONS } from "../../../../../components/calendar-events/event-query-menu/event-query-menu.constants";
 import { TAG_FIELD_PREFIX } from "../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
 import { SHARED_SEPARATOR } from "../../../../../components/calendar-query/calendar-group-strip/calendar-group-strip.constants";
-import { isOfferedRow } from "../../../../../components/calendar-query/calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
+import { useGroupRows } from "../../../../strips/use-group-rows/use-group-rows";
 
 import type { EventFacetValue } from "../../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { UseStripItemsResult } from "./use-strip-items.types";
@@ -16,6 +16,7 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useStripItems(): UseStripItemsResult {
   // 🪝 Hooks
+  const { isOfferedRow } = useGroupRows();
 
   // 🏗 Setup
 
@@ -121,7 +122,7 @@ export function useStripItems(): UseStripItemsResult {
     };
 
     return { isPickedRow, nestZodiacNodes, toRowValues, toTaggedIds, toTagId };
-  }, []);
+  }, [isOfferedRow]);
 
   // ♻️ Lifecycle
 

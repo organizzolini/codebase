@@ -16,8 +16,11 @@ const display = vi.hoisted(() => ({
 vi.mock(
   import("../../../hooks/calendar/use-calendar-display/use-calendar-display"),
   async () => {
-    const { readNightSkyOverrides } =
-      await import("../../../hooks/calendar/use-night-sky/use-night-sky.utilities");
+    const { renderHook } = await import("@testing-library/react");
+    const { useNightSkyInput } =
+      await import("../../../hooks/calendar/use-night-sky/hooks/use-night-sky-input/use-night-sky-input");
+    const { readNightSkyOverrides } = renderHook(() => useNightSkyInput())
+      .result.current;
 
     return {
       useCalendarDisplay: () =>

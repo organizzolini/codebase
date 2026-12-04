@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { toSplitLevel } from "../../../../../../../components/calendar-query/branch-split-button/branch-split-button.utilities";
+import { useSplitLevel } from "../../../../../../cascader/use-split-level/use-split-level";
 
 import type {
   EventQueryItem,
@@ -20,6 +20,8 @@ export function useTagSplit(
   properties: Readonly<UseTagSplitProperties>,
 ): UseTagSplitResult {
   // 🪝 Hooks
+  const { toSplitLevel } = useSplitLevel();
+
   const { listLeafIds } = properties;
 
   // 🏗 Setup
@@ -66,7 +68,7 @@ export function useTagSplit(
     };
 
     return { isTagGroupable, splitTag };
-  }, [listLeafIds]);
+  }, [listLeafIds, toSplitLevel]);
 
   // ♻️ Lifecycle
 

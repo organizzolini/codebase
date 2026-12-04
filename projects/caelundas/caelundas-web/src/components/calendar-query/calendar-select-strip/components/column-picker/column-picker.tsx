@@ -5,13 +5,10 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useSelectStrip } from "../../../../../hooks/strips/use-select-strip/use-select-strip";
 import { ALL_TAGS_FIELD } from "../../../calendar-group-strip/components/event-group-model/event-group-fields.constants";
 import { QueryCascader } from "../../../query-cascader/query-cascader";
 import { SelectIcon, TITLE } from "../../calendar-select-strip.constants";
-import {
-  isColumnChoice,
-  toColumnIds,
-} from "../../calendar-select-strip.utilities";
 
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
@@ -38,6 +35,7 @@ export function ColumnPicker(
   const { ids, items, onColumnsChange } = properties;
 
   // 🪝 Hooks
+  const { isColumnChoice, toColumnIds } = useSelectStrip();
 
   // 🏗 Setup
 

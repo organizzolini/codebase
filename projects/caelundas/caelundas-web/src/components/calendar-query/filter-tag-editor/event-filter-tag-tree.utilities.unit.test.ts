@@ -1,14 +1,11 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import {
-  findAncestors,
-  getTagStates,
-  readFolder,
-  toggleTag,
-  toTagTreeRows,
-} from "./event-filter-tag-tree.utilities";
+import { useTagTree } from "../../../hooks/tags/use-tag-tree/use-tag-tree";
 
 import type { FilterOption } from "@codebase/presentation";
+const { findAncestors, getTagStates, readFolder, toggleTag, toTagTreeRows } =
+  renderHook(() => useTagTree()).result.current;
 
 function option(value: string, depth: number): FilterOption {
   return { data: { depth, name: value }, label: value, value };

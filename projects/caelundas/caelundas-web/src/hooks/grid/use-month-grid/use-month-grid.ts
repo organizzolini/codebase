@@ -105,7 +105,7 @@ export function useMonthGrid(): UseMonthGridResult {
     };
 
     return { getFirstWeekdayDate, getMonthGrid, indexMonthEvents };
-  }, [fileByWeek, clampDays]);
+  }, [fileByWeek, clampDays, formatCalendarDate]);
 
   // ♻️ Lifecycle
 

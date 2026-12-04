@@ -1,6 +1,6 @@
 import { useEffect, useRef as useReference } from "react";
 
-import { watchExpansion } from "./use-scroll-expanded-to-top.utilities";
+import { useExpansionWatch } from "./hooks/use-expansion-watch/use-expansion-watch";
 
 import type { UseScrollExpandedToTopResult } from "./use-scroll-expanded-to-top.types";
 
@@ -11,6 +11,8 @@ import type { UseScrollExpandedToTopResult } from "./use-scroll-expanded-to-top.
  */
 export function useScrollExpandedToTop(): UseScrollExpandedToTopResult {
   // 🪝 Hooks
+  const { watchExpansion } = useExpansionWatch();
+
   const reference = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
@@ -22,7 +24,7 @@ export function useScrollExpandedToTop(): UseScrollExpandedToTopResult {
     const root = reference.current;
 
     return root === null ? () => {} : watchExpansion(root);
-  }, [reference]);
+  }, [reference, watchExpansion]);
 
   // 🎁 Result
   return { reference };

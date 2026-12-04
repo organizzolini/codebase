@@ -1,14 +1,14 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import {
-  createStripFolds,
-  formatFoldCount,
-  parseFoldedStrips,
-  toFoldedStrip,
-  toFoldSearch,
-} from "./strip-fold-button.utilities";
+import { useFoldStrip } from "../../../../../hooks/strips/use-fold-strip/use-fold-strip";
+
+import { parseFoldedStrips, toFoldSearch } from "./strip-fold-button.utilities";
 
 import type { StripFold } from "./strip-fold-button.types";
+const { createStripFolds, formatFoldCount, toFoldedStrip } = renderHook(() =>
+  useFoldStrip(),
+).result.current;
 
 describe("strip fold", () => {
   describe(parseFoldedStrips, () => {

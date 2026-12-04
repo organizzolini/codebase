@@ -1,10 +1,10 @@
 import { useMemo } from "react";
 
-import { getPickerRange } from "../../../components/calendar-controls/calendar-date-picker/calendar-date-picker.utilities";
 import {
   OVERFLOW_CLASS_NAMES,
   SCROLLING_WEEK_CLASS_NAMES,
 } from "../../../components/calendar-display/events-calendar/events-calendar.constants";
+import { usePickerPeriod } from "../../date-picker/use-picker-period/use-picker-period";
 
 import type { DateRangeValue } from "../../../components/calendar-controls/calendar-date-picker/calendar-date-picker.types";
 import type { CalendarToolbarProperties } from "../../../components/calendar-controls/calendar-toolbar/calendar-toolbar";
@@ -22,6 +22,7 @@ import type { UseEventsCalendarResult } from "./use-events-calendar.types";
  */
 export function useEventsCalendar(): UseEventsCalendarResult {
   // 🪝 Hooks
+  const { getPickerRange } = usePickerPeriod();
 
   // 🏗 Setup
 
@@ -76,7 +77,7 @@ export function useEventsCalendar(): UseEventsCalendarResult {
     };
 
     return { createDatePicker, getViewLayout, readTimeZone };
-  }, []);
+  }, [getPickerRange]);
 
   // ♻️ Lifecycle
 

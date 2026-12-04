@@ -1,11 +1,13 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { readNightSkyOverrides } from "../../calendar/use-night-sky/use-night-sky.utilities";
+import { useNightSkyInput } from "../../calendar/use-night-sky/hooks/use-night-sky-input/use-night-sky-input";
 
 import { useDisplayValue } from "./use-display-value";
 
 import type { DisplayChoices } from "../../../components/calendar-controls/calendar-display-menu/calendar-display-menu.types";
+const { readNightSkyOverrides } = renderHook(() => useNightSkyInput()).result
+  .current;
 
 const {
   describeConstellations,

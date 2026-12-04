@@ -8,7 +8,7 @@ import { useTableGroupsReducer } from "../../../../table-groups/use-table-groups
 import { useMetricGroups } from "../../../use-metric-groups/use-metric-groups";
 import { NONE_OPEN } from "../../use-metric-layout.constants";
 
-import { toPickedGroup } from "./use-metric-expansion.utilities";
+import { usePickedGroup } from "./hooks/use-picked-group/use-picked-group";
 
 import type { EventMetricsData } from "../../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 import type { UseMetricExpansionResult } from "./use-metric-expansion.types";
@@ -23,6 +23,8 @@ export function useMetricExpansion(
   rootsUntilTouched: boolean,
 ): UseMetricExpansionResult {
   // 🪝 Hooks
+  const { toPickedGroup } = usePickedGroup();
+
   const { describeMetricGroups } = useMetricGroups();
   const { reduceTableGroups } = useTableGroupsReducer();
   const shared = use(TableGroupsContext);
@@ -62,7 +64,7 @@ export function useMetricExpansion(
     if (data !== undefined) {
       dispatch({ ...describeMetricGroups(data.groups), type: "register" });
     }
-  }, [data, dispatch]);
+  }, [data, dispatch, toPickedGroup]);
 
   // 🎁 Result
   return { expanded: base ?? state.expanded, open, toggle };

@@ -1,10 +1,7 @@
 import { useMemo } from "react";
 
 import { MINUTES_PER_YEAR } from "../../../components/calendar-display/events-calendar/components/calendar-format/calendar-format.constants";
-import {
-  formatDuration,
-  formatEventStamp,
-} from "../../../components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+import { useEventStamp } from "../use-event-stamp/use-event-stamp";
 
 import type { CalendarEventRecord } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { UseEventFormatResult } from "./use-event-format.types";
@@ -16,6 +13,7 @@ import type { UseEventFormatResult } from "./use-event-format.types";
  */
 export function useEventFormat(): UseEventFormatResult {
   // 🪝 Hooks
+  const { formatDuration, formatEventStamp } = useEventStamp();
 
   // 🏗 Setup
 
@@ -93,7 +91,7 @@ export function useEventFormat(): UseEventFormatResult {
       formatEventTime,
       formatEventWhen,
     };
-  }, []);
+  }, [formatDuration, formatEventStamp]);
 
   // ♻️ Lifecycle
 

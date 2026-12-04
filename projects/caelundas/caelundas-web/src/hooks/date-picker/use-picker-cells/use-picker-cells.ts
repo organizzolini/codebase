@@ -4,8 +4,8 @@ import {
   MODE_MONTHS,
   MONTH_LABELS,
 } from "../../../components/calendar-controls/calendar-date-picker/calendar-date-picker.constants";
-import { getPeriod } from "../../../components/calendar-controls/calendar-date-picker/calendar-date-picker.utilities";
 import { addCalendarDays } from "../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
+import { usePickerPeriod } from "../use-picker-period/use-picker-period";
 
 import type {
   DateRangeValue,
@@ -21,6 +21,7 @@ import type { UsePickerCellsResult } from "./use-picker-cells.types";
  */
 export function usePickerCells(): UsePickerCellsResult {
   // 🪝 Hooks
+  const { getPeriod } = usePickerPeriod();
 
   // 🏗 Setup
 
@@ -95,7 +96,7 @@ export function usePickerCells(): UsePickerCellsResult {
     };
 
     return { formatWeekLabel, listPeriodCells, listWeekCells };
-  }, []);
+  }, [getPeriod]);
 
   // ♻️ Lifecycle
 

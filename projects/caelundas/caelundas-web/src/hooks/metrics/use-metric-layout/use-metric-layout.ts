@@ -7,7 +7,7 @@ import { useMetricTree } from "../use-metric-tree/use-metric-tree";
 import { useEventMetrics } from "./hooks/use-event-metrics/use-event-metrics";
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
 import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-group-rows";
-import { addSortMetrics, keepShownTotals } from "./use-metric-layout.utilities";
+import { useSortTotals } from "./hooks/use-sort-totals/use-sort-totals";
 
 import type {
   UseMetricLayoutOptions,
@@ -32,6 +32,8 @@ export function useMetricLayout(
   const { agendaDays = AGENDA_DAY_COUNT, anchor, timeZone } = query;
 
   // 🪝 Hooks
+  const { addSortMetrics, keepShownTotals } = useSortTotals();
+
   const { sortMetricGroups } = useMetricTree();
   useNavigationSync({
     anchor,
@@ -47,20 +49,17 @@ export function useMetricLayout(
   );
   const metrics = useEventMetrics({ ...query, metrics: read });
   // Every group the API returns, empty ones too: none is ever left out.
-  const colorGroups = useMemo(
-    () => sortMetricGroups(metrics.data?.groups ?? [], sort),
-    [metrics.data, sort],
-  );
-  const data = useMemo(
-    () =>
-      metrics.data === undefined
-        ? undefined
-        : {
-            ...keepShownTotals(metrics.data, query.metrics),
-            groups: colorGroups,
-          },
-    [colorGroups, metrics.data, query.metrics],
-  );
+  const { colorGroups, data } = useMemo(() => {
+    const groups = sortMetricGroups(metrics.data?.groups ?? [], sort);
+
+    return {
+      colorGroups: groups,
+      data:
+        metrics.data === undefined
+          ? undefined
+          : { ...keepShownTotals(metrics.data, query.metrics), groups },
+    };
+  }, [metrics.data, query.metrics, sort]);
 
   const { expanded, open, toggle } = useMetricExpansion(
     data,

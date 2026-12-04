@@ -1,17 +1,12 @@
 import { Tags } from "lucide-react";
 import { Fragment } from "react";
 
-import { useGroupFields } from "../../../../../hooks/query/use-event-groups/hooks/use-group-fields/use-group-fields";
-import { useFacetMenu } from "../../../../../hooks/query/use-group-strip/hooks/use-facet-menu/use-facet-menu";
-import { useStripItems } from "../../../../../hooks/query/use-group-strip/hooks/use-strip-items/use-strip-items";
+import { useRunMenu } from "../../../../../hooks/query/use-group-strip/hooks/use-run-menu/use-run-menu";
 import { useStripReplace } from "../../../../../hooks/query/use-group-strip/hooks/use-strip-replace/use-strip-replace";
 import { useStripRuns } from "../../../../../hooks/query/use-group-strip/hooks/use-strip-runs/use-strip-runs";
 import { useGroupStrip } from "../../../../../hooks/query/use-group-strip/use-group-strip";
-import { moveListItem } from "../chip-menu/chip-menu.utilities";
-import {
-  ALL_TAGS_FIELD,
-  DEFAULT_GROUP_LABEL,
-} from "../event-group-model/event-group-fields.constants";
+import { useMoveItem } from "../../../../../hooks/strips/use-move-item/use-move-item";
+import { DEFAULT_GROUP_LABEL } from "../event-group-model/event-group-fields.constants";
 import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 
 import { FIRST_CHIP_KEY } from "./group-run-chips.constants";
@@ -69,51 +64,27 @@ export function GroupRunChips(
   } = properties;
 
   // 🪝 Hooks
-  const { replaceGroupRun } = useStripReplace();
-
+  const { moveListItem } = useMoveItem();
   const { flattenGroupRuns, iconGroupRun, labelGroupRun, pathGroupRun } =
     useStripRuns();
-
-  const { createTagsMenu } = useFacetMenu();
-
+  const { replaceGroupRun } = useStripReplace();
+  const { createRunMenu, toRowValues } = useRunMenu({ replaceGroupRun });
   const { getCollapseHandlers, toGroupValue } = useGroupStrip();
-
-  const { isPickedRow, toRowValues, toTaggedIds } = useStripItems();
-
-  const { getRootGrouping } = useGroupFields();
 
   // 🏗 Setup
   const grouping = flattenGroupRuns(runs);
-  const defaultValue: string[] = [];
-
-  for (const level of getRootGrouping(fields)) {
-    defaultValue.push(level.field);
-  }
 
   // A chip's menu lists the whole tree, as the Group list does; the row picked replaces its facet.
   const toMenu = (
     indexes: readonly number[],
-    value: readonly string[],
+    value?: readonly string[],
   ): FacetMenu =>
-    createTagsMenu(items, {
-      defaultExpanded: [ALL_TAGS_FIELD],
-      onPick: (next) => {
-        const picks = toTaggedIds(next, value).filter(
-          (id) => !defaultValue.includes(id),
-        );
-
-        if (isDefaultGrouping && picks.length === 0) {
-          return;
-        }
-
-        const picked = isDefaultGrouping ? picks : toTaggedIds(next, value);
-
-        onGroupingChange(
-          replaceGroupRun(picked, { fields, grouping, levels: indexes }),
-        );
-      },
-      selectable: isPickedRow,
-      value,
+    createRunMenu(indexes, value, {
+      fields,
+      grouping,
+      isDefaultGrouping,
+      items,
+      onGroupingChange,
     });
 
   // 💪 Handlers
@@ -131,7 +102,7 @@ export function GroupRunChips(
           key={FIRST_CHIP_KEY}
           icon={<Tags aria-hidden="true" />}
           label={DEFAULT_GROUP_LABEL}
-          menu={toMenu([...grouping.keys()], defaultValue)}
+          menu={toMenu([...grouping.keys()])}
           {...getCollapseHandlers(view, defaultLevels)}
         />
       </Fragment>

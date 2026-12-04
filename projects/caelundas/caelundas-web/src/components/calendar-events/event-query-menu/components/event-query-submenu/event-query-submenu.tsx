@@ -8,10 +8,10 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
+import { useSplitLevel } from "../../../../../hooks/cascader/use-split-level/use-split-level";
 import { useMenuClick } from "../../../../../hooks/query/use-query-menu/hooks/use-menu-click/use-menu-click";
 import { BranchSplitButton } from "../../../../calendar-query/branch-split-button/branch-split-button";
 import { COUNT_BADGE_CLASS_NAME } from "../../../../calendar-query/branch-split-button/branch-split-button.constants";
-import { toCountText } from "../../../../calendar-query/branch-split-button/branch-split-button.utilities";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
 import {
@@ -46,6 +46,8 @@ export function EventQuerySubmenu(
   const { className, icon, items, label } = properties;
 
   // 🪝 Hooks
+  const { toCountText } = useSplitLevel();
+
   const { stopMenuClick } = useMenuClick();
 
   // 🏗 Setup

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { moveListItem } from "../../../components/calendar-query/calendar-group-strip/components/chip-menu/chip-menu.utilities";
+import { useMoveItem } from "../../strips/use-move-item/use-move-item";
 import { useColumnSort } from "../use-column-sort/use-column-sort";
 
 import type { TableColumn } from "../../../components/calendar-display/calendar-table/calendar-table.types";
@@ -15,6 +15,8 @@ import type { UseHeaderActionsResult } from "./use-header-actions.types";
  */
 export function useHeaderActions(): UseHeaderActionsResult {
   // 🪝 Hooks
+  const { moveListItem } = useMoveItem();
+
   const { clearColumnSort, getColumnSort, getSortDirection, setColumnSort } =
     useColumnSort();
 
@@ -87,7 +89,13 @@ export function useHeaderActions(): UseHeaderActionsResult {
     return {
       createHeaderActions,
     };
-  }, [clearColumnSort, getColumnSort, getSortDirection, setColumnSort]);
+  }, [
+    clearColumnSort,
+    getColumnSort,
+    getSortDirection,
+    setColumnSort,
+    moveListItem,
+  ]);
 
   // ♻️ Lifecycle
 

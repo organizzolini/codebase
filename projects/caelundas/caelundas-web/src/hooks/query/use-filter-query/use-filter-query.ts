@@ -3,7 +3,7 @@ import { useState } from "react";
 import { toEventFilterInput } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-input.utilities";
 import { useFilterTree } from "../use-filter-strip/hooks/use-filter-tree/use-filter-tree";
 
-import { getDefaultFilter } from "./use-filter-query.utilities";
+import { useDefaultFilter } from "./hooks/use-default-filter/use-default-filter";
 
 import type { EventFilterQuery } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type { ResolvedPreset } from "../../../components/calendar-query/calendar-filters/components/presets/presets.types";
@@ -21,6 +21,8 @@ export function useFilterQuery(
   onFilterChange: (filter: EventFilterQuery) => void,
 ): UseFilterQueryResult {
   // 🪝 Hooks
+  const { getDefaultFilter } = useDefaultFilter();
+
   const { isSameEventFilter, toLinkedEventFilter } = useFilterTree();
 
   const defaultFilter = getDefaultFilter(presets);

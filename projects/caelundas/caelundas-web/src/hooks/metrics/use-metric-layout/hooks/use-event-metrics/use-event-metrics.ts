@@ -7,14 +7,8 @@ import { findEventMetrics } from "../../../../../components/calendar-display/eve
 import { toEventFilterInput } from "../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-input.utilities";
 import { toEventGroupingInput } from "../../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-input.utilities";
 
+import { useMetricsMemory } from "./hooks/use-metrics-memory/use-metrics-memory";
 import { METRICS_CACHE, NOTHING_SETTLED } from "./use-event-metrics.constants";
-import {
-  forgetEventMetrics,
-  parseMetricsKey,
-  rememberEventMetrics,
-  toError,
-  toZonedMidnight,
-} from "./use-event-metrics.utilities";
 
 import type { EventMetricsData } from "../../../../../components/calendar-display/calendar-metrics/calendar-metrics.types";
 import type { EventMetricsInput } from "../../../../../graphql/generated/operations";
@@ -33,6 +27,14 @@ export function useEventMetrics(
   options: Readonly<UseEventMetricsOptions>,
 ): UseEventMetricsResult {
   // 🪝 Hooks
+  const {
+    forgetEventMetrics,
+    parseMetricsKey,
+    rememberEventMetrics,
+    toError,
+    toZonedMidnight,
+  } = useMetricsMemory();
+
   const [attempt, setAttempt] = useState(0);
   const [data, setData] = useState<EventMetricsData | undefined>();
   const [settled, setSettled] = useState<SettledMetrics>(NOTHING_SETTLED);
@@ -90,7 +92,17 @@ export function useEventMetrics(
     return () => {
       isCurrent = false;
     };
-  }, [key, readKey]);
+  }, [
+    key,
+    readKey,
+    forgetEventMetrics,
+    parseMetricsKey,
+    rememberEventMetrics,
+    toError,
+    toZonedMidnight,
+    formatCalendarDate,
+    getDayRange,
+  ]);
 
   // 🎁 Result
   return {

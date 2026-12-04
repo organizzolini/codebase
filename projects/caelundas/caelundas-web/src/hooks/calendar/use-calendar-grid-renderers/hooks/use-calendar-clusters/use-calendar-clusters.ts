@@ -1,14 +1,13 @@
 import { useMemo, useState } from "react";
 
-import { isDefaultGrouping } from "../../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { getViewWindows } from "../../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import { useGridEvents } from "../../../../events/use-grid-events/use-grid-events";
 import { useCalendarGroups } from "../../../../grid/use-calendar-groups/use-calendar-groups";
 import { useEdgeBlocks } from "../../../../grid/use-edge-blocks/use-edge-blocks";
-import { useGroupSpans } from "../../../../grid/use-group-spans/use-group-spans";
 
 import { CLUSTER_ID_PREFIX } from "./calendar-clusters.constants";
-import { clusterEvents } from "./calendar-clusters.utilities";
+import { useClusterEvents } from "./hooks/use-cluster-events/use-cluster-events";
+import { useOpenBlocks } from "./hooks/use-open-blocks/use-open-blocks";
 import {
   CLUSTER_TUNING,
   CLUSTERED_VIEWS,
@@ -41,9 +40,10 @@ export function useCalendarClusters(
   } = properties;
 
   // 🪝 Hooks
+  const { clusterEvents } = useClusterEvents();
+
   const { toCalendarEvents } = useGridEvents();
   const { addEdgeBlocks } = useEdgeBlocks();
-  const { getOpenBlockMinutes } = useGroupSpans();
   const { createGroupOf } = useCalendarGroups();
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(new Set());
   const groupOf = useMemo(
@@ -88,34 +88,11 @@ export function useCalendarClusters(
     groupOf,
     timeZone,
     view,
+    clusterEvents,
   ]);
 
   // 🏗 Setup
-  // An open block grows downward, by the least that makes its cards legible, never past its day.
-  const shown = useMemo(() => {
-    const open: CalendarEventRecord[] = [];
-    // Each level a link names past the first nests a header inside the block.
-    const levels = isDefaultGrouping(grouping) ? 0 : grouping.length - 1;
-
-    for (const event of clustered.events) {
-      const members = expanded.has(event.id)
-        ? clustered.members.get(event.id)
-        : undefined;
-      const needed =
-        members === undefined
-          ? 0
-          : event.start.getTime() +
-            getOpenBlockMinutes(members, levels) * 60_000;
-
-      open.push(
-        needed > event.end.getTime()
-          ? { ...event, end: new Date(needed) }
-          : event,
-      );
-    }
-
-    return open;
-  }, [clustered, expanded, getOpenBlockMinutes, grouping]);
+  const { shown } = useOpenBlocks({ clustered, expanded, grouping });
   // The month is drawn by the app, so the event calendar is handed none for it.
   const calendarEvents = useMemo(
     () =>

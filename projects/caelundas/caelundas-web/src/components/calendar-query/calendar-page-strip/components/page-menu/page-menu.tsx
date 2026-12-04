@@ -1,10 +1,7 @@
 import { Button, ButtonGroup, Checkbox } from "@codebase/presentation";
 
+import { usePageStrip } from "../../../../../hooks/strips/use-page-strip/use-page-strip";
 import { PAGE_LIMITS } from "../../../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
-import {
-  getPageRange,
-  toLoadedPages,
-} from "../../calendar-page-strip.utilities";
 
 import type { ReactNode } from "react";
 
@@ -38,6 +35,7 @@ export function PageMenu(properties: Readonly<PageMenuProperties>): ReactNode {
   } = properties;
 
   // 🪝 Hooks
+  const { getPageRange, toLoadedPages } = usePageStrip();
 
   // 🏗 Setup
 

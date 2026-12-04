@@ -1,11 +1,8 @@
 import { useMemo } from "react";
 
 import { CONSTELLATION_CHOICES } from "../../../components/calendar-controls/calendar-display-menu/calendar-display-menu.constants";
-import {
-  toConstellationsChange,
-  toEclipticChange,
-  toVisibilityChange,
-} from "../../calendar/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.utilities";
+import { useNightSkyControls } from "../../calendar/use-night-sky/hooks/use-night-sky-controls/use-night-sky-controls";
+import { useNightSkyInput } from "../../calendar/use-night-sky/hooks/use-night-sky-input/use-night-sky-input";
 import { useSkyLeaf } from "../use-sky-leaf/use-sky-leaf";
 
 import type { DisplayChoices } from "../../../components/calendar-controls/calendar-display-menu/calendar-display-menu.types";
@@ -20,6 +17,11 @@ import type { UseDisplayLeafResult } from "./use-display-leaf.types";
  */
 export function useDisplayLeaf(): UseDisplayLeafResult {
   // 🪝 Hooks
+  const { normalizeConstellationName } = useNightSkyInput();
+
+  const { toConstellationsChange, toEclipticChange, toVisibilityChange } =
+    useNightSkyControls({ normalizeConstellationName });
+
   const { applySkyLeaf } = useSkyLeaf();
 
   // 🏗 Setup
@@ -85,7 +87,12 @@ export function useDisplayLeaf(): UseDisplayLeafResult {
     };
 
     return { applyDisplayLeaf };
-  }, [applySkyLeaf]);
+  }, [
+    applySkyLeaf,
+    toConstellationsChange,
+    toEclipticChange,
+    toVisibilityChange,
+  ]);
 
   // ♻️ Lifecycle
 

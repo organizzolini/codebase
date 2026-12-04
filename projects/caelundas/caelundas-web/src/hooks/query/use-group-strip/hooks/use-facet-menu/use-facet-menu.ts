@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { findAncestorValues } from "../../../../../components/calendar-query/query-cascader/query-cascader.utilities";
+import { useQueryCascader } from "../../../../cascader/use-query-cascader/use-query-cascader";
 
 import type { FacetMenu } from "../../../../../components/calendar-query/calendar-group-strip/components/facet-chip-menu/facet-chip-menu.types";
 import type { UseFacetMenuResult } from "./use-facet-menu.types";
@@ -13,6 +13,7 @@ import type { CascaderNode } from "@codebase/presentation";
  */
 export function useFacetMenu(): UseFacetMenuResult {
   // 🪝 Hooks
+  const { findAncestorValues } = useQueryCascader();
 
   // 🏗 Setup
 
@@ -80,7 +81,7 @@ export function useFacetMenu(): UseFacetMenuResult {
     };
 
     return { createFacetMenu, createTagsMenu };
-  }, []);
+  }, [findAncestorValues]);
 
   // ♻️ Lifecycle
 

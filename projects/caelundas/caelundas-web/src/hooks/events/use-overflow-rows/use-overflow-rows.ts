@@ -69,7 +69,7 @@ export function useOverflowRows(): UseOverflowRowsResult {
     };
 
     return { getEventRowKey, getRowHeight, listDayEvents };
-  }, [getEventRowHeight, compareNatural]);
+  }, [getEventRowHeight, compareNatural, getDayListing, getDayRange]);
 
   // ♻️ Lifecycle
 

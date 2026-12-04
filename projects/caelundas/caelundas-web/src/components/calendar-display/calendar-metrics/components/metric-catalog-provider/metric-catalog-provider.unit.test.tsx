@@ -25,7 +25,6 @@ const { readMetricCatalog } = renderHook(() => useCatalogReader()).result
 
 function Reader(): ReactNode {
   const { catalog, error, retry, status } = useMetricCatalog();
-
   return (
     <div>
       <p data-testid="status">{status}</p>

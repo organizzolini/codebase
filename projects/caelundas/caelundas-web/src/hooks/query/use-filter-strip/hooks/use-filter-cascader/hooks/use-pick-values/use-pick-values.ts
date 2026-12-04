@@ -4,8 +4,8 @@ import { flattenFilterRules } from "@codebase/presentation";
 
 import { VALUE_SEPARATOR } from "../../../../../../../components/calendar-query/calendar-filters/components/filter-cascader/filter-cascader.constants";
 import { SHARED_SEPARATOR } from "../../../../../../../components/calendar-query/calendar-group-strip/calendar-group-strip.constants";
-import { isOfferedRow } from "../../../../../../../components/calendar-query/calendar-group-strip/components/calendar-group-strip-items/calendar-group-strip-items.utilities";
 import { TAG_ALSO_UNDER } from "../../../../../../../components/calendar-query/filter-tag-editor/filter-tag-editor.constants";
+import { useGroupRows } from "../../../../../../strips/use-group-rows/use-group-rows";
 
 import type {
   EventFilterField,
@@ -21,6 +21,7 @@ import type { CascaderNode, FilterOption } from "@codebase/presentation";
  */
 export function usePickValues(): UsePickValuesResult {
   // 🪝 Hooks
+  const { isOfferedRow } = useGroupRows();
 
   // 🏗 Setup
 
@@ -110,7 +111,7 @@ export function usePickValues(): UsePickValuesResult {
     };
 
     return { isValue, listPickFields, toFilterValue, toRowValue };
-  }, []);
+  }, [isOfferedRow]);
 
   // ♻️ Lifecycle
 

@@ -9,15 +9,14 @@ import {
 
 import { useMetricCatalog } from "../../../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useMetricOptions } from "../../../../../hooks/metrics/use-metric-options/use-metric-options";
+import { useMetricSelect } from "../../../../../hooks/strips/use-metric-select/use-metric-select";
+import { useMoveItem } from "../../../../../hooks/strips/use-move-item/use-move-item";
 import { METRIC_BRANCHES } from "../../../../calendar-display/calendar-metrics/calendar-metrics.constants";
 import { ChipMenu } from "../../../calendar-group-strip/components/chip-menu/chip-menu";
-import { moveListItem } from "../../../calendar-group-strip/components/chip-menu/chip-menu.utilities";
 import { QueryCascader } from "../../../query-cascader/query-cascader";
 import { TagIcon } from "../../../tag-icon/tag-icon";
 import { SelectIcon, TITLE } from "../../calendar-select-strip.constants";
 import { SelectStripFlow } from "../select-strip-flow/select-strip-flow";
-
-import { toMetricList, toMetricValue } from "./metric-select-strip.utilities";
 
 import type { CalendarViewName } from "../../../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { StripFold } from "../../../calendar-group-strip/components/strip-fold-button/strip-fold-button.types";
@@ -47,6 +46,8 @@ export function MetricSelectStrip(
   const { className, fold, metrics, onMetricsChange, view } = properties;
 
   // 🪝 Hooks
+  const { moveListItem } = useMoveItem();
+  const { toMetricList, toMetricValue } = useMetricSelect();
   const { getMetricOptions } = useMetricOptions();
   const { catalog } = useMetricCatalog();
   const items = useMemo(
@@ -63,9 +64,7 @@ export function MetricSelectStrip(
   };
 
   // ♻️ Lifecycle
-
   // 🏁 Early Returns
-
   // 🎨 Markup
   return (
     <div

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { useCatalogReader } from "../../../../../hooks/metrics/use-catalog-reader/use-catalog-reader";
-import { toError } from "../../../../../hooks/metrics/use-metric-layout/hooks/use-event-metrics/use-event-metrics.utilities";
+import { useMetricsMemory } from "../../../../../hooks/metrics/use-metric-layout/hooks/use-event-metrics/hooks/use-metrics-memory/use-metrics-memory";
 
 import {
   EMPTY_CATALOG,
@@ -32,6 +32,8 @@ export function MetricCatalogProvider(
   const { children, className } = properties;
 
   // 🪝 Hooks
+  const { toError } = useMetricsMemory();
+
   const { forgetMetricCatalog, readMetricCatalog, toCatalogStatus } =
     useCatalogReader();
   const [attempt, setAttempt] = useState(0);
@@ -79,7 +81,7 @@ export function MetricCatalogProvider(
     return () => {
       isCurrent = false;
     };
-  }, [attempt, readMetricCatalog]);
+  }, [attempt, readMetricCatalog, toError]);
 
   // 🏁 Early Returns
 

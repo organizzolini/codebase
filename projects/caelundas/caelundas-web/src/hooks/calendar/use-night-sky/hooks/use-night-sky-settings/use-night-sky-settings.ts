@@ -2,10 +2,7 @@ import { useNavigate, useRouterState } from "@tanstack/react-router";
 import { useCallback } from "react";
 
 import { CONSTELLATIONS } from "../../night-sky.constants";
-import {
-  omitOldSkyKeys,
-  readNightSkyOverrides,
-} from "../../use-night-sky.utilities";
+import { useNightSkyInput } from "../use-night-sky-input/use-night-sky-input";
 
 import type { CalendarSearch } from "../../../use-calendar-search/calendar-search.types";
 import type { UseNightSkySettingsResult } from "./use-night-sky-settings.types";
@@ -17,6 +14,8 @@ import type { UseNightSkySettingsResult } from "./use-night-sky-settings.types";
  */
 export function useNightSkySettings(): UseNightSkySettingsResult {
   // 🪝 Hooks
+  const { omitOldSkyKeys, readNightSkyOverrides } = useNightSkyInput();
+
   const settings = useRouterState({
     select: (state: {
       location: { search: Readonly<Record<string, unknown>> };

@@ -18,10 +18,8 @@ import {
   TAG_OPERATORS,
   TAG_OPTIONS_EDITOR,
 } from "../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
-import {
-  getSelectedColumnIds,
-  restrictFilterFields,
-} from "../../../../../components/calendar-query/calendar-select-strip/calendar-select-strip-scope.utilities";
+import { useSelectScope } from "../../../../strips/use-select-scope/use-select-scope";
+import { useTagTree } from "../../../../tags/use-tag-tree/use-tag-tree";
 
 import { useTagRender } from "./hooks/use-tag-render/use-tag-render";
 
@@ -37,8 +35,13 @@ import type { UseFilterFieldsResult } from "./use-filter-fields.types";
  */
 export function useFilterFields(): UseFilterFieldsResult {
   // 🪝 Hooks
+  const { getSelectedColumnIds, restrictFilterFields } = useSelectScope();
 
-  const { describeTagOption, isNumericFacet, renderTagValue } = useTagRender();
+  const { describeAlsoUnder } = useTagTree();
+
+  const { describeTagOption, isNumericFacet, renderTagValue } = useTagRender({
+    describeAlsoUnder,
+  });
 
   // 🏗 Setup
 
@@ -119,7 +122,13 @@ export function useFilterFields(): UseFilterFieldsResult {
     };
 
     return { createEventFilterFields, describeTagOption, listFilterFields };
-  }, [describeTagOption, isNumericFacet, renderTagValue]);
+  }, [
+    describeTagOption,
+    isNumericFacet,
+    renderTagValue,
+    getSelectedColumnIds,
+    restrictFilterFields,
+  ]);
 
   // ♻️ Lifecycle
 

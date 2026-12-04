@@ -5,13 +5,10 @@ import { toAllDaySearch } from "../../../components/calendar-display/events-cale
 import { formatCalendarDate } from "../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import { EMPTY_EVENT_FILTER } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import {
-  dropHiddenSorts,
-  getSelectedColumnIds,
-} from "../../../components/calendar-query/calendar-select-strip/calendar-select-strip-scope.utilities";
 import { usePickerRange } from "../../date-picker/use-picker-range/use-picker-range";
+import { useSelectScope } from "../../strips/use-select-scope/use-select-scope";
 
-import { toFilterSearch, toGroupSearch } from "./use-calendar-search.utilities";
+import { useSearchGroups } from "./hooks/use-search-groups/use-search-groups";
 
 import type { EventFacet } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterQuery } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
@@ -33,6 +30,10 @@ export function useCalendarSearch(
 ): UseCalendarSearchResult {
   const { effectiveFilter = EMPTY_EVENT_FILTER, unoffered } = options;
   // 🪝 Hooks
+  const { toFilterSearch, toGroupSearch } = useSearchGroups();
+
+  const { dropHiddenSorts, getSelectedColumnIds } = useSelectScope();
+
   const { toWindowSearch } = usePickerRange();
   const navigate = useNavigate({ from: "/" });
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
@@ -117,8 +118,7 @@ export function useCalendarSearch(
       updateSearch({ metrics: metrics?.length === 0 ? undefined : metrics });
     },
     handleRangeChange: (view, range) => {
-      // The table's days and the timeline's scale are the view's own; the other
-      // views open on the range's first day, and keep what they are.
+      // The table's days and the timeline's scale are the view's own; others open on the range's first day.
       updateSearch(toWindowSearch(view, range));
     },
     handleScaleChange: (scale) => {

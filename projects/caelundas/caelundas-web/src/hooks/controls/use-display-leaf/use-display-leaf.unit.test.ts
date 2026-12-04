@@ -1,12 +1,14 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { readNightSkyOverrides } from "../../calendar/use-night-sky/use-night-sky.utilities";
+import { useNightSkyInput } from "../../calendar/use-night-sky/hooks/use-night-sky-input/use-night-sky-input";
 
 import { useDisplayLeaf } from "./use-display-leaf";
 
 import type { DisplayChoices } from "../../../components/calendar-controls/calendar-display-menu/calendar-display-menu.types";
 import type { UseCalendarDisplayResult } from "../../calendar/use-calendar-display/use-calendar-display.types";
+const { readNightSkyOverrides } = renderHook(() => useNightSkyInput()).result
+  .current;
 
 const { applyDisplayLeaf } = renderHook(() => useDisplayLeaf()).result.current;
 

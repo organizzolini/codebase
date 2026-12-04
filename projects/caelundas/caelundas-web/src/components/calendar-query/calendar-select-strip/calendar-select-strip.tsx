@@ -2,6 +2,8 @@ import { useMemo } from "react";
 
 import { Button } from "@codebase/presentation";
 
+import { useMoveItem } from "../../../hooks/strips/use-move-item/use-move-item";
+import { useSelectStrip } from "../../../hooks/strips/use-select-strip/use-select-strip";
 import { useTableColumns } from "../../../hooks/table/use-table-columns/use-table-columns";
 import {
   DEFAULT_COLUMN_IDS,
@@ -9,14 +11,9 @@ import {
 } from "../../calendar-display/calendar-table/calendar-table.constants";
 import { TagLead } from "../../calendar-events/tag-lead/tag-lead";
 import { ChipMenu } from "../calendar-group-strip/components/chip-menu/chip-menu";
-import { moveListItem } from "../calendar-group-strip/components/chip-menu/chip-menu.utilities";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 
 import { TITLE } from "./calendar-select-strip.constants";
-import {
-  createColumnItems,
-  toColumnIds,
-} from "./calendar-select-strip.utilities";
 import { ColumnPicker } from "./components/column-picker/column-picker";
 import { SelectStripFlow } from "./components/select-strip-flow/select-strip-flow";
 
@@ -54,9 +51,16 @@ export function CalendarSelectStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { createColumnItems, toColumnIds } = useSelectStrip();
+
+  const { moveListItem } = useMoveItem();
+
   const { resolveColumns } = useTableColumns();
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  const items = useMemo(() => createColumnItems(fields), [fields]);
+  const items = useMemo(
+    () => createColumnItems(fields),
+    [createColumnItems, fields],
+  );
 
   // 🏗 Setup
   const ids = columns.length === 0 ? DEFAULT_COLUMN_IDS : columns;

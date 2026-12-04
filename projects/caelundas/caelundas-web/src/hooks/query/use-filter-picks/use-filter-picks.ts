@@ -1,7 +1,6 @@
 import { useMemo } from "react";
 
-import { scopeFilter } from "../../../components/calendar-events/event-query-menu/components/event-query-content/components/event-query-filter/event-query-filter-rules.utilities";
-
+import { useFilterScope } from "./hooks/use-filter-scope/use-filter-scope";
 import { useRuleEdits } from "./hooks/use-rule-edits/use-rule-edits";
 import { useRuleLookup } from "./hooks/use-rule-lookup/use-rule-lookup";
 
@@ -19,6 +18,8 @@ import type { UseFilterPicksResult } from "./use-filter-picks.types";
  */
 export function useFilterPicks(): UseFilterPicksResult {
   // 🪝 Hooks
+  const { scopeFilter } = useFilterScope();
+
   const { createRuleId, findRule, findTarget, toTexts } = useRuleLookup();
   const { isRemoved, nextValue, replaceRule } = useRuleEdits();
 
@@ -78,6 +79,7 @@ export function useFilterPicks(): UseFilterPicksResult {
     nextValue,
     replaceRule,
     isRemoved,
+    scopeFilter,
   ]);
 
   // ♻️ Lifecycle

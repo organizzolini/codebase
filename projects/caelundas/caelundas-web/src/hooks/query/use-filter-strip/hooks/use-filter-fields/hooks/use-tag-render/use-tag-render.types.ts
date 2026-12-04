@@ -1,5 +1,6 @@
 import type { EventFacet } from "../../../../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterValue } from "../../../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
+import type { UseTagTreeResult } from "../../../../../../tags/use-tag-tree/use-tag-tree.types";
 import type {
   FilterOption,
   FilterValueDisplayContext,
@@ -7,6 +8,11 @@ import type {
 import type { ReactNode } from "react";
 
 // 🏷️ Types
+
+/** What the hook takes from the tag tree. */
+export interface UseTagRenderDependencies {
+  describeAlsoUnder: UseTagTreeResult["describeAlsoUnder"];
+}
 
 /**
  * Describes and renders the tag values a filter offers.

@@ -1,20 +1,13 @@
 import { createElement, useMemo } from "react";
 
 import {
-  formatDuration,
-  formatEventStamp,
-} from "../../../../../components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
-import {
   DEFAULT_SORTS,
   SORT_OPTIONS,
   TAG_SORT_PREFIX,
 } from "../../../../../components/calendar-query/calendar-sort-strip/calendar-sort-strip.constants";
-import {
-  flipSortAt,
-  toSorts,
-  toSortValue,
-} from "../../../../../components/calendar-query/calendar-sort-strip/calendar-sort-strip.utilities";
 import { TagIcon } from "../../../../../components/calendar-query/tag-icon/tag-icon";
+import { useEventStamp } from "../../../../events/use-event-stamp/use-event-stamp";
+import { useSortStrip } from "../../../../strips/use-sort-strip/use-sort-strip";
 import { useTagItems } from "../use-tag-items/use-tag-items";
 
 import type { CalendarEventRecord } from "../../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
@@ -34,6 +27,10 @@ import type { UseSortSectionsResult } from "./use-sort-sections.types";
  */
 export function useSortSections(): UseSortSectionsResult {
   // 🪝 Hooks
+  const { formatDuration, formatEventStamp } = useEventStamp();
+
+  const { flipSortAt, toSorts, toSortValue } = useSortStrip();
+
   const { buildTagItems } = useTagItems();
 
   // 🏗 Setup
@@ -140,7 +137,14 @@ export function useSortSections(): UseSortSectionsResult {
     };
 
     return { buildSortSections, isTagSortable };
-  }, [buildTagItems]);
+  }, [
+    buildTagItems,
+    flipSortAt,
+    toSorts,
+    toSortValue,
+    formatDuration,
+    formatEventStamp,
+  ]);
 
   // ♻️ Lifecycle
 

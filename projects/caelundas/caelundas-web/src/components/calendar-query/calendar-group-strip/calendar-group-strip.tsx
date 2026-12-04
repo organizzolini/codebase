@@ -15,11 +15,12 @@ import { useStripRuns } from "../../../hooks/query/use-group-strip/hooks/use-str
 import { useGroupStrip } from "../../../hooks/query/use-group-strip/use-group-strip";
 import { useStripLines } from "../../../hooks/query/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/query/use-strip-lines/use-strip-lines.constants";
+import { useGroupItems } from "../../../hooks/strips/use-group-items/use-group-items";
+import { useGroupRows } from "../../../hooks/strips/use-group-rows/use-group-rows";
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
 
 import { TITLE } from "./calendar-group-strip.constants";
-import { createGroupItems } from "./calendar-group-strip.utilities";
 import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-fields.constants";
 import {
   createEventGroupFields,
@@ -69,33 +70,37 @@ export function CalendarGroupStrip(
   } = properties;
 
   // 🪝 Hooks
+  const { createGroupItems } = useGroupItems(useGroupRows());
   const { createGroupHandlers } = useStripReplace();
-
   const { listGroupChipNames, toGroupRuns, toRunLevels } = useStripRuns();
-
   const { getGroupHint } = useGroupStrip();
-
   const { getRootGrouping } = useGroupFields();
-
   const { reference } = useStripLines();
-  const { defaultLevels, fields, grouping } = useMemo(() => {
-    const created = createEventGroupFields(facets);
+  const { defaultLevels, fields, grouping, items, runLevels, runs } =
+    useMemo(() => {
+      const created = createEventGroupFields(facets);
+      const levels = isDefaultGrouping ? getRootGrouping(created) : linked;
+      const grouped = toGroupRuns(levels);
 
-    return {
-      defaultLevels: [...getDefaultGrouping(created).keys()],
-      fields: created,
-      grouping: isDefaultGrouping ? getRootGrouping(created) : linked,
-    };
-  }, [getRootGrouping, facets, isDefaultGrouping, linked]);
+      return {
+        defaultLevels: [...getDefaultGrouping(created).keys()],
+        fields: created,
+        grouping: levels,
+        items: createGroupItems(created),
+        runLevels: toRunLevels(grouped),
+        runs: grouped,
+      };
+    }, [
+      createGroupItems,
+      facets,
+      getRootGrouping,
+      isDefaultGrouping,
+      linked,
+      toGroupRuns,
+      toRunLevels,
+    ]);
 
   // 🏗 Setup
-  const items = useMemo(() => createGroupItems(fields), [fields]);
-  const { runLevels, runs } = useMemo(() => {
-    const grouped = toGroupRuns(grouping);
-
-    return { runLevels: toRunLevels(grouped), runs: grouped };
-  }, [toRunLevels, toGroupRuns, grouping]);
-  // Read here, not in a memo callback, which would add a frame to every stack beneath.
   const names = listGroupChipNames({ fields, isDefaultGrouping, runs, view });
 
   // 💪 Handlers
@@ -108,9 +113,7 @@ export function CalendarGroupStrip(
   });
 
   // ♻️ Lifecycle
-
   // 🏁 Early Returns
-
   // 🎨 Markup
   const hint = getGroupHint(view);
 

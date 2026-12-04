@@ -2,7 +2,7 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { createElement } from "react";
 
 import { GROUP_TINT_PERCENT } from "../../../components/calendar-display/calendar-table/calendar-table.constants";
-import { getNameTint } from "../../../components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.utilities";
+import { useNameTint } from "../../colors/use-name-tint/use-name-tint";
 
 import type { UseRowLabelPartsResult } from "./use-row-label-parts.types";
 
@@ -17,6 +17,7 @@ export function useRowLabelParts(
   color?: string,
 ): UseRowLabelPartsResult {
   // 🪝 Hooks
+  const { getNameTint } = useNameTint();
 
   // 🏗 Setup
   const caret = createElement(collapsed ? ChevronRight : ChevronDown, {

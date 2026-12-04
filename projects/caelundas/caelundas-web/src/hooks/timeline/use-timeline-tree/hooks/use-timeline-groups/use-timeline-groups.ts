@@ -3,12 +3,7 @@ import { useEffect, useMemo } from "react";
 import { useGroupsState } from "../../../../table-groups/use-groups-state/use-groups-state";
 import { useRowColumns } from "../../../use-row-columns/use-row-columns";
 
-import { ID_SEPARATOR } from "./use-timeline-groups.constants";
-import {
-  getCollapsedIds,
-  getToggledIds,
-  listTimelineGroups,
-} from "./use-timeline-groups.utilities";
+import { useCollapsedIds } from "./hooks/use-collapsed-ids/use-collapsed-ids";
 
 import type { TimelineRows } from "../../../../../components/calendar-display/calendar-timeline/calendar-timeline.types";
 import type { EventGroupLevel } from "../../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
@@ -24,28 +19,11 @@ export function useTimelineGroups(
   grouping: readonly EventGroupLevel[],
 ): UseTimelineGroupsResult {
   // 🪝 Hooks
+  const { firstPath, getCollapsedIds, getToggledIds, groupIds, groupLevels } =
+    useCollapsedIds(rows);
+
   const { createRowLabelRenderer, getLevelIcons } = useRowColumns();
   const { dispatch, state } = useGroupsState();
-  const { idsKey, levelsKey, pathKey } = useMemo(() => {
-    const list = listTimelineGroups(rows);
-
-    return {
-      idsKey: list.groupIds.join(ID_SEPARATOR),
-      levelsKey: list.groupLevels.join(ID_SEPARATOR),
-      pathKey: list.firstPath.join(ID_SEPARATOR),
-    };
-  }, [rows]);
-  // The ids as lists again, made anew only when they differ, so the reset below fires on a real change and not on every new array.
-  const { firstPath, groupIds, groupLevels } = useMemo(
-    () => ({
-      firstPath: pathKey === "" ? [] : pathKey.split(ID_SEPARATOR),
-      groupIds: idsKey === "" ? [] : idsKey.split(ID_SEPARATOR),
-      groupLevels:
-        levelsKey === "" ? [] : levelsKey.split(ID_SEPARATOR).map(Number),
-    }),
-    [idsKey, levelsKey, pathKey],
-  );
-
   // 🏗 Setup
   const collapsed = useMemo(
     () => getCollapsedIds(groupIds, state.expanded),

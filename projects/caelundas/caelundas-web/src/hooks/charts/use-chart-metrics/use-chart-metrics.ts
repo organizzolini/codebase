@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { listChartMetrics } from "../../../components/calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { useMetricCatalog } from "../../metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricList } from "../../metrics/use-metric-list/use-metric-list";
 
 import type { UseChartMetricsResult } from "./use-chart-metrics.types";
 
@@ -15,6 +15,7 @@ export function useChartMetrics(
 ): UseChartMetricsResult {
   // 🪝 Hooks
   const { catalog } = useMetricCatalog();
+  const { listChartMetrics } = useMetricList();
 
   // 🏗 Setup
   // Dates cannot be charted, so a link that names them draws the rest.

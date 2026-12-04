@@ -82,7 +82,13 @@ export function useEdgeBlocks(): UseEdgeBlocksResult {
     };
 
     return { addEdgeBlocks, isEdgeId };
-  }, [getMillisecondOfDay, createBlock, getStartEdge, getEndEdge]);
+  }, [
+    getMillisecondOfDay,
+    createBlock,
+    getStartEdge,
+    getEndEdge,
+    formatCalendarDate,
+  ]);
 
   // ♻️ Lifecycle
 

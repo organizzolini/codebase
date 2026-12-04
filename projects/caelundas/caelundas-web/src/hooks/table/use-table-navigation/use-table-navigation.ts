@@ -21,7 +21,6 @@ import type { UseTableNavigationResult } from "./use-table-navigation.types";
  */
 export function useTableNavigation(): UseTableNavigationResult {
   // 🪝 Hooks
-
   // 🏗 Setup
 
   // 💪 Handlers
@@ -111,7 +110,7 @@ export function useTableNavigation(): UseTableNavigationResult {
     };
 
     return { createTableNavigation, listTableEvents, toggleExpanded };
-  }, []);
+  }, [formatCalendarDate, getDayListing, getDayRange]);
 
   // ♻️ Lifecycle
 

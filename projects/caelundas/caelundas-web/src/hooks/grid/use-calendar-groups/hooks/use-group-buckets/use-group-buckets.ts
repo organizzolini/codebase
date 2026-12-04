@@ -4,9 +4,9 @@ import {
   NO_GROUP_ID,
   NO_GROUP_LABEL,
 } from "../../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.constants";
-import { isDefaultGrouping } from "../../../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { ALL_TAGS_FIELD } from "../../../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.constants";
 import { useGroupNames } from "../../../../query/use-event-groups/hooks/use-group-names/use-group-names";
+import { useDefaultGrouping } from "../../../use-default-grouping/use-default-grouping";
 import { useGroupKeys } from "../use-group-keys/use-group-keys";
 
 import type {
@@ -27,6 +27,8 @@ import type { UseGroupBucketsResult } from "./use-group-buckets.types";
  */
 export function useGroupBuckets(): UseGroupBucketsResult {
   // 🪝 Hooks
+  const { isDefaultGrouping } = useDefaultGrouping();
+
   const { compareNatural } = useGroupNames();
 
   const { getPrimaryKey, getRootPlace } = useGroupKeys();
@@ -118,7 +120,7 @@ export function useGroupBuckets(): UseGroupBucketsResult {
     };
 
     return { collectBuckets, createGroupOf };
-  }, [getPrimaryKey, getRootPlace, compareNatural]);
+  }, [getPrimaryKey, getRootPlace, compareNatural, isDefaultGrouping]);
 
   // ♻️ Lifecycle
 

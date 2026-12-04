@@ -9,15 +9,17 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { useQueryCascader } from "../../../hooks/cascader/use-query-cascader/use-query-cascader";
 import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useFacetMenu } from "../../../hooks/query/use-group-strip/hooks/use-facet-menu/use-facet-menu";
 import { useStripLines } from "../../../hooks/query/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/query/use-strip-lines/use-strip-lines.constants";
+import { useSelectScope } from "../../../hooks/strips/use-select-scope/use-select-scope";
+import { useSortStrip } from "../../../hooks/strips/use-sort-strip/use-sort-strip";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { StripFoldSection } from "../calendar-group-strip/components/strip-fold-button/strip-fold-section";
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";
-import { keepHiddenValues } from "../query-cascader/query-cascader.utilities";
 
 import {
   DEFAULT_SORT_LABEL,
@@ -25,18 +27,6 @@ import {
   SORT_EXPANDED,
   TITLE,
 } from "./calendar-sort-strip.constants";
-import {
-  createSortChipActions,
-  createViewSortItems,
-  getSortChipIcon,
-  isSortChoice,
-  labelSortChip,
-  listSortNames,
-  pathSort,
-  replaceSortAt,
-  toSorts,
-  toSortValue,
-} from "./calendar-sort-strip.utilities";
 import { SortChip } from "./components/sort-chip/sort-chip";
 
 import type { EventFacet } from "../../calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
@@ -84,25 +74,31 @@ export function CalendarSortStrip(
   } = properties;
 
   // 🪝 Hooks
-  const { createFacetMenu } = useFacetMenu();
-
+  const strip = useSortStrip();
   const { catalog } = useMetricCatalog();
+  const scope = useSelectScope();
+  const { keepHiddenValues } = useQueryCascader();
+  const { createFacetMenu } = useFacetMenu();
   const { reference } = useStripLines(true);
-  const fields = useMemo(() => createEventGroupFields(facets), [facets]);
-  const items = useMemo(
-    () => createViewSortItems(view, { columns, fields, metrics }, catalog),
-    [catalog, columns, fields, metrics, view],
-  );
+  const { fields, items } = useMemo(() => {
+    const groupFields = createEventGroupFields(facets);
+    return {
+      fields: groupFields,
+      items: strip.createViewSortItems(
+        view,
+        { columns, fields: groupFields, metrics, scope },
+        catalog,
+      ),
+    };
+  }, [catalog, columns, facets, metrics, scope, strip, view]);
 
   // 🏗 Setup
-  const sorts = sort === undefined || sort.length === 0 ? DEFAULT_SORTS : sort;
   const isDefault = sort === undefined || sort.length === 0;
+  const sorts = isDefault ? DEFAULT_SORTS : sort;
 
   // 💪 Handlers
   // ♻️ Lifecycle
-
   // 🏁 Early Returns
-
   // 🎨 Markup
   return (
     <div
@@ -139,15 +135,15 @@ export function CalendarSortStrip(
               mode="tree"
               onValueChange={(next) => {
                 onSortChange(
-                  toSorts(
-                    keepHiddenValues(next, toSortValue(sorts), items),
+                  strip.toSorts(
+                    keepHiddenValues(next, strip.toSortValue(sorts), items),
                     sorts,
                   ),
                 );
               }}
               placeholder="Sort by..."
-              selectable={isSortChoice}
-              value={toSortValue(sorts)}
+              selectable={strip.isSortChoice}
+              value={strip.toSortValue(sorts)}
               multiple
               parentBoxes
             />
@@ -155,7 +151,7 @@ export function CalendarSortStrip(
         </Popover>
         <StripFoldSection
           fold={fold}
-          names={listSortNames(sorts, isDefault, {
+          names={strip.listSortNames(sorts, isDefault, {
             bySlug: catalog.bySlug,
             fields,
           })}
@@ -165,25 +161,25 @@ export function CalendarSortStrip(
             <SortChip
               key={`${current.key}|${current.tag ?? ""}`}
               direction={current.direction}
-              icon={getSortChipIcon(current, fields, catalog.bySlug)}
+              icon={strip.getSortChipIcon(current, fields, catalog.bySlug)}
               label={
                 isDefault
                   ? DEFAULT_SORT_LABEL
-                  : labelSortChip(current, fields, catalog.bySlug)
+                  : strip.labelSortChip(current, fields, catalog.bySlug)
               }
               menu={createFacetMenu(items, {
                 defaultExpanded: SORT_EXPANDED,
                 onPick: (picked) => {
-                  onSortChange(replaceSortAt(sorts, index, picked));
+                  onSortChange(strip.replaceSortAt(sorts, index, picked));
                 },
-                selectable: isSortChoice,
-                value: toSortValue([current]),
+                selectable: strip.isSortChoice,
+                value: strip.toSortValue([current]),
               })}
-              {...createSortChipActions(sorts, index, {
+              {...strip.createSortChipActions(sorts, index, {
                 isDefault,
                 onSortChange,
               })}
-              title={pathSort(current, fields)}
+              title={strip.pathSort(current, fields)}
             />
           ))}
         </StripFoldSection>

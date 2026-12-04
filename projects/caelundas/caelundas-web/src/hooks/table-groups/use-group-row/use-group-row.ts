@@ -5,8 +5,8 @@ import {
   GROUP_TINT_PERCENT,
   INDENT_REM,
 } from "../../../components/calendar-display/calendar-table/calendar-table.constants";
-import { getNameTint } from "../../../components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.utilities";
 import { useColorDerive } from "../../colors/use-color-derive/use-color-derive";
+import { useNameTint } from "../../colors/use-name-tint/use-name-tint";
 
 import type { TableRowModel } from "../../../components/calendar-display/calendar-table/calendar-table.types";
 import type { ColorLegendEntry } from "../../../components/calendar-display/events-calendar/components/calendar-color-schemes/calendar-color-schemes.types";
@@ -21,6 +21,8 @@ import type { CSSProperties } from "react";
  */
 export function useGroupRow(): UseGroupRowResult {
   // 🪝 Hooks
+  const { getNameTint } = useNameTint();
+
   const { deriveChildColor, readOklch } = useColorDerive();
 
   // 🏗 Setup
@@ -110,7 +112,7 @@ export function useGroupRow(): UseGroupRowResult {
       getGroupTint,
       getGroupTop,
     };
-  }, [deriveChildColor, readOklch]);
+  }, [deriveChildColor, readOklch, getNameTint]);
 
   // ♻️ Lifecycle
 

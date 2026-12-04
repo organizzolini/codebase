@@ -1,15 +1,14 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { CATALOG } from "../../../../testing/metrics/metric-catalog";
+import { useMetricList } from "../../../hooks/metrics/use-metric-list/use-metric-list";
 
 import { OLD_METRIC_ALIASES } from "./calendar-metrics.constants";
-import {
-  listChartMetrics,
-  parseMetrics,
-  resolveMetrics,
-  toMetricSlug,
-} from "./calendar-metrics.utilities";
+import { parseMetrics, toMetricSlug } from "./calendar-metrics.utilities";
 import { EMPTY_CATALOG } from "./components/metric-catalog-provider/metric-catalog-provider.constants";
+const { listChartMetrics, resolveMetrics } = renderHook(() => useMetricList())
+  .result.current;
 
 describe("calendar-metrics utilities", () => {
   describe(parseMetrics, () => {

@@ -4,12 +4,8 @@ import {
   SKY_COLORS,
   SKY_SLIDERS,
 } from "../../calendar/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.constants";
-import {
-  toConstellationsChange,
-  toggleFigure,
-  toResetChange,
-  toSkyParameterChange,
-} from "../../calendar/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.utilities";
+import { useNightSkyControls } from "../../calendar/use-night-sky/hooks/use-night-sky-controls/use-night-sky-controls";
+import { useNightSkyInput } from "../../calendar/use-night-sky/hooks/use-night-sky-input/use-night-sky-input";
 
 import type { SkySearchChange } from "../../calendar/use-night-sky/hooks/use-night-sky-controls/night-sky-controls.types";
 import type { ConstellationListing } from "../../calendar/use-night-sky/night-sky.types";
@@ -23,6 +19,14 @@ import type { UseSkyLeafResult } from "./use-sky-leaf.types";
  */
 export function useSkyLeaf(): UseSkyLeafResult {
   // 🪝 Hooks
+  const { normalizeConstellationName } = useNightSkyInput();
+
+  const {
+    toConstellationsChange,
+    toggleFigure,
+    toResetChange,
+    toSkyParameterChange,
+  } = useNightSkyControls({ normalizeConstellationName });
 
   // 🏗 Setup
 
@@ -67,7 +71,12 @@ export function useSkyLeaf(): UseSkyLeafResult {
     };
 
     return { applySkyLeaf };
-  }, []);
+  }, [
+    toConstellationsChange,
+    toggleFigure,
+    toResetChange,
+    toSkyParameterChange,
+  ]);
 
   // ♻️ Lifecycle
 

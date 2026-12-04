@@ -10,17 +10,8 @@ import {
 import { queryApi } from "../../../components/calendar-display/events-calendar/components/events-api/events-api.utilities";
 import { NightSkyDocument } from "../../../graphql/generated/operations";
 
+import { useNightSkyInput } from "./hooks/use-night-sky-input/use-night-sky-input";
 import { useWindowSize } from "./hooks/use-window-size/use-window-size";
-import {
-  describeNightSkyProblems,
-  findUnknownConstellationNames,
-  isFieldOfViewCut,
-  isReducedMotion,
-  readNightSkyOverrides,
-  subscribeToReducedMotion,
-  toNightSkyDrawing,
-  toNightSkyInput,
-} from "./use-night-sky.utilities";
 
 import type { NightSkyQuery } from "../../../graphql/generated/operations";
 import type { UseNightSkyResult } from "./use-night-sky.types";
@@ -32,6 +23,17 @@ import type { UseNightSkyResult } from "./use-night-sky.types";
  */
 export function useNightSky(): UseNightSkyResult {
   // 🪝 Hooks
+  const {
+    describeNightSkyProblems,
+    findUnknownConstellationNames,
+    isFieldOfViewCut,
+    isReducedMotion,
+    readNightSkyOverrides,
+    subscribeToReducedMotion,
+    toNightSkyDrawing,
+    toNightSkyInput,
+  } = useNightSkyInput();
+
   // The router's state and not a match's search, since the root shell that
   // mounts the backdrop is rendered outside every match.
   // Without the opacities, which the page applies, so moving one does not
@@ -84,7 +86,17 @@ export function useNightSky(): UseNightSkyResult {
     return () => {
       mounted = false;
     };
-  }, [input]);
+  }, [
+    input,
+    describeNightSkyProblems,
+    findUnknownConstellationNames,
+    isFieldOfViewCut,
+    isReducedMotion,
+    readNightSkyOverrides,
+    subscribeToReducedMotion,
+    toNightSkyDrawing,
+    toNightSkyInput,
+  ]);
 
   // A field of view that would put the pole on screen is reduced, and says
   // so when the cut is more than the pole's own margin.

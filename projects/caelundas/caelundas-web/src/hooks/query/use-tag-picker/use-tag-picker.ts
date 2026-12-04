@@ -1,14 +1,9 @@
 import { useState } from "react";
 
-import {
-  findAncestors,
-  getTagStates,
-  toggleTag,
-  toTagTreeRows,
-} from "../../../components/calendar-query/filter-tag-editor/event-filter-tag-tree.utilities";
+import { useTagTree } from "../../tags/use-tag-tree/use-tag-tree";
 
+import { usePickerRows } from "./hooks/use-picker-rows/use-picker-rows";
 import { KEY_ACTIONS } from "./use-tag-picker.constants";
-import { focusSibling, withoutFolders } from "./use-tag-picker.utilities";
 
 import type { TagTreeRow } from "../../../components/calendar-query/filter-tag-editor/event-filter-tag-tree.types";
 import type {
@@ -36,6 +31,11 @@ export function useTagPicker(
   } = properties;
 
   // 🪝 Hooks
+  const { focusSibling, withoutFolders } = usePickerRows();
+
+  const { findAncestors, getTagStates, toggleTag, toTagTreeRows } =
+    useTagTree();
+
   // Every tag the field offers, in tree order, which a search narrows only in
   // what it lists: the tree's shape is read from the whole.
   const tree = field.options ?? options.items;

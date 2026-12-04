@@ -5,7 +5,7 @@ import {
   GLYPH_BY_TAG_NAME,
   ICON_BY_TAG_NAME,
 } from "../../../components/calendar-events/tag-pill-label/tag-pill-label.constants";
-import { isIconName } from "../../../components/calendar-query/tag-icon/tag-icon.utilities";
+import { useIconName } from "../../tags/use-icon-name/use-icon-name";
 
 import type { EventFacet } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { TagLead } from "../../../components/calendar-events/tag-pill-label/tag-pill-label.types";
@@ -18,6 +18,7 @@ import type { UseTagPillResult } from "./use-tag-pill.types";
  */
 export function useTagPill(): UseTagPillResult {
   // 🪝 Hooks
+  const { isIconName } = useIconName();
 
   // 🏗 Setup
 
@@ -82,7 +83,7 @@ export function useTagPill(): UseTagPillResult {
     };
 
     return { createTagIcons, getTagGlyph, getTagLead };
-  }, []);
+  }, [isIconName]);
 
   // ♻️ Lifecycle
 

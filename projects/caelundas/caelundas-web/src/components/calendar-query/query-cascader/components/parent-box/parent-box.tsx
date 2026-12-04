@@ -1,13 +1,7 @@
 import { Check } from "lucide-react";
 
+import { useParentBox } from "../../../../../hooks/cascader/use-parent-box/use-parent-box";
 import { useSplitButton } from "../../../../../hooks/query/use-split-button/use-split-button";
-
-import {
-  keepKey,
-  toBoxClassName,
-  toBoxDisabled,
-  toBoxLabel,
-} from "./parent-box.utilities";
 
 import type { MouseEvent, ReactNode } from "react";
 
@@ -53,6 +47,8 @@ export function ParentBox(
   } = properties;
 
   // 🪝 Hooks
+  const { keepKey, toBoxClassName, toBoxDisabled, toBoxLabel } = useParentBox();
+
   const { keepPress, swallowPress } = useSplitButton();
 
   // 🏗 Setup

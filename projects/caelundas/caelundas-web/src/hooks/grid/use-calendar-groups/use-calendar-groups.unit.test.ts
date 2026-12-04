@@ -2,7 +2,7 @@ import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { createRecord } from "../../../../testing/calendar/calendar-records";
-import { isDefaultGrouping } from "../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { useDefaultGrouping } from "../use-default-grouping/use-default-grouping";
 
 import { useGroupBuckets } from "./hooks/use-group-buckets/use-group-buckets";
 import { useCalendarGroups } from "./use-calendar-groups";
@@ -11,6 +11,8 @@ import type {
   CalendarEventGroupKey,
   CalendarEventRecord,
 } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+const { isDefaultGrouping } = renderHook(() => useDefaultGrouping()).result
+  .current;
 
 const { getRootOrder, groupCalendarEvents } = renderHook(() =>
   useCalendarGroups(),

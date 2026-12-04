@@ -1,9 +1,9 @@
 import { useMemo } from "react";
 
 import { NAME_TINT_PERCENT } from "../../../components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.constants";
-import { getNameTint } from "../../../components/calendar-display/calendar-table/components/table-name-cell/table-name-cell.utilities";
-import { isDefaultGrouping } from "../../../components/calendar-display/events-calendar/components/calendar-groups/calendar-groups.utilities";
+import { useNameTint } from "../../colors/use-name-tint/use-name-tint";
 import { useCalendarGroups } from "../use-calendar-groups/use-calendar-groups";
+import { useDefaultGrouping } from "../use-default-grouping/use-default-grouping";
 import { useEventOutline } from "../use-event-outline/use-event-outline";
 
 import type { SubGroups } from "../../../components/calendar-display/events-calendar/components/calendar-group-chip/components/calendar-open-groups/calendar-open-groups.types";
@@ -22,6 +22,9 @@ import type { CSSProperties } from "react";
  */
 export function useOpenGroups(): UseOpenGroupsResult {
   // 🪝 Hooks
+  const { isDefaultGrouping } = useDefaultGrouping();
+
+  const { getNameTint } = useNameTint();
 
   const { groupCalendarEvents } = useCalendarGroups();
   const { getEventOutline } = useEventOutline();
@@ -98,7 +101,7 @@ export function useOpenGroups(): UseOpenGroupsResult {
       getSubGroups,
       toggleOpen,
     };
-  }, [getEventOutline, groupCalendarEvents]);
+  }, [getEventOutline, groupCalendarEvents, getNameTint, isDefaultGrouping]);
 
   // ♻️ Lifecycle
 

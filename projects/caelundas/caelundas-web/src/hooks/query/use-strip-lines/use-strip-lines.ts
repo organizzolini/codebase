@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef as useReference } from "react";
 
-import { getBoxElement, markStripLines } from "./use-strip-lines.utilities";
+import { useStripMarks } from "./hooks/use-strip-marks/use-strip-marks";
 
 import type { UseStripLinesResult } from "./use-strip-lines.types";
 
@@ -11,6 +11,8 @@ import type { UseStripLinesResult } from "./use-strip-lines.types";
  */
 export function useStripLines(isDrawn = true): UseStripLinesResult {
   // 🪝 Hooks
+  const { getBoxElement, markStripLines } = useStripMarks();
+
   const reference = useReference<HTMLDivElement>(null);
 
   // 🏗 Setup
@@ -39,7 +41,7 @@ export function useStripLines(isDrawn = true): UseStripLinesResult {
       resizeObserver.disconnect();
       mutationObserver.disconnect();
     };
-  }, [isDrawn, reference]);
+  }, [isDrawn, reference, getBoxElement, markStripLines]);
 
   // 🎁 Result
   return { reference };

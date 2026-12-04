@@ -1,11 +1,12 @@
 import { renderHook } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { formatEventStamp } from "../../../components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
+import { useEventStamp } from "../use-event-stamp/use-event-stamp";
 
 import { useEventFormat } from "./use-event-format";
 
 import type { CalendarEventRecord } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+const { formatEventStamp } = renderHook(() => useEventStamp()).result.current;
 
 const { formatEventRange, formatEventSpan, formatEventWhen } = renderHook(() =>
   useEventFormat(),

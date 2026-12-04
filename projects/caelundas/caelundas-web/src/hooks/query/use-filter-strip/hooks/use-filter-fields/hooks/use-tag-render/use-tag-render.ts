@@ -6,11 +6,13 @@ import {
   TAG_ALSO_UNDER,
   TAG_NOTE,
 } from "../../../../../../../components/calendar-query/filter-tag-editor/filter-tag-editor.constants";
-import { describeAlsoUnder } from "../../../../../../../components/calendar-query/filter-tag-editor/filter-tag-editor.utilities";
 
 import type { EventFacet } from "../../../../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { EventFilterValue } from "../../../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
-import type { UseTagRenderResult } from "./use-tag-render.types";
+import type {
+  UseTagRenderDependencies,
+  UseTagRenderResult,
+} from "./use-tag-render.types";
 import type {
   FilterOption,
   FilterValueDisplayContext,
@@ -22,8 +24,11 @@ import type { ReactNode } from "react";
 /**
  * Describes and renders the tag values a filter offers.
  */
-export function useTagRender(): UseTagRenderResult {
+export function useTagRender(
+  dependencies: Readonly<UseTagRenderDependencies>,
+): UseTagRenderResult {
   // 🪝 Hooks
+  const { describeAlsoUnder } = dependencies;
 
   // 🏗 Setup
 
@@ -97,7 +102,7 @@ export function useTagRender(): UseTagRenderResult {
     };
 
     return { describeTagOption, isNumericFacet, renderTagValue };
-  }, []);
+  }, [describeAlsoUnder]);
 
   // ♻️ Lifecycle
 

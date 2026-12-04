@@ -1,6 +1,5 @@
 import { useMemo } from "react";
 
-import { formatDuration } from "../../../../../components/calendar-display/events-calendar/components/calendar-format/calendar-format.utilities";
 import { formatCalendarDate } from "../../../../../components/calendar-display/events-calendar/components/calendar-window/calendar-window.utilities";
 import {
   DERIVED_FIELD_IDS,
@@ -8,6 +7,7 @@ import {
   NUMBER_OPERATORS,
   WEEKDAYS,
 } from "../../../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
+import { useEventStamp } from "../../../../events/use-event-stamp/use-event-stamp";
 import { useQueryMenu } from "../../../use-query-menu/use-query-menu";
 
 import type { CalendarEventRecord } from "../../../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
@@ -21,6 +21,8 @@ import type { UseTimingPicksResult } from "./use-timing-picks.types";
  */
 export function useTimingPicks(): UseTimingPicksResult {
   // 🪝 Hooks
+  const { formatDuration } = useEventStamp();
+
   const { readLocalHour, readLocalWeekday } = useQueryMenu();
 
   // 🏗 Setup
@@ -110,7 +112,7 @@ export function useTimingPicks(): UseTimingPicksResult {
     };
 
     return { listTimingPicks };
-  }, []);
+  }, [formatCalendarDate, formatDuration]);
 
   // ♻️ Lifecycle
 

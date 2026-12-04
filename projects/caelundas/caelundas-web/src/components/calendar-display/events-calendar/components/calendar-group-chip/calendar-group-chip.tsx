@@ -1,5 +1,5 @@
+import { useNameTint } from "../../../../../hooks/colors/use-name-tint/use-name-tint";
 import { NAME_TINT_PERCENT } from "../../../calendar-table/components/table-name-cell/table-name-cell.constants";
-import { getNameTint } from "../../../calendar-table/components/table-name-cell/table-name-cell.utilities";
 
 import { CalendarGroupChipContent } from "./calendar-group-chip-content";
 import {
@@ -55,6 +55,7 @@ export function CalendarGroupChip(
   } = properties;
 
   // 🪝 Hooks
+  const { getNameTint } = useNameTint();
 
   // 🏗 Setup
   const classes = `${bare ? GROUP_CHIP_BARE_CLASS_NAME : GROUP_CHIP_CLASS_NAME} ${className}`;

@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { flattenFilterRules } from "@codebase/presentation";
 
 import { DERIVED_FIELD_IDS } from "../../../components/calendar-query/calendar-filters/components/event-filter-model/event-filters.constants";
-import { toFoldedStrip } from "../../../components/calendar-query/calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities";
+import { useFoldStrip } from "../../strips/use-fold-strip/use-fold-strip";
 
 import { useStripButtons } from "./hooks/use-strip-buttons/use-strip-buttons";
 
@@ -18,6 +18,7 @@ import type { FilterRule } from "@codebase/presentation";
  */
 export function useFilterStrip(): UseFilterStripResult {
   // 🪝 Hooks
+  const { toFoldedStrip } = useFoldStrip();
 
   const { renderFiltersButton, renderFoldButton } = useStripButtons();
 
@@ -120,7 +121,7 @@ export function useFilterStrip(): UseFilterStripResult {
       renderFiltersButton,
       renderFoldButton,
     };
-  }, [renderFoldButton, renderFiltersButton]);
+  }, [renderFoldButton, renderFiltersButton, toFoldedStrip]);
 
   // ♻️ Lifecycle
 

@@ -1,6 +1,7 @@
+import { useFoldStrip } from "../../../../../hooks/strips/use-fold-strip/use-fold-strip";
+
 import { StripFoldButton } from "./strip-fold-button";
 import { StripFoldContext } from "./strip-fold-button.constants";
-import { toFoldedStrip } from "./strip-fold-button.utilities";
 
 import type { StripFold } from "./strip-fold-button.types";
 import type { ReactNode } from "react";
@@ -28,6 +29,7 @@ export function StripFoldSection(
   const { children, fold, names, title } = properties;
 
   // 🪝 Hooks
+  const { toFoldedStrip } = useFoldStrip();
 
   // 🏗 Setup
   const folded = toFoldedStrip(fold, names.length);
