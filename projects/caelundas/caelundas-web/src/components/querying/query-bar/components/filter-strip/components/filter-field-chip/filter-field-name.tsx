@@ -2,7 +2,7 @@ import { useMemo } from "react";
 
 import { Button, ButtonGroupText } from "@codebase/presentation";
 
-import { CHIP_CLASS_NAME } from "../../../group-strip/group-strip.constants";
+import { CHIP_CLASS_NAME } from "../../../../../../controls/chip/chip.constants";
 import { QueryStripFacet } from "../../../query-strip-facet/query-strip-facet";
 import { createFacetMenu } from "../../../query-strip-facet/query-strip-facet.utilities";
 import { DERIVED_FIELD_IDS } from "../event-filter-model/event-filters.constants";

@@ -9,15 +9,11 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
+import { CHIP_CLASS_NAME } from "../../../../controls/chip/chip.constants";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
 
-import {
-  CHIP_CLASS_NAME,
-  CUSTOM_ID,
-  CUSTOM_VIEW_ICON,
-  TITLE,
-} from "./view-strip.constants";
+import { CUSTOM_ID, CUSTOM_VIEW_ICON, TITLE } from "./view-strip.constants";
 import {
   findActiveViewId,
   getViewSelection,

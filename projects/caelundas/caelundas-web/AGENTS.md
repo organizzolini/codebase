@@ -75,7 +75,8 @@ src/
     events/                      # An event drawn: chip, card, row, tooltip, glyphs, overflow list,
                                  # virtual list, cluster dialog and the right-click query menu
     tags/                        # Tag icon, lead, pills and the icons provider
-    controls/                    # The cascader, filter tag editor and branch split button
+    controls/                    # The chip (one Chip, and its ellipsis menu, for Group and Sort), the
+                                 # cascader, filter tag editor and branch split button
     querying/query-bar/          # The query bar, with its layout, view, page, select, group, sort
                                  # and filter strips, and the strip base and facet they share
     layouts/                     # One folder a layout: month, week, timeline, table, charts, totals

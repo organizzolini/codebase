@@ -1,16 +1,17 @@
 import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
+import { Chip } from "../../../../../../controls/chip/chip";
+import { moveListItem } from "../../../../../../controls/chip/components/chip-menu/chip-menu.utilities";
 import { TableGroupsContext } from "../../../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
 import { createTagsMenu } from "../../../query-strip-facet/query-strip-facet.utilities";
+import { GROUP_PLACEHOLDER } from "../../group-strip.constants";
 import { getCollapseHandlers, toGroupValue } from "../../group-strip.utilities";
-import { moveListItem } from "../chip-menu/chip-menu.utilities";
 import {
   ALL_TAGS_FIELD,
   DEFAULT_GROUP_LABEL,
 } from "../event-group-model/event-group-fields.constants";
 import { getRootGrouping } from "../event-group-model/event-group-fields.utilities";
-import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 import {
   isPickedRow,
   toRowValues,
@@ -123,11 +124,12 @@ export function GroupRunChips(
   if (isDefaultGrouping) {
     return (
       <Fragment>
-        <GroupLevelChip
+        <Chip
           key={FIRST_CHIP_KEY}
           icon={<Tags aria-hidden="true" />}
           label={DEFAULT_GROUP_LABEL}
           menu={toMenu([...grouping.keys()], defaultValue)}
+          placeholder={GROUP_PLACEHOLDER}
           {...getCollapseHandlers(layout, tableGroups, defaultLevels)}
         />
       </Fragment>
@@ -138,7 +140,7 @@ export function GroupRunChips(
   return (
     <Fragment>
       {runs.map((run, index) => (
-        <GroupLevelChip
+        <Chip
           key={index === 0 ? FIRST_CHIP_KEY : run.field}
           icon={iconGroupRun(run, fields)}
           label={labelGroupRun(run, fields)}
@@ -146,6 +148,7 @@ export function GroupRunChips(
             runLevels[index] ?? [],
             toRowValues(toGroupValue(run.levels, fields), fields),
           )}
+          placeholder={GROUP_PLACEHOLDER}
           {...getCollapseHandlers(layout, tableGroups, runLevels[index] ?? [])}
           onMoveLeft={
             index === 0

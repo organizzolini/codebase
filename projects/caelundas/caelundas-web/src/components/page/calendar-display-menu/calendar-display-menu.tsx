@@ -10,10 +10,10 @@ import {
 } from "@codebase/presentation";
 
 import { useCalendarDisplay } from "../../../hooks/use-calendar-display/use-calendar-display";
+import { CHIP_CLASS_NAME } from "../../controls/chip/chip.constants";
 import { QueryCascader } from "../../controls/query-cascader/query-cascader";
 
 import {
-  CHIP_CLASS_NAME,
   DISPLAY_MENU_TITLE,
   SYMBOL_CHOICES,
   SYMBOLS_BRANCH,

@@ -4,6 +4,9 @@ import { ALL_TAGS_FIELD } from "./components/event-group-model/event-group-field
 
 export const TITLE = "Group";
 
+/** What a group chip's tags menu search asks for. */
+export const GROUP_PLACEHOLDER = "Group by...";
+
 /** The Tag row, which picks the default. */
 export const TAG_PARENT = {
   description: "Every tag root, in order.",
@@ -20,6 +23,3 @@ export const GROUP_MENU = { flag: "isGroupable", leaves: true } as const;
 
 /** What the strip says where it only colors. */
 export const COLOR_HINT = "Colors events by the first group";
-
-/** A chip styled like the buttons beside it. */
-export const CHIP_CLASS_NAME = "bg-background dark:bg-input/30";

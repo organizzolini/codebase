@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { StripFoldContext } from "../../../query-strip-base/query-strip-base.constants";
+import { StripFoldContext } from "../../../../querying/query-bar/components/query-strip-base/query-strip-base.constants";
 
 import { ChipMenu } from "./chip-menu";
 

@@ -1,4 +1,4 @@
-import { moveListItem } from "../../../../querying/query-bar/components/group-strip/components/chip-menu/chip-menu.utilities";
+import { moveListItem } from "../../../../controls/chip/components/chip-menu/chip-menu.utilities";
 
 import type { GroupSort } from "../../../../querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { TableColumn } from "../../table.types";

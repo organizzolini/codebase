@@ -11,8 +11,8 @@ import {
 
 import { useCalendarDisplay } from "../../../../../hooks/use-calendar-display/use-calendar-display";
 import { LAYOUT_LABELS } from "../../../../../hooks/use-layout-params/layout-names.constants";
+import { CHIP_CLASS_NAME } from "../../../../controls/chip/chip.constants";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
-import { CHIP_CLASS_NAME } from "../../../../page/calendar-display-menu/calendar-display-menu.constants";
 import { findToggledLeaf } from "../../../../page/calendar-display-menu/calendar-display-menu.utilities";
 
 import {

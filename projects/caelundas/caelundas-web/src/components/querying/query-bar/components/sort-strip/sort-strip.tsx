@@ -12,6 +12,7 @@ import {
 import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
 import { BUTTON_STRIP_CLASS_NAME } from "../../../../../hooks/use-strip-lines/use-strip-lines.constants";
+import { Chip } from "../../../../controls/chip/chip";
 import { QueryCascader } from "../../../../controls/query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../../../../controls/query-cascader/query-cascader.constants";
 import { keepHiddenValues } from "../../../../controls/query-cascader/query-cascader.utilities";
@@ -19,7 +20,6 @@ import { createEventGroupFields } from "../group-strip/components/event-group-mo
 import { QueryStripBase } from "../query-strip-base/query-strip-base";
 import { createFacetMenu } from "../query-strip-facet/query-strip-facet.utilities";
 
-import { SortChip } from "./components/sort-chip/sort-chip";
 import {
   DEFAULT_SORT_LABEL,
   DEFAULT_SORTS,
@@ -160,7 +160,7 @@ export function SortStrip(
           title={TITLE}
         >
           {sorts.map((current, index) => (
-            <SortChip
+            <Chip
               key={`${current.key}|${current.tag ?? ""}`}
               direction={current.direction}
               icon={getSortChipIcon(current, fields, catalog.bySlug)}
@@ -181,6 +181,7 @@ export function SortStrip(
                 isDefault,
                 onSortChange,
               })}
+              placeholder="Sort by..."
               title={pathSort(current, fields)}
             />
           ))}

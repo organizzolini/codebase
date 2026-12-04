@@ -368,6 +368,29 @@ describe("events api", () => {
     ]);
   });
 
+  it("reads the group order with the date rule ahead of the caller's filter", async () => {
+    expect.hasAssertions();
+
+    const filters: unknown[] = [];
+    serveGraphqlApi(
+      mockEventGroupsQuery(({ variables }) => {
+        filters.push(variables.filter);
+
+        return HttpResponse.json({ data: { eventGroups: [] } });
+      }),
+    );
+    const rule = { operator: "contains", path: ["text"], values: ["moon"] };
+
+    await findEventGroups({
+      days: DAYS,
+      filter: { combinator: "AND", rules: [rule] },
+    });
+
+    expect(filters).toStrictEqual([
+      { combinator: "AND", rules: [...DATE_FILTER.rules, rule] },
+    ]);
+  });
+
   it("reads the facets over the days, or over every event without them", async () => {
     expect.hasAssertions();
 

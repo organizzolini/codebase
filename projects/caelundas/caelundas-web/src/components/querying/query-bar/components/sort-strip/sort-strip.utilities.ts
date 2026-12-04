@@ -1,12 +1,12 @@
 import { createElement } from "react";
 
 import { isMetricLayout } from "../../../../../hooks/use-layout-params/layout-names.utilities";
+import { moveListItem } from "../../../../controls/chip/components/chip-menu/chip-menu.utilities";
 import {
   parseMetrics,
   resolveMetrics,
 } from "../../../../layouts/metrics/metrics.utilities";
 import { TagIcon } from "../../../../tags/tag-icon/tag-icon";
-import { moveListItem } from "../group-strip/components/chip-menu/chip-menu.utilities";
 import { isOfferedRow } from "../group-strip/components/group-strip-items/group-strip-items.utilities";
 import { createGroupItems } from "../group-strip/group-strip.utilities";
 import {
@@ -26,13 +26,13 @@ import {
 
 import type { EventSortLevelInput } from "../../../../../graphql/generated/operations";
 import type { LayoutName } from "../../../../../hooks/use-layout-params/layout-names.types";
+import type { ChipProperties } from "../../../../controls/chip/chip";
 import type {
   MetricCatalog,
   MetricDescriptor,
 } from "../../../../layouts/metrics/metrics.types";
 import type { EventGroupField } from "../group-strip/components/event-group-model/event-groups.types";
 import type { GroupSort } from "../group-strip/components/event-group-tree/event-group-tree.types";
-import type { SortChipProperties } from "./components/sort-chip/sort-chip";
 import type { CascaderNode } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -123,16 +123,13 @@ export function createSortChipActions(
     onSortChange: (sort: GroupSort[] | undefined) => void;
   }>,
 ): Pick<
-  SortChipProperties,
-  "onFlip" | "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove"
+  ChipProperties,
+  "onMoveLeft" | "onMoveRight" | "onOnly" | "onRemove" | "onReverse"
 > {
   const { isDefault, onSortChange } = context;
   const current = sorts[index];
 
   return {
-    onFlip: () => {
-      onSortChange(flipSortAt(sorts, index));
-    },
     onMoveLeft:
       index === 0
         ? undefined
@@ -160,6 +157,9 @@ export function createSortChipActions(
               : sorts.filter((_, position) => position !== index),
           );
         },
+    onReverse: () => {
+      onSortChange(flipSortAt(sorts, index));
+    },
   };
 }
 

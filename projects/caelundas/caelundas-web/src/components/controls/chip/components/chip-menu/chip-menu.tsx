@@ -19,7 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@codebase/presentation";
 
-import { StripFoldContext } from "../../../query-strip-base/query-strip-base.constants";
+import { StripFoldContext } from "../../../../querying/query-bar/components/query-strip-base/query-strip-base.constants";
 
 import { toReverseItem } from "./chip-menu.utilities";
 

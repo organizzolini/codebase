@@ -7,9 +7,6 @@ import type { LucideIcon } from "lucide-react";
 
 export const DISPLAY_MENU_TITLE = "Display";
 
-/** A chip styled like the buttons beside it. */
-export const CHIP_CLASS_NAME = "bg-background dark:bg-input/30";
-
 /** The icon and name of each symbol set. */
 export const SYMBOL_CHOICES: Readonly<
   Record<CalendarSymbols, { icon: LucideIcon; label: string }>

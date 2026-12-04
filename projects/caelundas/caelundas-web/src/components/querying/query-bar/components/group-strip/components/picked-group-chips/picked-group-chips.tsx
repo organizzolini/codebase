@@ -1,9 +1,10 @@
 import { Tags } from "lucide-react";
 import { Fragment, use } from "react";
 
+import { Chip } from "../../../../../../controls/chip/chip";
 import { TableGroupsContext } from "../../../../../../layouts/table/components/table-groups-provider/table-groups-provider.constants";
+import { GROUP_PLACEHOLDER } from "../../group-strip.constants";
 import { hasGroupRows } from "../../group-strip.utilities";
-import { GroupLevelChip } from "../group-level-chip/group-level-chip";
 
 import { listPickedGroups } from "./picked-group-chips.utilities";
 
@@ -45,7 +46,7 @@ export function PickedGroupChips(
   return (
     <Fragment>
       {groups.map(({ color, id, label }) => (
-        <GroupLevelChip
+        <Chip
           key={id}
           icon={
             color === undefined ? (
@@ -74,6 +75,7 @@ export function PickedGroupChips(
           onRemove={() => {
             dispatch({ id, type: "toggle" });
           }}
+          placeholder={GROUP_PLACEHOLDER}
         />
       ))}
     </Fragment>

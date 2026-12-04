@@ -2,14 +2,14 @@ import { useMemo } from "react";
 
 import { Button } from "@codebase/presentation";
 
+import { ChipMenu } from "../../../../controls/chip/components/chip-menu/chip-menu";
+import { moveListItem } from "../../../../controls/chip/components/chip-menu/chip-menu.utilities";
 import {
   DEFAULT_COLUMN_IDS,
   NO_COLUMNS,
 } from "../../../../layouts/table/table.constants";
 import { resolveColumns } from "../../../../layouts/table/table.utilities";
 import { TagLead } from "../../../../tags/tag-lead/tag-lead";
-import { ChipMenu } from "../group-strip/components/chip-menu/chip-menu";
-import { moveListItem } from "../group-strip/components/chip-menu/chip-menu.utilities";
 import { createEventGroupFields } from "../group-strip/components/event-group-model/event-group-fields.utilities";
 
 import { ColumnPicker } from "./components/column-picker/column-picker";

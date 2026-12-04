@@ -8,12 +8,12 @@ import {
 } from "@codebase/presentation";
 
 import { useMetricCatalog } from "../../../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { ChipMenu } from "../../../../../../controls/chip/components/chip-menu/chip-menu";
+import { moveListItem } from "../../../../../../controls/chip/components/chip-menu/chip-menu.utilities";
 import { QueryCascader } from "../../../../../../controls/query-cascader/query-cascader";
 import { METRIC_BRANCHES } from "../../../../../../layouts/metrics/metrics.constants";
 import { getMetricOptions } from "../../../../../../layouts/metrics/metrics.utilities";
 import { TagIcon } from "../../../../../../tags/tag-icon/tag-icon";
-import { ChipMenu } from "../../../group-strip/components/chip-menu/chip-menu";
-import { moveListItem } from "../../../group-strip/components/chip-menu/chip-menu.utilities";
 import { SelectIcon, TITLE } from "../../select-strip.constants";
 import { SelectStripFlow } from "../select-strip-flow/select-strip-flow";
 
