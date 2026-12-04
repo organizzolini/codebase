@@ -1,8 +1,8 @@
 import type { PageRequest } from "./pagination.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Page counts for `first`, `last`, both, zero, and negatives. */
 export const FULL_LIMITS: readonly PageRequest[] = [
