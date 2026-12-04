@@ -1,34 +1,18 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
-import { Injectable } from "@nestjs/common";
+import { Inject, Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
 
+import { MarkdownBadgeService } from "./markdown-badge.service";
+import { MarkdownGroupsService } from "./markdown-groups.service";
 import {
   CODOMETER_SECTION_HEADING,
   MissingMarkdownPathError,
   REGEX_SPECIAL_CHARACTERS,
   TRAILING_NEWLINES,
 } from "./markdown.constants";
-import {
-  buildCssGroup,
-  buildCustomGroup,
-  buildCustomStatisticInstancesSection,
-  buildHclGroup,
-  buildJavascriptGroup,
-  buildJsonGroup,
-  buildJupyterGroup,
-  buildMarkdownGroup,
-  buildPythonGroup,
-  buildRepositoryGroup,
-  buildShellGroup,
-  buildSqlGroup,
-  buildTargetsGroup,
-  buildTomlGroup,
-  buildTypescriptGroup,
-  buildYamlGroup,
-} from "./markdown.utilities";
 
 import type {
   BuildAnchorHelpersArguments,
@@ -51,7 +35,13 @@ import type { CodeStatisticsResult } from "@codometer/core";
 export class MarkdownService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly logger: LoggerService) {
+  constructor(
+    private readonly logger: LoggerService,
+    @Inject(MarkdownBadgeService)
+    private readonly badgeService: MarkdownBadgeService,
+    @Inject(MarkdownGroupsService)
+    private readonly groupsService: MarkdownGroupsService,
+  ) {
     this.logger.setContext(MarkdownService.name);
   }
 
@@ -89,21 +79,21 @@ export class MarkdownService {
     const { statistics } = args;
 
     return [
-      buildRepositoryGroup(statistics, args.scope),
-      buildTargetsGroup(args.targets),
-      buildTypescriptGroup(statistics),
-      buildJavascriptGroup(statistics),
-      buildPythonGroup(statistics),
-      buildJsonGroup(statistics),
-      buildYamlGroup(statistics),
-      buildTomlGroup(statistics),
-      buildShellGroup(statistics),
-      buildSqlGroup(statistics),
-      buildHclGroup(statistics),
-      buildCssGroup(statistics),
-      buildCustomGroup(statistics),
-      buildJupyterGroup(statistics),
-      buildMarkdownGroup(statistics),
+      this.badgeService.buildRepositoryGroup(statistics, args.scope),
+      this.badgeService.buildTargetsGroup(args.targets),
+      this.groupsService.buildTypescriptGroup(statistics),
+      this.groupsService.buildJavascriptGroup(statistics),
+      this.groupsService.buildPythonGroup(statistics),
+      this.groupsService.buildJsonGroup(statistics),
+      this.groupsService.buildYamlGroup(statistics),
+      this.groupsService.buildTomlGroup(statistics),
+      this.groupsService.buildShellGroup(statistics),
+      this.groupsService.buildSqlGroup(statistics),
+      this.groupsService.buildHclGroup(statistics),
+      this.groupsService.buildCssGroup(statistics),
+      this.badgeService.buildCustomGroup(statistics),
+      this.groupsService.buildJupyterGroup(statistics),
+      this.groupsService.buildMarkdownGroup(statistics),
     ]
       .filter((group) => group !== "")
       .join("\n\n");
@@ -254,9 +244,8 @@ export class MarkdownService {
 
     sections.push(this.buildBadgeGroups(args));
 
-    const instancesSection = buildCustomStatisticInstancesSection(
-      args.statistics,
-    );
+    const instancesSection =
+      this.badgeService.buildCustomStatisticInstancesSection(args.statistics);
 
     if (instancesSection !== "") {
       sections.push(instancesSection);

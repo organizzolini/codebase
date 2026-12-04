@@ -1,12 +1,13 @@
 import { Module } from "@nestjs/common";
 
+import { RenderFormatService } from "./render-format.service";
 import { RenderService } from "./render.service";
 
 /** Renders a codometer change collection as the body of a report. */
 @Module({
   controllers: [],
-  exports: [RenderService],
+  exports: [RenderFormatService, RenderService],
   imports: [],
-  providers: [RenderService],
+  providers: [RenderFormatService, RenderService],
 })
 export class RenderModule {}
