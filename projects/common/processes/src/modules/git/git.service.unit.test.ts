@@ -18,41 +18,69 @@ describe(GitService, () => {
     expect(instance).toBeInstanceOf(GitService);
   });
 
-  describe("run", () => {
-    it("runs the tool with the arguments after it", async () => {
+  describe("getConfig", () => {
+    it("returns the trimmed value of a setting", async () => {
       expect.hasAssertions();
 
       const { fake, instance } = await buildProcessesTestingModule(GitService);
 
-      instance.run(["one", "two"]);
+      fake.script(["git", "config", "--get", "user.email"], {
+        stdout: "a@b.c\n",
+      });
 
-      expect(fake.commands).toStrictEqual(["git one two"]);
+      expect(instance.getConfig("user.email")).toBe("a@b.c");
+      expect(fake.commands).toStrictEqual(["git config --get user.email"]);
+    });
+
+    it("reads the global file when asked", async () => {
+      expect.hasAssertions();
+
+      const { fake, instance } = await buildProcessesTestingModule(GitService);
+
+      instance.getConfig("user.signingkey", { global: true });
+
+      expect(fake.commands).toStrictEqual([
+        "git config --global user.signingkey",
+      ]);
+    });
+
+    it("returns undefined when the setting is unset", async () => {
+      expect.hasAssertions();
+
+      const { fake, instance } = await buildProcessesTestingModule(GitService);
+
+      fake.script(["git", "config", "--get", "user.email"], { status: 1 });
+
+      expect(instance.getConfig("user.email")).toBeUndefined();
     });
   });
 
-  describe("runAsync", () => {
-    it("runs the tool without blocking", async () => {
+  describe("setGlobalConfig", () => {
+    it("sets the value in the global file", async () => {
       expect.hasAssertions();
 
       const { fake, instance } = await buildProcessesTestingModule(GitService);
 
-      await instance.runAsync(["one"]);
+      instance.setGlobalConfig("commit.gpgsign", "true");
 
-      expect(fake.commands).toStrictEqual(["git one"]);
+      expect(fake.commands).toStrictEqual([
+        "git config --global commit.gpgsign true",
+      ]);
     });
-  });
 
-  describe("runOrThrow", () => {
-    it("throws naming the command when the tool fails", async () => {
+    it("throws when Git fails", async () => {
       expect.hasAssertions();
 
       const { fake, instance } = await buildProcessesTestingModule(GitService);
 
-      fake.script(["git", "one"], { status: 1, stderr: "boom" });
+      fake.script(["git", "config", "--global", "a", "b"], {
+        status: 1,
+        stderr: "boom",
+      });
 
-      expect(() => instance.runOrThrow(["one"])).toThrow(
-        "❌ git one exited 1: boom",
-      );
+      expect(() => {
+        instance.setGlobalConfig("a", "b");
+      }).toThrow("❌ git config --global a b exited 1: boom");
     });
   });
 });

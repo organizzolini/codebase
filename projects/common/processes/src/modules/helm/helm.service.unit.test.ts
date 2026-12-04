@@ -18,41 +18,33 @@ describe(HelmService, () => {
     expect(instance).toBeInstanceOf(HelmService);
   });
 
-  describe("run", () => {
-    it("runs the tool with the arguments after it", async () => {
+  describe("lint", () => {
+    it("lints the chart strictly, streaming the output", async () => {
       expect.hasAssertions();
 
       const { fake, instance } = await buildProcessesTestingModule(HelmService);
 
-      instance.run(["one", "two"]);
+      instance.lint(["chart", "--values", "v.yaml"]);
 
-      expect(fake.commands).toStrictEqual(["helm one two"]);
+      expect(fake.commands).toStrictEqual([
+        "helm lint --strict chart --values v.yaml",
+      ]);
+      expect(fake.calls[0]?.options).toStrictEqual({ output: "inherit" });
     });
   });
 
-  describe("runAsync", () => {
-    it("runs the tool without blocking", async () => {
+  describe("template", () => {
+    it("writes the rendered release to the file", async () => {
       expect.hasAssertions();
 
       const { fake, instance } = await buildProcessesTestingModule(HelmService);
 
-      await instance.runAsync(["one"]);
+      instance.template("api", ["chart"], "out.yaml");
 
-      expect(fake.commands).toStrictEqual(["helm one"]);
-    });
-  });
-
-  describe("runOrThrow", () => {
-    it("throws naming the command when the tool fails", async () => {
-      expect.hasAssertions();
-
-      const { fake, instance } = await buildProcessesTestingModule(HelmService);
-
-      fake.script(["helm", "one"], { status: 1, stderr: "boom" });
-
-      expect(() => instance.runOrThrow(["one"])).toThrow(
-        "❌ helm one exited 1: boom",
-      );
+      expect(fake.commands).toStrictEqual(["helm template api chart"]);
+      expect(fake.calls[0]?.options).toStrictEqual({
+        output: { file: "out.yaml" },
+      });
     });
   });
 });

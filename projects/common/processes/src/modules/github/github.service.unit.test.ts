@@ -18,57 +18,18 @@ describe(GithubService, () => {
     expect(instance).toBeInstanceOf(GithubService);
   });
 
-  describe("run", () => {
-    it("runs the tool with the arguments after it", async () => {
+  describe("downloadRunArtifact", () => {
+    it("downloads the named artifact into the directory", async () => {
       expect.hasAssertions();
 
       const { fake, instance } =
         await buildProcessesTestingModule(GithubService);
 
-      instance.run(["one", "two"]);
+      instance.downloadRunArtifact("42", "baseline", "dist/out");
 
-      expect(fake.commands).toStrictEqual(["gh one two"]);
-    });
-  });
-
-  describe("runAsync", () => {
-    it("runs the tool without blocking", async () => {
-      expect.hasAssertions();
-
-      const { fake, instance } =
-        await buildProcessesTestingModule(GithubService);
-
-      await instance.runAsync(["one"]);
-
-      expect(fake.commands).toStrictEqual(["gh one"]);
-    });
-  });
-
-  describe("runOrThrow", () => {
-    it("throws naming the command when the tool fails", async () => {
-      expect.hasAssertions();
-
-      const { fake, instance } =
-        await buildProcessesTestingModule(GithubService);
-
-      fake.script(["gh", "one"], { status: 1, stderr: "boom" });
-
-      expect(() => instance.runOrThrow(["one"])).toThrow(
-        "❌ gh one exited 1: boom",
-      );
-    });
-  });
-
-  describe("api", () => {
-    it("runs the api subcommand", async () => {
-      expect.hasAssertions();
-
-      const { fake, instance } =
-        await buildProcessesTestingModule(GithubService);
-
-      instance.api(["x"]);
-
-      expect(fake.commands).toStrictEqual(["gh api x"]);
+      expect(fake.commands).toStrictEqual([
+        "gh run download 42 --name=baseline --dir=dist/out",
+      ]);
     });
   });
 });

@@ -2,12 +2,7 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
-import type {
-  ExecutionOptions,
-  ExecutionResult,
-} from "../execution/execution.types";
-
-/** Runs `git`, so a caller names a subcommand rather than an executable. */
+/** Runs the Git commands several projects share. */
 @Injectable()
 export class GitService {
   // 🏗 Dependency Injection
@@ -22,27 +17,28 @@ export class GitService {
 
   // 🌎 Public Methods
 
-  /** Runs `git` with the arguments and returns what it printed, never throwing. */
-  public run(
-    args: readonly string[],
-    options?: ExecutionOptions,
-  ): ExecutionResult {
-    return this.execution.execute(["git", ...args], options);
+  /**
+   * Reads one Git setting.
+   * @returns Its value, or `undefined` when it is unset.
+   */
+  public getConfig(
+    name: string,
+    options: { global?: boolean } = {},
+  ): string | undefined {
+    const result = this.execution.execute([
+      "git",
+      "config",
+      ...(options.global === true ? ["--global"] : ["--get"]),
+      name,
+    ]);
+
+    return result.status === 0 ? result.stdout.trim() : undefined;
   }
 
-  /** Runs `git` without blocking and returns what it printed, never throwing. */
-  public async runAsync(
-    args: readonly string[],
-    options?: ExecutionOptions,
-  ): Promise<ExecutionResult> {
-    return await this.execution.executeAsync(["git", ...args], options);
-  }
-
-  /** Runs `git` and throws unless it exits 0, as `set -e` would. */
-  public runOrThrow(
-    args: readonly string[],
-    options?: ExecutionOptions,
-  ): ExecutionResult {
-    return this.execution.executeOrThrow(["git", ...args], options);
+  /** Sets a global Git setting, streaming what Git prints, and throws when it fails. */
+  public setGlobalConfig(name: string, value: string): void {
+    this.execution.executeOrThrow(["git", "config", "--global", name, value], {
+      output: "inherit",
+    });
   }
 }

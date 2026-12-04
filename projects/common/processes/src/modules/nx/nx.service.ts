@@ -3,6 +3,11 @@ import { Injectable } from "@nestjs/common";
 import { ExecutionService } from "../execution/execution.service";
 import { requireSuccess } from "../execution/execution.utilities";
 
+import type {
+  ExecutionOptions,
+  ExecutionResult,
+} from "../execution/execution.types";
+
 /** Runs the Nx commands several projects share, failing as `set -e` would. */
 @Injectable()
 export class NxService {
@@ -24,6 +29,14 @@ export class NxService {
       this.execution.execute(["pnpm", "exec", "nx", "graph", `--file=${file}`]),
       "pnpm exec nx graph",
     );
+  }
+
+  /** Runs `nx` through `pnpm exec`, with the arguments after `nx`. */
+  public run(
+    args: readonly string[],
+    options?: ExecutionOptions,
+  ): ExecutionResult {
+    return this.execution.execute(["pnpm", "exec", "nx", ...args], options);
   }
 
   /** Names the projects matching a comma-separated pattern list. */

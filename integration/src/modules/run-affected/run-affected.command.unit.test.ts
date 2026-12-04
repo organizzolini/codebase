@@ -165,7 +165,7 @@ describe(RunAffectedCommand, () => {
       await runCommand(fake, { ...base, INCLUDE_TEMPLATES: "true" });
 
       expect(execute.mock.calls).toStrictEqual([
-        [["git", "merge-base", "base", "head"], undefined],
+        [["git", "merge-base", "base", "head"]],
         [
           [
             "git",
@@ -176,7 +176,6 @@ describe(RunAffectedCommand, () => {
             "abc1234",
             "head",
           ],
-          undefined,
         ],
         [
           [

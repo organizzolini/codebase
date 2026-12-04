@@ -4,7 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { GithubService, stderrOf } from "@codebase/processes";
+import { ExecutionService, GithubService, stderrOf } from "@codebase/processes";
 
 import {
   BASELINE_ARTIFACT,
@@ -35,6 +35,7 @@ export class CollectCodometerBaselineService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
+    private readonly execution: ExecutionService,
     private readonly github: GithubService,
   ) {}
 
@@ -127,7 +128,10 @@ export class CollectCodometerBaselineService {
       return NO_PREVIOUS_BASELINE_MESSAGE;
     }
 
-    const listed = this.github.run([...buildFindBaselineArguments(repository)]);
+    const listed = this.execution.execute([
+      "gh",
+      ...buildFindBaselineArguments(repository),
+    ]);
 
     if (listed.status !== 0) {
       return previousBaselineSkippedMessage(stderrOf(listed).trim());
@@ -139,13 +143,11 @@ export class CollectCodometerBaselineService {
       return NO_PREVIOUS_BASELINE_MESSAGE;
     }
 
-    const downloaded = this.github.run([
-      "run",
-      "download",
+    const downloaded = this.github.downloadRunArtifact(
       runId,
-      `--name=${BASELINE_ARTIFACT}`,
-      `--dir=${path.join(root, BASELINE_DIRECTORY)}`,
-    ]);
+      BASELINE_ARTIFACT,
+      path.join(root, BASELINE_DIRECTORY),
+    );
 
     if (downloaded.status !== 0) {
       return previousBaselineSkippedMessage(stderrOf(downloaded).trim());

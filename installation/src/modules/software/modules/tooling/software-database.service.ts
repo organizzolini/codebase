@@ -5,11 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import {
-  ExecutionService,
-  LocatorService,
-  PnpmService,
-} from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import {
   PGDG_APT_SOURCE_FILE,
@@ -34,7 +30,6 @@ export class SoftwareDatabaseService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly pnpm: PnpmService,
     private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
@@ -217,7 +212,7 @@ export class SoftwareDatabaseService {
 
     if (this.locator.locate("squawk") === undefined) {
       console.info("📦 squawk not found. Installing via pnpm...");
-      this.pnpm.runOrThrow(["add", "-g", "squawk-cli"], {
+      this.execution.executeOrThrow(["pnpm", "add", "-g", "squawk-cli"], {
         output: "inherit",
       });
       console.info("✅ squawk installed via pnpm.");

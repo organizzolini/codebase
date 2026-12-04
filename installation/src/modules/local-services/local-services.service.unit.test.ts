@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   ExecutionService,
   LocatorService,
-  PnpmService,
+  NxService,
   SupervisorService,
 } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -58,7 +58,7 @@ describe(LocalServicesService, () => {
 
   it("resolves with its dependencies", async () => {
     const { instance } = await buildTestingModule(LocalServicesService, {
-      mocks: [LocatorService, ExecutionService, SupervisorService, PnpmService],
+      mocks: [LocatorService, ExecutionService, SupervisorService, NxService],
     });
 
     expect(instance).toBeInstanceOf(LocalServicesService);

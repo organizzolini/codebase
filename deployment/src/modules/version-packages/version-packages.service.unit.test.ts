@@ -4,7 +4,7 @@ import path from "node:path";
 import { ConfigService } from "@nestjs/config";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService, GitService } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { createTemporaryDirectory, writeFileTree } from "@codebase/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -67,7 +67,7 @@ describe(VersionPackagesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(VersionPackagesService, {
-      mocks: [ExecutionService, GitService, ...moduleOptions.mocks],
+      mocks: [ExecutionService, ...moduleOptions.mocks],
     });
 
     expect(instance).toBeInstanceOf(VersionPackagesService);

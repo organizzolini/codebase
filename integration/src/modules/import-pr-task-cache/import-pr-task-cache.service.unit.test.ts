@@ -1,7 +1,7 @@
 import { ConfigService } from "@nestjs/config";
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { ExecutionService, GithubService } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
 import { TaskDatabaseService } from "../task-database/task-database.service";
@@ -10,12 +10,7 @@ import { ImportPrTaskCacheService } from "./import-pr-task-cache.service";
 
 describe(ImportPrTaskCacheService, () => {
   const moduleOptions = {
-    mocks: [
-      ConfigService,
-      ExecutionService,
-      TaskDatabaseService,
-      GithubService,
-    ],
+    mocks: [ConfigService, ExecutionService, TaskDatabaseService],
   };
   let service: ImportPrTaskCacheService;
 

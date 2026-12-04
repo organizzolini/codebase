@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 
-import { GitService } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import type { GitResult } from "./session-branch-name.types";
 
@@ -14,7 +14,7 @@ import type { GitResult } from "./session-branch-name.types";
 export class SessionBranchNameGitService {
   // 🏗 Dependency Injection
 
-  constructor(private readonly git: GitService) {}
+  constructor(private readonly execution: ExecutionService) {}
 
   // 🔐 Private Fields
 
@@ -29,7 +29,7 @@ export class SessionBranchNameGitService {
    * it started, its status, and its output.
    */
   public run(args: readonly string[]): GitResult {
-    const result = this.git.run([...args], {
+    const result = this.execution.execute(["git", ...args], {
       cwd: process.cwd(),
     });
 

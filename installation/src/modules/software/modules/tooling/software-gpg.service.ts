@@ -73,23 +73,15 @@ export class SoftwareGpgService {
     console.info("👍 GPG signing key found");
     console.info(`   Key ID: ${keyId}`);
 
-    const configured = this.git.run(["config", "--global", "user.signingkey"]);
-
-    if (configured.status === 0) {
+    if (this.git.getConfig("user.signingkey", { global: true }) !== undefined) {
       console.info("👍 git signing already configured globally");
 
       return;
     }
 
-    this.git.runOrThrow(["config", "--global", "user.signingkey", keyId], {
-      output: "inherit",
-    });
-    this.git.runOrThrow(["config", "--global", "commit.gpgsign", "true"], {
-      output: "inherit",
-    });
-    this.git.runOrThrow(["config", "--global", "gpg.program", "gpg"], {
-      output: "inherit",
-    });
+    this.git.setGlobalConfig("user.signingkey", keyId);
+    this.git.setGlobalConfig("commit.gpgsign", "true");
+    this.git.setGlobalConfig("gpg.program", "gpg");
     console.info(`✅ git global signing configured with key ${keyId}`);
   }
 

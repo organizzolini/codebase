@@ -4,7 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import { GitService } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 
 import {
   DEFAULT_FILE_NAME,
@@ -30,7 +30,7 @@ export class EnvironmentFilesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly git: GitService,
+    private readonly execution: ExecutionService,
     private readonly logger: LoggerService,
   ) {
     this.logger.setContext(EnvironmentFilesService.name);
@@ -81,7 +81,8 @@ export class EnvironmentFilesService {
 
   /** Lists every directory Git knows holds a `.env.default`, sorted and unique. */
   private findTargets(): EnvironmentFileTarget[] {
-    const listing = this.git.run([
+    const listing = this.execution.execute([
+      "git",
       "ls-files",
       "--cached",
       "--others",

@@ -2,12 +2,9 @@ import { Injectable } from "@nestjs/common";
 
 import { ExecutionService } from "../execution/execution.service";
 
-import type {
-  ExecutionOptions,
-  ExecutionResult,
-} from "../execution/execution.types";
+import type { ExecutionResult } from "../execution/execution.types";
 
-/** Runs `helm`, so a caller names a subcommand rather than an executable. */
+/** Runs the Helm commands several projects share. */
 @Injectable()
 export class HelmService {
   // 🏗 Dependency Injection
@@ -22,27 +19,27 @@ export class HelmService {
 
   // 🌎 Public Methods
 
-  /** Runs `helm` with the arguments and returns what it printed, never throwing. */
-  public run(
-    args: readonly string[],
-    options?: ExecutionOptions,
-  ): ExecutionResult {
-    return this.execution.execute(["helm", ...args], options);
+  /** Lints a chart strictly, streaming what Helm prints. */
+  public lint(chartArguments: readonly string[]): ExecutionResult {
+    return this.execution.execute(
+      ["helm", "lint", "--strict", ...chartArguments],
+      {
+        output: "inherit",
+      },
+    );
   }
 
-  /** Runs `helm` without blocking and returns what it printed, never throwing. */
-  public async runAsync(
-    args: readonly string[],
-    options?: ExecutionOptions,
-  ): Promise<ExecutionResult> {
-    return await this.execution.executeAsync(["helm", ...args], options);
-  }
-
-  /** Runs `helm` and throws unless it exits 0, as `set -e` would. */
-  public runOrThrow(
-    args: readonly string[],
-    options?: ExecutionOptions,
+  /** Templates a release into `file`. */
+  public template(
+    release: string,
+    chartArguments: readonly string[],
+    file: string,
   ): ExecutionResult {
-    return this.execution.executeOrThrow(["helm", ...args], options);
+    return this.execution.execute(
+      ["helm", "template", release, ...chartArguments],
+      {
+        output: { file },
+      },
+    );
   }
 }

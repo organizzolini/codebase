@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService, GitService } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { buildTestingModule } from "@codebase/testing/nestjs";
 
@@ -27,7 +27,7 @@ describe(SessionWorktreeNameGitService, () => {
     const { instance } = await buildTestingModule(
       SessionWorktreeNameGitService,
       {
-        mocks: [ExecutionService, GitService],
+        mocks: [ExecutionService],
       },
     );
 

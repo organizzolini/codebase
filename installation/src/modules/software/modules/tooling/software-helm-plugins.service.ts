@@ -4,11 +4,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 
 import { LoggerService } from "@codebase/observability";
-import {
-  ExecutionService,
-  HelmService,
-  LocatorService,
-} from "@codebase/processes";
+import { ExecutionService, LocatorService } from "@codebase/processes";
 
 import type { HelmPlugin } from "../../software.types";
 
@@ -24,7 +20,6 @@ export class SoftwareHelmPluginsService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly helm: HelmService,
     private readonly locator: LocatorService,
     private readonly logger: LoggerService,
   ) {
@@ -87,8 +82,8 @@ export class SoftwareHelmPluginsService {
 
   /** Whether helm already lists the plugin. */
   private isInstalled(plugin: HelmPlugin): boolean {
-    return this.helm
-      .run(["plugin", "list"])
+    return this.execution
+      .execute(["helm", "plugin", "list"])
       .stdout.split("\n")
       .slice(1)
       .some((line) => line.split(/\s+/u)[0] === plugin.name);
@@ -125,7 +120,9 @@ export class SoftwareHelmPluginsService {
     try {
       const unpacked = this.fetch(plugin, architecture, directory);
       const plugins = path.join(
-        this.helm.runOrThrow(["env", "HELM_PLUGINS"]).stdout.trim(),
+        this.execution
+          .executeOrThrow(["helm", "env", "HELM_PLUGINS"])
+          .stdout.trim(),
         plugin.name,
       );
 

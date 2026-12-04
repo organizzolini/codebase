@@ -88,14 +88,13 @@ export class SshSigningService {
 
   /** Reads one git setting, or an empty string when it is unset. */
   private readGitSetting(name: string): string {
-    const result = this.git.run(["config", "--get", name]);
-
-    return result.status === 0 ? result.stdout.trim() : "";
+    return this.git.getConfig(name) ?? "";
   }
 
   /** Signs a throwaway commit and reads the signer's public key out of it. */
   private readSignerKey(): string | undefined {
-    const probe = this.git.run([
+    const probe = this.execution.execute([
+      "git",
       "commit-tree",
       EMPTY_TREE_HASH,
       "-m",
@@ -107,7 +106,12 @@ export class SshSigningService {
       return undefined;
     }
 
-    const commit = this.git.run(["cat-file", "commit", probe.stdout.trim()]);
+    const commit = this.execution.execute([
+      "git",
+      "cat-file",
+      "commit",
+      probe.stdout.trim(),
+    ]);
 
     return commit.status === 0 ? readSshPublicKey(commit.stdout) : undefined;
   }
@@ -160,10 +164,7 @@ export class SshSigningService {
 
     const file = this.writeAllowedSigners(email, publicKey);
 
-    this.git.runOrThrow(
-      ["config", "--global", "gpg.ssh.allowedSignersFile", file],
-      { output: "inherit" },
-    );
+    this.git.setGlobalConfig("gpg.ssh.allowedSignersFile", file);
     console.info(`🔏 SSH signatures are verified against ${file}.`);
   }
 }

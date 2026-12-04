@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { ExecutionService, GitService } from "@codebase/processes";
+import { ExecutionService } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import {
   createTemporaryDirectory,
@@ -80,7 +80,7 @@ describe(ImageBuildFilesService, () => {
     expect.hasAssertions();
 
     const { instance } = await buildTestingModule(ImageBuildFilesService, {
-      mocks: [ExecutionService, ReleaseGroupService, GitService],
+      mocks: [ExecutionService, ReleaseGroupService],
     });
 
     expect(instance).toBeInstanceOf(ImageBuildFilesService);

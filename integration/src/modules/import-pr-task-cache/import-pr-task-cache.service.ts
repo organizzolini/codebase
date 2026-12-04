@@ -5,7 +5,7 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { ExecutionService, GithubService, stderrOf } from "@codebase/processes";
+import { ExecutionService, stderrOf } from "@codebase/processes";
 
 import { TaskDatabaseService } from "../task-database/task-database.service";
 
@@ -43,7 +43,6 @@ export class ImportPrTaskCacheService {
   constructor(
     private readonly configService: ConfigService<Environment>,
     private readonly execution: ExecutionService,
-    private readonly github: GithubService,
     private readonly taskDatabaseService: TaskDatabaseService,
   ) {}
 
@@ -55,7 +54,7 @@ export class ImportPrTaskCacheService {
 
   /** Runs `gh api` and returns its trimmed output, or fails the import. */
   private api(args: readonly string[]): string {
-    const result = this.github.run(["api", ...args]);
+    const result = this.execution.execute(["gh", "api", ...args]);
 
     if (result.status !== 0) {
       throw new Error(stderrOf(result));
@@ -68,8 +67,8 @@ export class ImportPrTaskCacheService {
   private download(repository: string, artifact: string, work: string): string {
     const archive = path.join(work, "cache.zip");
     const unpacked = path.join(work, "cache");
-    const downloaded = this.github.run(
-      ["api", `repos/${repository}/actions/artifacts/${artifact}/zip`],
+    const downloaded = this.execution.execute(
+      ["gh", "api", `repos/${repository}/actions/artifacts/${artifact}/zip`],
       { output: { file: archive } },
     );
 

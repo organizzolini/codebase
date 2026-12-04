@@ -8,7 +8,7 @@ import { LoggerService } from "@codebase/observability";
 import {
   ExecutionService,
   LocatorService,
-  PnpmService,
+  NxService,
   SupervisorService,
 } from "@codebase/processes";
 
@@ -30,7 +30,7 @@ export class LocalServicesService {
 
   constructor(
     private readonly execution: ExecutionService,
-    private readonly pnpm: PnpmService,
+    private readonly nx: NxService,
     private readonly locator: LocatorService,
     private readonly supervisor: SupervisorService,
     private readonly logger: LoggerService,
@@ -114,7 +114,7 @@ export class LocalServicesService {
 
     console.info("🐘 Starting Postgres...");
 
-    const result = this.pnpm.run(["exec", "nx", "run", POSTGRES_UP_TARGET], {
+    const result = this.nx.run(["run", POSTGRES_UP_TARGET], {
       output: "inherit",
     });
 

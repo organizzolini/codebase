@@ -3,7 +3,7 @@ import path from "node:path";
 
 import { Injectable } from "@nestjs/common";
 
-import { GitService, requireSuccess } from "@codebase/processes";
+import { ExecutionService, requireSuccess } from "@codebase/processes";
 
 import { ReleaseGroupService } from "../../../release-group/release-group.service";
 
@@ -26,7 +26,7 @@ export class ImageBuildFilesService {
   // 🏗 Dependency Injection
 
   constructor(
-    private readonly git: GitService,
+    private readonly execution: ExecutionService,
     private readonly releaseGroupService: ReleaseGroupService,
   ) {}
 
@@ -40,7 +40,8 @@ export class ImageBuildFilesService {
   private buildFilesChangedSince(tag: string): boolean {
     return (
       requireSuccess(
-        this.git.run([
+        this.execution.execute([
+          "git",
           "log",
           "-1",
           "--format=%H",
@@ -56,7 +57,13 @@ export class ImageBuildFilesService {
   /** The highest `<project>@<version>` tag, or none for a project never tagged. */
   private latestTag(project: string): string | undefined {
     return requireSuccess(
-      this.git.run(["tag", "--list", `${project}@*`, "--sort=-v:refname"]),
+      this.execution.execute([
+        "git",
+        "tag",
+        "--list",
+        `${project}@*`,
+        "--sort=-v:refname",
+      ]),
       "git tag --list",
     )
       .split("\n")

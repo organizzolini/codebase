@@ -5,7 +5,11 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { GitService, stderrOf, SupervisorService } from "@codebase/processes";
+import {
+  ExecutionService,
+  stderrOf,
+  SupervisorService,
+} from "@codebase/processes";
 
 import { UpdateReuiSkillService } from "../installed-skills/modules/update-reui-skill/update-reui-skill.service";
 
@@ -52,7 +56,7 @@ export class UpgradeDependenciesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly git: GitService,
+    private readonly execution: ExecutionService,
     private readonly supervisor: SupervisorService,
     private readonly upgradeNode: UpgradeNodeService,
     private readonly upgradePnpm: UpgradePnpmService,
@@ -82,10 +86,15 @@ export class UpgradeDependenciesService {
 
   // 🔏 Private Methods
 
+  /** Runs one git command in the working directory. */
+  private git(args: readonly string[]): ExecutionResult {
+    return this.execution.execute(["git", ...args]);
+  }
+
   /** Records the working tree, untracked files included, as a git tree. */
   private snapshot(): string {
-    const added = this.git.run(["add", "-A"]);
-    const written = this.git.run(["write-tree"]);
+    const added = this.git(["add", "-A"]);
+    const written = this.git(["write-tree"]);
 
     if (added.status !== 0 || written.status !== 0) {
       throw new Error(
@@ -123,7 +132,7 @@ export class UpgradeDependenciesService {
       ["read-tree", "--reset", "-u", tree],
       ["clean", "-fdq"],
     ]) {
-      const result = this.git.run(args);
+      const result = this.git(args);
 
       if (result.status !== 0) {
         return `git ${args.join(" ")} exited ${String(result.status)}: ${stderrOf(result).trim()}`;
@@ -179,16 +188,14 @@ export class UpgradeDependenciesService {
         kind: "succeeded",
         output,
         report: {
-          changes: this.git
-            .run([
-              "--attr-source",
-              EMPTY_TREE,
-              "diff",
-              "--shortstat",
-              tree,
-              this.snapshot(),
-            ])
-            .stdout.trim(),
+          changes: this.git([
+            "--attr-source",
+            EMPTY_TREE,
+            "diff",
+            "--shortstat",
+            tree,
+            this.snapshot(),
+          ]).stdout.trim(),
           label: step.label,
           summary: result.summary,
           warnings: warningsOf(output),
@@ -224,8 +231,7 @@ export class UpgradeDependenciesService {
    * @returns Whether anything changed.
    */
   public finish(reports: readonly StepReport[]): boolean {
-    const changed =
-      this.git.run(["status", "--porcelain"]).stdout.trim() !== "";
+    const changed = this.git(["status", "--porcelain"]).stdout.trim() !== "";
     const output = this.configService.get("GITHUB_OUTPUT", { infer: true });
     const body = path.join(os.tmpdir(), PULL_REQUEST_BODY_FILE);
     const runId = this.configService.get("GITHUB_RUN_ID", { infer: true });

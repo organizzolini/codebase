@@ -7,7 +7,6 @@ import {
   HelmService,
   LocatorService,
   NxService,
-  PnpmService,
   SupervisorService,
 } from "../../src/index";
 
@@ -74,7 +73,6 @@ export function createProcessesFake(): {
       GitService,
       GithubService,
       HelmService,
-      PnpmService,
       { provide: SupervisorService, useValue: supervisor },
     ],
     script: (command, result) => {

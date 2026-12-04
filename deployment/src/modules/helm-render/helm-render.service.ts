@@ -33,17 +33,15 @@ export class HelmRenderService {
     fs.mkdirSync(directory, { recursive: true });
 
     for (const release of this.helmReleases.discover(root)) {
-      const args = [
-        TEMPLATE_COMMAND,
-        release.release,
-        ...this.helmReleases.chartArguments(root, release),
-      ];
+      const chart = this.helmReleases.chartArguments(root, release);
 
       requireSuccess(
-        this.helm.run([...args], {
-          output: { file: path.join(directory, `${release.release}.yaml`) },
-        }),
-        `helm ${args.join(" ")}`,
+        this.helm.template(
+          release.release,
+          chart,
+          path.join(directory, `${release.release}.yaml`),
+        ),
+        `helm ${TEMPLATE_COMMAND} ${release.release} ${chart.join(" ")}`,
       );
     }
   }

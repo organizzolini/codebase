@@ -5,7 +5,12 @@ import path from "node:path";
 import { Injectable } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 
-import { GithubService, PnpmService, stderrOf } from "@codebase/processes";
+import {
+  ExecutionService,
+  GithubService,
+  NxService,
+  stderrOf,
+} from "@codebase/processes";
 
 import {
   BASELINE_ARTIFACT,
@@ -41,7 +46,8 @@ export class ReportCodometerChangesService {
 
   constructor(
     private readonly configService: ConfigService<Environment>,
-    private readonly pnpm: PnpmService,
+    private readonly execution: ExecutionService,
+    private readonly nx: NxService,
     private readonly github: GithubService,
   ) {}
 
@@ -56,7 +62,8 @@ export class ReportCodometerChangesService {
     const repository = this.configService.get("GITHUB_REPOSITORY", {
       infer: true,
     });
-    const listed = this.github.run([
+    const listed = this.execution.execute([
+      "gh",
       ...buildFindBaselineArguments(repository ?? ""),
     ]);
 
@@ -73,13 +80,11 @@ export class ReportCodometerChangesService {
       return { kind: "none", line: NO_BASELINE_MESSAGE };
     }
 
-    const downloaded = this.github.run([
-      "run",
-      "download",
+    const downloaded = this.github.downloadRunArtifact(
       runId,
-      `--name=${BASELINE_ARTIFACT}`,
-      `--dir=${BASELINE_DIRECTORY}`,
-    ]);
+      BASELINE_ARTIFACT,
+      BASELINE_DIRECTORY,
+    );
 
     if (downloaded.status !== 0) {
       return {
@@ -111,7 +116,8 @@ export class ReportCodometerChangesService {
       this.configService.get("RUNNER_TEMP", { infer: true }) || os.tmpdir(),
       BODY_FILE_NAME,
     );
-    const body = this.github.run([
+    const body = this.execution.execute([
+      "gh",
       "pr",
       "view",
       pullRequest,
@@ -131,10 +137,8 @@ export class ReportCodometerChangesService {
 
     fs.writeFileSync(bodyFile, body.stdout);
 
-    const { status } = this.pnpm.run(
+    const { status } = this.nx.run(
       [
-        "exec",
-        "nx",
         "run",
         "codometer-cli:start",
         "--",
@@ -157,7 +161,8 @@ export class ReportCodometerChangesService {
       };
     }
 
-    const edited = this.github.run([
+    const edited = this.execution.execute([
+      "gh",
       "pr",
       "edit",
       pullRequest,

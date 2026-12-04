@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ExecutionService,
   GithubService,
-  PnpmService,
+  NxService,
 } from "@codebase/processes";
 import { buildProcessesTestingModule } from "@codebase/processes/testing";
 import { createTemporaryDirectory, failed, succeeded } from "@codebase/testing";
@@ -33,7 +33,7 @@ const VIEW = "gh pr view 7 --json=body --jq=.body";
 
 describe(ReportCodometerChangesService, () => {
   const moduleOptions = {
-    mocks: [ConfigService, ExecutionService, GithubService, PnpmService],
+    mocks: [ConfigService, ExecutionService, GithubService, NxService],
   };
 
   afterEach(() => {

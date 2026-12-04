@@ -18,6 +18,16 @@ describe(NxService, () => {
     expect(instance).toBeInstanceOf(NxService);
   });
 
+  it("runs nx through pnpm exec", async () => {
+    expect.hasAssertions();
+
+    const { fake, instance } = await buildProcessesTestingModule(NxService);
+
+    instance.run(["run", "app:build"], { output: "inherit" });
+
+    expect(fake.commands).toStrictEqual(["pnpm exec nx run app:build"]);
+  });
+
   it("writes the project graph to a file", async () => {
     expect.hasAssertions();
 
