@@ -5,7 +5,7 @@ import type {
   CodependixGraphType,
 } from "./configuration.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** Rule selector; empty would silently match every node. */
 const boundarySelectorSchema = z
@@ -66,7 +66,7 @@ const nestjsModulesConfigurationSchema = z.object({
     .optional(),
 });
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Raised when the configuration path points to an unsupported file type. */
 export class UnknownConfigurationFileTypeError extends Error {

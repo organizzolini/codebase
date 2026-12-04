@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Longest `--projects` value; Node 26 dies past 1011 bytes. */
 export const MAX_PROJECTS_ARGUMENT_BYTES = 900;

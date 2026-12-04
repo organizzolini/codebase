@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Replaces the diagram of a project with no neighbors. */
 export const NEIGHBORHOOD_UNCONNECTED =

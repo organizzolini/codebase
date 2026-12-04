@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Placeholder diagram for a project with no modules. */
 export const MODULE_GRAPH_UNCONNECTED =

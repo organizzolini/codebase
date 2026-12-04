@@ -2,9 +2,9 @@ import path from "node:path";
 
 import type { CodependixBoundaryLevel } from "../boundaries/boundaries.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Scope of the whole-workspace Nx graph; findings charge their owners. */
 export const WORKSPACE_SCOPE = "workspace";

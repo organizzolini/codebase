@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Opening marker of a named anchor, unlike conformetry's markers. */
 export const buildStartMarker = (anchorName: string): string =>

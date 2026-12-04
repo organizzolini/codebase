@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Diagram stand-in for a workspace with no internal imports. */
 export const FILE_IMPORTS_WORKSPACE_GRAPH_UNCONNECTED =

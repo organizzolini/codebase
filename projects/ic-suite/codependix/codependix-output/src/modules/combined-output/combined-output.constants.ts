@@ -6,9 +6,9 @@ import {
 
 import type { CodependixGraphType } from "@codependix/configuration";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Anchor and JSON key for the boundary report, unlike graph types. */
 export const BOUNDARIES_KEY = "boundaries";
