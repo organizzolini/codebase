@@ -310,6 +310,49 @@ describe(FactsService, () => {
     expect(before).toHaveLength(4);
   });
 
+  it("writes no fact row when a refresh finds nothing changed", async () => {
+    expect.hasAssertions();
+
+    const versions = async (): Promise<string[]> => {
+      const rows = await database.dataSource.query<{ xmin: string }[]>(
+        `select xmin::text from calendar_event_facts order by filter_id, measure_id`,
+      );
+
+      return rows.map(({ xmin }) => xmin);
+    };
+
+    await refresh();
+    const before = await versions();
+    await refresh();
+
+    await expect(versions()).resolves.toStrictEqual(before);
+    expect(before.length).toBeGreaterThan(0);
+  });
+
+  it("deletes a fact whose sum fell to zero, and the facts of a measure the catalog stops storing", async () => {
+    expect.hasAssertions();
+
+    await refresh();
+    await database
+      .repository(CalendarEvent)
+      .update({ id: event.id }, { end: event.start });
+    await database.dataSource.query(
+      `update measures set aggregate = null where slug = 'last-start'`,
+    );
+    await refresh();
+
+    await expect(
+      readMeasurement("progressive-events", null),
+    ).resolves.toBeNull();
+    await expect(readMeasurement("perfective-events", null)).resolves.toBe(1);
+    await expect(readMeasurement("last-start", null)).resolves.toBeNull();
+    await expect(readMeasurement("first-start", null)).resolves.not.toBeNull();
+
+    await database.dataSource.query(
+      `update measures set aggregate = 'max' where slug = 'last-start'`,
+    );
+  });
+
   it("counts a phase boundary event like any other", async () => {
     expect.hasAssertions();
 

@@ -139,7 +139,6 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **merak**: Star in the Big Dipper, used as a sample catalog row in the night-sky service unit tests.
 - **mercurian**: Group label for Mercury's phase events in the caelundas constants and types, such as its elongations.
 - **mercury**: Planet body tracked for stations, conjunctions, and elongations, with a Mercury tag in the events seed data.
-- **misplace**:
 - **modality**: Each sign's modality, cardinal, fixed, or mutable, which an event in that sign also carries as a tag.
 - **moon**: Earth's natural satellite, the body whose phases, rise and set, and apsides this calendar detects.
 - **moonrise**: Daily-cycle event for the instant the Moon's upper limb appears above the horizon, detected for each day.
@@ -175,6 +174,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **planetary**: Describes phase and direction events of the non-luminary planets, such as Mercury's conjunctions or Mars's opposition.
 - **pluto**: Dwarf planet in the caelundas body list, tracked for aspects, ingresses, and stellium detection.
 - **polarity**: Positive or negative classification of each element, with fire and air signs positive and earth and water negative.
+- **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **prograde**: Direction of a body moving eastward against the stars, tagged with a prograde symbol in the caelundas constants.
 - **progressive**: Second detection pass that turns exact moments into the spans around them, such as days in orb or weeks retrograde.
 - **promethian**: Mercury's morning conjunction in the Hellenistic tradition, mapped to a new-moon symbol and a conjunction symbol.
@@ -261,6 +261,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **weekday**:
 - **window**: A place and a short range of dates (a period) that a reference or end-to-end test sweeps through the whole detection pipeline.
 - **winter**: Season label for the winter solstice and the autumn-to-winter half of the annual solar cycle events.
+- **xmin**: The Postgres system column holding the id of the transaction that last wrote a row, which a test reads to show a refresh left it untouched.
 - **yod**: Three-body aspect pattern of a sextile base with two quincunxes meeting at an apex, detected by the triple-aspects service.
 - **zenith**: Highest altitude a body reaches each day, which daily cycles turn into solar noon and lunar culmination calendar events.
 - **zodiac**: Twelve tropical signs of 30 degrees each, the ecliptic segments that ingresses, decans, and sign mapping use here.

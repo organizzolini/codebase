@@ -1,6 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { In, Repository } from "typeorm";
+import { Repository } from "typeorm";
 
 import {
   CalendarEvent,
@@ -9,21 +9,17 @@ import {
   Filter,
   Group,
   Measure,
+  MetricExpression,
   TagTree,
 } from "@codebase/caelundas-db";
 
-import {
-  FACTS_CHUNK_SIZE,
-  FACTS_DAY_GROUP,
-  FACTS_MEASURE_SLUGS,
-  FACTS_TAG_GROUP,
-  MILLISECONDS_PER_MINUTE,
-} from "./facts.constants";
+import { FACTS_DAY_GROUP, FACTS_TAG_GROUP } from "./facts.constants";
 
-import type { FactsCell, FactsGroups } from "./facts.types";
+import type { FactsGroups } from "./facts.types";
+import type { SelectQueryBuilder } from "typeorm";
 
 /**
- * Brings the stored filters and the facts measured over them up to date with the stored events.
+ * Brings the filters and the facts measured over them up to date with the stored events, in SQL the catalog's measures build.
  */
 @Injectable()
 export class FactsService {
@@ -34,8 +30,6 @@ export class FactsService {
     private readonly events: Repository<CalendarEvent>,
     @InjectRepository(CalendarEventTag)
     private readonly links: Repository<CalendarEventTag>,
-    @InjectRepository(TagTree)
-    private readonly trees: Repository<TagTree>,
     @InjectRepository(Filter)
     private readonly filters: Repository<Filter>,
     @InjectRepository(Group)
@@ -52,130 +46,112 @@ export class FactsService {
 
   // 🔏 Private Methods
 
-  /** Inserts the day and tag filters the cells need and none holds yet; tag filters wait for their day's id, so days go first. */
-  private async addFilters(
-    groups: FactsGroups,
-    cells: readonly FactsCell[],
-  ): Promise<void> {
-    const stored = await this.filters.findBy({
-      groupId: In([groups.day, groups.tag]),
-    });
-    const known = new Set(stored.map((filter) => this.filterKey(filter)));
-    const missing = (cell: FactsCell, group: string): boolean =>
-      !known.has(`${group}|${cell.day}|${cell.tagId ?? ""}`);
-
-    const days = cells.filter(
-      (cell) => cell.tagId === null && missing(cell, groups.day),
-    );
-    for (const chunk of this.chunksOf(days)) {
-      await this.filters.insert(
-        chunk.map(({ day }) => ({ groupId: groups.day, period: day })),
-      );
-    }
-
-    const dayIds = await this.dayFilterIds(groups);
-    const tags = cells.filter(
-      (cell) => cell.tagId !== null && missing(cell, groups.tag),
-    );
-    for (const chunk of this.chunksOf(tags)) {
-      await this.filters.insert(
-        chunk.map(({ day, tagId }) => ({
-          groupId: groups.tag,
-          parentId: dayIds.get(day) ?? null,
-          period: day,
-          tagId,
-        })),
-      );
-    }
+  /** Inserts the day filters no filter holds yet, one for each local day with an event. */
+  private async addDayFilters(groups: FactsGroups): Promise<void> {
+    await this.filters
+      .createQueryBuilder()
+      .insert()
+      .into(Filter, ["groupId", "period"])
+      .valuesFromSelect(
+        this.events
+          .createQueryBuilder("e")
+          .select("cast(:dayGroup as uuid)", "group_id")
+          .addSelect("e.start_local_day", "period")
+          .groupBy("e.startLocalDay")
+          .setParameter("dayGroup", groups.day),
+      )
+      .orIgnore()
+      .execute();
   }
 
-  /** The cell the events of one day, alone or with one tag, make; a measure that is zero is left out. */
-  private cellOf(
-    day: string,
-    tagId: null | string,
-    events: readonly CalendarEvent[],
-  ): FactsCell {
-    const spans = events.map(({ end, start }) => ({
-      from: start.valueOf(),
-      to: end.valueOf(),
-    }));
-    const starts = spans.map(({ from }) => from);
-    const measurements = new Map<string, number>([
-      ["events", events.length],
-      ["first-start", Math.min(...starts)],
-      ["last-start", Math.max(...starts)],
-    ]);
-    for (const [slug, value] of [
-      ["perfective-events", spans.filter(({ from, to }) => from === to).length],
-      ["progressive-events", spans.filter(({ from, to }) => from < to).length],
-      [
-        "duration",
-        spans.reduce(
-          (total, { from, to }) =>
-            total + Math.floor((to - from) / MILLISECONDS_PER_MINUTE),
-          0,
-        ),
-      ],
+  /** Inserts the tag filters no filter holds yet, one for each tag and descendant carried on a day, beneath that day's filter. */
+  private async addTagFilters(groups: FactsGroups): Promise<void> {
+    const insert = this.filters
+      .createQueryBuilder()
+      .insert()
+      .into(Filter, ["groupId", "parentId", "period", "tagId"])
+      .valuesFromSelect(
+        this.events
+          .createQueryBuilder("e")
+          .select("cast(:tagGroup as uuid)", "group_id")
+          .addSelect("cast(d.id as uuid)", "parent_id")
+          .addSelect("e.start_local_day", "period")
+          .addSelect("t.ancestor_id", "tag_id")
+          .innerJoin(CalendarEventTag, "et", "et.calendarEventId = e.id")
+          .innerJoin(TagTree, "t", "t.descendantId = et.tagId")
+          .innerJoin(
+            Filter,
+            "d",
+            "d.groupId = :dayGroup and d.period = e.startLocalDay",
+          )
+          .distinct(true)
+          .setParameters({ dayGroup: groups.day, tagGroup: groups.tag }),
+      )
+      .orIgnore();
+    await insert.execute();
+  }
+
+  /** Deletes the facts of one measure no filter measures any more: a sum that fell to zero. */
+  private async deleteGoneFacts(
+    measure: Measure,
+    groups: FactsGroups,
+  ): Promise<void> {
+    const day = this.measureDays(measure, groups).select("f.id");
+    const tag = this.measureTags(measure, groups).select("f.id");
+
+    await this.facts
+      .createQueryBuilder()
+      .delete()
+      .from(CalendarEventFact)
+      .where("measure_id = :measureId", { measureId: measure.id })
+      .andWhere(`filter_id not in (${day.getQuery()})`)
+      .andWhere(`filter_id not in (${tag.getQuery()})`)
+      .setParameters({ ...day.getParameters(), ...tag.getParameters() })
+      .execute();
+  }
+
+  /** Drops the facts of the measures that are no longer stored, which the catalog says by clearing the aggregate. */
+  private async deleteUnusedFacts(): Promise<void> {
+    await this.facts
+      .createQueryBuilder()
+      .delete()
+      .from(CalendarEventFact)
+      .where(
+        `measure_id in (${this.measures
+          .createQueryBuilder("m")
+          .select("m.id")
+          .where("m.aggregate is null")
+          .getQuery()})`,
+      )
+      .execute();
+  }
+
+  /** Drops the day filters with no event and the tag filters whose tag no event of the day carries; their facts go with them. */
+  private async deleteUnwantedFilters(groups: FactsGroups): Promise<void> {
+    const wanted = (group: string): SelectQueryBuilder<CalendarEvent> =>
+      this.events
+        .createQueryBuilder("e")
+        .select("1")
+        .where('e.startLocalDay = "filters"."period"')
+        .setParameter("group", group);
+    const days = wanted(groups.day);
+    const tags = wanted(groups.tag)
+      .innerJoin(CalendarEventTag, "et", "et.calendarEventId = e.id")
+      .innerJoin(TagTree, "t", "t.descendantId = et.tagId")
+      .andWhere('t.ancestorId = "filters"."tag_id"');
+
+    for (const [group, wantedBy] of [
+      [groups.day, days],
+      [groups.tag, tags],
     ] as const) {
-      if (value > 0) measurements.set(slug, value);
+      await this.filters
+        .createQueryBuilder()
+        .delete()
+        .from(Filter)
+        .where("group_id = :group", { group })
+        .andWhere(`not exists (${wantedBy.getQuery()})`)
+        .execute();
     }
-
-    return { day, measurements, tagId };
-  }
-
-  /** The inclusive chunks of `rows` the database accepts in one statement. */
-  private chunksOf<Row>(rows: readonly Row[]): Row[][] {
-    const chunks: Row[][] = [];
-    for (let index = 0; index < rows.length; index += FACTS_CHUNK_SIZE) {
-      chunks.push(rows.slice(index, index + FACTS_CHUNK_SIZE));
-    }
-    return chunks;
-  }
-
-  /** The filter id of each local day, by its first date. */
-  private async dayFilterIds(
-    groups: FactsGroups,
-  ): Promise<Map<null | string | undefined, string>> {
-    const days = await this.filters.findBy({ groupId: groups.day });
-
-    return new Map(days.map((filter) => [filter.period, filter.id]));
-  }
-
-  /** Drops the filters of days and tags that lost their events; their facts go with them. */
-  private async deleteUnwantedFilters(
-    groups: FactsGroups,
-    cells: readonly FactsCell[],
-  ): Promise<void> {
-    const wanted = new Set(
-      cells.map(({ day, tagId }) => this.filterKeyOf(groups, day, tagId)),
-    );
-    const stored = await this.filters.findBy({
-      groupId: In([groups.day, groups.tag]),
-    });
-    const gone = stored.filter((filter) => !wanted.has(this.filterKey(filter)));
-
-    for (const chunk of this.chunksOf(gone)) {
-      await this.filters.delete({ id: In(chunk.map(({ id }) => id)) });
-    }
-  }
-
-  /** The key of a fact: its filter and measure. */
-  private factKey({ filterId, measureId }: CalendarEventFact): string {
-    return `${filterId}|${measureId}`;
-  }
-
-  /** The key of a day or tag filter: its group, day and tag. */
-  private filterKey({ groupId, period, tagId }: Filter): string {
-    return `${groupId}|${period ?? ""}|${tagId ?? ""}`;
-  }
-
-  /** The key of the filter a cell belongs to. */
-  private filterKeyOf(
-    groups: FactsGroups,
-    day: string,
-    tagId: null | string,
-  ): string {
-    return `${tagId === null ? groups.day : groups.tag}|${day}|${tagId ?? ""}`;
   }
 
   /** The ids of the day and tag groups. */
@@ -186,152 +162,121 @@ export class FactsService {
     return { day: day.id, tag: tag.id };
   }
 
-  /** Hangs each tag filter beneath its day's filter, not another tag's. */
-  private async placeTagFilters(groups: FactsGroups): Promise<void> {
-    const dayIds = await this.dayFilterIds(groups);
-    const misplaced = new Map<string, string[]>();
-    const tagFilters = await this.filters.findBy({ groupId: groups.tag });
-    for (const filter of tagFilters) {
-      const parentId = dayIds.get(filter.period);
-      if (parentId === undefined || filter.parentId === parentId) continue;
-      misplaced.set(parentId, [...(misplaced.get(parentId) ?? []), filter.id]);
-    }
+  /** Adds the measure's aggregate, over its expression and predicate, grouped by the filter `f` the events join. */
+  private measured(
+    measure: Measure,
+    events: SelectQueryBuilder<CalendarEvent>,
+  ): SelectQueryBuilder<CalendarEvent> {
+    const { aggregate, expression, predicate } = measure;
+    const input =
+      predicate === null || predicate === undefined
+        ? String(expression)
+        : `case when ${predicate} then ${String(expression)} end`;
+    const value = `${String(aggregate)}(${input})`;
 
-    for (const [parentId, ids] of misplaced) {
-      for (const chunk of this.chunksOf(ids)) {
-        await this.filters.update({ id: In(chunk) }, { parentId });
-      }
-    }
+    return events
+      .select("f.id", "filter_id")
+      .addSelect("cast(:measureId as uuid)", "measure_id")
+      .addSelect(value, "measurement")
+      .groupBy("f.id")
+      .having(`${value} <> 0`)
+      .setParameter("measureId", measure.id);
   }
 
-  /** The tags each event carries, directly or through a tag beneath them, by event id. */
-  private async readCarriedTags(): Promise<Map<string, Set<string>>> {
-    const [links, trees] = await Promise.all([
-      this.links.find(),
-      this.trees.find(),
-    ]);
-    const ancestorsOf = new Map<string, string[]>();
-    for (const { ancestorId, descendantId } of trees) {
-      ancestorsOf.set(descendantId, [
-        ...(ancestorsOf.get(descendantId) ?? []),
-        ancestorId,
-      ]);
-    }
-    const carried = new Map<string, Set<string>>();
-    for (const { calendarEventId, tagId } of links) {
-      carried.set(
-        calendarEventId,
-        new Set([
-          ...(carried.get(calendarEventId) ?? []),
-          ...(ancestorsOf.get(tagId) ?? []),
-        ]),
-      );
-    }
-
-    return carried;
-  }
-
-  /**
-   * Every local day with an event, and every tag with one that day, as the
-   * measurements of its events. A tag counts the events of the tags beneath it,
-   * each event once.
-   */
-  private async readCells(): Promise<FactsCell[]> {
-    const events = await this.events.find({
-      select: { end: true, id: true, start: true, startLocalDay: true },
-    });
-    const tagsOf = await this.readCarriedTags();
-    const byDay = new Map<string, CalendarEvent[]>();
-    const byDayAndTag = new Map<string, CalendarEvent[]>();
-
-    for (const event of events) {
-      const { startLocalDay: day } = event;
-
-      byDay.set(day, [...(byDay.get(day) ?? []), event]);
-      for (const tagId of tagsOf.get(event.id) ?? []) {
-        byDayAndTag.set(`${day}|${tagId}`, [
-          ...(byDayAndTag.get(`${day}|${tagId}`) ?? []),
-          event,
-        ]);
-      }
-    }
-
-    return [
-      ...[...byDay].map(([day, found]) => this.cellOf(day, null, found)),
-      ...[...byDayAndTag].map(([key, found]) => {
-        const [day = "", tagId = ""] = key.split("|");
-
-        return this.cellOf(day, tagId, found);
-      }),
-    ];
-  }
-
-  /** Every measurement the cells hold, by fact key, for the filters and measures stored. */
-  private async wantedFacts(
+  /** The events of each day filter, measured: one row a filter the measure does not leave at zero or none. */
+  private measureDays(
+    measure: Measure,
     groups: FactsGroups,
-    cells: readonly FactsCell[],
-  ): Promise<Map<string, CalendarEventFact>> {
-    const storedMeasures = await this.measures.findBy({
-      slug: In([...FACTS_MEASURE_SLUGS]),
-    });
-    const measures = new Map(storedMeasures.map(({ id, slug }) => [slug, id]));
-    const storedFilters = await this.filters.findBy({
-      groupId: In([groups.day, groups.tag]),
-    });
-    const filterIds = new Map(
-      storedFilters.map((filter) => [this.filterKey(filter), filter.id]),
+  ): SelectQueryBuilder<CalendarEvent> {
+    return this.measured(
+      measure,
+      this.events
+        .createQueryBuilder("e")
+        .innerJoin(
+          Filter,
+          "f",
+          "f.groupId = :dayGroup and f.period = e.startLocalDay",
+          { dayGroup: groups.day },
+        ),
     );
-    const wanted = new Map<string, CalendarEventFact>();
-    for (const { day, measurements, tagId } of cells) {
-      const filterId = filterIds.get(this.filterKeyOf(groups, day, tagId));
-      for (const [slug, measurement] of measurements) {
-        const measureId = measures.get(slug);
-        if (filterId === undefined || measureId === undefined) continue;
-        const fact = { filterId, measureId, measurement };
-        wanted.set(this.factKey(fact), fact);
-      }
-    }
-
-    return wanted;
   }
 
-  /** Upserts the new or changed measurements and deletes those no cell holds any more, touching no other row. */
-  private async writeFacts(
+  /** The events of each tag filter, each once however many of the tag's descendants it carries, measured. */
+  private measureTags(
+    measure: Measure,
     groups: FactsGroups,
-    cells: readonly FactsCell[],
+  ): SelectQueryBuilder<CalendarEvent> {
+    return this.measured(
+      measure,
+      this.events
+        .createQueryBuilder("e")
+        .innerJoin(
+          `(${this.links
+            .createQueryBuilder("et")
+            .select("et.calendarEventId", "event_id")
+            .addSelect("t.ancestorId", "tag_id")
+            .distinct(true)
+            .innerJoin(TagTree, "t", "t.descendantId = et.tagId")
+            .getQuery()})`,
+          "c",
+          "c.event_id = e.id",
+        )
+        .innerJoin(
+          Filter,
+          "f",
+          "f.groupId = :tagGroup and f.period = e.startLocalDay and f.tagId = c.tag_id",
+          { tagGroup: groups.tag },
+        ),
+    );
+  }
+
+  /** The measures to store: those with an aggregate that a metric's expression tree reads. */
+  private async readStoredMeasures(): Promise<Measure[]> {
+    return this.measures
+      .createQueryBuilder("m")
+      .innerJoin(MetricExpression, "x", "x.measureId = m.id")
+      .where("m.aggregate is not null")
+      .orderBy("m.slug")
+      .getMany();
+  }
+
+  /** Upserts one measure's facts at the day and tag filters, writing only the rows that are new or changed. */
+  private async upsertFacts(
+    measure: Measure,
+    groups: FactsGroups,
   ): Promise<void> {
-    const wanted = await this.wantedFacts(groups, cells);
-    const storedFacts = await this.facts.find();
-    const existing = new Map(
-      storedFacts.map((fact) => [this.factKey(fact), fact]),
-    );
-    const changed = [...wanted]
-      .filter(
-        ([key, fact]) => existing.get(key)?.measurement !== fact.measurement,
-      )
-      .map(([, fact]) => fact);
-    const gone = [...existing]
-      .filter(([key]) => !wanted.has(key))
-      .map(([, fact]) => fact);
-
-    for (const chunk of this.chunksOf(changed)) {
-      await this.facts.upsert(chunk, ["filterId", "measureId"]);
+    for (const measured of [
+      this.measureDays(measure, groups),
+      this.measureTags(measure, groups),
+    ]) {
+      await this.facts
+        .createQueryBuilder()
+        .insert()
+        .into(CalendarEventFact, ["filterId", "measureId", "measurement"])
+        .valuesFromSelect(measured)
+        .orUpdate(["measurement"], ["filter_id", "measure_id"], {
+          skipUpdateIfNoValuesChanged: true,
+        })
+        .execute();
     }
-    for (const chunk of this.chunksOf(gone)) await this.facts.remove(chunk);
   }
 
   // 🌎 Public Methods
 
   /**
-   * Adds the filters of each day and tag that has an event, hangs each tag filter beneath its day's, drops those that lost their events, then upserts the changed measurements and deletes the gone. A run that changes nothing writes nothing. Read the views first.
+   * Adds the filters of each day and tag that has an event, drops those that lost their events, then upserts the changed facts and deletes the gone, every measure as one SQL statement built from its catalog row. A run that changes nothing writes nothing. Read the views first.
    */
   public async refresh(): Promise<void> {
-    const cells = await this.readCells();
     const groups = await this.groupIds();
 
-    await this.addFilters(groups, cells);
-    await this.placeTagFilters(groups);
-    await this.deleteUnwantedFilters(groups, cells);
-    await this.writeFacts(groups, cells);
+    await this.addDayFilters(groups);
+    await this.addTagFilters(groups);
+    await this.deleteUnwantedFilters(groups);
+    await this.deleteUnusedFacts();
+
+    for (const measure of await this.readStoredMeasures()) {
+      await this.upsertFacts(measure, groups);
+      await this.deleteGoneFacts(measure, groups);
+    }
   }
 }
