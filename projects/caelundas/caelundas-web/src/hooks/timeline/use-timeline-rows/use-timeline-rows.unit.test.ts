@@ -1,15 +1,18 @@
+import { renderHook } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
-import { buildEventGroups } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
+import { buildEventGroups } from "../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities";
 
-import { toTimelineRows } from "./calendar-timeline.utilities";
+import { useTimelineRows } from "./use-timeline-rows";
 
-import type { EventGroupNode } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
-import type { CalendarEventRecord } from "../events-calendar/components/calendar-loader/calendar-records.types";
+import type { CalendarEventRecord } from "../../../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
+import type { EventGroupNode } from "../../../components/calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
+
+const { toTimelineRows } = renderHook(() => useTimelineRows()).result.current;
 
 // Events can only build groups that hold some, so a group with none is handed the timeline by the tree builder.
 vi.mock(
-  import("../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities"),
+  import("../../../components/calendar-query/calendar-group-strip/components/event-group-tree/event-group-tree.utilities"),
   async (importOriginal) => {
     const original = await importOriginal();
 
@@ -87,19 +90,29 @@ function record(minute: number): CalendarEventRecord {
   };
 }
 
-describe(toTimelineRows, () => {
-  it("makes a row for every group, empty ones too, always", () => {
-    const { titles } = listRowTitles();
+describe(useTimelineRows, () => {
+  it("returns its result", () => {
+    const { result } = renderHook(() => useTimelineRows());
 
-    expect(titles).toStrictEqual(["full", "empty", "hollow"]);
+    expect(result.current).toStrictEqual({
+      toTimelineRows: expect.any(Function) as unknown,
+    });
   });
 
-  it("lists every event on one row when ungrouped", () => {
-    const rows = toTimelineRows([record(0)], [], {
-      fields: [],
+  describe(toTimelineRows, () => {
+    it("makes a row for every group, empty ones too, always", () => {
+      const { titles } = listRowTitles();
+
+      expect(titles).toStrictEqual(["full", "empty", "hollow"]);
     });
 
-    expect(rows.resources).toHaveLength(1);
-    expect(rows.events).toHaveLength(1);
+    it("lists every event on one row when ungrouped", () => {
+      const rows = toTimelineRows([record(0)], [], {
+        fields: [],
+      });
+
+      expect(rows.resources).toHaveLength(1);
+      expect(rows.events).toHaveLength(1);
+    });
   });
 });

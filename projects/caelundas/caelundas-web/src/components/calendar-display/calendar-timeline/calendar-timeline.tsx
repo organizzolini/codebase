@@ -1,13 +1,12 @@
-import { useEffect, useMemo, useState } from "react";
+import { useState } from "react";
 
 import { Gantt, GanttView } from "@codebase/presentation";
 
 import { useBarDialog } from "../../../hooks/query/use-bar-dialog/use-bar-dialog";
+import { useShownBars } from "../../../hooks/timeline/use-shown-bars/use-shown-bars";
+import { useTimelineLayout } from "../../../hooks/timeline/use-timeline-layout/use-timeline-layout";
 import { useTimelineGroups } from "../../../hooks/timeline/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
 import { useTimelineTree } from "../../../hooks/timeline/use-timeline-tree/use-timeline-tree";
-import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
-import { createTagRanks } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
-import { DEFAULT_SORTS } from "../../calendar-query/calendar-sort-strip/calendar-sort-strip.constants";
 import { VENDORED_SURFACE_CLASS_NAMES } from "../events-calendar/components/calendar-views/calendar-surfaces.constants";
 
 import {
@@ -24,17 +23,7 @@ import {
   TREE_PANE_FIT,
   ZOOM,
 } from "./calendar-timeline.constants";
-import {
-  toCountColumns,
-  toTimelineRows,
-  watchVisibleRows,
-} from "./calendar-timeline.utilities";
-import { createTimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.utilities";
 import { TimelineNavigation } from "./components/timeline-navigation/timeline-navigation";
-import {
-  isSameRowSet,
-  windowTimelineBars,
-} from "./components/timeline-window/calendar-timeline-window.utilities";
 
 import type { CalendarNavigation } from "../../calendar-controls/calendar-navigation-group/calendar-navigation-group.types";
 import type { EventGroupLevel } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";
@@ -44,7 +33,6 @@ import type {
   EventFacet,
 } from "../events-calendar/components/calendar-loader/calendar-records.types";
 import type { TimelineBar } from "./calendar-timeline.types";
-import type { TimelineLayout } from "./components/timeline-lanes/calendar-timeline-lanes.types";
 import type { GanttScale } from "@codebase/presentation";
 import type { ReactNode } from "react";
 
@@ -120,39 +108,19 @@ export function CalendarTimeline(
   // 🪝 Hooks
   // The zoom belongs to the scale it was set at; another starts at rest.
   const [zoomed, setZoomed] = useState({ scale, zoom: 1 });
-  // The rows on screen, which alone are handed their bars, as last measured
-  // for the rows then laid out; `null` until the body is laid out.
-  const [measured, setMeasured] = useState<{
-    layout: null | TimelineLayout;
-    visible: null | ReadonlySet<string>;
-  }>({ layout: null, visible: null });
   const [container, setContainer] = useState<HTMLDivElement | null>(null);
   const { dialog, handleEventClick } = useBarDialog(timeZone);
   const zoom = zoomed.scale === scale ? zoomed.zoom : 1;
-  const rows = useMemo(
-    () =>
-      toTimelineRows(events, grouping, {
-        fields: createEventGroupFields(facets),
-        ranks: createTagRanks(facets),
-        sort: sort ?? DEFAULT_SORTS,
-        tagColors: groupColors,
-      }),
-    [events, facets, groupColors, grouping, sort],
-  );
+  const { columns, layout, rows } = useTimelineLayout(events, {
+    facets,
+    groupColors,
+    grouping,
+    scale,
+    sort,
+    zoom,
+  });
   const groups = useTimelineGroups(rows, grouping);
-  // Overlapping bars are moved into lanes, so nothing is drawn over anything.
-  const layout = useMemo(
-    () => createTimelineLayout(rows, { scale, zoom }),
-    [rows, scale, zoom],
-  );
-  // A measure of other rows, such as before a regrouping, would leave the
-  // new rows bare, so every row counts as visible until they are measured.
-  const visibleRows = measured.layout === layout ? measured.visible : null;
-  const shownBars = useMemo(
-    () => windowTimelineBars(layout.bars, visibleRows),
-    [layout, visibleRows],
-  );
-  const columns = useMemo(() => toCountColumns(rows.counts), [rows]);
+  const { shownBars } = useShownBars(container, layout);
   // The names column fits the widest row showing, so it follows every open and close.
   const tree = useTimelineTree(
     layout.resources,
@@ -165,22 +133,6 @@ export function CalendarTimeline(
   // 💪 Handlers
 
   // ♻️ Lifecycle
-  // The Gantt draws every bar it is handed, so only rows in view get theirs; rows keep one track each.
-  // The body is measured on scroll and resize, which also catches a group collapsing or expanding.
-  useEffect(
-    () =>
-      container === null
-        ? undefined
-        : watchVisibleRows(container, (visible) => {
-            setMeasured((previous) =>
-              previous.layout === layout &&
-              isSameRowSet(previous.visible, visible)
-                ? previous
-                : { layout, visible },
-            );
-          }),
-    [container, layout],
-  );
 
   // 🏁 Early Returns
 

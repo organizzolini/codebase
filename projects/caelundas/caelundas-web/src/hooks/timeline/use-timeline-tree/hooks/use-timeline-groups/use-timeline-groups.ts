@@ -6,7 +6,7 @@ import {
 } from "../../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import { reduceTableGroups } from "../../../../../components/calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.utilities";
 import { getLevelIcons } from "../../../../../components/calendar-display/calendar-table/table-groups.utilities";
-import { createRowLabelRenderer } from "../../../../../components/calendar-display/calendar-timeline/calendar-timeline.utilities";
+import { useRowColumns } from "../../../use-row-columns/use-row-columns";
 
 import { ID_SEPARATOR } from "./use-timeline-groups.constants";
 import {
@@ -29,6 +29,7 @@ export function useTimelineGroups(
   grouping: readonly EventGroupLevel[],
 ): UseTimelineGroupsResult {
   // 🪝 Hooks
+  const { createRowLabelRenderer } = useRowColumns();
   const shared = use(TableGroupsContext);
   const [own, dispatchOwn] = useReducer(
     reduceTableGroups,
@@ -68,7 +69,7 @@ export function useTimelineGroups(
       createRowLabelRenderer(rows.groups, getLevelIcons(fieldsKey), (id) => {
         dispatch({ id, type: "toggle" });
       }),
-    [dispatch, fieldsKey, rows.groups],
+    [createRowLabelRenderer, dispatch, fieldsKey, rows.groups],
   );
 
   // 💪 Handlers
