@@ -116,7 +116,7 @@ function renderTree(
 }
 
 describe(QueryCascader, () => {
-  it("grays a row that cannot be ticked, with no box, and draws no split button", () => {
+  it("keeps a row that cannot be ticked in full color, with no box, and draws no split button", () => {
     render(
       <QueryCascader
         defaultExpanded={["name"]}
@@ -133,11 +133,7 @@ describe(QueryCascader, () => {
 
     const [name] = screen.getAllByRole("treeitem");
 
-    expect(
-      name
-        ?.querySelector("[data-slot=unselectable-label]")
-        ?.getAttribute("aria-disabled"),
-    ).toBe("true");
+    expect(name?.querySelector("[data-slot=unselectable-label]")).toBeNull();
     expect(
       name?.querySelector("[data-slot=cascader-item-checkbox]"),
     ).toBeNull();

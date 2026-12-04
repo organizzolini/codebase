@@ -25,6 +25,3 @@ export const FACET_POPOVER_CLASS_NAME =
 
 /** The tallest a facet menu's list grows before scrolling. */
 export const FACET_LIST_MAX_HEIGHT = "min(40rem, 75vh)";
-
-/** Marks a disabled row's label, so the rows above gray it out. */
-export const UNSELECTABLE_CLASS_NAME = "opacity-50";
