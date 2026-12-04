@@ -14,7 +14,7 @@ import type { Relation } from "typeorm";
 /**
  * One node of the `tags` graph: a label an event can carry, under any number of parents.
  *
- * `tag_edges` holds parent to child and `tag_trees` every ancestor; a tag with no parent is a root. The `is_*` flags only shape what menus offer, never what is valid. A name and slug are unique among siblings.
+ * `tag_edges` holds parent to child and `tag_trees` every ancestor; a tag with no parent is a root. The `is_*` flags only shape menus. A name and slug are unique among siblings.
  */
 @Entity()
 @Graph({ directed: true, edge: "TagEdge", nodes: () => Tag })

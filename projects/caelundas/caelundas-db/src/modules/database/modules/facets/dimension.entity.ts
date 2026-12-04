@@ -12,9 +12,9 @@ import type { GraphEdgeRow } from "@codebase/persistence";
 import type { Relation } from "typeorm";
 
 /**
- * One row of `dimensions`: a way events are sliced, such as a name, a day, a month or a tag.
+ * One row of `dimensions`: a way events are sliced, such as a name, a day or a tag.
  *
- * Seeded. The time dimensions are a graph in `dimension_edges`, the coarser the parent: year over quarter, quarter over month, month and week over day. `name` and `tag` are flat, their values the event names and the rows of `tags`.
+ * Seeded. Time dimensions form a graph in `dimension_edges`, the coarser the parent: year over quarter, month over day. `name` and `tag` are flat.
  */
 @Entity()
 @Graph({ directed: true, edge: "DimensionEdge", nodes: () => Dimension })

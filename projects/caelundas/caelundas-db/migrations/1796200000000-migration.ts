@@ -2,8 +2,7 @@ import type { MigrationInterface, QueryRunner } from "typeorm";
 
 /**
  * Gives every facet one shape: a `rank` on dimensions, groups, measures and metrics, as on tags. Adds the source index a `@Graph` edge generates to
- * `dimension_edges`, and points each edge from the coarser dimension to the finer, so a parent
- * is the one it rolls up from, as in `tag_edges`.
+ * `dimension_edges`, and points each edge from the coarser dimension to the finer, as in `tag_edges`.
  */
 export class Migration1796200000000 implements MigrationInterface {
   name = "Migration1796200000000";
