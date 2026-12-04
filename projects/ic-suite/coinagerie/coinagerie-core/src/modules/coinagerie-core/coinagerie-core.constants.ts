@@ -1,8 +1,8 @@
 import type { MalformedGlossaryLocation } from "./coinagerie-core.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The toolchain's mark, used in its heading and its log lines. */
 export const COINAGERIE_EMOJI = "🪙";

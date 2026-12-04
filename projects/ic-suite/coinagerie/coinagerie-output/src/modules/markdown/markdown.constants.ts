@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Word bullet: `- **word**:`, then one space and its definition. */
 export const BULLET_PATTERN = /^- \*\*(?<word>[^*]+)\*\*:(?<rest>.*)$/u;

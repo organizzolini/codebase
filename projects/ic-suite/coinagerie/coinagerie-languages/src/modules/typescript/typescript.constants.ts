@@ -1,8 +1,8 @@
 import ts from "typescript";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Parsing per extension; JSX is read everywhere, as bundlers do. */
 export const TYPESCRIPT_SCRIPT_KINDS: ReadonlyMap<string, ts.ScriptKind> =

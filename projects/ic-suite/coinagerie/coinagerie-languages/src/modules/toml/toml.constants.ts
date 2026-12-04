@@ -2,9 +2,9 @@ import { NUMBER_RULE } from "../scanner/scanner.constants";
 
 import type { LexicalGrammar } from "../scanner/scanner.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The extensions TOML documents are written with. */
 export const TOML_EXTENSIONS: readonly string[] = [".toml"];

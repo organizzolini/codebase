@@ -2,9 +2,9 @@ import { NUMBER_RULE } from "../scanner/scanner.constants";
 
 import type { LexicalGrammar } from "../scanner/scanner.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The extensions CSS stylesheets are written with. */
 export const CSS_EXTENSIONS: readonly string[] = [".css"];

@@ -2,9 +2,9 @@ import { NUMBER_RULE, PLAIN_IDENTIFIER } from "../scanner/scanner.constants";
 
 import type { LexicalGrammar } from "../scanner/scanner.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The extensions shell scripts are written with. */
 export const SHELL_EXTENSIONS: readonly string[] = [

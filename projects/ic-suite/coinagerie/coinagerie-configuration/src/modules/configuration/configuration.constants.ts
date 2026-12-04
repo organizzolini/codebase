@@ -6,7 +6,7 @@ import type {
   FoldWord,
 } from "./configuration.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 /** Markdown description lines barred: list items and HTML comments. */
 const DESCRIPTION_FORBIDDEN_LINE_PATTERN = /^\s*(?:[-*+]\s|<!--)/mu;
@@ -47,7 +47,7 @@ const markdownOutputSchema = z.strictObject({
   type: z.literal("markdown"),
 });
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // 🚨 Errors
 
