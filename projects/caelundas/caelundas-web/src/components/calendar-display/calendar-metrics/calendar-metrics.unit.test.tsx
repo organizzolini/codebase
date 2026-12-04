@@ -22,7 +22,7 @@ import {
   MetricCatalogContext,
 } from "./components/metric-catalog-provider/metric-catalog-provider.constants";
 
-import type { UseMetricCatalogResult } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
+import type { UseMetricCatalogResult } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 import type { CalendarMetricsProperties } from "./calendar-metrics";
 import type { ReactNode } from "react";
 

@@ -36,18 +36,18 @@ import { TagIconsProvider } from "../components/calendar-events/tag-icons-provid
 import { EMPTY_EVENT_FILTER } from "../components/calendar-query/calendar-filters/components/event-filter-model/event-filter-tree.constants";
 import { createEventGroupFields } from "../components/calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { CalendarQueryControls } from "../components/calendar-query/calendar-query-controls/calendar-query-controls";
-import { dropUnofferedTags } from "../hooks/use-calendar-search/calendar-search-flags.utilities";
+import { dropUnofferedTags } from "../hooks/calendar/use-calendar-search/calendar-search-flags.utilities";
 import {
   getCalendarReloadKey,
   readCalendarSearch,
   validateCalendarSearch,
-} from "../hooks/use-calendar-search/calendar-search.utilities";
-import { useCalendarSearch } from "../hooks/use-calendar-search/use-calendar-search";
+} from "../hooks/calendar/use-calendar-search/calendar-search.utilities";
+import { useCalendarSearch } from "../hooks/calendar/use-calendar-search/use-calendar-search";
 
 import type { EventFacet } from "../components/calendar-display/events-calendar/components/calendar-loader/calendar-records.types";
 import type { CalendarViewName } from "../components/calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { ResolvedPreset } from "../components/calendar-query/calendar-filters/components/presets/presets.types";
-import type { UseCalendarSearchResult } from "../hooks/use-calendar-search/use-calendar-search.types";
+import type { UseCalendarSearchResult } from "../hooks/calendar/use-calendar-search/use-calendar-search.types";
 
 // 🧭 Route
 

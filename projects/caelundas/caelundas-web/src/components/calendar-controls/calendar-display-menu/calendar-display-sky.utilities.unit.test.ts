@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { readNightSkyOverrides } from "../../../hooks/use-night-sky/use-night-sky.utilities";
+import { readNightSkyOverrides } from "../../../hooks/calendar/use-night-sky/use-night-sky.utilities";
 
 import {
   applySkyLeaf,

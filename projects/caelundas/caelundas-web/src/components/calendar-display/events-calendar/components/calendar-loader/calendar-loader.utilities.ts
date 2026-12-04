@@ -23,7 +23,7 @@ import {
   FACETS_CACHE,
 } from "./calendar-loader.constants";
 
-import type { CalendarSearch } from "../../../../../hooks/use-calendar-search/calendar-search.types";
+import type { CalendarSearch } from "../../../../../hooks/calendar/use-calendar-search/calendar-search.types";
 import type { EventFilterQuery } from "../../../../calendar-query/calendar-filters/components/event-filter-model/event-filters.types";
 import type { ResolvedPreset } from "../../../../calendar-query/calendar-filters/components/presets/presets.types";
 import type { EventGroupLevel } from "../../../../calendar-query/calendar-group-strip/components/event-group-model/event-groups.types";

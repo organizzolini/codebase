@@ -7,7 +7,7 @@ import {
 } from "./metric-catalog-provider.constants";
 
 import type { EventMetricCatalogQuery } from "../../../../../graphql/generated/operations";
-import type { UseMetricCatalogResult } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
+import type { UseMetricCatalogResult } from "../../../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog.types";
 import type {
   MetricCatalog,
   MetricDescriptor,

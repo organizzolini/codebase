@@ -6,7 +6,7 @@ import {
   createChartSegment,
 } from "../../../../testing/chart-bars";
 import { getMetric } from "../../../../testing/metrics/metric-catalog";
-import { useCompactMetricFormat } from "../../../hooks/use-calendar-display/use-compact-metric-format";
+import { useCompactMetricFormat } from "../../../hooks/calendar/use-calendar-display/use-compact-metric-format";
 import { EMPTY_VALUE } from "../calendar-metrics/calendar-metrics.constants";
 
 import {

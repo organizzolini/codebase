@@ -1,6 +1,6 @@
 import { ButtonGroup } from "@codebase/presentation";
 
-import { useStripLines } from "../../../../../hooks/use-strip-lines/use-strip-lines";
+import { useStripLines } from "../../../../../hooks/query/use-strip-lines/use-strip-lines";
 import { StripFoldButton } from "../../../calendar-group-strip/components/strip-fold-button/strip-fold-button";
 import { StripFoldContext } from "../../../calendar-group-strip/components/strip-fold-button/strip-fold-button.constants";
 import { toFoldedStrip } from "../../../calendar-group-strip/components/strip-fold-button/strip-fold-button.utilities";

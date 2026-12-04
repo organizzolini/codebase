@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { useHasContent } from "../../../hooks/use-calendar-display/use-has-content";
+import { useHasContent } from "../../../hooks/calendar/use-calendar-display/use-has-content";
 import { OpenDatePickerContext } from "../calendar-date-picker/calendar-date-picker.constants";
 import { CalendarNavigationGroup } from "../calendar-navigation-group/calendar-navigation-group";
 import { CalendarNavigationSlot } from "../calendar-navigation-group/calendar-navigation-slot.constants";

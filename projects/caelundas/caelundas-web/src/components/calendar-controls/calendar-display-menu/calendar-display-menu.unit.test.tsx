@@ -14,10 +14,10 @@ const display = vi.hoisted(() => ({
 }));
 
 vi.mock(
-  import("../../../hooks/use-calendar-display/use-calendar-display"),
+  import("../../../hooks/calendar/use-calendar-display/use-calendar-display"),
   async () => {
     const { readNightSkyOverrides } =
-      await import("../../../hooks/use-night-sky/use-night-sky.utilities");
+      await import("../../../hooks/calendar/use-night-sky/use-night-sky.utilities");
 
     return {
       useCalendarDisplay: () =>

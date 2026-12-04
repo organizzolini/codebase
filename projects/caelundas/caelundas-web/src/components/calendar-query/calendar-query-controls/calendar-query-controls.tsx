@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 
-import { getDefaultFilter } from "../../../hooks/use-filter-query/use-filter-query.utilities";
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { getDefaultFilter } from "../../../hooks/query/use-filter-query/use-filter-query.utilities";
 import { resolveMetrics } from "../../calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
 import { CalendarFilters } from "../calendar-filters/calendar-filters";

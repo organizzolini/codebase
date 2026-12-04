@@ -613,6 +613,14 @@
       ],
       "name": "^use-[a-z0-9-]+$"
     },
+    "hook-group-folder": {
+      "children": [
+        {
+          "ruleId": "hook-folder"
+        }
+      ],
+      "name": "^(?!use-)[a-z0-9-]+$"
+    },
     "infrastructure-project": {
       "children": [
         {
@@ -838,6 +846,9 @@
               "children": [
                 {
                   "ruleId": "hook-folder"
+                },
+                {
+                  "ruleId": "hook-group-folder"
                 }
               ],
               "name": "hooks"

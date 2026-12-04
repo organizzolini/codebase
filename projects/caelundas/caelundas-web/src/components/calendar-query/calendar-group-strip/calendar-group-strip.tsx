@@ -9,8 +9,8 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
+import { useStripLines } from "../../../hooks/query/use-strip-lines/use-strip-lines";
+import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/query/use-strip-lines/use-strip-lines.constants";
 import { TableGroupsContext } from "../../calendar-display/calendar-table/components/table-groups-provider/table-groups-provider.constants";
 import { QueryCascader } from "../query-cascader/query-cascader";
 import { FACET_POPOVER_CLASS_NAME } from "../query-cascader/query-cascader.constants";

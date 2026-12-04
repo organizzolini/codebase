@@ -13,7 +13,7 @@ import {
   EVENTS_CACHE,
   FACETS_CACHE,
 } from "../src/components/calendar-display/events-calendar/components/calendar-loader/calendar-loader.constants";
-import { METRICS_CACHE } from "../src/hooks/use-metric-layout/hooks/use-event-metrics/use-event-metrics.constants";
+import { METRICS_CACHE } from "../src/hooks/metrics/use-metric-layout/hooks/use-event-metrics/use-event-metrics.constants";
 
 import { installViewport } from "./viewport";
 

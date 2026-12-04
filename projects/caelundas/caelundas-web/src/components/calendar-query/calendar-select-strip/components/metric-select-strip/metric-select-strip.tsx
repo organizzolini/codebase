@@ -7,7 +7,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { METRIC_BRANCHES } from "../../../../calendar-display/calendar-metrics/calendar-metrics.constants";
 import { getMetricOptions } from "../../../../calendar-display/calendar-metrics/calendar-metrics.utilities";
 import { ChipMenu } from "../../../calendar-group-strip/components/chip-menu/chip-menu";

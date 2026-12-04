@@ -9,9 +9,9 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useStripLines } from "../../../hooks/use-strip-lines/use-strip-lines";
-import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/use-strip-lines/use-strip-lines.constants";
+import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useStripLines } from "../../../hooks/query/use-strip-lines/use-strip-lines";
+import { BUTTON_STRIP_CLASS_NAME } from "../../../hooks/query/use-strip-lines/use-strip-lines.constants";
 import { createEventGroupFields } from "../calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { createFacetMenu } from "../calendar-group-strip/components/facet-chip-menu/facet-chip-menu.utilities";
 import { StripFoldSection } from "../calendar-group-strip/components/strip-fold-button/strip-fold-section";

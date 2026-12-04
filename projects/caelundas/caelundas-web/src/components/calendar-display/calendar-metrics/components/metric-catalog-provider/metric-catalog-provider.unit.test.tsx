@@ -6,7 +6,7 @@ import {
   serveCalendarApi,
 } from "../../../../../../testing/calendar/calendar-api";
 import { CATALOG } from "../../../../../../testing/metrics/metric-catalog";
-import { useMetricCatalog } from "../../../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 
 import { MetricCatalogProvider } from "./metric-catalog-provider";
 import { CATALOG_CACHE } from "./metric-catalog-provider.constants";

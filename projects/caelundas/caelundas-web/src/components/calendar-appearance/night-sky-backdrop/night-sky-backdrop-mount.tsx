@@ -1,5 +1,5 @@
-import { useNightSkyOpacity } from "../../../hooks/use-night-sky/hooks/use-night-sky-opacity/use-night-sky-opacity";
-import { useNightSky } from "../../../hooks/use-night-sky/use-night-sky";
+import { useNightSkyOpacity } from "../../../hooks/calendar/use-night-sky/hooks/use-night-sky-opacity/use-night-sky-opacity";
+import { useNightSky } from "../../../hooks/calendar/use-night-sky/use-night-sky";
 
 import { NightSkyBackdrop } from "./night-sky-backdrop";
 import { BACKDROP_CLASS_NAME } from "./night-sky-backdrop.constants";

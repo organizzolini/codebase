@@ -1,4 +1,4 @@
-import { useRowLabelParts } from "../../../../../hooks/use-timeline-tree/use-row-label-parts";
+import { useRowLabelParts } from "../../../../../hooks/timeline/use-timeline-tree/use-row-label-parts";
 import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
 
 import type { ReactNode } from "react";

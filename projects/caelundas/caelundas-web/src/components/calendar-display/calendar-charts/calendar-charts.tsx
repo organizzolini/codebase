@@ -1,8 +1,8 @@
 import { useMemo } from "react";
 
-import { useCompactMetricFormat } from "../../../hooks/use-calendar-display/use-compact-metric-format";
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
-import { useMetricLayout } from "../../../hooks/use-metric-layout/use-metric-layout";
+import { useCompactMetricFormat } from "../../../hooks/calendar/use-calendar-display/use-compact-metric-format";
+import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricLayout } from "../../../hooks/metrics/use-metric-layout/use-metric-layout";
 import { listChartMetrics } from "../calendar-metrics/calendar-metrics.utilities";
 
 import {

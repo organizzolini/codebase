@@ -9,7 +9,7 @@ import {
   toOpenBranches,
 } from "./calendar-layout-menu.utilities";
 
-import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
+import type { UseCalendarDisplayResult } from "../../../hooks/calendar/use-calendar-display/use-calendar-display.types";
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 
 /**

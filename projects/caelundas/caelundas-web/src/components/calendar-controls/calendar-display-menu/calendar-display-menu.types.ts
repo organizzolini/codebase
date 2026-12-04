@@ -1,5 +1,5 @@
-import type { ConstellationListing } from "../../../hooks/use-night-sky/night-sky.types";
-import type { NightSkyOverrides } from "../../../hooks/use-night-sky/use-night-sky.types";
+import type { ConstellationListing } from "../../../hooks/calendar/use-night-sky/night-sky.types";
+import type { NightSkyOverrides } from "../../../hooks/calendar/use-night-sky/use-night-sky.types";
 import type { CalendarViewName } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.types";
 import type { CalendarSymbols } from "../../calendar-events/event-glyphs/calendar-symbols.types";
 

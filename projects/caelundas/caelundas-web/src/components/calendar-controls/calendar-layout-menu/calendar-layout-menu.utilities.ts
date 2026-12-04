@@ -15,7 +15,7 @@ import {
   VIEW_ICONS,
 } from "./calendar-layout-menu.constants";
 
-import type { UseCalendarDisplayResult } from "../../../hooks/use-calendar-display/use-calendar-display.types";
+import type { UseCalendarDisplayResult } from "../../../hooks/calendar/use-calendar-display/use-calendar-display.types";
 import type {
   CalendarViewName,
   TimelineScale,

@@ -409,7 +409,7 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
   },
   {
     description:
-      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application",
+      "A React hook folder — the hook, the result type it returns, and its unit test — in src/hooks of an existing React application, directly or in one grouping folder (src/hooks/<group>/)",
     inputs: defineInputs({
       name: z
         .string()
@@ -419,7 +419,10 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/hooks/*"],
+        patterns: [
+          "src/hooks/use-+([a-z0-9-])",
+          "src/hooks/*/use-+([a-z0-9-])",
+        ],
         tags: ["framework:react", "type:application"],
       },
     ],
@@ -442,7 +445,10 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
     }),
     instances: [
       {
-        patterns: ["src/hooks/*/use-+([a-z0-9-]).ts"],
+        patterns: [
+          "src/hooks/*/use-+([a-z0-9-]).ts",
+          "src/hooks/*/*/use-+([a-z0-9-]).ts",
+        ],
         tags: ["framework:react", "type:application"],
       },
     ],

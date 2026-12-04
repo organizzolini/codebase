@@ -1,4 +1,4 @@
-import { useCompactMetricFormat } from "../../../../../hooks/use-calendar-display/use-compact-metric-format";
+import { useCompactMetricFormat } from "../../../../../hooks/calendar/use-calendar-display/use-compact-metric-format";
 import {
   formatMetricChange,
   formatMetricValue,

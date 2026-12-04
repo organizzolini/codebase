@@ -9,7 +9,7 @@ import {
   PopoverTrigger,
 } from "@codebase/presentation";
 
-import { useCalendarDisplay } from "../../../hooks/use-calendar-display/use-calendar-display";
+import { useCalendarDisplay } from "../../../hooks/calendar/use-calendar-display/use-calendar-display";
 import { CALENDAR_VIEW_LABELS } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.constants";
 import { QueryCascader } from "../../calendar-query/query-cascader/query-cascader";
 import { CHIP_CLASS_NAME } from "../calendar-display-menu/calendar-display-menu.constants";

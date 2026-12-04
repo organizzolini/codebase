@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState } from "react";
 
 import { Gantt, GanttView } from "@codebase/presentation";
 
-import { useBarDialog } from "../../../hooks/use-bar-dialog/use-bar-dialog";
-import { useTimelineGroups } from "../../../hooks/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
-import { useTimelineTree } from "../../../hooks/use-timeline-tree/use-timeline-tree";
+import { useBarDialog } from "../../../hooks/query/use-bar-dialog/use-bar-dialog";
+import { useTimelineGroups } from "../../../hooks/timeline/use-timeline-tree/hooks/use-timeline-groups/use-timeline-groups";
+import { useTimelineTree } from "../../../hooks/timeline/use-timeline-tree/use-timeline-tree";
 import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { createTagRanks } from "../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
 import { DEFAULT_SORTS } from "../../calendar-query/calendar-sort-strip/calendar-sort-strip.constants";

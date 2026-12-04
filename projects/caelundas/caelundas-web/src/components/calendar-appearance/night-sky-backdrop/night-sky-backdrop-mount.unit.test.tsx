@@ -3,12 +3,12 @@ import { describe, expect, it, vi } from "vitest";
 
 import { NightSkyBackdropMount } from "./night-sky-backdrop-mount";
 
-vi.mock(import("../../../hooks/use-night-sky/use-night-sky"), () => ({
+vi.mock(import("../../../hooks/calendar/use-night-sky/use-night-sky"), () => ({
   useNightSky: () => ({ sky: '<svg role="img"><circle r="1"/></svg>' }),
 }));
 
 vi.mock(
-  import("../../../hooks/use-night-sky/hooks/use-night-sky-opacity/use-night-sky-opacity"),
+  import("../../../hooks/calendar/use-night-sky/hooks/use-night-sky-opacity/use-night-sky-opacity"),
   () => ({
     useNightSkyOpacity: () => ({ skyOpacity: 0.4 }),
   }),

@@ -1,4 +1,4 @@
-import { useMetricCatalog } from "../../../hooks/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
+import { useMetricCatalog } from "../../../hooks/metrics/use-metric-layout/hooks/use-metric-catalog/use-metric-catalog";
 import { CalendarCharts } from "../calendar-charts/calendar-charts";
 import { CalendarTotals } from "../calendar-totals/calendar-totals";
 

@@ -1,6 +1,6 @@
 import { useMemo } from "react";
 
-import { useCalendarNavigation } from "../../../hooks/use-calendar-navigation/use-calendar-navigation";
+import { useCalendarNavigation } from "../../../hooks/calendar/use-calendar-navigation/use-calendar-navigation";
 import { CalendarToolbar } from "../../calendar-controls/calendar-toolbar/calendar-toolbar";
 import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { CalendarMetrics } from "../calendar-metrics/calendar-metrics";

@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { NONE_OPEN } from "../../../hooks/use-metric-layout/use-metric-layout.constants";
+import { NONE_OPEN } from "../../../hooks/metrics/use-metric-layout/use-metric-layout.constants";
 import { isMetricView } from "../../calendar-display/events-calendar/components/calendar-views/calendar-views.utilities";
 import { listOfferedValues } from "../calendar-filters/components/event-filter-model/event-filter-fields.utilities";
 import { TagIcon } from "../tag-icon/tag-icon";

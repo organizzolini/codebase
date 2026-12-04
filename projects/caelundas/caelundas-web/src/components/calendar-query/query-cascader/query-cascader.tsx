@@ -2,7 +2,7 @@ import { useState } from "react";
 
 import { Cascader } from "@codebase/presentation";
 
-import { useScrollExpandedToTop } from "../../../hooks/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
+import { useScrollExpandedToTop } from "../../../hooks/query/use-tag-picker/hooks/use-scroll-expanded-to-top/use-scroll-expanded-to-top";
 
 import { QueryCascaderPanel } from "./components/query-cascader-panel/query-cascader-panel";
 import {

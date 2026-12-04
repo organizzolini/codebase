@@ -19,7 +19,7 @@ the file by hand:
 | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
 | Component folder            | `nx g conformetry:react-component-folder --name=user-card --project=<project>`                                                                                   | `src/components/user-card/`                   |
 | Component in a folder       | `nx g conformetry:react-component-file --name=user-avatar --module=user-card --project=<project>`                                                                | `src/components/user-card/user-avatar.tsx`    |
-| Hook folder                 | `nx g conformetry:react-hook-folder --name=use-user --project=<project>`                                                                                         | `src/hooks/use-user/`                         |
+| Hook folder                 | `nx g conformetry:react-hook-folder --name=use-user --project=<project>` (add `--directory=<path>/src/hooks/<group>` to land it in a grouping folder)           | `src/hooks/use-user/`, or `src/hooks/<group>/use-user/` |
 | Hook in a folder            | `nx g conformetry:react-hook-file --name=use-user-name --module=use-user --project=<project>`                                                                    | `src/hooks/use-user/use-user-name.ts`         |
 | Types, constants, utilities | `nx g conformetry:typescript-types-file --name=user-card --module=user-card --project=<project>` (also `typescript-constants-file`, `typescript-utilities-file`) | `src/components/user-card/user-card.types.ts` |
 | Route                       | `nx g conformetry:tanstack-route --name=word.$id --path=/word/$id --project=<project>`                                                                           | `src/routes/word.$id.tsx`                     |
@@ -47,7 +47,7 @@ that holds anything else:
 | `*.utilities.ts`                               | Function declarations                                                |
 
 `src/` holds `components/`, `hooks/`, and `routes/`, and every component and
-hook sits in a folder of its own with its `.types.ts`, `.constants.ts`, and
+hook sits in a folder of its own (a hooks folder that outgrows twelve entries groups its hook folders under feature folders, `src/hooks/<group>/use-<name>/`) with its `.types.ts`, `.constants.ts`, and
 `.utilities.ts`, the way a NestJS service sits in its module. `src/components/`
 holds feature folders — components that work together, such as the calendar's
 views — and each feature folder holds component folders. A component folder

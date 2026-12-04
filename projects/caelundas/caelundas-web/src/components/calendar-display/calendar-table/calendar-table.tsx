@@ -7,7 +7,7 @@ import {
 
 import { Table } from "@codebase/presentation";
 
-import { useTableRows } from "../../../hooks/use-table-rows/use-table-rows";
+import { useTableRows } from "../../../hooks/table/use-table-rows/use-table-rows";
 import { createEventGroupFields } from "../../calendar-query/calendar-group-strip/components/event-group-model/event-group-fields.utilities";
 import { AGENDA_DAY_COUNT } from "../events-calendar/components/calendar-views/calendar-views.constants";
 

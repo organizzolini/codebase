@@ -1,7 +1,7 @@
 import { ChevronDown, ChevronRight } from "lucide-react";
 
-import { useCompactMetricFormat } from "../../../../../hooks/use-calendar-display/use-compact-metric-format";
-import { useRowFigures } from "../../../../../hooks/use-metric-layout/use-row-figures";
+import { useCompactMetricFormat } from "../../../../../hooks/calendar/use-calendar-display/use-compact-metric-format";
+import { useRowFigures } from "../../../../../hooks/metrics/use-metric-layout/use-row-figures";
 import { TagLead } from "../../../../calendar-events/tag-lead/tag-lead";
 import { formatMetricValue } from "../../../calendar-metrics/calendar-metrics.utilities";
 import { TotalsChange } from "../totals-change/totals-change";

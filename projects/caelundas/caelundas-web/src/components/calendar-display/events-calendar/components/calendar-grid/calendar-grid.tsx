@@ -2,8 +2,8 @@ import { useMemo } from "react";
 
 import { EventCalendar, EventCalendarContent } from "@codebase/presentation";
 
-import { useCalendarClusters } from "../../../../../hooks/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
-import { useCalendarGridRenderers } from "../../../../../hooks/use-calendar-grid-renderers/use-calendar-grid-renderers";
+import { useCalendarClusters } from "../../../../../hooks/calendar/use-calendar-grid-renderers/hooks/use-calendar-clusters/use-calendar-clusters";
+import { useCalendarGridRenderers } from "../../../../../hooks/calendar/use-calendar-grid-renderers/use-calendar-grid-renderers";
 import { createTagRanks } from "../../../../calendar-query/calendar-group-strip/components/event-group-tree/event-group-sort.utilities";
 import { NO_NATIVE_TOOLTIP } from "../../events-calendar.constants";
 import { getViewLayout } from "../../events-calendar.utilities";
