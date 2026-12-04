@@ -6,9 +6,9 @@ import type {
   CodometerSymbolModifier,
 } from "@codometer/core";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Declaration kind per syntax kind; class-body callables count as `method`. */
 export const SYMBOL_KIND_BY_SYNTAX_KIND: Partial<

@@ -1,4 +1,4 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 import {
   CODOMETER_SEVERITIES,
@@ -153,7 +153,7 @@ const markdownOutputSchema = z
     },
   );
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Validates a configuration file; Zod silently drops removed fields. */
 export const codometerConfigurationSchema = z

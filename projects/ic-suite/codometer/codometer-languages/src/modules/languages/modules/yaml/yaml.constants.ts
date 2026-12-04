@@ -1,8 +1,8 @@
 import type { YamlResult } from "./yaml.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Empty metrics used to initialize analyzer state. */
 export const EMPTY_YAML_RESULT: YamlResult = {

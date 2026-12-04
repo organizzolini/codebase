@@ -1,8 +1,8 @@
 import type { SqlResult } from "./sql.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Block comment regex; one star at a time avoids slow backtracking. */
 export const SQL_BLOCK_COMMENT_PATTERN = /\/\*[^*]*\*+(?:[^/*][^*]*\*+)*\//g;

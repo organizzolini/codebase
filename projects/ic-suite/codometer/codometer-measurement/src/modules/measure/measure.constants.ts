@@ -1,8 +1,8 @@
 import type { CodeStatisticsResult } from "@codometer/core";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Language metrics when `codebase` ran no analysis: zero, not `undefined`. */
 export const EMPTY_CODE_STATISTICS_RESULT: CodeStatisticsResult = {

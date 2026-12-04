@@ -1,8 +1,8 @@
 import type { ShellResult } from "./shell.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Matches a function declaration in either POSIX or `function` form. */
 export const SHELL_FUNCTION_PATTERN =

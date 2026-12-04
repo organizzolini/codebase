@@ -50,9 +50,9 @@ export class UnknownConfigurationFileTypeError extends Error {
   }
 }
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Badge groups a counter renders into; misspellings fail the configuration. */
 export const CODOMETER_STATISTIC_GROUPS = [

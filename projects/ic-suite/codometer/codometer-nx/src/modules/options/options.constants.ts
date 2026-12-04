@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Name this plugin is registered under in a workspace's `nx.json`. */
 export const CODOMETER_NX_PLUGIN_NAME = "@codometer/nx";

@@ -2,9 +2,9 @@ import { z } from "zod";
 
 import type { JupyterResult } from "./jupyter.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Cell type of a notebook cell holding executable source. */
 export const CODE_CELL_TYPE = "code";

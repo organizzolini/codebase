@@ -1,8 +1,8 @@
 import type { MarkdownResult } from "./markdown.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const EMPTY_MARKDOWN_RESULT: MarkdownResult = {
   blockQuotes: 0,

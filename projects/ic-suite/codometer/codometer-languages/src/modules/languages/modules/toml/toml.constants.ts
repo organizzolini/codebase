@@ -1,8 +1,8 @@
 import type { TomlResult } from "./toml.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Matches an array-of-tables header, `[[name]]`. */
 export const TOML_ARRAY_TABLE_PATTERN = /^\[\[[^\]]+\]\]/;

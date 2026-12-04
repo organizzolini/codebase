@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Every manifest that can make a folder a project. */
 export const PROJECT_MANIFEST_GLOB = "**/{project.json,package.json}";

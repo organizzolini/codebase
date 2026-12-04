@@ -2,9 +2,9 @@ import { constants } from "node:zlib";
 
 import type { BrotliOptions } from "node:zlib";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Brotli quality for size analysis: the maximum, stated explicitly. */
 export const BROTLI_QUALITY = 11;

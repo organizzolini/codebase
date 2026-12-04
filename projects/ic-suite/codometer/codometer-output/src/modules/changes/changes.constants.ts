@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Glob for a project's codometer report, skipping `node_modules`. */
 export const REPORT_GLOBS = [

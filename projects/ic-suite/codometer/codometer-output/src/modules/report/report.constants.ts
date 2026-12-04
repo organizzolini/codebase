@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Separates a metric's target from its path, as limits do. */
 export const METRIC_NAME_SEPARATOR = ".";

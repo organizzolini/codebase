@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Heading the rendered section is filed under. */
 export const HEADING = "## ⏲️ Codometer";

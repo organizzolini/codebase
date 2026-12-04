@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Git's database directory, skipped by name, never measured. */
 export const GIT_DIRECTORY_NAME = ".git";

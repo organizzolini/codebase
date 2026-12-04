@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Output formats the command renders. */
 export const CONFIGURATION_FORMATS = ["json", "markdown"] as const;
