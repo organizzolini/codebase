@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** What `--check breadth` fails on: too many direct callees. */
 export const CHECK_BREADTH = "breadth";

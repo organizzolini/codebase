@@ -1,9 +1,9 @@
 import { CALLIDESCOPE_OUTPUT_FORMATS } from "../configuration/configuration.constants";
 import { InputError } from "../input/input.constants";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 // 🚫 Refusals
 

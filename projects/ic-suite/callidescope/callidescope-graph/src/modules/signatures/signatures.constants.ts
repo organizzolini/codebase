@@ -1,8 +1,8 @@
 import ts from "typescript";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Type rendering; aliases keep their names, as those say more. */
 export const SIGNATURE_FORMAT_FLAGS =

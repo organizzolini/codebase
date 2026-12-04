@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Framework-called methods; naming them stops orphan promotion. */
 export const LIFECYCLE_METHOD_NAMES = new Set([

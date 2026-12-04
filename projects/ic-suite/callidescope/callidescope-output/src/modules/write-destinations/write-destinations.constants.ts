@@ -1,8 +1,8 @@
 import type { ResolvedCallidescopeWriteConfiguration } from "@callidescope/configuration";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** How each anchored destination draws stacks. Keeps `mermaid` from printing trees. */
 export const MARKDOWN_DESTINATION_RENDERINGS = [

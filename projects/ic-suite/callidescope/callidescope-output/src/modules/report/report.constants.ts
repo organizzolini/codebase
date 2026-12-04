@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Marks the first frame of a printed call stack. */
 export const ENTRY_FRAME_PREFIX = "🚀";

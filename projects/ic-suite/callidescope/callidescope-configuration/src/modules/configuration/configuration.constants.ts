@@ -12,7 +12,7 @@ import type {
   WriteMarkdownOutput,
 } from "./configuration.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
 // 🔒 Project Configuration
 
@@ -87,7 +87,7 @@ const writeSchema = z
   })
   .optional();
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Extensions the configuration loader knows how to read. */
 export const SUPPORTED_CONFIGURATION_EXTENSIONS = new Set([

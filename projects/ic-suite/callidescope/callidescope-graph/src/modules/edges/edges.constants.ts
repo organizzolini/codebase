@@ -1,8 +1,8 @@
 import type { ResolvedCallSite } from "./edges.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Call leaving traced code: no edge, and no reported gap. */
 export const EXTERNAL_CALL: ResolvedCallSite = {
