@@ -78,7 +78,7 @@ export async function createTags(
 
             return trees.get(root.id);
           },
-          findRoots: async () => {
+          getRoots: async () => {
             await Promise.resolve();
 
             return [...trees.values()];

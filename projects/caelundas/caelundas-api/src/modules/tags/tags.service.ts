@@ -57,44 +57,6 @@ export class TagsService {
   // 🔏 Private Methods
 
   /**
-   * Every ancestor of each tag, closed over the parents it was found under.
-   */
-  private closeAncestors(
-    parents: ReadonlyMap<string, ReadonlySet<string>>,
-  ): Map<string, Set<string>> {
-    const closed = new Map<string, Set<string>>();
-    const visit = (id: string, trail: ReadonlySet<string>): Set<string> => {
-      const known = closed.get(id);
-
-      if (known !== undefined) {
-        return known;
-      }
-
-      const found = new Set<string>();
-
-      for (const parent of parents.get(id) ?? []) {
-        if (!trail.has(parent)) {
-          found.add(parent);
-
-          for (const above of visit(parent, new Set([...trail, id]))) {
-            found.add(above);
-          }
-        }
-      }
-
-      closed.set(id, found);
-
-      return found;
-    };
-
-    for (const id of parents.keys()) {
-      visit(id, new Set());
-    }
-
-    return closed;
-  }
-
-  /**
    * Each tag's parents, by id, with the path of one appearance of each.
    */
   private collectParents(
@@ -148,8 +110,8 @@ export class TagsService {
     node: GraphDescendantsTree<Tag>,
     parent: null | TagPath,
     found: {
+      ancestors: Map<string, Set<string>>;
       children: Map<string, Set<string>>;
-      parents: Map<string, Set<string>>;
       paths: Map<string, TagPath[]>;
     },
   ): void {
@@ -174,10 +136,15 @@ export class TagsService {
     found.paths.set(node.id, [...(found.paths.get(node.id) ?? []), path]);
 
     if (parent !== null) {
-      found.parents.set(
-        node.id,
-        (found.parents.get(node.id) ?? new Set<string>()).add(parent.tagId),
-      );
+      const above = found.ancestors.get(node.id) ?? new Set<string>();
+
+      above.add(parent.tagId);
+
+      for (const ancestor of found.ancestors.get(parent.tagId) ?? []) {
+        above.add(ancestor);
+      }
+
+      found.ancestors.set(node.id, above);
       found.children.set(
         parent.tagId,
         (found.children.get(parent.tagId) ?? new Set<string>()).add(node.id),
@@ -242,10 +209,10 @@ export class TagsService {
    * Reads the whole tag graph: each root with the tags beneath it, then every path, ancestor and child.
    */
   public async index(): Promise<TagIndex> {
-    const roots = await this.tags.findRoots();
+    const roots = await this.tags.getRoots();
     const found = {
+      ancestors: new Map<string, Set<string>>(),
       children: new Map<string, Set<string>>(),
-      parents: new Map<string, Set<string>>(),
       paths: new Map<string, TagPath[]>(),
     };
     const nodes = new Map<string, TagNode>();
@@ -289,7 +256,7 @@ export class TagsService {
     }
 
     return {
-      ancestors: this.closeAncestors(found.parents),
+      ancestors: found.ancestors,
       children: new Map([...found.children].map(([id, ids]) => [id, [...ids]])),
       nodes,
       paths: found.paths,

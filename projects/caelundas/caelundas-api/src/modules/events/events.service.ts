@@ -1,6 +1,12 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import { Repository } from "typeorm";
+import moment from "moment-timezone";
+import {
+  LessThan,
+  LessThanOrEqual,
+  MoreThanOrEqual,
+  Repository,
+} from "typeorm";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
@@ -20,7 +26,7 @@ import type { TagIndex } from "../tags/tags.types";
 import type { EventsRange, EventsReadOptions } from "./events-read.types";
 import type { EventsDatasetEntity } from "./events.entities";
 import type { EventRecord } from "./events.types";
-import type { ObjectLiteral, SelectQueryBuilder } from "typeorm";
+import type { FindOptionsWhere } from "typeorm";
 
 /**
  * Reads the calendar's events, tag facets and dataset span through the
@@ -69,27 +75,25 @@ export class EventsService {
   }
 
   /**
-   * Keeps the events a range names: the local days they touch, or the instants they overlap.
+   * The events a range names: the local days they touch, or the instants they overlap.
    */
-  private restrict<Entity extends ObjectLiteral>(
-    query: SelectQueryBuilder<Entity>,
-    range: EventsRange,
-  ): SelectQueryBuilder<Entity> {
-    if (range.dates !== undefined && range.dates !== null) {
-      query.andWhere(
-        "event.endLocalDay >= :from and event.startLocalDay <= :to",
-        { from: range.dates[0], to: range.dates[1] },
-      );
-    }
+  private restrict(range: EventsRange): FindOptionsWhere<CalendarEvent> {
+    const { dates, period } = range;
 
-    if (range.period !== undefined && range.period !== null) {
-      query.andWhere("event.start < :periodEnd and event.end >= :periodStart", {
-        periodEnd: new Date(range.period.end),
-        periodStart: new Date(range.period.start),
-      });
-    }
-
-    return query;
+    return {
+      ...(dates === undefined || dates === null
+        ? {}
+        : {
+            endLocalDay: MoreThanOrEqual(dates[0]),
+            startLocalDay: LessThanOrEqual(dates[1]),
+          }),
+      ...(period === undefined || period === null
+        ? {}
+        : {
+            end: MoreThanOrEqual(moment.utc(period.start)),
+            start: LessThan(moment.utc(period.end)),
+          }),
+    };
   }
 
   /**
@@ -182,13 +186,8 @@ export class EventsService {
   ): Promise<EventRecord[]> {
     const { grouping = [], index } = options;
     const [rows, links] = await Promise.all([
-      this.restrict(this.events.createQueryBuilder("event"), range).getMany(),
-      this.restrict(
-        this.links
-          .createQueryBuilder("link")
-          .innerJoin("link.calendarEvent", "event"),
-        range,
-      ).getMany(),
+      this.events.find({ where: this.restrict(range) }),
+      this.links.find({ where: { calendarEvent: this.restrict(range) } }),
     ]);
     const tagsOf = new Map<string, string[]>();
 

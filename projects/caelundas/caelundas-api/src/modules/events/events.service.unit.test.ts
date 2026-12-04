@@ -1,5 +1,7 @@
 import { getRepositoryToken } from "@nestjs/typeorm";
-import { describe, expect, it } from "vitest";
+import moment from "moment-timezone";
+import { LessThan, LessThanOrEqual, MoreThanOrEqual } from "typeorm";
+import { describe, expect, it, vi } from "vitest";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 import { buildTestingModule } from "@codebase/testing/nestjs";
@@ -23,6 +25,7 @@ import { EventsService } from "./events.service";
 
 import type { CalendarEventRowFields } from "../../../testing/calendar-event-rows";
 import type { EventRecord } from "./events.types";
+import type { Repository } from "typeorm";
 
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
@@ -33,9 +36,9 @@ async function build(
   linked: readonly (readonly [string, string])[] = [],
   raw: readonly unknown[] = [],
 ): Promise<{
-  eventBuilder: ReturnType<typeof createFakeQueryBuilder>;
+  eventFind: ReturnType<typeof vi.fn<Repository<CalendarEvent>["find"]>>;
   index: Awaited<ReturnType<typeof createTags>>["index"];
-  linkBuilder: ReturnType<typeof createFakeQueryBuilder>;
+  linkFind: ReturnType<typeof vi.fn<Repository<CalendarEventTag>["find"]>>;
   service: EventsService;
 }> {
   const { index, service: tags } = await createTags([
@@ -45,13 +48,15 @@ async function build(
       name: "Planet",
     },
   ]);
-  const eventBuilder = createFakeQueryBuilder(
-    rows.map((row) => createCalendarEventRow(row)),
-    raw,
-  );
-  const linkBuilder = createFakeQueryBuilder(
-    linked.map(([event, tag]) => createCalendarEventTagRow(event, tag)),
-  );
+  const eventBuilder = createFakeQueryBuilder([], raw);
+  const eventFind = vi
+    .fn<Repository<CalendarEvent>["find"]>()
+    .mockResolvedValue(rows.map((row) => createCalendarEventRow(row)));
+  const linkFind = vi
+    .fn<Repository<CalendarEventTag>["find"]>()
+    .mockResolvedValue(
+      linked.map(([event, tag]) => createCalendarEventTagRow(event, tag)),
+    );
   const { instance } = await buildTestingModule(EventsService, {
     providers: [
       EventFilterCalendarFieldsService,
@@ -64,16 +69,16 @@ async function build(
       { provide: TagsService, useValue: tags },
       {
         provide: getRepositoryToken(CalendarEvent),
-        useValue: { createQueryBuilder: () => eventBuilder },
+        useValue: { createQueryBuilder: () => eventBuilder, find: eventFind },
       },
       {
         provide: getRepositoryToken(CalendarEventTag),
-        useValue: { createQueryBuilder: () => linkBuilder },
+        useValue: { find: linkFind },
       },
     ],
   });
 
-  return { eventBuilder, index, linkBuilder, service: instance };
+  return { eventFind, index, linkFind, service: instance };
 }
 
 /** The ids of a list of events, in order. */
@@ -236,7 +241,7 @@ describe(EventsService, () => {
     it("bounds what it loads by the local days, or the instants, of the range", async () => {
       expect.hasAssertions();
 
-      const { eventBuilder, index, linkBuilder, service } = await build([]);
+      const { eventFind, index, linkFind, service } = await build([]);
 
       await service.findEvents(
         {
@@ -250,31 +255,30 @@ describe(EventsService, () => {
         { index },
       );
 
-      for (const builder of [eventBuilder, linkBuilder]) {
-        expect(builder.calls).toContainEqual([
-          "andWhere",
-          "event.endLocalDay >= :from and event.startLocalDay <= :to",
-          { from: "2026-03-01", to: "2026-03-09" },
-        ]);
-        expect(builder.calls).toContainEqual([
-          "andWhere",
-          "event.start < :periodEnd and event.end >= :periodStart",
-          {
-            periodEnd: new Date("2026-04-01T00:00:00Z"),
-            periodStart: new Date("2026-03-01T00:00:00Z"),
-          },
-        ]);
-      }
+      const where = {
+        end: MoreThanOrEqual(moment.utc("2026-03-01T00:00:00Z")),
+        endLocalDay: MoreThanOrEqual("2026-03-01"),
+        start: LessThan(moment.utc("2026-04-01T00:00:00Z")),
+        startLocalDay: LessThanOrEqual("2026-03-09"),
+      };
+
+      expect(eventFind).toHaveBeenCalledExactlyOnceWith({ where });
+      expect(linkFind).toHaveBeenCalledExactlyOnceWith({
+        where: { calendarEvent: where },
+      });
     });
 
     it("loads everything for an empty range", async () => {
       expect.hasAssertions();
 
-      const { eventBuilder, index, service } = await build([]);
+      const { eventFind, index, linkFind, service } = await build([]);
 
       await service.findEvents({ dates: null, period: null }, null, { index });
 
-      expect(eventBuilder.calls).toStrictEqual([]);
+      expect(eventFind).toHaveBeenCalledExactlyOnceWith({ where: {} });
+      expect(linkFind).toHaveBeenCalledExactlyOnceWith({
+        where: { calendarEvent: {} },
+      });
     });
 
     it("reads each level's group keys onto the event", async () => {
@@ -353,12 +357,12 @@ describe(EventsService, () => {
     it("finds no groups, and reads nothing, for no grouping", async () => {
       expect.hasAssertions();
 
-      const { eventBuilder, index, service } = await build([]);
+      const { eventFind, index, service } = await build([]);
 
       await expect(
         service.findGroups({}, null, { grouping: [], index, sort: [] }),
       ).resolves.toStrictEqual([]);
-      expect(eventBuilder.calls).toStrictEqual([]);
+      expect(eventFind).not.toHaveBeenCalled();
       expect(service.orderGroups([], [], { index })).toStrictEqual([]);
     });
   });
