@@ -58,7 +58,7 @@ export function QueryStripFacet(
       >
         <QueryCascader
           branchBoxes={many}
-          branchSplit={many}
+          branchTags={many}
           cascade={false}
           defaultExpanded={menu.defaultExpanded}
           items={menu.items}

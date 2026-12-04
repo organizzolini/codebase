@@ -1,16 +1,14 @@
 import { createElement } from "react";
 
-import { BranchSplitButton } from "../branch-split-button/branch-split-button";
-import { COUNT_BADGE_CLASS_NAME } from "../branch-split-button/branch-split-button.constants";
-import {
-  toCountText,
-  toSplitLevel,
-} from "../branch-split-button/branch-split-button.utilities";
 import { NodeMenu } from "../node-menu/node-menu";
-import { addNodeValues } from "../node-menu/node-menu.utilities";
+import {
+  addNodeValues,
+  countPicked,
+  toCountBadge,
+  toSpentRelations,
+} from "../node-menu/node-menu.utilities";
 
 import { ParentBox } from "./components/parent-box/parent-box";
-import { countPicked, toggleSplit } from "./query-cascader-split.utilities";
 import { SHARED_TAIL } from "./query-cascader.constants";
 
 import type { NodeRelation } from "../node-menu/node-menu.types";
@@ -20,7 +18,6 @@ import type {
   PickModel,
 } from "./query-cascader.types";
 import type { CascaderNode } from "@codebase/presentation";
-import type { ReactNode } from "react";
 
 // 🌎 Public Functions
 
@@ -58,7 +55,7 @@ export function listBranchRelations(
 }
 
 /**
- * A parent's box state: ticked when the parent is itself picked, else empty; leaves show on the split button and count.
+ * A parent's box state: ticked when the parent is itself picked, else empty; the tags beneath show on the count.
  */
 export function toBoxState(
   node: CascaderNode,
@@ -67,25 +64,6 @@ export function toBoxState(
   return context.canPick(node) && context.value.includes(node.value)
     ? "checked"
     : "empty";
-}
-
-/**
- * The chip right of a parent counting leaves picked over all; none when none are.
- */
-export function toCountBadge(picked: number, total: number): ReactNode {
-  const text = toCountText(picked, total);
-
-  return text === undefined
-    ? null
-    : createElement(
-        "span",
-        {
-          "aria-label": `${text} picked beneath`,
-          className: COUNT_BADGE_CLASS_NAME,
-          "data-slot": "branch-count",
-        },
-        text,
-      );
 }
 
 /**
@@ -112,7 +90,7 @@ export function toggleParentBox(
 // 🔏 Private Functions
 
 /**
- * The rows with an ellipsis menu at the right of every branch, whose items add the branch's children, descendants or leaves to the picks.
+ * The rows with each branch's picked count at the right and, given a verb, an ellipsis menu adding its tags.
  */
 export function toNodeMenuItems(
   items: readonly CascaderNode[],
@@ -120,7 +98,7 @@ export function toNodeMenuItems(
     onValueChange: (value: string[]) => void;
     relations: BranchRelations;
     value: readonly string[];
-    verb: string;
+    verb: string | undefined;
   }>,
 ): CascaderNode[] {
   const rows: CascaderNode[] = [];
@@ -138,21 +116,22 @@ export function toNodeMenuItems(
         trailing: createElement(
           "span",
           { className: "flex items-center gap-1" },
-          node.trailing === undefined
-            ? toCountBadge(
-                countPicked(relation.leaves, context.value),
-                relation.leaves.length,
-              )
-            : node.trailing,
-          createElement(NodeMenu, {
-            name: node.label,
-            onSelect: (selected: NodeRelation) => {
-              context.onValueChange(
-                addNodeValues(context.value, relation[selected]),
-              );
-            },
-            verb: context.verb,
-          }),
+          toCountBadge(
+            countPicked(relation.descendants, context.value),
+            relation.descendants.length,
+          ),
+          context.verb === undefined
+            ? null
+            : createElement(NodeMenu, {
+                disabled: toSpentRelations(context.value, relation),
+                name: node.label,
+                onSelect: (selected: NodeRelation) => {
+                  context.onValueChange(
+                    addNodeValues(context.value, relation[selected]),
+                  );
+                },
+                verb: context.verb,
+              }),
         ),
       });
     }
@@ -162,7 +141,7 @@ export function toNodeMenuItems(
 }
 
 /**
- * The rows with a box at every parent's head, and a split button when asked; presses pick the parent.
+ * The rows with a box at every parent's head; presses pick the parent.
  */
 export function toParentItems(
   items: readonly CascaderNode[],
@@ -181,7 +160,7 @@ export function toParentItems(
 }
 
 /**
- * The rows with a node menu at every branch when the list has a verb, else the rows as they are.
+ * The rows with a count and node menu at every branch given a verb or boxed parents, else unchanged.
  */
 export function withNodeMenus(
   rows: readonly CascaderNode[],
@@ -189,11 +168,12 @@ export function withNodeMenus(
   context: Readonly<{
     model: PickModel;
     onValueChange: (value: string[]) => void;
+    parentBoxes?: boolean | undefined;
     value: readonly string[];
     verb?: string | undefined;
   }>,
 ): CascaderNode[] {
-  return context.verb === undefined
+  return context.verb === undefined && context.parentBoxes !== true
     ? [...rows]
     : toNodeMenuItems(rows, {
         onValueChange: context.onValueChange,
@@ -242,15 +222,12 @@ function listValues(
 }
 
 /**
- * A parent's row: its children likewise, its icon led by its box and split button, and its count of leaves picked.
+ * A parent's row: its children likewise, its icon led by its box.
  */
 function toParentRow(
   node: CascaderNode,
   context: Readonly<ParentContext>,
 ): CascaderNode {
-  const leaves = context.leaves.get(node.value) ?? [];
-  const picked = countPicked(leaves, context.value);
-
   return {
     ...node,
     children: toParentItems(node.children ?? [], context),
@@ -266,22 +243,8 @@ function toParentRow(
         radio: node.radio,
         state: toBoxState(node, context),
       }),
-      context.split && leaves.length > 0
-        ? createElement(BranchSplitButton, {
-            level: toSplitLevel(
-              countPicked(leaves, context.value),
-              leaves.length,
-            ),
-            name: node.label,
-            onToggle: () => {
-              context.onValueChange(toggleSplit(leaves, context.value));
-            },
-            total: leaves.length,
-          })
-        : null,
       node.icon,
     ),
-    trailing: toCountBadge(picked, leaves.length),
   };
 }
 

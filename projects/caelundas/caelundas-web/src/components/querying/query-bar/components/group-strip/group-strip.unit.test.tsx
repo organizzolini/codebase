@@ -218,14 +218,17 @@ describe(GroupStrip, () => {
     expect(getSearch().group).toBeUndefined();
   });
 
-  it("gives a tag root a split button that ticks the tags beneath it", async () => {
+  it("gives a tag root a menu that groups by the tags beneath it", async () => {
     const { getSearch } = await renderStrip();
 
     fireEvent.click(screen.getByRole("button", { name: "Group" }));
     fireEvent.click(
       await screen.findByRole("button", {
-        name: /^Select all \d+ beneath Type/u,
+        name: "Group by tags beneath Type",
       }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Group by leaves" }),
     );
 
     await waitFor(() => {
@@ -256,7 +259,9 @@ describe(GroupStrip, () => {
           facets={FACETS}
           layout={layout}
         />,
-        { group: [] },
+        {
+          group: [],
+        },
       );
 
       expect(screen.queryByTestId("group-strip")).not.toBeNull();

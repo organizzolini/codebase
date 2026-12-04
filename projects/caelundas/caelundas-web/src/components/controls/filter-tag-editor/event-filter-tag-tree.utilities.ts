@@ -87,25 +87,9 @@ export function listTagRelation(
   id: string,
   relation: NodeRelation,
 ): string[] {
-  const shape = measureTags(items);
-  const start = items.findIndex((item) => item.value === id);
-  const depths = items.map((item) => readDepth(item));
-  const takes = {
-    children: (index: number) => depths[index] === Number(depths[start]) + 1,
-    descendants: () => true,
-    leaves: (index: number) => shape.leaf[index] === true,
-  }[relation];
-  const found = new Set<string>();
+  const index = items.findIndex((item) => item.value === id);
 
-  for (let index = start + 1; index < numberAt(shape.end, start); index += 1) {
-    const item = items.at(index);
-
-    if (item !== undefined && takes(index) && !readFolder(item)) {
-      found.add(item.value);
-    }
-  }
-
-  return [...found];
+  return readTagRelations(items, measureTags(items), index)[relation];
 }
 
 /**
@@ -171,6 +155,7 @@ export function toTagTreeRows(
   }>,
 ): TagTreeRow[] {
   const rows: TagTreeRow[] = [];
+  const shape = measureTags(items);
   let closedAt: number | undefined;
 
   for (const [index, item] of items.entries()) {
@@ -183,11 +168,7 @@ export function toTagTreeRows(
     const row = toTagTreeRow(items, { index, item }, options);
 
     if (row.hasChildren) {
-      row.selectedBelow = countSelectedBelow(
-        items,
-        { depth, index },
-        options.selected,
-      );
+      countBelow(row, readTagRelations(items, shape, index), options);
     }
 
     closedAt = row.hasChildren && !row.isExpanded ? depth : undefined;
@@ -198,27 +179,30 @@ export function toTagTreeRows(
 }
 
 /**
- * Counts the picked tags beneath the tag at an index.
+ * Sets what is picked beneath a tag, over all of it, and which relations would add nothing.
  */
-function countSelectedBelow(
-  items: readonly FilterOption[],
-  position: Readonly<{ depth: number; index: number }>,
-  selected: readonly unknown[],
-): number {
-  const { depth, index } = position;
-  let count = 0;
+function countBelow(
+  row: TagTreeRow,
+  below: Record<NodeRelation, string[]>,
+  options: Readonly<{
+    selected: readonly unknown[];
+    states?: ReadonlyMap<string, TagCheckState>;
+  }>,
+): void {
+  const picked = (ids: readonly string[]): number =>
+    ids.filter((id) =>
+      options.states === undefined
+        ? options.selected.includes(id)
+        : options.states.get(id) === "checked",
+    ).length;
 
-  for (const item of items.slice(index + 1)) {
-    if (readDepth(item) <= depth) {
-      break;
-    }
-
-    if (selected.includes(item.value)) {
-      count += 1;
-    }
-  }
-
-  return count;
+  row.selectedBelow = picked(below.descendants);
+  row.spent = {
+    children: picked(below.children) === below.children.length,
+    descendants: picked(below.descendants) === below.descendants.length,
+    leaves: picked(below.leaves) === below.leaves.length,
+  };
+  row.totalBelow = below.descendants.length;
 }
 
 /**
@@ -423,6 +407,45 @@ function readPicks(
 }
 
 /**
+ * The ids a tag's children, descendants and leaves offer to pick, each once and never a folder; none for a tag not listed.
+ */
+function readTagRelations(
+  items: readonly FilterOption[],
+  shape: TagShape,
+  start: number,
+): Record<NodeRelation, string[]> {
+  const found = {
+    children: new Set<string>(),
+    descendants: new Set<string>(),
+    leaves: new Set<string>(),
+  };
+  const first = items[start];
+  const childDepth = first === undefined ? 0 : readDepth(first) + 1;
+
+  for (let index = start + 1; index < numberAt(shape.end, start); index += 1) {
+    const item = items.at(index);
+
+    if (item !== undefined && !readFolder(item)) {
+      found.descendants.add(item.value);
+
+      if (readDepth(item) === childDepth) {
+        found.children.add(item.value);
+      }
+
+      if (shape.leaf[index] === true) {
+        found.leaves.add(item.value);
+      }
+    }
+  }
+
+  return {
+    children: [...found.children],
+    descendants: [...found.descendants],
+    leaves: [...found.leaves],
+  };
+}
+
+/**
  * Sets every leaf listed under one of `ids` to `value`: a tag under two parents is one tag, wherever it is listed.
  */
 function setLeavesById(
@@ -460,8 +483,10 @@ function toTagTreeRow(
     item,
     name: readName(item),
     selectedBelow: 0,
+    spent: { children: true, descendants: true, leaves: true },
     state:
       states?.get(item.value) ??
       (selected.includes(item.value) ? "checked" : "unchecked"),
+    totalBelow: 0,
   };
 }

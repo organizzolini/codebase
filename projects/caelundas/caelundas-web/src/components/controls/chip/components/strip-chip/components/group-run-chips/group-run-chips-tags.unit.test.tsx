@@ -156,76 +156,7 @@ describe("a chip of picked tags", () => {
     ]);
   });
 
-  it("ticks every leaf beneath a parent from its split button, not the parent itself", async () => {
-    const { onGroupingChange } = renderChips([
-      { field: "tag:sign", tags: ["aries"] },
-    ]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Aries" }));
-    await search("Planet");
-
-    const split = screen.getByRole("button", {
-      name: "Select all 2 beneath Planet",
-    });
-
-    expect(split.getAttribute("aria-pressed")).toBe("false");
-
-    fireEvent.click(split);
-
-    expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
-      { field: "tag:body", tags: ["jupiter", "neptune"] },
-      { field: "tag:sign", tags: ["aries"] },
-    ]);
-  });
-
-  it("keeps the split button and the parent's box independent of each other", async () => {
-    const { onGroupingChange } = renderChips([
-      { field: "tag:body", tags: ["planet"] },
-    ]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Planet" }));
-    await search("Planet");
-
-    // The parent is picked and no leaf beneath it is, so the split button is off.
-    expect(Object.hasOwn(findRow("Planet").dataset, "selected")).toBe(true);
-    expect(
-      screen
-        .getByRole("button", { name: "Select all 2 beneath Planet" })
-        .getAttribute("aria-pressed"),
-    ).toBe("false");
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Select all 2 beneath Planet" }),
-    );
-
-    expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
-      { field: "tag:body", tags: ["planet", "jupiter", "neptune"] },
-    ]);
-  });
-
-  it("clears every leaf from the pressed split button and leaves the parent's own pick", async () => {
-    const { onGroupingChange } = renderChips([
-      { field: "tag:body", tags: ["planet", "jupiter", "neptune"] },
-    ]);
-
-    fireEvent.click(screen.getByRole("button", { name: "Planet, 2 Planets" }));
-    await search("Planet");
-
-    const split = screen.getByRole("button", {
-      name: "Deselect all 2 beneath Planet",
-    });
-
-    expect(split.getAttribute("aria-pressed")).toBe("true");
-    expect(Object.hasOwn(findRow("Planet").dataset, "selected")).toBe(true);
-
-    fireEvent.click(split);
-
-    expect(onGroupingChange).toHaveBeenCalledExactlyOnceWith([
-      { field: "tag:body", tags: ["planet"] },
-    ]);
-  });
-
-  it("shows a parent partly ticked from the leaves beneath it, its own box clear and its split button half on, with a count", async () => {
+  it("draws no split button on a parent, and counts the tags picked beneath it", async () => {
     renderChips([{ field: "tag:body", tags: ["neptune"] }]);
 
     fireEvent.click(screen.getByRole("button", { name: "Neptune" }));
@@ -235,12 +166,8 @@ describe("a chip of picked tags", () => {
 
     expect(Object.hasOwn(row.dataset, "selected")).toBe(false);
     expect(Object.hasOwn(row.dataset, "indeterminate")).toBe(true);
-    expect(
-      screen
-        .getByRole("button", { name: "Select all 2 beneath Planet" })
-        .getAttribute("aria-pressed"),
-    ).toBe("mixed");
-    expect(screen.getAllByText("1/2").length).toBeGreaterThan(0);
+    expect(row.querySelector("[data-slot=branch-split-button]")).toBeNull();
+    expect(screen.getAllByText("1/3").length).toBeGreaterThan(0);
   });
 
   it("only opens a branch when its name is pressed, and picks it from its box", async () => {

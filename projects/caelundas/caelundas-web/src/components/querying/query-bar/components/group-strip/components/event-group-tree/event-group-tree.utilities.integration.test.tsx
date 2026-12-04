@@ -75,11 +75,14 @@ describe("event grouping", () => {
     );
     const api = readServedApi();
 
-    // A root has no box of its own: its split button picks the tags beneath it.
+    // A root has no box of its own: its menu picks the tags beneath it.
     fireEvent.click(
       within(await openGroupBy()).getByRole("button", {
-        name: /^Select all \d+ beneath Element/u,
+        name: "Group by tags beneath Element",
       }),
+    );
+    fireEvent.click(
+      await screen.findByRole("menuitem", { name: "Group by leaves" }),
     );
 
     // The tags picked also own a filter rule, which reads the events once more.

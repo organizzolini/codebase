@@ -97,50 +97,25 @@ describe(buildGroupSections, () => {
     ]);
   });
 
-  it("gives every parent row a split button and no leaf one", () => {
+  it("counts the tags beneath every parent row and gives no leaf one", () => {
     const { tags } = buildGroupSections(QUERY_EVENT, createQueryValue());
 
     expect(
-      tags.filter((item) => item.split !== undefined).map((item) => item.label),
+      tags.filter((item) => item.count !== undefined).map((item) => item.label),
     ).toStrictEqual(["Body", "Aspect", "Simple", "Major"]);
   });
 
-  it("picks every leaf beneath a parent from its split button, apart from the parent's own pick", () => {
+  it("counts how many tags beneath a parent are grouped by, apart from the parent's own pick", () => {
     const query = createQueryValue({
-      grouping: [{ field: "end-day" }],
+      grouping: [{ field: "tag:root-body", tags: ["tag-sun"] }],
       isDefaultGrouping: false,
     });
     const body = buildGroupSections(QUERY_EVENT, query).tags.find(
       (item) => item.label === "Body",
     );
 
-    expect(body?.split).toMatchObject({ level: "none", picked: 0, total: 2 });
+    expect(body?.count).toStrictEqual({ picked: 1, total: 2 });
     expect(body?.checked).toBe(false);
-
-    body?.split?.onToggle();
-
-    expect(query.onGroupingChange).toHaveBeenCalledWith([
-      { field: "end-day" },
-      { field: "tag:root-body", tags: ["tag-sun", "tag-mars"] },
-    ]);
-  });
-
-  it("presses the split button once every leaf is grouped by, and clears them on a second press", () => {
-    const query = createQueryValue({
-      grouping: [{ field: "tag:root-body", tags: ["tag-sun", "tag-mars"] }],
-      isDefaultGrouping: false,
-    });
-    const body = buildGroupSections(QUERY_EVENT, query).tags.find(
-      (item) => item.label === "Body",
-    );
-
-    expect(body?.split).toMatchObject({ level: "all", picked: 2, total: 2 });
-    // The root's own box is untouched by its leaves being picked.
-    expect(body?.checked).toBe(false);
-
-    body?.split?.onToggle();
-
-    expect(query.onGroupingChange).toHaveBeenCalledWith([]);
   });
 
   it("grays a tag the Group menu does not offer", () => {

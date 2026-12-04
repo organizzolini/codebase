@@ -8,9 +8,7 @@ import {
   ContextMenuSubTrigger,
 } from "@codebase/presentation";
 
-import { BranchSplitButton } from "../../../../controls/branch-split-button/branch-split-button";
-import { COUNT_BADGE_CLASS_NAME } from "../../../../controls/branch-split-button/branch-split-button.constants";
-import { toCountText } from "../../../../controls/branch-split-button/branch-split-button.utilities";
+import { toCountBadge } from "../../../../controls/node-menu/node-menu.utilities";
 import { SUBMENU_CLASS_NAME } from "../../event-query-menu.constants";
 
 import {
@@ -69,26 +67,11 @@ export function EventQuerySubmenu(
       }
       closeOnClick
     >
-      {item.split === undefined ? null : (
-        <BranchSplitButton
-          disabled={item.disabled === true}
-          level={item.split.level}
-          name={item.label}
-          onToggle={item.split.onToggle}
-          total={item.split.total}
-        />
-      )}
       {item.icon}
       <span className="truncate">{item.label}</span>
-      {item.split === undefined ||
-      toCountText(item.split.picked, item.split.total) === undefined ? null : (
-        <span
-          className={COUNT_BADGE_CLASS_NAME}
-          data-slot="branch-count"
-        >
-          {toCountText(item.split.picked, item.split.total)}
-        </span>
-      )}
+      {item.count === undefined
+        ? null
+        : toCountBadge(item.count.picked, item.count.total)}
       {item.detail === undefined ? null : (
         <span className="text-muted-foreground ml-auto truncate pl-3 text-xs">
           {item.detail}

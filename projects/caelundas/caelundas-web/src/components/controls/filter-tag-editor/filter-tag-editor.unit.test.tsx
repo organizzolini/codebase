@@ -117,18 +117,18 @@ describe(FilterTagEditor, () => {
     ).toBeDefined();
   });
 
-  it("says how many picks lie inside a closed tag", () => {
+  it("says how many of the tags beneath a tag are picked", () => {
     const { rerender } = render(
       <FilterTagEditor {...createProperties(["compound"])} />,
     );
 
     fireEvent.click(screen.getByRole("button", { name: "Collapse Aspect" }));
 
-    expect(screen.getByText("1")).toBeDefined();
+    expect(screen.getByText(/^1\/\d+$/u)).toBeDefined();
 
     rerender(<FilterTagEditor {...createProperties([])} />);
 
-    expect(screen.queryByText("1")).toBeNull();
+    expect(screen.queryByText(/^1\/\d+$/u)).toBeNull();
   });
 
   it("lists every match while searching, folded or not", () => {

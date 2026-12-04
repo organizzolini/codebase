@@ -9,7 +9,7 @@ export interface EventQueryTagRule {
     tag: Readonly<EventQueryTag>,
   ) => Pick<
     EventQueryItem,
-    "checked" | "direction" | "id" | "onSelect" | "split"
+    "checked" | "count" | "direction" | "id" | "onSelect"
   >;
   isEnabled: (tag: Readonly<EventQueryTag>) => boolean;
 }

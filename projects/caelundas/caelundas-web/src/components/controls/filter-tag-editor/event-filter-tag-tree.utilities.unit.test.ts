@@ -183,6 +183,38 @@ describe("tag tree", () => {
       ]);
     });
 
+    it("totals the tags beneath each tag and says which menu items would change nothing", () => {
+      const rows = toTagTreeRows(ITEMS, {
+        expanded: new Set(["aspect"]),
+        selected: ["major", "minor"],
+        showAll: false,
+        states: getTagStates(ITEMS, ["major", "minor"]),
+      });
+      const aspect = rows.find((row) => row.item.value === "aspect");
+
+      expect(aspect?.totalBelow).toBe(4);
+      expect(aspect?.selectedBelow).toBe(4);
+      expect(aspect?.spent).toStrictEqual({
+        children: true,
+        descendants: true,
+        leaves: true,
+      });
+
+      const partial = toTagTreeRows(ITEMS, {
+        expanded: new Set(["aspect"]),
+        selected: ["minor"],
+        showAll: false,
+        states: getTagStates(ITEMS, ["minor"]),
+      }).find((row) => row.item.value === "aspect");
+
+      expect(partial?.selectedBelow).toBe(1);
+      expect(partial?.spent).toStrictEqual({
+        children: false,
+        descendants: false,
+        leaves: false,
+      });
+    });
+
     it("counts the picks beneath each tag, at any depth", () => {
       const rows = toTagTreeRows(ITEMS, {
         expanded: NONE,

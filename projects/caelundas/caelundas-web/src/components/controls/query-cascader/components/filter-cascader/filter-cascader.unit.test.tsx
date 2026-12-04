@@ -36,7 +36,7 @@ const FIELDS = createEventFilterFields([
 ]);
 
 /**
- * Opens a field's row through its caret; pressing its split button ticks every value beneath it.
+ * Opens a field's row through its caret; pressing its box ticks nothing.
  */
 function openField(name: string): void {
   const caret = screen
@@ -161,10 +161,10 @@ describe(FilterCascader, () => {
     expect(screen.queryByText("Date")).toBeNull();
   });
 
-  it("ticks every value beneath a field from its split button, never from its name, and clears them again", () => {
+  it("never ticks a field from its name, and draws no split button", () => {
     const onQueryChange = vi.fn<(query: EventFilterQuery) => void>();
 
-    const { rerender } = render(
+    render(
       <FilterCascader
         fields={FIELDS}
         onQueryChange={onQueryChange}
@@ -175,37 +175,13 @@ describe(FilterCascader, () => {
     fireEvent.click(screen.getByText("Type"));
 
     expect(onQueryChange).not.toHaveBeenCalled();
-
     expect(
       screen
         .getByRole("checkbox", { name: "Pick Type" })
         .getAttribute("aria-disabled"),
     ).toBe("true");
-
-    fireEvent.click(
-      screen.getByRole("button", { name: "Select all 2 beneath Type" }),
-    );
-
-    const [ticked] = onQueryChange.mock.lastCall ?? [];
-
-    expect(ticked?.rules).toStrictEqual([
-      expect.objectContaining({
-        path: ["tag:type"],
-        value: ["aspect", "ingress"],
-      }),
-    ]);
-
-    rerender(
-      <FilterCascader
-        fields={FIELDS}
-        onQueryChange={onQueryChange}
-        query={ticked ?? EMPTY_EVENT_FILTER}
-      />,
-    );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Deselect all 2 beneath Type" }),
-    );
-
-    expect(onQueryChange.mock.lastCall?.[0].rules).toStrictEqual([]);
+    expect(
+      document.querySelector("[data-slot=branch-split-button]"),
+    ).toBeNull();
   });
 });

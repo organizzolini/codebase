@@ -1,3 +1,4 @@
+import type { NodeRelation } from "../node-menu/node-menu.types";
 import type { FilterOption } from "@codebase/presentation";
 
 // 🏷️ Types
@@ -41,13 +42,20 @@ export interface TagTreeRow {
   item: FilterOption;
   name: string;
   /**
-   * How many of the picked tags lie beneath this one, so a closed tag still
-   * says there are picks inside it.
+   * How many of the tags beneath this one are picked.
    */
   selectedBelow: number;
+  /**
+   * Which of its menu's items would change nothing: all its tags are picked.
+   */
+  spent: Record<NodeRelation, boolean>;
   /**
    * Whether the tag is picked, partly picked through the tags beneath it, or
    * not picked.
    */
   state: TagCheckState;
+  /**
+   * How many tags lie beneath this one, never a folder, each once.
+   */
+  totalBelow: number;
 }

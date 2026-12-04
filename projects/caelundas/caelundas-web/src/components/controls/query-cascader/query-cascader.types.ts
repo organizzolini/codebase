@@ -11,18 +11,13 @@ export type BranchRelations = ReadonlyMap<
 /** A branch's state: all rows ticked, none can be, or some not. */
 export type BranchState = "full" | "none" | "open";
 
-/** What a parent's rows read from: its leaves and the picks. */
+/** What a parent's rows read: its pick state and the picks. */
 export interface ParentContext {
   /**
    * Whether a parent is a pick of its own.
    */
   canPick: (node: CascaderNode) => boolean;
-  leaves: ReadonlyMap<string, readonly string[]>;
   onValueChange: (value: string[]) => void;
-  /**
-   * Whether each parent also has a split button.
-   */
-  split: boolean;
   value: readonly string[];
 }
 

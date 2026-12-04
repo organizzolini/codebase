@@ -1,5 +1,4 @@
 import type { FacetValueFieldsFragment } from "../../../graphql/generated/operations";
-import type { SplitLevel } from "../../controls/branch-split-button/branch-split-button.types";
 import type { EventFilterQuery } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.types";
 import type {
   EventGroupField,
@@ -15,6 +14,10 @@ import type { ReactNode } from "react";
  */
 export interface EventQueryItem {
   checked: boolean;
+  /**
+   * How many of the tags beneath a parent are picked, over all of them.
+   */
+  count?: undefined | { picked: number; total: number };
   /**
    * How far beneath its tag root a tag sits, which indents it; 0 for the root itself or a timing.
    */
@@ -32,17 +35,6 @@ export interface EventQueryItem {
   id: string;
   label: string;
   onSelect: () => void;
-  /**
-   * The row's split button, for a parent: whether every leaf beneath it is picked, and the press that picks or clears them all.
-   */
-  split?:
-    | undefined
-    | {
-        level: SplitLevel;
-        onToggle: () => void;
-        picked: number;
-        total: number;
-      };
 }
 
 /**

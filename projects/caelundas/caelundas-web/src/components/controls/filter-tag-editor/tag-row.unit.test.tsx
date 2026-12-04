@@ -13,7 +13,9 @@ const ROW: TagTreeRow = {
   item: { description: "400 events", label: "Aspect", value: "aspect" },
   name: "Aspect",
   selectedBelow: 2,
+  spent: { children: false, descendants: false, leaves: true },
   state: "partial",
+  totalBelow: 5,
 };
 
 function renderRow(
@@ -52,10 +54,10 @@ describe(TagRow, () => {
       screen.getByRole("button", { name: "Filter by tags beneath Aspect" }),
     );
     fireEvent.click(
-      await screen.findByRole("menuitem", { name: "Filter by leaves" }),
+      await screen.findByRole("menuitem", { name: "Filter by children" }),
     );
 
-    expect(onRelation).toHaveBeenCalledExactlyOnceWith("aspect", "leaves");
+    expect(onRelation).toHaveBeenCalledExactlyOnceWith("aspect", "children");
   });
 
   it("draws the tag's icon before its name", () => {
@@ -137,10 +139,34 @@ describe(TagRow, () => {
     expect(row.querySelector("[data-slot=checkbox]")).toBeNull();
   });
 
-  it("counts the picks inside a closed tag", () => {
-    renderRow();
+  it("counts the picks beneath a tag over all its tags, open or closed", () => {
+    renderRow({ row: { ...ROW, isExpanded: true } });
 
-    expect(screen.getByText("2")).toBeDefined();
+    expect(screen.getByText("2/5")).toBeDefined();
+  });
+
+  it("draws no count while nothing beneath is picked", () => {
+    renderRow({ row: { ...ROW, selectedBelow: 0 } });
+
+    expect(document.querySelector("[data-slot=branch-count]")).toBeNull();
+  });
+
+  it("grays the menu items that would change nothing", async () => {
+    renderRow();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Filter by tags beneath Aspect" }),
+    );
+
+    const children = await screen.findByRole("menuitem", {
+      name: "Filter by children",
+    });
+
+    expect(children.getAttribute("aria-disabled")).toBeNull();
+    expect(
+      screen
+        .getByRole("menuitem", { name: "Filter by leaves" })
+        .getAttribute("aria-disabled"),
+    ).toBe("true");
   });
 
   it("says where else a tag under two parents sits, with the full paths on hover", () => {
@@ -161,6 +187,7 @@ describe(TagRow, () => {
           name: "Venus",
           selectedBelow: 0,
           state: "unchecked",
+          totalBelow: 0,
         }}
       />,
     );

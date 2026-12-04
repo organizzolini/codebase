@@ -1,12 +1,11 @@
 import { createElement } from "react";
 
-import { toSplitLevel } from "../../../../../../controls/branch-split-button/branch-split-button.utilities";
 import { getRootGrouping } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-group-fields.utilities";
 import {
   DERIVED_EDGES,
   DERIVED_GROUPS,
 } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-model/event-groups.constants";
-import { listLeafIds } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-tags/event-group-tags.utilities";
+import { listDescendantIds } from "../../../../../../querying/query-bar/components/group-strip/components/event-group-tags/event-group-tags.utilities";
 import {
   toGroupingChange,
   toGroupValue,
@@ -59,11 +58,9 @@ export function buildGroupSections(
   sections.tags = buildTagItems(event, fields, {
     describe: (tag) => ({
       checked: ticked.includes(tag.id),
+      count: countTag(tag, ticked),
       id: tag.id,
       onSelect: select(tag.id),
-      split: splitTag(tag, ticked, (next) => {
-        onGroupingChange(toGroupingChange(next, { fields, grouping }));
-      }),
     }),
     isEnabled: isTagGroupable,
   });
@@ -86,41 +83,27 @@ export function buildGroupSections(
 }
 
 /**
+ * A parent tag's count: how many of the tags beneath it are ticked over all of them; none without tags beneath.
+ */
+export function countTag(
+  tag: Readonly<EventQueryTag>,
+  ticked: readonly string[],
+): EventQueryItem["count"] {
+  const below = listDescendantIds(tag.field.values, tag.value?.path ?? "");
+
+  return below.length === 0
+    ? undefined
+    : {
+        picked: below.filter((id) => ticked.includes(id)).length,
+        total: below.length,
+      };
+}
+
+/**
  * Whether a grouping takes the tag: its root or the tag itself is not kept out of the Group menu.
  */
 export function isTagGroupable(tag: Readonly<EventQueryTag>): boolean {
   return tag.value === undefined
     ? tag.field.menus.isGroupable
     : tag.value.isGroupable;
-}
-
-/**
- * A parent tag's split button: every leaf picked, or cleared when all are; none without leaves.
- */
-export function splitTag(
-  tag: Readonly<EventQueryTag>,
-  ticked: readonly string[],
-  apply: (next: string[]) => void,
-): EventQueryItem["split"] {
-  const leaves = listLeafIds(tag.field.values, tag.value?.path ?? "");
-
-  if (leaves.length === 0) {
-    return undefined;
-  }
-
-  const picked = leaves.filter((leaf) => ticked.includes(leaf)).length;
-  const level = toSplitLevel(picked, leaves.length);
-
-  return {
-    level,
-    onToggle: () => {
-      apply(
-        level === "all"
-          ? ticked.filter((id) => !leaves.includes(id))
-          : [...new Set([...ticked, ...leaves])],
-      );
-    },
-    picked,
-    total: leaves.length,
-  };
 }

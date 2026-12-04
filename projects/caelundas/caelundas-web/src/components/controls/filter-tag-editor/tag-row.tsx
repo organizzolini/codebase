@@ -3,13 +3,14 @@ import { ChevronDown, ChevronRight } from "lucide-react";
 import { Checkbox } from "@codebase/presentation";
 
 import { NodeMenu } from "../node-menu/node-menu";
+import { toCountBadge } from "../node-menu/node-menu.utilities";
 
 import {
   INDENT_REM,
   INDETERMINATE_CLASS_NAME,
   TAG_NOTE,
 } from "./filter-tag-editor.constants";
-import { describeHandle, showsPickCount } from "./filter-tag-editor.utilities";
+import { describeHandle } from "./filter-tag-editor.utilities";
 import { TagRowDetail } from "./tag-row-detail";
 
 import type { NodeRelation } from "../node-menu/node-menu.types";
@@ -127,17 +128,14 @@ export function TagRow(properties: Readonly<TagRowProperties>): ReactNode {
             note={note}
           />
         </span>
-        {showsPickCount(row) ? (
-          <span className="bg-primary text-primary-foreground shrink-0 rounded-full px-1.5 text-xs tabular-nums">
-            {row.selectedBelow}
-          </span>
-        ) : null}
         {item.description === undefined ? null : (
           <span className="text-muted-foreground shrink-0 text-xs tabular-nums">
             {item.description}
           </span>
         )}
+        {toCountBadge(row.selectedBelow, row.totalBelow)}
         <NodeMenu
+          disabled={row.spent}
           hidden={!row.hasChildren}
           name={row.name}
           onSelect={(relation) => {

@@ -33,9 +33,9 @@ export interface QueryCascaderProperties {
    */
   branchBoxes?: boolean;
   /**
-   * Whether a branch box is its own tag, with a split button for its leaves; needs `branchBoxes`.
+   * Whether a branch box is its own tag, never its leaves; needs `branchBoxes`.
    */
-  branchSplit?: boolean;
+  branchTags?: boolean;
   /**
    * Whether ticking a branch ticks everything beneath it, as picking several does by default; only when several can be picked.
    */
@@ -96,7 +96,7 @@ export function QueryCascader(
   const {
     actions = [],
     branchBoxes,
-    branchSplit,
+    branchTags,
     multiple = false,
     cascade = multiple,
     className,
@@ -124,7 +124,7 @@ export function QueryCascader(
   // 🏗 Setup
   const model = toPickModel(items, {
     branchBoxes,
-    branchSplit,
+    branchTags,
     cascade,
     parentBoxes,
     selectable,

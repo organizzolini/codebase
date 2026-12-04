@@ -3,7 +3,7 @@ import { Check } from "lucide-react";
 import {
   keepPress,
   swallowPress,
-} from "../../../branch-split-button/branch-split-button.utilities";
+} from "../../../node-menu/node-menu.utilities";
 
 import {
   keepKey,

@@ -31,10 +31,3 @@ export function describeAlsoUnder(
 export function describeHandle(row: TagTreeRow): string {
   return `${row.isExpanded ? "Collapse" : "Expand"} ${row.name}`;
 }
-
-/**
- * Whether a row shows how many tags beneath it are picked: when it has tags beneath, is closed, and has some picked.
- */
-export function showsPickCount(row: TagTreeRow): boolean {
-  return row.hasChildren && !row.isExpanded && row.selectedBelow > 0;
-}

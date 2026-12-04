@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   listBranchRelations,
   toBoxState,
-  toCountBadge,
   toggleParentBox,
   toNodeMenuItems,
   toParentItems,
@@ -25,10 +24,6 @@ const LUNAR: CascaderNode = {
   label: "Lunar",
   value: "lunar",
 };
-const LEAVES = new Map([
-  ["lunar", ["new", "full", "apogee"]],
-  ["phase", ["new", "full"]],
-]);
 
 /**
  * The context of a list where only Phase is a pick of its own.
@@ -36,9 +31,7 @@ const LEAVES = new Map([
 function contextOf(value: string[]): ParentContext {
   return {
     canPick: (node) => node.value !== "lunar",
-    leaves: LEAVES,
     onValueChange: () => {},
-    split: true,
     value,
   };
 }
@@ -101,15 +94,6 @@ describe("a parent's box", () => {
     });
   });
 
-  describe(toCountBadge, () => {
-    it("counts the leaves picked over all of them, and draws nothing for none", () => {
-      expect(toCountBadge(0, 2)).toBeNull();
-      expect(toCountBadge(1, 3)).toMatchObject({
-        props: { children: "1/3" },
-      });
-    });
-  });
-
   describe(toParentItems, () => {
     it("leaves a leaf as it is and gives a parent a box in its icon", () => {
       const [lunar] = toParentItems([LUNAR], contextOf([]));
@@ -140,11 +124,11 @@ describe("a parent's box", () => {
       expect(row?.children).toStrictEqual([]);
     });
 
-    it("keeps a row's own trailing node ahead of the menu", () => {
-      const [row] = toNodeMenuItems(
-        [{ label: "X", trailing: "own", value: "x" }],
-        context,
-      );
+    it("draws no menu without a verb, only the count", () => {
+      const [row] = toNodeMenuItems([{ label: "X", value: "x" }], {
+        ...context,
+        verb: undefined,
+      });
 
       expect(row?.trailing).toBeDefined();
     });

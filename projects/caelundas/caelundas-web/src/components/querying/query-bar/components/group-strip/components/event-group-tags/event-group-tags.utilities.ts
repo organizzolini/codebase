@@ -36,6 +36,24 @@ export function listChildTags(
 }
 
 /**
+ * The ids of the tags beneath the tag at a path, each once; none for a path of no tag beneath.
+ */
+export function listDescendantIds(
+  values: readonly FacetValueFieldsFragment[],
+  above: string,
+): string[] {
+  const found = new Set<string>();
+
+  for (const value of values) {
+    if (above === "" || value.path.startsWith(`${above} / `)) {
+      found.add(value.id);
+    }
+  }
+
+  return [...found];
+}
+
+/**
  * The ids of the tags with none beneath them, under the tag at a path or the root's own when none, each once.
  */
 export function listLeafIds(

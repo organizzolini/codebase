@@ -153,7 +153,7 @@ export function GroupStrip(
               value={rowValues}
               verb="Group"
               branchBoxes
-              branchSplit
+              branchTags
               multiple
               parentBoxes
             />
