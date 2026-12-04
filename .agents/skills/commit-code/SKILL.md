@@ -75,7 +75,7 @@ Keeping a branch scoped to one project or module (see the root [AGENTS.md](../..
 | Scope            | Description                                                                                                     |
 | ---------------- | --------------------------------------------------------------------------------------------------------------- |
 | `ic-suite`       | Code measurement and validation toolchains and their shared conventions                                         |
-| `affirmancy`     | Python Jupyter notebook application for LangGraph affirmation generation                                        |
+| `affirmancy`     | NestJS CLI and Postgres schema that generate affirmations through OpenRouter                                    |
 | `caelundas`      | Node.js CLI for astronomical calendar generation (NASA JPL ephemeris)                                           |
 | `configuration`  | Workspace root config files (tsconfig, eslint, vitest, nx.json, etc.)                                           |
 | `compliance`     | GitHub issue and pull request metadata, repository governance, and external resource policies                   |
@@ -87,6 +87,7 @@ Keeping a branch scoped to one project or module (see the root [AGENTS.md](../..
 | `deployments`    | GitHub Actions workflows and CI/CD pipeline configuration                                                       |
 | `documentation`  | Markdown docs, skills, planning files, and AGENTS.md files                                                      |
 | `identity`       | Static GitHub profile README project (markdown and assets)                                                      |
+| `inference`      | Shared OpenRouter inference module                                                                              |
 | `infrastructure` | Helm charts, Terraform configs, and Kubernetes resources                                                        |
 | `installation`   | Developer-machine setup: environment files, dependencies, shell config, software                                |
 | `integration`    | CI plumbing: steps around a CI job (affected run, Nx task-cache database)                                       |

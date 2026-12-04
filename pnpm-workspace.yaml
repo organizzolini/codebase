@@ -8,6 +8,7 @@ packages:
   - integration
   - projects/*
   - projects/common/*
+  - projects/affirmancy/*
   - projects/caelundas/*
   - "!projects/caelundas"
   - projects/ic-suite/callidescope/*
@@ -35,10 +36,10 @@ allowBuilds:
   unrs-resolver: true
 minimumReleaseAge: 10080
 # Versions inside the window that fix an advisory, so remove each once it is a week old: cross-spawn@7.1.0
-# fixes GHSA-ghv9-86vm-4v8m, and tar@8.0.0 fixes GHSA-25mm-r35j-6hgm.
+# fixes GHSA-ghv9-86vm-4v8m, and tar@8.0.2 fixes GHSA-25mm-r35j-6hgm and GHSA-7c32-79xj-j3jp.
 minimumReleaseAgeExclude:
   - cross-spawn@7.1.0
-  - tar@8.0.0
+  - tar@8.0.2
 catalogMode: strict
 cleanupUnusedCatalogs: true
 overrides:
@@ -58,7 +59,7 @@ overrides:
   minimatch@>=7.0.0 <11.0.8: ^11.0.8
   multer@<2.5.0: ^2.5.0
   re2js@<2.8.7: ^2.8.7
-  tar@>=7.5.22 <8.0.0: ^8.0.0
+  tar@>=7.5.22 <8.0.2: ^8.0.2
   undici@>=6.0.0 <6.29.1: ^6.29.1
   undici@>=7.0.0 <7.30.1: ^7.30.1
   ws@>=8.0.0 <8.23.0: ^8.23.0
@@ -79,6 +80,11 @@ catalog:
   "@graphql-codegen/typescript-msw": ^5.0.0
   "@graphql-codegen/typescript-operations": ^7.0.0
   "@graphql-typed-document-node/core": ^3.2.0
+  "@langchain/core": ^1.5.1
+  "@langchain/langgraph": ^1.7.5
+  "@langchain/langgraph-checkpoint-postgres": ^1.1.4
+  "@langchain/openrouter": ^0.4.26
+  "@mozilla/readability": ^0.6.0
   "@nestjs/apollo": ^14.0.2
   "@nestjs/common": ^11.1.21 || ^12.0.1
   "@nestjs/config": ^12.0.0
@@ -115,6 +121,7 @@ catalog:
   "@testing-library/react": ^16.3.2
   "@types/cheerio-tableparser": ^1.0.0
   "@types/eslint-plugin-jsx-a11y": ^6.10.1
+  "@types/jsdom": ^30.0.0
   "@types/lodash": ^4.17.24
   "@types/mdast": ^4.0.4
   "@types/mustache": ^4.2.6

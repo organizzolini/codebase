@@ -18,6 +18,7 @@ callsites
 callidescopeignore
 capitalisation
 capitalised
+carryforward
 cascader
 categorise
 checkpointing
@@ -56,6 +57,7 @@ dunder
 effectful
 elipssis
 embla
+emotable
 epubs
 esconfig
 eslint
@@ -207,6 +209,7 @@ shiftsmart
 shiki
 shortstat
 signingkey
+sluggable
 smallint
 smol
 splitlines
@@ -228,6 +231,7 @@ superproject
 svgs
 swipeable
 Synchronizable
+symbolizable
 syncpack
 syncpackrc
 tailwindcss
@@ -286,3 +290,4 @@ zodv4
 nohup
 setsid
 zodv4
+varchar

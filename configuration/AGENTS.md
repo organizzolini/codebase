@@ -69,6 +69,25 @@ glossary on the default branch, adding new words and removing stale ones, the
 way it writes the callidescope, codependix, and codometer reports. To see a
 project's words sooner, run `nx run <project>:coinagerie-check:write`.
 
+## Python tooling without a Python project
+
+No project is written in Python since affirmancy moved to TypeScript, but the
+Python tooling stays: `configuration/python/pyproject.toml` is a uv workspace
+root with an empty `members` list, and its `dev` dependency group still hosts
+`sqlfluff`, `yamllint`, `shellcheck-py`, `vulture`, and `zizmor`. This
+project's `vulture`, `yaml-lint`, `shellcheck`, and `zizmor` targets run four
+of them; the `sqlfluff-lint` and `sqlfluff-format` targets, defined for every
+project in `nx.json`, run the fifth. After
+changing it, regenerate the lockfile with `uv lock` from `configuration/python`;
+a stale `members` entry breaks every `uv run` target. The
+`jupyter-notebook-application` conformetry template stays with `instances: []`,
+so the next Python application starts from it rather than from scratch. A new
+Python project is listed under `members` and gets an `instances` pattern.
+`projects/affirmancy` is no longer in knip's `ignoreWorkspaces` or fallow's
+`ignorePatterns`: the three TypeScript projects are analyzed like any other.
+The `affirmancy` cspell dictionary holds the Latin, Hebrew, Sanskrit, and
+Norse terms the seeds and prompts use; prune a word when no file uses it.
+
 ## In the graph, and out of releases
 
 Every project depends on `configuration` in the Nx graph, because each project's
@@ -90,9 +109,9 @@ tool configs import it. Keep that: it is true, and `nx affected` uses it.
 
 ## Where each caller names these targets
 
-| Caller                       | Targets                                                                                                                                                                                                                                                             |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `continuous-integration.yml` | `lint-code`, `format-code`, `deprecate-code`, `secure-code`, `build-projects`, and the leaves of `guard-code` (a leg each for `callidescope-restrict`, `codependix-bound` and `conformetry-validate`, the rest in Guard), through `nx affected`                     |
-| `continuous-deployment.yml`  | `callidescope:write`, `codependix:write`, `codometer:write`                                                                                                                                                                                                         |
-| `lint-staged.config.ts`      | `sherif`, `syncpack` through `nx run-many`, the rest through `nx affected`                                                                                                                                                                                          |
-| `.husky/*`                   | `commitlint`, `validate-branch-name`, `lint-staged`, invoked directly                                                                                                                                                                                               |
+| Caller                       | Targets                                                                                                                                                                                                                                         |
+| ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `continuous-integration.yml` | `lint-code`, `format-code`, `deprecate-code`, `secure-code`, `build-projects`, and the leaves of `guard-code` (a leg each for `callidescope-restrict`, `codependix-bound` and `conformetry-validate`, the rest in Guard), through `nx affected` |
+| `continuous-deployment.yml`  | `callidescope:write`, `codependix:write`, `codometer:write`                                                                                                                                                                                     |
+| `lint-staged.config.ts`      | `sherif`, `syncpack` through `nx run-many`, the rest through `nx affected`                                                                                                                                                                      |
+| `.husky/*`                   | `commitlint`, `validate-branch-name`, `lint-staged`, invoked directly                                                                                                                                                                           |

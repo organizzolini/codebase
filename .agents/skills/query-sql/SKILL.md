@@ -21,10 +21,11 @@ Use this skill when you need to:
 - `psql` (PostgreSQL client) must be installed locally.
 - Know which project's data you are querying. Each database-backed project has its own database, schema, and role:
 
-  | Project     | Database                | Schema      | Role / password                             |
-  | ----------- | ----------------------- | ----------- | ------------------------------------------- |
-  | `lexico`    | `lexico_development`    | `lexico`    | `lexico_username` / `lexico_password`       |
-  | `meanderaw` | `meanderaw_development` | `meanderaw` | `meanderaw_username` / `meanderaw_password` |
+  | Project      | Database                 | Schema       | Role / password                               |
+  | ------------ | ------------------------ | ------------ | --------------------------------------------- |
+  | `affirmancy` | `affirmancy_development` | `affirmancy` | `affirmancy_username` / `affirmancy_password` |
+  | `lexico`     | `lexico_development`     | `lexico`     | `lexico_username` / `lexico_password`         |
+  | `meanderaw`  | `meanderaw_development`  | `meanderaw`  | `meanderaw_username` / `meanderaw_password`   |
 
   Lexico's dictionary and literature tables live in `lexico_development`.`lexico`, not in `postgres`.`public`.
 

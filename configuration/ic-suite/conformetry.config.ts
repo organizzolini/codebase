@@ -44,7 +44,9 @@ const conformetryConfiguration: ConformetryNxConfiguration = [
       description: z.string().describe("Application description"),
       name: z.string().describe("Application name in kebab-case"),
     }),
-    instances: [{ patterns: ["projects/affirmancy"] }],
+    // No project uses this template today: affirmancy, the last Python application,
+    // moved to TypeScript. The template stays for the next Python application.
+    instances: [],
     name: "jupyter-notebook-application",
     templatePath:
       "configuration/ic-suite/conformetry-templates/jupyter-notebook-application",

@@ -429,3 +429,8 @@ export const lunarPhases = typedObjectKeys(symbolByLunarPhase);
  * Margin in minutes added before/after date ranges for ephemeris queries (30).
  */
 export const MARGIN_MINUTES = 30;
+
+// 💾 Storage
+
+/** Progressive events written per upsert (100). */
+export const PROGRESSIVE_CHUNK_SIZE = 100;

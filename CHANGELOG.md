@@ -2,6 +2,46 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.25.0](https://github.com/organizzolini/codebase/compare/v6.24.1...v6.25.0) (2026-12-03)
+
+### ✨ Features
+
+* **affirmancy,inference:** ✨ convert affirmancy to a nestjs cli on openrouter and postgres ([#2753](https://github.com/organizzolini/codebase/issues/2753)) ([2a19145](https://github.com/organizzolini/codebase/commit/2a191455d82ab1da5838c57a7eda87dc5b31e0b7)), closes [#2752](https://github.com/organizzolini/codebase/issues/2752) [#2626](https://github.com/organizzolini/codebase/issues/2626) [#2625](https://github.com/organizzolini/codebase/issues/2625) [#2752](https://github.com/organizzolini/codebase/issues/2752)
+
+## [6.24.1](https://github.com/organizzolini/codebase/compare/v6.24.0...v6.24.1) (2026-12-03)
+
+### ♻️ Code Refactoring
+
+* **infrastructure,installation,deployments:** ♻️ merge the terraform roots into one organizzolini root ([#2687](https://github.com/organizzolini/codebase/issues/2687)) ([0a0f925](https://github.com/organizzolini/codebase/commit/0a0f92559ef9e42c29b816f52b334f0da086b1d7)), closes [#2619](https://github.com/organizzolini/codebase/issues/2619) [#2611](https://github.com/organizzolini/codebase/issues/2611) [#2609](https://github.com/organizzolini/codebase/issues/2609)
+
+## [6.24.0](https://github.com/organizzolini/codebase/compare/v6.23.4...v6.24.0) (2026-12-03)
+
+### ✨ Features
+
+* **caelundas:** ✨ write events as the run goes and store every instant ([#2834](https://github.com/organizzolini/codebase/issues/2834)) ([86bed06](https://github.com/organizzolini/codebase/commit/86bed06a77112cec1663a5aa042e3e646e20ec15)), closes [#2829](https://github.com/organizzolini/codebase/issues/2829)
+
+### 🐛 Bug Fixes
+
+* **deployments:** 🐛 upload only the workspace coverage reports ([#2838](https://github.com/organizzolini/codebase/issues/2838)) ([238a096](https://github.com/organizzolini/codebase/commit/238a096c3c9efdee7c51454b902b56c60141bcd7)), closes [#2831](https://github.com/organizzolini/codebase/issues/2831) [#2837](https://github.com/organizzolini/codebase/issues/2837) [#2831](https://github.com/organizzolini/codebase/issues/2831)
+
+## [6.23.4](https://github.com/organizzolini/codebase/compare/v6.23.3...v6.23.4) (2026-12-03)
+
+### 📝 Documentation
+
+* **documentation:** 📝 show live test coverage from Codecov ([#2833](https://github.com/organizzolini/codebase/issues/2833)) ([17b0c44](https://github.com/organizzolini/codebase/commit/17b0c44a05cadc0b20a831d591e1089c45318c60)), closes [#2832](https://github.com/organizzolini/codebase/issues/2832) [#2824](https://github.com/organizzolini/codebase/issues/2824)
+
+## [6.23.3](https://github.com/organizzolini/codebase/compare/v6.23.2...v6.23.3) (2026-12-03)
+
+## [6.23.2](https://github.com/organizzolini/codebase/compare/v6.23.1...v6.23.2) (2026-12-03)
+
+### 🐛 Bug Fixes
+
+* **dependencies:** 🐛 override tar to its patched 8.0.2, inside the cooldown ([#2826](https://github.com/organizzolini/codebase/issues/2826)) ([29beb75](https://github.com/organizzolini/codebase/commit/29beb757b5504700d159f478c7d0986cb95cdfad)), closes [#2825](https://github.com/organizzolini/codebase/issues/2825)
+
+### 📝 Documentation
+
+* **documentation:** 📝 add coverage badges and move technologies below projects ([#2781](https://github.com/organizzolini/codebase/issues/2781)) ([0f08eee](https://github.com/organizzolini/codebase/commit/0f08eee373b0f17be7854500c616184beae8420e)), closes [#2780](https://github.com/organizzolini/codebase/issues/2780)
+
 ## [6.23.1](https://github.com/organizzolini/codebase/compare/v6.23.0...v6.23.1) (2026-12-02)
 
 ### ⚡ Performance Improvements

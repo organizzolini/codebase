@@ -108,7 +108,7 @@ export class CorpusScriptorumEcclesiasticorumLatinorumCommand extends CommandRun
       return null;
     }
 
-    const treeData = await treeResponse.json();
+    const treeData: unknown = await treeResponse.json();
     const parsedTreeResponse =
       corpusScriptorumTreeResponseSchema.safeParse(treeData);
     if (!parsedTreeResponse.success) {

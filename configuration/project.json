@@ -808,7 +808,6 @@
         "{workspaceRoot}/configuration/python/pyproject.toml",
         "{workspaceRoot}/configuration/python/uv.lock",
         "{workspaceRoot}/configuration/python/vulture_whitelist.py",
-        "{workspaceRoot}/projects/affirmancy/pyproject.toml",
         "{workspaceRoot}/scripts/**/*.py",
         "workspace-files",
         {

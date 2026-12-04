@@ -1,0 +1,22 @@
+# Codecov reads this file from `.github/`. See https://docs.codecov.com/docs/codecov-yaml.
+# Pull request comments are off: the single maintainer reads the checks instead.
+comment: false
+
+coverage:
+  status:
+    # Informational while Codecov's numbers settle, so neither check can fail a pull
+    # request. Drop `informational` once both have reported on `main`.
+    project:
+      default:
+        informational: true
+        target: 96%
+    patch:
+      default:
+        informational: true
+        target: 96%
+
+# Continuous Integration runs only the Test legs a change affects. A leg that did not
+# run keeps the coverage its last upload reported, so the total does not drop.
+flag_management:
+  default_rules:
+    carryforward: true

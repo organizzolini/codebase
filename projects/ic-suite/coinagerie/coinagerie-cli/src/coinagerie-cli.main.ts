@@ -5,7 +5,7 @@ import { CommandFactory } from "nest-commander";
 
 import { LoggerService } from "@codebase/observability";
 
-import { MainModule } from "./coinagerie-cli.module";
+import { CoinagerieCliModule } from "./coinagerie-cli.module";
 
 /**
  * Boots the command-line host. Diagnostics go to standard error, which must be
@@ -17,7 +17,7 @@ async function main(): Promise<void> {
   const logger = new LoggerService();
   logger.setContext("CommandFactory");
 
-  await CommandFactory.run(MainModule, {
+  await CommandFactory.run(CoinagerieCliModule, {
     bufferLogs: true,
     logger,
     serviceErrorHandler: (error: Error) => {

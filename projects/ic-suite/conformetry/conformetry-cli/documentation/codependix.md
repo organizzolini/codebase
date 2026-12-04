@@ -54,7 +54,7 @@ flowchart LR
   JupyterModule
   LanguagesModule
   LoggerModule([LoggerModule])
-  MainModule
+  ConformetryCliModule
   MarkdownModule
   PythonModule
   RenderingModule
@@ -92,11 +92,11 @@ flowchart LR
   LanguagesModule --> PythonModule
   LanguagesModule --> TextModule
   LanguagesModule --> TypescriptModule
-  MainModule --> DiscoveryModule
-  MainModule --> GenerateModule
-  MainModule --> InstancesModule
-  MainModule --> TemplatesModule
-  MainModule --> ValidateModule
+  ConformetryCliModule --> DiscoveryModule
+  ConformetryCliModule --> GenerateModule
+  ConformetryCliModule --> InstancesModule
+  ConformetryCliModule --> TemplatesModule
+  ConformetryCliModule --> ValidateModule
   MarkdownModule --> ScoringModule
   PythonModule --> DifferencesModule
   PythonModule --> ScoringModule

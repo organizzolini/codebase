@@ -17,7 +17,7 @@ import {
   useTemporaryDirectory,
 } from "@codebase/testing";
 
-import { MainModule } from "../../codependix-cli.module";
+import { CodependixCliModule } from "../../codependix-cli.module";
 
 import { MapCommand } from "./map.command";
 
@@ -65,7 +65,7 @@ describe("map command", () => {
       const warnSpy = vi.spyOn(LoggerService.prototype, "warn");
 
       const module = await Test.createTestingModule({
-        imports: [MainModule],
+        imports: [CodependixCliModule],
       }).compile();
       const command = module.get(MapCommand, { strict: false });
 
@@ -297,7 +297,7 @@ describe("map command", () => {
       const warnSpy = vi.spyOn(LoggerService.prototype, "warn");
 
       const module = await Test.createTestingModule({
-        imports: [MainModule],
+        imports: [CodependixCliModule],
       }).compile();
       const command = module.get(MapCommand, { strict: false });
 
@@ -466,7 +466,7 @@ describe("map command", () => {
       const readExitCode = captureExitCode();
 
       const module = await Test.createTestingModule({
-        imports: [MainModule],
+        imports: [CodependixCliModule],
       }).compile();
       const command = module.get(MapCommand, { strict: false });
 
@@ -721,7 +721,7 @@ describe("map command", () => {
       const warnSpy = vi.spyOn(LoggerService.prototype, "warn");
       const output = captureOutput();
       const module = await Test.createTestingModule({
-        imports: [MainModule],
+        imports: [CodependixCliModule],
       }).compile();
 
       await module.get(MapCommand, { strict: false }).run([], {
