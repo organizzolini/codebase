@@ -2,9 +2,9 @@ import { z } from "zod";
 
 import type { ConventionalLabel } from "./pull-request-labels.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The vocabulary's single source of truth, relative to the workspace root. */
 export const CONVENTIONAL_CONFIG_PATH =

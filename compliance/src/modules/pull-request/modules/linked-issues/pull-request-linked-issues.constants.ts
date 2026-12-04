@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Reshapes one REST issue into the document the issue audit reads. */
 export const ISSUE_DOCUMENT_QUERY =

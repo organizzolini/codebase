@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Paths where GitHub CODEOWNERS files are supported. */
 export const CODEOWNERS_FILE_PATHS = [

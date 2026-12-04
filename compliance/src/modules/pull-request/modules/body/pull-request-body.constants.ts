@@ -1,8 +1,8 @@
 import type { SectionRule, SectionShape } from "./pull-request-body.types";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The template every pull request description starts as. */
 export const PULL_REQUEST_TEMPLATE_PATH = ".github/PULL_REQUEST_TEMPLATE.md";

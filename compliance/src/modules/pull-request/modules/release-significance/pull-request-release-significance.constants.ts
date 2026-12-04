@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Keeps the breaking marker, since it sets the release level. */
 export const CONVENTIONAL_SUBJECT_PATTERN =

@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** Marker block name that embeds the PR template in Markdown. */
 export const SYNC_PULL_REQUEST_TEMPLATE_MARKER = "pr-template";

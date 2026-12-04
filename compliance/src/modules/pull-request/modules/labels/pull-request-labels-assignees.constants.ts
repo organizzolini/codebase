@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The label that blocks a pull request while present. */
 export const DO_NOT_MERGE_LABEL = "do-not-merge";

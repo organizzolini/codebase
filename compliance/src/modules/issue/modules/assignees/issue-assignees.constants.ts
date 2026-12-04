@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 /** The account that owns unassigned issues in this repository. */
 export const DEFAULT_ISSUE_ASSIGNEE = "JimmyPaolini";

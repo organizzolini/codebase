@@ -1,6 +1,6 @@
-// 🔏 Private Constants
+// 🔐 Private Constants
 
-// 🌎 Public Constants
+// 🔑 Public Constants
 
 export const MERGE_GROUP_EVENT = "merge_group";
 export const PULL_REQUEST_EVENT = "pull_request";
