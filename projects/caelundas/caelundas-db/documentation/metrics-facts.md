@@ -15,11 +15,12 @@ hold what those queries read without touching every event:
 `measures`, `metrics` and `metric_expressions` describe what is measured and how a
 metric is composed; the SQL that computes a measure lives in the API.
 
-`CaelundasDatabaseService.refreshMetrics(manager)` refreshes the tag sets
-concurrently, adds the filters the events need, drops the ones they no longer do,
-and brings the facts up to date, all in the caller's transaction when it has one,
-so an ingest needs nothing more. `nx run caelundas-cli:start:refresh-metrics` does
-the same from a shell. The statements are in `calendar-event-facts.constants.ts`.
+`CaelundasDatabaseService.refreshViews(manager)` refreshes the tag trees and tag sets
+concurrently, and `FactsService.refresh(manager)` of `caelundas-cli` then adds the filters
+the events need, drops the ones they no longer do, and brings the facts up to date, all in
+the caller's transaction when it has one, so an ingest needs nothing more.
+`nx run caelundas-cli:start:refresh-metrics` does the same from a shell. The refresh is in
+`caelundas-cli/src/modules/facts`, written with repositories and the query builder.
 
 ## Dimensions, groups and filters
 
@@ -199,19 +200,17 @@ migration.
 
 ## Refreshing
 
-The statements run in this order, each one set-based over the events:
+The refresh runs in this order:
 
-1. `refresh materialized view concurrently calendar_event_tag_sets`.
-2. Add a day filter for each day with an event and a day-and-tag filter for each tag
-   that day's events carry or descend from, `on conflict do nothing`, so a filter
-   keeps its id; hang each tag filter beneath its parent's of the same day; drop the
+1. `refreshViews` refreshes `tag_trees` and `calendar_event_tag_sets` concurrently.
+2. `FactsService` reads the cells (a local day, alone or with one tag, and the grouped
+   measurements of its events) with two grouped queries, adds a day filter for each day
+   with an event and a day-and-tag filter for each tag that day's events carry or descend
+   from, so a filter keeps its id; hangs each tag filter beneath its day's; and drops the
    filters that lost their events, with their facts.
-3. Upsert each cell's measures, writing only those that are new or changed, and
-   delete the ones no cell holds any more. A refresh that finds nothing changed
-   writes no row.
-
-The cells are computed in a CTE each statement repeats, about 0.15 seconds, rather
-than in a temporary table, which would not survive a refresh with no transaction.
+3. It upserts each cell's measures, writing only those that are new or changed, and
+   deletes the ones no cell holds any more, in chunks. A refresh that finds nothing
+   changed writes no row.
 
 ## Measured on the development data
 

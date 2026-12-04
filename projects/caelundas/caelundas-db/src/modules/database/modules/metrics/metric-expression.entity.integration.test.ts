@@ -17,7 +17,7 @@ import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 const CONTAINER_TIMEOUT_MILLISECONDS = 120_000;
 
 /** The columns a catalog table keeps, apart from audit stamps. */
-const CATALOG_COLUMNS = ["icon", "name", "note", "slug", "unit"];
+const CATALOG_COLUMNS = ["icon", "name", "note", "rank", "slug", "unit"];
 
 /**
  * Reads the measures, the metrics and the expression trees the real migration

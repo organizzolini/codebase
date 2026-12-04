@@ -1,6 +1,7 @@
 import moment from "moment-timezone";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
+import { createGraphRepository } from "@codebase/persistence";
 import { startDatabaseTestingModule } from "@codebase/persistence/testing";
 
 import {
@@ -10,9 +11,7 @@ import {
 import { DatabaseModule } from "./database.module";
 import { DatabaseService } from "./database.service";
 import { CalendarEvent } from "./modules/calendar-events/calendar-event.entity";
-import { ConstellationEdge } from "./modules/night-sky/constellation-edge.entity";
-import { Constellation } from "./modules/night-sky/constellation.entity";
-import { Star } from "./modules/night-sky/star.entity";
+import { Dimension } from "./modules/facets/dimension.entity";
 
 import type { DatabaseTestingModule } from "@codebase/persistence/testing";
 import type { Repository } from "typeorm";
@@ -95,9 +94,6 @@ describe(DatabaseModule, () => {
       "metric_expressions_closure",
       "metrics",
       "migrations",
-      "skyfield_constellation_edges",
-      "skyfield_constellations",
-      "skyfield_stars",
       "stars",
       "tag_edges",
       "tags",
@@ -129,110 +125,22 @@ describe(DatabaseModule, () => {
     ]);
   });
 
-  describe("skyfield tables beside the night-sky tables", () => {
-    const count = async (table: string): Promise<number> => {
-      const [row] = await database.dataSource.query<{ total: number }[]>(
-        `select count(*)::int as total from ${table}`,
-      );
-      return row?.total ?? 0;
-    };
+  it("walks the dimensions as a graph repository: the coarser is the parent, the finer the child", async () => {
+    expect.hasAssertions();
 
-    it("keeps each night-sky write in step, through insert, update and delete", async () => {
-      expect.hasAssertions();
+    const dimensions = createGraphRepository(database.dataSource, Dimension);
+    const month = await dimensions.findOneByOrFail({ slug: "month" });
+    const parents = await dimensions.getParents(month);
+    const children = await dimensions.getChildren(month);
+    const above = await dimensions.findAncestors(month);
 
-      await database.dataSource.transaction(async (manager) => {
-        await manager.insert(Star, [
-          {
-            colorIndex: 0.6,
-            declinationDegrees: 10,
-            hipparcosNumber: 1,
-            magnitude: 2,
-            rightAscensionHours: 3,
-          },
-          {
-            colorIndex: 0.7,
-            declinationDegrees: 11,
-            hipparcosNumber: 2,
-            magnitude: 3,
-            rightAscensionHours: 4,
-          },
-        ]);
-        await manager.insert(Constellation, {
-          designation: "Tst",
-          isZodiac: false,
-          name: "Test",
-        });
-        await manager.insert(ConstellationEdge, {
-          constellationId: "Tst",
-          sourceNode: 1,
-          targetNode: 2,
-        });
-      });
-      await database.dataSource.query(
-        `update stars set magnitude = 9 where hipparcos_number = 1`,
-      );
-      await database.dataSource.query(
-        `update constellations set name = 'Renamed' where designation = 'Tst'`,
-      );
-      await database.dataSource.query(
-        `update constellation_edges set target_node = 1, source_node = 2 where constellation_id = 'Tst'`,
-      );
-
-      await expect(
-        database.dataSource.query<unknown[]>(
-          `select hipparcos_number::int as number, magnitude from skyfield_stars order by 1`,
-        ),
-      ).resolves.toStrictEqual([
-        { magnitude: 9, number: 1 },
-        { magnitude: 3, number: 2 },
-      ]);
-      await expect(
-        database.dataSource.query<unknown[]>(
-          `select name from skyfield_constellations where designation = 'Tst'`,
-        ),
-      ).resolves.toStrictEqual([{ name: "Renamed" }]);
-      await expect(
-        database.dataSource.query<unknown[]>(
-          `select source_node::int as source, target_node::int as target from skyfield_constellation_edges`,
-        ),
-      ).resolves.toStrictEqual([{ source: 2, target: 1 }]);
-
-      await database.dataSource.query(
-        `delete from constellations where designation = 'Tst'`,
-      );
-      await database.dataSource.query(`delete from stars`);
-
-      await expect(count("skyfield_constellation_edges")).resolves.toBe(0);
-      await expect(count("skyfield_constellations")).resolves.toBe(0);
-      await expect(count("skyfield_stars")).resolves.toBe(0);
-    });
-
-    it("names the keys and indexes as the entities will, so the later rename generates nothing", async () => {
-      expect.hasAssertions();
-
-      const constraints = await database.dataSource.query<{ name: string }[]>(
-        String.raw`select constraint_name as name from information_schema.table_constraints where table_schema = $1 and table_name like 'skyfield\_%' and constraint_type in ('PRIMARY KEY', 'FOREIGN KEY')`,
-        [database.container.connection.schema],
-      );
-      const [indexes] = await database.dataSource.query<
-        { source: null | string; target: null | string }[]
-      >(
-        `select to_regclass('skyfield_constellation_edges_source_node')::text as source, to_regclass('skyfield_constellation_edges_target_node')::text as target`,
-      );
-
-      expect(constraints.map(({ name }) => name).toSorted()).toStrictEqual([
-        "FK_1f5867793f6213bebe2cd02518b",
-        "FK_2a1870cf572dba0e3273cc3a859",
-        "FK_abadfe4e84df77e90441102c437",
-        "PK_05c551d94ebb7013c799b4db897",
-        "PK_7c9658f16b2b17f871a28ef4ad3",
-        "PK_ba7ffda278ef137975f3b58f371",
-      ]);
-      expect(indexes).toStrictEqual({
-        source: "skyfield_constellation_edges_source_node",
-        target: "skyfield_constellation_edges_target_node",
-      });
-    });
+    expect(parents.map(({ slug }) => slug)).toStrictEqual(["quarter"]);
+    expect(children.map(({ slug }) => slug)).toStrictEqual(["day"]);
+    expect(above.map(({ slug }) => slug).toSorted()).toStrictEqual([
+      "month",
+      "quarter",
+      "year",
+    ]);
   });
 
   it("gives the role the caelundas search_path without any startup parameter, as behind PgBouncer", async () => {

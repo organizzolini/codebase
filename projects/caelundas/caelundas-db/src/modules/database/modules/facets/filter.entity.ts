@@ -2,8 +2,8 @@ import { Column, Entity, Index, JoinColumn, ManyToOne } from "typeorm";
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { Group } from "../grouping/group.entity";
-import { Tag } from "../tags/tag.entity";
+import { Group } from "./group.entity";
+import { Tag } from "./tag.entity";
 
 import type { Relation } from "typeorm";
 

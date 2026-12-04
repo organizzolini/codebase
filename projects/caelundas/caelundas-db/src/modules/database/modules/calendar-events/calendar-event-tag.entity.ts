@@ -1,6 +1,6 @@
 import { Entity, Index, JoinColumn, ManyToOne, PrimaryColumn } from "typeorm";
 
-import { Tag } from "../tags/tag.entity";
+import { Tag } from "../facets/tag.entity";
 
 import { CalendarEvent } from "./calendar-event.entity";
 

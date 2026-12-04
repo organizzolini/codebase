@@ -1,6 +1,6 @@
 import { Column, Entity, JoinColumn, ManyToOne, PrimaryColumn } from "typeorm";
 
-import { Filter } from "../filtering/filter.entity";
+import { Filter } from "../facets/filter.entity";
 import { Measure } from "../measures/measure.entity";
 
 import type { Relation } from "typeorm";

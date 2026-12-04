@@ -102,10 +102,9 @@ application's `ConfigModule` must be global, and spreads
 | `CalendarEvent`             | `calendar_events`                                  | One detected event for one observer location                                                |
 | `Tag`                       | `tags`, `tag_edges`, `tag_trees`                   | The tag graph: a tag may have several parents; the generated `@Graph` edges and a tree view |
 | `CalendarEventTag`          | `calendar_event_tags`                              | An event carrying a tag                                                                     |
-| `SkyfieldStar`              | `skyfield_stars`                                   | A star of the HYG catalog, keyed by its Hipparcos number (`hipparcos_number`)               |
-| `SkyfieldConstellation`     | `skyfield_constellations`                          | One of the 88 IAU constellations                                                            |
-| `SkyfieldConstellationEdge` | `skyfield_constellation_edges`                     | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
-| `Star` and two more         | `stars` and two more                               | The old night-sky tables, mirrored into `skyfield_*`, dropped later                         |
+| `Star`                      | `stars`                                            | A star of the HYG catalog, keyed by its Hipparcos number (`hipparcos_number`)               |
+| `Constellation`             | `constellations`                                   | One of the 88 IAU constellations                                                            |
+| `ConstellationEdge`         | `constellation_edges`                              | A segment of a constellation's figure (`constellation_id`, `source_node`, `target_node`)    |
 | `Measure`                   | `measures`                                         | Seeded catalog: a thing measured about a group of events                                    |
 | `Metric`                    | `metrics`                                          | Seeded catalog: a number shown, and the root of its expression tree                         |
 | `MetricExpression`          | `metric_expressions`, `metric_expressions_closure` | Seeded closure-table tree: how a metric is composed                                         |
@@ -156,7 +155,7 @@ latitude, longitude)`, so a re-run updates the row it wrote and a second
 
 There are no derived tag tables: a tag's parents are the rows of `tag_edges`, its
 ancestors and descendants the materialized view `tag_trees` (every path of the
-graph walked once, refreshed first by `refreshMetrics`), and an event's tags are
+graph walked once, refreshed first by `refreshViews`), and an event's tags are
 `calendar_event_tags`. A tag with several parents has a depth, a path and a place
 among its siblings for each: the API walks every path from the roots, takes the
 shortest as a tag's depth where one is needed, and lists the tag under each parent
@@ -173,9 +172,9 @@ stored event. A
 tag's filters all beneath the day's. The materialized
 view `calendar_event_tag_sets` holds each event's tags as `tag_ids` (given directly)
 and `ancestor_tag_ids`, so a tag filter matches `tag_ids || ancestor_tag_ids`.
-`CaelundasDatabaseService.refreshMetrics(manager)` refreshes the view concurrently
-and brings the filters and facts up to date, in the caller's transaction when it
-has one: a command line ingest ends with it, and
+`CaelundasDatabaseService.refreshViews(manager)` refreshes the views concurrently, and
+`FactsService.refresh(manager)` of `caelundas-cli` then brings the filters and facts up to
+date, in the caller's transaction when it has one: a command line ingest ends with it, and
 `nx run caelundas-cli:start:refresh-metrics` does so from a shell. The design, the
 sizes, the inline local-time expressions, the measures, metrics and expression trees
 are in [documentation/metrics-facts.md](documentation/metrics-facts.md), and the
@@ -194,9 +193,9 @@ The `migration` target is the shared one from the root `nx.json` target
 defaults, declared here as
 `"migration": { "options": { "module": "src/modules/database" } }`.
 Each migration has its `-up.sql` and `-down.sql` beside it, linted by `sqlfluff` and
-checked by `squawk`. `1795725171000` creates the whole schema; `1796200000000` adds the
-`skyfield_*` tables beside the night-sky ones (expand), copying their rows and keeping
-them in step with mirror triggers until the contract migration drops the old tables.
+checked by `squawk`. `1795725171000` creates the whole schema; `1796200000000` adds a
+`rank` to dimensions, groups, measures and metrics, the source index of `dimension_edges`,
+and flips each dimension edge so the coarser dimension is the parent.
 The first carries hand edits
 after `generate`: it creates `typeorm_metadata` for the generated columns' and the view's rows (the
 generated columns' use `current_database()`), and its files open with the lock and statement timeouts

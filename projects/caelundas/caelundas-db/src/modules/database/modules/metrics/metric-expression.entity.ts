@@ -12,7 +12,8 @@ import {
 
 import { PostgresqlUpdatableEntity } from "@codebase/persistence";
 
-import { Measure } from "./measure.entity";
+import { Measure } from "../measures/measure.entity";
+
 import { Metric } from "./metric.entity";
 
 import type { Relation } from "typeorm";

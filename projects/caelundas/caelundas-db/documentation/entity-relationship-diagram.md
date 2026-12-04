@@ -2,7 +2,7 @@
 
 <!-- postgresql-erd:start -->
 
-[MetricExpression (14 tables)](#metricexpression-14-tables) · [ConstellationEdge (3 tables)](#constellationedge-3-tables) · [SkyfieldConstellationEdge (3 tables)](#skyfieldconstellationedge-3-tables) · [Standalone tables](#standalone-tables)
+[MetricExpression (14 tables)](#metricexpression-14-tables) · [ConstellationEdge (3 tables)](#constellationedge-3-tables) · [Standalone tables](#standalone-tables)
 
 ## MetricExpression (14 tables)
 
@@ -13,6 +13,8 @@ erDiagram
   CalendarEventFact }o--|| Measure : measure
   CalendarEventTag }o--|| CalendarEvent : calendarEvent
   CalendarEventTag }o--|| Tag : tag
+  Dimension ||--o{ DimensionEdge : childEdges
+  Dimension ||--o{ DimensionEdge : parentEdges
   DimensionEdge }o--|| Dimension : source
   DimensionEdge }o--|| Dimension : target
   Filter }o--|| Group : group
@@ -61,16 +63,17 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string icon "not nullable"
+    string icon "nullable"
     string name "not nullable"
-    string note "not nullable"
+    string note "nullable"
+    int rank "not nullable"
     string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
   }
   DimensionEdge {
-    string sourceNode PK "not nullable"
-    string targetNode PK "not nullable"
+    string source_node PK "not nullable"
+    string target_node PK "not nullable"
   }
   Filter {
     string id PK "not nullable"
@@ -92,9 +95,10 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string icon "not nullable"
+    string icon "nullable"
     string name "not nullable"
-    string note "not nullable"
+    string note "nullable"
+    int rank "not nullable"
     string slug "not nullable"
     date updatedAt "not nullable"
     string updatedBy "nullable"
@@ -107,9 +111,10 @@ erDiagram
     string id PK "not nullable"
     date createdAt "not nullable"
     string createdBy "nullable"
-    string icon "not nullable"
+    string icon "nullable"
     string name "not nullable"
-    string note "not nullable"
+    string note "nullable"
+    int rank "not nullable"
     string slug "not nullable"
     string unit "not nullable"
     date updatedAt "not nullable"
@@ -120,9 +125,10 @@ erDiagram
     date createdAt "not nullable"
     string createdBy "nullable"
     string expressionId "nullable"
-    string icon "not nullable"
+    string icon "nullable"
     string name "not nullable"
-    string note "not nullable"
+    string note "nullable"
+    int rank "not nullable"
     string slug "not nullable"
     string unit "not nullable"
     date updatedAt "not nullable"
@@ -190,36 +196,6 @@ erDiagram
     int targetNode PK "not nullable"
   }
   Star {
-    int hipparcosNumber PK "not nullable"
-    float colorIndex "not nullable"
-    float declinationDegrees "not nullable"
-    float magnitude "not nullable"
-    float rightAscensionHours "not nullable"
-  }
-```
-
-## SkyfieldConstellationEdge (3 tables)
-
-```mermaid
-erDiagram
-  direction LR
-  SkyfieldConstellation ||--o{ SkyfieldConstellationEdge : edges
-  SkyfieldConstellationEdge }o--|| SkyfieldConstellation : constellation
-  SkyfieldConstellationEdge }o--|| SkyfieldStar : source
-  SkyfieldConstellationEdge }o--|| SkyfieldStar : target
-  SkyfieldStar ||--o{ SkyfieldConstellationEdge : incomingEdges
-  SkyfieldStar ||--o{ SkyfieldConstellationEdge : outgoingEdges
-  SkyfieldConstellation {
-    string designation PK "not nullable"
-    boolean isZodiac "not nullable"
-    string name "not nullable"
-  }
-  SkyfieldConstellationEdge {
-    string constellationId PK "not nullable"
-    int sourceNode PK "not nullable"
-    int targetNode PK "not nullable"
-  }
-  SkyfieldStar {
     int hipparcosNumber PK "not nullable"
     float colorIndex "not nullable"
     float declinationDegrees "not nullable"

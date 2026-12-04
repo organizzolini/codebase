@@ -1,4 +1,3 @@
-import { createMock } from "@golevelup/ts-vitest";
 import moment from "moment-timezone";
 import { describe, expect, it } from "vitest";
 
@@ -6,10 +5,7 @@ import {
   createBigintTransformer,
   createCoordinateTransformer,
   createMomentTransformer,
-  selectRows,
 } from "./database.utilities";
-
-import type { EntityManager } from "typeorm";
 
 describe("caelundas database utilities", () => {
   describe(createBigintTransformer, () => {
@@ -85,51 +81,6 @@ describe("caelundas database utilities", () => {
       expect(transformer.from(undefined)).toBeUndefined();
       expect(transformer.to(null)).toBeNull();
       expect(transformer.to(undefined)).toBeUndefined();
-    });
-  });
-
-  describe(selectRows, () => {
-    const parse = (row: unknown): number => {
-      const count =
-        typeof row === "object" && row !== null && "count" in row
-          ? Number(row.count)
-          : Number.NaN;
-
-      if (Number.isNaN(count)) {
-        throw new TypeError("not a number");
-      }
-
-      return count;
-    };
-    const manager = createMock<EntityManager>();
-
-    it("runs the statement with its parameters and parses each row", async () => {
-      expect.hasAssertions();
-
-      manager.query.mockResolvedValueOnce([{ count: "3" }, { count: "4" }]);
-
-      await expect(
-        selectRows(manager, {
-          parameters: [7],
-          schema: { parse },
-          sql: "select 1",
-        }),
-      ).resolves.toStrictEqual([3, 4]);
-      expect(manager.query).toHaveBeenCalledWith("select 1", [7]);
-    });
-
-    it("refuses a row the schema does not accept", async () => {
-      expect.hasAssertions();
-
-      manager.query.mockResolvedValueOnce([{ count: "many" }]);
-
-      await expect(
-        selectRows(manager, {
-          parameters: [],
-          schema: { parse },
-          sql: "select 1",
-        }),
-      ).rejects.toThrow(TypeError);
     });
   });
 });

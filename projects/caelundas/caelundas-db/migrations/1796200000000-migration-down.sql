@@ -2,20 +2,14 @@ set local lock_timeout = '10s';
 
 set local statement_timeout = '5min';
 
-drop trigger constellation_edges_mirror on constellation_edges;
+update dimension_edges set source_node = target_node, target_node = source_node;
 
-drop trigger constellations_mirror on constellations;
+drop index dimension_edges_source_node;
 
-drop trigger stars_mirror on stars;
+alter table dimensions drop column rank;
 
-drop function constellation_edges_mirror();
+alter table "groups" drop column rank;
 
-drop function constellations_mirror();
+alter table measures drop column rank;
 
-drop function stars_mirror();
-
-drop table skyfield_constellation_edges;
-
-drop table skyfield_constellations;
-
-drop table skyfield_stars;
+alter table metrics drop column rank;

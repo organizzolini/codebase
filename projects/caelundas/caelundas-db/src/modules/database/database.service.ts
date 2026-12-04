@@ -2,14 +2,17 @@ import { Injectable } from "@nestjs/common";
 import { InjectDataSource } from "@nestjs/typeorm";
 import { DataSource } from "typeorm";
 
-import { METRICS_REFRESH_STATEMENTS } from "./modules/metrics/calendar-event-facts.constants";
+import { refreshMaterializedViews } from "@codebase/persistence";
+
+import { TagTree } from "./modules/facets/tag-tree.entity";
+import { CalendarEventTagSet } from "./modules/facts/calendar-event-tag-set.entity";
 
 import type { EntityManager } from "typeorm";
 
 /**
  * Reports on the Postgres connection every caelundas application shares, and
- * keeps the metrics facts in step with the rows a run wrote. The rows
- * themselves are read and written through the entities.
+ * refreshes the views over the rows a run wrote. The rows themselves are read
+ * and written through the entities.
  */
 @Injectable()
 export class DatabaseService {
@@ -34,11 +37,9 @@ export class DatabaseService {
   }
 
   /**
-   * Refreshes the tag sets and rebuilds the facts through `manager`, without locking readers out; in the caller's transaction when it has one.
+   * Refreshes the tag trees and tag sets through `manager`, without locking readers out; in the caller's transaction when it has one.
    */
-  async refreshMetrics(manager: EntityManager): Promise<void> {
-    for (const statement of METRICS_REFRESH_STATEMENTS) {
-      await manager.query<unknown>(statement);
-    }
+  async refreshViews(manager: EntityManager): Promise<void> {
+    await refreshMaterializedViews(manager, [TagTree, CalendarEventTagSet]);
   }
 }
