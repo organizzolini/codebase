@@ -19,12 +19,13 @@ import {
   postgresEnvironment,
   postgresEnvironmentSchema,
   postgresSetLocalSearchPath,
+  refreshMaterializedViews,
   runMigrationsLocked,
   withGeneratedEntities,
 } from "./postgresql.utilities";
 
 import type { PostgresConnection } from "./postgresql.types";
-import type { QueryRunner } from "typeorm";
+import type { EntityManager, QueryRunner } from "typeorm";
 
 // 🧪 Tests
 
@@ -526,6 +527,30 @@ describe("database utilities", () => {
       const entities = { Network, Station };
 
       expect(withGeneratedEntities(entities)).toBe(entities);
+    });
+  });
+
+  describe(refreshMaterializedViews, () => {
+    it("refreshes each view concurrently, by its escaped table path, in order", async () => {
+      expect.hasAssertions();
+
+      const query = vi
+        .fn<(sql: string) => Promise<unknown[]>>()
+        .mockResolvedValue([]);
+      const manager = createMock<EntityManager>({
+        dataSource: {
+          driver: { escape: (part: string) => `"${part}"` },
+          getMetadata: (view: string) => ({ tablePath: `sample.${view}` }),
+        },
+        query,
+      });
+
+      await refreshMaterializedViews(manager, ["one", "two"]);
+
+      expect(query.mock.calls).toStrictEqual([
+        ['refresh materialized view concurrently "sample"."one"'],
+        ['refresh materialized view concurrently "sample"."two"'],
+      ]);
     });
   });
 });

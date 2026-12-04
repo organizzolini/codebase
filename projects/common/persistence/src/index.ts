@@ -1,3 +1,15 @@
+export { GraphRepositoryError } from "./modules/graph-repository/graph-repository.constants";
+export { GraphRepositoryModule } from "./modules/graph-repository/graph-repository.module";
+export type {
+  GraphAncestorsTree,
+  GraphDescendantsTree,
+  GraphFindOptions,
+  GraphKey,
+  GraphNavigation,
+  GraphNodes,
+  GraphRepository,
+} from "./modules/graph-repository/graph-repository.types";
+export { createGraphRepository } from "./modules/graph-repository/graph-repository.utilities";
 export { POSTGRESQL_ERD_MODEL_SCHEMA } from "./modules/postgresql-erd/postgresql-erd.constants";
 export { PostgresqlErdModule } from "./modules/postgresql-erd/postgresql-erd.module";
 export { PostgresqlErdService } from "./modules/postgresql-erd/postgresql-erd.service";
@@ -54,6 +66,7 @@ export {
   postgresEnvironmentKey,
   postgresEnvironmentKeys,
   postgresEnvironmentSchema,
+  refreshMaterializedViews,
 } from "./modules/postgresql/postgresql.utilities";
 export {
   GraphIncomingEdges,
