@@ -74,17 +74,24 @@ would either gate nothing or fail on the first callable that happens to be
 widest. Every traced project now does: see
 [Project Configuration](#project-configuration).
 
-Render limits live under `render.limits` and have no defaults. A workspace
-limit applies to projects that leave that metric unset; a project's own value
-overrides it for that project only. With neither value set, that metric is not
-gated.
+Render limits live under `render.limits` and have no defaults. Each is an
+independent positive-integer threshold. A workspace limit applies to projects
+that leave that metric unset; a project's own value overrides it for that
+project only. With neither value set, that metric is not gated.
 
 | Render limit | Default | Meaning |
 | --- | --- | --- |
-| `maximumComponentDepth` | **none** | Component layers in a rendered tree |
-| `maximumComponentBreadth` | **none** | Components rendered as direct siblings |
-| `maximumDomDepth` | **none** | DOM element layers in a rendered tree |
-| `maximumDomBreadth` | **none** | DOM elements rendered as direct siblings |
+| `maximumComponentDepth` | **none** | Component layers on the deepest rendered path, including the addressed root |
+| `maximumComponentBreadth` | **none** | Rendered component siblings at one level |
+| `maximumDomDepth` | **none** | DOM element layers on the deepest rendered path |
+| `maximumDomBreadth` | **none** | Rendered DOM element siblings at one level |
+
+These are separate measurements: DOM elements do not add to component counts,
+components do not add to DOM counts, and fragments add to neither. A render
+finding is reported only when a configured limit is exceeded. See
+[`@callidescope/trace`](../callidescope-trace/README.md#render-trees) for how
+the static JSX tree is measured and how opaque vendored components produce
+lower bounds.
 
 The **implementation-candidate cap** is deliberately not here. It decides where
 structural interface resolution stops guessing rather than what a run judges, so
@@ -107,7 +114,11 @@ as roots is configurable.
 `addresses` takes the same `<file>#<qualified-name>` form the `depth` and
 `breadth` commands accept and every stack frame prints, so an address can be
 copied out of a report straight into a configuration. A trailing `:<line>`
-disambiguates a file holding two declarations under one qualified name.
+disambiguates a file holding two declarations under one qualified name. When
+render limits are configured, these explicitly addressed callables are also
+the render roots; decorator, export, and orphan rules do not add render roots.
+An inferred root also starts a render measurement when it is explicitly
+addressed.
 Declared addresses are **additive**: the rules below keep running, orphan
 promotion still catches whatever nobody named, and an address landing on a
 callable a rule already rooted is one root rather than two. An address that

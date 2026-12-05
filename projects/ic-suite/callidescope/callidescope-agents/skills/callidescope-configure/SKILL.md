@@ -37,7 +37,8 @@ leaves every committed report exactly as it found it.
 | `-f, --format`                                                                                                                | `markdown`, `mermaid`, or `json`, for what it prints. Markdown by default. Anything else is refused rather than rewritten. Command-line only — no configuration field corresponds to it |
 | `--json`, `-m, --markdown`, `--mermaid`                                                                                       | Where each report goes. Overrides the path of that declared `write` destination, and nothing else about it. Needs `--write` or `--check reports`                                        |
 | `--maximum-depth`, `--maximum-breadth`                                                                                        | A number, overriding that limit wherever a project declared it. `--maximum-breadth` is refused against a configuration declaring none, breadth having no default to override            |
-| `--check`, `--write`                                                                                                          | The two decisions above: fail on a comma-separated set drawn from `breadth`, `depth`, and `reports`; write every configured destination                                                 |
+| `--check`, `--write`                                                                                                          | Fail on `breadth`, `depth`, `component-depth`, `component-breadth`, `dom-depth`, `dom-breadth`, or `reports`; write configured destinations                                             |
+| Render-limit overrides                                                                                                        | `--maximum-component-depth`, `--maximum-component-breadth`, `--maximum-dom-depth`, and `--maximum-dom-breadth` override matching `render.limits`; none supplies an absent limit         |
 
 **Every configured field has an overriding flag, save one.** `excludeFrom`
 names the ignore files a run _reads_ — no flag corresponds to it. An override
@@ -87,6 +88,9 @@ Two refusals to expect, both deliberate:
   variable unset would pass forever over a stack twice as deep as anything
   allowed — worse than no gate, because it looks like protection.
 - **An unrecognized value is refused**, and the message lists what is accepted.
+
+`render.limits` holds optional `maximumComponentDepth`, `maximumComponentBreadth`, `maximumDomDepth`, and `maximumDomBreadth`; none has a default.
+Only `entryPoints.addresses` starts render trees; CLI overrides cannot supply an unset threshold. The checks are `component-depth`, `component-breadth`, `dom-depth`, and `dom-breadth`.
 
 ### Why `depth` and `reports` belong on opposite sides of a pull request
 
@@ -198,12 +202,10 @@ const callidescopeConfiguration: CallidescopeConfiguration = {
 export default callidescopeConfiguration;
 ```
 
-The whole surface is nine top-level keys: `directories`, `entryPoints`,
-`exclude`, `excludeCallees`, `excludeFrom`, `limits`, `write`, and the two
-required paths, `projectConfigurationPath` and `projectTsconfigPath` (workspace
-file only; the Nx plugin's options of the same names must equal them). The
-workspace file also exports `projectDefaults`, a separate binding, for each
-project file to spread.
+The ten top-level keys are `directories`, `entryPoints`, `exclude`,
+`excludeCallees`, `excludeFrom`, `limits`, `render`, `write`,
+`projectConfigurationPath`, and `projectTsconfigPath`. The paths are
+workspace-only and match the Nx options; the workspace exports `projectDefaults`.
 
 ### `limits`
 
@@ -237,7 +239,8 @@ the project.
 `spreadThreshold`, `directSpreadThreshold`, `minimumCallers`,
 `callerMajorityRatio` — is refused rather than silently stripped. Those four
 limits, the two findings they tuned, and the module-identity concept behind
-them are gone from the tool entirely: callidescope judges depth and breadth only.
+them are gone from the tool entirely. Render thresholds are a separate set
+under `render.limits`; they do not belong in `limits`.
 
 **The implementation-candidate cap is a constant, not a configuration field.**
 It decides where structural interface resolution stops guessing, which is a
@@ -392,6 +395,7 @@ legitimately sets, so a package needing both keeps two files under two names.
 | `entryPoints`           | Which of that project's callables root a stack, `addresses` included |
 | `limits.maximumDepth`   | The depth every stack rooted in that project is judged against       |
 | `limits.maximumBreadth` | The breadth every callable that project declares is judged against   |
+| `render.limits`         | Per-metric render thresholds; set values override workspace defaults |
 | `exclude`               | Globs naming that project's own files to leave untraced              |
 | `write.markdown`        | Where that project's own published section goes                      |
 | `write.mermaid`         | Where that project's own diagram goes, when it wants one             |

@@ -487,6 +487,36 @@ Narrowing a run is never what causes one: a scoped run builds its dependencies'
 programs too, so a stack leaving the named package keeps going and reports a
 plain number like any other.
 
+## Render trees
+
+Render tracing measures static JSX beneath callables named by
+`entryPoints.addresses`. Other entry-point rules still root call stacks but do
+not add render roots; an inferred root also starts a render measurement when
+explicitly addressed. The limits are independent and optional; an unset metric
+is not gated. Configure them under `render.limits` in the
+workspace configuration or a project's own configuration. Project values
+override workspace values metric by metric.
+
+| Limit | Measures |
+| --- | --- |
+| `maximumComponentDepth` | Component layers on the deepest rendered path, including the addressed root |
+| `maximumComponentBreadth` | Rendered component siblings at one level |
+| `maximumDomDepth` | DOM element layers on the deepest rendered path |
+| `maximumDomBreadth` | Rendered DOM element siblings at one level |
+
+Component and DOM measurements are separate: each counts only its own kind, and
+fragments count as neither. `--maximum-component-depth`,
+`--maximum-component-breadth`, `--maximum-dom-depth`, and `--maximum-dom-breadth`
+override configured limits; they do not supply a missing limit. Gate any
+combination with `--check component-depth,component-breadth,dom-depth,dom-breadth`.
+Render findings appear under `Render findings` and include the metric, measured
+value, limit, and JSX source path.
+
+Vendored components are opaque leaves: they count as a component, but their
+internal tree is not expanded. If a finding's measured path reaches one, the
+value is a lower bound and prints as `≥ n`; the actual tree may be deeper or
+wider than the report can see.
+
 ## What a frame carries
 
 Every frame is annotated from the type checker, because a stack of bare names

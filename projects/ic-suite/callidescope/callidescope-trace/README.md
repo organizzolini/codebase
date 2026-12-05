@@ -25,6 +25,34 @@ npm install --save-dev @callidescope/trace
 - **`documentation`** — reads a callable's documentation comment
 - **`edges`** — resolves call sites to callee declarations
 - **`graph`** — assembles the above into `CallGraph`/`CondensedGraph` and measures depth and breadth over it
+- **`render-sites`** and **`render-measurement`** — collect static JSX templates and measure addressed component trees
+
+## Render trees
+
+Callidescope measures static JSX output below explicitly configured
+`entryPoints.addresses`. Decorator, export, and orphan rules still root call
+stacks but do not add render roots; an inferred root also starts a render
+measurement when explicitly addressed. Render measurements run only when at
+least one render limit is configured.
+
+The four limits measure component and DOM nodes separately. Each depth is the
+deepest path of that node kind; each breadth is the largest number of that kind
+rendered as siblings at one level. The other node kind and fragments do not add
+to these counts.
+
+| Limit | Measures |
+| --- | --- |
+| `maximumComponentDepth` | Component layers on the deepest rendered path, including the addressed root |
+| `maximumComponentBreadth` | Rendered component siblings at one level |
+| `maximumDomDepth` | DOM element layers on the deepest rendered path |
+| `maximumDomBreadth` | Rendered DOM element siblings at one level |
+
+A finding is emitted only when its configured limit is exceeded. It names the
+metric and limit, then shows the JSX frames and source locations that establish
+the measurement. Vendored components are opaque leaves: the vendored component
+counts as a component, but its implementation is not expanded. A metric path
+that reaches one is a lower bound and prints as `≥ n`, since the actual render
+tree may continue inside it.
 
 ## Test
 
