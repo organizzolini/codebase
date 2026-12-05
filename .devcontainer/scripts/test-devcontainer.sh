@@ -17,7 +17,7 @@ PACKAGE_JSON="${WORKSPACE_ROOT}/package.json"
 
 # 📌 Expected pinned versions (single sources of truth: package.json & devcontainer.json)
 # Version pins are read from the local config (source of truth); cloud is kept in sync by integration Nx targets
-NODE_MAJOR="$(jq -r '.features["ghcr.io/devcontainers/features/node:1"].version' "${LOCAL_DEVCONTAINER_JSON}")"
+NODE_MAJOR="$(jq -r '.features["ghcr.io/devcontainers/features/node:1"].version | split(".")[0]' "${LOCAL_DEVCONTAINER_JSON}")"
 PNPM_VERSION="$(jq -r '.packageManager | split("@")[1]' "${PACKAGE_JSON}")"
 EXPECTED_NX_VERSION="$(jq -r '.features["ghcr.io/devcontainers-extra/features/nx-npm:1"].version' "${LOCAL_DEVCONTAINER_JSON}")"
 EXPECTED_GH_VERSION="$(jq -r '.features["ghcr.io/devcontainers/features/github-cli:1"].version' "${LOCAL_DEVCONTAINER_JSON}")"
