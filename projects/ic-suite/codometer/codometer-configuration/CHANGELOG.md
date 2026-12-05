@@ -1,3 +1,9 @@
+## 0.0.114 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated codometer-core to 0.0.114
+
 ## 0.0.113 (2026-12-04)
 
 ### 🧱 Updated Dependencies

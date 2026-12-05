@@ -1,3 +1,12 @@
+## 0.0.115 (2026-12-05)
+
+### 🧱 Updated Dependencies
+
+- Updated callidescope-configuration to 0.0.115
+- Updated callidescope-output to 0.0.114
+- Updated callidescope-graph to 0.0.114
+- Updated callidescope-core to 0.0.114
+
 ## 0.0.114 (2026-12-04)
 
 ### 🧱 Updated Dependencies
