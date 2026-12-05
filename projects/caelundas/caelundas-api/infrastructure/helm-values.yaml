@@ -4,7 +4,7 @@
 chart: kubernetes-deployment
 image:
   repository: ghcr.io/organizzolini/caelundas-api
-  tag: 0.0.15
+  tag: 0.0.16
 
 # Lightship serves probes on 9000, separate from the application port
 probes:

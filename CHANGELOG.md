@@ -2,6 +2,12 @@
 
 All notable changes to this project will be documented in this file. See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.28.0](https://github.com/organizzolini/codebase/compare/v6.27.0...v6.28.0) (2026-12-05)
+
+### ✨ Features
+
+* **caelundas:** ✨ remove the compatibility-only queries, names and day counts ([#2848](https://github.com/organizzolini/codebase/issues/2848)) ([f26d246](https://github.com/organizzolini/codebase/commit/f26d246c677d5e663de305fa001be00ee16c27f7)), closes [#2847](https://github.com/organizzolini/codebase/issues/2847) [#2755](https://github.com/organizzolini/codebase/issues/2755) [#2840](https://github.com/organizzolini/codebase/issues/2840)
+
 ## [6.27.0](https://github.com/organizzolini/codebase/compare/v6.26.1...v6.27.0) (2026-12-05)
 
 ### ✨ Features

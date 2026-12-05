@@ -1,3 +1,9 @@
+## 0.0.16 (2026-12-05)
+
+### 🚀 Features
+
+- **caelundas:** ✨ remove the compatibility-only queries, names and day counts ([#2848](https://github.com/organizzolini/codebase/pull/2848), [#2847](https://github.com/organizzolini/codebase/issues/2847))
+
 ## 0.0.15 (2026-12-05)
 
 ### 🚀 Features
