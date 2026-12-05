@@ -79,6 +79,7 @@ export interface CallGraphResult {
   readonly deepStacks: readonly DeepStackFinding[];
   /** One report per project traced, in the order projects were discovered. */
   readonly projects: readonly ProjectReport[];
+  readonly renderFindings: readonly RenderFinding[];
   readonly summary: CallGraphSummary;
   readonly wideCallables: readonly WideCallableFinding[];
 }
@@ -143,6 +144,63 @@ export interface ProjectReport {
   /** Every stack that makes at least one call, deepest first. */
   readonly stacks: readonly CallStack[];
   readonly summary: CallGraphSummary;
+}
+
+/** A render tree that breaks a limit, with the path to the offending element. */
+export interface RenderFinding {
+  readonly frames: readonly RenderFrame[];
+  /** True when a vendored component sits on the path, so `value` is a floor. */
+  readonly isLowerBound: boolean;
+  readonly limit: number;
+  readonly metric: RenderMetric;
+  readonly rootId: CallableId;
+  readonly value: number;
+}
+
+/** One step of a render path, as reported. */
+export interface RenderFrame {
+  readonly kind: RenderNodeKind;
+  readonly location: SourceLocation;
+  readonly tagName: string;
+}
+
+/** Shared render limits; an unset limit is absent, so it reads as `undefined`. */
+export interface RenderLimits {
+  readonly maximumComponentBreadth?: number;
+  readonly maximumComponentDepth?: number;
+  readonly maximumDomBreadth?: number;
+  readonly maximumDomDepth?: number;
+}
+
+/** The four quantities a render limit can bound. */
+export type RenderMetric =
+  | "component-breadth"
+  | "component-depth"
+  | "dom-breadth"
+  | "dom-depth";
+
+/** One element in a rendered tree. */
+export interface RenderNode {
+  readonly children: readonly RenderNode[];
+  readonly kind: RenderNodeKind;
+  readonly location: SourceLocation;
+  readonly tagName: string;
+  /** Set for a traced component only. */
+  readonly targetId: CallableId | undefined;
+}
+
+/** What a rendered node is. */
+export type RenderNodeKind =
+  | "component"
+  | "dom-element"
+  | "fragment"
+  | "vendored-component";
+
+/** One component's render output, as its JSX roots and where `{children}` renders. */
+export interface RenderTemplate {
+  readonly childrenSlot: "root" | RenderNode | undefined;
+  readonly componentId: CallableId;
+  readonly roots: readonly RenderNode[];
 }
 
 /** Where a declaration or a call site sits. */

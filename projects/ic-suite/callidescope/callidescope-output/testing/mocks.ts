@@ -22,6 +22,7 @@ export function buildEmptyCallGraphResult(
   return {
     deepStacks: [],
     projects: [],
+    renderFindings: [],
     summary: {
       callableCount: 0,
       cyclicComponentCount: 0,

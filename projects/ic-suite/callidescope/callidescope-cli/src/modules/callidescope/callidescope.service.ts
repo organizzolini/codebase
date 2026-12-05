@@ -328,6 +328,7 @@ export class CallidescopeService {
           reports: projects,
         }),
         projects,
+        renderFindings: [],
         summary,
         wideCallables: this.projectReportsService.findWideCallables({
           limits: args.projectLimits,
