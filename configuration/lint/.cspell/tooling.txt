@@ -195,6 +195,7 @@ reflog
 repo
 reui
 rglob
+rseidelsohn
 ruff
 sarif
 satisfies
