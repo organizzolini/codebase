@@ -6,6 +6,7 @@ import { EntriesModule } from "../src/modules/entries/entries.module";
 import { GraphModule } from "../src/modules/graph/graph.module";
 import { ProgramModule } from "../src/modules/program/program.module";
 import { SignaturesModule } from "../src/modules/signatures/signatures.module";
+import { TagsModule } from "../src/modules/tags/tags.module";
 import { WorkspaceModule } from "../src/modules/workspace/workspace.module";
 
 /** Every analysis module, so tests need not restate dependencies. */
@@ -18,5 +19,6 @@ export const ANALYSIS_MODULES = [
   ClassesModule,
   ProgramModule,
   SignaturesModule,
+  TagsModule,
   WorkspaceModule,
 ];

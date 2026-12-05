@@ -109,6 +109,12 @@ export { SIGNATURE_FORMAT_FLAGS } from "./modules/signatures/signatures.constant
 export { SignaturesModule } from "./modules/signatures/signatures.module";
 export { SignaturesService } from "./modules/signatures/signatures.service";
 export type { ReadSignatureArguments } from "./modules/signatures/signatures.types";
+export { TagsModule } from "./modules/tags/tags.module";
+export { TagsService } from "./modules/tags/tags.service";
+export type {
+  ClassifyTagArguments,
+  TagClassification,
+} from "./modules/tags/tags.types";
 export { FileFilterService } from "./modules/workspace/file-filter.service";
 export {
   EXCLUDED_SCAN_DIRECTORY_NAMES,
