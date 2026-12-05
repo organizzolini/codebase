@@ -168,7 +168,7 @@ holds **one measure at one filter a row** (a `filter_id`, a `measure_id` and a
 `measurement` in the measure's unit) for the measures that merge across days, over every
 stored event. A
 `filters` row is a `groups` row (a set of `dimensions`) instantiated: it pins a
-`period`, a `tag_id` or an `event_name`, so a local day, or a tag on a day, the
+`date`, a `tag_id` or an `event_name`, so a local day, or a tag on a day, the
 tag's filters all beneath the day's. The materialized
 view `calendar_event_tag_sets` holds each event's tags as `tag_ids` (given directly)
 and `ancestor_tag_ids`, so a tag filter matches `tag_ids || ancestor_tag_ids`.

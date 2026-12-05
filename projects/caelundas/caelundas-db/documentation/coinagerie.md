@@ -27,7 +27,7 @@ The words this project uses, regenerated with this project's `coinagerie-check:w
 - **predicate**: The SQL condition a measure's catalog row sets that an event must meet to be counted, such as start equal to end.
 - **progressive**:
 - **quarter**:
-- **skyfield**: The new name of the night-sky tables, which mirror the old ones until a later migration drops them.
+- **skyfield**: The tables of the real stars and constellations the backdrop draws.
 - **smallint**:
 - **star**: A star of the HYG catalog, the `Star` entity, keyed by its Hipparcos number.
 - **updatable**: The `PostgresqlUpdatableEntity` base from `@codebase/persistence`, which gives `calendar_events` its audit columns.

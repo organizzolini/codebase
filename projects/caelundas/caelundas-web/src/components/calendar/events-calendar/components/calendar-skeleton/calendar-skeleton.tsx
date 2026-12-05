@@ -4,7 +4,7 @@ import { getDefaultLayout } from "../../../../../hooks/use-layout-params/layout-
 import {
   isWideViewport,
   subscribeToViewport,
-} from "../calendar-window/calendar-viewport.utilities";
+} from "../calendar-viewport/calendar-viewport.utilities";
 
 import { LAYOUTS, REDUCED_MOTION } from "./calendar-skeleton.constants";
 import { isWideOnServer } from "./calendar-skeleton.utilities";

@@ -428,7 +428,7 @@ writes
 
 ## Skyfield
 
-The `skyfield` command (still answering to `night-sky`) fills the tables the skyfield behind `caelundas-web`
+The `skyfield` command fills the tables the skyfield behind `caelundas-web`
 is drawn from, `stars`, `constellations` and `constellation_edges`, in the same
 database, which the API reads. `caelundas-api` reads them once at startup, so run the command before
 starting the API, or restart the API after it. Without it the sky has no stars,

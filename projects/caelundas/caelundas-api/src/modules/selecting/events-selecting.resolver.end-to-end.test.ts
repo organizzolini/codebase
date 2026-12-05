@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  MARCH_FILTER,
   seedEvents,
   startEventsApplication,
 } from "../../../testing/events-application";
@@ -17,11 +18,6 @@ interface SelectedEvent {
   tags: { path: string }[];
 }
 
-const PERIOD = {
-  end: "2026-04-01T00:00:00.000Z",
-  start: "2026-03-01T00:00:00.000Z",
-};
-
 /**
  * Sends the events and eventGroups queries with a selection over HTTP to the
  * events module on a Postgres built by the real migration, reading what each
@@ -36,12 +32,12 @@ describe("events selecting end-to-end suite", { timeout: 60_000 }, () => {
     selection: null | Record<string, unknown>,
   ): Promise<SelectedEvent[]> {
     const body = await application.query(
-      `query Events($period: PeriodInput!, $select: EventSelectionInput) {
-        events(period: $period, select: $select) {
+      `query Events($filter: EventFilterGroupInput!, $select: EventSelectionInput) {
+        events(filter: $filter, select: $select) {
           durationMinutes end name tags { path }
         }
       }`,
-      { period: PERIOD, select: selection },
+      { filter: MARCH_FILTER, select: selection },
     );
 
     expect(body.errors).toBeUndefined();
@@ -55,17 +51,17 @@ describe("events selecting end-to-end suite", { timeout: 60_000 }, () => {
   ): Promise<unknown> {
     const body = await application.query(
       `query Groups(
-        $period: PeriodInput!
+        $filter: EventFilterGroupInput!
         $grouping: EventGroupingInput
         $select: EventSelectionInput
       ) {
-        eventGroups(period: $period, grouping: $grouping, select: $select) {
+        eventGroups(filter: $filter, grouping: $grouping, select: $select) {
           id key label count children { id }
         }
       }`,
       {
+        filter: MARCH_FILTER,
         grouping: { levels: [{ field: "year" }, { field: "month" }] },
-        period: PERIOD,
         select: selection,
       },
     );
@@ -122,10 +118,10 @@ describe("events selecting end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const body = await application.query(
-      `query Events($period: PeriodInput!, $select: EventSelectionInput) {
-        events(period: $period, select: $select) { name }
+      `query Events($filter: EventFilterGroupInput!, $select: EventSelectionInput) {
+        events(filter: $filter, select: $select) { name }
       }`,
-      { period: PERIOD, select: { columns: ["mood"] } },
+      { filter: MARCH_FILTER, select: { columns: ["mood"] } },
     );
 
     expect(body.errors?.[0]?.message).toMatch(/column/u);

@@ -1,12 +1,6 @@
 import { Injectable } from "@nestjs/common";
 import { InjectRepository } from "@nestjs/typeorm";
-import moment from "moment-timezone";
-import {
-  LessThan,
-  LessThanOrEqual,
-  MoreThanOrEqual,
-  Repository,
-} from "typeorm";
+import { LessThanOrEqual, MoreThanOrEqual, Repository } from "typeorm";
 
 import { CalendarEvent, CalendarEventTag } from "@codebase/caelundas-db";
 
@@ -78,22 +72,14 @@ export class EventsService {
    * The events a range names: the local days they touch, or the instants they overlap.
    */
   private restrict(range: EventsRange): FindOptionsWhere<CalendarEvent> {
-    const { dates, period } = range;
+    const { dates } = range;
 
-    return {
-      ...(dates === undefined || dates === null
-        ? {}
-        : {
-            endLocalDay: MoreThanOrEqual(dates[0]),
-            startLocalDay: LessThanOrEqual(dates[1]),
-          }),
-      ...(period === undefined || period === null
-        ? {}
-        : {
-            end: MoreThanOrEqual(moment.utc(period.start)),
-            start: LessThan(moment.utc(period.end)),
-          }),
-    };
+    return dates === undefined || dates === null
+      ? {}
+      : {
+          endLocalDay: MoreThanOrEqual(dates[0]),
+          startLocalDay: LessThanOrEqual(dates[1]),
+        };
   }
 
   /**

@@ -5,10 +5,7 @@ import {
 } from "../../components/layouts/week/components/calendar-all-day/calendar-all-day.utilities";
 
 import { parseLayoutName, parseTimelineScale } from "./layout-names.utilities";
-import {
-  agendaDaysSchema,
-  calendarDateSchema,
-} from "./use-layout-params.constants";
+import { calendarDateSchema } from "./use-layout-params.constants";
 
 import type { LayoutChange, LayoutParameters } from "./use-layout-params.types";
 
@@ -45,7 +42,7 @@ export function readLayoutParameters(
         ? true
         : undefined,
     "layout.date": calendarDateSchema.safeParse(search["layout.date"]).data,
-    "layout.days": agendaDaysSchema.safeParse(search["layout.days"]).data,
+    "layout.end": calendarDateSchema.safeParse(search["layout.end"]).data,
     "layout.scale": parseTimelineScale(search["layout.scale"]),
     "layout.symbols": parseCalendarSymbols(search["layout.symbols"]),
   };

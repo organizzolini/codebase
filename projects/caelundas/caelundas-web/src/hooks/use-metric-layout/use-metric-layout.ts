@@ -2,7 +2,6 @@ import { useEffect, useMemo } from "react";
 
 import { sortMetricGroups } from "../../components/layouts/metrics/components/calendar-metrics-tree/calendar-metrics-tree.utilities";
 import { createTableNavigation } from "../../components/layouts/table/table.utilities";
-import { AGENDA_DAY_COUNT } from "../use-layout-params/layout-names.constants";
 
 import { useMetricExpansion } from "./hooks/use-metric-expansion/use-metric-expansion";
 import { useMetricGroupRows } from "./hooks/use-metric-group-rows/use-metric-group-rows";
@@ -23,13 +22,13 @@ export function useMetricLayout(
   options: Readonly<UseMetricLayoutOptions>,
 ): UseMetricLayoutResult {
   const {
-    onDateChange,
     onNavigationChange,
+    onRangeChange,
     rootsUntilTouched = false,
     sort,
     ...query
   } = options;
-  const { agendaDays = AGENDA_DAY_COUNT, anchor, timeZone } = query;
+  const { anchor, lastDay, timeZone } = query;
 
   // 🪝 Hooks
   // A sort by a metric not shown still needs its numbers, so they are read too.
@@ -69,12 +68,12 @@ export function useMetricLayout(
     onNavigationChange(
       createTableNavigation({
         anchor,
-        dayCount: agendaDays,
-        onDateChange,
+        lastDay,
+        onRangeChange,
         timeZone,
       }),
     );
-  }, [agendaDays, anchor, onDateChange, onNavigationChange, timeZone]);
+  }, [anchor, lastDay, onNavigationChange, onRangeChange, timeZone]);
 
   // 🎁 Result
   return {

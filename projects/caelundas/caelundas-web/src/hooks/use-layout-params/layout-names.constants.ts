@@ -49,16 +49,6 @@ export const LAYOUT_PERIODS: Readonly<
 export const METRIC_LAYOUTS = ["charts", "totals"] as const;
 
 /**
- * How many days the table lists from the day it opens on.
- */
-export const AGENDA_DAY_COUNT = 30;
-
-/**
- * The most days the table lists at once.
- */
-export const MAXIMUM_AGENDA_DAYS = 366;
-
-/**
  * Timeline spans, finest to coarsest.
  */
 export const TIMELINE_SCALES = ["day", "week", "month", "year"] as const;
@@ -81,13 +71,5 @@ export const TIMELINE_SCALE_LABELS: Readonly<
 export const DEFAULT_TIMELINE_SCALE: (typeof TIMELINE_SCALES)[number] = "month";
 
 export const layoutNameSchema = z.enum(LAYOUT_NAMES);
-
-/**
- * Retired layout names and the layouts they open.
- */
-export const RETIRED_LAYOUTS: Readonly<Record<string, string>> = {
-  agenda: "table",
-  "three-day": "week",
-};
 
 export const timelineScaleSchema = z.enum(TIMELINE_SCALES);

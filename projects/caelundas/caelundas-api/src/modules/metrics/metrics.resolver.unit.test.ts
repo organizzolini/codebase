@@ -23,10 +23,7 @@ import type { EventFilterGroupEntity } from "../filtering/modules/rules/event-fi
 import type { MetricCatalogEntity } from "../measures/modules/catalog/metric-catalog.entities";
 import type { TagIndex } from "../tags/tags.types";
 import type { MetricsQuery } from "./metrics.types";
-import type {
-  EventMetricsInputEntity,
-  MetricsInputEntity,
-} from "./modules/inputs/metrics-input.entities";
+import type { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import type { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
 const findMetrics =
@@ -116,7 +113,6 @@ describe(MetricsResolver, () => {
       grouping: [{ field: "year", tags: [] }],
       index,
       metrics: ["events"],
-      period: undefined,
       tagRoot: "root",
     });
   });
@@ -136,26 +132,11 @@ describe(MetricsResolver, () => {
       grouping: [],
       index,
       metrics: ["events"],
-      period: undefined,
       tagRoot: null,
     });
   });
 
-  it("passes the deprecated period of eventMetrics along", async () => {
-    expect.hasAssertions();
-
-    const period = { end: "2026-04-01", start: "2026-03-01" };
-    const input: EventMetricsInputEntity = { metrics: ["events"], period };
-
-    findMetrics.mockResolvedValue(RESULT);
-    sanitizeFilter.mockReturnValue(null);
-    sanitizeGrouping.mockReturnValue({ colorBy: null, levels: undefined });
-
-    await expect(resolver.eventMetrics(input)).resolves.toBe(RESULT);
-    expect(findMetrics.mock.lastCall?.[0].period).toBe(period);
-  });
-
-  it("answers the catalog the catalog service describes, under both names", async () => {
+  it("answers the catalog the catalog service describes", async () => {
     expect.hasAssertions();
 
     const catalog: MetricCatalogEntity = { measures: [], metrics: [] };
@@ -163,6 +144,5 @@ describe(MetricsResolver, () => {
     describeCatalog.mockReturnValue(catalog);
 
     await expect(resolver.metricCatalog()).resolves.toBe(catalog);
-    await expect(resolver.eventMetricCatalog()).resolves.toBe(catalog);
   });
 });

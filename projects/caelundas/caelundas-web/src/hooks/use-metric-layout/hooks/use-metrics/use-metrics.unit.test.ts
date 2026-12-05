@@ -16,7 +16,7 @@ const OPTIONS: UseMetricsOptions = {
   timeZone: "America/New_York",
 };
 
-const DAYS = ["2026-03-01", "2026-03-30"];
+const DAYS = ["2026-03-01", "2026-03-31"];
 
 describe(useMetrics, () => {
   it("returns its result", async () => {
@@ -83,12 +83,14 @@ describe(useMetrics, () => {
     });
   });
 
-  it("covers as many days as the link names, and compares when asked", async () => {
+  it("covers the days from the date through the last the link names, and compares when asked", async () => {
     expect.hasAssertions();
 
     const api = serveCalendarApi();
 
-    renderHook(() => useMetrics({ ...OPTIONS, agendaDays: 7, compare: true }));
+    renderHook(() =>
+      useMetrics({ ...OPTIONS, compare: true, lastDay: "2026-03-07" }),
+    );
 
     await waitFor(() => {
       expect(api.requests.metrics).toHaveLength(1);

@@ -8,15 +8,10 @@ import { MeasuresService } from "../measures/measures.service";
 import { MetricCatalogEntity } from "../measures/modules/catalog/metric-catalog.entities";
 import { TagsService } from "../tags/tags.service";
 
-import { METRICS_DEPRECATION } from "./metrics.constants";
 import { MetricsService } from "./metrics.service";
-import {
-  EventMetricsInputEntity,
-  MetricsInputEntity,
-} from "./modules/inputs/metrics-input.entities";
+import { MetricsInputEntity } from "./modules/inputs/metrics-input.entities";
 import { MetricsResultEntity } from "./modules/results/metrics-result.entities";
 
-import type { PeriodInput } from "../events/events.inputs";
 import type { MetricsQuery } from "./metrics.types";
 
 /**
@@ -42,10 +37,7 @@ export class MetricsResolver {
   /**
    * What the service measures: the filter and grouping cleaned of what the menus leave out.
    */
-  private async toQuery(
-    input: MetricsInputEntity,
-    period?: PeriodInput,
-  ): Promise<MetricsQuery> {
+  private async toQuery(input: MetricsInputEntity): Promise<MetricsQuery> {
     const index = await this.tagsService.index();
     const { levels } = this.groupableService.sanitize(
       index,
@@ -60,42 +52,11 @@ export class MetricsResolver {
       grouping: this.groupingService.parse({ levels }),
       index,
       metrics: input.metrics,
-      period,
       tagRoot: input.tagRoot ?? null,
     };
   }
 
   // 🔎 Queries
-
-  /**
-   * Deprecated: the metric catalog under its older name.
-   */
-  @Query(() => MetricCatalogEntity, {
-    deprecationReason: "Use metricCatalog.",
-    description: "The metrics and measures a metrics query may name.",
-    name: "eventMetricCatalog",
-  })
-  public async eventMetricCatalog(): Promise<MetricCatalogEntity> {
-    return this.measuresService.describe();
-  }
-
-  /**
-   * Deprecated: the metrics under their older name, with the period apart from the filter.
-   */
-  @Query(() => MetricsResultEntity, {
-    deprecationReason: METRICS_DEPRECATION,
-    description:
-      "The metrics of the events that overlap a period and meet a filter, as a whole and for each group.",
-    name: "eventMetrics",
-  })
-  public async eventMetrics(
-    @Arguments("input", { type: () => EventMetricsInputEntity })
-    input: EventMetricsInputEntity,
-  ): Promise<MetricsResultEntity> {
-    return this.metricsService.findMetrics(
-      await this.toQuery(input, input.period),
-    );
-  }
 
   /**
    * The measures and the metrics a metrics query may name.
@@ -114,7 +75,7 @@ export class MetricsResolver {
    */
   @Query(() => MetricsResultEntity, {
     description:
-      "Metrics, named by slug, computed over the events that meet a filter, whose date rule is the period, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.",
+      "Metrics, named by slug, computed over the events that meet a filter, whose date rule names the days, as a whole and for each group of the grouping, nested a level each: every group measures its own distinct events, and an event in two groups of a level counts in both. Durations are in minutes, a start is epoch milliseconds, and a percent runs from 0 to 100. At most 500 subgroups a group are returned.",
     name: "metrics",
   })
   public async metrics(

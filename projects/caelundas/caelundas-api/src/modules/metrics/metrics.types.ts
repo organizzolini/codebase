@@ -1,4 +1,3 @@
-import type { PeriodInput } from "../events/events.inputs";
 import type { EventRecord } from "../events/events.types";
 import type { DateRange, EventFilterGroup } from "../filtering/filtering.types";
 import type { EventGroupLevel } from "../grouping/grouping.types";
@@ -8,7 +7,7 @@ import type { MetricGroupEntity } from "./modules/results/metric-group.entities"
 
 // 🏷️ Types
 
-/** A group in the making: both periods' values. */
+/** A group in the making: both slots' values. */
 export interface MetricsDraft {
   current: (null | number)[] | undefined;
   entity: MetricGroupEntity;
@@ -28,20 +27,18 @@ export interface MetricsQuery {
   grouping: readonly EventGroupLevel[];
   index: TagIndex;
   metrics: readonly string[];
-  /** The deprecated instant period; the filter's date rule wins over it. */
-  period?: null | PeriodInput | undefined;
   tagRoot: null | string;
 }
 
-/** One group's metrics in one period. */
+/** One group's metrics in one slot. */
 export interface MetricsRow {
   id: string;
   key: null | string;
   label: null | string;
   parentId: string;
   path: null | string;
-  period: number;
   rank: null | string;
+  slot: number;
   values: (null | number)[];
 }
 
@@ -52,9 +49,9 @@ export interface MetricsRows {
   levels: MetricsRow[][];
 }
 
-/** A stretch of time measured: the days, if the filter names them, and its instants. */
+/** A stretch of time measured: the days the filter names, and their instants. */
 export interface MetricsSpan {
-  dates: DateRange | null;
+  dates: DateRange;
   /** The instant it stops at, which it does not include. */
   end: number;
   /** The first instant it includes. */

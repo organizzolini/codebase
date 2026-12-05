@@ -3,7 +3,7 @@ import { useCallback, useMemo, useRef as useReference, useState } from "react";
 import {
   formatCalendarDate,
   isDayShown,
-} from "../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+} from "../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 
 import type { CalendarNavigation } from "../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type {
@@ -19,7 +19,7 @@ import type {
 export function useCalendarNavigation(
   properties: Readonly<UseCalendarNavigationProperties>,
 ): UseCalendarNavigationResult {
-  const { agendaDays, anchor, layout, scale, timeZone } = properties;
+  const { anchor, lastDay, layout, scale, timeZone } = properties;
 
   // 🪝 Hooks
   const [title, setTitle] = useState("");
@@ -31,7 +31,7 @@ export function useCalendarNavigation(
   const isToday = isDayShown(formatCalendarDate(new Date(), timeZone), {
     anchor,
     layout,
-    options: { agendaDays, scale },
+    options: { lastDay, scale },
   });
   const navigation = useMemo<CalendarNavigation>(
     () => ({

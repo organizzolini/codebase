@@ -8,8 +8,8 @@ import type { MetricUnit } from "../catalog/metric-unit.entities";
 /** What a measure reads of the events it measures. */
 export interface AggregateContext {
   index: TagIndex;
-  /** The period the clipped measures cut events to, in epoch milliseconds. */
-  period: MeasuredPeriod;
+  /** The span the clipped measures cut events to, in epoch milliseconds. */
+  span: MeasuredSpan;
   /** Limits the tags counted to those beneath this tag. */
   tagRoot: null | string;
 }
@@ -25,7 +25,7 @@ export type Aggregator = (
 export type EmptyValue = null | number;
 
 /** A half-open span of time, in epoch milliseconds. */
-export interface MeasuredPeriod {
+export interface MeasuredSpan {
   end: number;
   start: number;
 }

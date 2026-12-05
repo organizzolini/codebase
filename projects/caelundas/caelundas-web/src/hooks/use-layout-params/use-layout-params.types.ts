@@ -39,10 +39,10 @@ export interface LayoutParameters {
    */
   "layout.date"?: string | undefined;
   /**
-   * How many days the table lists, grown as it scrolls; a month's worth
-   * when absent.
+   * The last day a range layout shows, as `YYYY-MM-DD`; the date's whole
+   * month when absent.
    */
-  "layout.days"?: number | undefined;
+  "layout.end"?: string | undefined;
   /**
    * The span the timeline shows at once; a month when absent.
    */

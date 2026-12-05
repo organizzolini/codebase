@@ -65,12 +65,4 @@ describe(SkyfieldResolver, () => {
       "<svg",
     );
   });
-
-  it("answers the deprecated alias with the same sky", () => {
-    expect.hasAssertions();
-
-    const input = { height: 600, width: 800 };
-
-    expect(resolver.legacy(input)).toStrictEqual(resolver.skyfield(input));
-  });
 });

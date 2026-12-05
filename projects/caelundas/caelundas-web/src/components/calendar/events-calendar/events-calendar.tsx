@@ -45,10 +45,6 @@ import type { ReactNode } from "react";
  */
 export interface EventsCalendarProperties {
   /**
-   * How many days the table lists; a month's worth when absent.
-   */
-  agendaDays?: number | undefined;
-  /**
    * How much of the week and day's all-day row shows; the groups when absent.
    */
   allDayMode?: AllDayMode | undefined;
@@ -96,6 +92,10 @@ export interface EventsCalendarProperties {
    * The order the API gave the table's and timeline's groups under the sort; as built when absent.
    */
   groupOrder?: null | readonly GroupOrder[] | undefined;
+  /**
+   * The last day the table and metric layouts show, as `YYYY-MM-DD`; the date's whole month when absent.
+   */
+  lastDay?: string | undefined;
   /**
    * The month when absent.
    */
@@ -150,7 +150,6 @@ export function EventsCalendar(
   properties: Readonly<EventsCalendarProperties>,
 ): ReactNode {
   const {
-    agendaDays,
     anchor,
     className,
     colors = true,
@@ -171,11 +170,9 @@ export function EventsCalendar(
 
   // 🪝 Hooks
   const { handleNavigationChange, navigation } = useCalendarNavigation({
-    agendaDays,
-    anchor,
+    ...properties,
     layout,
     scale,
-    timeZone,
   });
   const fields = useMemo(() => createEventGroupFields(facets), [facets]);
   const scheme = useMemo(
@@ -231,12 +228,13 @@ export function EventsCalendar(
         {layout === "table" ? (
           <Table
             {...shared}
-            agendaDays={agendaDays}
             columns={columns}
             events={events}
             firstPosition={properties.firstPosition}
             {...groups}
+            lastDay={properties.lastDay}
             onColumnsChange={onColumnsChange}
+            onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
           />
         ) : layout === "timeline" ? (
@@ -250,12 +248,13 @@ export function EventsCalendar(
         ) : isMetricLayout(layout) ? (
           <Metrics
             {...shared}
-            agendaDays={agendaDays}
             compare={properties.compare}
             filter={properties.eventFilter}
             {...groups}
+            lastDay={properties.lastDay}
             layout={layout}
             metrics={properties.metrics}
+            onRangeChange={properties.onRangeChange}
             onSortChange={onSortChange}
           />
         ) : (

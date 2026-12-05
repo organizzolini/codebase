@@ -1,4 +1,4 @@
-import { ArgsType as ArgumentsType, Field, InputType } from "@nestjs/graphql";
+import { ArgsType as ArgumentsType, Field } from "@nestjs/graphql";
 
 import { EventFilterGroupEntity } from "../filtering/modules/rules/event-filter.entities";
 import { EventGroupingEntity } from "../grouping/event-grouping.entities";
@@ -10,26 +10,11 @@ import {
   EVENT_FILTER_ARGUMENT_DESCRIPTION,
   EVENT_GROUPING_ARGUMENT_DESCRIPTION,
   EVENT_PAGE_ARGUMENT_DESCRIPTION,
-  EVENT_PERIOD_DEPRECATION,
   EVENT_SELECT_ARGUMENT_DESCRIPTION,
   EVENT_SORT_ARGUMENT_DESCRIPTION,
 } from "./events.constants";
 
 // 📥 Inputs
-
-/**
- * Deprecated: a half-open span of time, the date filter's older form.
- */
-@InputType("PeriodInput")
-export class PeriodInput {
-  @Field(() => Date, {
-    description: "The moment the period stops at, which it does not include.",
-  })
-  end!: Date | string;
-
-  @Field(() => Date, { description: "The first moment the period includes." })
-  start!: Date | string;
-}
 
 // 📥 Arguments
 
@@ -50,12 +35,6 @@ export class EventsArguments {
     nullable: true,
   })
   grouping?: EventGroupingEntity | null;
-
-  @Field(() => PeriodInput, {
-    deprecationReason: EVENT_PERIOD_DEPRECATION,
-    nullable: true,
-  })
-  period?: null | PeriodInput;
 
   @Field(() => EventSelectionEntity, {
     description: EVENT_SELECT_ARGUMENT_DESCRIPTION,

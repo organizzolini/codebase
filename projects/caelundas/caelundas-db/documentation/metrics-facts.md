@@ -1,7 +1,7 @@
 # Metrics facts: one measure at one filter a row, and the tables beside it
 
 The Charts, Totals, Table and Timeline layouts measure events over a date window,
-optionally grouped by tag nodes, with a previous-period comparison. These tables
+optionally grouped by tag nodes, with a previous-days comparison. These tables
 hold what those queries read without touching every event:
 
 - `calendar_event_facts`: **one measure at one filter a row**, a `filter_id`, a
@@ -41,28 +41,28 @@ for now. The table stays because a later dimension, such as a place, will not be
 copy of its group.
 
 A **filter** is a group instantiated: it pins a value of its group's dimension, a
-`period` (the first date of the period) for a time dimension, an `event_name` for the
+`date` for a time dimension, an `event_name` for the
 name dimension or a `tag_id` for the tag dimension, and may sit under a parent
 filter. The facts are over every stored event. The tables are in
 [catalog-tables.md](catalog-tables.md).
 
 | Filter               | Group | Pins                   | Parent filter     | Rows (50,113 events) |
 | -------------------- | ----- | ---------------------- | ----------------- | -------------------- |
-| a day, the whole set | `day` | `period`               | none              | 365                  |
-| a tag on a day       | `tag` | `tag_id`, and `period` | that day's filter | 42,368               |
+| a day, the whole set | `day` | `date`                 | none              | 365                  |
+| a tag on a day       | `tag` | `tag_id`, and `date`   | that day's filter | 42,368               |
 
 A fact sits at a day filter, the measures of the whole set on that day, or at a tag
 filter, the measures of the events carrying that tag or a descendant, so a parent's
 figures include its children's. Tag filters are not nested in one another: a tag may
 have several parents (Venus is under Planet / Personal and Planet / Polarity / Benefic, Aries under Sign and Fire), so one parent filter
 could not say where it sits, and `tag_trees` gives the ancestry instead. Every tag
-filter is beneath its day's filter, and carries the day's `period` as well, so a window
+filter is beneath its day's filter, and carries the day's `date` as well, so a range
 of days is a range of one index and not a walk up the parents. A shared tag's filter
 and facts are one, counting an event once however many paths lead to it.
 Only the `day` and `tag` groups have filters; the others are catalog rows for filters
 a later change may add, which the edges say roll up. A filter has the audit columns
 of every table, an optional `name`, `icon` and `note` that nothing sets today, and
-the unique key `(group_id, period, tag_id, event_name, slug)` with nulls equal, so a
+the unique key `(group_id, date, tag_id, event_name, slug)` with nulls equal, so a
 day is one filter and a tag on a day is one. A tag removed from `tags` takes its
 filters and facts with it.
 
@@ -123,7 +123,7 @@ tag. Everything else reads the events in one statement.
 - **Whole set.** The day filters `df` whose `period` is in
   the window, their facts pivoted back to columns with one conditional aggregate a
   measure.
-- **Tag level.** The day-and-tag filters `tf` whose `period` is in the window and
+- **Tag level.** The day-and-tag filters `tf` whose `date` is in the window and
   whose `tag_id` is a child of the root.
 - **Events that start before the window and reach into it,** and the events of a
   tag level that carry none of the root's tags, are read from the events as before,
@@ -191,7 +191,7 @@ the facts are computed by the database and a definition is a row, not code.
 | `dimension_edges`            | `source_node`, `target_node` (a `@Graph` edge)                                            | primary key the pair; both FK to `dimensions`, cascade                                                                              |
 | `groups`                     | `slug`, `name`, `icon`, `note`                                                            | unique `slug`                                                                                                                       |
 | `group_dimensions`           | `group_id`, `dimension_id`                                                                | primary key the pair; both FK, cascade                                                                                              |
-| `filters`                    | `group_id`, `parent_id`, `period`, `tag_id`, `event_name`, `slug`, `name`, `icon`, `note` | unique `(group_id, period, tag_id, event_name, slug)` nulls equal; FKs to `groups` (restrict), itself and `tags` (cascade)          |
+| `filters`                    | `group_id`, `parent_id`, `date`, `tag_id`, `event_name`, `slug`, `name`, `icon`, `note`   | unique `(group_id, date, tag_id, event_name, slug)` nulls equal; FKs to `groups` (restrict), itself and `tags` (cascade)            |
 
 A metric's tree is rooted by the metric: `metrics.expression_id` is the root node of
 the tree that computes it. A node is a `measure`, a `metric` (another metric whose

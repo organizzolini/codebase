@@ -23,6 +23,7 @@ import {
 } from "./table.utilities";
 
 import type { CalendarEventRecord } from "../../calendar/events-calendar/components/calendar-loader/calendar-records.types";
+import type { DateRangeValue } from "../../page/calendar-date-picker/calendar-date-picker.types";
 import type {
   EventGroupField,
   EventGroupNode,
@@ -274,35 +275,71 @@ describe("calendar-table utilities", () => {
 
   describe(createTableNavigation, () => {
     const navigation = {
-      anchor: new Date("2026-03-01T12:00:00.000Z"),
-      dayCount: 30,
+      anchor: new Date("2026-03-10T12:00:00.000Z"),
       timeZone: "UTC",
     };
 
-    it("titles the days listed, the last one included", () => {
+    it("titles the days listed, the whole month without a last day", () => {
+      expect(createTableNavigation(navigation).title).toBe(
+        "2026-03-01 – 2026-03-31",
+      );
       expect(
-        createTableNavigation({ ...navigation, onDateChange: () => {} }).title,
-      ).toBe("2026-03-01 – 2026-03-30");
+        createTableNavigation({ ...navigation, lastDay: "2026-03-19" }).title,
+      ).toBe("2026-03-10 – 2026-03-19");
     });
 
-    it("steps a period forward and back from the first day", () => {
-      const onDateChange = vi.fn<(date: Date) => void>();
-      const stepped = createTableNavigation({ ...navigation, onDateChange });
+    it("steps a whole month to the next and the previous", () => {
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+      const stepped = createTableNavigation({ ...navigation, onRangeChange });
 
       stepped.next();
       stepped.prev();
 
-      expect(
-        onDateChange.mock.calls.map(([date]) => date.toISOString()),
-      ).toStrictEqual(["2026-03-31T12:00:00.000Z", "2026-01-30T12:00:00.000Z"]);
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-04-01", to: "2026-04-30" }],
+        [{ from: "2026-02-01", to: "2026-02-28" }],
+      ]);
     });
 
-    it("goes to today", () => {
-      const onDateChange = vi.fn<(date: Date) => void>();
+    it("steps a range by its own length", () => {
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+      const stepped = createTableNavigation({
+        ...navigation,
+        lastDay: "2026-03-19",
+        onRangeChange,
+      });
 
-      createTableNavigation({ ...navigation, onDateChange }).today();
+      stepped.next();
+      stepped.prev();
 
-      expect(onDateChange).toHaveBeenCalledTimes(1);
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-03-20", to: "2026-03-29" }],
+        [{ from: "2026-02-28", to: "2026-03-09" }],
+      ]);
+    });
+
+    it("goes to the month of today, or to a range of the same length from today", () => {
+      vi.useFakeTimers({ now: new Date("2026-06-15T12:00:00.000Z") });
+      const onRangeChange = vi.fn<(range: DateRangeValue) => void>();
+
+      createTableNavigation({ ...navigation, onRangeChange }).today();
+      createTableNavigation({
+        ...navigation,
+        lastDay: "2026-03-19",
+        onRangeChange,
+      }).today();
+      vi.useRealTimers();
+
+      expect(onRangeChange.mock.calls).toStrictEqual([
+        [{ from: "2026-06-01", to: "2026-06-30" }],
+        [{ from: "2026-06-15", to: "2026-06-24" }],
+      ]);
+    });
+
+    it("moves nothing without a handler", () => {
+      expect(() => {
+        createTableNavigation(navigation).next();
+      }).not.toThrow();
     });
   });
 
@@ -525,9 +562,10 @@ describe("calendar-table utilities", () => {
   describe(toResetKey, () => {
     const data = {
       anchor: new Date("2026-03-01T12:00:00.000Z"),
-      dayCount: 30,
+      first: "2026-03-01",
       grouping: [{ field: "tag:type" }],
       idsKey: "a",
+      last: "2026-03-31",
       listed: [record("a", "2026-03-04T10:00:00.000Z")],
       sort: undefined,
       timeZone: "UTC",
@@ -547,7 +585,8 @@ describe("calendar-table utilities", () => {
     it("differs when the days, grouping, sort, zone, groups or events differ", () => {
       const key = toResetKey(data);
 
-      expect(toResetKey({ ...data, dayCount: 7 })).not.toBe(key);
+      expect(toResetKey({ ...data, first: "2026-03-02" })).not.toBe(key);
+      expect(toResetKey({ ...data, last: "2026-03-30" })).not.toBe(key);
       expect(toResetKey({ ...data, grouping: [] })).not.toBe(key);
       expect(
         toResetKey({ ...data, sort: [{ direction: "asc", key: "name" }] }),

@@ -10,14 +10,10 @@ import { DEFAULT_PAGE_SIZE } from "../../../../querying/query-bar/components/pag
 import { toEventSelectInput } from "../../../../querying/query-bar/components/select-strip/select-strip-scope.utilities";
 import { toEventSortInput } from "../../../../querying/query-bar/components/sort-strip/sort-strip.utilities";
 import { toView } from "../../../../querying/query-bar/components/view-strip/components/views/views.utilities";
-import { readTimeZone } from "../../events-calendar.utilities";
-import { DAY_MILLISECONDS } from "../calendar-window/calendar-window.constants";
 import {
-  addCalendarDays,
-  formatCalendarDate,
-  getLayoutWindows,
+  getLayoutDays,
   parseCalendarDate,
-} from "../calendar-window/calendar-window.utilities";
+} from "../calendar-days/calendar-days.utilities";
 import {
   describeDataset,
   findEventGroups,
@@ -107,7 +103,7 @@ export async function describeEmptiness(
 export async function loadCalendar(
   search: CalendarSearch,
 ): Promise<CalendarData> {
-  const { anchor, read, visible } = resolveWindows(search);
+  const { anchor, read, visible } = resolveDays(search);
   // The facets are read for the visible days, and the grouping is resolved
   // against them, so a later load waits on nothing here.
   const { dataset, defaultFilter, facets, views } = await readBasics(visible);
@@ -117,7 +113,7 @@ export async function loadCalendar(
   const { events, following, groupOrder, page } = await readEvents(
     search,
     toQueries(search, { filter, grouping, read }),
-    { anchor, timeZone: readTimeZone(dataset), visible },
+    { visible },
   );
   const settle = { dataset, filtered: filter !== null, visible };
   const emptiness = await describeLoadedEmptiness(
@@ -262,7 +258,7 @@ async function readConstants(): Promise<{
 async function readEvents(
   search: CalendarSearch,
   queries: Readonly<{ query: EventsReadQuery; selected: EventsReadQuery }>,
-  context: Readonly<{ anchor: Date; timeZone: string; visible: DateSpan }>,
+  context: Readonly<{ visible: DateSpan }>,
 ): Promise<{
   events: CalendarEventRecord[];
   following: null | Omit<FollowingPages, "settle">;
@@ -274,7 +270,7 @@ async function readEvents(
   if (search.layout === "table") {
     const paged = {
       ...selected,
-      days: toTableDays(context),
+      days: toDays(context.visible),
       page: {
         number: search.page ?? 1,
         size: search["page.size"] ?? DEFAULT_PAGE_SIZE,
@@ -346,6 +342,26 @@ async function readUntilShown(
 }
 
 /**
+ * The day the search anchors on, today without one, and the days the view
+ * shows around it, with the buffer read beyond it.
+ */
+function resolveDays(search: CalendarSearch): {
+  anchor: Date;
+  read: DateSpan;
+  visible: DateSpan;
+} {
+  const anchor = parseCalendarDate(search["layout.date"], new Date());
+
+  return {
+    anchor,
+    ...getLayoutDays(search.layout, anchor, {
+      lastDay: search["layout.end"],
+      scale: search["layout.scale"],
+    }),
+  };
+}
+
+/**
  * The grouping for any view, kept to the fields the data has, the default's
  * every tag root when the link leaves none.
  */
@@ -357,26 +373,6 @@ function resolveGrouping(
   const resolved = resolveEventGrouping(search.group ?? [], fields);
 
   return resolved.length === 0 ? [...getDefaultGrouping(fields)] : resolved;
-}
-
-/**
- * The day the search anchors on, today without one, and the days the view
- * shows around it, with the buffer read beyond it.
- */
-function resolveWindows(search: CalendarSearch): {
-  anchor: Date;
-  read: DateSpan;
-  visible: DateSpan;
-} {
-  const anchor = parseCalendarDate(search["layout.date"], new Date());
-
-  return {
-    anchor,
-    ...getLayoutWindows(search.layout, anchor, {
-      agendaDays: search["layout.days"],
-      scale: search["layout.scale"],
-    }),
-  };
 }
 
 /**
@@ -466,23 +462,4 @@ function toQueries(
   };
 
   return { query, selected: { ...query, select: toQueriedSelect(search) } };
-}
-
-/**
- * The table's days in the data's zone: the day it opens on and the ones after it.
- */
-function toTableDays(
-  context: Readonly<{
-    anchor: Date;
-    timeZone: string;
-    visible: DateSpan;
-  }>,
-): readonly [string, string] {
-  const from = formatCalendarDate(context.anchor, context.timeZone);
-  const count = Math.round(
-    (context.visible.end.getTime() - context.visible.start.getTime()) /
-      DAY_MILLISECONDS,
-  );
-
-  return [from, addCalendarDays(from, count - 1)];
 }

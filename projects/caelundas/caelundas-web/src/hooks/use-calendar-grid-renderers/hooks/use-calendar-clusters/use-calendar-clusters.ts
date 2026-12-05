@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useState } from "react";
 
+import { getLayoutDays } from "../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import {
   createGroupOf,
   isDefaultGrouping,
 } from "../../../../components/calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
-import { getLayoutWindows } from "../../../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 import { addEdgeBlocks } from "../../../../components/layouts/week/components/calendar-edges/calendar-edges.utilities";
 import { getOpenBlockMinutes } from "../../../../components/layouts/week/components/calendar-group-block/calendar-group-block.utilities";
 import { toCalendarEvents } from "../../../../components/layouts/week/week.utilities";
@@ -51,7 +51,7 @@ export function useCalendarClusters(
   const clustered = useMemo(() => {
     // The days are UTC midnights standing for calendar days, so their ISO
     // dates are the days the layout shows.
-    const { visible } = getLayoutWindows(layout, anchor);
+    const { visible } = getLayoutDays(layout, anchor);
     const enabled = CLUSTERED_VIEWS.has(layout);
     const firstDay = visible.start.toISOString().slice(0, 10);
     const lastDay = new Date(visible.end.getTime() - 1)

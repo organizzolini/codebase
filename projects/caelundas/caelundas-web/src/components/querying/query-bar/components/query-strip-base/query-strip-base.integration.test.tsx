@@ -32,7 +32,7 @@ vi.setConfig({ testTimeout: 45_000 });
 const GROUP = encodeURIComponent(
   JSON.stringify([{ field: "year" }, { field: "month" }]),
 );
-const TABLE = `/?layout=table&layout.date=2026-03-01&layout.days=30&group=${GROUP}`;
+const TABLE = `/?layout=table&layout.date=2026-03-01&layout.end=2026-03-30&group=${GROUP}`;
 const FILTER = encodeURIComponent(
   JSON.stringify(filterGroup("and", fieldRule("text", "contains", "ingress"))),
 );

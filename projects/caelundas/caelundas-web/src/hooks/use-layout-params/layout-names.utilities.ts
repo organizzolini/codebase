@@ -1,7 +1,6 @@
 import {
   layoutNameSchema,
   METRIC_LAYOUTS,
-  RETIRED_LAYOUTS,
   timelineScaleSchema,
 } from "./layout-names.constants";
 
@@ -34,13 +33,10 @@ export function isMetricLayout(
 }
 
 /**
- * Reads a value as a layout, or nothing; a retired layout's name opens its replacement.
+ * Reads a value as a layout, or nothing.
  */
 export function parseLayoutName(value: unknown): LayoutName | undefined {
-  const name =
-    typeof value === "string" ? (RETIRED_LAYOUTS[value] ?? value) : value;
-
-  return layoutNameSchema.safeParse(name).data;
+  return layoutNameSchema.safeParse(value).data;
 }
 
 /**

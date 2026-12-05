@@ -1,17 +1,12 @@
 import { useEffect, useState } from "react";
 
-import {
-  addCalendarDays,
-  formatCalendarDate,
-} from "../../../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { getRangeDates } from "../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import { findMetrics } from "../../../../components/calendar/events-calendar/components/events-api/events-api.utilities";
-import { getDayRange } from "../../../../components/layouts/table/table.utilities";
 import {
   toEventFilterInput,
   withDateRule,
 } from "../../../../components/querying/query-bar/components/filter-strip/components/event-filter-model/event-filter-input.utilities";
 import { toEventGroupingInput } from "../../../../components/querying/query-bar/components/group-strip/components/event-group-model/event-group-input.utilities";
-import { AGENDA_DAY_COUNT } from "../../../use-layout-params/layout-names.constants";
 
 import { METRICS_CACHE, NOTHING_SETTLED } from "./use-metrics.constants";
 import {
@@ -43,20 +38,12 @@ export function useMetrics(
   const [settled, setSettled] = useState<SettledMetrics>(NOTHING_SETTLED);
 
   // 🏗 Setup
-  const { agendaDays, anchor, compare, filter, grouping, metrics, timeZone } =
-    options;
+  const { anchor, compare, filter, grouping, lastDay, metrics } = options;
   // The API's input as text: it keys the cache and the effect that reads.
-  const range = getDayRange(
-    formatCalendarDate(anchor, timeZone),
-    timeZone,
-    agendaDays ?? AGENDA_DAY_COUNT,
-  );
+  const days = getRangeDates(anchor, lastDay);
   const input: MetricsInput = {
     compareToPrevious: compare,
-    filter: withDateRule(toEventFilterInput(filter), [
-      range.from,
-      addCalendarDays(range.through, -1),
-    ]),
+    filter: withDateRule(toEventFilterInput(filter), [days.first, days.last]),
     grouping: toEventGroupingInput(grouping)?.levels ?? null,
     metrics: [...metrics],
   };

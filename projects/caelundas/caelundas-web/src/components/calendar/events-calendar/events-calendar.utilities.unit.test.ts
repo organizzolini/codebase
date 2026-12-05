@@ -5,8 +5,8 @@ import { createDatePicker } from "./events-calendar.utilities";
 describe("events-calendar utilities", () => {
   describe(createDatePicker, () => {
     const context = {
-      agendaDays: 14,
       anchor: new Date("2026-03-04T12:00:00.000Z"),
+      lastDay: "2026-03-17",
       scale: "month" as const,
       timeZone: "America/New_York",
     };

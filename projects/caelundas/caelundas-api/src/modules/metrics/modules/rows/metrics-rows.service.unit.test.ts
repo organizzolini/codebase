@@ -72,7 +72,7 @@ describe(MetricsRowsService, () => {
         expect.hasAssertions();
 
         expect(
-          service.toSpans({ dates: ["2026-03-08", "2026-03-14"] }, "UTC", true),
+          service.toSpans(["2026-03-08", "2026-03-14"], "UTC", true),
         ).toStrictEqual({
           current: {
             dates: ["2026-03-08", "2026-03-14"],
@@ -91,39 +91,14 @@ describe(MetricsRowsService, () => {
         expect.hasAssertions();
 
         expect(
-          service.toSpans({ dates: ["2026-03-08", "2026-03-14"] }, "UTC", false)
-            ?.previous,
+          service.toSpans(["2026-03-08", "2026-03-14"], "UTC", false)?.previous,
         ).toBeNull();
       });
 
-      it("falls back on the deprecated period, the one before being as long and just before", () => {
+      it("answers none without a date rule", () => {
         expect.hasAssertions();
 
-        const period = {
-          end: "2026-04-01T00:00:00Z",
-          start: "2026-03-01T00:00:00Z",
-        };
-        const start = Date.parse(period.start);
-        const end = Date.parse(period.end);
-
-        expect(
-          service.toSpans({ dates: null, period }, "UTC", true),
-        ).toStrictEqual({
-          current: { dates: null, end, start },
-          previous: { dates: null, end: start, start: start * 2 - end },
-        });
-        expect(
-          service.toSpans({ dates: null, period }, "UTC", false)?.previous,
-        ).toBeNull();
-      });
-
-      it("answers none without a date rule or a period", () => {
-        expect.hasAssertions();
-
-        expect(service.toSpans({ dates: null }, "UTC", false)).toBeNull();
-        expect(
-          service.toSpans({ dates: null, period: null }, "UTC", true),
-        ).toBeNull();
+        expect(service.toSpans(null, "UTC", false)).toBeNull();
       });
     });
 
@@ -150,7 +125,7 @@ describe(MetricsRowsService, () => {
           index: await createTagIndex([]),
           levels: 2,
           measure: count,
-          period: 0,
+          slot: 0,
         });
 
         expect(children).toStrictEqual([]);
@@ -161,8 +136,8 @@ describe(MetricsRowsService, () => {
             label: null,
             parentId: "",
             path: null,
-            period: 0,
             rank: null,
+            slot: 0,
             values: [2],
           },
         ]);
@@ -205,15 +180,15 @@ describe(MetricsRowsService, () => {
               tagPath: "Planet",
             }),
           ],
-          { index, levels: 1, measure: count, period: 1 },
+          { index, levels: 1, measure: count, slot: 1 },
         );
 
         expect(levels[0]?.[0]).toMatchObject({
           key: PLANET,
           label: "Planet",
           path: "Planet",
-          period: 1,
           rank: "00000:Planet",
+          slot: 1,
         });
         expect(children).toStrictEqual([
           {
@@ -222,8 +197,8 @@ describe(MetricsRowsService, () => {
             label: "Mars",
             parentId: `/0:${PLANET}`,
             path: "Planet / Mars",
-            period: 1,
             rank: "00000:Planet / 00000:Mars",
+            slot: 1,
             values: [2],
           },
         ]);
@@ -239,7 +214,7 @@ describe(MetricsRowsService, () => {
             index,
             levels: 1,
             measure: count,
-            period: 0,
+            slot: 0,
           }).children,
         ).toStrictEqual([]);
       });

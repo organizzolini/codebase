@@ -16,11 +16,11 @@ export interface DateRangeValue {
 }
 
 /**
- * What the picker writes: date, table days, timeline scale.
+ * What the picker writes: date, range end, timeline scale.
  */
-export interface DateWindowSearch {
+export interface DateSearch {
   "layout.date": string;
-  "layout.days"?: number;
+  "layout.end"?: string | undefined;
   "layout.scale"?: TimelineScale;
 }
 

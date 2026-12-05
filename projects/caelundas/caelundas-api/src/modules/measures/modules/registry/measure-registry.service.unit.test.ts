@@ -26,7 +26,7 @@ const START = Date.parse("2026-03-01T00:00:00Z");
 const PLANET = "0199b1a0-0000-7000-8000-000000000002";
 const MARS = "0199b1a0-0000-7000-8000-000000000001";
 
-/** The context, the tag root and the period of the first six hours. */
+/** The context, the tag root and the span of the first six hours. */
 async function contextOf(
   tagRoot: null | string = null,
 ): Promise<AggregateContext> {
@@ -34,7 +34,7 @@ async function contextOf(
     index: await createTagIndex([
       { children: [{ id: MARS, name: "Mars" }], id: PLANET, name: "Planet" },
     ]),
-    period: { end: START + 6 * HOUR, start: START },
+    span: { end: START + 6 * HOUR, start: START },
     tagRoot,
   };
 }
@@ -212,7 +212,7 @@ describe(MeasureRegistryService, () => {
       ).toBe(0);
     });
 
-    it("clips the events to the period, the covered time counting overlaps once", async () => {
+    it("clips the events to the span, the covered time counting overlaps once", async () => {
       expect.hasAssertions();
 
       const context = await contextOf();

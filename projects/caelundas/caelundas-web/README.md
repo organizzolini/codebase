@@ -45,7 +45,7 @@ needs the API running. After changing the API's resolvers or types, regenerate
 the schema with `nx run caelundas-api:graphql-schema:write`.
 
 The metrics the Charts and Totals measure are not listed here: their names,
-icons, notes, units and defaults are loaded from the API's `eventMetricCatalog`
+icons, notes, units and defaults are loaded from the API's `metricCatalog`
 query when the page opens, and each metric is written by its unit.
 
 ```bash
@@ -74,10 +74,10 @@ Size: 92.3 MB (92,269,231 bytes), on `nginxinc/nginx-unprivileged:1.30.6-alpine3
 ## Link parameters
 
 The page link holds the query and the layout. One key drives each query strip:
-`layout` (with `layout.date`, `layout.days`, `layout.scale` and the rest of
+`layout` (with `layout.date`, `layout.end`, `layout.scale` and the rest of
 `layout.*`), `filter`, `group`, `sort`, `select.columns`, `select.metrics`,
 `page` and `page.size`, and `fold` lists the folded strips. The API sorts,
-selects and pages. There is no agenda layout: the agenda is the table.
+selects and pages.
 
 ## Skyfield link parameters
 

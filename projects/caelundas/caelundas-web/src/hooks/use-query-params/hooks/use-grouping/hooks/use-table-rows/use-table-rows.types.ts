@@ -16,7 +16,6 @@ import type { GroupSort } from "../../../../../../components/querying/query-bar/
  */
 export interface UseTableRowsOptions {
   anchor: Date;
-  dayCount: number;
   events: readonly CalendarEventRecord[];
   fields: readonly EventGroupField[];
   /**
@@ -28,6 +27,10 @@ export interface UseTableRowsOptions {
    * The groups the API put on the page, in their order under the sort; every group, as built, when null.
    */
   groupOrder?: null | readonly GroupOrder[] | undefined;
+  /**
+   * The last day listed, as `YYYY-MM-DD`; the anchor's whole month when absent.
+   */
+  lastDay?: string | undefined;
   sort: readonly GroupSort[] | undefined;
   timeZone: string;
 }

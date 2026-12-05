@@ -57,11 +57,19 @@ const findEvents =
   vi.fn<(...parameters: unknown[]) => Promise<EventRecord[]>>();
 const orderGroups = vi.fn<(...parameters: unknown[]) => GroupNode[]>();
 
-const PERIOD = {
-  end: new Date("2026-03-02T00:00:00Z"),
-  start: new Date("2026-03-01T00:00:00Z"),
+const DATES: [string, string] = ["2026-03-01", "2026-03-02"];
+const DATE_FILTER = {
+  combinator: EventFilterCombinator.AND,
+  rules: [{ operator: "between", path: ["date"], values: DATES }],
 };
-const RANGE = { dates: null, period: PERIOD };
+const PARSED_DATE_FILTER = {
+  combinator: "and",
+  groups: [],
+  rules: [
+    { negated: false, operator: "between", path: ["date"], values: DATES },
+  ],
+};
+const RANGE = { dates: DATES };
 
 describe(EventsResolver, () => {
   let resolver: EventsResolver;
@@ -149,21 +157,21 @@ describe(EventsResolver, () => {
     await expect(resolver.dataset()).resolves.toBe(dataset);
   });
 
-  it("answers the events query with the events in the period", async () => {
+  it("answers the events query with the events of the date filter", async () => {
     expect.hasAssertions();
 
     findEvents.mockResolvedValueOnce([]);
 
-    await expect(resolver.events({ period: PERIOD })).resolves.toStrictEqual(
-      [],
-    );
-    expect(findEvents).toHaveBeenCalledWith(RANGE, null, {
+    await expect(
+      resolver.events({ filter: DATE_FILTER }),
+    ).resolves.toStrictEqual([]);
+    expect(findEvents).toHaveBeenCalledWith(RANGE, PARSED_DATE_FILTER, {
       grouping: [],
       index,
     });
   });
 
-  it("asks for a date rule or a period on the queries that list events", async () => {
+  it("asks for a date rule on the queries that list events", async () => {
     expect.hasAssertions();
 
     await expect(resolver.events({})).rejects.toThrow(/date filter/u);
@@ -191,7 +199,6 @@ describe(EventsResolver, () => {
 
     expect(findEvents.mock.lastCall?.[0]).toStrictEqual({
       dates: ["2026-03-01", "2026-03-09"],
-      period: undefined,
     });
   });
 
@@ -202,24 +209,35 @@ describe(EventsResolver, () => {
       combinator: EventFilterCombinator.OR,
       rules: [{ operator: "contains", path: ["text"], values: ["mars"] }],
     };
+    const dated = {
+      combinator: EventFilterCombinator.AND,
+      groups: [filter],
+      rules: [...DATE_FILTER.rules],
+    };
     const parsed = {
-      combinator: "or",
-      groups: [],
-      rules: [
+      combinator: "and",
+      groups: [
         {
-          negated: false,
-          operator: "contains",
-          path: ["text"],
-          values: ["mars"],
+          combinator: "or",
+          groups: [],
+          rules: [
+            {
+              negated: false,
+              operator: "contains",
+              path: ["text"],
+              values: ["mars"],
+            },
+          ],
         },
       ],
+      rules: PARSED_DATE_FILTER.rules,
     };
 
     findEvents.mockResolvedValue([]);
     findFacets.mockResolvedValue([]);
 
-    await resolver.events({ filter, period: PERIOD });
-    await resolver.facets(PERIOD, filter);
+    await resolver.events({ filter: dated });
+    await resolver.facets(dated);
 
     expect(findEvents).toHaveBeenLastCalledWith(RANGE, parsed, {
       grouping: [],
@@ -228,8 +246,10 @@ describe(EventsResolver, () => {
     expect(findFacets).toHaveBeenLastCalledWith(RANGE, parsed, index);
     await expect(
       resolver.events({
-        filter: { combinator: "xor" as EventFilterCombinator },
-        period: PERIOD,
+        filter: {
+          combinator: "xor" as EventFilterCombinator,
+          rules: DATE_FILTER.rules,
+        },
       }),
     ).rejects.toThrow(/combinator/u);
   });
@@ -240,6 +260,7 @@ describe(EventsResolver, () => {
     findEvents.mockResolvedValue([]);
 
     await resolver.events({
+      filter: DATE_FILTER,
       grouping: {
         colorBy: { field: "hour" },
         levels: [
@@ -247,10 +268,9 @@ describe(EventsResolver, () => {
           { depth: 2, field: "tag:root", tags: ["a"] },
         ],
       },
-      period: PERIOD,
     });
 
-    expect(findEvents).toHaveBeenLastCalledWith(RANGE, null, {
+    expect(findEvents).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
       grouping: [
         { field: "year", tags: [] },
         { depth: 2, field: "tag:root", tags: ["a"] },
@@ -260,31 +280,31 @@ describe(EventsResolver, () => {
     });
     await expect(
       resolver.events({
+        filter: DATE_FILTER,
         grouping: {
           levels: Array.from({ length: MAXIMUM_GROUP_LEVELS + 1 }, () => ({
             field: "year",
           })),
         },
-        period: PERIOD,
       }),
     ).rejects.toThrow(/too_big/u);
   });
 
-  it("answers the facets query over the period, or over everything without one", async () => {
+  it("answers the facets query over the date filter, or over everything without one", async () => {
     expect.hasAssertions();
 
     findFacets.mockResolvedValue([]);
 
-    await expect(resolver.facets(PERIOD)).resolves.toStrictEqual([]);
-    expect(findFacets).toHaveBeenLastCalledWith(RANGE, null, index);
+    await expect(resolver.facets(DATE_FILTER)).resolves.toStrictEqual([]);
+    expect(findFacets).toHaveBeenLastCalledWith(
+      RANGE,
+      PARSED_DATE_FILTER,
+      index,
+    );
 
     await resolver.facets();
 
-    expect(findFacets).toHaveBeenLastCalledWith(
-      { dates: null, period: undefined },
-      null,
-      index,
-    );
+    expect(findFacets).toHaveBeenLastCalledWith({ dates: null }, null, index);
   });
 
   it("orders the events by the sort, and leaves them as read without one", async () => {
@@ -297,13 +317,13 @@ describe(EventsResolver, () => {
     findEvents.mockResolvedValue(read);
     orderEvents.mockReturnValue(ordered);
 
-    await expect(resolver.events({ period: PERIOD })).resolves.toBe(read);
+    await expect(resolver.events({ filter: DATE_FILTER })).resolves.toBe(read);
 
     sanitizeSort.mockReturnValueOnce(levels);
 
     await expect(
       resolver.events({
-        period: PERIOD,
+        filter: DATE_FILTER,
         sort: [{ direction: "desc", key: "name" }],
       }),
     ).resolves.toBe(ordered);
@@ -325,23 +345,23 @@ describe(EventsResolver, () => {
 
     await expect(
       resolver.eventGroups({
+        filter: DATE_FILTER,
         grouping: {
           colorBy: { field: "hour" },
           levels: [{ field: "year" }],
         },
-        period: PERIOD,
         sort: [{ key: "count" }],
       }),
     ).resolves.toBe(groups);
-    expect(findGroups).toHaveBeenLastCalledWith(RANGE, null, {
+    expect(findGroups).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
       grouping: [{ field: "year", tags: [] }],
       index,
       sort: levels,
     });
 
-    await resolver.eventGroups({ period: PERIOD });
+    await resolver.eventGroups({ filter: DATE_FILTER });
 
-    expect(findGroups).toHaveBeenLastCalledWith(RANGE, null, {
+    expect(findGroups).toHaveBeenLastCalledWith(RANGE, PARSED_DATE_FILTER, {
       grouping: [],
       index,
       sort: [],
@@ -359,7 +379,7 @@ describe(EventsResolver, () => {
 
     await expect(
       resolver.events({
-        period: PERIOD,
+        filter: DATE_FILTER,
         select: { columns: ["name"], tags: [] },
       }),
     ).resolves.toBe(selected);
@@ -379,13 +399,13 @@ describe(EventsResolver, () => {
     findGroups.mockResolvedValue(groups);
     sanitizeSelection.mockClear();
 
-    await resolver.eventGroups({ grouping, period: PERIOD });
+    await resolver.eventGroups({ filter: DATE_FILTER, grouping });
 
     const without = findGroups.mock.lastCall;
 
     await resolver.eventGroups({
+      filter: DATE_FILTER,
       grouping,
-      period: PERIOD,
       select: { columns: ["name"], tags: [] },
     });
 
@@ -415,8 +435,8 @@ describe(EventsResolver, () => {
       applySelection.mockClear();
 
       const result = await resolver.eventPage({
+        filter: DATE_FILTER,
         page: { number: 2, size: 2 },
-        period: PERIOD,
       });
 
       expect(result).toStrictEqual({
@@ -442,9 +462,9 @@ describe(EventsResolver, () => {
       orderGroups.mockReturnValueOnce([toNode("y", [c]), toNode("x", [a, b])]);
 
       const result = await resolver.eventPage({
+        filter: DATE_FILTER,
         grouping: { levels: [{ field: "year" }] },
         page: { number: 1, size: 1 },
-        period: PERIOD,
         sort: levels,
       });
 
@@ -469,9 +489,9 @@ describe(EventsResolver, () => {
       );
 
       const result = await resolver.eventPage({
+        filter: DATE_FILTER,
         grouping: { levels: [{ field: "year" }] },
         page: { flat: true, number: 1, size: 2 },
-        period: PERIOD,
       });
 
       expect(result.groups).toStrictEqual([]);
@@ -487,7 +507,7 @@ describe(EventsResolver, () => {
       orderGroups.mockReturnValueOnce([]);
 
       await expect(
-        resolver.eventPage({ period: PERIOD }),
+        resolver.eventPage({ filter: DATE_FILTER }),
       ).resolves.toMatchObject({
         page: { count: 1, number: 1, size: 100 },
         total: 0,

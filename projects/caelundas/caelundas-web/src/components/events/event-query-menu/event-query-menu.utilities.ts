@@ -1,6 +1,6 @@
 import { createElement } from "react";
 
-import { formatCalendarDate } from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import { TAG_FIELD_PREFIX } from "../../querying/query-bar/components/filter-strip/components/event-filter-model/event-filters.constants";
 import { TagLead } from "../../tags/tag-lead/tag-lead";
 

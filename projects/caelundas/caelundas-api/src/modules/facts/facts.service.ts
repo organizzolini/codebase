@@ -102,10 +102,10 @@ export class FactsService {
       .createQueryBuilder("f")
       .innerJoin(Filter, "d", "d.id = f.filterId")
       .innerJoin(Group, "g", "g.id = d.groupId and g.slug = :dayGroup")
-      .select("cast(d.period as date)", "day")
+      .select("cast(d.date as date)", "day")
       .addSelect("cast(f.measureId as uuid)", "measure_id")
       .addSelect("cast(f.measurement as double precision)", "measurement")
-      .where("d.period between :from and :to")
+      .where("d.date between :from and :to")
       .andWhere("f.measureId in (:...ids)");
   }
 

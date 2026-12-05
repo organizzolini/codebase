@@ -4,6 +4,7 @@ import { Tag } from "@codebase/caelundas-db";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  MARCH_FILTER,
   seedEvents,
   startEventsApplication,
 } from "../../../testing/events-application";
@@ -30,10 +31,6 @@ const EQUINOX_WATCH = "Equinox Watch";
 const MARS_RETROGRADE = "Mars Retrograde";
 const MOON_CONJUNCT_MARS = "Moon Conjunct Mars";
 const SUN_ENTERS_ARIES = "Sun Enters Aries";
-const PERIOD = {
-  end: "2026-04-01T00:00:00.000Z",
-  start: "2026-03-01T00:00:00.000Z",
-};
 
 /**
  * Sends the events and eventGroups queries with a sort over HTTP to the
@@ -47,10 +44,10 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
   /** The names of the events, in the order the query returns them. */
   async function order(sort: null | SortVariable[]): Promise<string[]> {
     const body = await application.query(
-      `query Events($period: PeriodInput!, $sort: [EventSortLevelInput!]) {
-        events(period: $period, sort: $sort) { name }
+      `query Events($filter: EventFilterGroupInput!, $sort: [EventSortLevelInput!]) {
+        events(filter: $filter, sort: $sort) { name }
       }`,
-      { period: PERIOD, sort },
+      { filter: MARCH_FILTER, sort },
     );
 
     expect(body.errors).toBeUndefined();
@@ -67,18 +64,18 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
   ): Promise<GroupNode[]> {
     const body = await application.query(
       `query Groups(
-        $period: PeriodInput!
+        $filter: EventFilterGroupInput!
         $grouping: EventGroupingInput
         $sort: [EventSortLevelInput!]
       ) {
-        eventGroups(period: $period, grouping: $grouping, sort: $sort) {
+        eventGroups(filter: $filter, grouping: $grouping, sort: $sort) {
           id key label count
           children { id key label count children { id } }
         }
       }`,
       {
+        filter: MARCH_FILTER,
         grouping: { levels: fields.map((field) => ({ field })) },
-        period: PERIOD,
         sort,
       },
     );
@@ -196,10 +193,10 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       const body = await application.query(
-        `query Events($period: PeriodInput!, $sort: [EventSortLevelInput!]) {
-          events(period: $period, sort: $sort) { name }
+        `query Events($filter: EventFilterGroupInput!, $sort: [EventSortLevelInput!]) {
+          events(filter: $filter, sort: $sort) { name }
         }`,
-        { period: PERIOD, sort: [{ key: "shade" }] },
+        { filter: MARCH_FILTER, sort: [{ key: "shade" }] },
       );
 
       expect(body.errors?.at(0)?.message).toContain("orders by one of");
@@ -286,12 +283,12 @@ describe("events sorting end-to-end suite", { timeout: 60_000 }, () => {
         .update({ id: base["mars"]?.id ?? "" }, { isSortable: false });
 
       const body = await application.query(
-        `query Events($period: PeriodInput!, $sort: [EventSortLevelInput!]) {
-          events(period: $period, sort: $sort) { name }
-          eventGroups(period: $period, sort: $sort) { id }
+        `query Events($filter: EventFilterGroupInput!, $sort: [EventSortLevelInput!]) {
+          events(filter: $filter, sort: $sort) { name }
+          eventGroups(filter: $filter, sort: $sort) { id }
         }`,
         {
-          period: PERIOD,
+          filter: MARCH_FILTER,
           sort: [{ key: "tag", tag: base["mars"]?.id }],
         },
       );

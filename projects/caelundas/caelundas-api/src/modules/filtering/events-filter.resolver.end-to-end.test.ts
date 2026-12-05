@@ -2,6 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  inMarch,
   refreshTagViews,
   seedEvents,
   seedFilterTags,
@@ -56,16 +57,10 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
   /** The names of the events a filter keeps, earliest first. */
   async function keep(filter: GroupVariable | null): Promise<string[]> {
     const body = await application.query(
-      `query Events($period: PeriodInput!, $filter: EventFilterGroupInput) {
-        events(period: $period, filter: $filter) { name }
+      `query Events($filter: EventFilterGroupInput!) {
+        events(filter: $filter) { name }
       }`,
-      {
-        filter,
-        period: {
-          end: "2026-04-01T00:00:00.000Z",
-          start: "2026-03-01T00:00:00.000Z",
-        },
-      },
+      { filter: inMarch(filter) },
     );
 
     expect(body.errors).toBeUndefined();
@@ -464,16 +459,10 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       const body = await application.query(
-        `query($period: PeriodInput!, $filter: EventFilterGroupInput) {
-          events(period: $period, filter: $filter) { name }
+        `query($filter: EventFilterGroupInput!) {
+          events(filter: $filter) { name }
         }`,
-        {
-          filter: { combinator: "XOR" },
-          period: {
-            end: "2026-04-01T00:00:00.000Z",
-            start: "2026-03-01T00:00:00.000Z",
-          },
-        },
+        { filter: inMarch({ combinator: "XOR" }) },
       );
 
       expect(body.errors?.at(0)?.message).toMatch(/EventFilterCombinator/u);
@@ -483,15 +472,11 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       expect.hasAssertions();
 
       const body = await application.query(
-        `query($period: PeriodInput!, $filter: EventFilterGroupInput) {
-          events(period: $period, filter: $filter) { name }
+        `query($filter: EventFilterGroupInput!) {
+          events(filter: $filter) { name }
         }`,
         {
-          filter: { combinator: "AND", rules: [{ path: ["text"] }] },
-          period: {
-            end: "2026-04-01T00:00:00.000Z",
-            start: "2026-03-01T00:00:00.000Z",
-          },
+          filter: inMarch({ combinator: "AND", rules: [{ path: ["text"] }] }),
         },
       );
 
@@ -539,10 +524,10 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
     });
   });
 
-  describe("presets", () => {
-    const PRESETS = `
-      query Presets {
-        presets {
+  describe("views", () => {
+    const VIEWS = `
+      query Views {
+        views {
           id
           name
           description
@@ -556,31 +541,31 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
             }
           }
         }
-        defaultPreset { id }
+        defaultView { id }
       }
     `;
 
-    /** Asks for the presets and the default among them. */
-    async function askPresets(): Promise<{
-      defaultPreset: null | { id: string };
-      presets: {
+    /** Asks for the views and the default among them. */
+    async function askViews(): Promise<{
+      defaultView: null | { id: string };
+      views: {
         filter: Record<string, unknown>;
         id: string;
       }[];
     }> {
-      const body = await application.query(PRESETS);
+      const body = await application.query(VIEWS);
 
       expect(body.errors).toBeUndefined();
 
       return body.data as never;
     }
 
-    it("serves the presets the tags of the data can name, in menu order", async () => {
+    it("serves the views the tags of the data can name, in menu order", async () => {
       expect.hasAssertions();
 
-      const { presets } = await askPresets();
+      const { views } = await askViews();
 
-      expect(presets.map(({ id }) => id)).toStrictEqual([
+      expect(views.map(({ id }) => id)).toStrictEqual([
         "highlights",
         "major-aspects",
         "aspects-without-the-moon",
@@ -589,11 +574,11 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       ]);
     });
 
-    it("names the data's tags in a preset, leaving out those it lacks", async () => {
+    it("names the data's tags in a view, leaving out those it lacks", async () => {
       expect.hasAssertions();
 
-      const { presets } = await askPresets();
-      const highlights = presets.find(({ id }) => id === "highlights");
+      const { views } = await askViews();
+      const highlights = views.find(({ id }) => id === "highlights");
 
       const notTheMoon = {
         negated: false,
@@ -680,24 +665,24 @@ describe("events filtering end-to-end suite", { timeout: 60_000 }, () => {
       ]);
     });
 
-    it("leaves out a preset none of whose tags exist", async () => {
+    it("leaves out a view none of whose tags exist", async () => {
       expect.hasAssertions();
 
-      const { presets } = await askPresets();
-      const ids = presets.map(({ id }) => id);
+      const { views } = await askViews();
+      const ids = views.map(({ id }) => id);
 
       expect(ids).not.toContain("aspect-patterns");
       expect(ids).not.toContain("daily-cycles");
     });
 
-    it("opens on the default preset, which filters the events when sent back", async () => {
+    it("opens on the default view, which filters the events when sent back", async () => {
       expect.hasAssertions();
 
-      const { defaultPreset, presets } = await askPresets();
+      const { defaultView, views } = await askViews();
 
-      expect(defaultPreset).toStrictEqual({ id: "highlights" });
+      expect(defaultView).toStrictEqual({ id: "highlights" });
 
-      const filter = presets.find(({ id }) => id === "highlights")?.filter;
+      const filter = views.find(({ id }) => id === "highlights")?.filter;
 
       await expect(
         keep(structuredClone(filter) as unknown as GroupVariable),

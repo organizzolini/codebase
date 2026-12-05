@@ -15,7 +15,6 @@ import type { SkyfieldCommandOptions, SkyfieldFiles } from "./skyfield.types";
  * replaces the rows the last one wrote.
  */
 @Command({
-  aliases: ["night-sky"],
   description:
     "Ingest the star catalog and the constellation figures the web calendar's skyfield draws",
   name: "skyfield",

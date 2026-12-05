@@ -129,14 +129,18 @@ export class Tag extends FacetEntity {
 /**
  * One row of `filters`: a group instantiated, pinning one value.
  *
- * A day filter pins a `period`; a tag filter pins a `tag_id` and sits beneath its day's filter, never another tag's, since a tag may have several parents.
+ * A day filter pins a `date`; a tag filter pins a `tag_id` and sits beneath its day's filter, never another tag's, since a tag may have several parents.
  */
 @Entity()
-@Index("filters_key", ["groupId", "period", "tagId", "eventName", "slug"], {
+@Index("filters_key", ["groupId", "date", "tagId", "eventName", "slug"], {
   unique: true,
 })
 @Index("filters_parent_id", ["parentId"])
 export class Filter extends PostgresqlUpdatableEntity {
+  /** The day it pins, or the day of the filter it narrows. */
+  @Column("date", { nullable: true })
+  date?: null | string;
+
   /** The event name it pins, for a group with the name dimension. */
   @Column("text", { nullable: true })
   eventName?: null | string;
@@ -168,10 +172,6 @@ export class Filter extends PostgresqlUpdatableEntity {
   /** The filter it narrows, or null for a scope. */
   @Column("uuid", { nullable: true })
   parentId?: null | string;
-
-  /** The first date of the period it pins, or of its day. */
-  @Column("date", { nullable: true })
-  period?: null | string;
 
   /** Its key, when it needs one. */
   @Column("text", { nullable: true })

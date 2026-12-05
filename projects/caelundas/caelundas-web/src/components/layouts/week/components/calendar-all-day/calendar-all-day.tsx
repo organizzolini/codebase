@@ -1,9 +1,9 @@
 import { use, useMemo } from "react";
 
+import { formatCalendarDate } from "../../../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import { CellGroupOrderingContext } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.constants";
 import { groupCalendarEvents } from "../../../../calendar/events-calendar/components/calendar-groups/calendar-groups.utilities";
 import { CalendarOpenGroups } from "../../../../calendar/events-calendar/components/calendar-groups/components/calendar-open-groups/calendar-open-groups";
-import { formatCalendarDate } from "../../../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
 
 import { CalendarAllDayControl } from "./calendar-all-day-control";
 import { CalendarAllDayIcons } from "./calendar-all-day-icons";

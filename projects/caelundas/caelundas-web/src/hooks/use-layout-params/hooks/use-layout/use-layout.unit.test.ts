@@ -58,23 +58,23 @@ describe(useLayout, () => {
         layout: "week",
         "layout.ad": undefined,
         "layout.date": "2026-03-12",
-        "layout.days": undefined,
+        "layout.end": undefined,
         page: undefined,
       },
     });
   });
 
-  it("leaves the table's extra days behind with a layout change", () => {
+  it("leaves the range's end behind with a layout change", () => {
     const { result } = renderHook(() => useLayout());
 
     result.current.handleLayoutChange("timeline");
 
-    expect(readWritten({ "layout.days": 90 })).toStrictEqual({
+    expect(readWritten({ "layout.end": "2026-03-31" })).toStrictEqual({
       replace: false,
       search: {
         layout: "timeline",
         "layout.ad": undefined,
-        "layout.days": undefined,
+        "layout.end": undefined,
         page: undefined,
       },
     });
@@ -106,7 +106,7 @@ describe(useLayout, () => {
     });
   });
 
-  it("writes a range as the table's days, the timeline's scale, or the first day", () => {
+  it("writes a range as the range's end, the timeline's scale, or the first day", () => {
     const { result } = renderHook(() => useLayout());
     const november = { from: "2026-11-01", to: "2026-11-30" };
 
@@ -114,7 +114,7 @@ describe(useLayout, () => {
 
     expect(readWritten().search).toStrictEqual({
       "layout.date": "2026-11-01",
-      "layout.days": 30,
+      "layout.end": undefined,
       page: undefined,
     });
 
@@ -133,12 +133,12 @@ describe(useLayout, () => {
       page: undefined,
     });
 
-    // The metric layouts read the table's days.
+    // The metric layouts read the table's range.
     result.current.handleRangeChange("charts", november);
 
     expect(readWritten().search).toStrictEqual({
       "layout.date": "2026-11-01",
-      "layout.days": 30,
+      "layout.end": undefined,
       page: undefined,
     });
 
@@ -146,7 +146,7 @@ describe(useLayout, () => {
 
     expect(readWritten().search).toStrictEqual({
       "layout.date": "2026-11-01",
-      "layout.days": 30,
+      "layout.end": undefined,
       page: undefined,
     });
   });

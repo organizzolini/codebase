@@ -121,22 +121,6 @@ describe("calendar views", () => {
     expect(screen.queryByRole("grid", { name: "March 2026" })).toBeNull();
   });
 
-  it("opens a link to the retired agenda view as the table", async () => {
-    await renderCalendarRoute("/?layout=agenda&layout.date=2026-03-04");
-
-    await expect(screen.findByTestId("table")).resolves.toBeDefined();
-    await expect(readCalendarLayout()).resolves.toBe("Table");
-  });
-
-  it("opens a link to the retired three-day view as the week", async () => {
-    await renderCalendarRoute("/?layout=three-day&layout.date=2026-03-04");
-
-    await expect(
-      screen.findByRole("button", { name: /^Mars Conjunct Venus, 10:20\sAM/u }),
-    ).resolves.toBeDefined();
-    await expect(readCalendarLayout()).resolves.toBe("Week");
-  });
-
   it("picks a view from the toolbar's menu on a phone", async () => {
     setViewportWidth(375);
     await renderCalendarRoute("/?layout.date=2026-03-04");
@@ -165,14 +149,14 @@ describe("calendar views", () => {
       link: "day&layout.date=2026-03-04",
     },
     {
-      first: "2026-03-04",
-      last: "2026-04-02",
+      first: "2026-03-01",
+      last: "2026-03-31",
       link: "table&layout.date=2026-03-04",
     },
     {
       first: "2026-03-04",
       last: "2026-06-01",
-      link: "table&layout.date=2026-03-04&layout.days=90",
+      link: "table&layout.date=2026-03-04&layout.end=2026-06-01",
     },
   ])("reads only the days the $link view shows", async (expected) => {
     await renderCalendarRoute(`/?layout=${expected.link}`);
@@ -187,12 +171,12 @@ describe("calendar views", () => {
 
   it("never reads more than a year of the table at once", async () => {
     await renderCalendarRoute(
-      "/?layout=table&layout.date=2026-03-04&layout.days=2557",
+      "/?layout=table&layout.date=2026-03-04&layout.end=2033-03-04",
     );
     const api = readServedApi();
 
     expect(readRequestedDays(api.requests.eventPages[0]?.filter)?.[1]).toBe(
-      "2026-04-02",
+      "2027-03-04",
     );
   });
 

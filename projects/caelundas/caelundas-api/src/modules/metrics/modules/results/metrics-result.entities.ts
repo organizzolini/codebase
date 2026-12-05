@@ -12,7 +12,7 @@ import { MetricValueEntity } from "./metric-value.entities";
 export class MetricsResultEntity {
   @Field(() => [MetricGroupEntity], {
     description:
-      "The top-level groups with their subgroups nested through every level; a group present only in the previous period comes back with empty values and its previous set.",
+      "The top-level groups with their subgroups nested through every level; a group present only in the previous days comes back with empty values and its previous set.",
   })
   groups!: MetricGroupEntity[];
 

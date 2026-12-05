@@ -1,4 +1,4 @@
-import { formatCalendarDate } from "../../../../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../../../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 
 import {
   CLUSTER_ID_PREFIX,

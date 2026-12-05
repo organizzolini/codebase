@@ -66,7 +66,6 @@ function record(index: number): CalendarEventRecord {
 const EVENTS = Array.from({ length: 250 }, (_value, index) => record(index));
 const OPTIONS: UseTableRowsOptions = {
   anchor: new Date("2026-03-01T12:00:00.000Z"),
-  dayCount: 30,
   events: EVENTS,
   fields: [],
   grouping: [],
@@ -140,7 +139,7 @@ describe(useTableRows, () => {
       },
     );
 
-    rerender({ ...OPTIONS, dayCount: 29 });
+    rerender({ ...OPTIONS, lastDay: "2026-03-29" });
 
     const types = dispatch.mock.calls
       .map(([action]) => action.type)

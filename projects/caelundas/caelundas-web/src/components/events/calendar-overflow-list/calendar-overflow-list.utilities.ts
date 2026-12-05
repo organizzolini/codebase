@@ -35,7 +35,7 @@ export function listDayEvents(
   day: string,
   timeZone: string,
 ): { ongoing: boolean; record: CalendarEventRecord }[] {
-  const range = getDayRange(day, timeZone, 1);
+  const range = getDayRange(day, timeZone);
   const rows: { ongoing: boolean; record: CalendarEventRecord }[] = [];
 
   for (const record of events) {

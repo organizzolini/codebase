@@ -73,16 +73,16 @@ order by p.tag_id::text collate "C" nulls first`;
 // day-and-tag filters.
 const FACTS_SQL = `
 with days as (
-    select df.id, df.period::text as day
+    select df.id, df.date::text as day
     from filters as df
     inner join "groups" as dg on df.group_id = dg.id and dg.slug = 'day'
-    where df.period >= $1::date and df.period < $2::date
+    where df.date >= $1::date and df.date < $2::date
 ),
 tag_days as (
-    select tf.id, tf.period::text as day, tf.tag_id::text as tag_id
+    select tf.id, tf.date::text as day, tf.tag_id::text as tag_id
     from filters as tf
     inner join "groups" as tg on tf.group_id = tg.id and tg.slug = 'tag'
-    where tf.period >= $1::date and tf.period < $2::date
+    where tf.date >= $1::date and tf.date < $2::date
 ),
 cells as (
     select null::text as tag_id, d.day, m.slug as measure, r.measurement
@@ -301,7 +301,7 @@ describe("metrics facts", () => {
       from calendar_event_facts r
       join measures m on m.id = r.measure_id
       join filters f on f.id = r.filter_id
-      where m.slug = 'events' and f.period = '2026-03-10' and f.tag_id is null`,
+      where m.slug = 'events' and f.date = '2026-03-10' and f.tag_id is null`,
     );
 
     expect(row?.events).toBe(5);
@@ -438,7 +438,7 @@ describe("metrics facts", () => {
     expect(facts).toStrictEqual(raw);
     await expect(
       database.dataSource.query<unknown[]>(
-        `select 1 from filters where period = '2026-04-20'`,
+        `select 1 from filters where date = '2026-04-20'`,
       ),
     ).resolves.toHaveLength(0);
   });
@@ -459,7 +459,7 @@ describe("metrics facts", () => {
     await expect(estimate("window_events(now(), now())")).resolves.toBe(1500);
   });
 
-  it("lists the events that overlap a period with their tags, an event that ends at its start included", async () => {
+  it("lists the events that overlap a span with their tags, an event that ends at its start included", async () => {
     expect.hasAssertions();
 
     const rows = await database.dataSource.query<
@@ -570,7 +570,7 @@ describe("metrics facts", () => {
         from calendar_event_facts r
         join measures m on m.id = r.measure_id
         join filters f on f.id = r.filter_id
-        where m.slug = 'events' and f.tag_id = $1 and f.period = '2026-03-10'`,
+        where m.slug = 'events' and f.tag_id = $1 and f.date = '2026-03-10'`,
         [benefic.id],
       );
 

@@ -17,14 +17,14 @@ export interface SettledMetrics {
  * What the metrics are of: days, filter, grouping, metrics, and comparison.
  */
 export interface UseMetricsOptions {
-  /**
-   * How many days from the anchor's day; the table's default when absent.
-   */
-  agendaDays?: number | undefined;
   anchor: Date;
   compare: boolean;
   filter: EventFilterQuery | undefined;
   grouping: readonly EventGroupLevel[];
+  /**
+   * The last day measured, as `YYYY-MM-DD`; the anchor's whole month when absent.
+   */
+  lastDay?: string | undefined;
   metrics: readonly string[];
   timeZone: string;
 }

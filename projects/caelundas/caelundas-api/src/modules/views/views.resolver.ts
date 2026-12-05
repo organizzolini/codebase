@@ -8,7 +8,7 @@ import { DEFAULT_VIEW_ID } from "./views.constants";
 import { ViewsService } from "./views.service";
 
 /**
- * Serves the views queries, and their older preset names beside them.
+ * Serves the views queries.
  */
 @Resolver()
 export class ViewsResolver {
@@ -36,19 +36,6 @@ export class ViewsResolver {
   // 🔎 Queries
 
   /**
-   * Deprecated: the default view under its older name.
-   */
-  @Query(() => ViewEntity, {
-    deprecationReason: "Use defaultView.",
-    description: "The view the calendar opens on.",
-    name: "defaultPreset",
-    nullable: true,
-  })
-  public async defaultPreset(): Promise<null | ViewEntity> {
-    return this.defaultView();
-  }
-
-  /**
    * The view the calendar opens on.
    */
   @Query(() => ViewEntity, {
@@ -61,18 +48,6 @@ export class ViewsResolver {
     const views = await this.resolveViews();
 
     return views.find(({ id }) => id === DEFAULT_VIEW_ID) ?? null;
-  }
-
-  /**
-   * Deprecated: the views under their older name.
-   */
-  @Query(() => [ViewEntity], {
-    deprecationReason: "Use views.",
-    description: "The named queries the calendar offers.",
-    name: "presets",
-  })
-  public async presets(): Promise<ViewEntity[]> {
-    return this.resolveViews();
   }
 
   /**

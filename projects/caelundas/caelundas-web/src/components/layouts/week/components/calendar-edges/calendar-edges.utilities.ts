@@ -1,4 +1,4 @@
-import { formatCalendarDate } from "../../../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+import { formatCalendarDate } from "../../../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 
 import {
   DAY_MILLISECONDS,

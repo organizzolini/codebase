@@ -2,7 +2,6 @@ import { Injectable } from "@nestjs/common";
 
 import { MILLISECONDS_PER_DAY } from "../../metrics.constants";
 
-import type { PeriodInput } from "../../../events/events.inputs";
 import type { DateRange } from "../../../filtering/filtering.types";
 import type { GroupNode } from "../../../grouping/grouping.types";
 import type { TagIndex } from "../../../tags/tags.types";
@@ -15,7 +14,7 @@ import type {
 } from "../../metrics.types";
 
 /**
- * Reads the events of a metrics query into rows, over the spans of its period and the span before.
+ * Reads the events of a metrics query into rows, over the spans of its days and the span before.
  */
 @Injectable()
 export class MetricsRowsService {
@@ -33,7 +32,7 @@ export class MetricsRowsService {
     options: Readonly<{
       index: TagIndex;
       measure: MetricsMeasurer;
-      period: number;
+      slot: number;
     }>,
   ): MetricsRow[] {
     if (node.key === null || typeof node.tagPath !== "string") {
@@ -55,8 +54,8 @@ export class MetricsRowsService {
           label: path.name,
           parentId: node.id,
           path: path.path,
-          period: options.period,
           rank: path.rankPath,
+          slot: options.slot,
           values: options.measure(events),
         });
       }
@@ -103,12 +102,12 @@ export class MetricsRowsService {
   }
 
   /**
-   * A group as one period's row; a derived key has no label, a tag its own.
+   * A group as one slot's row; a derived key has no label, a tag its own.
    */
   private toRow(
     node: GroupNode,
     parent: string,
-    options: Readonly<{ measure: MetricsMeasurer; period: number }>,
+    options: Readonly<{ measure: MetricsMeasurer; slot: number }>,
   ): MetricsRow {
     const { tagPath } = node;
     const isTag = typeof tagPath === "string";
@@ -119,8 +118,8 @@ export class MetricsRowsService {
       label: isTag ? node.label : null,
       parentId: parent,
       path: isTag ? tagPath : null,
-      period: options.period,
       rank: isTag ? node.rank : null,
+      slot: options.slot,
       values: options.measure(node.events),
     };
   }
@@ -129,7 +128,7 @@ export class MetricsRowsService {
 
   /**
    * Every level's rows, and the child tags of each tag group the grouping does
-   * not split, for one period (0 the measured one, 1 the one before).
+   * not split, for one slot (0 the measured one, 1 the one before).
    */
   public collectRows(
     tree: readonly GroupNode[],
@@ -137,7 +136,7 @@ export class MetricsRowsService {
       index: TagIndex;
       levels: number;
       measure: MetricsMeasurer;
-      period: number;
+      slot: number;
     }>,
   ): MetricsRows {
     const levels: MetricsRow[][] = Array.from(
@@ -214,33 +213,14 @@ export class MetricsRowsService {
   }
 
   /**
-   * The span the date filter names, else the deprecated period; and the span of
-   * equal length right before it when comparing. None when neither is given.
+   * The span the date filter names, and the span of equal length right before
+   * it when comparing. None when no date filter is given.
    */
   public toSpans(
-    range: Readonly<{
-      dates: DateRange | null;
-      period?: null | PeriodInput | undefined;
-    }>,
+    dates: DateRange | null,
     timezone: string,
     compare: boolean,
   ): MetricsSpans | null {
-    if (range.dates !== null) {
-      return this.spanDays(range.dates, timezone, compare);
-    }
-
-    if (range.period === null || range.period === undefined) {
-      return null;
-    }
-
-    const start = new Date(range.period.start).getTime();
-    const end = new Date(range.period.end).getTime();
-
-    return {
-      current: { dates: null, end, start },
-      previous: compare
-        ? { dates: null, end: start, start: start * 2 - end }
-        : null,
-    };
+    return dates === null ? null : this.spanDays(dates, timezone, compare);
   }
 }

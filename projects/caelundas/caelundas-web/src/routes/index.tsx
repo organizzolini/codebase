@@ -9,6 +9,7 @@ import {
   getCalendarReloadKey,
   validateCalendarSearch,
 } from "../components/calendar/events-calendar/calendar-search.utilities";
+import { parseCalendarDate } from "../components/calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 import { CalendarEmpty } from "../components/calendar/events-calendar/components/calendar-empty/calendar-empty";
 import { CalendarError } from "../components/calendar/events-calendar/components/calendar-error/calendar-error";
 import { loadedKeys } from "../components/calendar/events-calendar/components/calendar-loader/calendar-loader.constants";
@@ -17,8 +18,7 @@ import { CalendarSkeleton } from "../components/calendar/events-calendar/compone
 import {
   isWideViewport,
   subscribeToViewport,
-} from "../components/calendar/events-calendar/components/calendar-window/calendar-viewport.utilities";
-import { parseCalendarDate } from "../components/calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+} from "../components/calendar/events-calendar/components/calendar-viewport/calendar-viewport.utilities";
 import { EventsCalendar } from "../components/calendar/events-calendar/events-calendar";
 import { readTimeZone } from "../components/calendar/events-calendar/events-calendar.utilities";
 import {
@@ -37,10 +37,7 @@ import { getFirstPosition } from "../components/querying/query-bar/components/pa
 import { QueryBar } from "../components/querying/query-bar/query-bar";
 import { TagIconsProvider } from "../components/tags/tag-icons-provider/tag-icons-provider";
 import { useCalendarPages } from "../hooks/use-calendar-display/hooks/use-calendar-pages/use-calendar-pages";
-import {
-  AGENDA_DAY_COUNT,
-  LAYOUT_PERIODS,
-} from "../hooks/use-layout-params/layout-names.constants";
+import { LAYOUT_PERIODS } from "../hooks/use-layout-params/layout-names.constants";
 import { getDefaultLayout } from "../hooks/use-layout-params/layout-names.utilities";
 import { useLayoutParams as useLayoutParameters } from "../hooks/use-layout-params/use-layout-params";
 import { dropUnofferedTags } from "../hooks/use-query-params/query-params-flags.utilities";
@@ -165,7 +162,6 @@ function IndexPage(): ReactNode {
   const menu = { className: "contents", layout, timeZone };
 
   // 💪 Handlers
-  const agendaDays = search["layout.days"] ?? AGENDA_DAY_COUNT;
   const eventQuery = {
     fields,
     filter: loaded.filter ?? EMPTY_EVENT_FILTER,
@@ -200,7 +196,6 @@ function IndexPage(): ReactNode {
             <TableGroupsProvider className="contents">
               <EventQueryContext value={eventQuery}>
                 <EventsCalendar
-                  agendaDays={agendaDays}
                   allDayMode={parseAllDayMode(search["layout.ad"])}
                   anchor={anchor}
                   className="min-h-0 flex-1"
@@ -224,6 +219,7 @@ function IndexPage(): ReactNode {
                   firstPosition={loaded.firstPosition}
                   grouping={loaded.grouping}
                   groupOrder={loaded.groupOrder}
+                  lastDay={search["layout.end"]}
                   layout={layout}
                   metrics={handlers.metrics}
                   onAllDayModeChange={handlers.handleAllDayModeChange}

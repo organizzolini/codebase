@@ -36,7 +36,6 @@ function createProperties(
     filter: undefined,
     grouping: [{ field: "tag:body" }],
     layout,
-    onDateChange: vi.fn<(date: Date) => void>(),
     onNavigationChange: vi.fn<() => void>(),
     sort: undefined,
     timeZone: "America/New_York",

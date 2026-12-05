@@ -1,14 +1,13 @@
 import { Field, ID, InputType } from "@nestjs/graphql";
 
-import { PeriodInput } from "../../../events/events.inputs";
 import { EventFilterGroupEntity } from "../../../filtering/modules/rules/event-filter.entities";
 import { EventGroupLevelEntity } from "../../../grouping/event-group-level.entities";
 
 // 📥 Inputs
 
 /**
- * What to measure: the events that meet a filter, whose date rule is the
- * period, grouped, and the metrics to compute for each group.
+ * What to measure: the events that meet a filter, whose date rule names the
+ * days, grouped, and the metrics to compute for each group.
  */
 @InputType("MetricsInput")
 export class MetricsInputEntity {
@@ -22,7 +21,7 @@ export class MetricsInputEntity {
 
   @Field(() => EventFilterGroupEntity, {
     description:
-      "Keeps only the events that meet this nested AND/OR filter, whose top-level date rule is the period measured.",
+      "Keeps only the events that meet this nested AND/OR filter, whose top-level date rule names the days measured.",
     nullable: true,
   })
   filter?: EventFilterGroupEntity | null;
@@ -46,16 +45,4 @@ export class MetricsInputEntity {
     nullable: true,
   })
   tagRoot?: null | string;
-}
-
-/**
- * Deprecated: the metrics input with its period apart from the filter.
- */
-@InputType("EventMetricsInput")
-export class EventMetricsInputEntity extends MetricsInputEntity {
-  @Field(() => PeriodInput, {
-    description:
-      "The events that overlap this period are measured; the date rule of filter replaces it.",
-  })
-  period!: PeriodInput;
 }

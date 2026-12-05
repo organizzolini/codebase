@@ -15,7 +15,7 @@ export class EventFacetValueEntity {
 
   @Field(() => Int, {
     description:
-      "The events that carry the tag or any tag beneath it, among those that overlap the period, or all of them with none.",
+      "The events that carry the tag or any tag beneath it, among those that touch the days of the date filter, or all of them with none.",
   })
   count!: number;
 

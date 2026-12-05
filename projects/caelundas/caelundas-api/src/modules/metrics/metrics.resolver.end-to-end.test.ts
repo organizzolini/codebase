@@ -2,7 +2,10 @@ import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import {
   DATABASE_TIMEOUT_MILLISECONDS,
+  dateFilter,
+  inMarch,
   insertCalendarEvent,
+  MARCH_FILTER,
   refreshTagViews,
   seedEvents,
   seedFilterTags,
@@ -35,14 +38,14 @@ interface GroupResponse {
 /** An input variable, as a client writes it. */
 interface InputVariable {
   compareToPrevious?: boolean;
+  days?: [string, string];
   filter?: unknown;
   grouping?: { depth?: number; field: string; parent?: string }[];
   metrics: string[];
-  period?: { end: string; start: string };
   tagRoot?: string;
 }
 
-/** The `eventMetrics` result of a response. */
+/** The `metrics` result of a response. */
 interface MetricsResponse {
   groups: GroupResponse[];
   timezone: string;
@@ -56,26 +59,24 @@ interface ValueResponse {
   value: null | number;
 }
 
-const MARCH = {
-  end: "2026-04-01T00:00:00.000Z",
-  start: "2026-03-01T00:00:00.000Z",
-};
-
 const EVERY_METRIC = SEEDED_METRIC_SLUGS;
 
-/** Percent of a 31-day period one minute makes. */
-const MARCH_PERCENT = 100 / (31 * 24 * 60);
+/** Minutes of March, 31 days less the hour daylight time skips. */
+const MARCH_MINUTES = 31 * 24 * 60 - 60;
 
-/** Matches the percent of a 31-day period that some minutes make. */
-function minutesPercent(minutes: number): unknown {
-  return expect.closeTo(MARCH_PERCENT * minutes, 8);
+/** Minutes of the 31 days before March, which hold no such hour. */
+const PREVIOUS_MINUTES = 31 * 24 * 60;
+
+/** Matches the percent of the days that some minutes make. */
+function minutesPercent(minutes: number, total = MARCH_MINUTES): unknown {
+  return expect.closeTo((100 / total) * minutes, 8);
 }
 
 /** The query every test sends: the tree three levels deep. */
 const QUERY = `
   fragment Values on MetricValue { metric value previous }
-  query Metrics($input: EventMetricsInput!) {
-    eventMetrics(input: $input) {
+  query Metrics($input: MetricsInput!) {
+    metrics(input: $input) {
       timezone
       total { ...Values }
       groups {
@@ -92,13 +93,13 @@ const QUERY = `
 `;
 
 /**
- * Sends the eventMetrics query over HTTP to the events module on a Postgres
+ * Sends the metrics query over HTTP to the events module on a Postgres
  * built by the real migration, measuring a seeded fixture.
  *
  * March holds five events: Mars Retrograde and Mars Station overlap, Moon
  * Conjunct Mars is an instant under Mars and the Moon, and Sun Enters Aries
  * and Equinox Watch carry no planet. February holds a Mars span and a Venus
- * instant, which the previous period reads.
+ * instant, which the previous days read.
  */
 describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
   let application: EventsApplication;
@@ -120,13 +121,20 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
 
   /** Reads the metrics, failing on any error. */
   async function measure(input: InputVariable): Promise<MetricsResponse> {
+    const { days, ...rest } = input;
     const body = await application.query(QUERY, {
-      input: { period: MARCH, ...input },
+      input: {
+        ...rest,
+        filter:
+          days === undefined
+            ? inMarch(input.filter)
+            : dateFilter(days[0], days[1]),
+      },
     });
 
     expect(body.errors).toBeUndefined();
 
-    return (body.data as { eventMetrics: MetricsResponse }).eventMetrics;
+    return (body.data as { metrics: MetricsResponse }).metrics;
   }
 
   /** The value of one metric among a list. */
@@ -269,7 +277,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
 
     const body = await application.query(`
       query {
-        eventMetricCatalog {
+        metricCatalog {
           measures { slug name icon note unit }
           metrics { slug name icon note unit additive measures }
         }
@@ -280,7 +288,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
 
     const { measures, metrics } = (
       body.data as {
-        eventMetricCatalog: {
+        metricCatalog: {
           measures: { slug: string; unit: string }[];
           metrics: {
             additive: boolean;
@@ -292,7 +300,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
           }[];
         };
       }
-    ).eventMetricCatalog;
+    ).metricCatalog;
     const metric = (slug: string): (typeof metrics)[number] | undefined =>
       metrics.find((candidate) => candidate.slug === slug);
 
@@ -323,7 +331,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect.hasAssertions();
 
     const body = await application.query(QUERY, {
-      input: { metrics: ["TOTAL_DURATION_MINUTES"], period: MARCH },
+      input: { filter: MARCH_FILTER, metrics: ["TOTAL_DURATION_MINUTES"] },
     });
 
     expect(body.errors?.[0]?.message).toMatch(
@@ -344,16 +352,13 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     ]);
   });
 
-  it("reads an empty period as no events", async () => {
+  it("reads days without events as no events", async () => {
     expect.hasAssertions();
 
     const { groups, total } = await measure({
+      days: ["2025-01-01", "2025-01-02"],
       grouping: [{ field: `tag:${filterTags.planet.id}` }],
       metrics: EVERY_METRIC,
-      period: {
-        end: "2025-01-02T00:00:00.000Z",
-        start: "2025-01-01T00:00:00.000Z",
-      },
     });
 
     expect(groups).toStrictEqual([]);
@@ -361,23 +366,6 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect(read(total, "duration")).toBe(0);
     expect(read(total, "median-duration")).toBeNull();
     expect(read(total, "first-start")).toBeNull();
-  });
-
-  it("includes an event ending at the period's start and leaves out one starting at its end", async () => {
-    expect.hasAssertions();
-
-    const { total } = await measure({
-      metrics: ["events", "progressive-events"],
-      period: {
-        end: "2026-03-10T12:00:00.000Z",
-        start: "2026-03-05T05:00:00.000Z",
-      },
-    });
-
-    // Mars Retrograde ends at 05:00 and Mars Station at 06:00; Moon Conjunct
-    // Mars starts at the period's end.
-    expect(read(total, "events")).toBe(2);
-    expect(read(total, "progressive-events")).toBe(2);
   });
 
   it("groups by a tag root, counting an event in each group it falls in and the keyless events last", async () => {
@@ -536,7 +524,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect(read(none.total, "unique-tags")).toBe(0);
   });
 
-  it("compares every metric to the previous period of equal length", async () => {
+  it("compares every metric to the previous days of equal length", async () => {
     expect.hasAssertions();
 
     const { groups, total } = await measure({
@@ -545,13 +533,13 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
       metrics: EVERY_METRIC,
     });
 
-    // 2026-01-29 to 2026-03-01 holds a Mars span and a Venus instant.
+    // 2026-01-29 to 2026-02-28 holds a Mars span and a Venus instant.
     expect(
       Object.fromEntries(total.map((v) => [v.metric, v.previous])),
     ).toStrictEqual({
       "average-duration": 120,
       "covered-duration": 120,
-      "covered-percent": minutesPercent(120),
+      "covered-percent": minutesPercent(120, PREVIOUS_MINUTES),
       "days-with-events": 2,
       duration: 120,
       events: 2,
@@ -560,11 +548,11 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
       "longest-duration": 120,
       "median-duration": 120,
       "perfective-events": 1,
-      "progressive-covered-percent": minutesPercent(120),
+      "progressive-covered-percent": minutesPercent(120, PREVIOUS_MINUTES),
       "progressive-events": 1,
-      "progressive-total-percent": minutesPercent(120),
+      "progressive-total-percent": minutesPercent(120, PREVIOUS_MINUTES),
       "shortest-duration": 120,
-      "total-time-percent": minutesPercent(120),
+      "total-time-percent": minutesPercent(120, PREVIOUS_MINUTES),
       "unique-names": 2,
       "unique-tags": 3,
     });
@@ -580,7 +568,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     expect(readPrevious(moon.values, "median-duration")).toBeNull();
   });
 
-  it("returns a group only the previous period had, with empty values", async () => {
+  it("returns a group only the previous days had, with empty values", async () => {
     expect.hasAssertions();
 
     const { groups } = await measure({
@@ -597,7 +585,7 @@ describe("events metrics end-to-end suite", { timeout: 60_000 }, () => {
     ]);
   });
 
-  it("matches the previous period's subgroups by key", async () => {
+  it("matches the previous days' subgroups by key", async () => {
     expect.hasAssertions();
 
     const { groups } = await measure({

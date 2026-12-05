@@ -1,7 +1,7 @@
 import {
   addCalendarDays,
   formatCalendarDate,
-} from "../../calendar/events-calendar/components/calendar-window/calendar-window.utilities";
+} from "../../calendar/events-calendar/components/calendar-days/calendar-days.utilities";
 
 import { DAYS_PER_WEEK, MILLISECONDS_PER_DAY } from "./month.constants";
 

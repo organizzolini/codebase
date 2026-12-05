@@ -5,16 +5,17 @@ import type {
   MetricNode,
   MetricsData,
 } from "../../components/layouts/metrics/metrics.types";
+import type { DateRangeValue } from "../../components/page/calendar-date-picker/calendar-date-picker.types";
 import type { CalendarNavigation } from "../../components/page/calendar-navigation-group/calendar-navigation-group.types";
 import type { GroupSort } from "../../components/querying/query-bar/components/group-strip/components/event-group-tree/event-group-tree.types";
 import type { UseMetricsOptions } from "./hooks/use-metrics/use-metrics.types";
 
 /**
- * The metrics' options, the sorts, and what the toolbar and date move.
+ * The metrics' options, the sorts, and what the toolbar and range move.
  */
 export interface UseMetricLayoutOptions extends UseMetricsOptions {
-  onDateChange: (date: Date) => void;
   onNavigationChange: (navigation: CalendarNavigation) => void;
+  onRangeChange?: ((range: DateRangeValue) => void) | undefined;
   /**
    * Shows only the top-level groups until a group is opened or closed.
    */
