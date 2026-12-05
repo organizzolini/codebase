@@ -34,35 +34,23 @@ invocation. During implementation, subagents execute autonomously and may create
 sub-issues without asking.
 
 **Match the model tier to the role.** Run planning (steps 1–4) on an Opus/Sol-level
-model, orchestrate implementation (coordinating tickets or tasks across steps
-5–8) on a Sonnet/Terra-level model, and execute implementation tasks and
-subagents on a Haiku/Luna-level model — escalating an implementation subagent to
-a Sonnet/Terra-level model only when really necessary (complex multi-file
-integration, non-trivial architectural judgment, or fix-loop escalation). These
-tier names are shorthand, not provider requirements; use the [cross-provider
-examples](#model-tier-examples) to select an available model with comparable
-capability. Opus/Sol-level models are reserved for human-selected main sessions;
-never spawn a subagent on the highest-reasoning tier or higher, regardless of
+model (for example Claude Opus 5.5, GPT-6.1 Sol, Gemini 4 Carbon, or Microsoft
+MAI Code 2), orchestrate implementation (coordinating tickets or tasks across
+steps 5–8) on a Sonnet/Terra-level model (Claude Sonnet 5.5, GPT-6.1 Terra, or
+Gemini 4 Neon), and execute implementation tasks and subagents on a
+Haiku/Luna-level model (Claude Haiku 5.5, GPT-5.6 Luna, Gemini 4 Hydrogen or
+Gemini 3.8 Flash, Microsoft MAI-Code-1.1-Flash or MAI Code 2 Flash) — escalating
+an implementation subagent to a Sonnet/Terra-level model only when really
+necessary (complex multi-file integration, non-trivial architectural judgment,
+or fix-loop escalation). These tier names are shorthand, not provider
+requirements or exact equivalences; model names and availability change, so
+check the current model picker. For current Copilot availability and task
+recommendations, see its [supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
+and [model comparison](https://docs.github.com/en/copilot/reference/ai-models/model-comparison).
+Opus/Sol-level models are reserved for human-selected main sessions; never
+spawn a subagent on the highest-reasoning tier or higher, regardless of
 provider, and always pass the subagent model explicitly so it does not inherit a
 larger session model.
-
-### Model Tier Examples
-
-These are representative choices, not exact equivalents or a fixed allowlist:
-choose by task fit and the models available in your client and plan. For current
-Copilot availability and task recommendations, see its
-[supported models](https://docs.github.com/en/copilot/reference/ai-models/supported-models)
-and [model comparison](https://docs.github.com/en/copilot/reference/ai-models/model-comparison).
-
-| Role tier | Representative model examples |
-| --------- | ------------------------------ |
-| Fast/lightweight (Haiku/Luna) | Claude Haiku 5.5; GPT-5.6 Luna; Gemini 4 Hydrogen or Gemini 3.8 Flash; Microsoft MAI-Code-1.1-Flash or MAI Code 2 Flash |
-| General-purpose (Sonnet/Terra) | Claude Sonnet 5.5; GPT-6.1 Terra; Gemini 4 Neon |
-| High-reasoning (Opus/Sol) | Claude Opus 5.5; GPT-6.1 Sol; Gemini 4 Carbon; Microsoft MAI Code 2 |
-
-Model names and availability change, and similarly named models are not
-guaranteed to have equivalent capability. Check the current model picker and
-select for the work rather than treating these examples as a ranking.
 
 1. **Clarify**: Run [brainstorming](.agents/skills/brainstorming/SKILL.md),
    and [grill-me](.agents/skills/grill-me/SKILL.md) when the plan needs a harder

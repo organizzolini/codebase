@@ -32,8 +32,8 @@ implementation run legitimate. No skill writes it; follow these five rules:
   model): it dispatches work to Haiku/Luna-level subagents (or Sonnet/Terra-level
   only when really necessary) and reads their reports back, implementing in its
   own context only a pull request of a commit or two. These tiers are
-  provider-neutral; use the [cross-provider examples](../../AGENTS.md#model-tier-examples)
-  to name available models.
+  provider-neutral; use the model examples in the
+  [Agent Workflow](../../AGENTS.md#agent-workflow) when choosing available models.
 - **Answer the two questions those skills otherwise stop and ask.**
   `subagent-driven-development` keys its workspace and ledger off a **plan file
   path**, so say to export the issue's plan to a local scratch file first. And
@@ -60,9 +60,8 @@ implementation run legitimate. No skill writes it; follow these five rules:
 - **Assign a model and thinking level per role.** Planning, orchestrating a
   ticket set, implementing a ticket or task, and reviewing a diff are different
   problems and should not draw the same reasoning budget (this overrides
-  `subagent-driven-development`'s default model floor). Use the
-  [cross-provider examples](../../AGENTS.md#model-tier-examples) when choosing
-  model names:
+  `subagent-driven-development`'s default model floor). Use the model examples
+  in the [Agent Workflow](../../AGENTS.md#agent-workflow) when choosing model names:
   - **Planning (steps 1–4)**: **Opus/Sol-level** model for clarifying,
     specifying, decomposing into tickets, and authoring the handoff.
   - **Implementation orchestration**: **Sonnet/Terra-level** model for the
